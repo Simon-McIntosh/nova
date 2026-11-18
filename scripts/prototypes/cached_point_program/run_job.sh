@@ -98,6 +98,16 @@ for arm in ${ARMS}; do
   if [ "${code}" -ne 0 ]; then
     status=1
   fi
+  # A compile reports its cost whether or not the write reached the disk, so a
+  # refused write is named here rather than surfacing as the warm load's miss
+  # half an hour later: JAX warns on the failed entry and the row fails with it.
+  if grep -q 'Error writing persistent compilation cache entry' \
+    "${OUT}/fill-${arm}.log"; then
+    printf 'FILL_PERSISTED_%s=no\n' "${arm}"
+    status=1
+  else
+    printf 'FILL_PERSISTED_%s=yes\n' "${arm}"
+  fi
 done
 unset NOVA_CACHE_PREWARM_RUN
 

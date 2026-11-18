@@ -132,6 +132,15 @@ run_payload() {
   # interpreter retains every executable it compiles; the driver resolves each
   # arm's coupling through the caller's own fixture and records its receipt.
   readonly point_program="${repository_root}/scripts/prototypes/cached_point_program/measure.py"
+  # The rows above point NOVA_ANALYTIC_ORACLE_CACHE at a local directory so a
+  # fixture build writes beside them. The point program's census arms read the
+  # certified machine store instead, so it is named explicitly here.
+  point_machine_cache="$(
+    HOME=/home/ITER/mcintos env -u NOVA_ANALYTIC_ORACLE_CACHE "${PYTHON}" -c \
+      "import sys; sys.path.insert(0, '${repository_root}'); from tests.equilibrium.test_topology_read import _census_cache; print(_census_cache())"
+  )" || point_machine_cache=''
+  printf 'PREWARM_POINT_MACHINE_CACHE=%s\n' "${point_machine_cache}"
+  export NOVA_CACHED_POINT_MACHINE_CACHE="${point_machine_cache}"
   compile_row cached-point-row-132 \
     "${point_program}" measure --arm row-132 \
     --receipt "${output_directory}/cached-point-row-132.json"

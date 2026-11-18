@@ -13,6 +13,7 @@ and node counts are recorded rather than assumed.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 
 from nova.jax.config import configure_dtypes
 
@@ -54,7 +55,16 @@ def unique_nodes(geometry) -> np.ndarray:
 
 
 def census_cache() -> Path:
-    """The certified machine store the census build resolves through."""
+    """The certified machine store the census build reads.
+
+    A launch recipe that points the fixture store elsewhere — the pre-warm keeps
+    its built fixtures in a local directory — names the store this row reads
+    explicitly, so the build still resolves the certified machine instead of an
+    empty directory.
+    """
+    override = os.environ.get("NOVA_CACHED_POINT_MACHINE_CACHE")
+    if override:
+        return Path(override)
     from tests.equilibrium.test_topology_read import _census_cache
 
     return _census_cache()

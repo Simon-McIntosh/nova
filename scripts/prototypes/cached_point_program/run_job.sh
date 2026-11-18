@@ -26,19 +26,25 @@ readonly CACHE_PARENT="${NOVA_CACHED_POINT_ROOT:-/work/projects/imas_gpu/sopheli
 readonly SERVED="${CACHE_PARENT}/served"
 readonly CONTROL="${CACHE_PARENT}/control"
 readonly ORACLE=/home/ITER/mcintos/.local/share/nova/0.11.0
+readonly REVISION="$(git -C "${REPO}" rev-parse HEAD)"
 
 mkdir -p -- "${OUT}/control" "${OUT}/cold" "${OUT}/warm" "${OUT}/identity" \
   "${SERVED}"
 
 export TMPDIR=/tmp
 export PYTHONPATH="${REPO}:${LANE}"
+export NOVA_ANALYTIC_ORACLE_CACHE="${ORACLE}"
+export NOVA_CACHED_POINT_MACHINE_CACHE="${ORACLE}"
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 export JAX_PLATFORMS=cuda,cpu
 
 run_log() {
   local log=$1
   shift
-  printf '# %s\n' "$*" > "${log}"
+  {
+    printf '# revision=%s tree=%s\n' "${REVISION}" "${REPO}"
+    printf '# command=%s\n' "$*"
+  } > "${log}"
   "$@" >> "${log}" 2>&1
   local code=$?
   printf 'EXIT=%s\n' "${code}" >> "${log}"
@@ -48,7 +54,7 @@ run_log() {
 printf 'JOB_ID=%s\n' "${SLURM_JOB_ID:-local}"
 printf 'NODE=%s\n' "$(hostname)"
 printf 'PARTITION=%s\n' "${SLURM_JOB_PARTITION:-unknown}"
-printf 'REVISION=%s\n' "$(git -C "${REPO}" rev-parse HEAD)"
+printf 'REVISION=%s\n' "${REVISION}"
 printf 'OUT=%s\n' "${OUT}"
 printf 'CACHE_PARENT=%s\n' "${CACHE_PARENT}"
 "${PYTHON}" -c 'import jax; print("DEVICES=%s" % [d.device_kind for d in jax.devices()])' 2>&1 | tail -1
@@ -86,7 +92,11 @@ for arm in row-132 census-250 census-500; do
     "${PYTHON}" "${DRIVER}" measure --arm "${arm}" \
     --receipt "${OUT}/cold/${arm}.json" --rows "${OUT}/cold/${arm}.npz" \
     "${subset[@]}"
-  printf 'FILL_STATUS_%s=%s\n' "${arm}" "$?"
+  code=$?
+  printf 'FILL_STATUS_%s=%s\n' "${arm}" "${code}"
+  if [ "${code}" -ne 0 ]; then
+    status=1
+  fi
 done
 unset NOVA_CACHE_PREWARM_RUN
 
@@ -103,7 +113,11 @@ for arm in row-132 census-250 census-500; do
   run_log "${OUT}/warm-${arm}.log" "${PYTHON}" "${DRIVER}" measure \
     --arm "${arm}" --receipt "${OUT}/warm/${arm}.json" \
     --rows "${OUT}/warm/${arm}.npz" "${subset[@]}"
-  printf 'WARM_STATUS_%s=%s\n' "${arm}" "$?"
+  code=$?
+  printf 'WARM_STATUS_%s=%s\n' "${arm}" "${code}"
+  if [ "${code}" -ne 0 ]; then
+    status=1
+  fi
 done
 
 # (d) Identity: cached rows against the cold compile's rows, values and every
@@ -115,7 +129,11 @@ for arm in row-132 census-250 census-500; do
     --cold "${OUT}/cold/${arm}.npz" \
     --warm "${OUT}/warm/${arm}.npz" \
     --output "${OUT}/identity/${arm}.json"
-  printf 'IDENTITY_STATUS_%s=%s\n' "${arm}" "$?"
+  code=$?
+  printf 'IDENTITY_STATUS_%s=%s\n' "${arm}" "${code}"
+  if [ "${code}" -ne 0 ]; then
+    status=1
+  fi
 done
 
 # (e) The coarse-tie census test against an empty operand store, so the build

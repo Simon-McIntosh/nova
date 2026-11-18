@@ -27,6 +27,7 @@ readonly SERVED="${CACHE_PARENT}/served"
 readonly CONTROL="${CACHE_PARENT}/control"
 readonly ORACLE=/home/ITER/mcintos/.local/share/nova/0.11.0
 readonly REVISION="$(git -C "${REPO}" rev-parse HEAD)"
+readonly ARMS="${NOVA_CACHED_POINT_ARMS:-row-132 census-250 census-500 census-2132}"
 
 mkdir -p -- "${OUT}/control" "${OUT}/cold" "${OUT}/warm" "${OUT}/identity" \
   "${SERVED}"
@@ -65,7 +66,7 @@ status=0
 # (a) The control: an empty cache root must record misses and exit nonzero, so a
 # cold start cannot pass for a warm load. A fresh empty root per arm keeps the
 # first compile of each arm a miss.
-for arm in row-132 census-250 census-500; do
+for arm in ${ARMS}; do
   rm -rf -- "${CONTROL}"
   mkdir -p -- "${CONTROL}"
   export NOVA_COMPILATION_CACHE_ROOT="${CONTROL}"
@@ -82,9 +83,9 @@ done
 export NOVA_COMPILATION_CACHE_ROOT="${SERVED}"
 export NOVA_CACHE_MISS_BUDGET=0
 export NOVA_CACHE_PREWARM_RUN=1
-for arm in row-132 census-250 census-500; do
+for arm in ${ARMS}; do
   subset=()
-  if [ "${arm}" = census-500 ]; then
+  if [ "${arm}" = census-500 ] || [ "${arm}" = census-2132 ]; then
     subset=(--subset 64)
   fi
   run_log "${OUT}/fill-${arm}.log" "${PYTHON}" "${LANE}/prewarm_row.py" \
@@ -105,9 +106,9 @@ unset NOVA_CACHE_PREWARM_RUN
 # clause bounds.
 export NOVA_COMPILATION_CACHE_ROOT="${SERVED}"
 export NOVA_CACHE_MISS_BUDGET=0
-for arm in row-132 census-250 census-500; do
+for arm in ${ARMS}; do
   subset=()
-  if [ "${arm}" = census-500 ]; then
+  if [ "${arm}" = census-500 ] || [ "${arm}" = census-2132 ]; then
     subset=(--subset 64)
   fi
   run_log "${OUT}/warm-${arm}.log" "${PYTHON}" "${DRIVER}" measure \
@@ -123,7 +124,7 @@ done
 # (d) Identity: cached rows against the cold compile's rows, values and every
 # derivative entry compared bit for bit. The 282-cell arm compares every node;
 # the 2,132-node arm compares 64 nodes spread over its grid.
-for arm in row-132 census-250 census-500; do
+for arm in ${ARMS}; do
   run_log "${OUT}/identity-${arm}.log" "${PYTHON}" "${DRIVER}" compare \
     --arm "${arm}" \
     --cold "${OUT}/cold/${arm}.npz" \
@@ -138,29 +139,40 @@ done
 
 # (e) The coarse-tie census test against an empty operand store, so the build
 # itself runs the point program rather than loading a published operand. It runs
-# last: it is the step that can exceed the job's memory limit.
-rm -rf -- "${OUT}/operand-store"
-mkdir -p -- "${OUT}/operand-store"
-export NOVA_OPERAND_CACHE="${OUT}/operand-store"
-export NOVA_ANALYTIC_ORACLE_CACHE="${ORACLE}"
-export NOVA_CACHE_MISS_BUDGET=1000000
-export JAX_COMPILATION_CACHE_DIR="$(
-  "${PYTHON}" -c 'import json, sys; print(json.load(open(sys.argv[1]))["cache_directory"])' "${OUT}/warm/census-500.json"
-)"
-printf 'CENSUS_CACHE_DIRECTORY=%s\n' "${JAX_COMPILATION_CACHE_DIR}"
-readonly TEST_ID="tests/equilibrium/test_topology_read.py::test_census_neighbour_proposals_keep_saddles_across_coarse_ties"
-started=$(date +%s)
-run_log "${OUT}/census-test.log" timeout 900 "${PYTHON}" -m pytest \
-  -p no:cacheprovider -p cache_guard -q "${REPO}/${TEST_ID}"
-census_status=$?
-printf 'CENSUS_STATUS=%s\n' "${census_status}"
-printf 'CENSUS_SECONDS=%s\n' "$(( $(date +%s) - started ))"
-if [ "${census_status}" -ne 0 ]; then
-  status=1
-fi
+# last: it is the step that can exceed the job's memory limit. It names the warm
+# cache directory the 500-cell arm recorded, so a run that measures other arms
+# only reports it skipped rather than failing; the census test itself is measured
+# by the run that includes that arm.
+case " ${ARMS} " in
+*" census-500 "*)
+  rm -rf -- "${OUT}/operand-store"
+  mkdir -p -- "${OUT}/operand-store"
+  export NOVA_OPERAND_CACHE="${OUT}/operand-store"
+  export NOVA_ANALYTIC_ORACLE_CACHE="${ORACLE}"
+  export NOVA_CACHE_MISS_BUDGET=1000000
+  export JAX_COMPILATION_CACHE_DIR="$(
+    "${PYTHON}" -c 'import json, sys; print(json.load(open(sys.argv[1]))["cache_directory"])' "${OUT}/warm/census-500.json"
+  )"
+  printf 'CENSUS_CACHE_DIRECTORY=%s\n' "${JAX_COMPILATION_CACHE_DIR}"
+  readonly TEST_ID="tests/equilibrium/test_topology_read.py::test_census_neighbour_proposals_keep_saddles_across_coarse_ties"
+  started=$(date +%s)
+  run_log "${OUT}/census-test.log" timeout 900 "${PYTHON}" -m pytest \
+    -p no:cacheprovider -p cache_guard -q "${REPO}/${TEST_ID}"
+  census_status=$?
+  printf 'CENSUS_STATUS=%s\n' "${census_status}"
+  printf 'CENSUS_SECONDS=%s\n' "$(( $(date +%s) - started ))"
+  if [ "${census_status}" -ne 0 ]; then
+    status=1
+  fi
+
+  ;;
+*)
+  printf 'CENSUS_STATUS=skipped:no-census-500-arm\n'
+  ;;
+esac
 
 printf 'SERVED_ENTRIES=%s\n' "$(
-  "${PYTHON}" -c 'import sys, cache_guard; print(cache_guard.program_key_entry_count(sys.argv[1]))' "${JAX_COMPILATION_CACHE_DIR}"
+  "${PYTHON}" -c 'import sys, cache_guard; print(cache_guard.program_key_entry_count(sys.argv[1]))' "${JAX_COMPILATION_CACHE_DIR:-${SERVED}}"
 )"
 printf 'JOB_EXIT=%s\n' "${status}"
 printf 'EXIT=%s\n' "${status}"

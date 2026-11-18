@@ -150,6 +150,13 @@ run_payload() {
   compile_row cached-point-census-500 \
     "${point_program}" measure --arm census-500 \
     --receipt "${output_directory}/cached-point-census-500.json"
+  # The 500-cell request has more than one certified census build in the store
+  # and the resolver above takes the first, which holds 550 polygons. The
+  # plan's 2,132-node arm is the neighbouring certified build (551 polygons) and
+  # is a different program, so it is warmed by name rather than left cold.
+  compile_row cached-point-census-2132 \
+    "${point_program}" measure --arm census-2132 \
+    --receipt "${output_directory}/cached-point-census-2132.json"
 
   # A pre-warm that exits 0 while persisting nothing is the failure this job
   # cannot report from its own rows alone: the receipts record compile cost

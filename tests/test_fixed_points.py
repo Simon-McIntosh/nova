@@ -453,6 +453,7 @@ def test_point_program_first_call_is_served_from_the_warm_cache():
     """Each arm's cached first call returns inside 60 s and 64 GB with no miss."""
     receipts = _cached_point_receipts("NOVA_CACHED_POINT_WARM")
     assert [row["arm"] for row in receipts] == [
+        "census-2132",
         "census-250",
         "census-500",
         "row-132",
@@ -469,7 +470,7 @@ def test_point_program_cached_rows_match_a_cold_compile():
     """The cached program returns the cold compile's bits at every compared node."""
     receipts = _cached_point_receipts("NOVA_CACHED_POINT_IDENTITY")
     by_arm = {row["arm"]: row for row in receipts}
-    assert sorted(by_arm) == ["census-250", "census-500", "row-132"]
+    assert sorted(by_arm) == ["census-2132", "census-250", "census-500", "row-132"]
     for arm, row in by_arm.items():
         assert row["identity"] == "bit-identical", arm
         assert row["node_coordinates_identical"], arm
@@ -477,4 +478,5 @@ def test_point_program_cached_rows_match_a_cold_compile():
         assert row["derivative_entries_bitwise_identical"], arm
         assert row["rows_digest_identical"], arm
     assert by_arm["census-250"]["nodes_compared"] == by_arm["census-250"]["arm_nodes"]
-    assert by_arm["census-500"]["nodes_compared"] == 64
+    for coarse in ("census-500", "census-2132"):
+        assert by_arm[coarse]["nodes_compared"] == 64, coarse

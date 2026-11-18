@@ -89,7 +89,7 @@ for arm in row-132 census-250 census-500; do
   fi
   run_log "${OUT}/fill-${arm}.log" "${PYTHON}" "${LANE}/prewarm_row.py" \
     --label "cached-point-${arm}" --receipt "${OUT}/fill.jsonl" -- \
-    "${PYTHON}" "${DRIVER}" measure --arm "${arm}" \
+    "${DRIVER}" measure --arm "${arm}" \
     --receipt "${OUT}/cold/${arm}.json" --rows "${OUT}/cold/${arm}.npz" \
     "${subset[@]}"
   code=$?

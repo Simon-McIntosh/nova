@@ -127,6 +127,20 @@ run_payload() {
   compile_row forward-solve-lane --allow-pytest-failures pytest \
     "${repository_root}/tests/test_equilibrium_forward_solve.py" \
     -p no:cacheprovider -p cache_guard
+  # The production point program, at the row window's 132-cell shape and at the
+  # two coarse census builds the read requests. One process per arm, because an
+  # interpreter retains every executable it compiles; the driver resolves each
+  # arm's coupling through the caller's own fixture and records its receipt.
+  readonly point_program="${repository_root}/scripts/prototypes/cached_point_program/measure.py"
+  compile_row cached-point-row-132 \
+    "${point_program}" measure --arm row-132 \
+    --receipt "${output_directory}/cached-point-row-132.json"
+  compile_row cached-point-census-250 \
+    "${point_program}" measure --arm census-250 \
+    --receipt "${output_directory}/cached-point-census-250.json"
+  compile_row cached-point-census-500 \
+    "${point_program}" measure --arm census-500 \
+    --receipt "${output_directory}/cached-point-census-500.json"
 
   # A pre-warm that exits 0 while persisting nothing is the failure this job
   # cannot report from its own rows alone: the receipts record compile cost

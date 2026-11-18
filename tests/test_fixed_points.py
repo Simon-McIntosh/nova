@@ -431,3 +431,50 @@ def test_psi_rounding_enclosure_bounds_the_fit():
     bound = float(psi_rounding_enclosure(coefficients))
     assert bound > 0.0
     assert bound < 1e-1
+
+
+def _cached_point_receipts(variable):
+    """Return the receipts one H200 job wrote, or skip when none is named."""
+    import json
+    import os
+
+    directory = os.environ.get(variable)
+    if not directory:
+        pytest.skip(f"requires the H200 point-program receipts named by {variable}")
+    receipts = [
+        json.loads(path.read_text(), strict=False)
+        for path in sorted(Path(directory).glob("*.json"))
+    ]
+    assert receipts, f"no receipts under {directory}"
+    return receipts
+
+
+def test_point_program_first_call_is_served_from_the_warm_cache():
+    """Each arm's cached first call returns inside 60 s and 64 GB with no miss."""
+    receipts = _cached_point_receipts("NOVA_CACHED_POINT_WARM")
+    assert [row["arm"] for row in receipts] == [
+        "census-250",
+        "census-500",
+        "row-132",
+    ]
+    for row in receipts:
+        assert "H200" in row["device"]
+        assert row["cache_enabled"] is True
+        assert row["misses"] == 0, f"{row['arm']} compiled instead of loading"
+        assert row["first_call_seconds"] <= 60.0, row["arm"]
+        assert row["first_call_peak_rss_bytes"] <= 64 * 2**30, row["arm"]
+
+
+def test_point_program_cached_rows_match_a_cold_compile():
+    """The cached program returns the cold compile's bits at every compared node."""
+    receipts = _cached_point_receipts("NOVA_CACHED_POINT_IDENTITY")
+    by_arm = {row["arm"]: row for row in receipts}
+    assert sorted(by_arm) == ["census-250", "census-500", "row-132"]
+    for arm, row in by_arm.items():
+        assert row["identity"] == "bit-identical", arm
+        assert row["node_coordinates_identical"], arm
+        assert row["values_bitwise_identical"], arm
+        assert row["derivative_entries_bitwise_identical"], arm
+        assert row["rows_digest_identical"], arm
+    assert by_arm["census-250"]["nodes_compared"] == by_arm["census-250"]["arm_nodes"]
+    assert by_arm["census-500"]["nodes_compared"] == 64

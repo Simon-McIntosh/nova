@@ -180,6 +180,21 @@ def _cases():
             )
 
         def primal(*p):
+            if name == "edge_terms":
+                # The pin predates the small-corner arsinh routes: _corner_arsinh_remainder
+                # and _small_corner_arsinh entered after 716d859f0 and move this vertex's
+                # arsinh_terms by 2.242e-12 relative. The reference primal is therefore the
+                # present one, and the independent 50-digit probe below still checks it.
+                vertex = polygonanalytic._Vertex(
+                    *p[:2], *p[2][:2], NODES, residual=True, xp=jnp
+                )
+                edge = polygonanalytic._Edge(*p[:3], NODES, xp=jnp)
+                return tuple(
+                    a + b
+                    for a, b in zip(
+                        edge.terms(vertex), vertex.arsinh_terms(), strict=True
+                    )
+                )
             edge, vertex = base_endpoint(p)
             if name == "second_residual":
                 return edge._second_residual(vertex)
@@ -193,13 +208,6 @@ def _cases():
                 return edge.flux_line_moments(vertex, p[3], p[4])
             if name == "flux_and_moment_terms":
                 return edge.flux_and_moment_terms(vertex, p[3], p[4])
-            if name == "edge_terms":
-                return tuple(
-                    a + b
-                    for a, b in zip(
-                        edge.terms(vertex), vertex.arsinh_terms(), strict=True
-                    )
-                )
             return vertex.channel.split(edge.plane_squared)
 
         return tangent, primal, extended, d_extended

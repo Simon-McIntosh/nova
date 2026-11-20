@@ -33,7 +33,62 @@
   "plan_slug": "diiid-vertical-force-balance",
   "plan_version": 145,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "f8e7459be0393615d31b3ca56bbbe51ecd8e2694",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "Lead decision: the retry is judged against EFIT's lower null, not the unmasked solve, and the record reports the shift and the inactive compensator field at each unmasked terminal state, which separates a disturbing mask from an image the unmasked solve leaned on",
+      "reason": "",
+      "when": "2026-11-20T07:58:16.166829+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "f8e7459be0393615d31b3ca56bbbe51ecd8e2694",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "The 1 mm band against the unmasked solve is replaced by: each masked lower null no farther from EFIT than the unmasked one, within 1 mm, with the shift reported",
+      "reason": "",
+      "when": "2026-11-20T07:59:21.503961+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "anchors_resolve-1",
+      "reason": "\u00a712 was closed by lead decision without running; its closing comment c-closed-s12-finite-edge records that no refusal mechanism was measured and the run was discarded, so the named record never existing is the documented outcome",
+      "when": "2026-11-20T08:00:21.778199+00:00"
+    }
+  ],
+  "responses": {
+    "anchors_resolve-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "\u00a712 was closed by lead decision without running; its closing comment c-closed-s12-finite-edge records that no refusal mechanism was measured and the run was discarded, so the named record never existing is the documented outcome",
+      "when": "2026-11-20T08:00:21.778199+00:00"
+    },
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "f8e7459be0393615d31b3ca56bbbe51ecd8e2694",
+      "commit_basis": "edit",
+      "note": "The 1 mm band against the unmasked solve is replaced by: each masked lower null no farther from EFIT than the unmasked one, within 1 mm, with the shift reported",
+      "reason": "",
+      "when": "2026-11-20T07:59:21.503961+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "f8e7459be0393615d31b3ca56bbbe51ecd8e2694",
+      "commit_basis": "edit",
+      "note": "Lead decision: the retry is judged against EFIT's lower null, not the unmasked solve, and the record reports the shift and the inactive compensator field at each unmasked terminal state, which separates a disturbing mask from an image the unmasked solve leaned on",
+      "reason": "",
+      "when": "2026-11-20T07:58:16.166829+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/diiid-vertical-force-balance/r-20261119T181740153574-plan-review-of-diiid-vertical-force-balance.json",
   "review_run_id": "r-20261119T181740153574-plan-review-of-diiid-vertical-force-balance",
   "reviewed_blob_sha": "d0367b114b5ef4add13f34a76ca4a6bd97db51e0",
   "rubric": "content",

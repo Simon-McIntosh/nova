@@ -125,8 +125,24 @@ COMPARE_NO_JIT=1 JAX_PLATFORMS=cpu PYTHONPATH="$PWD:$PWD/tests/biot" \
 <tr><th>arm</th><th>revision</th><th>command</th><th>result</th></tr>
 </thead>
 <tbody>
-<tr><td>baseline</td><td><code>999c9d5fe6e84e9e2bfbf989ad0f79a989d7692c</code></td><td><code>PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q tests/biot/test_edge_term_tangents.py tests/biot/test_vertex_term_tangents.py</code>, resolved over a worktree of that revision</td><td>see <code>base-arm-1334062.log</code></td></tr>
-<tr><td>after</td><td><code>df0c53a10</code></td><td>same command over this head</td><td>the first attempt (job 1333878) was OOM-killed at 64 GB after five passes; re-run at 180 GB in job 1334092, <code>after-arm-1334092.log</code></td></tr>
+<tr><td>baseline</td><td><code>999c9d5fe6e84e9e2bfbf989ad0f79a989d7692c</code></td><td><code>PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q tests/biot/test_edge_term_tangents.py tests/biot/test_vertex_term_tangents.py</code>, resolved over that revision's own tree</td><td>job 1334227 on <code>sirius</code>, <code>base-arm2-1334227.log</code></td></tr>
+<tr><td>after</td><td><code>a214f4698c27e99c629f78ec56a60f1fd9c62714</code></td><td>the same command over this head</td><td>jobs 1334228 (OOM at 120 GB) and 1334311 (380 GB), <code>after-arm2-1334228.log</code> and <code>after-arm3-1334311.log</code></td></tr>
 </tbody>
 </table>
+<p>The first attempts on <code>all_debug</code> are recorded for what they teach rather than as arms: the
+two-file command exceeds that partition's one-hour limit, the 64 GB request was OOM-killed mid-run
+(<code>AFTER_EXIT=137</code>, five passes), and a <code>git worktree add</code> for the base tree
+fails on a compute node because the repository mount is read-only there &mdash; the base tree is
+therefore extracted with <code>git archive</code> and given a <code>.git</code> pointer to the shared
+worktree gitdir, so <code>load_base_module</code>'s <code>git show &lt;rev&gt;:&lt;path&gt;</code>
+still resolves.</p>
+<p>Both arms show failures on this lane, and their progress strings agree at every position the
+after arm reached (<code>.....F.FF...F.FF</code> under both revisions), so nothing this node changed
+is a head-only failure anywhere the after arm got to. The failure ids are read from each arm's
+summary line. The CPU lane is known to carry rows that cross
+<a href="/nova/evidence/fragments/kernel-compile-barrier/edge-tangent-base-failures.html">device-qualified
+bounds</a> &mdash; <code>[second_residual]</code> at <code>3.370e-12</code> against <code>1e-13</code>
+and <code>[flux_line_moments]</code> at <code>1.021e-03</code> against <code>1e-09</code>, both of
+which pass on the GPU &mdash; and a CPU-lane arm cannot turn those green without a tolerance change.
+No tolerance was changed here.</p>
 </section>

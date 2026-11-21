@@ -250,6 +250,33 @@ at the repair head, in 19.8 s and 19.9 s. The size does not rise, and the repair
 changed line is inside the branch that only runs when a differential is passed, while the lowered
 program is the primal one.</p>
 
+<h4 id="edge-term-tangent-rows-arms">Both arms at the clause's budget: 24 of 26, then 26 of 26</h4>
+<p>The 300 s CPU arms cannot judge these rows at all: measured on <code>sirius</code> with the
+command the fence names, both arms print <code>10 failed, 16 passed</code> (6109.25 s at
+<code>999c9d5fe</code>, 6112.75 s at <code>37178a1d5</code>) and every one of the ten failures is
+<code>Failed: Timeout (&gt;300.0s) from pytest-timeout</code>. The slow identity rows and the
+compile rows never finish on that lane, so that pair of arms is an absence on both sides and is
+recorded as one.</p>
+<p>Run at the budget clause (1) names, on the titan P100, the same file separates cleanly:</p>
+<table>
+<caption><code>tests/biot/test_edge_term_tangents.py</code>, titan P100, <code>--timeout=1800</code>, one job per arm</caption>
+<thead>
+<tr><th>arm</th><th>revision</th><th>result</th></tr>
+</thead>
+<tbody>
+<tr><td>base</td><td><code>999c9d5fe6e84e9e2bfbf989ad0f79a989d7692c</code></td><td>2 failed, 24 passed in 5848.66 s. Failed: <code>test_tangent_matches_base_jvp[edge_terms]</code> and <code>test_truncated_tangent_fails_identity[edge_terms]</code>, both on <code>AssertionError: edge_terms: primal bits differ</code></td></tr>
+<tr><td>head</td><td><code>37178a1d5a5fd0415c44ca6c141a379cd90d2f63</code></td><td><strong>26 passed in 5756.45 s</strong>, <code>AFTER_GPU_EXIT=0</code></td></tr>
+</tbody>
+</table>
+<p>The head arm's own lines: <code>IDENTITY edge_terms primal_max_relative=0.000e+00
+tangent_max_relative=3.677e-12 bound=1e-09</code> with <code>covered_fraction=1.0000</code>;
+<code>TRUNCATION edge_terms max_relative=3.438e+05</code>; and the compile ratios
+<code>edge_construction 1.93</code>, <code>second_residual 2.79</code>, <code>channel_split
+2.13</code>, <code>edge_integrands 1.77</code>, <code>flux_line_moments 1.97</code>,
+<code>flux_and_moment_terms 1.88</code>, <code>edge_terms 1.91</code>, every one under the 3.0
+bound. The whole file, both target rows included, passes at the clause's budget with no tolerance
+moved.</p>
+
 <h4 id="edge-term-tangent-rows-attribution">Where each quantity first departs if the pin is kept</h4>
 <p>Measured eagerly on the CPU over the test's own 10 000-sample domain, comparing each construction
 field against the pinned module one at a time: for <code>edge_integrands</code> and

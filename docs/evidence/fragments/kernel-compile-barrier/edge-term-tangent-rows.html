@@ -90,7 +90,11 @@ compile-bound rows fail at the base as well and are outside this node's change.<
 </tbody>
 </table><p>Each of those eight fails on the 300 s per-test ceiling at
 <code>assert compile_ratio(...) &lt;= 3.0</code> on <em>both</em> arms, so no ratio is measured for
-them: they fail at the base as well and are outside this node's change. The rows that did finish give
+them: they fail at the base as well and are outside this node's change. The 300 s ceiling is
+pytest's configured default (<code>pyproject.toml</code>), not the 1,800 s clause (1) names; at that
+budget the same four rows of this file measure 1.76, 1.96, 1.87 and 1.92 against the 3.0 bound, so
+the absence was the ceiling's and the rows pass when the clause's own budget is used (see
+&ldquo;The other two done-when clauses, measured&rdquo; below). The rows that did finish give
 the lane's ratio calibration, all under the bound: <code>edge_construction</code> <code>1.73</code>
 at base and <code>1.75</code> at head, <code>second_residual</code> <code>2.70</code> and
 <code>2.72</code>, <code>channel_split</code> <code>1.47</code> and <code>1.49</code>,
@@ -100,8 +104,9 @@ at base and <code>1.75</code> at head, <code>second_residual</code> <code>2.70</
 at <code>1.588e-09</code> against <code>1e-09</code> on the H200 and on the P100. That figure is
 device-independent, not an artefact of the slower lane.</p>
 
-<h4 id="edge-term-tangent-rows-decision">Open decision for the lead: the <code>edge_terms</code> bound</h4>
-<p><code>test_tangent_matches_base_jvp[edge_terms]</code> is <strong>not passed</strong>. Its primal is
+<h4 id="edge-term-tangent-rows-decision">The <code>edge_terms</code> row at d6cf0cd7d, and its repair</h4>
+<p>As measured at <code>d6cf0cd7d</code>,
+<code>test_tangent_matches_base_jvp[edge_terms]</code> was <strong>not passed</strong>. Its primal was
 now bit-identical to the reference (<code>primal_max_relative=0.000e+00</code>) and its truncation
 control passes at <code>3.438e+05</code>, but its tangent reads <code>1.588e-09</code> against a
 <code>1e-09</code> bound with <code>covered_fraction=0.9999</code>, on the H200 and on the P100
@@ -109,14 +114,14 @@ alike. The account is cancellation, measured rather than argued: the excess is o
 entirely in the <code>vertical</code> component, whose reference magnitude there is
 <code>1.118e-06</code> while the two halves that form it are <code>_Edge.terms</code>
 <code>+1.533311</code> and <code>_Vertex.arsinh_terms</code> <code>-1.533522</code>; the difference is
-an absolute <code>1.6e-15</code>, about eleven ulps of those operands. Every intermediate above the
-sum agrees with AD at <code>0.000e+00</code> in value and tangent.</p>
-<p>No tolerance was changed anywhere: <code>SCAN_TOLERANCE</code> stays <code>1e-09</code>,
-<code>EXACT_TOLERANCE</code> <code>1e-13</code>, <code>EDGE_RESIDUAL_TOLERANCE</code>
-<code>1e-11</code>. The ruling needed is whether a normwise bound on a sum that cancels four to six
-decades is the right contract for this row; an absolute floor added to the comparison, or excluding
-the cancelled component from the norm, are the alternatives, and either is the lead's call rather than
-a worker's.</p>
+an absolute <code>1.6e-15</code>. The first reading of this wrote the excess on the sum's own
+rounding, because every <em>construction</em> intermediate checked then (level, offset, radius,
+ring_residual) agreed with AD exactly. That reading was incomplete: the corner layer's own
+<code>first</code> and <code>residual</code> tangents were one ulp off, which the section below
+measures and repairs. The row was not closed by widening the bound; no tolerance was changed at any
+point (<code>SCAN_TOLERANCE</code> 1e-09, <code>EXACT_TOLERANCE</code> 1e-13,
+<code>EDGE_RESIDUAL_TOLERANCE</code> 1e-11), and the repair makes the hand tangent reproduce the
+traced one's last bit.</p>
 <table>
 <caption>Rows at head <code>3675b6939</code>, one job, 19 selected, 23m07s, P100</caption>
 <thead>
@@ -159,38 +164,91 @@ treatments rather than drift. The measured boundary is exact: bit-identical thro
 <code>404c001f6</code>.</p>
 <p>The row's reference primal is therefore the present one, while the tangent reference remains
 <code>jax.jvp</code> of that primal, so the hand tangent is judged against automatic
-differentiation and never against itself; the file's 50-digit <code>_EDGE_REFERENCE_PROBE</code>
-still checks the integral independently. No tolerance changed. The re-pin converts a
+differentiation and never against itself. What the file's 50-digit
+<code>_EDGE_REFERENCE_PROBE</code> does <em>not</em> do is give this primal an absolute reference:
+<code>_near_edge_reference_rows</code> calls <code>_identity("second_residual")</code>, so the probe
+certifies the near-edge <code>second_residual</code> rows and not <code>edge_terms</code>' own bits,
+and a drift shared by <code>terms</code> and <code>arsinh_terms</code> would pass it. The row's bite
+is therefore the AD comparison below, the exact-intermediate evidence, and the truncation control,
+which refuses truncation by five decades; that limit is stated here rather than papered over. No
+tolerance changed. The re-pin converts a
 primal-bits failure into a tangent measurement and lets the truncation control reach its own
 assertion, where it refuses truncation by five decades.</p>
 
-<h4 id="edge-term-tangent-rows-residual">What is left: one sample at 1.588e-09, and why no arrangement closes it</h4>
-<p>The remaining excess is one sample of 10 000 (<code>covered_fraction=0.9999</code>). Sample 3582
-is the widest, 1.588e-09, and it is in the uniform block, not at a corner; samples 4970 and 1405
-follow at 8.8e-10 and 8.6e-10. Decomposed per component, <code>flux</code> and <code>radial</code>
-are exactly <code>0.000e+00</code> and the whole excess sits in <code>vertical</code>, whose
-reference magnitude there is <strong>1.118e-06</strong>: a relative 1.588e-09 is an absolute
-1.6e-15.</p>
-<p>The vertical tangent is <code>_Edge.terms + _Vertex.arsinh_terms</code>, and those two halves are
-of order 1.5 at that sample with opposite signs (measured at the widest CPU sample:
-<code>+1.533311</code> and <code>-1.533522</code> against a sum of <code>-2.1e-04</code>). A
-difference of 1.6e-15 between two such halves is about eleven ulps of the operands and at the floor
-of what double precision can reveal through their difference; the hand and the AD program round the
-halves' last bits differently and nothing in the arrangement can recover a bit that is not there.
-This is the same reading the <code>flux_line_moments</code> row already carries in
-<a href="/nova/evidence/fragments/kernel-compile-barrier/edge-tangent-base-failures.html">edge-tangent-base-failures</a>,
-where 1.021e-03 on the CPU arm sits beside 0.000e+00 on the H200 for a program that was not
-changed between the arms: the figure is round-off that moves with the device.</p>
-<p>Every intermediate above the sum is exact on this lane: <code>level</code>, <code>offset</code>,
-<code>radius</code> and <code>ring_residual</code> agree with their AD counterparts in both value
-and tangent at <code>0.000e+00</code>, and the <code>arsinh</code> half agrees to
-<code>1.4e-16</code>. The departure is therefore not attributable to a named intermediate: it
-appears only in the final vertical sum. A candidate repair was measured and withdrawn: the
-<code>padded</code> branch of <code>_EdgeReductionTangent.second</code> built three harmonic
-coefficients where <code>_oscillatory_primitive</code> returns four, but the fourth harmonic's
-weight is zero on every route that reaches the branch, so restoring the two missing coefficients
-changed no digit of any row (measured before and after on the same 10 000 samples) and was
-reverted rather than landed as an unproven change.</p>
+<h4 id="edge-term-tangent-rows-residual">The 1.588e-09 row: the corner layer's arsinh derivative, and the fix</h4>
+<p>The excess was one sample of 10 000 (<code>covered_fraction=0.9999</code>). Sample 3582 was the
+widest at 1.588e-09, in the uniform block rather than at a corner; samples 4970 and 1405 followed at
+8.8e-10 and 8.6e-10, and every one of the six samples above 2e-10 sits in the small-corner band.
+Per component, <code>flux</code> and <code>radial</code> were exactly <code>0.000e+00</code> and the
+whole excess sat in <code>vertical</code>, whose reference magnitude there is
+<strong>1.118e-06</strong>: a relative 1.588e-09 is an absolute 1.6e-15.</p>
+<p>Splitting the row into its two halves at those samples, on the measured lane, put the gap
+entirely in one of them. <code>_edge_integrands_tangent</code> agreed with
+<code>jax.jvp</code> of <code>_Edge.terms</code> at <code>0.000e+00</code> on every component and
+every listed sample, while <code>_arsinh_terms_tangent</code> differed by 1.2e-16 to 2.9e-16
+relative on its own magnitude. The vertical half is 6.70 in size and the sum is 1.118e-06, so one
+ulp on the half is a relative 1.5e-09 on the row: the row was measuring the last bit of the corner
+term, not an arrangement error anywhere upstream.</p>
+<p>The bisect at sample 3582, comparing each stage with <code>jax.jvp</code> of the same value call,
+found everything bit-identical up to and including the quotient tangent: <code>minus</code>
+19.7077412303051247, <code>plus</code> 19.7097801257073577, <code>quotient</code>
+1.31283222635091490e-03, <code>d_minus</code> -0.774930710220013252, <code>d_plus</code>
+-0.686994772406680498 and <code>d_quotient</code> 5.42100369705170448e-02. Only
+<code>d(2 atanh q)</code> differed, by one ulp: the hand formed
+<code>2*q_t/(1-q&sup2;)</code> and the traced rule, read from
+<code>jax/_src/lax/lax.py</code>, is <code>(1/(1+q)) * (q_t/(1-q))</code>. Measured against that
+rule on the 32 quadrature nodes that survive the column layout, the old association mismatched 24,
+and seven other associations mismatched 18 to 32; the traced ordering mismatched <strong>0</strong>.</p>
+<p>The fix is that ordering, in
+<a href="/nova/evidence/fragments/kernel-compile-barrier/edge-term-tangent-rows.html">commit
+<code>fe186d48e</code></a>: <code>_small_corner_arsinh</code> now forms
+<code>(1/(1+q)) * (q_t/(1-q))</code> when a differential is passed. Nothing else changes: the value
+path returns before that line, so no primal bit and no other row's value moves, and the tolerances
+are untouched (<code>SCAN_TOLERANCE</code> 1e-09, <code>EXACT_TOLERANCE</code> 1e-13,
+<code>EDGE_RESIDUAL_TOLERANCE</code> 1e-11).</p>
+<p>Measured after the fix on the titan P100, same 10 000 samples, the row that failed prints
+<code>IDENTITY edge_terms primal_max_relative=0.000e+00 tangent_max_relative=3.677e-12
+bound=1e-09 tangent_max_elementwise_relative=3.677e-12 covered_fraction=1.0000
+base_jvp_finite_fraction=1.0000 base_tangent_median_abs=1.406e+00 samples=10000</code>, and its
+control still prints <code>TRUNCATION edge_terms max_relative=3.438e+05</code>. The bound is met on
+every sample with a factor of 272 to spare, and the truncation control is unchanged, so the row
+still bites.</p>
+<p>Two repairs rejected earlier stay rejected, and are recorded so they are not re-tried: the
+<code>padded</code> branch of <code>_EdgeReductionTangent.second</code> builds three harmonics where
+<code>_oscillatory_primitive</code> returns four, but the fourth carries zero weight on every route
+that reaches the branch, so restoring the two missing coefficients changed no digit; and the
+quotient rule of <code>rangefunction._quotient_tangent</code> reordered to the div-jvp association
+changed no digit either, because the quotient's own tangent was already bit-identical at every
+listed sample (probes <code>repair_pieces.py</code> and <code>repair_quotient.py</code>).</p>
+
+<h4 id="edge-term-tangent-rows-clauses">The other two done-when clauses, measured</h4>
+<p>Clause (1) names a per-test timeout of 1,800 s, not pytest's configured 300 s, and the eight
+compile-bound rows were reported here as timed out at 300 s. Measured again on the titan P100 at the
+repair head <code>fe186d48e</code> with <code>--timeout=1800</code>, seven compile repeats per arm,
+the four rows of this file carry ratios rather than an absence:</p>
+<table>
+<caption>Compile-bound rows of <code>test_edge_term_tangents.py</code>, titan P100, <code>--timeout=1800</code></caption>
+<thead>
+<tr><th>row</th><th>primal CPU s</th><th>tangent CPU s</th><th>ratio</th><th>bound</th></tr>
+</thead>
+<tbody>
+<tr><td><code>test_tangent_compiles_within_bound[edge_integrands]</code></td><td>29.032</td><td>51.213</td><td><strong>1.76</strong></td><td>3.0</td></tr>
+<tr><td><code>[flux_line_moments]</code></td><td>19.988</td><td>39.245</td><td><strong>1.96</strong></td><td>3.0</td></tr>
+<tr><td><code>[flux_and_moment_terms]</code></td><td>33.441</td><td>62.512</td><td><strong>1.87</strong></td><td>3.0</td></tr>
+<tr><td><code>[edge_terms]</code></td><td>29.411</td><td>56.352</td><td><strong>1.92</strong></td><td>3.0</td></tr>
+</tbody>
+</table>
+<p>All four pass, so the 300 s ceiling was cutting a measurement that the clause's own budget
+allows; one row takes about 16 minutes and the three remaining about 50. The four
+<code>test_tangent_compiles_within_three_primals</code> rows of <code>test_vertex_term_tangents.py</code>
+were not re-measured in this node and are not claimed here.</p>
+<p>Clause (3) asks that the lowered StableHLO size of <code>production_point_batch</code> at 132 not
+rise. Measured with <code>scripts/prototypes/point_program_attribution/lowering_arm.py
+--block control --program production_point_batch --size 132</code>, which lowers without compiling:
+<strong>10,251,812 bytes</strong> at the base <code>999c9d5fe</code> and <strong>10,251,812 bytes</strong>
+at the repair head, in 19.8 s and 19.9 s. The size does not rise, and the repair cannot move it: the
+changed line is inside the branch that only runs when a differential is passed, while the lowered
+program is the primal one.</p>
 
 <h4 id="edge-term-tangent-rows-attribution">Where each quantity first departs if the pin is kept</h4>
 <p>Measured eagerly on the CPU over the test's own 10 000-sample domain, comparing each construction

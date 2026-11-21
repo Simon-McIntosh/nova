@@ -129,7 +129,7 @@ COMPARE_NO_JIT=1 JAX_PLATFORMS=cpu PYTHONPATH="$PWD:$PWD/tests/biot" \
 </thead>
 <tbody>
 <tr><td>baseline</td><td><code>999c9d5fe6e84e9e2bfbf989ad0f79a989d7692c</code></td><td><code>PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q tests/biot/test_edge_term_tangents.py tests/biot/test_vertex_term_tangents.py</code>, resolved over that revision's own tree</td><td>job 1334227 on <code>sirius</code>, 2h45m11s: <strong>16 failed, 32 passed</strong>, <code>BASE_EXIT=1</code></td></tr>
-<tr><td>after</td><td><code>204ea3185</code></td><td>the same command over this head</td><td>job 1334311 on <code>sirius</code>, 380 GB, <code>after-arm3-1334311.log</code>; the 120 GB attempt (job 1334228) was OOM-killed after thirteen rows</td></tr>
+<tr><td>after</td><td><code>a214f4698c27e99c629f78ec56a60f1fd9c62714</code></td><td>the same command over this head</td><td>job 1334311 on <code>sirius</code>, 380 GB, 2h31m35s: <strong>15 failed, 33 passed</strong>, <code>AFTER_EXIT=1</code>; the 120 GB attempt (job 1334228) was OOM-killed after thirteen rows</td></tr>
 </tbody>
 </table>
 <p>The first attempts on <code>all_debug</code> are recorded for what they teach rather than as arms: the
@@ -139,6 +139,16 @@ fails on a compute node because the repository mount is read-only there &mdash; 
 therefore extracted with <code>git archive</code> and given a <code>.git</code> pointer to the shared
 worktree gitdir, so <code>load_base_module</code>'s <code>git show &lt;rev&gt;:&lt;path&gt;</code>
 still resolves.</p>
+<p><strong>No head-only failure id.</strong> Comparing the two arms' failure lists, nothing appears
+after the change that was not already red at <code>999c9d5fe</code>, and one row leaves the list:
+<code>test_tangent_compiles_within_bound[second_residual]</code> failed at the baseline with
+<code>assert 3.050199417110749 &lt;= 3.0</code> and passes at head. The six identity identifiers fail
+on both arms, but for different reasons: at the baseline they reach their assertions and report
+<code>3.370e-12</code> and <code>1.021e-03</code> against CPU bounds, while at head each of them
+exceeds the file's own 300 s per-test ceiling on this lane, because the reference primal now also
+traces the present small-corner routes. That is a CPU compile-wall reading and not a value
+regression; the same identifiers measured on the P100 lane are in the first table, where
+<code>[edge_integrands]</code> and <code>[flux_and_moment_terms]</code> are <code>0.000e+00</code>.</p>
 <p>The baseline arm's sixteen failures fall in three groups, and none of them is a value
 regression this node introduced: ten are <code>test_tangent_compiles_within_bound</code> and
 <code>test_tangent_compiles_within_three_primals</code> rows, which are compile-wall ceilings on a

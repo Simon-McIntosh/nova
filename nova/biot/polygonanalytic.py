@@ -386,7 +386,13 @@ def _small_corner_arsinh(vertex, differential=None):
     value = ((paired * cosine**2) @ rule, paired @ rule)
     if differential is None:
         return value
-    d_paired = 2 * quotient.tangent / (1 - quotient.value**2)
+    # ``2 atanh q``'s derivative is formed in the order ``lax.atanh``'s own jvp
+    # rule uses -- ``(1/(1+q)) * (dq/(1-q))`` -- so the hand tangent rounds as
+    # the traced one does.  The corner layer's sum cancels four decades, where
+    # a one-ulp difference in this product is a relative 1.6e-09.
+    d_paired = 2 * (
+        (1 / (1 + quotient.value)) * (quotient.tangent / (1 - quotient.value))
+    )
     return value, ((d_paired * cosine**2) @ rule, d_paired @ rule)
 
 

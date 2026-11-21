@@ -12,7 +12,10 @@ reference re-pinned at <code>df0c53a10</code>, on the GPU lane available to it.<
 <code>fence program bwrap cannot run on 98dci4-gpu-0003.iter.org: looked at /usr/bin/bwrap
 (absent); the job's task was not started and the fence was not dropped</code> (jobs 1333126 and
 1333876, logs <code>h200-identity-rows-1.log</code> and
-<code>h200-rows-20261120T201850Z.log</code>). The same payload runs on the P100 rung, so every
+<code>h200-rows-20261120T201850Z.log</code>); a third attempt (job 1334393) put a copy of
+<code>bwrap</code> on <code>PATH</code> in the submit environment and was refused the same way,
+because the fence resolves <code>/usr/bin/bwrap</code> on the node rather than through the task's
+<code>PATH</code>. The same payload runs on the P100 rung, so every
 number below is a <strong>titan</strong> number on <code>98dci4-gpu-0002</code> (Tesla P100-PCIE-16GB,
 one card, two cores, 24 GB) and is read as one: it judges identities, not walls, and it must not
 be quoted as an H200 measurement. Both arms used a job-local

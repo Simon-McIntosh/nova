@@ -74,7 +74,7 @@ for cells in ${CELLS}; do
   run_log "${OUT}/compile-${cells}.log" "${PYTHON}" "${DRIVER}" compile \
     --cells "${cells}" --receipt "${OUT}/compile/${cells}.json"
   code=$?
-  printf 'COMPILE_STATUS_${cells}=%s\n' "${code}"
+  printf 'COMPILE_STATUS_%s=%s\n' "${cells}" "${code}"
   [[ "${code}" -ne 0 ]] && status=1
   grep -m1 'hlo_rematerialization' "${OUT}/compile-${cells}.log" \
     && printf 'REMEMAT_%s=yes\n' "${cells}" || printf 'REMEMAT_%s=none\n' "${cells}"
@@ -83,7 +83,7 @@ for cells in ${CELLS}; do
   run_log "${OUT}/buffers-${cells}.log" "${PYTHON}" "${DRIVER}" buffers \
     --dump "${dump}" --top 10 --receipt "${OUT}/buffers/${cells}.json"
   code=$?
-  printf 'BUFFERS_STATUS_${cells}=%s\n' "${code}"
+  printf 'BUFFERS_STATUS_%s=%s\n' "${cells}" "${code}"
   [[ "${code}" -ne 0 ]] && status=1
   grep -E 'BUFFER_TOTALS|BUFFER_LARGEST' "${OUT}/buffers-${cells}.log" || true
 done

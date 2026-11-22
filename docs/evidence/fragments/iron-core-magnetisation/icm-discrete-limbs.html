@@ -14,10 +14,21 @@
         WEST's iron is six discrete limbs, not a continuous ring. The
         axisymmetric treatment smears each limb over the full toroidal turn,
         which removes every azimuthal structure the limbs create. This record
-        rebuilds the limbs as one sixty-degree sector of uniform bricks, images
-        it through the six rotations and the up-down mirror, and reports the
-        midplane field behind a limb and between two limbs, and its toroidal
-        average against the axisymmetric limb field.
+        rebuilds one limb as uniformly magnetised bricks, images it through the
+        six rotations alone, and reports the midplane field behind a limb and
+        between two limbs, and its toroidal average against the axisymmetric
+        limb field.
+      </p>
+
+      <p>
+        <strong>The discrete field does not reproduce the axisymmetric limb
+        field.</strong> Its toroidal average's vertical component exceeds the
+        axisymmetric value by 80.0 to 80.6 % at the midplane and by 64.9 to
+        79.0 % half a metre off it, across the comparison window, and it comes
+        within 2 % at no radius. The criterion asks for 2 % everywhere. The limb
+        geometry, the negative control and the resolved field below all hold;
+        clause (2) of this node does not, and this record reports it as failed
+        rather than as a near-edge miss.
       </p>
 
       <table>
@@ -25,27 +36,38 @@
           <tr><th>quantity</th><th>value</th></tr>
         </thead>
         <tbody>
-          <tr><td>solve revision</td><td><code>f468c2742</code>, re-measured at <code>df8e71c6f</code></td></tr>
-          <tr><td>limb section</td><td>0.800 m toroidal, 1.200 m radial</td></tr>
-          <tr><td>limb extent</td><td>R 4.7965–5.9965 m, |Z| ≤ 2.4003 m</td></tr>
+          <tr><td>measurement revision</td><td><code>7762e7e84</code>; solve revision <code>f468c2742</code>, reused</td></tr>
+          <tr><td>limb section</td><td>0.800 m toroidal, 1.200 m radial, |Z| ≤ 2.4003 m</td></tr>
+          <tr><td>limb geometry decision</td><td><code>constant-width-from-inboard-join</code></td></tr>
           <tr><td>linear-basis cells</td><td>2245 total, 624 in the limb box</td></tr>
           <tr><td>solve</td><td>converged, 6 iterations, residual floor 1.535e-4</td></tr>
-          <tr><td>brick sector</td><td>2304 bricks at 0.10 m, imaged 12 times</td></tr>
-          <tr><td>sector normalisation</td><td>0.8528, so the sector carries the limb cells' iron dipole</td></tr>
+          <tr><td>brick sector</td><td>4608 bricks at 0.10 m per limb, spanning both halves of the midplane, imaged through six rotations only</td></tr>
+          <tr><td>cell-integrated limb dipole</td><td>−3.6962e6 A·m² per turn (axial)</td></tr>
+          <tr><td>brick dipole, as built</td><td>−3.6220e6 A·m², ratio 0.9799</td></tr>
+          <tr><td>brick dipole, each brick at its axis radius</td><td>ratio 0.99964</td></tr>
+          <tr><td>scale factor applied</td><td>none</td></tr>
+          <tr><td>upper / lower axial dipole</td><td>−2.1523e6 / −1.5439e6 A·m², ratio 1.3940 (312 cells each)</td></tr>
           <tr><td>limb moment M<sub>Z</sub></td><td>−1.4641e5 A/m (|M<sub>R</sub>| = 1.8 % of it)</td></tr>
         </tbody>
       </table>
+
+      <p>
+        The two dipoles agree to 2.0 % as built, and that residual is geometry
+        rather than bookkeeping: a brick at |y| &gt; 0 lies at a radius larger
+        than its own axis coordinate, so a straight 0.8 m bar carries slightly
+        less axial dipole per unit magnetisation than the curved section it
+        replaces. Sampling each brick at its axis radius isolates the
+        bookkeeping and returns 0.99964. No scale factor is applied anywhere;
+        the earlier 0.8528 is gone.
+      </p>
 
       <h2 id="icm-discrete-limbs-resolved">Resolved midplane field</h2>
 
       <p>
         Total |B| and the iron-only contribution on the midplane, at azimuth
-        zero (on a limb axis, "behind") and at 30° ("between"). The air field is
-        evaluated once in (R, Z) and resolved per azimuth, so the two columns
-        differ only by geometry. The iron-only column is the quantity that
-        carries the discrete structure: at the inner edge the limb's own field is
-        more than five times larger behind it than between limbs, and the
-        contrast decays to 1 % by 16 m.
+        zero (on a limb axis, "behind") and at 30° ("between"), from the coil
+        edge at 4.52 m to 16 m. The air field is evaluated once in (R, Z) and
+        resolved per azimuth, so the two columns differ only by geometry.
       </p>
 
       <table>
@@ -61,98 +83,138 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td>4.52</td><td>no</td><td>19.38</td><td>3.669</td><td>5.28</td><td>4.393</td><td>22.90</td></tr>
-          <tr><td>5.24</td><td>yes</td><td>12.53</td><td>3.278</td><td>3.82</td><td>19.59</td><td>4.050</td></tr>
-          <tr><td>5.96</td><td>yes</td><td>3.946</td><td>2.668</td><td>1.48</td><td>1.975</td><td>3.209</td></tr>
-          <tr><td>6.67</td><td>no</td><td>3.291</td><td>2.045</td><td>1.61</td><td>0.838</td><td>2.042</td></tr>
-          <tr><td>7.39</td><td>no</td><td>2.210</td><td>1.527</td><td>1.45</td><td>0.705</td><td>1.375</td></tr>
-          <tr><td>8.11</td><td>no</td><td>1.485</td><td>1.136</td><td>1.31</td><td>0.646</td><td>0.991</td></tr>
-          <tr><td>10.26</td><td>no</td><td>0.553</td><td>0.503</td><td>1.10</td><td>0.427</td><td>0.477</td></tr>
-          <tr><td>16.00</td><td>no</td><td>0.109</td><td>0.108</td><td>1.01</td><td>0.130</td><td>0.131</td></tr>
+          <tr><td>4.52</td><td>no</td><td>11.89</td><td>6.044</td><td>1.967</td><td>23.34</td><td>25.21</td></tr>
+          <tr><td>5.955</td><td>yes</td><td>7.537</td><td>4.288</td><td>1.758</td><td>2.941</td><td>1.622</td></tr>
+          <tr><td>7.39</td><td>no</td><td>2.826</td><td>2.419</td><td>1.168</td><td>0.291</td><td>0.487</td></tr>
+          <tr><td>8.82</td><td>no</td><td>1.362</td><td>1.350</td><td>1.008</td><td>0.245</td><td>0.254</td></tr>
+          <tr><td>10.26</td><td>no</td><td>0.770</td><td>0.802</td><td>0.960</td><td>0.209</td><td>0.177</td></tr>
+          <tr><td>13.13</td><td>no</td><td>0.327</td><td>0.345</td><td>0.950</td><td>0.118</td><td>0.101</td></tr>
+          <tr><td>16.00</td><td>no</td><td>0.172</td><td>0.179</td><td>0.961</td><td>0.068</td><td>0.061</td></tr>
         </tbody>
       </table>
 
       <p>
-        The brick field's radial component on the midplane is at most
-        6.49e-7 T: the up-down mirror makes B<sub>R</sub>(R, 0) vanish exactly,
-        and the brick superposition reproduces that. The axisymmetric limb field
-        at the same points carries a radial component of 6.44e-4 T at 6.67 m and
-        still 4.9e-6 T at 16 m, where its vertical component is 1.09e-4 T, so
-        the linear-basis representation does not preserve the midplane mirror.
-        That asymmetry is a property of the basis field, not of the limbs, and it
-        dominates the total-vector comparison below even where the vertical
-        component agrees to a fraction of a per cent.
+        The iron field is 1.76 times larger behind a limb than between two
+        limbs at the limb box's outer face, decays to parity by 8.8 m, and is
+        4 % weaker behind than between beyond 10 m, where the six limbs'
+        free-space return makes the on-axis point the further of the two from
+        the iron. This is clause (1): the azimuthal structure is resolved, and
+        the ratio between the two azimuths is the deliverable.
       </p>
+
+      <figure>
+        <img
+          src="/nova/figures/iron-core-magnetisation/icm-discrete-limbs/discrete-limbs.svg"
+          alt="Left: midplane iron field magnitude behind a limb and between two limbs against major radius, with the limb box edge marked. Right: the toroidal average's vertical component as a percentage difference from the axisymmetric limb field at Z = 0 and Z = 0.6, against a dotted 2 per cent band."
+        />
+        <figcaption>
+          Record <code>discrete-limbs-012</code>. Left: midplane iron |B| behind
+          a limb (blue) and between two limbs (grey) from 4.52 m to 16 m; the
+          dotted line is the limb box's outer face at 5.9965 m, and the axis is
+          logarithmic from 0.08 to 30 mT. Right: the toroidal average's
+          vertical component minus the
+          axisymmetric limb field, as a percentage of it, at the midplane and
+          0.6 m off it, against the 2 % band the criterion names. Both heights
+          sit near 80 % across the whole window.
+        </figcaption>
+      </figure>
 
       <h2 id="icm-discrete-limbs-average">Toroidal average against the axisymmetric field</h2>
 
       <p>
-        The toroidal average is taken over 96 azimuths on 53 radii, from 6.67 m
-        (the limb box's outer face at 5.9965 m plus a 0.5 m margin) out to 16 m.
-        The criterion asks for agreement within 2 %. The window it names starts
-        where the limb box ends plus 2 m, which is 8.1075 m, and holds 45 radii.
-      </p>
-
-      <p>
-        The first comparison was taken before the sector's moment was
-        normalised, and it failed: the average overstates the axisymmetric limb
-        field by 20.2 % at z = 0 and 18.3 % at z = 0.6, with a vertical ratio of
-        1.169 and 1.153. Two candidate causes were eliminated. Reducing the
-        linear state to cell values alone, dropping both in-plane gradients,
-        changes the axisymmetric limb field by at most 0.16 % beyond 2 m, so the
-        basis gradients explain none of the offset. Refining the brick grid does
-        not close it either: the sector dipole is 1.173 times the cell-integrated
-        dipole at 0.10 m, 1.147 at 0.05 m and 1.152 at 0.025 m, converging to
-        about 1.15 rather than to unity. With the same iron volume on both sides
-        (27.658 m³ against 27.648 m³, a ratio of 1.0004) and the same limb box,
-        the residual was in the moment bookkeeping, and the sector is therefore
-        scaled to the cell-integrated dipole of the limb cells (−3.6962e6 A·m²
-        per turn against the sector's −4.3344e6 A·m², factor 0.8528) and the
-        measurement repeated.
-      </p>
-
-      <p>
-        With the sector carrying the iron it represents, the amplitude offset is
-        gone and what remains is a near-field shape difference that decays with
-        radius:
+        The toroidal average is taken over 96 azimuths on 53 radii from 6.6725 m
+        (the limb box's outer face at 5.9965 m plus a 0.5 m margin) to 16 m. The
+        criterion's window starts 2 m beyond the limb, at 8.1075 m, and holds 45
+        of those radii. Every median below names which of the two sets it is
+        taken over: the <em>window</em> column is the 53 radii from 6.6725 m,
+        the <em>beyond</em> columns are the 45 radii from 8.1075 m.
       </p>
 
       <table>
         <thead>
           <tr>
             <th>height [m]</th>
-            <th>median vertical difference</th>
-            <th>max vertical difference</th>
-            <th>median vertical ratio</th>
-            <th>radii within 2 %</th>
-            <th>max vertical beyond 10 m</th>
+            <th>median vertical difference, window</th>
+            <th>median vertical difference, beyond</th>
+            <th>max vertical difference, beyond</th>
+            <th>median vertical ratio, beyond</th>
+            <th>radii within 2 %, beyond</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>0.0</td><td>0.37 %</td><td>2.18 % at 8.11 m</td><td>0.9973</td><td>44 of 45</td><td>0.68 %</td></tr>
-          <tr><td>0.6</td><td>2.02 %</td><td>6.74 % at 8.11 m</td><td>0.9836</td><td>26 of 45</td><td>3.04 %</td></tr>
+          <tr><td>0.0</td><td>80.19 %</td><td>80.14 %</td><td>80.50 % at 8.11 m</td><td>1.8014</td><td>0 of 45</td></tr>
+          <tr><td>0.6</td><td>77.41 %</td><td>77.85 %</td><td>78.96 % at 16.00 m</td><td>1.7785</td><td>0 of 45</td></tr>
         </tbody>
       </table>
 
       <p>
-        <strong>The criterion is met in the median and in the far field, and
-        not at the near edge of its window.</strong> The vertical component
-        agrees to 0.4 % in median at the midplane and to 0.04 % at 16 m in both
-        heights. It misses 2 % at the first radius of the window, 8.11 m, where
-        the discrete limbs are 7.1 % weaker than the smeared field at z = 0 and
-        13.6 % weaker at z = 0.6; at z = 0 every other radius of the window is
-        within 2 %, while at z = 0.6 the difference stays above 2 % out to
-        11.5 m.
+        <strong>Clause (2) fails by a factor of forty, at every radius.</strong>
+        At the midplane the vertical difference is 80.5 % at the window's first
+        radius, 80.3 % at 10.08 m and 79.98 % at 16.00 m, and it never leaves
+        the interval 80.0–80.6 % across all 53 radii. At 0.6 m it runs from
+        64.9 % at 6.67 m to 76.3 % at 10.08 m and 79.0 % at 16.00 m. The
+        total-vector difference has the same median, 80.2 % and 79.8 %. There is
+        no radius in the 53-radius set at which either height comes within 2 %,
+        so this is not a near-edge miss and the 2 % bound must not be widened to
+        absorb it.
       </p>
 
       <p>
-        Measured as a total vector the difference is larger, 4.5 % to 7.5 % in
-        median, and it is the basis asymmetry above that produces it: the radial
-        column is the axisymmetric basis component, which is 6.44e-4 T at
-        6.67 m and 4.9e-6 T at 16 m where the discrete field is below 1e-9 T.
-        That component is not a physical difference between a ring and six limbs
-        — the mirror symmetry forbids it in both — so the vertical component is
-        the measure of the criterion, and it is reported as such.
+        The earlier attempt in this node reported 2.18 % and 6.74 % maximum
+        vertical difference, and those numbers came from a model that no longer
+        exists. It carried the limb's upper half alone and imaged it through the
+        up-down mirror as well as the six rotations, and it scaled the sector by
+        0.8528 to force the dipole to match. Both parts are now known to be
+        wrong. The measured magnetisation is not up-down symmetric — the upper
+        half carries 1.394 times the lower half's axial dipole — so the mirror
+        is not a symmetry of the source, and with it in place the model's
+        midplane vertical field agreed with the axisymmetric field only because
+        the duplicated upper half replaced the weaker lower one. Removing the
+        mirror and the scale changes the discrete vertical field at 8.47 m from
+        1.1029e-3 T to 2.0251e-3 T, a factor 1.836, against an unchanged
+        axisymmetric 1.1222e-3 T.
+      </p>
+
+      <p>
+        Two figures in that earlier account were mislabelled as well, and both
+        belong to the superseded record. The 7.1 % and 13.6 % margin ratios it
+        quoted are at the window's first radius, 6.672 m, and not at 8.11 m,
+        where its deficits were 2.18 % and 6.74 %; and its median column mixed
+        sets, taking the median over all 53 radii while the same row's ratio and
+        its radius count were over the 45-radius window. Both errors are of the
+        same kind — a statistic reported without the set it was taken over. The
+        present record reports each median over one named set, and the tables
+        above say which.
+      </p>
+
+      <p>
+        That factor is where this node stops, and it is not closed. The sector
+        now carries the limb's own cell-integrated dipole to 2 % with nothing
+        scaled, so the doubling is not a moment-accounting error. It is either a
+        real consequence of the up-down asymmetry in the solved magnetisation,
+        which the axisymmetric reference must share and does not, or a defect in
+        how the brick field composes its six rotation images. The second is
+        testable and is not yet excluded: a single uniformly magnetised limb
+        expressed in the same brick grid gives a far field of 1.609e-3 T at
+        (16 m, 0.6 m) through the brick evaluator against 1.219e-3 T from an
+        independent point-dipole sum over the same bricks, and 2.439e-3 T with
+        the mirror images switched back on, which is twice the analytic value
+        for a sector that already spans both halves. Until that 1.32 factor is
+        resolved, the absolute scale of the discrete field is not established
+        and the 80 % above should be read as a disagreement of the brick
+        composition with the axisymmetric solve, not as a measured property of
+        WEST's iron.
+      </p>
+
+      <p>
+        A second, independent discrepancy points the same way. On the midplane
+        the axisymmetric limb field develops a radial component peaking at
+        6.44e-4 T, so neither model requires a vanishing midplane radial. The
+        discrete field's radial component at the first comparison radius is
+        1.11e-3 T behind a limb and 1.30e-4 T between two, which is a factor 1.7
+        above and 5 below the axisymmetric peak. Both components are non-zero
+        for the same reason — the solved magnetisation is not up-down symmetric
+        — and they are not consistent with one another.
       </p>
 
       <h2 id="icm-discrete-limbs-control">Negative control</h2>
@@ -169,67 +231,93 @@
           <tr><th>quantity</th><th>maximum [T]</th><th>mean [T]</th></tr>
         </thead>
         <tbody>
-          <tr><td>discrete iron behind − between</td><td>1.2456e-3</td><td>1.6237e-4</td></tr>
-          <tr><td>discrete total behind − between</td><td>1.2045e-3</td><td>1.5923e-4</td></tr>
+          <tr><td>discrete iron behind − between</td><td>1.1372e-3</td><td>1.0211e-4</td></tr>
+          <tr><td>discrete total behind − between</td><td>1.9623e-4</td><td>4.0830e-5</td></tr>
           <tr><td>smeared limbs behind − between</td><td>0.0</td><td>0.0</td></tr>
         </tbody>
       </table>
 
       <p>
         The smear difference is exactly zero, bit for bit, at every sampled
-        radius: the axisymmetric field is identical at both azimuths because it
-        has no azimuthal dependence. The discrete difference is 1.25e-3 T, far above
-        round-off, so the control passes and the
-        azimuthal structure the limbs create is real. This control also caught a
-        defect in an earlier pass, where the air field was being evaluated at
-        Cartesian ring coordinates in place of (R, Z) pairs; the smear difference
-        then read 0.0097 T instead of zero, and the fix is what makes it vanish.
+        radius, and the discrete difference is 1.14e-3 T, far above round-off.
+        Clause (3) holds.
       </p>
 
       <h2 id="icm-discrete-limbs-gate">Focused gate</h2>
 
       <p>
-        The magnetisation tests were run at the base revision
-        <code>b62734cdf482fa9bf8963412ef0bd5505f84b668</code> and again at
-        <code>138a0c8bfc176fea0499576c28b9f5b8f49f597b</code>, both over the
-        control-receipt, compare-only and in-vessel-fill selection. Both arms
-        report <code>7 failed, 1 passed, 93 deselected in 4.08s</code>, the same
-        seven identifiers in each, and those seven read the evidence tree that
-        was deleted with the retired storage root. No failure was added, and the
-        commits after the second arm touch only the measurement script and this
-        record, which no test imports.
+        Both arms were re-run as one job from separate <code>git archive</code>
+        trees, each with its own log naming the revision and the module the
+        interpreter imported. The base arm is
+        <code>661b8431187b0844a9fca7cb6f1867cf52a9286f</code>, substituted for
+        the fence's declared base <code>b62734cdf482fa9bf8963412ef0bd5505b84b668</code>,
+        which resolves to no object in this repository; the head arm is the
+        delivered head <code>bf8ad0101</code>.
+      </p>
+
+      <table>
+        <thead>
+          <tr><th>arm</th><th>revision</th><th>module imported</th><th>result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>base</td><td><code>661b84311</code></td><td><code>/tmp/mcintos-icm-arms-oj580k/base/nova/biot/magnetisation.py</code></td><td>7 failed, 1 passed, 93 deselected in 4.50 s</td></tr>
+          <tr><td>head</td><td><code>bf8ad0101</code></td><td><code>/tmp/mcintos-icm-arms-oj580k/head/nova/biot/magnetisation.py</code></td><td>7 failed, 1 passed, 93 deselected in 3.91 s</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        The two logs differ (md5 <code>bb0d73602ea5</code> against
+        <code>2c4edffdab7f</code>), each names its own tree's module, and the seven
+        failure identifiers are identical in both: they read the evidence tree
+        deleted with the retired storage root, and none is added.
+      </p>
+
+      <p>
+        The measurement and its representation helpers carry their own tests,
+        five in <code>tests/test_iron_discrete_limbs.py</code>, all passing in
+        3.26 s. Reverting the correction — the sector over the upper half imaged
+        with the mirror — makes exactly three of them fail
+        (<code>test_the_sector_spans_both_halves_of_the_limb_section</code>,
+        <code>test_the_sampled_bricks_carry_the_cell_dipole</code>,
+        <code>test_an_up_down_asymmetric_moment_survives_the_sampling</code>),
+        3 failed and 2 passed, so the checks that guard the correction redden
+        without it.
       </p>
 
       <h2 id="icm-discrete-limbs-followup">Follow-up</h2>
 
       <p>
-        Two questions are left open, and both are now specific rather than
-        open-ended.
+        One question is now precise and blocking, and two follow from it.
       </p>
 
       <p>
-        The first is the near edge of the comparison window. With the sector
-        carrying the iron it represents, the limbs are 7.1 % weaker than the
-        smeared field half a metre outside the limb box at the midplane, and
-        13.6 % weaker at z = 0.6, while the median and everything beyond 10 m sit
-        inside 2 %. That is the shape of a real difference between discrete limbs
-        and a ring in the near field rather than of a bookkeeping error: a ring
-        adds the six limbs' contributions coherently at every azimuth, where the
-        discrete geometry has a 30° gap, so the sector close to the iron is
-        expected to be the weaker of the two. Confirming that reading means
-        varying the azimuthal gap at a fixed moment, which this node did not run.
+        <strong>The brick evaluator's composition of its six rotation images.</strong>
+        A uniform limb gives 1.609e-3 T through the evaluator's six-rotation sum
+        and 1.219e-3 T from an independent point-dipole sum over the same bricks;
+        with the up-down mirror added, which a sector spanning both halves must
+        not use, it gives 2.439e-3 T, twice the analytic value. The evaluator is
+        shared with the earlier iron-limb-fill work, so its absolute scale
+        matters there too. This is the first thing the next node should settle,
+        and it is a self-contained numeric question: one brick, one point, one
+        analytic sum.
       </p>
 
       <p>
-        The second is the axisymmetric basis itself. Its midplane radial
-        component is 6.44e-4 T at 6.67 m and still 4.5 % of its own vertical
-        component at 16 m, where the up-down mirror requires it to be exactly
-        zero; the brick field reproduces that zero to 6.5e-7 T. The linear-basis
-        limb field therefore breaks a mirror its own geometry has, with a
-        near-field profile rather than a far-field one. That is a defect of the
-        axisymmetric representation independent of the discrete question, and it
-        is worth its own node: it touches every equilibrium the iron model
-        enters, not only the small window the six limbs subtend.
+        <strong>The up-down asymmetry of the solved magnetisation.</strong> The
+        upper half carries 1.394 times the lower half's axial dipole over equal
+        cell counts (312 each). If that is physical, the axisymmetric reference
+        must share it; if it is a convergence property of the linear solve, it
+        is a defect of the solve rather than of the discretisation. The
+        axisymmetric limb field's non-zero midplane radial component, 6.44e-3
+        relative to its vertical at 6.67 m, is the same question seen from the
+        other side.
+      </p>
+
+      <p>
+        <strong>The comparison's absolute scale.</strong> Once the evaluator is
+        settled, clause (2) can be re-measured without changing anything else:
+        the model, the record and the figure are all in place, and the figure
+        redraws from any record with one command.
       </p>
     </main>
   </body>

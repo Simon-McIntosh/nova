@@ -36,7 +36,7 @@ def measure(output):
     source = outline()
     limb = next(item for item in source.regions if item.kind == "limb")
     summary = json.loads((output / "summary.json").read_text())
-    radius = np.asarray(summary["resolved"]["radius"])
+    radius = np.asarray(summary["average_radius_m"])
     height = np.zeros_like(radius)
 
     cell_centroids = np.asarray(solution._mesh.centroids)

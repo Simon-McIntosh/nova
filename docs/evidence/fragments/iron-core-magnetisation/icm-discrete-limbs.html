@@ -179,6 +179,20 @@
         then read 0.0097 T instead of zero, and the fix is what makes it vanish.
       </p>
 
+      <h2 id="icm-discrete-limbs-gate">Focused gate</h2>
+
+      <p>
+        The magnetisation tests were run at the base revision
+        <code>b62734cdf482fa9bf8963412ef0bd5505f84b668</code> and again at
+        <code>138a0c8bfc176fea0499576c28b9f5b8f49f597b</code>, both over the
+        control-receipt, compare-only and in-vessel-fill selection. Both arms
+        report <code>7 failed, 1 passed, 93 deselected in 4.08s</code>, the same
+        seven identifiers in each, and those seven read the evidence tree that
+        was deleted with the retired storage root. No failure was added, and the
+        commits after the second arm touch only the measurement script and this
+        record, which no test imports.
+      </p>
+
       <h2 id="icm-discrete-limbs-followup">Follow-up</h2>
 
       <p>

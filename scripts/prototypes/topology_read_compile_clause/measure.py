@@ -387,16 +387,19 @@ def _buffer_assignment(path: Path) -> list[dict]:
 def buffers(arguments: argparse.Namespace) -> int:
     """Report the largest allocations of a dumped compile with its HLO source."""
     directory = Path(arguments.dump)
-    assignment_files = sorted(directory.rglob("*buffer-assignment.txt"))
     assignment_files = [
         path
-        for path in assignment_files
+        for path in sorted(directory.rglob("*buffer-assignment.txt"))
         if "buffer-assignment-values" not in path.name
     ]
+    # The read's own module, not the small conversion modules around it.
+    named = [path for path in assignment_files if "jit_read" in path.name]
+    assignment_files = named or assignment_files
     text_files = [
         path
         for path in sorted(directory.rglob("*.txt"))
         if "buffer-assignment" not in path.name
+        and (not named or "jit_read" in path.name)
     ]
     inventory = [
         {"path": str(path.relative_to(directory)), "bytes": path.stat().st_size}
@@ -413,7 +416,12 @@ def buffers(arguments: argparse.Namespace) -> int:
     metadata = {}
     for path in text_files:
         metadata.update(_instruction_metadata(path.read_text(errors="replace")))
-    records = _buffer_assignment(assignment_files[0])
+    candidates = [
+        (sum(row["bytes"] for row in rows), path, rows)
+        for path in assignment_files
+        for rows in (_buffer_assignment(path),)
+    ]
+    total_bytes, assignment, records = max(candidates, key=lambda row: row[0])
     for record in records:
         record["hlo"] = metadata.get(record["instruction"] or "", {})
         record["dtype"] = (
@@ -422,11 +430,11 @@ def buffers(arguments: argparse.Namespace) -> int:
     largest = sorted(records, key=lambda row: row["bytes"], reverse=True)
     receipt = {
         "dump": str(directory),
-        "assignment_file": str(assignment_files[0].relative_to(directory)),
+        "assignment_file": str(assignment.relative_to(directory)),
         "text_files": [str(path.relative_to(directory)) for path in text_files],
         "inventory": inventory,
         "allocation_count": len(records),
-        "total_bytes": sum(row["bytes"] for row in records),
+        "total_bytes": total_bytes,
         "largest": largest[: arguments.top],
     }
     if arguments.receipt:
@@ -441,7 +449,7 @@ def buffers(arguments: argparse.Namespace) -> int:
         ),
         flush=True,
     )
-    head = assignment_files[0].read_text(errors="replace").splitlines()
+    head = assignment.read_text(errors="replace").splitlines()
     print("ASSIGNMENT_HEAD=" + json.dumps(head[:8]), flush=True)
     return 0
 

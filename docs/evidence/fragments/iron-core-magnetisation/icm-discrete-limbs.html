@@ -246,13 +246,13 @@
       <h2 id="icm-discrete-limbs-gate">Focused gate</h2>
 
       <p>
-        Both arms were re-run as one job from separate <code>git archive</code>
-        trees, each with its own log naming the revision and the module the
-        interpreter imported. The base arm is
+        Both arms were re-run from separate <code>git archive</code> trees,
+        each log naming the revision it ran at, its tree, its command, and the
+        module the interpreter imported. The base arm is
         <code>661b8431187b0844a9fca7cb6f1867cf52a9286f</code>, substituted for
         the fence's declared base <code>b62734cdf482fa9bf8963412ef0bd5505b84b668</code>,
         which resolves to no object in this repository; the head arm is the
-        delivered head <code>bf8ad0101</code>.
+        delivered commit <code>efb50fa69</code>.
       </p>
 
       <table>
@@ -260,28 +260,30 @@
           <tr><th>arm</th><th>revision</th><th>module imported</th><th>result</th></tr>
         </thead>
         <tbody>
-          <tr><td>base</td><td><code>661b84311</code></td><td><code>/tmp/mcintos-icm-arms-oj580k/base/nova/biot/magnetisation.py</code></td><td>7 failed, 1 passed, 93 deselected in 4.50 s</td></tr>
-          <tr><td>head</td><td><code>bf8ad0101</code></td><td><code>/tmp/mcintos-icm-arms-oj580k/head/nova/biot/magnetisation.py</code></td><td>7 failed, 1 passed, 93 deselected in 3.91 s</td></tr>
+          <tr><td>base</td><td><code>661b8431187b0844a9fca7cb6f1867cf52a9286f</code></td><td><code>/tmp/mcintos-icm-base/nova/biot/magnetisation.py</code></td><td>7 failed, 1 passed, 93 deselected in 3.94s</td></tr>
+          <tr><td>head</td><td><code>efb50fa69</code></td><td><code>/tmp/mcintos-icm-head/nova/biot/magnetisation.py</code></td><td>7 failed, 1 passed, 93 deselected in 3.45s</td></tr>
         </tbody>
       </table>
 
       <p>
-        The two logs differ (md5 <code>bb0d73602ea5</code> against
-        <code>2c4edffdab7f</code>), each names its own tree's module, and the seven
-        failure identifiers are identical in both: they read the evidence tree
-        deleted with the retired storage root, and none is added.
+        Each arm resolves its own tree, so the two runs are of two different
+        revisions; the logs differ (md5 <code>06bb2c21c1f7</code> against
+        <code>f09a24026677</code>), and the seven failure identifiers are
+        identical sets: they read the evidence tree deleted with the retired
+        storage root, and none is added.
       </p>
 
       <p>
         The measurement and its representation helpers carry their own tests,
         five in <code>tests/test_iron_discrete_limbs.py</code>, all passing in
-        3.26 s. Reverting the correction — the sector over the upper half imaged
-        with the mirror — makes exactly three of them fail
+        3.26 s. The negative control reinstates the correction's defect in a copy
+        of the delivered tree — the sector over the upper half imaged with the
+        mirror — and reddens exactly three of them
         (<code>test_the_sector_spans_both_halves_of_the_limb_section</code>,
         <code>test_the_sampled_bricks_carry_the_cell_dipole</code>,
         <code>test_an_up_down_asymmetric_moment_survives_the_sampling</code>),
-        3 failed and 2 passed, so the checks that guard the correction redden
-        without it.
+        giving 3 failed and 2 passed, so the checks that guard the correction
+        redden without it.
       </p>
 
       <h2 id="icm-discrete-limbs-followup">Follow-up</h2>

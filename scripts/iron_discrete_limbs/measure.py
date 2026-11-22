@@ -255,6 +255,45 @@ def measure(record, output):
     record["bricks"] = dict(count=int(len(centres)), edge_m=record["brick_m"])
     print(f"BRICKS {len(centres)} at {record['brick_m']} m", flush=True)
 
+    # Sampling the cell moment at brick centres does not reproduce the cell
+    # integral when the magnetisation varies steeply within the limb, so the
+    # sector is scaled to carry the dipole of the iron it represents. Both legs
+    # are recorded, and the factor is applied to every component so the moment
+    # stays a vector.
+    limb_areas = np.asarray(solution._mesh.areas)[limb_cells]
+    limb_radius = limb_centroids[:, 0]
+    cell_dipole = (
+        2.0
+        * np.pi
+        * np.sum(
+            (limb_areas * fill[limb_cells] * limb_radius)[:, None] * iron_moment, axis=0
+        )
+    )
+    brick_dipole = 12.0 * record["brick_m"] ** 3 * moment.sum(axis=0)
+    scale = float(np.abs(cell_dipole[2]) / max(np.abs(brick_dipole[2]), 1e-30))
+    record["moment_normalisation"] = dict(
+        enabled=bool(record["normalise_moment"]),
+        cell_dipole_A_m2=cell_dipole.tolist(),
+        brick_dipole_A_m2=brick_dipole.tolist(),
+        unnormalised_ratio=float(
+            np.abs(brick_dipole[2]) / max(np.abs(cell_dipole[2]), 1e-30)
+        ),
+        scale=scale,
+    )
+    if record["normalise_moment"]:
+        moment = moment * scale
+    print(
+        "MOMENT "
+        + json.dumps(
+            {
+                "cell_dipole_A_m2": cell_dipole.tolist(),
+                "brick_dipole_A_m2": brick_dipole.tolist(),
+                "scale": scale,
+            }
+        ),
+        flush=True,
+    )
+
     def iron_cartesian(points):
         response = bricks.response(points + DISPLACEMENT, centres, half)
         field = MU0 * (response @ moment.reshape(-1)).reshape(-1, 3)
@@ -420,6 +459,12 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cell-size", type=float, default=0.10)
     parser.add_argument("--brick", type=float, default=0.10)
+    parser.add_argument(
+        "--normalise-moment",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="scale the brick sector to the iron dipole of the limb cells",
+    )
     parser.add_argument("--radius-max", type=float, default=16.0)
     parser.add_argument("--radius-count", type=int, default=65)
     parser.add_argument("--average-count", type=int, default=96)
@@ -445,6 +490,7 @@ def main():
         device=device.device_kind,
         cell_size_m=args.cell_size,
         brick_m=args.brick,
+        normalise_moment=args.normalise_moment,
         radius_max_m=args.radius_max,
         radius_count=args.radius_count,
         average_count=args.average_count,

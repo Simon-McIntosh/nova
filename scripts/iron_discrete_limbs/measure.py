@@ -53,6 +53,9 @@ MU0 = 4e-7 * np.pi
 BEHIND = 0.0
 BETWEEN = np.pi / 6.0
 ROUND_OFF = 1e-12
+# The closed form is singular exactly on a brick edge; displace every target by
+# about a micrometre so no sample lands there.
+DISPLACEMENT = np.array([1e-6, 2.3e-7, 1.7e-6])
 
 
 def save(path, record):
@@ -176,31 +179,46 @@ def measure(record, output):
     record["west_time_s"] = float(data["time"])
 
     started = perf_counter()
-    solution = iron.solve_magnetisation(
-        true["region"],
-        external,
-        b_field,
-        permeability,
-        cell_size=record["cell_size_m"],
-        fill_fraction=true["fill_fraction"],
-        cross_field_factor=true["cross_field_factor"],
-        basis="linear",
-        max_iterations=record["max_iterations"],
-        tolerance=record["tolerance"],
-    )
-    record["solve"] = dict(
-        cells=solution.cell_count,
-        converged=bool(solution.converged),
-        iterations=int(solution.iterations),
-        residual_history=list(solution.residual_history),
-        seconds=perf_counter() - started,
-        device=record["device"],
-    )
+    saved = output / "solution.pkl"
+    if record["reuse_solution"] and saved.is_file():
+        with saved.open("rb") as stream:
+            solution = pickle.load(stream)
+        record["solve"] = dict(
+            cells=solution.cell_count,
+            converged=bool(solution.converged),
+            iterations=int(solution.iterations),
+            residual_history=list(solution.residual_history),
+            seconds=None,
+            reused=True,
+            device=record["device"],
+        )
+    else:
+        solution = iron.solve_magnetisation(
+            true["region"],
+            external,
+            b_field,
+            permeability,
+            cell_size=record["cell_size_m"],
+            fill_fraction=true["fill_fraction"],
+            cross_field_factor=true["cross_field_factor"],
+            basis="linear",
+            max_iterations=record["max_iterations"],
+            tolerance=record["tolerance"],
+        )
+        record["solve"] = dict(
+            cells=solution.cell_count,
+            converged=bool(solution.converged),
+            iterations=int(solution.iterations),
+            residual_history=list(solution.residual_history),
+            seconds=perf_counter() - started,
+            reused=False,
+            device=record["device"],
+        )
+        with saved.open("wb") as stream:
+            pickle.dump(solution, stream)
     assert solution.converged, record["solve"]
     record["solve"]["residual_floor"] = float(solution.residual_history[-1])
     save(output / "summary.json", record)
-    with (output / "solution.pkl").open("wb") as stream:
-        pickle.dump(solution, stream)
 
     cell_centroids = np.asarray(solution._mesh.centroids)
     fill = np.asarray(solution.fill_fraction)
@@ -238,10 +256,17 @@ def measure(record, output):
     print(f"BRICKS {len(centres)} at {record['brick_m']} m", flush=True)
 
     def iron_cartesian(points):
-        response = bricks.response(points, centres, half)
-        return MU0 * (response @ moment.reshape(-1)).reshape(-1, 3)
+        response = bricks.response(points + DISPLACEMENT, centres, half)
+        field = MU0 * (response @ moment.reshape(-1)).reshape(-1, 3)
+        assert np.isfinite(field).all(), "brick field is not finite"
+        return field
 
     air = air_line(external, radius, height)
+    # The radial line crosses the limb section itself, where the closed-form
+    # brick field is dominated by its own near field and is singular exactly on
+    # a brick edge. The toroidal average is therefore taken in free space only.
+    average_radius = radius[radius > limb.bounds[2] + record["average_margin_m"]]
+    record["average_radius_m"] = average_radius.tolist()
 
     # 1. phi-resolved midplane |B| behind a limb and between two limbs.
     resolved = {}
@@ -261,6 +286,7 @@ def measure(record, output):
         print(f"RESOLVED {name} R0={radius[0]:.4f} R1={radius[-1]:.4f}", flush=True)
     record["resolved"] = dict(
         radius=radius.tolist(),
+        inside_limb=((radius >= limb.bounds[0]) & (radius <= limb.bounds[2])).tolist(),
         air_radial_T=air[:, 0].tolist(),
         air_vertical_T=air[:, 1].tolist(),
         **resolved,
@@ -272,7 +298,7 @@ def measure(record, output):
     for sample_height in record["heights_m"]:
         discrete = average_toroidal_field(
             iron_cartesian,
-            radius,
+            average_radius,
             np.array([sample_height]),
             count=record["average_count"],
         )
@@ -280,12 +306,14 @@ def measure(record, output):
             (discrete.radial, discrete.toroidal, discrete.vertical)
         )
         axisym_rz = limb_currents.field(
-            np.column_stack((radius, np.full_like(radius, sample_height)))
+            np.column_stack(
+                (average_radius, np.full_like(average_radius, sample_height))
+            )
         )
         axisym_field = np.column_stack(
-            (axisym_rz[:, 0], np.zeros(len(radius)), axisym_rz[:, 1])
+            (axisym_rz[:, 0], np.zeros(len(average_radius)), axisym_rz[:, 1])
         )
-        beyond = radius > limb.bounds[2] + record["agreement_offset_m"]
+        beyond = average_radius > limb.bounds[2] + record["agreement_offset_m"]
         difference = np.linalg.norm(discrete_field - axisym_field, axis=1)
         magnitude = np.maximum(np.linalg.norm(axisym_field, axis=1), 1e-30)
         vertical = np.abs(discrete.vertical - axisym_field[:, 2]) / np.maximum(
@@ -331,16 +359,18 @@ def measure(record, output):
     #    difference at all; the discrete limbs must exceed the round-off zero.
     smear_behind = axisymmetric_total(limb_currents, air, radius, height, BEHIND)
     smear_between = axisymmetric_total(limb_currents, air, radius, height, BETWEEN)
+    outside = radius > limb.bounds[2] + record["average_margin_m"]
     discrete_iron = np.abs(
         np.asarray(resolved["behind"]["iron_magnitude_T"])
         - np.asarray(resolved["between"]["iron_magnitude_T"])
-    )
+    )[outside]
     discrete_total = np.abs(
         np.asarray(resolved["behind"]["total_magnitude_T"])
         - np.asarray(resolved["between"]["total_magnitude_T"])
-    )
-    smear_difference = np.abs(smear_behind - smear_between)
+    )[outside]
+    smear_difference = np.abs(smear_behind - smear_between)[outside]
     record["control"] = dict(
+        outside_limb_mask=outside.tolist(),
         discrete_iron_max_difference_T=float(discrete_iron.max()),
         discrete_iron_mean_difference_T=float(discrete_iron.mean()),
         discrete_total_max_difference_T=float(discrete_total.max()),
@@ -395,6 +425,8 @@ def main():
     parser.add_argument("--average-count", type=int, default=96)
     parser.add_argument("--agreement-offset", type=float, default=2.0)
     parser.add_argument("--heights", type=float, nargs="+", default=[0.0, 0.6])
+    parser.add_argument("--average-margin", type=float, default=0.5)
+    parser.add_argument("--reuse-solution", action="store_true")
     parser.add_argument("--max-iterations", type=int, default=40)
     parser.add_argument("--tolerance", type=float, default=2e-4)
     args = parser.parse_args()
@@ -418,6 +450,8 @@ def main():
         average_count=args.average_count,
         agreement_offset_m=args.agreement_offset,
         heights_m=args.heights,
+        average_margin_m=args.average_margin,
+        reuse_solution=args.reuse_solution,
         max_iterations=args.max_iterations,
         tolerance=args.tolerance,
         phase="solving",

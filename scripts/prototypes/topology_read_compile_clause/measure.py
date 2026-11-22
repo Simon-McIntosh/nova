@@ -53,7 +53,7 @@ import jax  # noqa: E402
 
 TREE = Path(__file__).resolve().parents[3]
 
-READ_CELLS = (132, 300, 550)
+READ_CELLS = (24, 48, 96, 132, 300, 550)
 SECOND_BOUND = 60.0
 EXECUTABLE_BOUND = 50_000_000
 MEMORY_BOUND = 64 * (2**30)

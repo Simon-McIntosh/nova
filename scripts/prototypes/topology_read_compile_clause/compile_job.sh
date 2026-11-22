@@ -24,6 +24,7 @@ readonly DRIVER="${HERE}/measure.py"
 readonly PYTHON=/home/ITER/mcintos/Code/nova/.venv/bin/python
 readonly REVISION="$(git -C "${REPO}" rev-parse HEAD)"
 readonly CELLS="${NOVA_READ_CELLS:-132 300}"
+readonly XLA_EXTRA="${NOVA_XLA_EXTRA_FLAGS:-}"
 
 JOB_DIR="$(mktemp -d "/tmp/topology-read-buffers-${SLURM_JOB_ID:-$$}-XXXXXX")" || {
   printf 'SCRATCH_FAILED\nEXIT=2\n'
@@ -69,7 +70,7 @@ run_log() {
 for cells in ${CELLS}; do
   dump="${OUT}/dump-${cells}"
   export XLA_DUMP_DIR="${dump}"
-  export XLA_FLAGS="--xla_dump_to=${dump} --xla_dump_hlo_as_text --xla_dump_buffer_assignment_analysis --xla_dump_hlo_pass_re=after_optimizations"
+  export XLA_FLAGS="--xla_dump_to=${dump} --xla_dump_hlo_as_text --xla_dump_buffer_assignment_analysis --xla_dump_hlo_pass_re=after_optimizations ${XLA_EXTRA}"
   run_log "${OUT}/compile-${cells}.log" "${PYTHON}" "${DRIVER}" compile \
     --cells "${cells}" --receipt "${OUT}/compile/${cells}.json"
   code=$?

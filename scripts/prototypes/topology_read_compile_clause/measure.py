@@ -328,7 +328,9 @@ ALLOCATION_LINE = re.compile(r"^allocation (\d+): size (\d+)")
 DEFINED_AT = re.compile(r"defined at %([A-Za-z0-9_.-]+)")
 INSTRUCTION = re.compile(r"^\s*(?:ROOT\s+)?%([A-Za-z0-9_.-]+) = (.*)$", re.DOTALL)
 METADATA = re.compile(r"metadata=\{(.*)\}", re.DOTALL)
-METADATA_FIELD = re.compile(r'(op_name|source_file|source_line)="?([^",}]*)"?')
+METADATA_FIELD = re.compile(
+    r'(op_name|source_file|source_line|source_column)="?([^",}]*)"?'
+)
 
 
 def _instruction_metadata(dump_text: str) -> dict:
@@ -354,6 +356,19 @@ def _instruction_metadata(dump_text: str) -> dict:
                 record[field] = value
         table[name] = record
     return table
+
+
+def _source(hlo: dict) -> dict:
+    """Return the Python location an operation was traced from, when printed."""
+    file = hlo.get("source_file")
+    if not file:
+        return {}
+    return {
+        "file": file.rsplit("/", 1)[-1],
+        "path": file,
+        "line": int(hlo.get("source_line") or 0) or None,
+        "column": int(hlo.get("source_column") or 0) or None,
+    }
 
 
 def _buffer_assignment(path: Path) -> list[dict]:
@@ -398,9 +413,13 @@ def buffers(arguments: argparse.Namespace) -> int:
     text_files = [
         path
         for path in sorted(directory.rglob("*.txt"))
-        if "buffer-assignment" not in path.name
+        if ("before_optimizations" in path.name or "after_optimizations" in path.name)
+        and "buffer-assignment" not in path.name
         and (not named or "jit_read" in path.name)
     ]
+    # A later pass redefines an instruction with its own location, so the
+    # optimized text is read last.
+    text_files.sort(key=lambda path: "after_optimizations" in path.name)
     inventory = [
         {"path": str(path.relative_to(directory)), "bytes": path.stat().st_size}
         for path in sorted(directory.rglob("*buffer-assignment*.txt"))
@@ -427,6 +446,7 @@ def buffers(arguments: argparse.Namespace) -> int:
         record["dtype"] = (
             (record["shape"] or record["hlo"].get("shape", "")).split("[")[0] or None
         )
+        record["source"] = _source(record["hlo"])
     largest = sorted(records, key=lambda row: row["bytes"], reverse=True)
     receipt = {
         "dump": str(directory),
@@ -440,6 +460,23 @@ def buffers(arguments: argparse.Namespace) -> int:
     if arguments.receipt:
         Path(arguments.receipt).write_text(json.dumps(receipt, indent=2) + "\n")
     print("BUFFER_LARGEST=" + json.dumps(receipt["largest"], sort_keys=True), flush=True)
+    for rank, row in enumerate(receipt["largest"], start=1):
+        source = row["source"]
+        print(
+            "BUFFER_ROW rank=%d bytes=%d dtype=%s shape=%s instruction=%s "
+            "op_name=%s source=%s:%s"
+            % (
+                rank,
+                row["bytes"],
+                row["dtype"],
+                row["shape"],
+                row["instruction"],
+                row["hlo"].get("op_name"),
+                source.get("file"),
+                source.get("line"),
+            ),
+            flush=True,
+        )
     print(
         "BUFFER_TOTALS allocations=%d total_bytes=%d total_gib=%.2f"
         % (

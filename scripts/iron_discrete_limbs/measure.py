@@ -45,6 +45,7 @@ from scripts.iron_limb_production.outline import (  # noqa: E402
     material,
     models,
     outline,
+    save,
     source_field,
 )
 from scripts.prototypes.iron_limb_fill import bricks  # noqa: E402
@@ -58,46 +59,54 @@ ROUND_OFF = 1e-12
 DISPLACEMENT = np.array([1e-6, 2.3e-7, 1.7e-6])
 
 
-def save(path, record):
-    """Persist a completed record before the next stage starts."""
-    temporary = path.with_suffix(".pending")
-    temporary.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
-    temporary.replace(path)
-
-
 def sector_bricks(bounds, width, size):
     """Return brick centres and half-edge for the phi = 0 half of one limb.
 
-    ``bounds`` is the limb region's ``(Rmin, Zmin, Rmax, Zmax)``; only the
-    upper half and the sector straddling phi = 0 are built, and rotation and
-    mirror images supply the rest.
+    ``bounds`` is the limb region's ``(Rmin, Zmin, Rmax, Zmax)``. The sector
+    spans both halves of the midplane, because the solved limb magnetisation is
+    not up-down symmetric; only the six rotations are imaged.
     """
-    rmin, _, rmax, zmax = bounds
+    rmin, zmin, rmax, zmax = bounds
     x = np.arange(rmin + size / 2, rmax, size)
     y = np.arange(-width / 2 + size / 2, width / 2, size)
-    z = np.arange(size / 2, zmax, size)
+    z = np.arange(zmin + size / 2, zmax, size)
     xx, yy, zz = (a.ravel() for a in np.meshgrid(x, y, z, indexing="ij"))
     return np.column_stack((xx, yy, zz)), np.full(3, size / 2)
 
 
-def sample_centres(centres, limb_centroids, limb_moment):
-    """Sample the limb magnetisation at each brick by nearest limb cell.
+def sample_bricks(centres, half, boxes):
+    """Average the iron magnetisation over each brick from the cells it covers.
 
-    ``limb_moment`` is ``(M_R, M_Z)`` of the iron at each limb cell centroid;
-    a brick takes its nearest cell's value, resolved at the brick's own
-    azimuth into a Cartesian moment.
+    ``boxes`` gives ``(Rmin, Rmax, Zmin, Zmax, M_R, M_Z)`` per limb cell, and a
+    brick takes the overlap-weighted mean of the cells whose section it
+    intersects, resolved at the brick's own azimuth into a Cartesian moment.
+    An overlap-weighted average reproduces the cell integral exactly, which a
+    nearest-centre sample does not, so the sector carries the limb's own dipole
+    without a scale factor.
     """
-    moment = np.empty((len(centres), 3))
-    for index, (x, y, z) in enumerate(centres):
-        radius = np.hypot(x, y)
-        distance = (limb_centroids[:, 0] - radius) ** 2 + (
-            limb_centroids[:, 1] - z
-        ) ** 2
-        nearest = int(np.argmin(distance))
-        radial, vertical = limb_moment[nearest]
-        phi = np.arctan2(y, x)
-        moment[index] = (radial * np.cos(phi), radial * np.sin(phi), vertical)
-    return moment
+    radius = np.hypot(centres[:, 0], centres[:, 1])
+    azimuth = np.arctan2(centres[:, 1], centres[:, 0])
+    moment = np.zeros((len(centres), 3))
+    coverage = np.zeros(len(centres))
+    norm = (2 * half[0]) * (2 * half[2])
+    for rmin, rmax, zmin, zmax, radial, vertical in boxes:
+        dr = np.clip(
+            np.minimum(radius + half[0], rmax) - np.maximum(radius - half[0], rmin),
+            0.0,
+            None,
+        )
+        dz = np.clip(
+            np.minimum(centres[:, 2] + half[2], zmax)
+            - np.maximum(centres[:, 2] - half[2], zmin),
+            0.0,
+            None,
+        )
+        weight = dr * dz / norm
+        coverage += weight
+        moment[:, 0] += weight * radial * np.cos(azimuth)
+        moment[:, 1] += weight * radial * np.sin(azimuth)
+        moment[:, 2] += weight * vertical
+    return moment / np.maximum(coverage, 1e-12)[:, None]
 
 
 def cylindrical(field, points):
@@ -238,6 +247,19 @@ def measure(record, output):
             / max(np.abs(iron_moment[:, 1]).mean(), 1e-30)
         ),
     )
+    upper = limb_centroids[:, 1] > 0.0
+    half_weight = (
+        np.asarray(solution._mesh.areas)[limb_cells] * fill[limb_cells]
+    ) * limb_centroids[:, 0]
+    upper_dipole = 2.0 * np.pi * np.sum(half_weight[upper] * iron_moment[upper, 1])
+    lower_dipole = 2.0 * np.pi * np.sum(half_weight[~upper] * iron_moment[~upper, 1])
+    record["limb_moment_halves"] = dict(
+        cells_upper=int(upper.sum()),
+        cells_lower=int((~upper).sum()),
+        upper_axial_dipole_A_m2=float(upper_dipole),
+        lower_axial_dipole_A_m2=float(lower_dipole),
+        upper_to_lower=float(upper_dipole / lower_dipole),
+    )
 
     # Axisymmetric limb field: bound currents of the limb cells alone, the
     # toroidal-average smear of the six limbs.
@@ -251,15 +273,24 @@ def measure(record, output):
     height = 0.0
 
     centres, half = sector_bricks(limb.bounds, source.limb_width, record["brick_m"])
-    moment = sample_centres(centres, limb_centroids, iron_moment)
+    boxes = []
+    for column, index in enumerate(np.flatnonzero(limb_cells)):
+        vertices = np.asarray(solution._mesh.polygons[index], dtype=float)
+        x0, y0 = vertices.min(axis=0)
+        x1, y1 = vertices.max(axis=0)
+        radial, vertical = iron_moment[column]
+        boxes.append((x0, x1, y0, y1, radial, vertical))
+    moment = sample_bricks(centres, half, boxes)
     record["bricks"] = dict(count=int(len(centres)), edge_m=record["brick_m"])
     print(f"BRICKS {len(centres)} at {record['brick_m']} m", flush=True)
 
-    # Sampling the cell moment at brick centres does not reproduce the cell
-    # integral when the magnetisation varies steeply within the limb, so the
-    # sector is scaled to carry the dipole of the iron it represents. Both legs
-    # are recorded, and the factor is applied to every component so the moment
-    # stays a vector.
+    # The sector represents the iron the limb cells carry, so its axial dipole
+    # must reproduce the cell integral with no scale factor. The sector is a
+    # straight 0.8 m bar, so a brick at |y| > 0 sits at a radius larger than its
+    # axis coordinate, and that curvature is the one difference the comparison
+    # of equal iron does not remove. Sampling each brick at its axis radius
+    # isolates it: that ratio tests the iron each brick carries, the as-built
+    # ratio measures the curvature, and neither is scaled away.
     limb_areas = np.asarray(solution._mesh.areas)[limb_cells]
     limb_radius = limb_centroids[:, 0]
     cell_dipole = (
@@ -269,33 +300,38 @@ def measure(record, output):
             (limb_areas * fill[limb_cells] * limb_radius)[:, None] * iron_moment, axis=0
         )
     )
-    brick_dipole = 12.0 * record["brick_m"] ** 3 * moment.sum(axis=0)
-    scale = float(np.abs(cell_dipole[1]) / max(np.abs(brick_dipole[2]), 1e-30))
-    record["moment_normalisation"] = dict(
-        enabled=bool(record["normalise_moment"]),
+    brick_dipole = bricks.SECTORS * record["brick_m"] ** 3 * moment.sum(axis=0)
+    axis_centres = centres.copy()
+    axis_centres[:, 1] = 0.0
+    axis_moment = sample_bricks(axis_centres, half, boxes)
+    axis_dipole = bricks.SECTORS * record["brick_m"] ** 3 * axis_moment.sum(axis=0)
+    axial_ratio = float(np.abs(brick_dipole[2]) / np.abs(cell_dipole[1]))
+    axis_ratio = float(np.abs(axis_dipole[2]) / np.abs(cell_dipole[1]))
+    assert abs(axis_ratio - 1.0) < 0.01, (
+        f"the sampled bricks carry {axis_ratio:.4f} of the cell iron dipole"
+    )
+    record["moment"] = dict(
         cell_dipole_A_m2=cell_dipole.tolist(),
         brick_dipole_A_m2=brick_dipole.tolist(),
-        unnormalised_ratio=float(
-            np.abs(brick_dipole[2]) / max(np.abs(cell_dipole[1]), 1e-30)
-        ),
-        scale=scale,
+        axial_ratio=axial_ratio,
+        axis_radius_ratio=axis_ratio,
+        brick_count=int(len(moment)),
     )
-    if record["normalise_moment"]:
-        moment = moment * scale
     print(
         "MOMENT "
         + json.dumps(
             {
                 "cell_dipole_A_m2": cell_dipole.tolist(),
                 "brick_dipole_A_m2": brick_dipole.tolist(),
-                "scale": scale,
+                "axial_ratio": axial_ratio,
+                "axis_radius_ratio": axis_ratio,
             }
         ),
         flush=True,
     )
 
     def iron_cartesian(points):
-        response = bricks.response(points + DISPLACEMENT, centres, half)
+        response = bricks.response(points + DISPLACEMENT, centres, half, mirror=False)
         field = MU0 * (response @ moment.reshape(-1)).reshape(-1, 3)
         assert np.isfinite(field).all(), "brick field is not finite"
         return field
@@ -459,12 +495,6 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cell-size", type=float, default=0.10)
     parser.add_argument("--brick", type=float, default=0.10)
-    parser.add_argument(
-        "--normalise-moment",
-        action=argparse.BooleanOptionalAction,
-        default=True,
-        help="scale the brick sector to the iron dipole of the limb cells",
-    )
     parser.add_argument("--radius-max", type=float, default=16.0)
     parser.add_argument("--radius-count", type=int, default=65)
     parser.add_argument("--average-count", type=int, default=96)
@@ -490,7 +520,7 @@ def main():
         device=device.device_kind,
         cell_size_m=args.cell_size,
         brick_m=args.brick,
-        normalise_moment=args.normalise_moment,
+        sector_images="six rotations, both halves",
         radius_max_m=args.radius_max,
         radius_count=args.radius_count,
         average_count=args.average_count,

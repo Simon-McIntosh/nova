@@ -19,14 +19,19 @@ from pathlib import Path
 
 import numpy as np
 
-from scripts.iron_limb_production.outline import outline
+from scripts.iron_limb_production.outline import outline, save
 
 
-def save(path, record):
-    """Persist a completed record."""
-    temporary = path.with_suffix(".pending")
-    temporary.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
-    temporary.replace(path)
+def cell_values(coefficients):
+    """Return the coefficient state with the in-plane gradients removed.
+
+    Each cell carries a value and two in-plane gradients; a uniform brick
+    samples the value alone, so the reduction isolates what the gradients
+    contributes to the limb field.
+    """
+    reduced = np.array(coefficients, dtype=float)
+    reduced[:, :, 1:] = 0.0
+    return reduced
 
 
 def measure(output):
@@ -48,8 +53,7 @@ def measure(output):
     affine = (
         solution.bound_currents().set_currents(coefficients.reshape(-1)).field(points)
     )
-    value_only = coefficients.copy()
-    value_only[:, :, 1:] = 0.0
+    value_only = cell_values(coefficients)
     reduced = (
         solution.bound_currents().set_currents(value_only.reshape(-1)).field(points)
     )

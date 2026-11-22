@@ -89,13 +89,18 @@ def brick_tensor(offset: np.ndarray, half: np.ndarray) -> np.ndarray:
     return tensor
 
 
-def images():
-    """Yield (frame, moment map) for the twelve rotation and mirror images."""
+def images(mirror=True):
+    """Yield (frame, moment map) for the rotation and mirror images.
+
+    ``mirror=False`` yields the six rotations alone, for a sector that already
+    spans both halves of the midplane and whose magnetisation is not up-down
+    symmetric.
+    """
     for k in range(SECTORS):
         angle = 2 * np.pi * k / SECTORS
         c, s = np.cos(angle), np.sin(angle)
         rotation = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
-        for mirror in (1.0, -1.0):
+        for mirror in (1.0, -1.0) if mirror else (1.0,):
             frame = rotation @ np.diag([1, 1, mirror])
             # B_R is odd and B_Z even about the midplane, and M follows B.
             moment = rotation @ np.diag([mirror, mirror, 1.0])
@@ -103,10 +108,10 @@ def images():
 
 
 def _rows(task):
-    targets, centres, half, nodes = task
+    targets, centres, half, nodes, mirror = task
     rows = np.zeros((len(targets), 3, len(centres), 3))
     for node in nodes:
-        for frame, moment in images():
+        for frame, moment in images(mirror):
             offset = ((targets + node) @ frame)[:, None, :] - centres[None, :, :]
             rows += np.einsum(
                 "ab,tnbc,cd->tand",
@@ -127,15 +132,17 @@ def gauss_nodes(half, order):
     return grid * half
 
 
-def response(targets, centres, half, pool=None, nodes=None) -> np.ndarray:
+def response(targets, centres, half, pool=None, nodes=None, mirror=True) -> np.ndarray:
     """Return H at targets per sector magnetisation, shape (3T, 3N).
 
     With ``nodes`` the field is averaged over those offsets about each target,
     which tests the equation over the brick volume instead of at its centre.
+    With ``mirror=False`` only the six rotations are summed, for a sector that
+    spans both halves of the midplane.
     """
     nodes = np.zeros((1, 3)) if nodes is None else nodes
     tasks = [
-        (targets[start : start + 32], centres, half, nodes)
+        (targets[start : start + 32], centres, half, nodes, mirror)
         for start in range(0, len(targets), 32)
     ]
     rows = pool.map(_rows, tasks) if pool else map(_rows, tasks)

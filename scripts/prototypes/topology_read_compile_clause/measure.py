@@ -328,9 +328,9 @@ ALLOCATION_LINE = re.compile(r"^allocation (\d+): size (\d+)")
 DEFINED_AT = re.compile(r"defined at %([A-Za-z0-9_.-]+)")
 INSTRUCTION = re.compile(r"^\s*(?:ROOT\s+)?%([A-Za-z0-9_.-]+) = (.*)$", re.DOTALL)
 METADATA = re.compile(r"metadata=\{(.*)\}", re.DOTALL)
-METADATA_FIELD = re.compile(
-    r'(op_name|source_file|source_line|source_column)="?([^",}]*)"?'
-)
+METADATA_OP_NAME = re.compile(r'op_name="?([^",}\s]*)"?')
+METADATA_FILE = re.compile(r'source_file="([^"]*)"')
+METADATA_NUMBER = re.compile(r"(source_line|source_column|stack_frame_id)=(\d+)")
 
 
 def _instruction_metadata(dump_text: str) -> dict:
@@ -352,8 +352,15 @@ def _instruction_metadata(dump_text: str) -> dict:
             record["opcode"] = after.split(")")[0].split("(")[0].strip()
         metadata = METADATA.search(body)
         if metadata:
-            for field, value in METADATA_FIELD.findall(metadata.group(1)):
-                record[field] = value
+            text = metadata.group(1)
+            op_name = METADATA_OP_NAME.search(text)
+            if op_name:
+                record["op_name"] = op_name.group(1)
+            file = METADATA_FILE.search(text)
+            if file:
+                record["source_file"] = file.group(1)
+            for field, value in METADATA_NUMBER.findall(text):
+                record[field] = int(value)
         table[name] = record
     return table
 

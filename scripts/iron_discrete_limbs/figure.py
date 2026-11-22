@@ -74,13 +74,21 @@ def draw(path, target):
     left.set_yscale("log")
     left.set_xlim(radius[0] - 0.2, radius[-1] + 1.8)
     left.set_ylim(0.08, 30.0)
+    # Decade ticks alone: a log axis's minor labels crowd the left margin and
+    # read as a column through the canvas edge on this canvas.
+    left.set_yticks([0.1, 1.0, 10.0])
+    left.set_yticklabels(["0.1", "1", "10"])
+    left.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     left.set_xlabel(r"$R$ [m]", fontsize=16)
     left.set_ylabel(r"midplane iron $|B|$ [mT]", fontsize=16)
-    for name, column in (("behind", behind), ("between", between)):
+    for name, column, shift in (
+        ("behind", behind, 12.0),
+        ("between", between, -12.0),
+    ):
         left.annotate(
             name,
             xy=(radius[-1], column[-1]),
-            xytext=(6, 0),
+            xytext=(6, shift),
             textcoords="offset points",
             color=BEHIND if name == "behind" else BETWEEN,
             fontsize=14,
@@ -97,39 +105,40 @@ def draw(path, target):
     )
 
     trace_axes(right, style)
-    average_radius = np.array(record["average"]["average_radius_m"])
-    for sample, color, name in (
+    average_radius = np.array(record["average_radius_m"])
+    series = (
         ("0.000", MIDPLANE, r"$Z=0$"),
         ("0.600", OFF_MIDPLANE, r"$Z=0.6$ m"),
-    ):
+    )
+    for sample, color, name in series:
         sample_height = record["average"]["height_samples"][sample]
-        ratio = np.array(sample_height["discrete_vertical_T"]) / np.array(
-            sample_height["axisymmetric_vertical_T"]
-        )
-        right.plot(average_radius, ratio, color=color, linewidth=2.6)
-        right.annotate(
-            name,
-            xy=(average_radius[-1], ratio[-1]),
-            xytext=(6, 0),
-            textcoords="offset points",
-            color=color,
-            fontsize=14,
-            va="center",
-        )
-    for level in (1.0 - BAND, 1.0 + BAND):
+        percent = 100.0 * np.array(sample_height["vertical_relative_difference"])
+        right.plot(average_radius, percent, color=color, linewidth=2.6, label=name)
+    for level in (-100.0 * BAND, 100.0 * BAND):
         right.axhline(level, color=LIMIT, linewidth=1.2, linestyle=":")
+    right.axhline(0.0, color=LIMIT, linewidth=1.0)
+    right.axvline(edge, color=LIMIT, linewidth=1.2, linestyle=":")
     right.annotate(
         "2 % band",
-        xy=(average_radius[1], 1.0 + BAND),
+        xy=(average_radius[-1] - 1.0, 100.0 * BAND),
         xytext=(0, 4),
         textcoords="offset points",
         color=LIMIT,
         fontsize=14,
         va="bottom",
+        ha="right",
     )
     right.set_xlim(average_radius[0] - 0.1, average_radius[-1] + 2.6)
+    # A fresh locator on each axis, so no tick survives from the range the
+    # axes carried before these limits were set. ``prune`` drops the ticks a
+    # locator places just outside the view, whose labels otherwise draw
+    # clipped at the canvas edge.
+    right.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=5, prune="both"))
+    right.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=5, prune="both"))
+    left.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=6, prune="both"))
+    right.legend(frameon=False, fontsize=14, loc="upper right")
     right.set_xlabel(r"$R$ [m]", fontsize=16)
-    right.set_ylabel("discrete / axisymmetric vertical", fontsize=16)
+    right.set_ylabel("vertical difference [%]", fontsize=16)
 
     figure.tight_layout()
     verify(figure, (left, right))

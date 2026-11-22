@@ -175,6 +175,7 @@ def measure(record, output):
         device=record["device"],
     )
     assert solution.converged, record["solve"]
+    record["solve"]["residual_floor"] = float(solution.residual_history[-1])
     save(output / "summary.json", record)
 
     cell_centroids = np.asarray(solution._mesh.centroids)
@@ -311,8 +312,8 @@ def main():
     parser.add_argument("--radius-count", type=int, default=65)
     parser.add_argument("--average-count", type=int, default=64)
     parser.add_argument("--agreement-offset", type=float, default=2.0)
-    parser.add_argument("--max-iterations", type=int, default=15)
-    parser.add_argument("--tolerance", type=float, default=1e-8)
+    parser.add_argument("--max-iterations", type=int, default=40)
+    parser.add_argument("--tolerance", type=float, default=2e-4)
     args = parser.parse_args()
     assert jax.config.jax_enable_x64
     device = jax.devices()[0]

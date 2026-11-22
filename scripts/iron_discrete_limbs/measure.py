@@ -1,0 +1,346 @@
+"""Measure the field of WEST's six discrete iron limbs against their smear.
+
+The axisymmetric iron model replaces the six discrete return limbs by a ring
+whose toroidal fill fraction preserves the section per radian. That is right
+for the toroidal average far from the legs and wrong near them. This module
+solves the true flat outline once, takes the limb magnetisation, and rebuilds
+the six limbs from one sixty-degree sector of uniformly magnetised bricks (the
+closed-form brick tensor of the chapter prototype). It reports
+
+1. the phi-resolved midplane |B| along a radial line behind a limb (phi = 0)
+   and between two limbs (phi = pi/6),
+2. the toroidal average of the discrete six-limb field, compared with the
+   axisymmetric limb field beyond 2 m from the limbs, and
+3. the axisymmetric smear at phi = 0 and phi = pi/6, whose behind-versus-between
+   difference is a round-off zero that the discrete limbs must exceed.
+
+Run on one GPU allocation: ``python -m scripts.iron_discrete_limbs.measure
+--output <dir>``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import pickle
+import subprocess
+from pathlib import Path
+from time import perf_counter
+
+from nova.jax.config import configure_dtypes
+
+configure_dtypes()
+
+import jax  # noqa: E402
+import numpy as np  # noqa: E402
+
+from nova.biot import magnetisation as iron  # noqa: E402
+from nova.biot.toroidalaverage import average_toroidal_field  # noqa: E402
+from scripts.iron_limb_production.outline import (  # noqa: E402
+    DD_VERSION,
+    MACHINE,
+    SOURCE,
+    SOURCE_SHA256,
+    material,
+    models,
+    outline,
+    source_field,
+)
+from scripts.prototypes.iron_limb_fill import bricks  # noqa: E402
+
+MU0 = 4e-7 * np.pi
+BEHIND = 0.0
+BETWEEN = np.pi / 6.0
+ROUND_OFF = 1e-12
+
+
+def save(path, record):
+    """Persist a completed record before the next stage starts."""
+    temporary = path.with_suffix(".pending")
+    temporary.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
+    temporary.replace(path)
+
+
+def sector_bricks(bounds, width, size):
+    """Return brick centres and half-edge for the phi = 0 half of one limb.
+
+    ``bounds`` is the limb region's ``(Rmin, Zmin, Rmax, Zmax)``; only the
+    upper half and the sector straddling phi = 0 are built, and rotation and
+    mirror images supply the rest.
+    """
+    rmin, _, rmax, zmax = bounds
+    x = np.arange(rmin + size / 2, rmax, size)
+    y = np.arange(-width / 2 + size / 2, width / 2, size)
+    z = np.arange(size / 2, zmax, size)
+    xx, yy, zz = (a.ravel() for a in np.meshgrid(x, y, z, indexing="ij"))
+    return np.column_stack((xx, yy, zz)), np.full(3, size / 2)
+
+
+def sample_centres(centres, limb_centroids, limb_moment):
+    """Sample the limb magnetisation at each brick by nearest limb cell.
+
+    ``limb_moment`` is ``(M_R, M_Z)`` of the iron at each limb cell centroid;
+    a brick takes its nearest cell's value, resolved at the brick's own
+    azimuth into a Cartesian moment.
+    """
+    moment = np.empty((len(centres), 3))
+    for index, (x, y, z) in enumerate(centres):
+        radius = np.hypot(x, y)
+        distance = (limb_centroids[:, 0] - radius) ** 2 + (limb_centroids[:, 1] - z) ** 2
+        nearest = int(np.argmin(distance))
+        radial, vertical = limb_moment[nearest]
+        phi = np.arctan2(y, x)
+        moment[index] = (radial * np.cos(phi), radial * np.sin(phi), vertical)
+    return moment
+
+
+def cylindrical(field, points):
+    """Resolve a Cartesian field at points into ``(B_R, B_phi, B_Z)``."""
+    radius = np.hypot(points[:, 0], points[:, 1])
+    safe = np.where(radius > 0, radius, 1.0)
+    radial = (field[:, 0] * points[:, 0] + field[:, 1] * points[:, 1]) / safe
+    toroidal = (-field[:, 0] * points[:, 1] + field[:, 1] * points[:, 0]) / safe
+    return np.column_stack((radial, toroidal, field[:, 2]))
+
+
+def ring_points(radius, height, angle):
+    """Return Cartesian points on one azimuth along a radial line."""
+    return np.column_stack(
+        (radius * np.cos(angle), radius * np.sin(angle), np.full_like(radius, height))
+    )
+
+
+def axisymmetric_magnitude(currents, external, radius, height, angle):
+    """Return |B| of the axisymmetric limb field plus air on one azimuth."""
+    points = ring_points(radius, height, angle)
+    axisym = currents.field(np.column_stack((radius, np.full_like(radius, height))))
+    air = external(points[:, :2])
+    total = np.column_stack(
+        (
+            air[:, 0] + axisym[:, 0],
+            np.zeros(len(radius)),
+            air[:, 1] + axisym[:, 1],
+        )
+    )
+    return np.linalg.norm(total, axis=1)
+
+
+def measure(record, output):
+    """Solve the true outline and measure the six discrete limbs."""
+    assert SOURCE.is_file(), SOURCE
+    assert hashlib.sha256(SOURCE.read_bytes()).hexdigest() == SOURCE_SHA256
+    with SOURCE.open("rb") as stream:
+        data = pickle.load(stream)
+    external = source_field(data)
+    source = outline()
+    b_field, permeability = material(source)
+    true = models(source)["true"]
+    limb = next(item for item in source.regions if item.kind == "limb")
+
+    record["outline"] = dict(
+        source=str(MACHINE),
+        dd_version=DD_VERSION,
+        gap_input=source.gap_input,
+        limb_width_m=source.limb_width,
+        limb_depth_m=source.limb_depth,
+        limb_arm_gap_m=source.limb_arm_gap,
+        cross_field_factor=source.cross_field_factor,
+        regions=[item.name for item in source.regions],
+    )
+    record["limb"] = dict(name=limb.name, bounds=[float(v) for v in limb.bounds])
+    record["edge_radius_m"] = float(np.asarray(data.get("edge", [limb.bounds[0]]))[0])
+    record["west_source_sha256"] = SOURCE_SHA256
+    record["west_time_s"] = float(data["time"])
+
+    started = perf_counter()
+    solution = iron.solve_magnetisation(
+        true["region"],
+        external,
+        b_field,
+        permeability,
+        cell_size=record["cell_size_m"],
+        fill_fraction=true["fill_fraction"],
+        cross_field_factor=true["cross_field_factor"],
+        basis="linear",
+        max_iterations=record["max_iterations"],
+        tolerance=record["tolerance"],
+    )
+    record["solve"] = dict(
+        cells=solution.cell_count,
+        converged=bool(solution.converged),
+        iterations=int(solution.iterations),
+        residual_history=list(solution.residual_history),
+        seconds=perf_counter() - started,
+        device=record["device"],
+    )
+    assert solution.converged, record["solve"]
+    save(output / "summary.json", record)
+
+    cell_centroids = np.asarray(solution._mesh.centroids)
+    fill = np.asarray(solution.fill_fraction)
+    magnetisation = np.asarray(solution.magnetisation)
+    limb_cells = limb.covered(cell_centroids)
+    assert limb_cells.any(), "no limb cells on the true outline"
+    limb_centroids = cell_centroids[limb_cells]
+    iron_moment = magnetisation[limb_cells] / fill[limb_cells][:, None]
+    record["limb_cells"] = int(limb_cells.sum())
+    record["limb_moment_T"] = dict(
+        radial_mean=float(iron_moment[:, 0].mean()),
+        vertical_mean=float(iron_moment[:, 1].mean()),
+        radial_abs_mean=float(np.abs(iron_moment[:, 0]).mean()),
+        vertical_abs_mean=float(np.abs(iron_moment[:, 1]).mean()),
+        radius_m=float(np.linalg.norm(iron_moment, axis=1).mean()),
+        radial_to_vertical=float(
+            np.abs(iron_moment[:, 0]).mean() / max(np.abs(iron_moment[:, 1]).mean(), 1e-30)
+        ),
+    )
+
+    # Axisymmetric limb field: bound currents of the limb cells alone, the
+    # toroidal-average smear of the six limbs.
+    coefficients = np.asarray(solution.linear_coefficients).copy()
+    coefficients[:, ~limb_cells, :] = 0.0
+    limb_currents = solution.bound_currents().set_currents(coefficients.reshape(-1))
+
+    radius = np.linspace(
+        record["edge_radius_m"], record["radius_max_m"], record["radius_count"]
+    )
+    height = 0.0
+
+    centres, half = sector_bricks(
+        limb.bounds, source.limb_width, record["brick_m"]
+    )
+    moment = sample_centres(centres, limb_centroids, iron_moment)
+    record["bricks"] = dict(count=int(len(centres)), edge_m=record["brick_m"])
+    print(f"BRICKS {len(centres)} at {record['brick_m']} m", flush=True)
+
+    def iron_cartesian(points):
+        response = bricks.response(points, centres, half)
+        return MU0 * (response @ moment.reshape(-1)).reshape(-1, 3)
+
+    # 1. phi-resolved midplane |B| behind a limb and between two limbs.
+    resolved = {}
+    for name, angle in (("behind", BEHIND), ("between", BETWEEN)):
+        points = ring_points(radius, height, angle)
+        iron_field = cylindrical(iron_cartesian(points), points)
+        air = external(points[:, :2])
+        total = np.column_stack(
+            (
+                air[:, 0] + iron_field[:, 0],
+                iron_field[:, 1],
+                air[:, 1] + iron_field[:, 2],
+            )
+        )
+        resolved[name] = dict(
+            angle_rad=angle,
+            iron_magnitude_T=np.linalg.norm(iron_field, axis=1).tolist(),
+            total_magnitude_T=np.linalg.norm(total, axis=1).tolist(),
+        )
+        print(f"RESOLVED {name} R0={radius[0]:.4f} R1={radius[-1]:.4f}", flush=True)
+    record["resolved"] = dict(radius=radius.tolist(), **resolved)
+
+    # 2. Toroidal average of the discrete six-limb field against the
+    #    axisymmetric limb field.
+    discrete = average_toroidal_field(
+        iron_cartesian, radius, np.array([height]), count=record["average_count"]
+    )
+    discrete_field = np.column_stack(
+        (discrete.radial, discrete.toroidal, discrete.vertical)
+    )
+    axisym_rz = limb_currents.field(np.column_stack((radius, np.zeros_like(radius))))
+    axisym_field = np.column_stack((axisym_rz[:, 0], np.zeros(len(radius)), axisym_rz[:, 1]))
+    beyond = radius > limb.bounds[2] + record["agreement_offset_m"]
+    difference = np.linalg.norm(discrete_field - axisym_field, axis=1)
+    magnitude = np.maximum(np.linalg.norm(axisym_field, axis=1), 1e-30)
+    relative = difference / magnitude
+    record["average"] = dict(
+        discrete_radial_T=discrete.radial.tolist(),
+        discrete_toroidal_T=discrete.toroidal.tolist(),
+        discrete_vertical_T=discrete.vertical.tolist(),
+        residual_rms_T=discrete.residual_rms.tolist(),
+        axisymmetric_radial_T=axisym_field[:, 0].tolist(),
+        axisymmetric_vertical_T=axisym_field[:, 2].tolist(),
+        relative_difference=relative.tolist(),
+        beyond_offset_m=record["agreement_offset_m"],
+        beyond_mask=beyond.tolist(),
+        beyond_max_relative=float(relative[beyond].max()),
+        overall_max_relative=float(relative.max()),
+    )
+
+    # 3. Negative control: the smear has no behind-versus-between difference;
+    #    the discrete limbs must exceed the round-off zero.
+    smear_behind = axisymmetric_magnitude(limb_currents, external, radius, height, BEHIND)
+    smear_between = axisymmetric_magnitude(limb_currents, external, radius, height, BETWEEN)
+    discrete_difference = np.abs(
+        np.asarray(resolved["behind"]["total_magnitude_T"])
+        - np.asarray(resolved["between"]["total_magnitude_T"])
+    )
+    smear_difference = np.abs(smear_behind - smear_between)
+    record["control"] = dict(
+        discrete_max_difference_T=float(discrete_difference.max()),
+        discrete_mean_difference_T=float(discrete_difference.mean()),
+        smear_max_difference_T=float(smear_difference.max()),
+        smear_mean_difference_T=float(smear_difference.mean()),
+        exceeds_round_off=bool(discrete_difference.max() > ROUND_OFF),
+        smear_within_round_off=bool(smear_difference.max() <= ROUND_OFF),
+    )
+
+    record["phase"] = "complete"
+    save(output / "summary.json", record)
+    print(
+        "SUMMARY "
+        + json.dumps(
+            {
+                "solve": record["solve"],
+                "bricks": record["bricks"],
+                "beyond_max_relative": record["average"]["beyond_max_relative"],
+                "control": record["control"],
+            }
+        ),
+        flush=True,
+    )
+    return record
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--cell-size", type=float, default=0.08)
+    parser.add_argument("--brick", type=float, default=0.10)
+    parser.add_argument("--radius-max", type=float, default=16.0)
+    parser.add_argument("--radius-count", type=int, default=65)
+    parser.add_argument("--average-count", type=int, default=64)
+    parser.add_argument("--agreement-offset", type=float, default=2.0)
+    parser.add_argument("--max-iterations", type=int, default=15)
+    parser.add_argument("--tolerance", type=float, default=1e-8)
+    args = parser.parse_args()
+    assert jax.config.jax_enable_x64
+    device = jax.devices()[0]
+    assert device.platform == "gpu", device
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    module = Path(iron.__file__).resolve()
+    assert module.is_relative_to(Path.cwd().resolve()), module
+    args.output.mkdir(parents=True, exist_ok=True)
+    record = dict(
+        revision=revision,
+        module=str(module),
+        cwd=str(Path.cwd().resolve()),
+        command=" ".join([__file__, *__import__("sys").argv[1:]]),
+        device=device.device_kind,
+        cell_size_m=args.cell_size,
+        brick_m=args.brick,
+        radius_max_m=args.radius_max,
+        radius_count=args.radius_count,
+        average_count=args.average_count,
+        agreement_offset_m=args.agreement_offset,
+        max_iterations=args.max_iterations,
+        tolerance=args.tolerance,
+        phase="solving",
+    )
+    save(args.output / "summary.json", record)
+    print("PROVENANCE " + json.dumps(record), flush=True)
+    measure(record, args.output)
+
+
+if __name__ == "__main__":
+    main()

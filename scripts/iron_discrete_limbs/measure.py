@@ -507,7 +507,10 @@ def main():
     args = parser.parse_args()
     assert jax.config.jax_enable_x64
     device = jax.devices()[0]
-    assert device.platform == "gpu", device
+    # Only the solve is priced on a device here; a run that reuses a saved
+    # solution rebuilds the brick field, which is a numpy sum over a mesh.
+    if not args.reuse_solution:
+        assert device.platform == "gpu", device
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     module = Path(iron.__file__).resolve()
     assert module.is_relative_to(Path.cwd().resolve()), module

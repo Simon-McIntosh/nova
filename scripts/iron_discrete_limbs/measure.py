@@ -270,13 +270,13 @@ def measure(record, output):
         )
     )
     brick_dipole = 12.0 * record["brick_m"] ** 3 * moment.sum(axis=0)
-    scale = float(np.abs(cell_dipole[2]) / max(np.abs(brick_dipole[2]), 1e-30))
+    scale = float(np.abs(cell_dipole[1]) / max(np.abs(brick_dipole[2]), 1e-30))
     record["moment_normalisation"] = dict(
         enabled=bool(record["normalise_moment"]),
         cell_dipole_A_m2=cell_dipole.tolist(),
         brick_dipole_A_m2=brick_dipole.tolist(),
         unnormalised_ratio=float(
-            np.abs(brick_dipole[2]) / max(np.abs(cell_dipole[2]), 1e-30)
+            np.abs(brick_dipole[2]) / max(np.abs(cell_dipole[1]), 1e-30)
         ),
         scale=scale,
     )

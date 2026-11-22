@@ -250,6 +250,41 @@ at the repair head, in 19.8 s and 19.9 s. The size does not rise, and the repair
 changed line is inside the branch that only runs when a differential is passed, while the lowered
 program is the primal one.</p>
 
+<h4 id="edge-term-tangent-rows-h200">The H200 arm at the repair head: 26 of 26, <code>edge_terms</code> at 2.545e-14</h4>
+<p>Clause (2) names the H200, and no H200 arm existed after the repair, so the finding stood on the
+pre-repair tree. Measured now on <code>98dci4-gpu-0003</code> (an NVIDIA H200 NVL, one card, four
+cores, 32 GB), the whole file at the clause's 1,800 s budget, over each revision's own tree:</p>
+<table>
+<caption><code>tests/biot/test_edge_term_tangents.py</code>, H200, <code>--timeout=1800</code>, one job per arm</caption>
+<thead>
+<tr><th>arm</th><th>revision</th><th>job</th><th>result</th></tr>
+</thead>
+<tbody>
+<tr><td>base</td><td><code>999c9d5fe6e84e9e2bfbf989ad0f79a989d7692c</code></td><td>1337098</td><td>2 failed, 24 passed in 3330.53 s. Failed: <code>test_tangent_matches_base_jvp[edge_terms]</code> and <code>test_truncated_tangent_fails_identity[edge_terms]</code></td></tr>
+<tr><td>head</td><td><code>83374ed5e4fdfba7562890882e5a36db2eb239bd</code></td><td>1337031</td><td><strong>26 passed in 3424.98 s</strong>, <code>EXIT=0</code></td></tr>
+</tbody>
+</table>
+<p>The head arm's line for the row the finding names is
+<code>IDENTITY edge_terms primal_max_relative=0.000e+00 tangent_max_relative=2.545e-14
+bound=1e-09 tangent_max_elementwise_relative=2.545e-14 covered_fraction=1.0000</code>, against
+<code>1.588e-09</code> with <code>tangent_max_elementwise_relative=1.588e-09
+covered_fraction=0.9999</code> on the same node at the pre-repair <code>d6cf0cd7d</code> (job
+1334717). The other three rows of the clause read
+<code>edge_integrands 0.000e+00</code>, <code>flux_line_moments 1.000e-12</code> and
+<code>flux_and_moment_terms 0.000e+00</code>, every one under its bound with
+<code>covered_fraction=1.0000</code> and <code>primal_max_relative=0.000e+00</code>. All four pass on the H200, and the file's
+compile ratios there are <code>second_residual 2.69</code>, <code>channel_split 1.48</code>,
+<code>edge_integrands 1.70</code>, <code>flux_line_moments 1.99</code>,
+<code>flux_and_moment_terms 2.55</code> and <code>edge_terms 1.83</code>, all under 3.0.</p>
+<p>Both arms were submitted from a login-node shell rather than from inside the worker fence, and
+the reason is a node property rather than a preference: <code>98dci4-gpu-0003</code> has no
+<code>/usr/bin/bwrap</code> (probe job 1337029 printed
+<code>ls: cannot access '/usr/bin/bwrap': No such file or directory</code>), so a fenced submission
+there exits before pytest starts with
+<code>fence program bwrap cannot run on 98dci4-gpu-0003</code> and the job's task never runs. Every
+payload writes only inside its own <code>mktemp</code> directory on node-local disk and under
+<code>~/.cache</code>; nothing under <code>/work</code> is touched.</p>
+
 <h4 id="edge-term-tangent-rows-arms">Both arms at the clause's budget: 24 of 26, then 26 of 26</h4>
 <p>The 300 s CPU arms cannot judge these rows at all: measured on <code>sirius</code> with the
 command the fence names, both arms print <code>10 failed, 16 passed</code> (6109.25 s at

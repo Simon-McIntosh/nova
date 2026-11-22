@@ -149,7 +149,7 @@ def measure(record, output):
         regions=[item.name for item in source.regions],
     )
     record["limb"] = dict(name=limb.name, bounds=[float(v) for v in limb.bounds])
-    record["edge_radius_m"] = float(np.asarray(data.get("edge", [limb.bounds[0]]))[0])
+    record["edge_radius_m"] = float(np.asarray(data.get("edge", limb.bounds[0])).ravel()[0])
     record["west_source_sha256"] = SOURCE_SHA256
     record["west_time_s"] = float(data["time"])
 

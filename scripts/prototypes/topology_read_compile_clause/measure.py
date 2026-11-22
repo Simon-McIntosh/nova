@@ -491,6 +491,148 @@ def buffers(arguments: argparse.Namespace) -> int:
     return 0
 
 
+ITEM_BYTES = {
+    "pred": 1,
+    "s4": 1,
+    "u4": 1,
+    "s8": 1,
+    "u8": 1,
+    "f8e4m3fn": 1,
+    "f8e5m2": 1,
+    "s16": 2,
+    "u16": 2,
+    "f16": 2,
+    "bf16": 2,
+    "s32": 4,
+    "u32": 4,
+    "f32": 4,
+    "s64": 8,
+    "u64": 8,
+    "f64": 8,
+    "c64": 16,
+    "c128": 32,
+}
+
+
+def shape_bytes(shape: str | None) -> int | None:
+    """Return the bytes one value of a printed HLO shape occupies."""
+    if not shape or "[" not in shape:
+        return None
+    dtype, _, extent = shape.partition("[")
+    item = ITEM_BYTES.get(dtype)
+    if item is None:
+        return None
+    extent = extent.split("]")[0]
+    count = 1
+    for part in extent.split(","):
+        part = part.split("<=?")[-1].strip()
+        if not part:
+            continue
+        if part in ("?", "<=?"):
+            return None
+        try:
+            count *= int(part)
+        except ValueError:
+            return None
+    return count * item
+
+
+def demand(arguments: argparse.Namespace) -> int:
+    """Report where a dumped module's unfinished value demand is created.
+
+    The pre-optimization module is the read's whole dataflow before fusion and
+    rematerialization, so grouping it by traced source line names the
+    operation that creates the materialisation rather than the pass that
+    later moves it.
+    """
+    directory = Path(arguments.dump)
+    texts = [
+        path
+        for path in sorted(directory.rglob("*before_optimizations.txt"))
+        if arguments.module in path.name
+    ]
+    if not texts:
+        print("NO_PREOPT_MODULE dump=%s" % directory, flush=True)
+        return 1
+    groups = {}
+    instructions = 0
+    total = 0
+    for path in texts:
+        for name, record in _instruction_metadata(
+            path.read_text(errors="replace")
+        ).items():
+            size = shape_bytes(record.get("shape"))
+            if size is None:
+                continue
+            source = _source(record)
+            key = (
+                source.get("file"),
+                source.get("line"),
+                source.get("column"),
+                record.get("op_name"),
+            )
+            row = groups.setdefault(key, {"instructions": 0, "bytes": 0, "shapes": {}})
+            row["instructions"] += 1
+            row["bytes"] += size
+            shapes = row["shapes"]
+            shapes[record["shape"]] = shapes.get(record["shape"], 0) + 1
+            instructions += 1
+            total += size
+    ranked = sorted(
+        (
+            {
+                "file": key[0],
+                "line": key[1],
+                "column": key[2],
+                "op_name": key[3],
+                "instructions": row["instructions"],
+                "bytes": row["bytes"],
+                "largest_shapes": sorted(
+                    row["shapes"].items(), key=lambda pair: pair[1], reverse=True
+                )[:3],
+            }
+            for key, row in groups.items()
+        ),
+        key=lambda row: row["bytes"],
+        reverse=True,
+    )
+    receipt = {
+        "dump": str(directory),
+        "modules": [str(path.relative_to(directory)) for path in texts],
+        "instructions": instructions,
+        "total_bytes": total,
+        "largest": ranked[: arguments.top],
+    }
+    if arguments.receipt:
+        Path(arguments.receipt).write_text(json.dumps(receipt, indent=2) + "\n")
+    print(
+        "DEMAND_TOTAL instructions=%d total_bytes=%d total_gib=%.2f"
+        % (
+            receipt["instructions"],
+            receipt["total_bytes"],
+            receipt["total_bytes"] / 2**30,
+        ),
+        flush=True,
+    )
+    for rank, row in enumerate(receipt["largest"], start=1):
+        print(
+            "DEMAND_ROW rank=%d source=%s:%s bytes=%d gib=%.2f instructions=%d "
+            "op_name=%s shapes=%s"
+            % (
+                rank,
+                row["file"],
+                row["line"],
+                row["bytes"],
+                row["bytes"] / 2**30,
+                row["instructions"],
+                row["op_name"],
+                json.dumps(row["largest_shapes"]),
+            ),
+            flush=True,
+        )
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -501,16 +643,19 @@ def main() -> int:
         ("lower", lower_only, "build and lower one arm without compiling"),
         ("compile", compile_only, "compile one arm and record its memory analysis"),
         ("buffers", buffers, "report the largest dumped buffer allocations"),
+        ("demand", demand, "report the traced operations that carry a dump's demand"),
         ("check", check, "report whether load receipts meet the clause"),
     ):
         command = commands.add_parser(name, help=help_text)
         command.set_defaults(handler=handler)
         if name == "check":
             command.add_argument("--receipt", action="append", required=True)
-        elif name == "buffers":
+        elif name in ("buffers", "demand"):
             command.add_argument("--dump", required=True)
             command.add_argument("--top", type=int, default=10)
             command.add_argument("--receipt", default=None)
+            if name == "demand":
+                command.add_argument("--module", default="jit_read")
         else:
             command.add_argument("--cells", type=int, choices=READ_CELLS, required=True)
             if name != "lower":

@@ -2507,8 +2507,7 @@ class BiotMomentCoupling:
         first = jnp.einsum("nij,nj->ni", self.inverse_second_moment, values[:, 1:])
         return jnp.concatenate((values[:, :1], first), axis=1)
 
-    @jax.jit
-    def value_gradient(self, point, moments):
+    def _field_rows(self, point, moments, *, field_derivatives=False):
         from nova.biot.polygonanalytic import packed_analytic_moments
 
         rows = packed_analytic_moments(
@@ -2522,23 +2521,63 @@ class BiotMomentCoupling:
             self.centre.T,
             self.reflection_axis,
             self.reflection_partner,
+            field_derivatives=field_derivatives,
         )
         coefficient = self.coefficients(moments).T
-        value = jnp.sum(jnp.stack(rows[:3]) * coefficient)
-        radial_field = jnp.sum(jnp.stack(rows[3:6]) * coefficient)
-        vertical_field = jnp.sum(jnp.stack(rows[6:]) * coefficient)
+        return tuple(
+            jnp.sum(jnp.stack(rows[offset : offset + 3]) * coefficient)
+            for offset in range(0, len(rows), 3)
+        )
+
+    @jax.jit
+    def value_gradient(self, point, moments):
+        value, radial_field, vertical_field = self._field_rows(point, moments)
         gradient = 2 * jnp.pi * point[0] * jnp.stack((vertical_field, -radial_field))
         return value, gradient
 
     @jax.jit
     def evaluate(self, point, moments):
-        def gradient_with_value(target):
-            value, gradient = self.value_gradient(target, moments)
-            return gradient, (value, gradient)
-
-        hessian, (value, gradient) = jax.jacfwd(gradient_with_value, has_aux=True)(
-            point
+        value, radial, vertical, radial_radial, height_radial = self._field_rows(
+            point, moments, field_derivatives=True
         )
+        # Ray crossings use the packed contour, including horizontal edges and
+        # excluding padding. Ampere's law needs the local linear source density.
+        start_r, start_z, end_r, end_z = (self.edge[:, i] for i in range(4))
+        straddles = (start_z > point[1]) != (end_z > point[1])
+        height = end_z - start_z
+        crossing_r = start_r + (end_r - start_r) * (point[1] - start_z) / jnp.where(
+            height != 0.0, height, 1.0
+        )
+        inside = (
+            jnp.sum(
+                straddles & (point[0] < crossing_r) & ~jnp.signbit(self.weight), axis=0
+            )
+            % 2
+            == 1
+        )
+        basis = jnp.concatenate(
+            (jnp.ones_like(self.norm[:, None]), point - self.centre), axis=1
+        )
+        current = jnp.sum(
+            jnp.where(
+                inside,
+                jnp.abs(self.norm)
+                * jnp.sum(self.coefficients(moments) * basis, axis=1),
+                0.0,
+            )
+        )
+        mixed = -radial - point[0] * radial_radial
+        hessian = (
+            2
+            * jnp.pi
+            * jnp.array(
+                (
+                    (vertical + point[0] * (height_radial - current), mixed),
+                    (mixed, -point[0] * height_radial),
+                )
+            )
+        )
+        gradient = 2 * jnp.pi * point[0] * jnp.stack((vertical, -radial))
         return FieldJet(value, gradient, hessian)
 
 

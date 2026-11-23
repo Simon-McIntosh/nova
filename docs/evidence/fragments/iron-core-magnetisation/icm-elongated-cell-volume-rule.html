@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="docs-project" content="nova">
+  <meta name="reckon-type" content="evidence">
+  <meta name="plan-slug" content="icm-elongated-cell-volume-rule">
+  <meta name="plan-evidence-for" content="iron-core-magnetisation">
+  <meta name="plan-verifies" content="iron-core-magnetisation#s11">
+  <title>The elongated-cell bound violation and the near-pair rule that carries it | nova</title>
+</head>
+<body>
+<main class="plan-doc">
+  <h2 id="icm-elongated-cell-volume-rule-result">The elongated-cell bound violation and the near-pair rule that carries it</h2>
+  <!-- measured-result -->
+  <p>A thin iron strip meshed into cells that span 9.375&nbsp;mm across the
+  limb by 152.4&nbsp;mm along it (aspect 16.3, compactness 0.17) reads a
+  demagnetisation quotient of <strong>1.0014478</strong> under the delivered
+  interaction. That is 1.4&eacute;&minus;3 above the bound: a passive material
+  could gain energy. The excess is carried by the affine edge mutual's
+  <em>near</em> atom pairs, not by the volume rule; the near pairs now take a
+  node count drawn from the pair's elongation, and the same strip reads
+  <strong>0.9999998026</strong>.</p>
+  <table>
+    <thead><tr><th>strip (aspect 16.3, 18 cells)</th><th>quotient</th>
+    <th>eigen-residual</th></tr></thead>
+    <tbody>
+      <tr><td>delivered edge rule, 24 nodes on every near pair</td>
+      <td>1.0014477834787028</td><td>5.7&eacute;&minus;15</td></tr>
+      <tr><td>repaired rule</td><td>0.9999998026077648</td><td>8.2&eacute;&minus;16</td></tr>
+      <tr><td>uniform 9.375 x 76.2&nbsp;mm cells (aspect 8.1, 32 cells)</td>
+      <td>0.9999997916663145</td><td>1.2&eacute;&minus;15</td></tr>
+    </tbody>
+  </table>
+  <p>The aspect-8.1 row is why the violation is not a property of the cell
+  alone: at the WEST limb's own 8:1 proportions the delivered rule is already
+  below the bound, and the excess appears once the facing span crosses more
+  separations than that, as it does in the merged cells of the graded operator.
+  The violation grows with aspect: 1.00145 at 16.3, 1.10273 at 32.5, and 2.23
+  at 65.0 on the same 9.375&nbsp;mm strip. The repaired rule reads 0.99999980,
+  0.99999960 and 0.99999925 on those three, so the margin grows with the span
+  it has to resolve and stays on the right side of the bound.</p>
+
+  <h3 id="icm-elongated-cell-volume-rule-owner">Which entries carry the excess</h3>
+  <p>Every interaction term was swept with its own quadrature order on this
+  strip. The edge block falls from 1.00145 at 24 nodes to 0.99999998 at 32 and
+  0.999999999 at 48; the cross block and the volume block (<code>volume_mutual</code>'s
+  section order and <code>_volume_near_mask</code> with
+  <code>_VOLUME_NEAR_FACTOR = 8</code>) are flat to 1&eacute;&minus;6 across
+  their sweeps. So the carrier is the edge mutual's <code>near</code> split,
+  not the volume rule.</p>
+  <p>The mechanism is the shape of the integrand, not the rule's arithmetic. A
+  near atom pair whose atoms span many separations has a mutual-flux integrand
+  that is a ridge of width equal to the separation along each atom. A tensor
+  Gauss rule of <code>n</code> nodes along an atom of length <code>L</code>
+  resolves it only once <code>n &middot; separation / L</code> exceeds a few;
+  below that the rule aliases the ridge and the assembled form gains energy.
+  The delivered rule held <code>n = order</code> for every near pair, which is
+  right for a compact cell and wrong for a limb cell.</p>
+
+  <h3 id="icm-elongated-cell-volume-rule-repair">The repair</h3>
+  <p><code>_near_edge_nodes</code> draws each near pair's node count from the
+  ladder <code>(24, 32, 48, 64, 96, 128, 192, 256)</code> so that the facing span receives
+  <code>_EDGE_ATOM_RESOLUTION = 2</code> nodes per separation. The separation
+  is the true segment-to-segment distance (<code>_segment_separation</code>),
+  and only the non-adjacent near pairs move: the self, adjacent and far classes
+  keep their rules. On the strip 41&nbsp;% of the 480 near pairs step up, 180
+  to 48 nodes and 18 to 96.</p>
+
+  <h3 id="icm-elongated-cell-volume-rule-cost">What it costs</h3>
+  <p>Measured on the strip, the whole affine assembly goes from 22.7&nbsp;s to
+  27.3&nbsp;s, a factor 1.20, while the near-pair quadrature alone carries
+  2.69 times its former work. Estimated from cell geometry alone on the graded
+  16/80 WEST mesh (5&thinsp;864 cells, whose thin-limb cells are the same shape):
+  156&thinsp;000 near-pair evaluations become 420&thinsp;000. That mesh's
+  recorded assembly took 6&thinsp;784&nbsp;s, so the added work lands in the
+  tens of percent of the edge block and does not change the assembly's order.</p>
+
+  <figure>
+    <img src="/nova/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-against-cell-aspect.svg"
+         alt="Quotient against cell aspect for the delivered and repaired edge rule">
+    <figcaption>Quotient against cell aspect on the 9.375&nbsp;mm strip, one
+    curve for the delivered single-node-count rule and one for the repaired
+    rule, with the bound at 1. The lower panel reports the repaired margin
+    <code>1 &minus; q</code> in units of 1&eacute;&minus;7.</figcaption>
+  </figure>
+
+  <h3 id="icm-elongated-cell-volume-rule-control">The negative control</h3>
+  <p>The rule before the change fails the reproducer's bound test: the
+  pre-change tree with the test dropped in reports
+  <code>FAILED tests/test_biottiledassembly.py::test_the_edge_rule_holds_the_bound_on_elongated_cells</code>
+  and <code>EXIT=1</code>.</p>
+
+  <h3 id="icm-elongated-cell-volume-rule-suites">Both suite arms</h3>
+  <!-- suite arms filled from the arm logs -->
+</main>
+</body>
+</html>

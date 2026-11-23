@@ -1,0 +1,60 @@
+<section id="stored-state-reach-record">
+<h2>The reach sequence was not measured: the H200 never started the job and the titan fallback landed no arm</h2>
+<p>Section §2 asks for one batch job on the H200 — falling back to titan only when the H200 refuses — running
+fifteen arms beside the stored imas-efit states: the MAST-U stored solve, its positive-control continuation and
+one solve per fraction 1/64, 1/32, 1/16, 1/8, 1/4, 1/2 and 1 of the recorded displacement of
+<code>ff_prime_0</code> (index 2, negative 1e-4, <code>-0.16737319484313604</code> to
+<code>-0.16747319484313603</code>), each seeded from the last state that qualified under the positive control's
+policy, plus the two starting routes for TCV and ITER and the two negative-control arms. The arms were built and
+submitted; neither rung produced one. No fraction can therefore be stated, and the case verdicts are owed rather
+than marked reached or not reached.</p>
+
+<section id="stored-state-reach-h200">
+<h3>The H200 held all eight cards for the whole window</h3>
+<p>The H200 job submitted the same arm sequence through
+<code>scripts/prototypes/stored_state_refusals/submit.sh</code> with the shared machine store named by
+<code>--data-home /home/ITER/mcintos/.local/share</code>, one card and 1h45m: job 1338236, submitted at 04:33Z
+on <code>betelgeuse</code> under reservation <code>gpu_0003_grpA</code>. It never started and was cancelled at
+04:44Z. The node reported <code>AllocTRES=cpu=40,mem=1256G,gres/gpu=8</code> against <code>CfgTRES</code>
+<code>gres/gpu=8</code> at 04:26Z, 04:59Z and again at 06:14Z, its holders the unlimited-length jobs 1335832
+<code>ambix-router</code>, 1294597 <code>deepseek-v4-1-flash</code> on four cards, 1333793
+<code>mammoth_wemm</code> and 1333795 <code>qwen38_flash_next</code>, plus the four-hour job 1338267. A refusal
+that holds the queue without ever clearing is the H200 declining the shape, so the titan rung was taken.</p>
+</section>
+
+<section id="stored-state-reach-titan">
+<h3>Three titan jobs, no arm landed</h3>
+<p>Each titan rung ran the committed runner as one job with one process per card, each process persisting every
+arm as it lands and printing one <code>ARM</code> line per arm. The negative control, the fractions and the TCV
+and ITER routes were sharded inside the same allocation:</p>
+<table id="stored-state-reach-jobs"><thead><tr><th>job</th><th>shards</th><th>cards</th><th>wall asked</th><th>outcome</th></tr></thead><tbody>
+<tr><td>1338249</td><td>mastu; tcv; iter</td><td>3</td><td>2h15m</td><td>the payload read an unexpanded log name and died before the runner started; fixed in <code>0c7e719a2</code></td></tr>
+<tr><td>1338254</td><td>mastu; tcv; iter</td><td>3</td><td>2h15m</td><td>cancelled at 51 minutes 34 seconds with no arm</td></tr>
+<tr><td>1338360</td><td>mastu; tcv; iter; both mastu negatives</td><td>4</td><td>1h30m</td><td>reached its wall after 1 hour 30 minutes 14 seconds with no arm</td></tr>
+</tbody></table>
+<p>The reason is not a fault in the runner. On every shard the case reader completed — <code>mastu-inputs.json</code>
+and the profile audit were written at 05:40Z and each shard log carries the <code>CASE_INPUT</code> line with the
+fixture path, the 4.1.0 data dictionary and the profile audit — the machine store was a hit and each process
+held about 5.7 GB RSS at a fraction of a core while its GPU kernels ran. The persistent compilation cache grew
+from 428 entries at 05:17Z to 438 and took its last write at 06:25:50Z, so from 06:26Z the processes were inside
+the first solve rather than compiling, and by 06:56Z the first MAST-U arm had been in that solve for more than
+thirty minutes with neither a receipt nor the runner's <code>PUBLIC_FORWARD_REFUSAL</code> line written. The same
+stored solve took 660.63 s in §1's harness on the same card without the fitted-current binding, so the
+fitted-current construction this section's route requires is where the cost sits, and P100 fp64 at roughly a
+seventh of the H200's is the wrong device for it.</p>
+</section>
+
+<section id="stored-state-reach-evidence">
+<h3>Evidence and what the next run inherits</h3>
+<p>Runner <code>scripts/prototypes/stored_state_refusals/run_reach_sequence.py</code> at <code>1cda53347</code>,
+shard support in <code>scripts/prototypes/stored_state_refusals/submit.sh</code> at <code>0c7e719a2</code>. The
+latency was two hours and thirty-six minutes, from the H200 submission at 04:33Z to the titan job's wall at
+07:08:52Z. Each job's logs and payload are under the run directory's <code>reach-h200-test</code>,
+<code>reach-titan</code>, <code>reach-titan-2</code> and <code>reach-titan-3</code>; every shard log's first lines
+name the revision, worktree, shard selection, <code>CUDA_VISIBLE_DEVICES</code> value and command, and the
+per-arm receipts the runner writes are <code>measurement/shard&lt;n&gt;/&lt;label&gt;.json</code> beside that
+directory's <code>measurement.json</code> — absent here because no arm reached its record. The shared machine
+store and both compiled program sets are warm for the next run; a resumption on the H200 repeats the arms and
+nothing else.</p>
+</section>
+</section>

@@ -154,24 +154,32 @@
   projection without clamping it to the segment. A foot outside the segment
   reported zero on any two atoms whose lines met &mdash; including collinear
   neighbours a cell apart and perpendicular neighbours meeting beyond both
-  spans &mdash; so a population that is nowhere near singular requested the
-  largest node count the ladder holds. Clamping the projection to
-  <code>[0, 1]</code> leaves the four endpoint distances a bound on the segment
-  distance and leaves zero only where an endpoint genuinely lies on the other
-  atom. After the clamp the shell reports <strong>zero</strong> zero-separation
-  near pairs, and the smallest true separation is 1.85&nbsp;&micro;m against a
-  median of 63.4&nbsp;mm.</p>
+  spans &mdash; though their nearest points are 40&nbsp;mm apart. Clamping the
+  projection to <code>[0, 1]</code> leaves the four endpoint distances a bound
+  on the segment distance and leaves zero only where an endpoint genuinely lies
+  on the other atom. After the clamp the shell reports <strong>zero</strong>
+  zero-separation near pairs, and the smallest true separation is
+  1.85&nbsp;&micro;m against a median of 63.4&nbsp;mm.</p>
+  <p>What the misreport cost was not work. <code>_near_edge_nodes</code> takes a
+  zero separation to mean a pair the Duffy classes own and leaves it at the
+  caller's order, so those 2&thinsp;791 pairs were integrated at 24 nodes like
+  any compact pair. The near-class quadrature work is 1.137 times the delivered
+  rule's both before and after the clamp, and at most eight pairs change rung,
+  four to 32 nodes and four to 48. The defect was in the number the rule read rather than
+  in the node count it chose, and a zero there would mislead any later caller
+  that used the separation &mdash; the raise test cannot tell a pair that
+  touches from one whose infinite lines merely meet.</p>
   <p>So no pair needed routing to a class that integrates a singularity
   exactly: the self and adjacent classes were already correct, and the
   collinear-overlap split was already handing overlapping atoms to the adjacent
-  class. The 2&thinsp;791 were a measurement defect in the near/far split, and
-  the repair for them was to measure separation correctly, not to raise a node
-  count.</p>
+  class. The 2&thinsp;791 were a measurement defect, and the repair for them was
+  to measure separation correctly, not to raise a node count.</p>
 
   <h3 id="icm-elongated-cell-volume-rule-rungs">The top rung, and whether any pair needs more</h3>
   <p>After the clamp the same shell raises 358 of its 76&thinsp;412 near pairs
-  (0.47&nbsp;%), and the near-class quadrature work is <strong>1.14</strong>
-  times the delivered value &mdash; against 15.13 before it. The raised
+  (0.47&nbsp;%), and the near-class quadrature work is <strong>1.137</strong>
+  times the delivered rule's, the same to three decimals as before the clamp.
+  The raised
   population is thin, and the highest rungs carry few pairs: 108 go to 32
   nodes, 78 to 48, 36 to 64, 20 to 96, 24 to 128, 28 to 192 and 64 to 256.</p>
   <p>Forty-eight pairs ask for more than 256 nodes; they are the pairs with the
@@ -183,9 +191,9 @@
   (8.99&nbsp;&times;&nbsp;10<sup>&minus;12</sup> over the flattened set), and
   512 against 768 by 1.8&nbsp;&times;&nbsp;10<sup>&minus;14</sup>, so 512 is
   converged and the clamp costs at most 2&nbsp;&times;&nbsp;10<sup>&minus;11</sup>
-  relative on 0.06&nbsp;% of the population. That is five orders below the
-  operator shift under judgement below and cannot move the bound, so the ladder
-  is unchanged and extending it is recorded as a follow-on rather than taken
+  relative on 0.06&nbsp;% of the population, nearly four orders below the
+  operator shift judged below, and cannot move the bound. The ladder is
+  unchanged, and extending it is recorded as a follow-on rather than taken
   here.</p>
   <figure>
     <img src="/nova/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/near-pair-nodes-compact-shell.svg"

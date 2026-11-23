@@ -24,9 +24,11 @@
   <strong>0.9999998026</strong>. The repair is not sufficient at every aspect
   measured: at 12:1 both rules stand above the bound (1.0000033 delivered,
   1.0000159 repaired) although a uniform 48-node sweep of the same mesh reads
-  0.9999999997, so the departure is the 24-node rule's own quadrature error
-  rather than a material excess, and the ladder's pair selection does not
-  reach it.</p>
+  0.9999999997 and 96 nodes 0.99999999998. The departure is therefore the
+  24-node rule's own quadrature error rather than a comment on the material, and
+  the ladder does not reach it: at that aspect it raises only 92 of the mesh's
+  1&thinsp;409 near pairs, to 32 nodes each, leaving 1&thinsp;317 at 24, and the
+  partly raised operator reads further above the bound than the unraised one.</p>
   <table>
     <thead><tr><th>case</th><th>quotient</th>
     <th>eigen-residual</th></tr></thead>
@@ -65,7 +67,9 @@
   1.2&nbsp;&times;&nbsp;10<sup>&minus;9</sup> and 3.1&nbsp;&times;&nbsp;10<sup>&minus;10</sup>
   above the bound with no pair raised, so that departure is carried by the
   assembly's own quadrature consistency rather than by the near-pair rule under
-  repair. From aspect 16.3 upward the delivered rule crosses the bound and the
+  repair; the uniform sweep on the 8.1 mesh bears that out, reading
+  0.9999999996 at 48 nodes and 0.99999999998 at 96, both inside the bound. From
+  aspect 16.3 upward the delivered rule crosses the bound and the
   repaired rule does not: 1.0014 at 16.3, 1.10 at 32.5, 2.23 at 65 and 8.16 at
   130 against 0.99999980, 0.99999960, 0.99999926 and 0.9966. The margin at 130
   is 3.4&nbsp;&times;&nbsp;10<sup>&minus;3</sup>, and it is the smallest
@@ -76,12 +80,20 @@
   repaired rule 1.0000158978 (1.6&nbsp;&times;&nbsp;10<sup>&minus;5</sup>).
   Raising node counts therefore does not close this case; the excess survives
   the ladder and grows with it. The order sweep on the same mesh shows what the
-  excess is: 24 nodes on every pair reads 1.0000033128, 32 nodes 1.0000000953
-  and 48 nodes 0.9999999997, so the whole departure is the 32- and 24-node rule's
-  own quadrature error, and 48 nodes is inside the bound by
-  3.4&nbsp;&times;&nbsp;10<sup>&minus;10</sup>. The ladder does not reach it: it raises only the pairs its separation test calls elongated, and
-  the resulting mixed configuration reads above plain uniform 24, while uniform
-  32 and uniform 48 sit at or below the bound.</p>
+  excess is: 24 nodes on every pair reads 1.0000033128, 32 nodes 1.0000000953,
+  48 nodes 0.9999999997 and 96 nodes 0.99999999998, so the whole departure is
+  the 24- to 48-node rule's own quadrature error and the converged rule is
+  inside the bound by about 1.5&nbsp;&times;&nbsp;10<sup>&minus;11</sup>. The
+  ladder does not reach it, and the reason is the size of the subset it moves:
+  at this aspect it raises 92 of the mesh's 1&thinsp;409 near pairs to 32 nodes
+  each and leaves 1&thinsp;317 at 24, and the partly raised operator reads
+  1.6&nbsp;&times;&nbsp;10<sup>&minus;5</sup> above the bound &mdash; five times
+  the unraised rule's excess and far worse than either uniform configuration.
+  The repair is written for a mesh where most near pairs are elongated, as on
+  the 16.3 strip; where they are few it perturbs the assembled form without
+  correcting the entries that carry the excess. The bound test asserts only that
+  every cell's aspect exceeds 8, so 12:1 lies inside the family it claims and
+  outside the set it measures.</p>
 
   <h3 id="icm-elongated-cell-volume-rule-owner">Which entries carry the excess</h3>
   <p>Every interaction term was swept with its own quadrature order on this

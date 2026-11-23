@@ -33,6 +33,7 @@ job_name=''
 seed_flux=''
 runner='run_cases.py'
 data_home=''
+shards=()
 tree=''
 revision=''
 while (($#)); do
@@ -46,6 +47,7 @@ while (($#)); do
     --seed-flux) seed_flux=$2; shift 2 ;;
     --runner) runner=$2; shift 2 ;;
     --data-home) data_home=$2; shift 2 ;;
+    --shard) shards+=("$2"); shift 2 ;;
     --tree) tree=$2; shift 2 ;;
     --revision) revision=$2; shift 2 ;;
     *) printf 'unknown argument %s\n' "$1" >&2; exit 2 ;;
@@ -87,17 +89,30 @@ readonly runner_revision=$(git -C "${tree}" log -1 --format=%H -- "${runner_path
 [[ -n ${data_home} ]] || data_home="${run_dir}/machine-cache"
 mkdir -p "${output_dir}" "${figure_dir}" "${data_home}"
 
+# A job that shards one measurement across cards runs one process per card, so
+# the request is sized per card: two cores and 24G on titan, four cores and 64G
+# on the H200.
+count=${#shards[@]}
+((count)) || count=1
 if [[ ${rung} == h200 ]]; then
   partition_args=(--partition=betelgeuse --reservation=gpu_0003_grpA
-    --cpus-per-task=4 --mem=64G)
+    --cpus-per-task=4 --mem=$((64 * count))G)
 elif [[ ${rung} == titan ]]; then
-  partition_args=(--partition=titan --cpus-per-task=2 --mem=24G)
+  partition_args=(--partition=titan
+    --cpus-per-task=$((2 * count)) --mem=$((24 * count))G)
 else
+  partition_args=()
   printf 'error: unknown rung %s\n' "${rung}" >&2
   exit 2
 fi
 readonly payload_file="${run_dir}/stored-state-payload-${output_name}.sh"
 
+# One unquoted word per shard: the first selected case set, or the --shard list.
+case "${#shards[@]}" in
+  0) cases_shards=(${cases}) ;;
+  *) cases_shards=(${shards[@]}) ;;
+esac
+readonly cases_shards_text="${cases_shards[*]}"
 cat > "${payload_file}" <<PAYLOAD
 #!/usr/bin/env bash
 set -uo pipefail
@@ -115,21 +130,54 @@ export STORED_STATE_REFUSALS_OUTPUT="${output_dir}"
 export STORED_STATE_REFUSALS_FIGURES="${figure_dir}"
 export STORED_STATE_REFUSALS_SEED_FLUX="${seed_flux}"
 cd "${tree}"
-{
-  printf 'STANDING_CASES_LOG revision=%s\n' "${revision}"
-  printf 'WORKTREE=%s\n' "${tree}"
-  printf 'RUNNER=%s revision=%s\n' "${runner}" "${runner_revision}"
-  printf 'MEASUREMENT_MODULE=%s\n' "${WORKTREE}/tests/test_magnetics_fit_efit_comparison.py"
-  printf 'COMMAND=%s -u %s\n' "${SHARED_PYTHON}" "${runner_path}"
-} > "${log}"
-"${SHARED_PYTHON}" -u "${runner_path}" ${cases} >> "${log}" 2>&1
-status=\$?
+run_shard() {
+  local index=\$1
+  local selection=\$2
+  local shard_log="${log}"
+  if [[ "${count}" -gt 1 ]]; then
+    shard_log="\${log%.log}-shard\${index}.log"
+  fi
+  local destination="${output_dir}"
+  local figures="${figure_dir}"
+  if [[ -n \${selection} ]]; then
+    destination="${output_dir}/shard\${index}"
+    figures="${figure_dir}/shard\${index}"
+    export CUDA_VISIBLE_DEVICES="\${index}"
+  fi
+  {
+    printf 'STANDING_CASES_LOG revision=%s\n' "${revision}"
+    printf 'WORKTREE=%s\n' "${tree}"
+    printf 'RUNNER=%s revision=%s\n' "${runner}" "${runner_revision}"
+    printf 'SHARD=%s/%s CASES=%s CUDA_VISIBLE_DEVICES=%s\n' \
+      "\${index}" "${count}" "\${selection}" "\${CUDA_VISIBLE_DEVICES:-all}"
+    printf 'MEASUREMENT_MODULE=%s\n' "${WORKTREE}/tests/test_magnetics_fit_efit_comparison.py"
+    printf 'COMMAND=%s -u %s %s\n' "${SHARED_PYTHON}" "${runner_path}" "\${selection}"
+  } > "\${shard_log}"
+  STORED_STATE_REFUSALS_OUTPUT="\${destination}" \
+  STORED_STATE_REFUSALS_FIGURES="\${figures}" \
+    "${SHARED_PYTHON}" -u "${runner_path}" "\${selection}" >> "\${shard_log}" 2>&1
+  local code=\$?
+  printf 'EXIT=%s\n' "\${code}" >> "\${shard_log}"
+  return "\${code}"
+}
+selection_list=(${cases_shards_text})
+statuses=()
+pids=()
+for index in "\${!selection_list[@]}"; do
+  run_shard "\${index}" "\${selection_list[\${index}]}" &
+  pids+=("\$!")
+done
+status=0
+for pid in "\${pids[@]}"; do
+  wait "\${pid}" || status=1
+done
+printf 'SHARDS=%s\n' "\${#pids[@]}" >> "${log}"
 printf 'EXIT=%s\n' "\${status}" >> "${log}"
 exit "\${status}"
 PAYLOAD
 chmod +x "${payload_file}"
 
-readonly job=$(sbatch --parsable "${partition_args[@]}" --gres=gpu:1 \
+readonly job=$(sbatch --parsable "${partition_args[@]}" --gres=gpu:${count} \
   --job-name="${job_name}" \
   --time="${wall}" \
   --output="${run_dir}/slurm-%j.out" --wrap="bash ${payload_file}")

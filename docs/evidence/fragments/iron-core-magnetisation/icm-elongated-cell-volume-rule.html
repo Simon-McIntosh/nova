@@ -48,7 +48,11 @@
   section order and <code>_volume_near_mask</code> with
   <code>_VOLUME_NEAR_FACTOR = 8</code>) are flat to 1&eacute;&minus;6 across
   their sweeps. So the carrier is the edge mutual's <code>near</code> split,
-  not the volume rule.</p>
+  not the volume rule: of the four pair classes <code>_linear_edge_mutual</code>
+  builds &mdash; self (same atom, Duffy), adjacent (shared vertex, Duffy),
+  regular near and regular far &mdash; only the regular near class moves under
+  the repair, and the self, adjacent and far classes keep their rules and their
+  node counts.</p>
   <p>The mechanism is the shape of the integrand, not the rule's arithmetic. A
   near atom pair whose atoms span many separations has a mutual-flux integrand
   that is a ridge of width equal to the separation along each atom. A tensor

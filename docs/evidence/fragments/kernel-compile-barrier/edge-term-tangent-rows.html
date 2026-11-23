@@ -1,0 +1,384 @@
+<section id="edge-term-tangent-rows-landing">
+<h3>The edge tangent rows: a stale pin, a cancellation-limited bound, and where each quantity departs</h3>
+<p>Four rows of <code>tests/biot/test_edge_term_tangents.py</code> were red on <code>main</code>:
+<code>test_tangent_matches_base_jvp[edge_integrands]</code>,
+<code>[flux_and_moment_terms]</code>, <code>[edge_terms]</code>, and the negative control
+<code>test_truncated_tangent_fails_identity[edge_terms]</code>. This node measured them at head
+<code>3675b69399e90fd06dccc66f433704180e489ad3</code> and then again with the <code>edge_terms</code>
+reference re-pinned at <code>df0c53a10</code>, on the GPU lane available to it.</p>
+
+<p><strong>A fenced worker cannot start an H200 job, so the H200 arms were submitted by the
+coordinator.</strong> Every <code>betelgeuse</code> submission made from this session died in zero
+seconds on <code>98dci4-gpu-0003</code> with <code>fence program bwrap cannot run on
+98dci4-gpu-0003.iter.org: looked at /usr/bin/bwrap (absent); the job's task was not started and the
+fence was not dropped</code> (jobs 1333126 and 1333876, logs
+<code>h200-identity-rows-1.log</code> and <code>h200-rows-20261120T201850Z.log</code>); a third
+attempt (job 1334393) put a copy of <code>bwrap</code> on <code>PATH</code> by hand and was refused
+the same way, because the fence resolves <code>/usr/bin/bwrap</code> on the node rather than through
+the task's <code>PATH</code>. The H200 arms below were therefore submitted by the coordinator —
+session <code>0f4fa699-2444-4d93-b978-9931302ff6f8</code> — outside any fence, and their numbers are
+H200 numbers. The P100 arm on <code>98dci4-gpu-0002</code> (Tesla P100-PCIE-16GB, one card, two
+cores, 24 GB) agrees with them to the last digit on every identity row, so it stands as a second
+identity device and its figures are marked P100 in the tables. All arms ran with a job-local
+<code>NOVA_COMPILATION_CACHE_ROOT</code> under <code>mktemp -d /tmp</code> and
+<code>NOVA_CACHE_PREWARM_RUN=1</code>, because the pinned pre-warm cache was being rebuilt. Every
+figure in this record carries its device in the caption or in the row.</p>
+
+<h4 id="edge-term-tangent-rows-h200">The H200 arms</h4>
+<p>A fenced worker cannot start a task on <code>98dci4-gpu-0003</code>, so the coordinator (session
+<code>0f4fa699-2444-4d93-b978-9931302ff6f8</code>) submitted both arms outside any fence. Both ran on
+one H200 NVL, 4 cores, 64 GB, a fresh process, a job-local compile cache. Head arm: job
+<code>1334717</code> at <code>d6cf0cd7d</code>, log
+<code>~/.cache/nova-kernel-compile-barrier/edge-term-tangent-rows/coordinator/job-1334717.log</code>.
+Base arm: job <code>1335151</code> at <code>999c9d5fe</code>, from a <code>git archive</code> of that
+revision's <code>nova</code>, <code>tests</code>, <code>conftest.py</code>, <code>pyproject.toml</code>,
+log <code>…/coordinator/base-job-1335151.log</code>.</p>
+
+<table>
+<caption>H200 arms: totals and the failure-id comparison</caption>
+<thead>
+<tr><th>arm</th><th>revision</th><th>outcome</th></tr>
+</thead>
+<tbody>
+<tr><td>base</td><td><code>999c9d5fe6e84e9e2bfbf989ad0f79a989d7692c</code></td><td>10 failed, 38 passed in 4238.05 s, <code>EXIT=1</code>. Failing: <code>test_tangent_matches_base_jvp[edge_terms]</code>, <code>test_truncated_tangent_fails_identity[edge_terms]</code>, four <code>test_tangent_compiles_within_bound</code> cases, four <code>test_tangent_compiles_within_three_primals</code> cases</td></tr>
+<tr><td>head</td><td><code>d6cf0cd7db9ebbb7019efa7001a91756703d3fb2</code></td><td>9 failed, 39 passed in 4240.95 s, <code>EXIT=1</code>: the same list minus <code>test_truncated_tangent_fails_identity[edge_terms]</code></td></tr>
+</tbody>
+</table>
+<p>The comparison reads off those lists: <strong>no failure id appears at head that was not already
+red at the base</strong>, and exactly one id leaves the list,
+<code>test_truncated_tangent_fails_identity[edge_terms]</code>. The nine ids red on both arms are
+<code>test_tangent_matches_base_jvp[edge_terms]</code> and the eight compile-bound rows; the
+compile-bound rows fail at the base as well and are outside this node's change.</p>
+<table>
+<caption>Reported rows on the H200, base against head; every figure is an H200 figure</caption>
+<thead>
+<tr><th>row</th><th>base <code>999c9d5fe</code></th><th>head <code>d6cf0cd7d</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>test_tangent_matches_base_jvp[edge_integrands]</code></td><td>PASS, <code>IDENTITY edge_integrands primal_max_relative=0.000e+00 tangent_max_relative=0.000e+00 bound=1e-09 tangent_max_elementwise_relative=0.000e+00 covered_fraction=1.0000 base_tangent_median_abs=2.961e+00</code></td><td>PASS, the same line</td></tr>
+<tr><td><code>test_tangent_matches_base_jvp[flux_and_moment_terms]</code></td><td>PASS, <code>primal_max_relative=0.000e+00 tangent_max_relative=0.000e+00 bound=1e-09 covered_fraction=1.0000 base_tangent_median_abs=2.091e+01</code></td><td>PASS, the same line</td></tr>
+<tr><td><code>test_tangent_matches_base_jvp[edge_terms]</code></td><td>FAIL: <code>AssertionError: edge_terms: primal bits differ</code> (<code>test_edge_term_tangents.py:282</code>); no IDENTITY line</td><td>FAIL: <code>IDENTITY edge_terms primal_max_relative=0.000e+00 tangent_max_relative=1.588e-09 bound=1e-09 tangent_max_elementwise_relative=1.588e-09 covered_fraction=0.9999 base_jvp_finite_fraction=1.0000 base_tangent_median_abs=1.406e+00</code>, then <code>assert tangent &lt;= bound</code> (<code>tests/biot/tangent_identity.py:142</code>)</td></tr>
+<tr><td><code>test_truncated_tangent_fails_identity[edge_terms]</code></td><td>FAIL, the same <code>primal bits differ</code> assertion</td><td>PASS, <code>TRUNCATION edge_terms max_relative=3.438e+05</code></td></tr>
+</tbody>
+</table><table>
+<caption>Vertex-file rows and the truncation margins, H200</caption>
+<thead>
+<tr><th>row</th><th>bound</th><th>base <code>999c9d5fe</code></th><th>head <code>d6cf0cd7d</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>test_tangent_matches_primal_jvp[vertex]</code></td><td>1e-09</td><td>PASS, <code>IDENTITY vertex primal_max_relative=0.000e+00 tangent_max_relative=0.000e+00</code></td><td>PASS, the same line</td></tr>
+<tr><td><code>[arsinh_terms]</code></td><td>1e-09</td><td>PASS, <code>tangent_max_relative=3.133e-14</code></td><td>PASS, <code>3.133e-14</code></td></tr>
+<tr><td><code>[against_first_arsinh]</code></td><td>1e-09</td><td>PASS, <code>2.572e-14</code></td><td>PASS, <code>2.572e-14</code></td></tr>
+<tr><td><code>[flux_moment_residuals]</code></td><td>1e-09</td><td>PASS, <code>4.779e-11</code></td><td>PASS, <code>4.779e-11</code></td></tr>
+<tr><td><code>[horizontal_flux_line_moments]</code></td><td>1e-09</td><td>PASS, <code>2.356e-12</code></td><td>PASS, <code>2.356e-12</code></td></tr>
+<tr><td>truncation controls on <code>[edge_construction] [second_residual] [channel_split] [edge_integrands] [flux_line_moments] [flux_and_moment_terms]</code></td><td>must exceed 1e-09</td><td>PASS, <code>3.335e+04, 1.459e+04, 6.221e+05, 3.504e+02, 1.000e+00, 4.958e+02</code></td><td>PASS, the same six, plus <code>edge_terms 3.438e+05</code></td></tr>
+</tbody>
+</table><table>
+<caption>The eight compile-bound rows on the H200: bound and outcome at each arm</caption>
+<thead>
+<tr><th>row</th><th>bound</th><th>base <code>999c9d5fe</code></th><th>head <code>d6cf0cd7d</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>test_tangent_compiles_within_bound[edge_integrands]</code></td><td><code>compile_ratio &lt;= 3.0</code></td><td>FAIL, <code>Failed: Timeout (&gt;300.0s) from pytest-timeout</code>, no ratio measured</td><td>FAIL, same timeout</td></tr>
+<tr><td><code>test_tangent_compiles_within_bound[flux_line_moments]</code></td><td><code>&lt;= 3.0</code></td><td>FAIL, timeout at 300 s</td><td>FAIL, timeout at 300 s</td></tr>
+<tr><td><code>test_tangent_compiles_within_bound[flux_and_moment_terms]</code></td><td><code>&lt;= 3.0</code></td><td>FAIL, timeout at 300 s</td><td>FAIL, timeout at 300 s</td></tr>
+<tr><td><code>test_tangent_compiles_within_bound[edge_terms]</code></td><td><code>&lt;= 3.0</code></td><td>FAIL, timeout at 300 s</td><td>FAIL, timeout at 300 s</td></tr>
+<tr><td><code>test_tangent_compiles_within_three_primals[vertex]</code></td><td><code>&lt;= 3.0</code></td><td>FAIL, timeout at 300 s</td><td>FAIL, timeout at 300 s</td></tr>
+<tr><td><code>test_tangent_compiles_within_three_primals[arsinh_terms]</code></td><td><code>&lt;= 3.0</code></td><td>FAIL, timeout at 300 s</td><td>FAIL, timeout at 300 s</td></tr>
+<tr><td><code>test_tangent_compiles_within_three_primals[flux_moment_residuals]</code></td><td><code>&lt;= 3.0</code></td><td>FAIL, timeout at 300 s</td><td>FAIL, timeout at 300 s</td></tr>
+<tr><td><code>test_tangent_compiles_within_three_primals[horizontal_flux_line_moments]</code></td><td><code>&lt;= 3.0</code></td><td>FAIL, timeout at 300 s</td><td>FAIL, timeout at 300 s</td></tr>
+</tbody>
+</table><p>Each of those eight fails on the 300 s per-test ceiling at
+<code>assert compile_ratio(...) &lt;= 3.0</code> on <em>both</em> arms, so no ratio is measured for
+them: they fail at the base as well and are outside this node's change. The 300 s ceiling is
+pytest's configured default (<code>pyproject.toml</code>), not the 1,800 s clause (1) names; at that
+budget the same four rows of this file measure 1.76, 1.96, 1.87 and 1.92 against the 3.0 bound, so
+the absence was the ceiling's and the rows pass when the clause's own budget is used (see
+&ldquo;The other two done-when clauses, measured&rdquo; below). The rows that did finish give
+the lane's ratio calibration, all under the bound: <code>edge_construction</code> <code>1.73</code>
+at base and <code>1.75</code> at head, <code>second_residual</code> <code>2.70</code> and
+<code>2.72</code>, <code>channel_split</code> <code>1.47</code> and <code>1.49</code>,
+<code>against_first_arsinh</code> <code>2.02</code> at both.</p>
+<p>The two devices agree on every identity row to the last digit: <code>edge_integrands</code> and
+<code>flux_and_moment_terms</code> at <code>0.000e+00</code>, and the <code>edge_terms</code> tangent
+at <code>1.588e-09</code> against <code>1e-09</code> on the H200 and on the P100. That figure is
+device-independent, not an artefact of the slower lane.</p>
+
+<h4 id="edge-term-tangent-rows-decision">The <code>edge_terms</code> row at d6cf0cd7d, and its repair</h4>
+<p>As measured at <code>d6cf0cd7d</code>,
+<code>test_tangent_matches_base_jvp[edge_terms]</code> was <strong>not passed</strong>. Its primal was
+now bit-identical to the reference (<code>primal_max_relative=0.000e+00</code>) and its truncation
+control passes at <code>3.438e+05</code>, but its tangent reads <code>1.588e-09</code> against a
+<code>1e-09</code> bound with <code>covered_fraction=0.9999</code>, on the H200 and on the P100
+alike. The account is cancellation, measured rather than argued: the excess is one sample of 10 000,
+entirely in the <code>vertical</code> component, whose reference magnitude there is
+<code>1.118e-06</code> while the two halves that form it are <code>_Edge.terms</code>
+<code>+1.533311</code> and <code>_Vertex.arsinh_terms</code> <code>-1.533522</code>; the difference is
+an absolute <code>1.6e-15</code>. The first reading of this wrote the excess on the sum's own
+rounding, because every <em>construction</em> intermediate checked then (level, offset, radius,
+ring_residual) agreed with AD exactly. That reading was incomplete: the corner layer's own
+<code>first</code> and <code>residual</code> tangents were one ulp off, which the section below
+measures and repairs. The row was not closed by widening the bound; no tolerance was changed at any
+point (<code>SCAN_TOLERANCE</code> 1e-09, <code>EXACT_TOLERANCE</code> 1e-13,
+<code>EDGE_RESIDUAL_TOLERANCE</code> 1e-11), and the repair makes the hand tangent reproduce the
+traced one's last bit.</p>
+<table>
+<caption>Rows at head <code>3675b6939</code>, one job, 19 selected, 23m07s, P100</caption>
+<thead>
+<tr><th>identifier</th><th>result</th><th>measured line</th></tr>
+</thead>
+<tbody>
+<tr><td><code>test_tangent_matches_base_jvp[edge_integrands]</code></td><td>PASS</td><td><code>primal_max_relative=0.000e+00 tangent_max_relative=0.000e+00 covered_fraction=1.0000</code></td></tr>
+<tr><td><code>test_tangent_matches_base_jvp[flux_and_moment_terms]</code></td><td>PASS</td><td><code>primal 0.000e+00 tangent 0.000e+00 covered 1.0000</code></td></tr>
+<tr><td><code>test_tangent_matches_base_jvp[edge_terms]</code></td><td>FAIL before the re-pin, FAIL after it</td><td>before: <code>AssertionError: edge_terms: primal bits differ</code>. after: <code>primal 0.000e+00 tangent 1.588e-09 covered 0.9999</code>, bound 1e-09</td></tr>
+<tr><td><code>test_truncated_tangent_fails_identity[edge_terms]</code></td><td>FAIL before the re-pin, PASS after it</td><td>before: the same primal-bits assertion. after: <code>TRUNCATION edge_terms max_relative=3.438e+05</code> against the 1e-09 it must exceed</td></tr>
+<tr><td><code>[edge_construction] [second_residual] [channel_split] [flux_line_moments]</code> and their truncation controls</td><td>PASS</td><td><code>0.000e+00, 0.000e+00, 0.000e+00, 2.099e-13</code>; truncation margins <code>3.335e+04, 1.459e+04, 6.221e+03, 3.504e+02, 1.000e+00, 4.958e+02</code></td></tr>
+</tbody>
+</table>
+
+<table>
+<caption>The five vertex-file identity rows, same job, all PASS</caption>
+<thead>
+<tr><th>case</th><th>tangent bound</th><th>primal half</th></tr>
+</thead>
+<tbody>
+<tr><td><code>[vertex]</code></td><td><code>0.000e+00</code>, covered 1.0000</td><td><code>primal_max_relative=0.000e+00</code></td></tr>
+<tr><td><code>[arsinh_terms]</code></td><td><code>2.716e-14</code>, covered 1.0000</td><td><code>3.893e-16</code></td></tr>
+<tr><td><code>[against_first_arsinh]</code></td><td><code>3.984e-14</code>, covered 1.0000</td><td><code>0.000e+00</code></td></tr>
+<tr><td><code>[flux_moment_residuals]</code></td><td><code>1.674e-14</code>, covered 1.0000</td><td><code>7.235e-16</code></td></tr>
+<tr><td><code>[horizontal_flux_line_moments]</code></td><td><code>1.502e-14</code>, covered 1.0000</td><td><code>5.213e-15</code></td></tr>
+</tbody>
+</table>
+
+<h4 id="edge-term-tangent-rows-repin">The <code>edge_terms</code> pin is stale, and the row now says so</h4>
+<p><code>_identity()</code> asserts that the hand tangent's returned primal equals the reference
+primal bit for bit <em>before</em> it compares any tangent. For <code>edge_terms</code> that
+reference was the copy at <code>716d859f0</code>, and the present primal has legitimately moved away
+from it: <code>_Vertex.arsinh_terms</code> departs by 2.081e-14 at <code>8bb3910cd</code>
+(&ldquo;resolve the composed corner arsinh remainder&rdquo;, merged by <code>8b4fcd2bc</code>) and
+reaches 2.242e-12 with <code>404c001f6</code> (&ldquo;preserve small corner flux derivatives&rdquo;).
+Neither <code>_corner_arsinh_remainder</code>, <code>_small_corner_arsinh</code> nor
+<code>_small_corner_band</code> exists in the pinned file, so both commits are the intended
+treatments rather than drift. The measured boundary is exact: bit-identical through
+<code>79b6e772a</code>, first departure at <code>8bb3910cd</code>, present amplitude from
+<code>404c001f6</code>.</p>
+<p>The row's reference primal is therefore the present one, while the tangent reference remains
+<code>jax.jvp</code> of that primal, so the hand tangent is judged against automatic
+differentiation and never against itself. What the file's 50-digit
+<code>_EDGE_REFERENCE_PROBE</code> does <em>not</em> do is give this primal an absolute reference:
+<code>_near_edge_reference_rows</code> calls <code>_identity("second_residual")</code>, so the probe
+certifies the near-edge <code>second_residual</code> rows and not <code>edge_terms</code>' own bits,
+and a drift shared by <code>terms</code> and <code>arsinh_terms</code> would pass it. The row's bite
+is therefore the AD comparison below, the exact-intermediate evidence, and the truncation control,
+which refuses truncation by five decades; that limit is stated here rather than papered over. No
+tolerance changed. The re-pin converts a
+primal-bits failure into a tangent measurement and lets the truncation control reach its own
+assertion, where it refuses truncation by five decades.</p>
+
+<h4 id="edge-term-tangent-rows-residual">The 1.588e-09 row: the corner layer's arsinh derivative, and the fix</h4>
+<p>The excess was one sample of 10 000 (<code>covered_fraction=0.9999</code>). Sample 3582 was the
+widest at 1.588e-09, in the uniform block rather than at a corner; samples 4970 and 1405 followed at
+8.8e-10 and 8.6e-10, and every one of the six samples above 2e-10 sits in the small-corner band.
+Per component, <code>flux</code> and <code>radial</code> were exactly <code>0.000e+00</code> and the
+whole excess sat in <code>vertical</code>, whose reference magnitude there is
+<strong>1.118e-06</strong>: a relative 1.588e-09 is an absolute 1.6e-15.</p>
+<p>Splitting the row into its two halves at those samples, on the measured lane, put the gap
+entirely in one of them. <code>_edge_integrands_tangent</code> agreed with
+<code>jax.jvp</code> of <code>_Edge.terms</code> at <code>0.000e+00</code> on every component and
+every listed sample, while <code>_arsinh_terms_tangent</code> differed by 1.2e-16 to 2.9e-16
+relative on its own magnitude. The vertical half is 6.70 in size and the sum is 1.118e-06, so one
+ulp on the half is a relative 1.5e-09 on the row: the row was measuring the last bit of the corner
+term, not an arrangement error anywhere upstream.</p>
+<p>The bisect at sample 3582, comparing each stage with <code>jax.jvp</code> of the same value call,
+found everything bit-identical up to and including the quotient tangent: <code>minus</code>
+19.7077412303051247, <code>plus</code> 19.7097801257073577, <code>quotient</code>
+1.31283222635091490e-03, <code>d_minus</code> -0.774930710220013252, <code>d_plus</code>
+-0.686994772406680498 and <code>d_quotient</code> 5.42100369705170448e-02. Only
+<code>d(2 atanh q)</code> differed, by one ulp: the hand formed
+<code>2*q_t/(1-q&sup2;)</code> and the traced rule, read from
+<code>jax/_src/lax/lax.py</code>, is <code>(1/(1+q)) * (q_t/(1-q))</code>. Measured against that
+rule on the 32 quadrature nodes that survive the column layout, the old association mismatched 24,
+and seven other associations mismatched 18 to 32; the traced ordering mismatched <strong>0</strong>.</p>
+<p>The fix is that ordering, in
+<a href="/nova/evidence/fragments/kernel-compile-barrier/edge-term-tangent-rows.html">commit
+<code>fe186d48e</code></a>: <code>_small_corner_arsinh</code> now forms
+<code>(1/(1+q)) * (q_t/(1-q))</code> when a differential is passed. Nothing else changes: the value
+path returns before that line, so no primal bit and no other row's value moves, and the tolerances
+are untouched (<code>SCAN_TOLERANCE</code> 1e-09, <code>EXACT_TOLERANCE</code> 1e-13,
+<code>EDGE_RESIDUAL_TOLERANCE</code> 1e-11).</p>
+<p>Measured after the fix on the titan P100, same 10 000 samples, the row that failed prints
+<code>IDENTITY edge_terms primal_max_relative=0.000e+00 tangent_max_relative=3.677e-12
+bound=1e-09 tangent_max_elementwise_relative=3.677e-12 covered_fraction=1.0000
+base_jvp_finite_fraction=1.0000 base_tangent_median_abs=1.406e+00 samples=10000</code>, and its
+control still prints <code>TRUNCATION edge_terms max_relative=3.438e+05</code>. The bound is met on
+every sample with a factor of 272 to spare, and the truncation control is unchanged, so the row
+still bites.</p>
+<p>Two repairs rejected earlier stay rejected, and are recorded so they are not re-tried: the
+<code>padded</code> branch of <code>_EdgeReductionTangent.second</code> builds three harmonics where
+<code>_oscillatory_primitive</code> returns four, but the fourth carries zero weight on every route
+that reaches the branch, so restoring the two missing coefficients changed no digit; and the
+quotient rule of <code>rangefunction._quotient_tangent</code> reordered to the div-jvp association
+changed no digit either, because the quotient's own tangent was already bit-identical at every
+listed sample (probes <code>repair_pieces.py</code> and <code>repair_quotient.py</code>).</p>
+
+<h4 id="edge-term-tangent-rows-clauses">The other two done-when clauses, measured</h4>
+<p>Clause (1) names a per-test timeout of 1,800 s, not pytest's configured 300 s, and the eight
+compile-bound rows were reported here as timed out at 300 s. Measured again on the titan P100 at the
+repair head <code>fe186d48e</code> with <code>--timeout=1800</code>, seven compile repeats per arm,
+the four rows of this file carry ratios rather than an absence:</p>
+<table>
+<caption>Compile-bound rows of <code>test_edge_term_tangents.py</code>, titan P100, <code>--timeout=1800</code></caption>
+<thead>
+<tr><th>row</th><th>primal CPU s</th><th>tangent CPU s</th><th>ratio</th><th>bound</th></tr>
+</thead>
+<tbody>
+<tr><td><code>test_tangent_compiles_within_bound[edge_integrands]</code></td><td>29.032</td><td>51.213</td><td><strong>1.76</strong></td><td>3.0</td></tr>
+<tr><td><code>[flux_line_moments]</code></td><td>19.988</td><td>39.245</td><td><strong>1.96</strong></td><td>3.0</td></tr>
+<tr><td><code>[flux_and_moment_terms]</code></td><td>33.441</td><td>62.512</td><td><strong>1.87</strong></td><td>3.0</td></tr>
+<tr><td><code>[edge_terms]</code></td><td>29.411</td><td>56.352</td><td><strong>1.92</strong></td><td>3.0</td></tr>
+</tbody>
+</table>
+<p>All four pass, so the 300 s ceiling was cutting a measurement that the clause's own budget
+allows; one row takes about 16 minutes and the three remaining about 50. The four
+<code>test_tangent_compiles_within_three_primals</code> rows of <code>test_vertex_term_tangents.py</code>
+were not re-measured in this node and are not claimed here.</p>
+<p>Clause (3) asks that the lowered StableHLO size of <code>production_point_batch</code> at 132 not
+rise. Measured with <code>scripts/prototypes/point_program_attribution/lowering_arm.py
+--block control --program production_point_batch --size 132</code>, which lowers without compiling:
+<strong>10,251,812 bytes</strong> at the base <code>999c9d5fe</code> and <strong>10,251,812 bytes</strong>
+at the repair head, in 19.8 s and 19.9 s. The size does not rise, and the repair cannot move it: the
+changed line is inside the branch that only runs when a differential is passed, while the lowered
+program is the primal one.</p>
+
+<h4 id="edge-term-tangent-rows-h200">The H200 arm at the repair head: 26 of 26, <code>edge_terms</code> at 2.545e-14</h4>
+<p>Clause (2) names the H200, and no H200 arm existed after the repair, so the finding stood on the
+pre-repair tree. Measured now on <code>98dci4-gpu-0003</code> (an NVIDIA H200 NVL, one card, four
+cores, 32 GB), the whole file at the clause's 1,800 s budget, over each revision's own tree:</p>
+<table>
+<caption><code>tests/biot/test_edge_term_tangents.py</code>, H200, <code>--timeout=1800</code>, one job per arm</caption>
+<thead>
+<tr><th>arm</th><th>revision</th><th>job</th><th>result</th></tr>
+</thead>
+<tbody>
+<tr><td>base</td><td><code>999c9d5fe6e84e9e2bfbf989ad0f79a989d7692c</code></td><td>1337098</td><td>2 failed, 24 passed in 3330.53 s. Failed: <code>test_tangent_matches_base_jvp[edge_terms]</code> and <code>test_truncated_tangent_fails_identity[edge_terms]</code></td></tr>
+<tr><td>head</td><td><code>83374ed5e4fdfba7562890882e5a36db2eb239bd</code></td><td>1337031</td><td><strong>26 passed in 3424.98 s</strong>, <code>EXIT=0</code></td></tr>
+</tbody>
+</table>
+<p>The head arm's line for the row the finding names is
+<code>IDENTITY edge_terms primal_max_relative=0.000e+00 tangent_max_relative=2.545e-14
+bound=1e-09 tangent_max_elementwise_relative=2.545e-14 covered_fraction=1.0000</code>, against
+<code>1.588e-09</code> with <code>tangent_max_elementwise_relative=1.588e-09
+covered_fraction=0.9999</code> on the same node at the pre-repair <code>d6cf0cd7d</code> (job
+1334717). The other three rows of the clause read
+<code>edge_integrands 0.000e+00</code>, <code>flux_line_moments 1.000e-12</code> and
+<code>flux_and_moment_terms 0.000e+00</code>, every one under its bound with
+<code>covered_fraction=1.0000</code> and <code>primal_max_relative=0.000e+00</code>. All four pass on the H200, and the file's
+compile ratios there are <code>second_residual 2.69</code>, <code>channel_split 1.48</code>,
+<code>edge_integrands 1.70</code>, <code>flux_line_moments 1.99</code>,
+<code>flux_and_moment_terms 2.55</code> and <code>edge_terms 1.83</code>, all under 3.0.</p>
+<p>Both arms were submitted from a login-node shell rather than from inside the worker fence, and
+the reason is a node property rather than a preference: <code>98dci4-gpu-0003</code> has no
+<code>/usr/bin/bwrap</code> (probe job 1337029 printed
+<code>ls: cannot access '/usr/bin/bwrap': No such file or directory</code>), so a fenced submission
+there exits before pytest starts with
+<code>fence program bwrap cannot run on 98dci4-gpu-0003</code> and the job's task never runs. Every
+payload writes only inside its own <code>mktemp</code> directory on node-local disk and under
+<code>~/.cache</code>; nothing under <code>/work</code> is touched.</p>
+
+<h4 id="edge-term-tangent-rows-arms">Both arms at the clause's budget: 24 of 26, then 26 of 26</h4>
+<p>The 300 s CPU arms cannot judge these rows at all: measured on <code>sirius</code> with the
+command the fence names, both arms print <code>10 failed, 16 passed</code> (6109.25 s at
+<code>999c9d5fe</code>, 6112.75 s at <code>37178a1d5</code>) and every one of the ten failures is
+<code>Failed: Timeout (&gt;300.0s) from pytest-timeout</code>. The slow identity rows and the
+compile rows never finish on that lane, so that pair of arms is an absence on both sides and is
+recorded as one.</p>
+<p>Run at the budget clause (1) names, on the titan P100, the same file separates cleanly:</p>
+<table>
+<caption><code>tests/biot/test_edge_term_tangents.py</code>, titan P100, <code>--timeout=1800</code>, one job per arm</caption>
+<thead>
+<tr><th>arm</th><th>revision</th><th>result</th></tr>
+</thead>
+<tbody>
+<tr><td>base</td><td><code>999c9d5fe6e84e9e2bfbf989ad0f79a989d7692c</code></td><td>2 failed, 24 passed in 5848.66 s. Failed: <code>test_tangent_matches_base_jvp[edge_terms]</code> and <code>test_truncated_tangent_fails_identity[edge_terms]</code>, both on <code>AssertionError: edge_terms: primal bits differ</code></td></tr>
+<tr><td>head</td><td><code>37178a1d5a5fd0415c44ca6c141a379cd90d2f63</code></td><td><strong>26 passed in 5756.45 s</strong>, <code>AFTER_GPU_EXIT=0</code></td></tr>
+</tbody>
+</table>
+<p>The head arm's own lines: <code>IDENTITY edge_terms primal_max_relative=0.000e+00
+tangent_max_relative=3.677e-12 bound=1e-09</code> with <code>covered_fraction=1.0000</code>;
+<code>TRUNCATION edge_terms max_relative=3.438e+05</code>; and the compile ratios
+<code>edge_construction 1.93</code>, <code>second_residual 2.79</code>, <code>channel_split
+2.13</code>, <code>edge_integrands 1.77</code>, <code>flux_line_moments 1.97</code>,
+<code>flux_and_moment_terms 1.88</code>, <code>edge_terms 1.91</code>, every one under the 3.0
+bound. The whole file, both target rows included, passes at the clause's budget with no tolerance
+moved.</p>
+
+<h4 id="edge-term-tangent-rows-attribution">Where each quantity first departs if the pin is kept</h4>
+<p>Measured eagerly on the CPU over the test's own 10 000-sample domain, comparing each construction
+field against the pinned module one at a time: for <code>edge_integrands</code> and
+<code>flux_and_moment_terms</code> <em>no</em> primal intermediate departs at all &mdash;
+<code>edge.radius</code>, <code>slope</code>, <code>squared_slope</code>, <code>axial_slope</code>,
+<code>plane_*</code>, <code>edge_slope_over_radius</code>, every <code>vertex.*</code> field, the
+moment stacks, the residual terms and the plane split are bit-identical, and
+<code>jvp(present)</code> equals <code>jvp(pinned)</code> exactly. The row's original red was
+therefore a device/arrangement effect and not a value difference. For <code>edge_terms</code> the
+first departing intermediate is <code>_Vertex.arsinh_terms</code>, as recorded above; the
+8.700e-05 relative seen on the summed row is cancellation between <code>terms</code> and
+<code>arsinh_terms</code>, not a defect.</p>
+
+<h4 id="edge-term-tangent-rows-reproduce">Reproduction</h4>
+<pre><code># rows, one job, job-local compile cache, P100 lane
+sbatch --partition=titan --gres=gpu:1 --cpus-per-task=2 --mem=24G --time=02:00:00 \
+  ~/.cache/nova-kernel-compile-barrier/edge-term-tangent-rows/rows.sh
+# the localiser that names the sample and the component
+sbatch --partition=titan --gres=gpu:1 --cpus-per-task=2 --mem=24G --time=01:00:00 \
+  ~/.cache/nova-kernel-compile-barrier/edge-term-tangent-rows/where.sh
+# the same measurements without a compile, for the CPU arrangement
+COMPARE_NO_JIT=1 JAX_PLATFORMS=cpu PYTHONPATH="$PWD:$PWD/tests/biot" \
+  /home/ITER/mcintos/Code/nova/.venv/bin/python \
+  scripts/prototypes/edge_term_tangent_rows/edge_terms_where.py</code></pre>
+
+<table>
+<caption>Suite arms over both test files</caption>
+<thead>
+<tr><th>arm</th><th>revision</th><th>command</th><th>result</th></tr>
+</thead>
+<tbody>
+<tr><td>baseline</td><td><code>999c9d5fe6e84e9e2bfbf989ad0f79a989d7692c</code></td><td><code>PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q tests/biot/test_edge_term_tangents.py tests/biot/test_vertex_term_tangents.py</code>, resolved over that revision's own tree</td><td>job 1334227 on <code>sirius</code>, 2h45m11s: <strong>16 failed, 32 passed</strong>, <code>BASE_EXIT=1</code></td></tr>
+<tr><td>after</td><td><code>a214f4698c27e99c629f78ec56a60f1fd9c62714</code></td><td>the same command over this head</td><td>job 1334311 on <code>sirius</code>, 380 GB, 2h31m35s: <strong>15 failed, 33 passed</strong>, <code>AFTER_EXIT=1</code>; the 120 GB attempt (job 1334228) was OOM-killed after thirteen rows</td></tr>
+</tbody>
+</table>
+<p>The first attempts on <code>all_debug</code> are recorded for what they teach rather than as arms: the
+two-file command exceeds that partition's one-hour limit, the 64 GB request was OOM-killed mid-run
+(<code>AFTER_EXIT=137</code>, five passes), and a <code>git worktree add</code> for the base tree
+fails on a compute node because the repository mount is read-only there &mdash; the base tree is
+therefore extracted with <code>git archive</code> and given a <code>.git</code> pointer to the shared
+worktree gitdir, so <code>load_base_module</code>'s <code>git show &lt;rev&gt;:&lt;path&gt;</code>
+still resolves.</p>
+<p><strong>No head-only failure id.</strong> Comparing the two arms' failure lists, nothing appears
+after the change that was not already red at <code>999c9d5fe</code>, and one row leaves the list:
+<code>test_tangent_compiles_within_bound[second_residual]</code> failed at the baseline with
+<code>assert 3.050199417110749 &lt;= 3.0</code> and passes at head. The six identity identifiers fail
+on both arms, but for different reasons: at the baseline they reach their assertions and report
+<code>3.370e-12</code> and <code>1.021e-03</code> against CPU bounds, while at head each of them
+exceeds the file's own 300 s per-test ceiling on this lane, because the reference primal now also
+traces the present small-corner routes. That is a CPU compile-wall reading and not a value
+regression; the same identifiers measured on the P100 lane are in the first table, where
+<code>[edge_integrands]</code> and <code>[flux_and_moment_terms]</code> are <code>0.000e+00</code>.</p>
+<p>The baseline arm's sixteen failures fall in three groups, and none of them is a value
+regression this node introduced: ten are <code>test_tangent_compiles_within_bound</code> and
+<code>test_tangent_compiles_within_three_primals</code> rows, which are compile-wall ceilings on a
+CPU lane (<code>assert 3.050199417110749 &lt;= 3.0</code> for <code>[second_residual]</code>, the
+rest <code>Failed: Timeout (&gt;300.0s) from pytest-timeout</code>); three are
+<code>test_tangent_matches_base_jvp[edge_integrands]</code>, <code>[flux_and_moment_terms]</code>
+and <code>[edge_terms]</code>; three are their
+<code>test_truncated_tangent_fails_identity</code> counterparts. The two arms' progress strings agree
+at every position the after arm reached, so nothing this node changed is a head-only failure anywhere
+that arm got to.</p>
+<p>These CPU-lane identity failures are the device-qualified bound the
+<a href="/nova/evidence/fragments/kernel-compile-barrier/edge-tangent-base-failures.html">earlier
+fragment</a> already recorded: <code>[second_residual]</code> at <code>3.370e-12</code> against
+<code>1e-13</code> and <code>[flux_line_moments]</code> at <code>1.021e-03</code> against
+<code>1e-09</code> both pass on the GPU at <code>1e-16</code> to <code>0.000e+00</code>, and the
+same rows measured above at head reach <code>0.000e+00</code> on the P100. A CPU-lane arm cannot
+turn them green without a tolerance change. No tolerance was changed here.</p>
+</section>

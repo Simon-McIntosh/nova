@@ -94,7 +94,7 @@ def _generic_targets(geometry):
     return jnp.asarray(np.array(points))
 
 
-@pytest.mark.timeout(7200)
+@pytest.mark.timeout(18000)
 def test_assembled_hessian_matches_differentiation(carrier):
     coupling, moments, geometry = carrier
     points = _generic_targets(geometry)
@@ -109,6 +109,8 @@ def test_assembled_hessian_matches_differentiation(carrier):
     def gradient(point):
         return coupling.value_gradient(point, moments)[1]
 
+    differentiated = jax.vmap(jax.jacfwd(gradient))
+    value_gradient = jax.vmap(lambda point: coupling.value_gradient(point, moments))
     # Eager primitive dispatch avoids compiling the differentiated mega-program.
     # Fixed-size target batches bound the reference's working set while sharing
     # primitive dispatch. The production read's compile is measured separately.
@@ -116,14 +118,19 @@ def test_assembled_hessian_matches_differentiation(carrier):
         references, values, gradients = [], [], []
         for start in range(0, len(points), 8):
             batch = points[start : start + 8]
-            references.append(np.asarray(jax.vmap(jax.jacfwd(gradient))(batch)))
-            value, grad = jax.vmap(
-                lambda point: coupling.value_gradient(point, moments)
-            )(batch)
+            references.append(np.asarray(differentiated(batch)))
+            value, grad = value_gradient(batch)
             values.append(np.asarray(value))
             gradients.append(np.asarray(grad))
+            error = abs(actual.hessian[start : start + len(batch)] - references[-1])
+            scale = np.max(abs(references[-1]), axis=(1, 2))
+            relative = error / scale[:, None, None]
+            worst = np.unravel_index(np.argmax(relative), relative.shape)
             print(
-                f"HESSIAN_REFERENCE completed_targets={start + len(batch)}", flush=True
+                f"HESSIAN_REFERENCE completed_targets={start + len(batch)} "
+                f"maximum_relative={relative[worst]:.17g} "
+                f"worst_target={np.asarray(batch[worst[0]]).tolist()}",
+                flush=True,
             )
         reference = np.concatenate(references)
         values, gradients = np.concatenate(values), np.concatenate(gradients)

@@ -1,0 +1,67 @@
+<section id="kcb-assembled-read-hessian">
+  <h2>Analytic assembly of the read's flux Hessian</h2>
+  <p><code>BiotMomentCoupling.evaluate</code> now consumes the packed kernel's
+    <code>field_derivatives=True</code> rows in one reduction. The extra triplets
+    give ∂r Br and ∂z Br in the same uniform, radial and vertical source-moment
+    basis as the field. Cylindrical divergence gives ∂z Bz = −Br/r − ∂r Br;
+    Ampère's law gives ∂r Bz = ∂z Br − μ₀Jφ. The local linear current density
+    uses the coupling's moment coefficients and a ray-crossing test of its
+    packed source contours, including horizontal edges and excluding padding.
+    These identities assemble the symmetric flux Hessian directly, while the
+    value and gradient retain their shared moment-row arithmetic.</p>
+  <p>The lowering check at base
+    <code>97ee1aad5e7e50f547bd4c8af899a2b7cf970118</code> reports three packed
+    instances, four tracing calls and 62,991 attributed kernel instructions;
+    it fails <code>test_field_evaluation_has_one_packed_kernel</code>. At product
+    head <code>8498f1c5ba8eb55bf02b1eeffa99bd849dafafe5</code> the same check
+    reports one instance, one tracing call and 21,608 attributed instructions.
+    Restoring the differentiated evaluator in an isolated copy of that head
+    restores the three instances and fails the same test id, with
+    <code>EXIT=1</code>. The subsequent test-only commits retain identical
+    product source and an identical instance-count test AST.</p>
+  <h3 id="kcb-assembled-read-hessian-cpu">Paired cold CPU compilation</h3>
+  <p>One Sirius job, <code>1341264</code>, runs fresh processes at base and head
+    with CPU x64 arithmetic, persistent compilation disabled, a 120 GiB
+    allocation and a 120 GiB address-space ceiling per compiler process. It
+    compiles the complete kernel-backed limited-fixture read without executing
+    it. Each process records its imported module and working directory from
+    its own revision's node-local extraction.</p>
+  <table>
+    <thead><tr><th>Cells</th><th>Arm</th><th>Result</th><th>Process wall [s]</th><th>Peak host RSS [GB]</th><th>Temporary storage [GB]</th></tr></thead>
+    <tbody>
+      <tr><td>24</td><td>Base</td><td>MemoryError: std::bad_alloc</td><td>3163.21</td><td>122.42</td><td>No executable</td></tr>
+      <tr><td>24</td><td>Head</td><td>Compiled</td><td>463.74</td><td>19.75</td><td>84.51</td></tr>
+      <tr><td>132</td><td>Base / head</td><td colspan="4">Measurement in progress</td></tr>
+    </tbody>
+  </table>
+  <p>The head's 24-cell XLA compile takes 422.11 s after 12.27 s of lowering.
+    Its serialized executable occupies 295,630,431 bytes. The executable's
+    memory analysis reports 84,505,579,560 temporary bytes, 79,245 argument bytes
+    and 175,953 output bytes. These are planned program buffers; host RSS is
+    measured independently with process resource accounting. The raw analysis
+    also reports zero generated-code bytes and a 363,138-byte peak field;
+    neither substitutes for the positive serialized size or the measured host
+    peak. A failed compile has no executable memory analysis.</p>
+  <p>The pre-optimization census resolves the HLO module's indexed source
+    tables and positively identifies 433,561 polygon-kernel instructions at
+    base and 55,134 at head. The largest head value family at 24 cells is
+    <code>gradedresidual.py:230</code>'s <code>sinh</code>, including
+    <code>f64[121,9,768,128]</code> values. Summed unfused values are a source
+    attribution, not a resident-memory estimate. No cache-load, H200 execution
+    or first-call bound is claimed by this compile-only measurement.</p>
+  <h3 id="kcb-assembled-read-hessian-agreement">Numerical agreement</h3>
+  <p>The independent comparison retains 200 generic targets on the 24-cell
+    diverted fixture, with 126 inside source material and 74 outside. It
+    compares the compiled assembled Hessian with forward-mode differentiation
+    of the existing gradient in eager batches of eight, with an unchanged
+    1e−9 relative bound. The complete comparison is in progress; its first
+    32 targets have a maximum reported relative error of 4.13e−10. This partial
+    count is not a completed 200-target verdict.</p>
+  <p>Receipts and logs are retained under
+    <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261123T062959420490-kcb-assembled-read-hessian/</code>:
+    <code>reproduce.log</code>, <code>negative-control.log</code>,
+    <code>negative-control-provenance.json</code>, <code>paired-compile.json</code>,
+    the per-arm <code>base-24.json</code> / <code>head-24.json</code> and resource
+    receipts, and the corresponding <code>demand-*.json</code> source censuses.
+    The worker manifest names the active scoped gate and its final receipt.</p>
+</section>

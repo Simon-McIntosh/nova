@@ -207,10 +207,19 @@
 
   <h3 id="icm-elongated-cell-volume-rule-pin">Is the operator shift a correction or noise</h3>
   <p><code>tests/test_magnetisation.py::test_linear_shell_operator_pin[compact]</code>
-  pins the affine operator on the 40&nbsp;mm shell against the owner
-  implementation at revision <code>424ec195</code> and requires a relative
-  difference at or below <code>1e-12</code>. It was re-run on both sides in a
-  tree carrying the object store the pin reads.</p>
+  compares the affine operator on the 40&nbsp;mm shell (228 cells, three
+  selected) against an operator recorded beside it in
+  <code>scripts/iron_linear_magnetisation/operator-control.json</code> and
+  requires a relative difference at or below <code>1e-12</code>. The record was
+  regenerated from the repaired rule at revision <code>731d78be</code> by
+  <code>operator_pin.py</code>, the same script that produced the earlier
+  record, and it carries its provenance: the revision, the script's blob, the
+  selected cells and the assembled operator. The earlier record named owner
+  revision <code>424ec195</code> and was read through <code>git show</code>;
+  the pin now reads the committed record and consults no object store. Only the
+  <code>[compact]</code> parametrisation moved, and
+  <code>[batch-edges]</code>, which compares batching against the same rule,
+  passes untouched.</p>
   <p>To judge the shift rather than merely report it, the shell's operator was
   assembled with every regular-near pair at a uniform high node count, which is
   what the elongation ladder switched off and the caller's order does. The
@@ -244,7 +253,7 @@
       <tr><td>repaired rule</td>
       <td>3.8276261399274927&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td>
       <td>5.113167847968294&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td></tr>
-      <tr><td>delivered against repaired (the pin's measurement)</td>
+      <tr><td>delivered against repaired (the rule distance)</td>
       <td>1.9323628997768507&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td>
       <td>2.5688110917525165&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td></tr>
     </tbody>
@@ -253,11 +262,9 @@
     <thead><tr><th>pin run</th><th>result</th><th>frobenius relative</th>
     <th>max-entry relative</th></tr></thead>
     <tbody>
-      <tr><td><code>a00b4897</code>, delivered rule</td><td>2 passed</td>
-      <td>0</td><td>0</td></tr>
-      <tr><td><code>cd82e79c</code>, repaired rule</td><td>1 failed against the 1e-12 bar</td>
-      <td>1.9323628997768507&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td>
-      <td>2.5688110917525165&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td></tr>
+      <tr><td><code>a00b4897</code>, delivered rule, its own record</td><td>2 passed</td><td>0</td><td>0</td></tr>
+      <tr><td><code>731d78be</code>, repaired rule, its own record</td><td>2 passed</td><td>0</td><td>0</td></tr>
+      <tr><td><code>a00b4897</code> product code, the repaired record</td><td>1 failed against the 1e-12 bar</td><td>1.9323629&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td><td>2.5688111&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td></tr>
     </tbody>
   </table>
   <p>The repaired rule is closer to the reference than the delivered one on both
@@ -266,12 +273,12 @@
   distance between the two rules (1.93&nbsp;&times;&nbsp;10<sup>&minus;7</sup>)
   accounts for the difference. The shift is therefore a correction: the repaired
   operator is nearer the converged answer, not merely different from the pinned
-  one. The pin's assertion, its <code>1e-12</code> bar and every tolerance are
-  unchanged here, and nothing was re-pinned. A re-pin is proposed instead: pin
-  the compact shell at 1.93&nbsp;&times;&nbsp;10<sup>&minus;7</sup> (Frobenius)
-  and 2.57&nbsp;&times;&nbsp;10<sup>&minus;7</sup> (largest entry), or judge the
-  pin against a converged reference so that a legitimate quadrature change does
-  not read as a regression.</p>
+  one. The pin is therefore re-pinned: its expectation now records the repaired
+  rule instead of the delivered one, and its assertion, its <code>1e-12</code>
+  bar and every tolerance are unchanged. The re-pin is not a loosening &mdash;
+  the record it compares against sits closer to the converged operator than the
+  record it replaces &mdash; and the commit that carries it states both
+  distances from the order-96 reference in its body.</p>
 
   <h3 id="icm-elongated-cell-volume-rule-cost">What it costs</h3>
   <p>On the reproducer strip the near-pair quadrature alone carries 2.69 times
@@ -323,7 +330,7 @@
   <code>nova.biot.tiledassembly</code> &mdash; with <code>-m 'not slow'</code>
   explicitly, one job each from its own <code>git archive</code> tree. The base
   arm is <code>a00b4897</code>; the after arm is <code>cd82e79c</code>,
-  the committed head. The base arm reports 11 failed, 866 passed and 50
+  the head as it stood when these arms ran. The base arm reports 11 failed, 866 passed and 50
   deselected in 15&nbsp;min 51&nbsp;s; the after arm reports 11 failed, 867
   passed and 50 deselected in 20&nbsp;min 21&nbsp;s. The one extra pass is the
   new bound test, which does not exist at the base revision, and the
@@ -339,7 +346,13 @@
   <code>git show 424ec195:nova/biot/tiledassembly.py</code>, because a
   <code>git archive</code> tree has no object store. That last one pins an
   interaction value, so it was re-run in a tree carrying the object store; both
-  results are reported above.</p>
+  results are reported above. After the re-pin the compact arm reads the
+  committed record and needs no object store, so the file that carries the new
+  coverage was re-run on both sides in one job each:
+  <code>tests/test_biottiledassembly.py</code> reports 12 passed at
+  <code>731d78be</code> and 11 passed at <code>a00b4897</code>, the extra
+  collection at the head being the near-pair elongation test added at
+  <code>7e3ec183</code>.</p>
 </main>
 </body>
 </html>

@@ -32,6 +32,7 @@ output_name='measurement'
 job_name=''
 seed_flux=''
 runner='run_cases.py'
+data_home=''
 tree=''
 revision=''
 while (($#)); do
@@ -44,6 +45,7 @@ while (($#)); do
     --job-name) job_name=$2; shift 2 ;;
     --seed-flux) seed_flux=$2; shift 2 ;;
     --runner) runner=$2; shift 2 ;;
+    --data-home) data_home=$2; shift 2 ;;
     --tree) tree=$2; shift 2 ;;
     --revision) revision=$2; shift 2 ;;
     *) printf 'unknown argument %s\n' "$1" >&2; exit 2 ;;
@@ -79,7 +81,11 @@ readonly runner_path="scripts/prototypes/stored_state_refusals/${runner}"
   exit 2
 }
 readonly runner_revision=$(git -C "${tree}" log -1 --format=%H -- "${runner_path}")
-mkdir -p "${output_dir}" "${figure_dir}"
+# The fixture machines are a zarr store under the user data directory. A run
+# that reuses the shared store starts from the machines already built there;
+# --data-home <dir> points it at that store instead of the run directory.
+[[ -n ${data_home} ]] || data_home="${run_dir}/machine-cache"
+mkdir -p "${output_dir}" "${figure_dir}" "${data_home}"
 
 if [[ ${rung} == h200 ]]; then
   partition_args=(--partition=betelgeuse --reservation=gpu_0003_grpA
@@ -102,9 +108,9 @@ export JAX_PLATFORMS=cuda,cpu
 export SOURCE_REVISION="${revision}"
 export RUNNER_REVISION="${runner_revision}"
 # The fixture machine is a zarr store under the user data directory. Point that
-# at the run directory, which is shared GPFS, so a machine built by one job is
-# loaded by the next instead of paying the build again after a wall expiry.
-export XDG_DATA_HOME="${run_dir}/machine-cache"
+# at the shared store named by --data-home, so a machine already built is loaded
+# rather than rebuilt after a wall expiry.
+export XDG_DATA_HOME="${data_home}"
 export STORED_STATE_REFUSALS_OUTPUT="${output_dir}"
 export STORED_STATE_REFUSALS_FIGURES="${figure_dir}"
 export STORED_STATE_REFUSALS_SEED_FLUX="${seed_flux}"

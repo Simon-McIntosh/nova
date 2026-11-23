@@ -74,11 +74,40 @@
   <h3 id="icm-elongated-cell-volume-rule-cost">What it costs</h3>
   <p>Measured on the strip, the whole affine assembly goes from 22.7&nbsp;s to
   27.3&nbsp;s, a factor 1.20, while the near-pair quadrature alone carries
-  2.69 times its former work. Estimated from cell geometry alone on the graded
-  16/80 WEST mesh (5&thinsp;864 cells, whose thin-limb cells are the same shape):
-  156&thinsp;000 near-pair evaluations become 420&thinsp;000. That mesh's
-  recorded assembly took 6&thinsp;784&nbsp;s, so the added work lands in the
-  tens of percent of the edge block and does not change the assembly's order.</p>
+  2.69 times its former work. The cost of the rule is not uniform across
+  meshes, and the strip understates it. On the compact 40&nbsp;mm shell of
+  <code>test_linear_shell_operator_pin</code> (228 cells, 2&thinsp;635 atoms,
+  76&thinsp;412 regular-near pairs) 26.7&nbsp;% of near pairs step up, 7&thinsp;962
+  of them reaching the 256-node rung, and the near-class quadrature work is
+  <strong>15.1</strong> times its delivered value. The cause is a population
+  the elongation rule cannot resolve at any rung: 2&thinsp;791 of those pairs
+  have exactly zero segment separation and 7&thinsp;357 ask for more than 256
+  nodes, so the requested count is clamped at the top rather than converged.</p>
+  <p>The escalation can be confined by a cap on the separation ratio, and the
+  near-class work that leaves was measured on the same shell. Escalating only
+  pairs whose facing span is under 32 separations leaves <strong>1.24</strong>
+  times the delivered work; a cap of 64 leaves 2.82, of 96 leaves 3.37, and of
+  128 leaves 7.39. Even the tightest of those resolves pairs down to a 16:1
+  proportion, which is the edge of the strip reproducer&#39;s own 16.3:1 cells.
+  No cap is what this delivery ships, because a cap is a second mechanism the
+  plan did not ask for and its effect on the bound has not been measured.</p>
+  <figure>
+    <img src="/nova/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/near-pair-nodes-compact-shell.svg"
+         alt="Regular-near pairs per quadrature node count on the compact 40 mm shell">
+    <figcaption>Regular-near pairs by the node count the repaired rule selects,
+    on the compact 40&nbsp;mm shell (228 cells, 76&thinsp;412 pairs). The grey
+    bar is the delivered single count; the coloured bars are the repaired rule.
+    The 8.0&thinsp;thousand pairs at 256 nodes ask for more resolution than the
+    ladder holds and are clamped there rather than converged, which is most of
+    the 15.1-fold near-class cost.</figcaption>
+  </figure>
+
+  <p>Scaled from the strip's 2.69-fold ratio to the graded 16/80 WEST
+  population (5&thinsp;864 cells, recorded assembly 6&thinsp;784&nbsp;s), the
+  near-pair evaluations go from 156&thinsp;000 to 420&thinsp;000. That estimate
+  assumes the WEST mesh's gap distribution resembles the strip's; a population
+  with sub-cell gaps like the compact shell's would cost more, and the graded
+  mesh has not been assembled to measure it.</p>
 
   <figure>
     <img src="/nova/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-against-cell-aspect.svg"
@@ -95,6 +124,31 @@
   <code>FAILED tests/test_biottiledassembly.py::test_the_edge_rule_holds_the_bound_on_elongated_cells</code>
   and <code>EXIT=1</code>.</p>
 
+  <h3 id="icm-elongated-cell-volume-rule-pin">The interaction pin that moved</h3>
+  <p><code>tests/test_magnetisation.py::test_linear_shell_operator_pin[compact]</code>
+  pins the affine operator on a 40&nbsp;mm shell against the owner implementation
+  at revision <code>424ec195</code> and requires a relative difference at or
+  below <code>1e-12</code>. It was re-run on both sides in a tree that carries
+  the object store the pin reads.</p>
+  <table>
+    <thead><tr><th>tree</th><th>frobenius relative</th>
+    <th>max entry relative</th><th>result</th></tr></thead>
+    <tbody>
+      <tr><td><code>a00b4897</code>, pre-change</td><td>0</td><td>0</td>
+      <td>2 passed</td></tr>
+      <tr><td><code>6217d186</code>, repaired</td>
+      <td>1.9323628971200696&eacute;&minus;07</td>
+      <td>2.5688110866625653&eacute;&minus;07</td><td>1 failed</td></tr>
+    </tbody>
+  </table>
+  <p>The pin is not re-pinned here and the assertion is unchanged. The shift is
+  a real consequence of the rule: on that shell 26.7&nbsp;% of near pairs raise
+  their node count, so the operator differs at 1.9&eacute;&minus;7 where it
+  previously matched the delivered owner bit for bit. Whether that shift is
+  acceptable, and whether the pin should be re-expressed or the rule confined by
+  a ratio cap, is a coordinator decision; both measurements are recorded above
+  and the shell's rung histogram is the evidence for either route.</p>
+
   <h3 id="icm-elongated-cell-volume-rule-suites">Both suite arms</h3>
   <p>Both arms ran the same twelve files &mdash; every test file importing
   <code>nova.biot.tiledassembly</code> &mdash; with <code>-m 'not slow'</code>
@@ -103,8 +157,11 @@
   24&nbsp;min 55&nbsp;s); the after arm is <code>6217d186</code>, the committed
   head (867 passed, 11 failed, 50 deselected, 21&nbsp;min 7&nbsp;s). The one
   extra pass is the new bound test, which does not exist at the base revision.
-  The failure sets are <strong>identical id for id</strong>, so the change adds
-  none.</p>
+  The two failure sets are <strong>identical id for id</strong>, so among the
+  tests the archive trees could actually evaluate the change adds none. One
+  further failure is real but invisible to both arms: the interaction pin below
+  cannot run without a git object store, and re-run properly it fails at the
+  head and passes at the base.</p>
   <p>All eleven are artefacts of the arm trees rather than interactions the
   change could move. Five are
   <code>test_magnetisation.py::test_control_receipt_*</code>, the receipts known
@@ -115,8 +172,9 @@
   and <code>test_linear_shell_operator_pin[compact]</code> stops on
   <code>git show 424ec195:nova/biot/tiledassembly.py</code>, because a
   <code>git archive</code> tree has no object store. That last one pins an
-  interaction value, so it was re-run in the real worktree rather than left
-  unmeasured.</p>
+  interaction value, so it was re-run in a tree carrying the object store; it
+  fails at the repaired head and passes at the base revision, reported below
+  with both values and left unre-pinned.</p>
 </main>
 </body>
 </html>

@@ -76,4 +76,55 @@ and closing with a bare <code>EXIT=</code> line:</p>
 <li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/merged.log</code></li>
 <li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/main.log</code></li>
 </ul>
+
+<h4>Rerun with one pytest invocation per arm</h4>
+<p>Job <code>1339328</code> repeated the measurement with the same shape (betelgeuse,
+reservation <code>gpu_0003_grpA</code>, one H200, four cores, 96 GB, four hours,
+job-local compile cache) but with <strong>one pytest invocation per arm</strong>
+covering both files, so each arm's log is a single completed run. It was queued
+from 12:57Z to 22:10Z because all eight cards on the node were allocated, then
+ran both arms sequentially and completed at 00:14Z.</p>
+
+<table>
+<caption>One pytest invocation per arm, both files, on the H200</caption>
+<thead>
+<tr><th>file</th><th>merged <code>547295e9b</code></th><th>main <code>03b105192</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>tests/biot/test_edge_term_tangents.py</code></td><td>4 failed, 22 passed</td><td>6 failed, 20 passed</td></tr>
+<tr><td><code>tests/biot/test_vertex_term_tangents.py</code></td><td>5 failed, 17 passed</td><td>4 failed, 18 passed</td></tr>
+<tr><td>arm total</td><td>9 failed, 39 passed (4021.02 s)</td><td>10 failed, 38 passed (3422.43 s)</td></tr>
+</tbody>
+</table>
+
+<p><strong>Every failure at the merged commit is a wall-clock ceiling, not an
+assertion:</strong> all nine are <code>Timeout (&gt;300.0s) from
+pytest-timeout</code>, 9 timeout lines against 9 failures. At main, 8 of the 10
+failures are the same ceiling and the remaining two are the
+<code>[edge_terms]</code> assertion rows that the repair clears, so the merged
+arm carries <strong>no assertion failure at all</strong>.</p>
+
+<p>The delta against main is one added id, and it is a timeout rather than an
+assertion:</p>
+<ul>
+<li><strong>added</strong>: <code>test_tangent_compiles_within_three_primals[against_first_arsinh]</code>
+&mdash; 300 s pytest-timeout in the merged arm only. The merged arm took 4021 s
+against main's 3422 s on the same node in the same job, so a row that sits near
+the 300 s ceiling can cross it by load alone; the row passes in the older
+unloaded H200 arm.</li>
+<li><strong>cleared</strong>: <code>test_tangent_matches_base_jvp[edge_terms]</code> and
+<code>test_truncated_tangent_fails_identity[edge_terms]</code>.</li>
+</ul>
+
+<p>The four target rows pass at the merged commit in this run as well:
+<code>test_tangent_matches_base_jvp[edge_integrands]</code>,
+<code>[flux_and_moment_terms]</code> and <code>[edge_terms]</code>, plus
+<code>test_truncated_tangent_fails_identity[edge_terms]</code>.</p>
+
+<p>Single-invocation logs, each opening with its revision, tree and command and
+closing with one bare <code>EXIT=</code> line:</p>
+<ul>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/merged-single.log</code></li>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/main-single.log</code></li>
+</ul>
 </section>

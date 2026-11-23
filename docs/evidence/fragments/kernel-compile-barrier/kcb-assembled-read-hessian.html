@@ -31,7 +31,8 @@
     <tbody>
       <tr><td>24</td><td>Base</td><td>MemoryError: std::bad_alloc</td><td>3163.21</td><td>122.42</td><td>No executable</td></tr>
       <tr><td>24</td><td>Head</td><td>Compiled</td><td>463.74</td><td>19.75</td><td>84.51</td></tr>
-      <tr><td>132</td><td>Base / head</td><td colspan="4">Measurement in progress</td></tr>
+      <tr><td>132</td><td>Base</td><td>SIGSEGV; exit 139</td><td>Not retained</td><td>122.44</td><td>No executable</td></tr>
+      <tr><td>132</td><td>Head</td><td>Compiled</td><td>439.70</td><td>16.44</td><td>436.00</td></tr>
     </tbody>
   </table>
   <p>The head's 24-cell XLA compile takes 422.11 s after 12.27 s of lowering.
@@ -41,12 +42,24 @@
     measured independently with process resource accounting. The raw analysis
     also reports zero generated-code bytes and a 363,138-byte peak field;
     neither substitutes for the positive serialized size or the measured host
-    peak. A failed compile has no executable memory analysis.</p>
+    peak. At 132 cells, XLA compilation takes 400.64 s after 11.49 s of lowering;
+    the serialized executable occupies 261,954,390 bytes, with 436,000,217,032
+    temporary bytes, 275,049 argument bytes and 599,853 output bytes in its
+    memory analysis. Both head compiles use less than 64 GB of host RSS. A
+    failed compile has no executable memory analysis.</p>
+  <p>The base 132-cell compiler's supervisor retains its native child exit
+    status, −11, and its 122,439,909,376-byte peak through terminal process
+    resource accounting. Its ordinary receipt stops at the lowering checkpoint;
+    that checkpoint's 1.45 GB RSS and 35.25 s elapsed value are not a terminal
+    peak or wall time. The paired summary uses the terminal resource receipt
+    and leaves the unrecorded terminal wall time empty.</p>
   <p>The pre-optimization census resolves the HLO module's indexed source
     tables and positively identifies 433,561 polygon-kernel instructions at
     base and 55,134 at head. The largest head value family at 24 cells is
     <code>gradedresidual.py:230</code>'s <code>sinh</code>, including
-    <code>f64[121,9,768,128]</code> values. Summed unfused values are a source
+    <code>f64[121,9,768,128]</code> values; at 132 cells the same family includes
+    <code>f64[121,9,2640,128]</code> values, with 43,950 polygon instructions
+    positively identified. Summed unfused values are a source
     attribution, not a resident-memory estimate. No cache-load, H200 execution
     or first-call bound is claimed by this compile-only measurement.</p>
   <h3 id="kcb-assembled-read-hessian-agreement">Numerical agreement</h3>
@@ -54,14 +67,18 @@
     diverted fixture, with 126 inside source material and 74 outside. It
     compares the compiled assembled Hessian with forward-mode differentiation
     of the existing gradient in eager batches of eight, with an unchanged
-    1e−9 relative bound. The complete comparison is in progress; its first
-    32 targets have a maximum reported relative error of 4.13e−10. This partial
+    1e−9 relative bound, normalized separately at each target by the largest
+    absolute reference Hessian component. The complete comparison is in
+    progress; its first 112 targets have a maximum reported relative error of
+    4.13e−10. This partial
     count is not a completed 200-target verdict.</p>
   <p>Receipts and logs are retained under
     <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261123T062959420490-kcb-assembled-read-hessian/</code>:
     <code>reproduce.log</code>, <code>negative-control.log</code>,
     <code>negative-control-provenance.json</code>, <code>paired-compile.json</code>,
-    the per-arm <code>base-24.json</code> / <code>head-24.json</code> and resource
+    <code>compile-pair-summary.json</code>, the per-arm
+    <code>base-24.json</code> / <code>head-24.json</code> /
+    <code>base-132.json</code> / <code>head-132.json</code> and terminal resource
     receipts, and the corresponding <code>demand-*.json</code> source censuses.
     The worker manifest names the active scoped gate and its final receipt.</p>
 </section>

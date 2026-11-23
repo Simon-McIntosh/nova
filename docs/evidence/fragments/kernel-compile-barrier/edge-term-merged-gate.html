@@ -1,0 +1,79 @@
+<section id="edge-term-merged-gate-landing">
+<h3>Merged-head H200 gate for the edge-term tangent rows</h3>
+<p>The reviewed head of the edge-term tangent rows,
+<code>013763668822484d43e0799cc04870e678c11d3d</code>, was hand-merged onto
+<code>main</code> and its two tangent files were run on the H200 in one job at the
+merge and at the main revision, so the merge's behaviour is measured against the
+base it stands on rather than against an older CPU arm. The merge is
+<code>547295e9b78f3251b05c876861a71500849d7319</code>; main at dispatch was
+<code>03b10519204fa44ab0084cb4fbf2839d19426606</code>. The merge-tree dry run
+was clean and the merge produced no conflict.</p>
+
+<p>Job <code>1338302</code> ran on <code>betelgeuse</code> under reservation
+<code>gpu_0003_grpA</code> (one card, four cores, 96 GB, <code>--time=04:00:00</code>),
+two fresh processes per arm (one per file), each tree built from its commit with
+<code>git archive</code> into node-local <code>/tmp</code> and carrying a gitdir
+pointer so the identity rows can read the pinned base revision
+<code>716d859f0</code> out of git at run time. The compile cache was job-local.
+The job exited <code>0</code> (both arm logs end <code>EXIT=1</code>, the arms'
+own pytest status).</p>
+
+<table>
+<caption>Per-file pass/fail at the merged commit and at main, one H200 job</caption>
+<thead>
+<tr><th>file</th><th>merged <code>547295e9b</code></th><th>main <code>03b105192</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>tests/biot/test_edge_term_tangents.py</code></td><td>4 failed, 22 passed (2112.98 s)</td><td>6 failed, 20 passed (1825.96 s)</td></tr>
+<tr><td><code>tests/biot/test_vertex_term_tangents.py</code></td><td>4 failed, 18 passed (1892.36 s)</td><td>4 failed, 18 passed (1620.07 s)</td></tr>
+</tbody>
+</table>
+
+<h4>Failure ids added at the merged commit: none</h4>
+<p>Every failure the merged arm carries is also carried by the main arm in the same
+job on the same device, so the delta is empty. Both arms fail exactly the compile
+rows, each on the 300 s <code>pytest-timeout</code> ceiling (the row compiles two
+arms of the kernel, and the node was loaded by a concurrent four-card serving job):</p>
+<ul>
+<li><code>test_tangent_compiles_within_bound[edge_integrands]</code></li>
+<li><code>test_tangent_compiles_within_bound[flux_line_moments]</code></li>
+<li><code>test_tangent_compiles_within_bound[flux_and_moment_terms]</code></li>
+<li><code>test_tangent_compiles_within_bound[edge_terms]</code></li>
+<li><code>test_tangent_compiles_within_three_primals[vertex]</code></li>
+<li><code>test_tangent_compiles_within_three_primals[arsinh_terms]</code></li>
+<li><code>test_tangent_compiles_within_three_primals[flux_moment_residuals]</code></li>
+<li><code>test_tangent_compiles_within_three_primals[horizontal_flux_line_moments]</code></li>
+</ul>
+<p>These are device-qualified by the comparison (present at both revisions) and are
+a wall-clock ceiling, not an assertion failure: the older unloaded H200 arm passed
+the same identifiers inside 300 s.</p>
+
+<p>The merged arm carries two failures fewer than main. The repair at the reviewed
+head clears the two standing base rows that the plan recorded at
+<code>00ec05512</code>:</p>
+<ul>
+<li><code>test_tangent_matches_base_jvp[edge_terms]</code> &mdash; fails at main
+("primal bits differ"), passes at merged;</li>
+<li><code>test_truncated_tangent_fails_identity[edge_terms]</code> &mdash; fails at
+main (the truncated tangent still agreed within the identity bound), passes at
+merged, so the negative control now refuses the truncated tangent.</li>
+</ul>
+
+<h4>The four target rows of <code>test_edge_term_tangents.py</code> pass at the merge</h4>
+<p>All four are absent from the merged arm's failure list and present as passes:</p>
+<ul>
+<li><code>test_tangent_matches_base_jvp[edge_integrands]</code> &mdash; pass;</li>
+<li><code>test_tangent_matches_base_jvp[flux_and_moment_terms]</code> &mdash; pass;</li>
+<li><code>test_tangent_matches_base_jvp[edge_terms]</code> &mdash; pass (fails at main);</li>
+<li><code>test_truncated_tangent_fails_identity[edge_terms]</code> &mdash; pass (fails at main).</li>
+</ul>
+
+<h4>Verdict</h4>
+<p>The gate passes: no failure id is added at the merged commit against main, and
+the four target rows pass. Logs, each opening with its revision, tree and command
+and closing with a bare <code>EXIT=</code> line:</p>
+<ul>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/merged.log</code></li>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/main.log</code></li>
+</ul>
+</section>

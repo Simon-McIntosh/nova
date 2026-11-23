@@ -135,7 +135,7 @@ run_shard() {
   local selection=\$2
   local shard_log="${log}"
   if [[ "${count}" -gt 1 ]]; then
-    shard_log="\${log%.log}-shard\${index}.log"
+    shard_log="${log%.log}-shard\${index}.log"
   fi
   local destination="${output_dir}"
   local figures="${figure_dir}"

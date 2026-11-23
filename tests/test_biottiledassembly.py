@@ -162,3 +162,75 @@ def test_a_pooled_build_matches_a_serial_one(tmp_path):
         np.testing.assert_array_equal(
             np.asarray(one[name][:]), np.asarray(many[name][:])
         )
+
+
+def elongated_strip(along=8):
+    """Return a thin strip meshed into cells that span many separations.
+
+    The delivered edge rule integrates a near atom pair at a fixed node count,
+    which is the right rule for a compact cell and not resolved for a cell whose
+    own atoms are many separations long. This strip is that geometry at a size
+    the CPU solves in seconds: a 9.375 mm wide annulus about 0.61 m long, the
+    proportions of the thin iron limb whose cells carry the graded operator's
+    excess.
+    """
+    shapely = pytest.importorskip("shapely")
+    from nova.biot.magnetisation import CellSizeField, _mesh
+
+    region = shapely.box(4.9, 0.0, 4.9 + 0.009375, 0.6096)
+    field = CellSizeField(lambda radial: 0.009375, lambda vertical: 0.6096 / along)
+    return _mesh(region, field)
+
+
+def edge_bound(cells):
+    """Return the affine interaction's spectrum and its eigen-residual."""
+    from nova.biot import magnetisation as iron
+
+    operator, blocks = iron.linear_galerkin_cell_interaction(
+        cells.polygons, plan=iron._PLAN
+    )
+    spectrum = iron.galerkin_block_spectrum(blocks, operator, witness=True)
+    metric = spectrum["metric"]
+    energy = metric @ np.asarray(operator) / iron._MU0
+    energy = (energy + energy.T) / 2
+    vector = spectrum["witness"]
+    residual = float(
+        np.linalg.norm(energy @ vector - spectrum["maximum"] * (metric @ vector))
+        / np.linalg.norm(energy @ vector)
+    )
+    return spectrum, residual
+
+
+def test_the_edge_rule_holds_the_bound_on_elongated_cells(monkeypatch):
+    """The affine interaction stays dissipative on cells whose atoms are long.
+
+    A near atom pair is integrated at a node count chosen from the pair's
+    elongation, so a cell whose facing span crosses many separations is resolved
+    rather than aliased. The rule before the change held one node count for
+    every near pair and reads above the demagnetisation bound here; the rule
+    after it reads below the bound by the margin the converged rule leaves.
+    """
+    import shapely
+
+    from nova.biot import tiledassembly
+
+    cells = elongated_strip()
+    bodies = [shapely.Polygon(polygon) for polygon in cells.polygons]
+    assert len(bodies) >= 8
+    aspect = [
+        max(body.bounds[2] - body.bounds[0], body.bounds[3] - body.bounds[1])
+        / min(body.bounds[2] - body.bounds[0], body.bounds[3] - body.bounds[1])
+        for body in bodies
+    ]
+    assert min(aspect) > 8.0
+
+    repaired, repaired_residual = edge_bound(cells)
+    resolution = getattr(tiledassembly, "_EDGE_ATOM_RESOLUTION", 0.0)
+    with monkeypatch.context() as patch:
+        if resolution > 0.0:
+            patch.setattr(tiledassembly, "_EDGE_ATOM_RESOLUTION", 0.0)
+        delivered, delivered_residual = edge_bound(cells)
+    assert repaired_residual < 1e-9
+    assert delivered_residual < 1e-9
+    assert repaired["maximum"] <= 1.0
+    assert delivered["maximum"] > 1.0 + delivered_residual

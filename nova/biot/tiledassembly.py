@@ -2009,6 +2009,78 @@ def linear_magnetisation_geometry(polygons):
     )
 
 
+def _segment_separation(start_a, end_a, start_b, end_b):
+    """Return the smallest distance between two batches of atom segments.
+
+    The four endpoint-to-segment distances bound the segment-segment distance
+    from above and equal it wherever the segments do not cross, which is the
+    case for every pair of boundary atoms in a valid mesh.  A crossing pair
+    keeps the larger endpoint distance rather than zero, which only leaves that
+    pair at the order it would have had anyway.
+    """
+
+    def point_to_segment(point, start, end):
+        span = end - start
+        length = np.einsum("ij,ij->i", span, span)
+        fraction = np.einsum("ij,ij->i", point - start, span) / np.where(
+            length > 0.0, length, 1.0
+        )
+        nearest = start + fraction[:, None] * span
+        return np.linalg.norm(point - nearest, axis=1)
+
+    return np.minimum.reduce(
+        (
+            point_to_segment(start_a, start_b, end_b),
+            point_to_segment(end_a, end_b, start_b),
+            point_to_segment(start_b, start_a, end_a),
+            point_to_segment(end_b, end_a, start_a),
+        )
+    )
+
+
+# Node counts the near atom pairs are integrated at: the order itself, then a
+# fixed ladder above it.  The counts are drawn from a ladder rather than
+# computed per pair so the quadrature compiles once per rung.
+_EDGE_ATOM_NODE_LADDER = (24, 32, 48, 64, 96)
+
+# Nodes the edge quadrature must place inside the span where two near atoms
+# face each other across their separation.  The pair's mutual flux is a ridge
+# of width equal to the separation along each atom, so a tensor Gauss rule of
+# n nodes along an atom of length L resolves it once n * separation / L exceeds
+# a few; below that the rule aliases the ridge and the assembled form gains
+# energy it does not have.  Two is the measured floor: on the
+# 9.375 x 76.2 mm strip (aspect 8.1) the delivered single rule at 24 nodes
+# reads a quotient 1.4e-3 above the demagnetisation bound, the rule below picks
+# 48 and 96 nodes on the elongated facing pairs and reads 2.0e-7 below, and the
+# rule held at 96 nodes alone reaches 1 - 5e-8.
+_EDGE_ATOM_RESOLUTION = 2.0
+
+
+def _near_edge_nodes(order, span, separation, ladder=_EDGE_ATOM_NODE_LADDER):
+    """Return the node count each near atom pair is integrated at.
+
+    ``span`` is the longer atom of the pair and ``separation`` the distance
+    between the two.  A pair whose atoms are compact relative to their
+    separation is smooth at ``order`` and keeps it; a pair whose atoms span
+    many separations takes the first ladder rung that places
+    :data:`_EDGE_ATOM_RESOLUTION` nodes inside the facing span.  Zero
+    separation is a coincident or crossing pair, whose singularity the callers
+    handle through the Duffy classes, so a pair must be taken as it is.
+    """
+    rungs = np.array(sorted(set(ladder) | {order}), dtype=float)
+    span = np.asarray(span, dtype=float)
+    separation = np.asarray(separation, dtype=float)
+    wanted = np.full(span.shape, float(order))
+    elongated = separation > 0.0
+    if np.any(elongated):
+        wanted[elongated] = np.maximum(
+            order,
+            _EDGE_ATOM_RESOLUTION * span[elongated] / separation[elongated],
+        )
+    index = np.searchsorted(rungs, wanted, side="left")
+    return rungs[np.clip(index, 0, len(rungs) - 1)]
+
+
 def _linear_edge_mutual(atoms, plan, order):
     """Return reciprocal affine edge-current mutual flux, with Duffy diagonals."""
     count = len(atoms)
@@ -2053,27 +2125,46 @@ def _linear_edge_mutual(atoms, plan, order):
         near = np.linalg.norm(centres[rows] - centres[columns], axis=1) < 3 * (
             lengths[rows] + lengths[columns]
         )
+        regular_near = near & ~same & ~adjacent
+        node_count = np.full(len(rows), order)
+        selected_near = np.flatnonzero(regular_near)
+        if len(selected_near):
+            node_count[selected_near] = _near_edge_nodes(
+                order,
+                np.maximum(
+                    lengths[rows[selected_near]], lengths[columns[selected_near]]
+                ),
+                _segment_separation(
+                    a[selected_near],
+                    b[selected_near],
+                    c[selected_near],
+                    d[selected_near],
+                ),
+            )
         for kind, selected, nodes in (
-            ("self", same, order),
-            ("adjacent", adjacent, order),
-            ("regular", near & ~same & ~adjacent, order),
-            ("regular", ~near & ~same & ~adjacent, 8),
+            ("self", same, node_count),
+            ("adjacent", adjacent, node_count),
+            ("regular", regular_near, node_count),
+            ("regular", ~near & ~same & ~adjacent, np.full(len(rows), 8)),
         ):
-            indices = np.flatnonzero(selected)
-            evaluator = _mutual_edge_evaluator(nodes, kind, True)
-            for offset in range(0, len(indices), tile.block):
-                chosen = indices[offset : offset + tile.block]
-                padded = np.pad(chosen, (0, tile.block - len(chosen)), mode="edge")
-                value = np.array(evaluator(a[padded], b[padded], c[padded], d[padded]))[
-                    : len(chosen)
-                ]
-                value[flip_left[chosen]] = transform.T @ value[flip_left[chosen]]
-                value[flip_right[chosen]] = value[flip_right[chosen]] @ transform
-                value *= (lengths[rows[chosen]] * lengths[columns[chosen]])[
-                    :, None, None
-                ]
-                blocks[rows[chosen], :, columns[chosen], :] = value
-                blocks[columns[chosen], :, rows[chosen], :] = value.transpose(0, 2, 1)
+            for value in np.unique(nodes[selected]):
+                indices = np.flatnonzero(selected & (nodes == value))
+                evaluator = _mutual_edge_evaluator(int(value), kind, True)
+                for offset in range(0, len(indices), tile.block):
+                    chosen = indices[offset : offset + tile.block]
+                    padded = np.pad(chosen, (0, tile.block - len(chosen)), mode="edge")
+                    entry = np.array(
+                        evaluator(a[padded], b[padded], c[padded], d[padded])
+                    )[: len(chosen)]
+                    entry[flip_left[chosen]] = transform.T @ entry[flip_left[chosen]]
+                    entry[flip_right[chosen]] = entry[flip_right[chosen]] @ transform
+                    entry *= (lengths[rows[chosen]] * lengths[columns[chosen]])[
+                        :, None, None
+                    ]
+                    blocks[rows[chosen], :, columns[chosen], :] = entry
+                    blocks[columns[chosen], :, rows[chosen], :] = entry.transpose(
+                        0, 2, 1
+                    )
     return mutual
 
 

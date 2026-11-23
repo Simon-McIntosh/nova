@@ -2025,6 +2025,14 @@ def _segment_separation(start_a, end_a, start_b, end_b):
         fraction = np.einsum("ij,ij->i", point - start, span) / np.where(
             length > 0.0, length, 1.0
         )
+        # The foot of a segment's perpendicular can fall outside it, and an
+        # unclamped foot reports zero distance for any two segments whose
+        # infinite lines meet -- including collinear neighbours lying a cell
+        # apart along a limb, and perpendicular neighbours meeting outside both
+        # spans.  Clamping keeps the four endpoint distances a bound on the
+        # segment distance and leaves zero only where an endpoint genuinely
+        # lies on the other segment.
+        fraction = np.clip(fraction, 0.0, 1.0)
         nearest = start + fraction[:, None] * span
         return np.linalg.norm(point - nearest, axis=1)
 

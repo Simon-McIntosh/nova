@@ -1584,8 +1584,8 @@ def test_exact_shielding_follows_the_shell_it_is_given(ratio, mu):
 
 
 @pytest.mark.parametrize("batch_edges", [False, True], ids=["compact", "batch-edges"])
-def test_linear_shell_operator_pin(tmp_path, monkeypatch, batch_edges):
-    """The affine integration rule preserves its delivered shell-cell operator."""
+def test_linear_shell_operator_pin(monkeypatch, batch_edges):
+    """The affine integration rule reproduces its recorded shell-cell operator."""
     import json
     from pathlib import Path
     from scripts.iron_linear_magnetisation.controls import shell
@@ -1642,14 +1642,13 @@ def test_linear_shell_operator_pin(tmp_path, monkeypatch, batch_edges):
         if full_reference:
             expected = np.load(full_reference)
         else:
-            from scripts.iron_linear_magnetisation.kernel_cost import load_owner
-
-            reference = load_owner(
-                control["revision"], "compact_reference_owner", directory=tmp_path
-            )
-            expected, _ = reference.linear_galerkin_cell_interaction(
-                polygons, plan=iron._PLAN
-            )
+            # Recorded by operator_pin.py at revision f5d4f1e0 from the rule
+            # whose segment-foot projection is clamped to the segment (product
+            # code unchanged since cd82e79c). Against the order-96 uniform-node
+            # reference that rule sits 3.83e-7 away where the delivered
+            # single-node-count rule sits 5.76e-7, so the recorded expectation
+            # moved with the repair and the 1e-12 bar did not.
+            expected = np.array(control["operator"], dtype=float)
     assert np.isfinite(actual).all()
     difference = actual - expected
     relative = np.linalg.norm(difference) / np.linalg.norm(expected)

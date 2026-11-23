@@ -94,6 +94,7 @@ def _generic_targets(geometry):
     return jnp.asarray(np.array(points))
 
 
+@pytest.mark.slow
 @pytest.mark.timeout(18000)
 def test_assembled_hessian_matches_differentiation(carrier):
     coupling, moments, geometry = carrier

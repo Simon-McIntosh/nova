@@ -227,8 +227,8 @@
           <tr><th>arm</th><th>revision</th><th>files</th><th>result</th></tr>
         </thead>
         <tbody>
-          <tr><td>base</td><td><code>b62734cdf482fa9bf8963412ef0bd5505f84b668</code></td><td><code>tests/test_iron_limb_reference.py</code></td><td>20 passed, 2 deselected in 3.41 s</td></tr>
-          <tr><td>head</td><td><code>26a80ed02</code></td><td><code>tests/test_iron_discrete_limbs.py</code>, <code>tests/test_iron_limb_reference.py</code>, <code>tests/test_brick_evaluator_scale.py</code></td><td>31 passed, 2 deselected in 4.77 s</td></tr>
+          <tr><td>base</td><td><code>b62734cdf482fa9bf8963412ef0bd5505f84b668</code></td><td><code>tests/test_iron_limb_reference.py</code></td><td>20 passed, 2 deselected in 3.41s</td></tr>
+          <tr><td>head</td><td><code>26a80ed02</code></td><td><code>tests/test_iron_discrete_limbs.py</code>, <code>tests/test_iron_limb_reference.py</code>, <code>tests/test_brick_evaluator_scale.py</code></td><td>31 passed, 2 deselected, 4 warnings in 4.77s</td></tr>
         </tbody>
       </table>
 
@@ -240,7 +240,7 @@
         its twelve-image sum, and the image count is read from the flag alone.
         The negative control restores the loop that rebounds its own
         <code>mirror</code> parameter and the file goes red —
-        <code>2 failed, 4 passed</code>, failing
+        <code>2 failed, 4 passed, 2 warnings in 0.59s</code>, failing
         <code>test_the_flag_alone_decides_the_image_count</code> and
         <code>test_the_shipped_evaluator_matches_its_twelve_image_point_sum</code>
         — so the images complaint is caught by the tests rather than by a

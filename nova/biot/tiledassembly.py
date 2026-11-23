@@ -2041,18 +2041,22 @@ def _segment_separation(start_a, end_a, start_b, end_b):
 # Node counts the near atom pairs are integrated at: the order itself, then a
 # fixed ladder above it.  The counts are drawn from a ladder rather than
 # computed per pair so the quadrature compiles once per rung.
-_EDGE_ATOM_NODE_LADDER = (24, 32, 48, 64, 96)
+_EDGE_ATOM_NODE_LADDER = (24, 32, 48, 64, 96, 128, 192, 256)
 
 # Nodes the edge quadrature must place inside the span where two near atoms
 # face each other across their separation.  The pair's mutual flux is a ridge
 # of width equal to the separation along each atom, so a tensor Gauss rule of
 # n nodes along an atom of length L resolves it once n * separation / L exceeds
 # a few; below that the rule aliases the ridge and the assembled form gains
-# energy it does not have.  Two is the measured floor: on the
-# 9.375 x 76.2 mm strip (aspect 8.1) the delivered single rule at 24 nodes
-# reads a quotient 1.4e-3 above the demagnetisation bound, the rule below picks
-# 48 and 96 nodes on the elongated facing pairs and reads 2.0e-7 below, and the
-# rule held at 96 nodes alone reaches 1 - 5e-8.
+# energy it does not have.  Two is the measured floor: on a 9.375 x 152.4 mm
+# strip (aspect 16.3) the delivered single rule at 24 nodes reads a quotient
+# 1.4e-3 above the demagnetisation bound, and the rule below picks 48 and 96
+# nodes on the elongated facing pairs and reads 2.0e-7 below it.  The ladder
+# carries rungs to 256 nodes because the demand grows with the aspect: a
+# 9.375 x 609.6 mm strip (aspect 65) needs about 130 nodes and reads above the
+# bound when the ladder stops at 96.  The top rung is a ceiling: a pair whose
+# span exceeds 128 separations keeps the 256-node rule, which is reported as the
+# rule's measured limit rather than claimed as resolved.
 _EDGE_ATOM_RESOLUTION = 2.0
 
 

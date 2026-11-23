@@ -15,8 +15,7 @@ than marked reached or not reached.</p>
 <code>scripts/prototypes/stored_state_refusals/submit.sh</code> with the shared machine store named by
 <code>--data-home /home/ITER/mcintos/.local/share</code>, one card and 1h45m: job 1338236, submitted at 04:33Z
 on <code>betelgeuse</code> under reservation <code>gpu_0003_grpA</code>. It never started and was cancelled at
-04:44Z. The node reported <code>AllocTRES=cpu=40,mem=1256G,gres/gpu=8</code> against <code>CfgTRES</code>
-<code>gres/gpu=8</code> at 04:26Z, 04:59Z and again at 06:14Z, its holders the unlimited-length jobs 1335832
+04:44Z. The node reported every card allocated (<code>gres/gpu=8</code> of <code>CfgTRES</code> <code>gres/gpu=8</code>, <code>AllocTRES=cpu=40,mem=1256G</code> at the last of three checks) at 04:26Z, 04:59Z and 06:14Z, its holders the unlimited-length jobs 1335832
 <code>ambix-router</code>, 1294597 <code>deepseek-v4-1-flash</code> on four cards, 1333793
 <code>mammoth_wemm</code> and 1333795 <code>qwen38_flash_next</code>, plus the four-hour job 1338267. A refusal
 that holds the queue without ever clearing is the H200 declining the shape, so the titan rung was taken.</p>

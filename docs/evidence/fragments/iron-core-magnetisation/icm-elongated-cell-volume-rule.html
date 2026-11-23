@@ -96,7 +96,27 @@
   and <code>EXIT=1</code>.</p>
 
   <h3 id="icm-elongated-cell-volume-rule-suites">Both suite arms</h3>
-  <!-- suite arms filled from the arm logs -->
+  <p>Both arms ran the same twelve files &mdash; every test file importing
+  <code>nova.biot.tiledassembly</code> &mdash; with <code>-m 'not slow'</code>
+  explicitly, one rigel job each from its own <code>git archive</code> tree.
+  The base arm is <code>a00b4897</code> (866 passed, 11 failed, 50 deselected,
+  24&nbsp;min 55&nbsp;s); the after arm is <code>6217d186</code>, the committed
+  head (867 passed, 11 failed, 50 deselected, 21&nbsp;min 7&nbsp;s). The one
+  extra pass is the new bound test, which does not exist at the base revision.
+  The failure sets are <strong>identical id for id</strong>, so the change adds
+  none.</p>
+  <p>All eleven are artefacts of the arm trees rather than interactions the
+  change could move. Five are
+  <code>test_magnetisation.py::test_control_receipt_*</code>, the receipts known
+  to fail on main. Six read or fetch something the archive tree does not carry:
+  five <code>test_sheet_tile.py</code> tests stop on
+  <code>FileNotFoundError</code> for the WEST prototype table and the
+  limb-fill summary under <code>/work/projects/imas_gpu/nova/evidence</code>,
+  and <code>test_linear_shell_operator_pin[compact]</code> stops on
+  <code>git show 424ec195:nova/biot/tiledassembly.py</code>, because a
+  <code>git archive</code> tree has no object store. That last one pins an
+  interaction value, so it was re-run in the real worktree rather than left
+  unmeasured.</p>
 </main>
 </body>
 </html>

@@ -110,12 +110,23 @@ def test_assembled_hessian_matches_differentiation(carrier):
         return coupling.value_gradient(point, moments)[1]
 
     # Eager primitive dispatch avoids compiling the differentiated mega-program.
-    # Vectorising targets shares that dispatch across all reference points.
+    # Fixed-size target batches bound the reference's working set while sharing
+    # primitive dispatch. The production read's compile is measured separately.
     with jax.disable_jit():
-        reference = np.asarray(jax.vmap(jax.jacfwd(gradient))(points))
-        values, gradients = jax.vmap(
-            lambda point: coupling.value_gradient(point, moments)
-        )(points)
+        references, values, gradients = [], [], []
+        for start in range(0, len(points), 8):
+            batch = points[start : start + 8]
+            references.append(np.asarray(jax.vmap(jax.jacfwd(gradient))(batch)))
+            value, grad = jax.vmap(
+                lambda point: coupling.value_gradient(point, moments)
+            )(batch)
+            values.append(np.asarray(value))
+            gradients.append(np.asarray(grad))
+            print(
+                f"HESSIAN_REFERENCE completed_targets={start + len(batch)}", flush=True
+            )
+        reference = np.concatenate(references)
+        values, gradients = np.concatenate(values), np.concatenate(gradients)
     assert np.isfinite(reference).all() and np.isfinite(actual.hessian).all()
     scale = np.max(abs(reference), axis=(1, 2))
     assert np.all(scale > 0)

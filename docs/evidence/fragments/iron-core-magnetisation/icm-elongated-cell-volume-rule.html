@@ -14,45 +14,87 @@
   <h2 id="icm-elongated-cell-volume-rule-result">The elongated-cell bound violation and the near-pair rule that carries it</h2>
   <!-- measured-result -->
   <p>A thin iron strip meshed into cells that span 9.375&nbsp;mm across the
-  limb by 152.4&nbsp;mm along it (aspect 16.3, compactness 0.17) reads a
+  limb by 152.4&nbsp;mm along it (cell aspect 16.3, compactness 0.17) reads a
   demagnetisation quotient of <strong>1.0014478</strong> under the delivered
-  interaction. That is 1.4&eacute;&minus;3 above the bound: a passive material
+  interaction. That is 1.4&nbsp;&times;&nbsp;10<sup>&minus;3</sup> above the
+  bound: a passive material
   could gain energy. The excess is carried by the affine edge mutual's
-  <em>near</em> atom pairs, not by the volume rule; the near pairs now take a
-  node count drawn from the pair's elongation, and the same strip reads
-  <strong>0.9999998026</strong>.</p>
+  <em>regular-near</em> atom pairs, not by the volume rule; those pairs now take
+  a node count drawn from the pair's elongation, and the same strip reads
+  <strong>0.9999998026</strong>. The repair is not sufficient at every aspect
+  measured: at 12:1 both rules stand above the bound (1.0000033 delivered,
+  1.0000159 repaired) although a uniform 48-node sweep of the same mesh reads
+  0.9999999997, so the departure is the 24-node rule's own quadrature error
+  rather than a material excess, and the ladder's pair selection does not
+  reach it.</p>
   <table>
-    <thead><tr><th>strip (aspect 16.3, 18 cells)</th><th>quotient</th>
+    <thead><tr><th>case</th><th>quotient</th>
     <th>eigen-residual</th></tr></thead>
     <tbody>
       <tr><td>delivered edge rule, 24 nodes on every near pair</td>
-      <td>1.0014477834787028</td><td>5.7&eacute;&minus;15</td></tr>
-      <tr><td>repaired rule</td><td>0.9999998026077648</td><td>8.2&eacute;&minus;16</td></tr>
-      <tr><td>uniform 9.375 x 76.2&nbsp;mm cells (aspect 8.1, 32 cells)</td>
-      <td>0.9999997916663145</td><td>1.2&eacute;&minus;15</td></tr>
+      <td>1.0014477835005253</td><td>6.4&nbsp;&times;&nbsp;10<sup>&minus;15</sup></td></tr>
+      <tr><td>repaired rule</td><td>0.9999998026230367</td>
+      <td>6.5&nbsp;&times;&nbsp;10<sup>&minus;16</sup></td></tr>
+      <tr><td>cells at the WEST limb's own 8.1:1 proportion</td>
+      <td>1.0000000012</td><td>4.5&nbsp;&times;&nbsp;10<sup>&minus;16</sup></td></tr>
     </tbody>
   </table>
-  <p>The aspect-8.1 row is why the violation is not a property of the cell
-  alone: at the WEST limb's own 8:1 proportions the delivered rule is already
-  below the bound, and the excess appears once the facing span crosses more
-  separations than that, as it does in the merged cells of the graded operator.
-  The violation grows with aspect: 1.00145 at 16.3, 1.10273 at 32.5, and 2.23
-  at 65.0 on the same 9.375&nbsp;mm strip. The repaired rule reads 0.99999980,
-  0.99999960 and 0.99999925 on those three, so the margin grows with the span
-  it has to resolve and stays on the right side of the bound.</p>
+  <table>
+    <thead><tr><th>uniform cell aspect</th><th>cells</th><th>delivered</th>
+    <th>repaired</th></tr></thead>
+    <tbody>
+      <tr><td>4.0</td><td>32</td><td>0.9999999913</td><td>0.9999999913</td></tr>
+      <tr><td>5.0</td><td>32</td><td>0.9999999888</td><td>0.9999999888</td></tr>
+      <tr><td>6.0</td><td>32</td><td>0.9999999860</td><td>0.9999999860</td></tr>
+      <tr><td>8.1 (WEST limb's own proportion)</td><td>36</td>
+      <td>1.0000000012</td><td>1.0000000012</td></tr>
+      <tr><td>10.0</td><td>32</td><td>1.0000003114</td><td>1.0000003114</td></tr>
+      <tr><td>12.0</td><td>32</td><td>1.0000033128</td><td>1.0000158978</td></tr>
+      <tr><td>16.3 (strip, 9.375 &times; 152.4&nbsp;mm)</td><td>18</td>
+      <td>1.0014478</td><td>0.9999998026</td></tr>
+      <tr><td>32.5</td><td>8</td><td>1.1027322</td><td>0.9999996030</td></tr>
+      <tr><td>65.0</td><td>4</td><td>2.2305077</td><td>0.9999992598</td></tr>
+      <tr><td>130.0</td><td>2</td><td>8.1629430</td><td>0.9965837</td></tr>
+    </tbody>
+  </table>
+  <p>Up to aspect 10 the two rules return the same operator, because no pair is
+  elongated enough to raise. On uniform cells the quotient is 0.9999999913 at
+  aspect 4, 0.9999999888 at 5 and 0.9999999860 at 6: below the bound by 9 to 14
+  parts in a billion. At the limb's own 8.1:1 proportion both rules read
+  1.0000000012, and at 10.0 both read 1.0000003114 &mdash;
+  1.2&nbsp;&times;&nbsp;10<sup>&minus;9</sup> and 3.1&nbsp;&times;&nbsp;10<sup>&minus;10</sup>
+  above the bound with no pair raised, so that departure is carried by the
+  assembly's own quadrature consistency rather than by the near-pair rule under
+  repair. From aspect 16.3 upward the delivered rule crosses the bound and the
+  repaired rule does not: 1.0014 at 16.3, 1.10 at 32.5, 2.23 at 65 and 8.16 at
+  130 against 0.99999980, 0.99999960, 0.99999926 and 0.9966. The margin at 130
+  is 3.4&nbsp;&times;&nbsp;10<sup>&minus;3</sup>, and it is the smallest
+  measured.</p>
+  <p>Aspect 12.0 is the one measured aspect where both rules stand above the
+  bound, and the repaired rule is the worse of the two: the delivered rule reads
+  1.0000033128 (3.3&nbsp;&times;&nbsp;10<sup>&minus;6</sup> above) and the
+  repaired rule 1.0000158978 (1.6&nbsp;&times;&nbsp;10<sup>&minus;5</sup>).
+  Raising node counts therefore does not close this case; the excess survives
+  the ladder and grows with it. The order sweep on the same mesh shows what the
+  excess is: 24 nodes on every pair reads 1.0000033128, 32 nodes 1.0000000953
+  and 48 nodes 0.9999999997, so the whole departure is the 32- and 24-node rule's
+  own quadrature error, and 48 nodes is inside the bound by
+  3.4&nbsp;&times;&nbsp;10<sup>&minus;10</sup>. The ladder does not reach it: it raises only the pairs its separation test calls elongated, and
+  the resulting mixed configuration reads above plain uniform 24, while uniform
+  32 and uniform 48 sit at or below the bound.</p>
 
   <h3 id="icm-elongated-cell-volume-rule-owner">Which entries carry the excess</h3>
   <p>Every interaction term was swept with its own quadrature order on this
   strip. The edge block falls from 1.00145 at 24 nodes to 0.99999998 at 32 and
-  0.999999999 at 48; the cross block and the volume block (<code>volume_mutual</code>'s
-  section order and <code>_volume_near_mask</code> with
-  <code>_VOLUME_NEAR_FACTOR = 8</code>) are flat to 1&eacute;&minus;6 across
-  their sweeps. So the carrier is the edge mutual's <code>near</code> split,
-  not the volume rule: of the four pair classes <code>_linear_edge_mutual</code>
-  builds &mdash; self (same atom, Duffy), adjacent (shared vertex, Duffy),
-  regular near and regular far &mdash; only the regular near class moves under
-  the repair, and the self, adjacent and far classes keep their rules and their
-  node counts.</p>
+  0.999999999 at 48; the cross block and the volume block
+  (<code>volume_mutual</code>'s section order and <code>_volume_near_mask</code>
+  with <code>_VOLUME_NEAR_FACTOR = 8</code>) are flat to 1&eacute;&minus;6
+  across their sweeps. So the carrier is the edge mutual's near split, not the
+  volume rule: of the four pair classes <code>_linear_edge_mutual</code> builds
+  &mdash; self (same atom, Duffy), adjacent (shared vertex, Duffy), regular near
+  and regular far &mdash; only the regular near class moves under the repair,
+  and the self, adjacent and far classes keep their rules and their node
+  counts.</p>
   <p>The mechanism is the shape of the integrand, not the rule's arithmetic. A
   near atom pair whose atoms span many separations has a mutual-flux integrand
   that is a ridge of width equal to the separation along each atom. A tensor
@@ -64,49 +106,175 @@
 
   <h3 id="icm-elongated-cell-volume-rule-repair">The repair</h3>
   <p><code>_near_edge_nodes</code> draws each near pair's node count from the
-  ladder <code>(24, 32, 48, 64, 96, 128, 192, 256)</code> so that the facing span receives
-  <code>_EDGE_ATOM_RESOLUTION = 2</code> nodes per separation. The separation
-  is the true segment-to-segment distance (<code>_segment_separation</code>),
-  and only the non-adjacent near pairs move: the self, adjacent and far classes
-  keep their rules. On the strip 41&nbsp;% of the 480 near pairs step up, 180
-  to 48 nodes and 18 to 96.</p>
+  ladder <code>(24, 32, 48, 64, 96, 128, 192, 256)</code> so that the facing span
+  receives <code>_EDGE_ATOM_RESOLUTION = 2</code> nodes per separation. The
+  separation is the true segment-to-segment distance
+  (<code>_segment_separation</code>), and only the non-adjacent near pairs
+  move: the self, adjacent and far classes keep their rules. On the strip
+  41&nbsp;% of the 480 near pairs step up, 180 to 48 nodes and 18 to 96.</p>
 
-  <h3 id="icm-elongated-cell-volume-rule-cost">What it costs</h3>
-  <p>Measured on the strip, the whole affine assembly goes from 22.7&nbsp;s to
-  27.3&nbsp;s, a factor 1.20, while the near-pair quadrature alone carries
-  2.69 times its former work. The cost of the rule is not uniform across
-  meshes, and the strip understates it. On the compact 40&nbsp;mm shell of
-  <code>test_linear_shell_operator_pin</code> (228 cells, 2&thinsp;635 atoms,
-  76&thinsp;412 regular-near pairs) 26.7&nbsp;% of near pairs step up, 7&thinsp;962
-  of them reaching the 256-node rung, and the near-class quadrature work is
-  <strong>15.1</strong> times its delivered value. The cause is a population
-  the elongation rule cannot resolve at any rung: 2&thinsp;791 of those pairs
-  have exactly zero segment separation and 7&thinsp;357 ask for more than 256
-  nodes, so the requested count is clamped at the top rather than converged.</p>
-  <p>The escalation can be confined by a cap on the separation ratio, and the
-  near-class work that leaves was measured on the same shell. Escalating only
-  pairs whose facing span is under 32 separations leaves <strong>1.24</strong>
-  times the delivered work; a cap of 64 leaves 2.82, of 96 leaves 3.37, and of
-  128 leaves 7.39. Even the tightest of those resolves pairs down to a 16:1
-  proportion, which is the edge of the strip reproducer&#39;s own 16.3:1 cells.
-  No cap is what this delivery ships, because a cap is a second mechanism the
-  plan did not ask for and its effect on the bound has not been measured.</p>
+  <h3 id="icm-elongated-cell-volume-rule-zeros">What the zero-separation pairs were</h3>
+  <p>The rule's cost estimate is only as honest as its separation measure, so
+  the pairs that measure zero were classified on the compact 40&nbsp;mm shell
+  of <code>test_linear_shell_operator_pin</code> (228 cells, 2&thinsp;635 atoms,
+  76&thinsp;412 regular-near pairs). Before the clamp 2&thinsp;791 of them
+  reported exactly zero separation. They are two geometric families and
+  neither is a singularity:</p>
+  <ul>
+    <li><strong>2&thinsp;404 perpendicular pairs whose infinite lines meet
+    outside both atoms are reported zero.</strong> Two cells side by side across
+    a gap &mdash; one atom running radially at <code>r = 0</code> over
+    <code>z &isin; [&minus;1.00, &minus;0.96]</code>, the next running along
+    <code>z = &minus;0.92</code> over <code>r &isin; [0, 0.04]</code> &mdash;
+    have intersecting infinite lines at <code>(0, &minus;0.92)</code>, one cell
+    apart. The nearest points on the two atoms are 40&nbsp;mm apart.</li>
+    <li><strong>387 collinear pairs on the same line a cell apart</strong>, as
+    in <code>z &isin; [&minus;1.00, &minus;0.96]</code> against
+    <code>z &isin; [&minus;0.92, &minus;0.90]</code>: the infinite lines are
+    identical and the projection lands at zero, though the atoms are
+    40&nbsp;mm apart.</li>
+    <li><strong>No pair shares an endpoint or overlaps.</strong> Zero duplicate
+    atoms, and no pair belongs to the self or adjacent class; the collinear
+    overlap split already hands those to the adjacent class.</li>
+  </ul>
+  <p>The cause is arithmetic. <code>point_to_segment</code> projected each atom
+  endpoint onto the other atom's infinite line and took the distance to that
+  projection without clamping it to the segment. A foot outside the segment
+  reported zero on any two atoms whose lines met &mdash; including collinear
+  neighbours a cell apart and perpendicular neighbours meeting beyond both
+  spans &mdash; so a population that is nowhere near singular requested the
+  largest node count the ladder holds. Clamping the projection to
+  <code>[0, 1]</code> leaves the four endpoint distances a bound on the segment
+  distance and leaves zero only where an endpoint genuinely lies on the other
+  atom. After the clamp the shell reports <strong>zero</strong> zero-separation
+  near pairs, and the smallest true separation is 1.85&nbsp;&micro;m against a
+  median of 63.4&nbsp;mm.</p>
+  <p>So no pair needed routing to a class that integrates a singularity
+  exactly: the self and adjacent classes were already correct, and the
+  collinear-overlap split was already handing overlapping atoms to the adjacent
+  class. The 2&thinsp;791 were a measurement defect in the near/far split, and
+  the repair for them was to measure separation correctly, not to raise a node
+  count.</p>
+
+  <h3 id="icm-elongated-cell-volume-rule-rungs">The top rung, and whether any pair needs more</h3>
+  <p>After the clamp the same shell raises 358 of its 76&thinsp;412 near pairs
+  (0.47&nbsp;%), and the near-class quadrature work is <strong>1.14</strong>
+  times the delivered value &mdash; against 15.13 before it. The raised
+  population is thin, and the highest rungs carry few pairs: 108 go to 32
+  nodes, 78 to 48, 36 to 64, 20 to 96, 24 to 128, 28 to 192 and 64 to 256.</p>
+  <p>Forty-eight pairs ask for more than 256 nodes; they are the pairs with the
+  smallest separations (minimum 1.85&nbsp;&micro;m against a median span of
+  40&nbsp;mm) and their request is clamped rather than met. Whether that clamp
+  matters was measured directly on all 48, by evaluating the pair entry at
+  256, 512 and 768 nodes: 256 against 512 differs by at most
+  1.95&nbsp;&times;&nbsp;10<sup>&minus;11</sup> on any single pair's own entry
+  (8.99&nbsp;&times;&nbsp;10<sup>&minus;12</sup> over the flattened set), and
+  512 against 768 by 1.8&nbsp;&times;&nbsp;10<sup>&minus;14</sup>, so 512 is
+  converged and the clamp costs at most 2&nbsp;&times;&nbsp;10<sup>&minus;11</sup>
+  relative on 0.06&nbsp;% of the population. That is five orders below the
+  operator shift under judgement below and cannot move the bound, so the ladder
+  is unchanged and extending it is recorded as a follow-on rather than taken
+  here.</p>
   <figure>
     <img src="/nova/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/near-pair-nodes-compact-shell.svg"
          alt="Regular-near pairs per quadrature node count on the compact 40 mm shell">
     <figcaption>Regular-near pairs by the node count the repaired rule selects,
-    on the compact 40&nbsp;mm shell (228 cells, 76&thinsp;412 pairs). The grey
-    bar is the delivered single count; the coloured bars are the repaired rule.
-    The 8.0&thinsp;thousand pairs at 256 nodes ask for more resolution than the
-    ladder holds and are clamped there rather than converged, which is most of
-    the 15.1-fold near-class cost.</figcaption>
+    on the compact 40&nbsp;mm shell (228 cells, 76&thinsp;412 pairs, log
+    ordinate). The grey bar is the delivered single count, 76&thinsp;054 pairs;
+    the coloured bars are the 358 pairs the repaired rule raises. 64 pairs reach
+    the 256-node rung and 48 ask for more than the ladder holds.</figcaption>
   </figure>
 
+  <h3 id="icm-elongated-cell-volume-rule-pin">Is the operator shift a correction or noise</h3>
+  <p><code>tests/test_magnetisation.py::test_linear_shell_operator_pin[compact]</code>
+  pins the affine operator on the 40&nbsp;mm shell against the owner
+  implementation at revision <code>424ec195</code> and requires a relative
+  difference at or below <code>1e-12</code>. It was re-run on both sides in a
+  tree carrying the object store the pin reads.</p>
+  <p>To judge the shift rather than merely report it, the shell's operator was
+  assembled with every regular-near pair at a uniform high node count, which is
+  what the elongation ladder switched off and the caller's order does. The
+  reference converges fast: doubling 24 nodes to 48 moves the operator by
+  5.79&nbsp;&times;&nbsp;10<sup>&minus;7</sup> relative (Frobenius) and
+  7.71&nbsp;&times;&nbsp;10<sup>&minus;7</sup> (largest entry), and doubling 48
+  to 96 by 3.08&nbsp;&times;&nbsp;10<sup>&minus;9</sup> and
+  4.08&nbsp;&times;&nbsp;10<sup>&minus;9</sup>. The 96-node operator is the
+  reference used below, and a 192-node assembly bounds its remaining error
+  directly: the two operators differ by 1.47&nbsp;&times;&nbsp;10<sup>&minus;11</sup>
+  relative (Frobenius) and 2.54&nbsp;&times;&nbsp;10<sup>&minus;11</sup> in the
+  largest entry, four orders below the smallest distance measured against them.
+  The repaired rule's distance from the 192-node operator is
+  3.8276270&nbsp;&times;&nbsp;10<sup>&minus;7</sup> against
+  3.8276261&nbsp;&times;&nbsp;10<sup>&minus;7</sup> from the 96-node one, a
+  difference of 2.3&nbsp;&times;&nbsp;10<sup>&minus;8</sup> relative, so the
+  verdict below does not depend on which of the two is used as the reference.</p>
+  <table>
+    <thead><tr><th>operator</th><th>frobenius relative to the reference</th>
+    <th>max-entry relative</th></tr></thead>
+    <tbody>
+      <tr><td>delivered rule</td>
+      <td>5.756988472602969&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td>
+      <td>7.66999613691672&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td></tr>
+      <tr><td>repaired rule</td>
+      <td>3.8276261399274927&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td>
+      <td>5.113167847968294&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td></tr>
+      <tr><td>delivered against repaired (the pin's measurement)</td>
+      <td>1.9323628997768507&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td>
+      <td>2.5688110917525165&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>pin run</th><th>result</th><th>frobenius relative</th>
+    <th>max-entry relative</th></tr></thead>
+    <tbody>
+      <tr><td><code>a00b4897</code>, delivered rule</td><td>2 passed</td>
+      <td>0</td><td>0</td></tr>
+      <tr><td><code>cd82e79c</code>, repaired rule</td><td>1 failed against the 1e-12 bar</td>
+      <td>1.9323628997768507&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td>
+      <td>2.5688110917525165&nbsp;&times;&nbsp;10<sup>&minus;7</sup></td></tr>
+    </tbody>
+  </table>
+  <p>The repaired rule is closer to the reference than the delivered one on both
+  measures &mdash; 3.83&nbsp;&times;&nbsp;10<sup>&minus;7</sup> against
+  5.76&nbsp;&times;&nbsp;10<sup>&minus;7</sup> &mdash; by a factor 1.50, and the
+  distance between the two rules (1.93&nbsp;&times;&nbsp;10<sup>&minus;7</sup>)
+  accounts for the difference. The shift is therefore a correction: the repaired
+  operator is nearer the converged answer, not merely different from the pinned
+  one. The pin's assertion, its <code>1e-12</code> bar and every tolerance are
+  unchanged here, and nothing was re-pinned. A re-pin is proposed instead: pin
+  the compact shell at 1.93&nbsp;&times;&nbsp;10<sup>&minus;7</sup> (Frobenius)
+  and 2.57&nbsp;&times;&nbsp;10<sup>&minus;7</sup> (largest entry), or judge the
+  pin against a converged reference so that a legitimate quadrature change does
+  not read as a regression.</p>
+
+  <h3 id="icm-elongated-cell-volume-rule-cost">What it costs</h3>
+  <p>On the reproducer strip the near-pair quadrature alone carries 2.69 times
+  its former work. On the compact shell, after the clamp, the near-class
+  quadrature carries 1.14 times its delivered work: 358 of 76&thinsp;412 pairs
+  are raised, and the smallest separation is 1.85&nbsp;&micro;m against a median
+  of 63.4&nbsp;mm.
+  A more strongly graded strip costs more, because more of its pairs are
+  elongated: meshed 16 cells along it raises none of its 1&thinsp;015 near
+  pairs, 8 cells along raises 70 of 480 (1.44&times;) and 4 cells along raises
+  46 of 133 (5.29&times;).</p>
+  <p>The whole affine assembly of the 18-cell strip was timed three times per
+  tree on <code>all_debug</code>, in two separate allocations and then in one
+  job that ran both trees in sequence so both saw the same node. Separate
+  allocations: the delivered rule reads 37.31, 35.03 and 34.31&nbsp;s; the
+  repaired rule reads 39.86, 35.83 and 34.95&nbsp;s. One job, one node: the
+  delivered rule reads 44.27, 35.31 and 35.73&nbsp;s; the repaired rule reads
+  43.52, 35.96 and 41.64&nbsp;s. Every tree's first run carries its own compile
+  and is discarded, so the warm readings are 35.03&ndash;35.73 for the delivered
+  rule and 35.83&ndash;41.64 for the repaired one. The comparison is
+  contention-limited rather than resolution-limited: the medians differ by
+  2&nbsp;% in the separate allocations and 17&nbsp;% in the shared job, while
+  the minima differ by 2&nbsp;%. The near-pair rule therefore costs at most
+  1.2 times on this strip's whole assembly, where the near class alone carries
+  2.69 times its former work, because the far pairs dominate the assembly.</p>
   <p>Scaled from the strip's 2.69-fold ratio to the graded 16/80 WEST
   population (5&thinsp;864 cells, recorded assembly 6&thinsp;784&nbsp;s), the
-  near-pair evaluations go from 156&thinsp;000 to 420&thinsp;000. That estimate
-  assumes the WEST mesh's gap distribution resembles the strip's; a population
-  with sub-cell gaps like the compact shell's would cost more, and the graded
+  near-pair evaluations go from 156&thinsp;000 to 420&nbsp;000. That estimate
+  assumes the WEST mesh's gap distribution resembles the strip's; the graded
   mesh has not been assembled to measure it.</p>
 
   <figure>
@@ -124,57 +292,28 @@
   <code>FAILED tests/test_biottiledassembly.py::test_the_edge_rule_holds_the_bound_on_elongated_cells</code>
   and <code>EXIT=1</code>.</p>
 
-  <h3 id="icm-elongated-cell-volume-rule-pin">The interaction pin that moved</h3>
-  <p><code>tests/test_magnetisation.py::test_linear_shell_operator_pin[compact]</code>
-  pins the affine operator on a 40&nbsp;mm shell against the owner implementation
-  at revision <code>424ec195</code> and requires a relative difference at or
-  below <code>1e-12</code>. It was re-run on both sides in a tree that carries
-  the object store the pin reads.</p>
-  <table>
-    <thead><tr><th>tree</th><th>frobenius relative</th>
-    <th>max entry relative</th><th>result</th></tr></thead>
-    <tbody>
-      <tr><td><code>a00b4897</code>, pre-change</td><td>0</td><td>0</td>
-      <td>2 passed</td></tr>
-      <tr><td><code>6217d186</code>, repaired</td>
-      <td>1.9323628971200696&eacute;&minus;07</td>
-      <td>2.5688110866625653&eacute;&minus;07</td><td>1 failed</td></tr>
-    </tbody>
-  </table>
-  <p>The pin is not re-pinned here and the assertion is unchanged. The shift is
-  a real consequence of the rule: on that shell 26.7&nbsp;% of near pairs raise
-  their node count, so the operator differs at 1.9&eacute;&minus;7 where it
-  previously matched the delivered owner bit for bit. Whether that shift is
-  acceptable, and whether the pin should be re-expressed or the rule confined by
-  a ratio cap, is a coordinator decision; both measurements are recorded above
-  and the shell's rung histogram is the evidence for either route.</p>
-
   <h3 id="icm-elongated-cell-volume-rule-suites">Both suite arms</h3>
   <p>Both arms ran the same twelve files &mdash; every test file importing
   <code>nova.biot.tiledassembly</code> &mdash; with <code>-m 'not slow'</code>
-  explicitly, one rigel job each from its own <code>git archive</code> tree.
-  The base arm is <code>a00b4897</code> (866 passed, 11 failed, 50 deselected,
-  24&nbsp;min 55&nbsp;s); the after arm is <code>6217d186</code>, the committed
-  head (867 passed, 11 failed, 50 deselected, 21&nbsp;min 7&nbsp;s). The one
-  extra pass is the new bound test, which does not exist at the base revision.
-  The two failure sets are <strong>identical id for id</strong>, so among the
-  tests the archive trees could actually evaluate the change adds none. One
-  further failure is real but invisible to both arms: the interaction pin below
-  cannot run without a git object store, and re-run properly it fails at the
-  head and passes at the base.</p>
-  <p>All eleven are artefacts of the arm trees rather than interactions the
-  change could move. Five are
+  explicitly, one job each from its own <code>git archive</code> tree. The base
+  arm is <code>a00b4897</code>; the after arm is <code>cd82e79c</code>,
+  the committed head. The base arm reports 11 failed, 866 passed and 50
+  deselected in 15&nbsp;min 51&nbsp;s; the after arm reports 11 failed, 867
+  passed and 50 deselected in 20&nbsp;min 21&nbsp;s. The one extra pass is the
+  new bound test, which does not exist at the base revision, and the
+  two failure sets are <strong>identical id for id</strong>, so among the tests
+  the archive trees could evaluate the change adds none.</p>
+  <p>Five of the failures are
   <code>test_magnetisation.py::test_control_receipt_*</code>, the receipts known
-  to fail on main. Six read or fetch something the archive tree does not carry:
-  five <code>test_sheet_tile.py</code> tests stop on
-  <code>FileNotFoundError</code> for the WEST prototype table and the
-  limb-fill summary under <code>/work/projects/imas_gpu/nova/evidence</code>,
-  and <code>test_linear_shell_operator_pin[compact]</code> stops on
+  to fail on main. Six read something the archive tree does not carry: five
+  <code>test_sheet_tile.py</code> tests stop on <code>FileNotFoundError</code>
+  for the WEST prototype table and the limb-fill summary under
+  <code>/work/projects/imas_gpu/nova/evidence</code>, and
+  <code>test_linear_shell_operator_pin[compact]</code> stops on
   <code>git show 424ec195:nova/biot/tiledassembly.py</code>, because a
   <code>git archive</code> tree has no object store. That last one pins an
-  interaction value, so it was re-run in a tree carrying the object store; it
-  fails at the repaired head and passes at the base revision, reported below
-  with both values and left unre-pinned.</p>
+  interaction value, so it was re-run in a tree carrying the object store; both
+  results are reported above.</p>
 </main>
 </body>
 </html>

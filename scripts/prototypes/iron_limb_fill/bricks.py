@@ -100,10 +100,11 @@ def images(mirror=True):
         angle = 2 * np.pi * k / SECTORS
         c, s = np.cos(angle), np.sin(angle)
         rotation = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
-        for mirror in (1.0, -1.0) if mirror else (1.0,):
-            frame = rotation @ np.diag([1, 1, mirror])
+        signs = (1.0, -1.0) if mirror else (1.0,)
+        for sign in signs:
+            frame = rotation @ np.diag([1, 1, sign])
             # B_R is odd and B_Z even about the midplane, and M follows B.
-            moment = rotation @ np.diag([mirror, mirror, 1.0])
+            moment = rotation @ np.diag([sign, sign, 1.0])
             yield frame, moment
 
 

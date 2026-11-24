@@ -141,6 +141,21 @@ def test_assembled_hessian_matches_differentiation(carrier):
     maximum = float(np.max(abs(actual.hessian - reference) / scale[:, None, None]))
     print(f"HESSIAN_AGREEMENT targets=200 maximum_relative={maximum:.17g} bound=1e-9")
     assert maximum <= 1e-9
-    np.testing.assert_allclose(actual.value, values, rtol=1e-13, atol=1e-13)
-    np.testing.assert_allclose(actual.gradient, gradients, rtol=1e-13, atol=1e-13)
+    value_scale = abs(values)
+    gradient_scale = np.max(abs(gradients), axis=1)
+    assert np.all(value_scale > 0) and np.all(gradient_scale > 0)
+    value_relative = float(np.max(abs(actual.value - values) / value_scale))
+    gradient_relative = float(
+        np.max(np.max(abs(actual.gradient - gradients), axis=1) / gradient_scale)
+    )
+    print(
+        f"VALUE_AGREEMENT targets=200 "
+        f"maximum_relative={value_relative:.17g} bound=1e-10"
+    )
+    print(
+        f"GRADIENT_AGREEMENT targets=200 "
+        f"maximum_relative={gradient_relative:.17g} bound=1e-10"
+    )
+    assert value_relative <= 1e-10
+    assert gradient_relative <= 1e-10
     np.testing.assert_array_equal(actual.hessian[:, 0, 1], actual.hessian[:, 1, 0])

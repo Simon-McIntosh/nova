@@ -5,8 +5,12 @@
     give ∂r Br and ∂z Br in the same uniform, radial and vertical source-moment
     basis as the field. Cylindrical divergence gives ∂z Bz = −Br/r − ∂r Br;
     Ampère's law gives ∂r Bz = ∂z Br − μ₀Jφ. The local linear current density
-    uses the coupling's moment coefficients and a ray-crossing test of its
-    packed source contours, including horizontal edges and excluding padding.
+    uses the coupling's moment coefficients and the shared
+    <code>connectivity_boundary._points_inside_polygon</code> predicate.
+    <code>polygon._packed_topology</code> supplies the present-edge mask;
+    repeating the first vertex through padding adapts the contour without
+    adding a separate parity or padding rule. Horizontal and boundary edges
+    follow the shared predicate's convention.
     These identities assemble the symmetric flux Hessian directly, while the
     value and gradient retain their shared moment-row arithmetic.</p>
   <p>The lowering check at base
@@ -62,6 +66,10 @@
     positively identified. Summed unfused values are a source
     attribution, not a resident-memory estimate. No cache-load, H200 execution
     or first-call bound is claimed by this compile-only measurement.</p>
+  <p>These cold CPU arms measure initial assembled product revision
+    <code>8498f1c5ba8eb55bf02b1eeffa99bd849dafafe5</code>. The subsequent
+    containment-owner reuse is covered by its own scoped repair gates; these
+    compile measurements are retained at their measured source revision.</p>
   <h3 id="kcb-assembled-read-hessian-agreement">Numerical agreement</h3>
   <p>The independent comparison retains 200 generic targets on the 24-cell
     diverted fixture, with 126 inside source material and 74 outside. It
@@ -94,6 +102,31 @@
     <code>09c124e51e2f301c12dc240cb35eb3a00fbdfdf1</code>. Its private
     node-local cache and source extraction are removed by the job's EXIT trap;
     no shared pre-warm cache is written.</p>
+  <h3 id="kcb-assembled-read-hessian-reuse">Shared containment and independent reference</h3>
+  <p>Repair commit <code>f4c6454537919e1d45b613d38bc0301c66d9028e</code>
+    removes the local straddle/crossing/parity implementation and the repeated
+    sign-bit padding predicate. A vectorized call to the existing polygon
+    predicate classifies each source section, using the existing packed
+    topology owner's presence array. The regression covers a rectangle and a
+    padded triangle, interior and exterior targets, and a horizontal boundary
+    target. On reviewed base <code>138cc686a</code> the test observes zero calls
+    to both owners and fails by id; on the repair it observes one call to each
+    owner and passes.</p>
+  <p>The numerical oracle now reduces the existing nine kernel rows directly,
+    separately from <code>BiotMomentCoupling._field_rows</code>. Its
+    value, gradient and differentiated Hessian therefore cannot move together
+    with a defect injected into that shared reduction. The independence
+    regression introduces a shared-row bias and verifies that the direct
+    reference detects it. The two new focused checks pass in 68.96 s.
+    Restoring the pre-repair product fails
+    <code>test_local_current_uses_shared_polygon_owners</code> in 13.55 s;
+    restoring a reference through <code>value_gradient</code> fails
+    <code>test_primal_reference_excludes_shared_reduction</code> in 31.30 s.
+    Each restored-defect log ends with <code>EXIT=1</code>.</p>
+  <p>The complete repair suite pair is running in one 120 GiB Sirius job,
+    <code>1343327</code>: reviewed base <code>138cc686a</code> and repair head
+    <code>f4c645453</code>, each in a fresh process with the complete scoped
+    test file. No complete paired verdict is claimed while that job runs.</p>
   <p>Receipts and logs are retained under
     <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261123T062959420490-kcb-assembled-read-hessian/</code>:
     <code>reproduce.log</code>, <code>negative-control.log</code>,
@@ -111,5 +144,11 @@
     delivery; <code>final-delivery-provenance.json</code> verifies that the
     product source and instance-count test are unchanged from their measured
     revisions, and that the final test file is identical to the green rerun's
-    committed revision.</p>
+    committed revision. The reuse repair adds <code>reuse-reproduce.log</code>,
+    <code>reuse-controls.json</code>, <code>reuse-controls-head.log</code>,
+    <code>reuse-negative-containment.log</code> and
+    <code>reuse-negative-reference.log</code>; its complete suite pair records
+    into <code>reuse-suite-pair.json</code> and the two
+    <code>reuse-baseline_suite.log</code> / <code>reuse-after_suite.log</code>
+    arm logs.</p>
 </section>

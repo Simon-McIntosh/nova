@@ -27,9 +27,12 @@
 
   <p id="one-ids-seam-s4-invariant">The seam now runs one way only. The member may
   import nova; nova never imports the member. Every consumer that read a moved
-  name — thirty-three benchmark modules, eleven prototype scripts, fourteen test
-  modules, two figure-generation scripts under <code>docs/figures/</code> —
-  imports it from the member instead. The census test asserts that nova now carries no
+  name inside the scanned trees — thirty-three benchmark modules, eleven
+  prototype scripts and fourteen test modules — imports it from the member
+  instead. Two figure-generation scripts under <code>docs/figures/</code> also
+  name the moved modules; that directory is outside this node's write grant, so
+  they are left on their base content and recorded as deferred to the figure
+  node that owns them. The census test asserts that nova now carries no
   DIII-D row, and the structural gate in
   <code>packages/nova-ingest/tests/test_diiid_seam.py</code> reads the import
   graph rather than the text: no module under <code>nova/</code> names the
@@ -87,6 +90,13 @@ VERDICT IDENTICAL</pre>
   row is deferred to the section that installs the generic publication path on
   the ingest side and rewires the MAST callers, and it is recorded in this node's
   manifest as outside scope.</p>
+
+  <p id="one-ids-seam-s4-registration">Registering the member in the workspace
+  root and regenerating the lock file are landing work on paths this node was
+  not granted, so the root configuration is left at its base content and this
+  node's manifest names the two commands the coordinator runs from the main
+  checkout. The member's own tests run today with the worktree and its
+  <code>packages/nova-ingest</code> directory on <code>PYTHONPATH</code>.</p>
 
 </article>
 </main>

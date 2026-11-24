@@ -9,12 +9,14 @@
 <h2 id="one-ids-seam-s2-head">§2 — Delete the unreached modules</h2>
 
 <p id="one-ids-seam-s2-what">The §1 census recomputed at commit <code>7a93be400</code> classes eight
-modules under <code>nova/imas</code> unreached. All eight are deleted in commit
-<code>8079d648c</code>; git is their archive.</p>
+modules under <code>nova/imas</code> unreached. Those eight are deleted in commit <code>8079d648c</code>.
+Deleting them orphaned three more modules that had no importer other than a deleted one, so the
+census was re-run to a fixed point and those three are deleted in the repair commit. Git is the
+archive for all eleven.</p>
 
 <table id="one-ids-seam-s2-rows">
-<caption>Unreached module, lines at the base revision, and what imported it (nothing)</caption>
-<thead><tr><th>module</th><th>lines</th><th>importers</th></tr></thead>
+<caption>Unreached module, lines at the base revision, and what imported it</caption>
+<thead><tr><th>module</th><th>lines</th><th>importers at base</th></tr></thead>
 <tbody>
 <tr><td><code>nova/imas/contour_tree.py</code></td><td>30</td><td>none</td></tr>
 <tr><td><code>nova/imas/contour_tree_layout.py</code></td><td>107</td><td>none</td></tr>
@@ -24,14 +26,20 @@ modules under <code>nova/imas</code> unreached. All eight are deleted in commit
 <tr><td><code>nova/imas/toroidal_field_coil.py</code></td><td>86</td><td>none</td></tr>
 <tr><td><code>nova/imas/transient.py</code></td><td>59</td><td>none</td></tr>
 <tr><td><code>nova/imas/waveform.py</code></td><td>241</td><td>none</td></tr>
-<tr><td><strong>total</strong></td><td><strong>938</strong></td><td></td></tr>
+<tr><td><code>nova/imas/ensemble.py</code></td><td>99</td><td><code>decimate.py</code></td></tr>
+<tr><td><code>nova/imas/pulseprofile.py</code></td><td>188</td><td><code>waveform.py</code></td></tr>
+<tr><td><code>nova/imas/pulseschedule.py</code></td><td>305</td><td><code>pulseprofile.py</code></td></tr>
+<tr><td><strong>total</strong></td><td><strong>1530</strong></td><td></td></tr>
 </tbody>
 </table>
 
 <p id="one-ids-seam-s2-five">The review named five of these — <code>decimate</code>, <code>fuse</code>,
 <code>transient</code>, <code>toroidal_field_coil</code> and <code>waveform</code> — which are
-636 lines between them, matching the plan's figure. The scan found three more:
-<code>contour_tree</code>, <code>contour_tree_layout</code> and <code>current</code>.</p>
+636 lines between them, matching the plan's figure. The scan found three more unreached at base
+(<code>contour_tree</code>, <code>contour_tree_layout</code>, <code>current</code>), and deleting
+that set exposed a short cascade: <code>ensemble</code>, <code>pulseprofile</code> and
+<code>pulseschedule</code> were reached only by a module the same change removed, so each became
+unreached in turn until the census was clean.</p>
 
 <h3 id="one-ids-seam-s2-correction">The census mis-classed a console-script target</h3>
 
@@ -42,18 +50,21 @@ read only Python imports, so the class was wrong: deleting it would have left a 
 script, and the entry point cannot be removed here because <code>pyproject.toml</code> is outside
 this node's write grant. The scan now reads <code>[project.scripts]</code> and
 <code>[project.entry-points.*]</code> and records the entry point as the module's importer, so the
-row reads <code>generic reader</code> with importer <code>nova/imas/scripts.py ← pyproject.toml:extrapolate</code>.</p>
+row reads <code>generic reader</code> with importer <code>nova/imas/scripts.py ← pyproject.toml:extrapolate</code>.
+<code>uv run extrapolate --help</code> exits 0 at head, confirming the entry point resolves.</p>
 
-<p id="one-ids-seam-s2-eight">After the correction the census classes exactly the eight deleted modules
-unreached, and every module it classes unreached is gone, so §2's first clause holds.</p>
+<p id="one-ids-seam-s2-eight">At the head the census classes <strong>no</strong> module unreached —
+<code>unreached = []</code> over 83 module rows — and every module it classed unreached at either
+scan is gone, so §2's first clause holds. A test asserts the unreached set is empty, so a later
+deletion that orphans another module turns it red rather than sitting unnoticed.</p>
 
 <h3 id="one-ids-seam-s2-check">The no-reference check and its controls</h3>
 
 <p id="one-ids-seam-s2-gate"><code>scripts/imas_seam_census.py --check-deleted</code> scans
 <code>nova/ tests/ scripts/ apps/ benchmarks/</code> for any import statement or dotted string that
 still names a deleted module, prints each site, and exits nonzero on a hit. At the head it reports
-<code>deleted_module_references=0</code>. The census counts fall from 94 to 86 module rows, 390 to
-383 importer rows, and 3531 to 3523 files, with <code>unrowed=0</code>; the rendered record
+<code>deleted_module_references=0</code>. The census counts fall from 94 to 83 module rows, 390 to
+380 importer rows, and 3531 to 3520 files, with <code>unrowed=0</code>; the rendered record
 <code>docs/research/imas-seam-census.html</code> is regenerated from the head tree.</p>
 
 <p id="one-ids-seam-s2-negative">Negative control: a scratch copy of every tracked Python module was
@@ -61,6 +72,13 @@ taken into <code>$TMPDIR</code>, one <code>import nova.imas.decimate</code> was 
 <code>nova/imas/dataset.py</code>, and the check run against it. It exits 1 and names the module and
 site: <code>deleted-module-reference nova.imas.decimate nova/imas/dataset.py nova/imas/dataset.py:1003</code>
 (<code>logs/negative-control-reference.log</code>). The same check over the head tree exits 0.</p>
+
+<p id="one-ids-seam-s2-negative-unreached">Second negative control for the orphaned set: the repair's
+guard tests run against a tree taken at <code>0a7723181</code> (before the three modules were
+deleted) with the head census and test files. <code>test_no_module_remains_classed_unreached</code>
+fails naming <code>nova/imas/ensemble.py</code>, <code>nova/imas/pulseprofile.py</code> and
+<code>nova/imas/pulseschedule.py</code>, and <code>test_a_deleted_module_leaves_no_file_and_no_row</code>
+fails naming the first two — so the guard fires without the repair and passes with it.</p>
 
 <p id="one-ids-seam-s2-dataset">Positive control: the importer scan over <code>nova.imas.dataset</code>
 reports 35 import sites at the head, including <code>nova.equilibrium.inverse</code>,
@@ -79,10 +97,10 @@ so the sketch stays readable from git and the evidence keeps a live anchor.</p>
 
 <h3 id="one-ids-seam-s2-suite">Suite</h3>
 
-<p id="one-ids-seam-s2-suite-detail"><code>pytest tests/test_imas_seam_census.py</code> passes 26 of
-26 at the head, EXIT=0 (<code>logs/head-census.log</code>); four tests are added and the
-unreached-set assertion is replaced by the deletion and no-reference checks.
-<code>pytest --collect-only -q tests/</code> collects 11017 tests with no collection error at the
+<p id="one-ids-seam-s2-suite-detail"><code>pytest tests/test_imas_seam_census.py</code> passes at the
+head, EXIT=0 (<code>logs/head-census.log</code>); the tests added are the deletion checks, the
+no-reference check and the empty-unreached-set guard.
+<code>pytest --collect-only -q tests/</code> collects every test with no collection error at the
 head, EXIT=0 (<code>logs/head-collect.log</code>), so nothing in the test tree imports a deleted
 module.</p>
 </main>

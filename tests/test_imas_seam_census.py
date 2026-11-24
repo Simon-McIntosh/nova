@@ -147,6 +147,11 @@ def test_a_deleted_module_leaves_no_file_and_no_row(census):
         assert ("nova.imas." + stem) not in modules, stem
 
 
+def test_no_module_remains_classed_unreached(census):
+    unreached = sorted(row.path for row in census.rows if row.cls == "unreached")
+    assert unreached == []
+
+
 def test_an_unreached_row_has_no_importer(census):
     reachable = {name for row in census.importer_rows for name in row.imports}
     for row in census.rows:

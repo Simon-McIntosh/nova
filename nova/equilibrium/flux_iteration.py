@@ -447,6 +447,8 @@ class FluxIterationFit:
         max_backtracks: int = 3,
         step_rule: str = "coupled",
         mixing_fraction: float = 0.5,
+        mixing_fraction_late: float | None = None,
+        mixing_switch: float | None = None,
         history_depth: int | None = None,
         mixing_ridge: float = 1.0e-10,
         on_pass: Callable[[int, float, float], None] | None = None,
@@ -507,6 +509,16 @@ class FluxIterationFit:
             or max_coefficient_step <= 0.0
             or max_backtracks < 0
             or not 0.0 <= rcond < 1.0
+            or not 0.0 < mixing_fraction <= 1.0
+            or (
+                mixing_fraction_late is not None
+                and not 0.0 < mixing_fraction_late <= 1.0
+            )
+            or (
+                mixing_switch is not None
+                and not (np.isfinite(mixing_switch) and mixing_switch > 0.0)
+            )
+            or (mixing_fraction_late is None) != (mixing_switch is None)
             or step_rule not in ("contraction", "coupled", "cycle", "picard")
         ):
             raise ValueError("fit budgets and scales must be finite and positive")
@@ -637,7 +649,15 @@ class FluxIterationFit:
                 # pass would have to reject. A measured walk at a whole cycle
                 # swings between 0.13 and 0.90 of the span and is rejected; at
                 # half it contracts every pass.
-                base = min(relaxation, mixing_fraction)
+                base_fraction = mixing_fraction
+                if (
+                    mixing_fraction_late is not None
+                    and mixing_switch is not None
+                    and passes
+                    and passes[-1].flux_update <= mixing_switch
+                ):
+                    base_fraction = mixing_fraction_late
+                base = min(relaxation, base_fraction)
                 candidate = self._mixed_step(
                     flux,
                     change,

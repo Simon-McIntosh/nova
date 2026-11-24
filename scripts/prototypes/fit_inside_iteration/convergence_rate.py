@@ -228,6 +228,8 @@ def _run(case, args, label, knob):
         relaxation=args.relaxation,
         step_rule="coupled",
         mixing_fraction=float(knob.get("mixing_fraction", 0.5)),
+        mixing_fraction_late=knob.get("mixing_fraction_late"),
+        mixing_switch=knob.get("mixing_switch"),
         history_depth=knob.get("history_depth"),
         mixing_ridge=float(knob.get("mixing_ridge", 1.0e-10)),
         on_pass_flux=trace,

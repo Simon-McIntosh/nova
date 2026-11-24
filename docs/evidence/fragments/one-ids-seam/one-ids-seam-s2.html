@@ -69,16 +69,18 @@ still names a deleted module, prints each site, and exits nonzero on a hit. At t
 
 <p id="one-ids-seam-s2-negative">Negative control: a scratch copy of every tracked Python module was
 taken into <code>$TMPDIR</code>, one <code>import nova.imas.decimate</code> was appended to
-<code>nova/imas/dataset.py</code>, and the check run against it. It exits 1 and names the module and
-site: <code>deleted-module-reference nova.imas.decimate nova/imas/dataset.py nova/imas/dataset.py:1003</code>
+<code>nova/imas/dataset.py</code>, and the check run against it. It names the module and
+<code>EXIT=1</code>: <code>deleted-module-reference nova.imas.decimate nova/imas/dataset.py nova/imas/dataset.py:1003</code>
 (<code>logs/negative-control-reference.log</code>). The same check over the head tree exits 0.</p>
 
 <p id="one-ids-seam-s2-negative-unreached">Second negative control for the orphaned set: the repair's
 guard tests run against a tree taken at <code>0a7723181</code> (before the three modules were
 deleted) with the head census and test files. <code>test_no_module_remains_classed_unreached</code>
-fails naming <code>nova/imas/ensemble.py</code>, <code>nova/imas/pulseprofile.py</code> and
-<code>nova/imas/pulseschedule.py</code>, and <code>test_a_deleted_module_leaves_no_file_and_no_row</code>
-fails naming the first two — so the guard fires without the repair and passes with it.</p>
+reports <code>Left contains 2 more items, first extra item: 'nova/imas/ensemble.py'</code>, and
+<code>test_a_deleted_module_leaves_no_file_and_no_row</code> fails naming
+<code>nova/imas/ensemble.py</code>; the run closes <code>2 failed in 23.23s</code> and
+<code>EXIT=1</code> (<code>logs/negative-control-unreached.log</code>). Both guards pass at the
+repair head, so they fire without the repair and hold with it.</p>
 
 <p id="one-ids-seam-s2-dataset">Positive control: the importer scan over <code>nova.imas.dataset</code>
 reports 35 import sites at the head, including <code>nova.equilibrium.inverse</code>,
@@ -97,12 +99,15 @@ so the sketch stays readable from git and the evidence keeps a live anchor.</p>
 
 <h3 id="one-ids-seam-s2-suite">Suite</h3>
 
-<p id="one-ids-seam-s2-suite-detail"><code>pytest tests/test_imas_seam_census.py</code> passes at the
-head, EXIT=0 (<code>logs/head-census.log</code>); the tests added are the deletion checks, the
-no-reference check and the empty-unreached-set guard.
-<code>pytest --collect-only -q tests/</code> collects every test with no collection error at the
-head, EXIT=0 (<code>logs/head-collect.log</code>), so nothing in the test tree imports a deleted
-module.</p>
+<p id="one-ids-seam-s2-suite-detail">The suite arm at the base revision <code>7a93be400</code>
+closes <code>22 passed in 41.78s</code> and <code>EXIT=0</code>
+(<code>logs/baseline-suite.log</code>); the same command at the repair head
+<code>0cdcfd9e4</code> closes <code>27 passed in 78.06s</code> and <code>EXIT=0</code>
+(<code>logs/after-suite.log</code>). The tests added by the repair are the deletion checks, the
+no-reference check and the empty-unreached-set guard, which is the five-test increase.
+<code>pytest --collect-only -q tests/</code> reports <code>11018 tests collected in 32.47s</code>
+with <code>EXIT=0</code> at the head (<code>logs/head-collect.log</code>), so nothing in the test
+tree imports a deleted module.</p>
 </main>
 </body>
 </html>

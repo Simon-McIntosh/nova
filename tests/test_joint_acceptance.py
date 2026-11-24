@@ -33,6 +33,7 @@ from nova.equilibrium.joint_acceptance import (
     CENTROID,
     COMPILE_COST,
     CONSTRAINT_ROW,
+    EQUALITY,
     GLOBAL_RESIDUAL,
     MAGNITUDE,
     MAP_FIDELITY,
@@ -449,3 +450,100 @@ def test_declared_nulls_are_judged_when_the_axis_clause_is_absent() -> None:
     assert acceptance.verdict(f"{NULL_POSITION}.x_point_upper").state == "pass"
     assert acceptance.verdict(f"{NULL_POSITION}.x_point_lower").state == "fail"
     assert acceptance.failing_clauses == (f"{NULL_POSITION}.x_point_lower",)
+
+
+def _analytic_row(map_measured: float = 5.0e-3) -> tuple[Clause, ...]:
+    """An analytic row whose map-fidelity clause is set here, not read from a record."""
+
+    return (
+        Clause(GLOBAL_RESIDUAL, GLOBAL_RESIDUAL, 1.0e-14, 1.0e-12),
+        Clause(
+            f"{CONSTRAINT_ROW}.centroid",
+            CONSTRAINT_ROW,
+            1.0e-15,
+            1.9e-4,
+            comparison=MAGNITUDE,
+        ),
+        Clause(f"{NULL_POSITION}.axis", NULL_POSITION, 0.021, 1.0),
+        Clause(
+            MAP_FIDELITY,
+            MAP_FIDELITY,
+            map_measured,
+            1.0e-2,
+            scale="relative sup of the mapped flux",
+        ),
+        *_passing_lane_clauses(),
+    )
+
+
+def test_an_analytic_row_over_the_map_fidelity_bound_is_refused() -> None:
+    """The map-fidelity clause refuses an analytic row on its own measured value."""
+
+    admitted = evaluate("analytic-map-control", ANALYTIC, _analytic_row(5.0e-3))
+    assert admitted.state == "admitted"
+    assert admitted.verdict(MAP_FIDELITY).state == "pass"
+
+    refused = evaluate("analytic-map-control", ANALYTIC, _analytic_row(5.0e-2))
+    assert refused.state == "refused"
+    assert refused.failing_clauses == (MAP_FIDELITY,)
+    verdict = refused.verdict(MAP_FIDELITY)
+    assert verdict.measured == 5.0e-2
+    assert verdict.bound == 1.0e-2
+
+
+def _air_core_row(support_changes: float = 0.0, boundary_class: str = "limited"):
+    """An air-core row whose support and boundary-class clauses are set here."""
+
+    return (
+        Clause(GLOBAL_RESIDUAL, GLOBAL_RESIDUAL, 1.0e-14, 1.0e-12),
+        Clause(
+            f"{CONSTRAINT_ROW}.centroid",
+            CONSTRAINT_ROW,
+            1.0e-15,
+            1.9e-4,
+            comparison=MAGNITUDE,
+        ),
+        Clause(f"{NULL_POSITION}.axis", NULL_POSITION, 0.021, 1.0),
+        Clause(
+            f"{SUPPORT_STABILITY}.support_changes",
+            SUPPORT_STABILITY,
+            support_changes,
+            0.0,
+            comparison=MAGNITUDE,
+            scale="cells changing support between two map applications",
+        ),
+        Clause(
+            f"{BOUNDARY_CLASS}.read",
+            BOUNDARY_CLASS,
+            boundary_class,
+            "limited",
+            comparison=EQUALITY,
+            scale="reported boundary class",
+        ),
+        *_passing_lane_clauses(),
+    )
+
+
+def test_an_air_core_row_over_the_support_stability_bound_is_refused() -> None:
+    """A cell that changes support refuses the row, no matter the other clauses."""
+
+    admitted = evaluate("air-core-control", AIR_CORE, _air_core_row())
+    assert admitted.state == "admitted"
+    assert admitted.verdict(f"{SUPPORT_STABILITY}.support_changes").state == "pass"
+
+    refused = evaluate("air-core-control", AIR_CORE, _air_core_row(2.0))
+    assert refused.state == "refused"
+    assert refused.failing_clauses == (f"{SUPPORT_STABILITY}.support_changes",)
+
+
+def test_an_air_core_row_whose_boundary_class_moves_is_refused() -> None:
+    """A boundary class other than the declared one refuses the row."""
+
+    refused = evaluate(
+        "air-core-control", AIR_CORE, _air_core_row(boundary_class="diverted")
+    )
+    assert refused.state == "refused"
+    assert refused.failing_clauses == (f"{BOUNDARY_CLASS}.read",)
+    verdict = refused.verdict(f"{BOUNDARY_CLASS}.read")
+    assert verdict.measured == "diverted"
+    assert verdict.bound == "limited"

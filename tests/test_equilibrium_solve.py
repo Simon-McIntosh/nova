@@ -1,4 +1,9 @@
-"""Chord-Newton fixed-point solve: convergence, chord reuse, batching, tracing."""
+"""Newton-GMRES convergence, accepted-step receipts and tracing identity."""
+
+# ruff: noqa: E402
+from nova.jax.config import configure_dtypes
+
+configure_dtypes()
 
 import re
 
@@ -8,6 +13,8 @@ import numpy as np
 import pytest
 
 from nova.equilibrium import solve
+
+assert jax.config.jax_enable_x64 is True
 
 TOLERANCE = 1e-12
 CORRECTIONS_TO_TOLERANCE = 4
@@ -37,7 +44,10 @@ def _hlo_constants(lowered):
     for line in source.splitlines():
         found = expression.match(line)
         if found is not None:
-            shapes.append(tuple(int(v) for v in found.group(3).split(",") if v))
+            shape = tuple(int(v) for v in found.group(3).split(",") if v)
+            # Empty constraint telemetry contains no literal data.
+            if 0 not in shape:
+                shapes.append(shape)
     return shapes
 
 
@@ -62,7 +72,7 @@ def test_cold_residual_reduction_is_quadratic():
 
 
 @pytest.mark.slow
-def test_chord_reuses_a_neighbouring_factor_in_two_corrections():
+def test_neighbouring_factor_preconditions_two_corrections():
     predecessor = ROOT + NEIGHBOUR_OFFSET
     factored = solve.factor(_map, predecessor, OPERANDS)
     start = ROOT + jnp.asarray([NEIGHBOUR_OFFSET, -NEIGHBOUR_OFFSET])
@@ -81,7 +91,7 @@ def test_chord_reuses_a_neighbouring_factor_in_two_corrections():
 
 
 @pytest.mark.slow
-def test_factor_perturbed_by_two_percent_fails_chord_convergence():
+def test_inexact_preconditioner_still_solves_the_current_jacobian():
     predecessor = ROOT + NEIGHBOUR_OFFSET
     factored = solve.factor(_map, predecessor, OPERANDS)
     perturbed = solve.Factor(lu=factored.lu * 1.02, pivots=factored.pivots)
@@ -90,8 +100,8 @@ def test_factor_perturbed_by_two_percent_fails_chord_convergence():
     result = solve.fixed_point(
         _map, start, OPERANDS, factor=perturbed, max_corrections=2
     )
-    assert float(result.residual) > TOLERANCE
-    assert not bool(result.converged)
+    assert float(result.residual) <= TOLERANCE
+    assert bool(result.converged)
 
 
 @pytest.mark.slow
@@ -111,7 +121,7 @@ def test_vmap_over_sixteen_states_all_converge():
 
 
 @pytest.mark.slow
-def test_compiled_chord_carries_no_state_scaled_constant():
+def test_compiled_solve_carries_no_state_scaled_constant():
     def constants_for(dimension):
         root = jnp.arange(dimension, dtype=jnp.float64) + 1.0
         coupling = jnp.eye(dimension, dtype=jnp.float64) * 0.5
@@ -133,3 +143,158 @@ def test_compiled_chord_carries_no_state_scaled_constant():
     assert sum(np.prod(shape) for shape in small) == sum(
         np.prod(shape) for shape in large
     )
+
+
+def _constrained(state, operands):
+    root, coupling = operands
+    raw = _map(state, operands)
+    scales = jnp.asarray([3.0], state.dtype)
+    equations = raw.at[-1].divide(scales[0])
+    return equations, solve.ResidualInfo(
+        jnp.max(jnp.abs(raw[:-1])),
+        raw[-1:],
+        scales,
+        jnp.asarray(True),
+        jnp.int32(1),
+    )
+
+
+@pytest.mark.slow
+def test_history_last_record_agrees_with_terminal_receipt():
+    result = solve.fixed_point(_constrained, START, OPERANDS, has_aux=True)
+    assert bool(result.converged)
+    count = int(result.corrections)
+    assert count > 1
+    selected = np.flatnonzero(np.asarray(result.history.valid))
+    np.testing.assert_array_equal(selected, np.arange(count))
+    for index in selected:
+        _, observed = _constrained(result.history.state[index], OPERANDS)
+        np.testing.assert_allclose(
+            result.history.residual[index],
+            observed.global_residual,
+            atol=1e-16,
+            rtol=1e-14,
+        )
+        np.testing.assert_allclose(
+            result.history.row_residuals[index],
+            observed.row_residuals,
+            atol=1e-16,
+            rtol=1e-14,
+        )
+        np.testing.assert_array_equal(
+            result.history.row_scales[index], observed.row_scales
+        )
+    last = selected[-1]
+    np.testing.assert_array_equal(result.history.state[last], result.state)
+    np.testing.assert_array_equal(result.history.residual[last], result.residual)
+    np.testing.assert_array_equal(
+        result.history.row_residuals[last], result.info.row_residuals
+    )
+    np.testing.assert_array_equal(
+        result.history.scaled_rows[last],
+        result.info.row_residuals / result.info.row_scales,
+    )
+    np.testing.assert_array_equal(result.initial_state, START)
+
+
+@pytest.mark.slow
+def test_traced_terminal_states_are_bit_identical_to_eager():
+    roots = jnp.stack((ROOT, ROOT + 0.7, ROOT - 0.4))
+    starts = roots + jnp.asarray([0.2, 0.3])
+    eager = [
+        solve.fixed_point(_map, state, (root, COUPLING))
+        for state, root in zip(starts, roots)
+    ]
+    compiled = jax.jit(lambda state, ops: solve.fixed_point(_map, state, ops))
+    batched = jax.jit(
+        jax.vmap(lambda state, root: solve.fixed_point(_map, state, (root, COUPLING)))
+    )(starts, roots)
+    for index, result in enumerate(eager):
+        traced = compiled(starts[index], (roots[index], COUPLING))
+        assert bool(result.converged) and bool(batched.converged[index])
+        for actual in (traced.state, batched.state[index]):
+            np.testing.assert_array_equal(
+                np.asarray(actual).view(np.uint64),
+                np.asarray(result.state).view(np.uint64),
+            )
+
+
+@pytest.mark.slow
+def test_qualifying_seed_has_empty_history():
+    result = solve.fixed_point(_map, ROOT, OPERANDS)
+    assert bool(result.converged)
+    assert int(result.reason) == solve.Termination.ALREADY_CONVERGED
+    assert int(result.corrections) == 0
+    assert not np.any(result.history.valid)
+    np.testing.assert_array_equal(result.state, ROOT)
+
+
+@pytest.mark.slow
+def test_zero_budget_evaluates_seed_without_accepting_a_step():
+    result = solve.fixed_point(_map, START, OPERANDS, max_corrections=0)
+    assert not bool(result.converged)
+    assert result.history.valid.shape == (0,)
+    assert int(result.evaluations) == 1
+    assert int(result.reason) == solve.Termination.ITERATION_LIMIT
+
+
+@pytest.mark.slow
+def test_invalid_trials_exhaust_search_without_entering_history():
+    def restricted(state, operands):
+        raw, info = _constrained(state, operands)
+        return raw, info._replace(valid=jnp.all(state >= START))
+
+    result = solve.fixed_point(restricted, START, OPERANDS, has_aux=True)
+    assert not bool(result.converged)
+    assert int(result.reason) == solve.Termination.LINE_SEARCH_EXHAUSTED
+    assert int(result.rejected_trials) == solve.BACKTRACKING_STEPS
+    assert int(result.corrections) == 0
+    assert not np.any(result.history.valid)
+    np.testing.assert_array_equal(result.state, START)
+
+
+@pytest.mark.slow
+def test_singular_direction_is_refused():
+    def constant(state, operands):
+        return jnp.ones_like(state) * operands
+
+    result = solve.fixed_point(constant, START, jnp.asarray(1.0))
+    assert not bool(result.converged)
+    assert int(result.reason) == solve.Termination.LINEAR_FAILURE
+    assert int(result.corrections) == 0
+
+
+@pytest.mark.slow
+def test_constraint_residual_prevents_false_convergence():
+    def row_only(state, operands):
+        value, info = _constrained(state, operands)
+        return value, info._replace(global_residual=jnp.asarray(0.0))
+
+    result = solve.fixed_point(row_only, START, OPERANDS, has_aux=True)
+    assert int(result.corrections) > 0
+    assert bool(result.converged)
+    assert (
+        np.max(np.abs(result.info.row_residuals / result.info.row_scales)) <= TOLERANCE
+    )
+
+
+@pytest.mark.slow
+def test_map_body_occurs_once_in_optimized_scan():
+    def marked(state, operands):
+        return jnp.sin(_map(state, operands))
+
+    def count(function, *args):
+        executable = jax.jit(function).lower(*args).compile()
+        return len(
+            re.findall(r"^\s*(?:ROOT )?%\S+ = .* sine\(", executable.as_text(), re.M)
+        )
+
+    control = count(marked, START, OPERANDS) - count(_map, START, OPERANDS)
+    assert control == 1
+    unmarked = count(
+        lambda state, ops: solve.fixed_point(_map, state, ops), START, OPERANDS
+    )
+    marked_count = count(
+        lambda state, ops: solve.fixed_point(marked, state, ops), START, OPERANDS
+    )
+    assert marked_count - unmarked == 1

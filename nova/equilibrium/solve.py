@@ -1,22 +1,14 @@
-"""Chord-Newton fixed-point solve over a pure map, batched over states.
+"""Newton-GMRES over a pure residual with one primal/tangent request site.
 
-The solver owns no physics. It is handed a pure JAX map
-``residual_fn(state, operands)`` returning a flat residual and it drives that
-residual to a tolerance. Two entry points:
-
-* :func:`factor` builds the dense Jacobian of the map at a state by a vmapped
-  ``jax.jvp`` over identity directions and LU-factored it;
-* :func:`fixed_point` corrects a state, either cold from a fresh factor at each
-  correction with a damped backtracking line search, or as a chord correction
-  reusing a supplied factor.
-
-Both are traceable under ``jax.jit`` and ``jax.vmap``: the correction loop and
-the backtracking line search are ``lax.while_loop`` constructs, the chord path
-unrolls its corrections at trace time, and no constant is captured that scales
-with the state.
+A fixed-capacity scan serves initial, Krylov, direction-check and line-search
+requests through the same JVP. Geometry and factors are runtime operands.
+History contains accepted states only; its validity mask separates observations
+from fixed-shape padding. Batched calls retain scalar arithmetic order.
 """
 
 from dataclasses import dataclass
+from enum import IntEnum
+from functools import lru_cache
 from typing import NamedTuple
 
 import jax
@@ -26,6 +18,10 @@ import jax.scipy.linalg as jsp_linalg
 __all__ = [
     "Factor",
     "SolveResult",
+    "SolvePolicy",
+    "SolveHistory",
+    "ResidualInfo",
+    "Termination",
     "factor",
     "fixed_point",
 ]
@@ -42,23 +38,6 @@ class Factor:
 
     lu: jax.Array
     pivots: jax.Array
-
-
-@jax.tree_util.register_dataclass
-@dataclass(frozen=True)
-class SolveResult:
-    """The terminal state of a fixed-point solve and how it was reached.
-
-    ``residual`` is the scaled infinity norm of the map at ``state``,
-    ``corrections`` the number of accepted corrections applied, and ``factor``
-    the LU factorisation available for a chord reuse at a neighbouring state.
-    """
-
-    state: jax.Array
-    residual: jax.Array
-    converged: jax.Array
-    corrections: jax.Array
-    factor: Factor
 
 
 def _inf_norm(vector):
@@ -181,49 +160,456 @@ def _damped_scale(
     return _DampedResult(best, best_aux, best_norm, scale, calls)
 
 
-def _result(state, residual, corrections, factored, tolerance):
-    magnitude = _inf_norm(residual)
-    return SolveResult(
-        state=state,
-        residual=magnitude,
-        converged=magnitude <= tolerance,
-        corrections=corrections,
-        factor=factored,
+@dataclass(frozen=True)
+class SolvePolicy:
+    """Finite Newton, Krylov and Armijo budgets for a pure residual."""
+
+    tolerance: float = DEFAULT_TOLERANCE
+    max_corrections: int = DEFAULT_MAX_CORRECTIONS
+    krylov_dimension: int = 30
+    max_restarts: int = 4
+    max_backtracks: int = BACKTRACKING_STEPS
+    linear_tolerance: float = 1e-8
+    armijo: float = 1e-4
+
+    def __post_init__(self):
+        if self.max_corrections < 0:
+            raise ValueError("max_corrections cannot be negative")
+        for name in ("krylov_dimension", "max_restarts", "max_backtracks"):
+            if getattr(self, name) < 1:
+                raise ValueError(f"{name} must be positive")
+        for name in ("tolerance", "linear_tolerance", "armijo"):
+            if not 0 < getattr(self, name) < 1:
+                raise ValueError(f"{name} must lie between zero and one")
+
+
+class Termination(IntEnum):
+    """Terminal reasons carried as integers through traced programs."""
+
+    ITERATION_LIMIT = 0
+    CONVERGED = 1
+    ALREADY_CONVERGED = 2
+    INVALID_INITIAL = 3
+    LINEAR_FAILURE = 4
+    NON_DESCENT = 5
+    LINE_SEARCH_EXHAUSTED = 6
+
+
+class ResidualInfo(NamedTuple):
+    """Measurements from the residual's own map evaluation.
+
+    ``global_residual`` is the relative sup over the whole flux carrier.
+    Rows retain their physical residuals and declared positive scales. A
+    failed topology or booking sets ``valid`` false; it never masks equations.
+    The generic array-only residual uses its infinity norm and empty rows.
+    """
+
+    global_residual: jax.Array
+    row_residuals: jax.Array
+    row_scales: jax.Array
+    valid: jax.Array
+    boundary_class: jax.Array
+
+
+class SolveHistory(NamedTuple):
+    """Accepted-step slots, with no seed or rejected trial counted as a step."""
+
+    state: jax.Array
+    residual: jax.Array
+    row_residuals: jax.Array
+    row_scales: jax.Array
+    scaled_rows: jax.Array
+    boundary_class: jax.Array
+    step_scale: jax.Array
+    valid: jax.Array
+
+
+@jax.tree_util.register_dataclass
+@dataclass(frozen=True)
+class SolveResult:
+    """Terminal state and the measurements recorded when it was accepted."""
+
+    state: jax.Array
+    residual: jax.Array
+    converged: jax.Array
+    corrections: jax.Array
+    factor: Factor | None
+    initial_state: jax.Array
+    info: ResidualInfo
+    history: SolveHistory
+    reason: jax.Array
+    evaluations: jax.Array
+    rejected_trials: jax.Array
+
+
+class _Phase(IntEnum):
+    INITIAL = 0
+    ARNOLDI = 1
+    CHECK_DIRECTION = 2
+    SEARCH = 3
+    DONE = 4
+
+
+class _Stream(NamedTuple):
+    state: jax.Array
+    value: jax.Array
+    info: ResidualInfo
+    phase: jax.Array
+    reason: jax.Array
+    corrections: jax.Array
+    evaluations: jax.Array
+    rejected_trials: jax.Array
+    basis: jax.Array
+    triangular: jax.Array
+    cosine: jax.Array
+    sine: jax.Array
+    rhs: jax.Array
+    column: jax.Array
+    restarts: jax.Array
+    step: jax.Array
+    slope: jax.Array
+    scale: jax.Array
+    backtracks: jax.Array
+    history: SolveHistory
+
+
+def _dot(left, right):
+    return jnp.dot(left, right, precision=jax.lax.Precision.HIGHEST)
+
+
+def _norm(vector):
+    return jnp.sqrt(_dot(vector, vector))
+
+
+def _valid(value, info):
+    return (
+        info.valid
+        & jnp.all(jnp.isfinite(value))
+        & jnp.isfinite(info.global_residual)
+        & (info.global_residual >= 0)
+        & jnp.all(jnp.isfinite(info.row_residuals))
+        & jnp.all(jnp.isfinite(info.row_scales) & (info.row_scales > 0))
     )
 
 
-def _cold(residual_fn, state, operands, tolerance, max_corrections):
-    def condition(carry):
-        _, residual, corrections = carry
-        return (corrections < max_corrections) & (_inf_norm(residual) > tolerance)
-
-    def body(carry):
-        state, residual, corrections = carry
-        current = factor(residual_fn, state, operands)
-        step = jsp_linalg.lu_solve((current.lu, current.pivots), -residual)
-
-        def evaluate(candidate):
-            value = residual_fn(candidate, operands)
-            norm = _inf_norm(value)
-            return norm, jnp.isfinite(norm), value
-
-        trial = _damped_scale(evaluate, state, step, _inf_norm(residual), residual)
-        return trial.state, trial.auxiliary, corrections + 1
-
-    initial = (state, residual_fn(state, operands), jnp.int32(0))
-    state, residual, corrections = jax.lax.while_loop(condition, body, initial)
-    return _result(
-        state, residual, corrections, factor(residual_fn, state, operands), tolerance
+def _converged(value, info, tolerance):
+    return (
+        _valid(value, info)
+        & (info.global_residual <= tolerance)
+        & jnp.all(jnp.abs(info.row_residuals / info.row_scales) <= tolerance)
     )
 
 
-def _chord(residual_fn, state, operands, supplied, tolerance, max_corrections):
-    residual = residual_fn(state, operands)
-    for _ in range(max_corrections):
-        step = jsp_linalg.lu_solve((supplied.lu, supplied.pivots), -residual)
-        state = state + step
-        residual = residual_fn(state, operands)
-    return _result(state, residual, jnp.int32(max_corrections), supplied, tolerance)
+@lru_cache(maxsize=32)
+def _program(residual_fn, policy, has_aux):
+    """Cache a scalar program by evaluator and static budgets, never by arrays."""
+
+    def evaluate(state, operands):
+        if has_aux:
+            return residual_fn(state, operands)
+        value = residual_fn(state, operands)
+        empty = jnp.zeros((0,), dtype=value.dtype)
+        return value, ResidualInfo(
+            _inf_norm(value), empty, empty, jnp.asarray(True), jnp.int32(-1)
+        )
+
+    @jax.jit
+    @jax.custom_batching.sequential_vmap
+    def run(state, operands, supplied):
+        dimension = min(policy.krylov_dimension, state.size)
+        dtype = state.dtype
+        shape = jax.eval_shape(evaluate, state, operands)[1]
+        info = jax.tree.map(lambda leaf: jnp.zeros(leaf.shape, leaf.dtype), shape)
+        history = SolveHistory(
+            jnp.full((policy.max_corrections, state.size), jnp.nan, dtype),
+            jnp.full((policy.max_corrections,), jnp.nan, dtype),
+            jnp.full(
+                (policy.max_corrections, *info.row_residuals.shape), jnp.nan, dtype
+            ),
+            jnp.full((policy.max_corrections, *info.row_scales.shape), jnp.nan, dtype),
+            jnp.full(
+                (policy.max_corrections, *info.row_residuals.shape), jnp.nan, dtype
+            ),
+            jnp.full((policy.max_corrections,), -1, jnp.int32),
+            jnp.zeros((policy.max_corrections,), dtype),
+            jnp.zeros((policy.max_corrections,), bool),
+        )
+        initial = _Stream(
+            state,
+            jnp.zeros_like(state),
+            info,
+            jnp.int32(_Phase.INITIAL),
+            jnp.int32(Termination.ITERATION_LIMIT),
+            jnp.int32(0),
+            jnp.int32(0),
+            jnp.int32(0),
+            jnp.zeros((dimension + 1, state.size), dtype),
+            jnp.eye(dimension, dtype=dtype),
+            jnp.zeros(dimension, dtype),
+            jnp.zeros(dimension, dtype),
+            jnp.zeros(dimension + 1, dtype),
+            jnp.int32(0),
+            jnp.int32(0),
+            jnp.zeros_like(state),
+            jnp.asarray(0.0, dtype),
+            jnp.asarray(1.0, dtype),
+            jnp.int32(0),
+            history,
+        )
+
+        def precondition(vector):
+            if supplied is None:
+                return vector
+            return jsp_linalg.lu_solve((supplied.lu, supplied.pivots), vector)
+
+        def start_cycle(stream, rhs):
+            magnitude = _norm(rhs)
+            return stream._replace(
+                phase=jnp.int32(_Phase.ARNOLDI),
+                basis=jnp.zeros_like(stream.basis)
+                .at[0]
+                .set(rhs / jnp.where(magnitude > 0, magnitude, 1.0)),
+                triangular=jnp.eye(dimension, dtype=dtype),
+                cosine=jnp.zeros_like(stream.cosine),
+                sine=jnp.zeros_like(stream.sine),
+                rhs=jnp.zeros_like(stream.rhs).at[0].set(magnitude),
+                column=jnp.int32(0),
+            )
+
+        def initial_response(stream, value, tangent, observed):
+            del tangent
+            converged = _converged(value, observed, policy.tolerance)
+            valid = _valid(value, observed)
+            stream = start_cycle(stream._replace(value=value, info=observed), -value)
+            return stream._replace(
+                phase=jnp.where(
+                    converged | ~valid | (policy.max_corrections == 0),
+                    _Phase.DONE,
+                    _Phase.ARNOLDI,
+                ).astype(jnp.int32),
+                reason=jnp.where(
+                    ~valid,
+                    Termination.INVALID_INITIAL,
+                    jnp.where(
+                        converged,
+                        Termination.ALREADY_CONVERGED,
+                        Termination.ITERATION_LIMIT,
+                    ),
+                ).astype(jnp.int32),
+            )
+
+        def arnoldi_response(stream, value, tangent, observed):
+            del value, observed
+            column = stream.column
+            projection = _dot(stream.basis, tangent)
+            remainder = tangent - _dot(projection, stream.basis)
+            repeated = _dot(stream.basis, remainder)
+            remainder = remainder - _dot(repeated, stream.basis)
+            projection = projection + repeated
+            magnitude = _norm(remainder)
+            breakdown = magnitude <= jnp.finfo(dtype).eps * _norm(tangent)
+            basis = stream.basis.at[column + 1].set(
+                jnp.where(
+                    breakdown, 0.0, remainder / jnp.where(magnitude > 0, magnitude, 1.0)
+                )
+            )
+            projected = projection.at[column + 1].set(magnitude)
+
+            def rotate(index, vector):
+                upper, lower = vector[index], vector[index + 1]
+                cosine, sine = stream.cosine[index], stream.sine[index]
+                changed = vector.at[index].set(cosine * upper + sine * lower)
+                changed = changed.at[index + 1].set(-sine * upper + cosine * lower)
+                return jnp.where(index < column, changed, vector)
+
+            projected = jax.lax.fori_loop(0, dimension, rotate, projected)
+            radius = jnp.hypot(projected[column], projected[column + 1])
+            safe_radius = jnp.where(radius > 0, radius, 1.0)
+            cosine = projected[column] / safe_radius
+            sine = projected[column + 1] / safe_radius
+            projected = projected.at[column].set(radius).at[column + 1].set(0.0)
+            triangular = stream.triangular.at[:, column].set(projected[:-1])
+            rhs = stream.rhs.at[column].set(cosine * stream.rhs[column])
+            rhs = rhs.at[column + 1].set(-sine * stream.rhs[column])
+            done = (
+                (column + 1 == dimension)
+                | breakdown
+                | (
+                    jnp.abs(rhs[column + 1])
+                    <= policy.linear_tolerance * _norm(stream.value)
+                )
+            )
+
+            def finish(_):
+                active_rhs = jnp.where(jnp.arange(dimension) <= column, rhs[:-1], 0.0)
+                coefficients = jsp_linalg.solve_triangular(triangular, active_rhs)
+                return stream.step + precondition(_dot(coefficients, basis[:-1]))
+
+            step = jax.lax.cond(done, finish, lambda _: stream.step, None)
+            return stream._replace(
+                phase=jnp.where(done, _Phase.CHECK_DIRECTION, _Phase.ARNOLDI).astype(
+                    jnp.int32
+                ),
+                basis=basis,
+                triangular=triangular,
+                rhs=rhs,
+                cosine=stream.cosine.at[column].set(cosine),
+                sine=stream.sine.at[column].set(sine),
+                column=column + 1,
+                step=step,
+            )
+
+        def checked_direction(stream, value, tangent, observed):
+            del value, observed
+            error = -stream.value - tangent
+            accurate = _norm(error) <= policy.linear_tolerance * _norm(stream.value)
+            finite = jnp.all(jnp.isfinite(stream.step)) & jnp.all(jnp.isfinite(tangent))
+            slope = _dot(stream.value, tangent)
+            descent = slope < 0
+            again = ~accurate & finite & (stream.restarts + 1 < policy.max_restarts)
+            restarted = start_cycle(stream, error)
+            return restarted._replace(
+                phase=jnp.where(
+                    again,
+                    _Phase.ARNOLDI,
+                    jnp.where(accurate & finite & descent, _Phase.SEARCH, _Phase.DONE),
+                ).astype(jnp.int32),
+                reason=jnp.where(
+                    ~accurate | ~finite,
+                    Termination.LINEAR_FAILURE,
+                    jnp.where(~descent, Termination.NON_DESCENT, stream.reason),
+                ).astype(jnp.int32),
+                restarts=stream.restarts + 1,
+                slope=slope,
+                scale=jnp.asarray(1.0, dtype),
+                backtracks=jnp.int32(0),
+            )
+
+        def search_response(stream, value, tangent, observed):
+            del tangent
+            accepted = _valid(value, observed) & (
+                0.5 * _dot(value, value)
+                <= 0.5 * _dot(stream.value, stream.value)
+                + policy.armijo * stream.scale * stream.slope
+            )
+
+            def accept(_):
+                state = stream.state + stream.scale * stream.step
+                index = stream.corrections
+                entry = SolveHistory(
+                    state,
+                    observed.global_residual,
+                    observed.row_residuals,
+                    observed.row_scales,
+                    observed.row_residuals / observed.row_scales,
+                    observed.boundary_class,
+                    stream.scale,
+                    jnp.asarray(True),
+                )
+                written = jax.tree.map(
+                    lambda array, leaf: array.at[index].set(leaf), stream.history, entry
+                )
+                converged = _converged(value, observed, policy.tolerance)
+                stream_next = start_cycle(
+                    stream._replace(
+                        state=state,
+                        value=value,
+                        info=observed,
+                        corrections=index + 1,
+                        step=jnp.zeros_like(state),
+                        restarts=jnp.int32(0),
+                        history=written,
+                    ),
+                    -value,
+                )
+                return stream_next._replace(
+                    phase=jnp.where(
+                        converged | (index + 1 == policy.max_corrections),
+                        _Phase.DONE,
+                        _Phase.ARNOLDI,
+                    ).astype(jnp.int32),
+                    reason=jnp.where(
+                        converged, Termination.CONVERGED, Termination.ITERATION_LIMIT
+                    ).astype(jnp.int32),
+                )
+
+            def reject(_):
+                exhausted = stream.backtracks + 1 == policy.max_backtracks
+                return stream._replace(
+                    phase=jnp.where(exhausted, _Phase.DONE, _Phase.SEARCH).astype(
+                        jnp.int32
+                    ),
+                    reason=jnp.where(
+                        exhausted, Termination.LINE_SEARCH_EXHAUSTED, stream.reason
+                    ).astype(jnp.int32),
+                    scale=stream.scale * 0.5,
+                    backtracks=stream.backtracks + 1,
+                    rejected_trials=stream.rejected_trials + 1,
+                )
+
+            return jax.lax.cond(accepted, accept, reject, None)
+
+        def serve(stream):
+            trial = jnp.where(
+                stream.phase == _Phase.SEARCH,
+                stream.state + stream.scale * stream.step,
+                stream.state,
+            )
+            direction = jnp.where(
+                stream.phase == _Phase.ARNOLDI,
+                precondition(stream.basis[stream.column]),
+                jnp.where(
+                    stream.phase == _Phase.CHECK_DIRECTION,
+                    stream.step,
+                    jnp.zeros_like(state),
+                ),
+            )
+            value, tangent, observed = jax.jvp(
+                lambda point: evaluate(point, operands),
+                (trial,),
+                (direction,),
+                has_aux=True,
+            )
+            consumers = (
+                initial_response,
+                arnoldi_response,
+                checked_direction,
+                search_response,
+            )
+            # A zero correction budget still evaluates the seed, but has no
+            # history slot into which a traced acceptance branch could write.
+            if policy.max_corrections == 0:
+                updated = initial_response(stream, value, tangent, observed)
+            else:
+                updated = jax.lax.switch(
+                    stream.phase, consumers, stream, value, tangent, observed
+                )
+            return updated._replace(evaluations=stream.evaluations + 1)
+
+        def microstep(stream, _):
+            return jax.lax.cond(
+                stream.phase != _Phase.DONE, serve, lambda value: value, stream
+            ), None
+
+        slots = 1 + policy.max_corrections * (
+            policy.max_restarts * (dimension + 1) + policy.max_backtracks
+        )
+        terminal, _ = jax.lax.scan(microstep, initial, None, length=slots)
+        return SolveResult(
+            terminal.state,
+            terminal.info.global_residual,
+            _converged(terminal.value, terminal.info, policy.tolerance),
+            terminal.corrections,
+            supplied,
+            state,
+            terminal.info,
+            terminal.history,
+            terminal.reason,
+            terminal.evaluations,
+            terminal.rejected_trials,
+        )
+
+    return run
 
 
 def fixed_point(
@@ -234,14 +620,22 @@ def fixed_point(
     factor=None,
     tolerance=DEFAULT_TOLERANCE,
     max_corrections=DEFAULT_MAX_CORRECTIONS,
+    policy=None,
+    has_aux=False,
 ):
-    """Drive ``residual_fn(state, operands)`` to ``tolerance``.
+    """Solve a pure residual with Newton-GMRES and one Armijo line search.
 
-    With no ``factor`` the solve is cold: each correction rebuilds the Jacobian
-    and applies a damped backtracking line search. With a ``factor`` it is a
-    chord solve, reusing that factor for ``max_corrections`` corrections.
+    ``residual_fn(state, operands)`` returns the scaled flat equations, or
+    ``(equations, ResidualInfo)`` when ``has_aux=True``. The latter records
+    the physical map norm, row scales and topology validity from that same
+    evaluation. An optional LU factor preconditions GMRES; the current JVP
+    always determines the correction. Padding is excluded by ``history.valid``.
     """
+    if policy is None:
+        policy = SolvePolicy(tolerance=tolerance, max_corrections=max_corrections)
+    elif tolerance != DEFAULT_TOLERANCE or max_corrections != DEFAULT_MAX_CORRECTIONS:
+        raise ValueError("pass either policy or individual solve options")
     flat = jnp.asarray(state).reshape(-1)
-    if factor is None:
-        return _cold(residual_fn, flat, operands, tolerance, max_corrections)
-    return _chord(residual_fn, flat, operands, factor, tolerance, max_corrections)
+    if flat.size == 0:
+        raise ValueError("a solve requires at least one unknown")
+    return _program(residual_fn, policy, has_aux)(flat, operands, factor)

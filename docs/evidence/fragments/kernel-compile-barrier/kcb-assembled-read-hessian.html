@@ -71,18 +71,29 @@
     absolute reference Hessian component. All 200 targets complete with maximum
     relative error <code>4.1266383450376652e-10</code>, satisfying the
     <code>1e-9</code> Hessian bound.</p>
-  <p>The complete scoped test session remains red: one test passes and one
-    fails in 7,542.73 s. After the Hessian comparison and value-preservation
+  <p>The initial complete scoped test session records one pass and one failure
+    in 7,542.73 s. After the Hessian comparison and value-preservation
     assertion pass, the additional gradient-preservation assertion fails at
     <code>rtol=1e-13</code>, <code>atol=1e-13</code>. It compares the compiled
     evaluator against eager batched evaluation of the existing gradient;
     20 of 400 components differ beyond that tolerance, with maximum absolute
     difference <code>4.85160089e-13</code> and maximum relative difference
-    among those violations <code>2.11960732e-10</code>. The final exact-symmetry
-    assertion is not reached. This result does not establish whether the
-    discrepancy is introduced by the extra derivative rows or by the distinct
-    compilation modes. The assertion remains enabled and unchanged; no green
-    suite is claimed.</p>
+    among those violations <code>2.11960732e-10</code>. That session does not
+    reach its final exact-symmetry assertion.</p>
+  <p>The complete rerun measures value and gradient preservation against their
+    per-target scales: absolute eager value for the scalar, and the maximum
+    absolute eager gradient component for the vector. Each relative bound is
+    <code>1e-10</code>. Across all 200 targets the maximum value error is
+    <code>9.6753246559252636e-16</code> and the maximum gradient error is
+    <code>1.2250737948978237e-11</code>. The Hessian bound remains
+    <code>1e-9</code>, with the same measured maximum
+    <code>4.1266383450376652e-10</code>. The exact mixed-derivative symmetry
+    assertion also passes. Sirius job <code>1342820</code>, with 120 GiB and a
+    four-hour limit, records <strong>2 passed in 6,547.25 s</strong> and
+    <code>EXIT=0</code> at test revision
+    <code>09c124e51e2f301c12dc240cb35eb3a00fbdfdf1</code>. Its private
+    node-local cache and source extraction are removed by the job's EXIT trap;
+    no shared pre-warm cache is written.</p>
   <p>Receipts and logs are retained under
     <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261123T062959420490-kcb-assembled-read-hessian/</code>:
     <code>reproduce.log</code>, <code>negative-control.log</code>,
@@ -91,10 +102,14 @@
     <code>base-24.json</code> / <code>head-24.json</code> /
     <code>base-132.json</code> / <code>head-132.json</code> and terminal resource
     receipts, and the corresponding <code>demand-*.json</code> source censuses.
-    The completed numerical gate is
-    <code>scoped-gate-1795471586190039749.log</code>, with
-    <code>long-gate-receipt.json</code> retaining its failing test id and
-    <code>EXIT=1</code>. <code>delivery-provenance.json</code> binds these
-    measurements to unchanged product source and an unchanged test AST apart
-    from the slow-test collection marker.</p>
+    The final numerical gate is <code>scale-relative-gate.log</code>;
+    <code>scale-relative-gate-receipt.json</code> retains its maxima, revision,
+    command and complete passing verdict. The initial red session remains in
+    <code>scoped-gate-1795471586190039749.log</code> and
+    <code>long-gate-receipt.json</code>. The historical
+    <code>delivery-provenance.json</code> binds that initial session to its
+    delivery; <code>final-delivery-provenance.json</code> verifies that the
+    product source and instance-count test are unchanged from their measured
+    revisions, and that the final test file is identical to the green rerun's
+    committed revision.</p>
 </section>

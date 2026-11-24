@@ -60,7 +60,7 @@ def _fitter(case):
         case["profile"],
         case["magnetics"],
         case["rows"],
-        case["basis"],
+        coefficient_basis=case["basis"],
         conductor_response=case.get("conductor_response"),
         conductor_names=case.get("conductor_names"),
         prescribed_current=case.get("prescribed_current"),
@@ -313,6 +313,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     output = Path(args.output).resolve()
     output.mkdir(parents=True, exist_ok=True)
+    # the two case studies resolve their evidence and figure roots from these
+    os.environ["NOVA_MAGNETICS_FIT_FIGURES"] = str(output / "figures" / "known-states")
+    os.environ["NOVA_EFIT_COMPARISON_FIGURES"] = str(
+        output / "figures" / "stored-cases"
+    )
+    os.environ["NOVA_MAGNETICS_FIT_EVIDENCE"] = str(output / "known-state-evidence")
+    os.environ["NOVA_EFIT_COMPARISON_OUTPUT"] = str(output / "stored-case-evidence")
     import jax
 
     from nova.jax.config import configure_dtypes

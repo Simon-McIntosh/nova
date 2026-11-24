@@ -127,4 +127,49 @@ closing with one bare <code>EXIT=</code> line:</p>
 <li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/merged-single.log</code></li>
 <li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/main-single.log</code></li>
 </ul>
+
+<h4>The 27-file CPU suite arms could not complete in one invocation</h4>
+<p>Two arms were asked for over a 27-file CPU set, one pytest invocation each, at
+the base revision <code>03b10519204fa44ab0084cb4fbf2839d19426606</code> and at
+the head <code>4e4bbaeb345fc99ebf1d7c80b4f8d836c550df30</code>, with
+<code>JAX_PLATFORMS=cpu</code> on <code>rigel</code>. Four submissions were made
+and every one of them was killed by the job's memory cgroup before its pytest
+run ended, so no arm produced a completed log and no delta can be computed.</p>
+
+<table>
+<caption>Suite arm attempts and how each ended</caption>
+<thead>
+<tr><th>job</th><th>arm</th><th>memory request</th><th>outcome</th></tr>
+</thead>
+<tbody>
+<tr><td><code>1342273</code></td><td>base</td><td>64 GB</td><td>out of memory at 67.2 GB after 49:34</td></tr>
+<tr><td><code>1342274</code></td><td>head</td><td>64 GB</td><td>cancelled by job id at 61.7 GB after 53:02, before the cgroup killed it</td></tr>
+<tr><td><code>1342715</code></td><td>base</td><td>100 GB</td><td>out of memory at 104.1 GB after 2:10:00</td></tr>
+<tr><td><code>1342717</code></td><td>head</td><td>100 GB</td><td>out of memory at 104.6 GB after 2:53:08</td></tr>
+</tbody>
+</table>
+
+<p>At the larger request both arms ran past the first file and died inside the
+second, at the same point. The base arm recorded 26 results from
+<code>test_edge_term_tangents.py</code> &mdash; 12 passed, 9 failed, 4 skipped,
+1 error &mdash; and the head arm recorded 24 from it &mdash; 9 passed, 9 failed,
+4 skipped, 1 xfail, 1 error. The failure sets visible in both arms up to that
+point are the same rows, so no divergence between the revisions was observed in
+the completed part; the runs are too short to support a delta either way.</p>
+
+<p>The growth is structural rather than a tuning miss. The node carries 125 GB,
+and the resident set climbs monotonically through the compile-heavy rows and is
+not released when a row ends on its 300 s <code>pytest-timeout</code> ceiling, so
+a single invocation over the whole set approaches the machine's memory whatever
+the request. The repository already carries <code>bound_compilation_retention</code>
+in <code>nova.jax.config</code> for exactly this accumulation; the fixed gate
+command does not enable it, and wrapping or shortening the command to fit would
+change what the arm measures.</p>
+
+<p>Both arm logs, each opening with its revision, tree and command and closing
+with a bare <code>EXIT=137</code> rather than a pytest summary:</p>
+<ul>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/base-suite.log</code></li>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/after-suite.log</code></li>
+</ul>
 </section>

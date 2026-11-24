@@ -140,16 +140,51 @@ def test_a_converter_that_translates_dd_versions_moves(census):
     assert row.destination == census_module.CONVENTION_MOVES
 
 
-def test_the_unreached_rows_are_the_modules_nothing_imports(census):
-    unreached = {row.path for row in census.rows if row.cls == "unreached"}
-    expected = {
-        "nova/imas/decimate.py",
-        "nova/imas/fuse.py",
-        "nova/imas/transient.py",
-        "nova/imas/toroidal_field_coil.py",
-        "nova/imas/waveform.py",
-    }
-    assert expected <= unreached
+def test_a_deleted_module_leaves_no_file_and_no_row(census):
+    modules = {row.module for row in census.rows}
+    for stem in census_module.DELETED_MODULE_STEMS:
+        assert not (ROOT / "nova" / "imas" / (stem + ".py")).exists(), stem
+        assert ("nova.imas." + stem) not in modules, stem
+
+
+def test_an_unreached_row_has_no_importer(census):
+    reachable = {name for row in census.importer_rows for name in row.imports}
+    for row in census.rows:
+        if row.cls == "unreached":
+            assert row.module not in reachable, row.module
+
+
+def test_no_covered_tree_names_a_deleted_module():
+    assert census_module.deleted_module_references(ROOT) == {}
+
+
+def test_a_planted_import_of_a_deleted_module_is_named(tmp_path):
+    stem = census_module.DELETED_MODULE_STEMS[0]
+    planted = tmp_path / "nova" / "imas" / "holder.py"
+    planted.parent.mkdir(parents=True)
+    planted.write_text("from nova.imas import " + stem + "\n", encoding="utf-8")
+    found = census_module.deleted_module_references(tmp_path)
+    assert "nova.imas." + stem in found
+    assert found["nova.imas." + stem] == ("nova/imas/holder.py:1",)
+
+
+def test_check_deleted_exits_nonzero_on_a_planted_import(tmp_path):
+    stem = census_module.DELETED_MODULE_STEMS[1]
+    planted = tmp_path / "nova" / "imas" / "holder.py"
+    planted.parent.mkdir(parents=True)
+    planted.write_text("import nova.imas." + stem + "\n", encoding="utf-8")
+    status = census_module.main(
+        [
+            "--root",
+            str(tmp_path),
+            "--ambix",
+            str(tmp_path / "absent"),
+            "--html",
+            str(tmp_path / "census.html"),
+            "--check-deleted",
+        ]
+    )
+    assert status == 1
 
 
 def test_the_reference_shots_name_a_shot_per_machine(census):

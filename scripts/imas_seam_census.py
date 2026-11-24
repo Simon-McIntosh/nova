@@ -103,6 +103,20 @@ REFERENCE_SHOTS = (
 )
 
 
+DELETED_MODULE_STEMS = (
+    "contour_tree",
+    "contour_tree_layout",
+    "current",
+    "decimate",
+    "fuse",
+    "toroidal_field_coil",
+    "transient",
+    "waveform",
+)
+
+DELETED_MODULES = tuple("nova.imas." + stem for stem in DELETED_MODULE_STEMS)
+
+
 @dataclass
 class Facts:
     imports: dict = field(default_factory=dict)
@@ -475,6 +489,57 @@ def _string_references(refs):
     return {token: tuple(sorted(paths)) for token, paths in index.items()}
 
 
+def _entry_point_targets(root):
+    """Modules named as console-script or entry-point targets in pyproject.toml."""
+    try:
+        import tomllib
+    except ModuleNotFoundError:  # pragma: no cover - python < 3.11
+        return {}
+    path = Path(root) / "pyproject.toml"
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except OSError, tomllib.TOMLDecodeError:
+        return {}
+    project = data.get("project", {})
+    groups = dict(project.get("scripts", {}) or {})
+    for group in (project.get("entry-points", {}) or {}).values():
+        groups.update(group or {})
+    targets = {}
+    for name, value in groups.items():
+        if not isinstance(value, str):
+            continue
+        module = value.partition(":")[0].strip()
+        if module:
+            targets.setdefault(module, name)
+    return targets
+
+
+def deleted_module_references(root):
+    """Return the sites in the covered trees that still name a deleted module."""
+    root = Path(root).resolve()
+    found = defaultdict(list)
+    for tree in TREE_DIRECTORIES:
+        for ref in _walk_tree(root, tree):
+            parsed = _parse(ref.path)
+            if parsed is not None:
+                for module, level, names, line in _raw_imports(parsed):
+                    base = _resolve_base(ref, module, level)
+                    targets = {base} | {base + "." + name for name in names if base}
+                    for target in targets:
+                        for deleted in DELETED_MODULES:
+                            if target == deleted or target.startswith(deleted + "."):
+                                found[deleted].append(ref.rel + ":" + str(line))
+            try:
+                text = ref.path.read_text(encoding="utf-8")
+            except UnicodeDecodeError, OSError:
+                continue
+            for token in set(TOKEN.findall(text)):
+                for deleted in DELETED_MODULES:
+                    if token == deleted or token.startswith(deleted + "."):
+                        found[deleted].append(ref.rel)
+    return {module: tuple(sorted(set(sites))) for module, sites in found.items()}
+
+
 def _duplicate_index(pairs):
     by_def = defaultdict(list)
     by_stem = defaultdict(list)
@@ -517,6 +582,8 @@ def build_census(root, ambix_root=None):
             refs.extend(_walk_ambix(ambix))
     known = {ref.dotted for ref in refs}
     facts_by, importers = _build_graph(refs, known)
+    for module, name in _entry_point_targets(root).items():
+        importers.setdefault(module, []).append(("pyproject.toml", name))
 
     candidates = [ref for ref in refs if _is_candidate(ref)]
 
@@ -947,6 +1014,11 @@ def main(argv=None):
         action="store_true",
         help="exit nonzero when a censused module carries no row",
     )
+    parser.add_argument(
+        "--check-deleted",
+        action="store_true",
+        help="exit nonzero when a covered tree still names a deleted module",
+    )
     args = parser.parse_args(argv)
 
     census = build_census(args.root, args.ambix)
@@ -967,6 +1039,12 @@ def main(argv=None):
         + str(counts["candidate_files_unrowed"])
     )
     print("wrote " + str(written))
+    references = deleted_module_references(args.root)
+    print("deleted_module_references=" + str(len(references)))
+    for module in sorted(references):
+        print("deleted-module-reference " + module + " " + " ".join(references[module]))
+    if args.check_deleted and references:
+        return 1
     if args.json:
         Path(args.json).write_text(
             json.dumps(census_payload(census), indent=2, sort_keys=True) + "\n",

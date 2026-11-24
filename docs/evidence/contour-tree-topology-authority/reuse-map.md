@@ -173,11 +173,14 @@ there, not the pattern failing to match.
 ### 4 — Join tree, split tree and their merge into a contour tree
 
 - **Nothing in nova.** The pattern (contour tree, join tree, split tree, merge
-  tree, Morse, persistence) matched only two non-implementations:
-  `nova/nova/imas/contour_tree.py` — a module-level scratch script that opens
+  tree, Morse, persistence) matched only two non-implementations, both since
+  deleted as unreached and readable at the revision before deletion (commit
+  `7a93be400`): `git show 7a93be400:nova/imas/contour_tree.py` — a
+  module-level scratch script that opens
   pulse 135013 at import, builds a `pyvista` contour and calls
   `plotter.show()`; not a function, not importable, no tree. And
-  `nova/nova/imas/contour_tree_layout.py` — a design sketch of the DD
+  `git show 7a93be400:nova/imas/contour_tree_layout.py` — a design sketch of
+  the DD
   `contour_tree` structure (`node`, `edge`, `levelset`, ordering rules) with
   the sentence "Develop layout for contour_tree within equilibrium ids" and a
   trailing empty `class tree`. **Verdict for both: fails** — no reusable

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>one-ids-seam-s2 — delete the unreached modules</title>
+</head>
+<body>
+<main>
+<h2 id="one-ids-seam-s2-head">§2 — Delete the unreached modules</h2>
+
+<p id="one-ids-seam-s2-what">The §1 census recomputed at commit <code>7a93be400</code> classes eight
+modules under <code>nova/imas</code> unreached. All eight are deleted in commit
+<code>8079d648c</code>; git is their archive.</p>
+
+<table id="one-ids-seam-s2-rows">
+<caption>Unreached module, lines at the base revision, and what imported it (nothing)</caption>
+<thead><tr><th>module</th><th>lines</th><th>importers</th></tr></thead>
+<tbody>
+<tr><td><code>nova/imas/contour_tree.py</code></td><td>30</td><td>none</td></tr>
+<tr><td><code>nova/imas/contour_tree_layout.py</code></td><td>107</td><td>none</td></tr>
+<tr><td><code>nova/imas/current.py</code></td><td>165</td><td>none</td></tr>
+<tr><td><code>nova/imas/decimate.py</code></td><td>226</td><td>none</td></tr>
+<tr><td><code>nova/imas/fuse.py</code></td><td>24</td><td>none</td></tr>
+<tr><td><code>nova/imas/toroidal_field_coil.py</code></td><td>86</td><td>none</td></tr>
+<tr><td><code>nova/imas/transient.py</code></td><td>59</td><td>none</td></tr>
+<tr><td><code>nova/imas/waveform.py</code></td><td>241</td><td>none</td></tr>
+<tr><td><strong>total</strong></td><td><strong>938</strong></td><td></td></tr>
+</tbody>
+</table>
+
+<p id="one-ids-seam-s2-five">The review named five of these — <code>decimate</code>, <code>fuse</code>,
+<code>transient</code>, <code>toroidal_field_coil</code> and <code>waveform</code> — which are
+636 lines between them, matching the plan's figure. The scan found three more:
+<code>contour_tree</code>, <code>contour_tree_layout</code> and <code>current</code>.</p>
+
+<h3 id="one-ids-seam-s2-correction">The census mis-classed a console-script target</h3>
+
+<p id="one-ids-seam-s2-scripts">The §1 scan also classed <code>nova/imas/scripts.py</code> unreached, but
+<code>pyproject.toml</code> declares <code>extrapolate = "nova.imas.scripts:extrapolate"</code> under
+<code>[project.scripts]</code>. The module is reached by that entry point and the import-graph scan
+read only Python imports, so the class was wrong: deleting it would have left a dangling console
+script, and the entry point cannot be removed here because <code>pyproject.toml</code> is outside
+this node's write grant. The scan now reads <code>[project.scripts]</code> and
+<code>[project.entry-points.*]</code> and records the entry point as the module's importer, so the
+row reads <code>generic reader</code> with importer <code>nova/imas/scripts.py ← pyproject.toml:extrapolate</code>.</p>
+
+<p id="one-ids-seam-s2-eight">After the correction the census classes exactly the eight deleted modules
+unreached, and every module it classes unreached is gone, so §2's first clause holds.</p>
+
+<h3 id="one-ids-seam-s2-check">The no-reference check and its controls</h3>
+
+<p id="one-ids-seam-s2-gate"><code>scripts/imas_seam_census.py --check-deleted</code> scans
+<code>nova/ tests/ scripts/ apps/ benchmarks/</code> for any import statement or dotted string that
+still names a deleted module, prints each site, and exits nonzero on a hit. At the head it reports
+<code>deleted_module_references=0</code>. The census counts fall from 94 to 86 module rows, 390 to
+383 importer rows, and 3531 to 3523 files, with <code>unrowed=0</code>; the rendered record
+<code>docs/research/imas-seam-census.html</code> is regenerated from the head tree.</p>
+
+<p id="one-ids-seam-s2-negative">Negative control: a scratch copy of every tracked Python module was
+taken into <code>$TMPDIR</code>, one <code>import nova.imas.decimate</code> was appended to
+<code>nova/imas/dataset.py</code>, and the check run against it. It exits 1 and names the module and
+site: <code>deleted-module-reference nova.imas.decimate nova/imas/dataset.py nova/imas/dataset.py:1003</code>
+(<code>logs/negative-control-reference.log</code>). The same check over the head tree exits 0.</p>
+
+<p id="one-ids-seam-s2-dataset">Positive control: the importer scan over <code>nova.imas.dataset</code>
+reports 35 import sites at the head, including <code>nova.equilibrium.inverse</code>,
+<code>nova.io.egress</code>, <code>nova.imas.database</code> and <code>nova.datachain.ccfe_uda</code>,
+so a zero elsewhere means absent rather than unmeasured. The convention control still reports
+<code>nova/equilibrium/convention.py</code> as the convention statement and
+<code>nova/io/ingest.py</code> and <code>nova/io/signalstore.py</code> as convention conversion.</p>
+
+<h3 id="one-ids-seam-s2-citation">The retained design sketch</h3>
+
+<p id="one-ids-seam-s2-repoint"><code>docs/evidence/contour-tree-topology-authority/reuse-map.md</code>
+cited <code>contour_tree_layout.py</code> as a design sketch of the DD <code>contour_tree</code>
+mapping. That citation, and the adjacent <code>contour_tree.py</code> one, now point at the files as
+they stand at <code>7a93be400</code> (<code>git show 7a93be400:nova/imas/contour_tree_layout.py</code>),
+so the sketch stays readable from git and the evidence keeps a live anchor.</p>
+
+<h3 id="one-ids-seam-s2-suite">Suite</h3>
+
+<p id="one-ids-seam-s2-suite-detail"><code>pytest tests/test_imas_seam_census.py</code> passes 26 of
+26 at the head, EXIT=0 (<code>logs/head-census.log</code>); four tests are added and the
+unreached-set assertion is replaced by the deletion and no-reference checks.
+<code>pytest --collect-only -q tests/</code> collects 11017 tests with no collection error at the
+head, EXIT=0 (<code>logs/head-collect.log</code>), so nothing in the test tree imports a deleted
+module.</p>
+</main>
+</body>
+</html>

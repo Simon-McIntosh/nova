@@ -291,6 +291,7 @@ class FluxIterationFit:
         *,
         depth: int = 3,
         relaxation: float = 0.5,
+        ridge: float = 1.0e-10,
     ) -> np.ndarray:
         """Return the next map of a fixed-point walk from the steps it has taken.
 
@@ -312,7 +313,7 @@ class FluxIterationFit:
             [history[i + 1][1] - history[i][1] for i in range(len(history) - 1)]
         )
         gram = difference_map.T @ difference_map
-        gram = gram + 1.0e-10 * (np.trace(gram) / depth + 1.0e-30) * np.eye(
+        gram = gram + ridge * (np.trace(gram) / depth + 1.0e-30) * np.eye(
             gram.shape[0]
         )
         try:
@@ -445,7 +446,13 @@ class FluxIterationFit:
         max_coefficient_step: float = 1.0,
         max_backtracks: int = 3,
         step_rule: str = "coupled",
+        mixing_fraction: float = 0.5,
+        history_depth: int | None = None,
+        mixing_ridge: float = 1.0e-10,
         on_pass: Callable[[int, float, float], None] | None = None,
+        on_pass_flux: Callable[
+            [int, np.ndarray, np.ndarray, np.ndarray, int], None
+        ] | None = None,
     ) -> FluxIterationReceipt:
         """Return one reconstruction from the held-map least-squares passes.
 
@@ -478,6 +485,14 @@ class FluxIterationFit:
         The coupled walk contracts by about three quarters a pass on the known
         state that starts farthest from its answer, so ``max_passes`` has to
         cover the decades between the start's residual and ``flux_tolerance``.
+
+        ``mixing_fraction`` is the largest fraction of one cycle the mixed step
+        is built from, ``history_depth`` the number of precedent steps the
+        mixture reads, and ``mixing_ridge`` the relative ridge on the Gram
+        solve; their defaults are the walk the coupled rule always took.
+        ``on_pass_flux`` receives each coupled pass's held map, the step it laid
+        down and the map it left, which is what a linearisation of the walk is
+        built from.
         """
         started = perf_counter()
         if (
@@ -612,7 +627,8 @@ class FluxIterationFit:
                 change = mapped - flux
                 update = float(np.max(np.abs(change)) / span)
                 history.append((flux, change))
-                if len(history) > max_backtracks + 2:
+                depth = max_backtracks if history_depth is None else history_depth
+                if len(history) > depth + 2:
                     history.pop(0)
                 # the mixture extrapolates past the step it is given, and that
                 # extrapolation is capped at twice the step, so the step itself
@@ -621,13 +637,14 @@ class FluxIterationFit:
                 # pass would have to reject. A measured walk at a whole cycle
                 # swings between 0.13 and 0.90 of the span and is rejected; at
                 # half it contracts every pass.
-                base = min(relaxation, 0.5)
+                base = min(relaxation, mixing_fraction)
                 candidate = self._mixed_step(
                     flux,
                     change,
                     history,
-                    depth=max_backtracks,
+                    depth=depth,
                     relaxation=base,
+                    ridge=mixing_ridge,
                 )
                 travel = float(np.max(np.abs(candidate - flux)) / span)
                 if passes and travel > max_update:
@@ -637,6 +654,7 @@ class FluxIterationFit:
                         f"{max_update:g}"
                     )
                     break
+                before = flux.copy()
                 flux = candidate
                 passes.append(
                     IterationPass(
@@ -650,6 +668,8 @@ class FluxIterationFit:
                 )
                 if on_pass is not None:
                     on_pass(index, misfit, update)
+                if on_pass_flux is not None:
+                    on_pass_flux(index, before, flux - before, flux.copy(), len(history))
                 if update <= flux_tolerance:
                     converged = True
                     break
@@ -744,6 +764,7 @@ class FluxIterationFit:
                     f"the map update {update:.3g} of the span exceeded {max_update:g}"
                 )
                 break
+            before = flux.copy()
             flux = flux + step
             passes.append(
                 IterationPass(
@@ -757,6 +778,8 @@ class FluxIterationFit:
             )
             if on_pass is not None:
                 on_pass(index, misfit, update)
+            if on_pass_flux is not None:
+                on_pass_flux(index, before, step, flux.copy(), len(history))
             if update <= flux_tolerance:
                 converged = True
                 break

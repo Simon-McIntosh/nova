@@ -272,7 +272,7 @@ def _entries(bench, row, path, profile, time_ms):
         (bench, "prepare_diiid", lambda: fidelity.prepare_diiid(FRAME)),
         (bench, "_prepare_frame", lambda: convergence._prepare_frame(FRAME)),
         (
-            importlib.import_module("nova.imas.diiid_current"),
+            importlib.import_module("nova_ingest.diiid_current"),
             "_adapted",
             lambda: propagation._adapted(bench, row, expansion),
         ),

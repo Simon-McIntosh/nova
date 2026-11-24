@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="docs-project" content="nova">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-evidence-for" content="one-ids-seam">
+<title>The DIII-D machine-description authoring lives in the ingest member, and the written entry reproduces the authored arrays bit for bit</title>
+</head>
+<body>
+<main>
+<article class="landing" data-node="one-ids-seam-s4">
+
+  <h2 id="one-ids-seam-s4-outcome">The DIII-D authoring sits on the ingest side, and the entry the member writes reproduces every authored array exactly</h2>
+
+  <p id="one-ids-seam-s4-move">Six modules moved from the nova package into
+  <code>packages/nova-ingest/nova_ingest/</code>: the machine description
+  (<code>diiid_description.py</code>), the IDS authoring
+  (<code>diiid_machine_ids.py</code>), the passive structure description
+  (<code>diiid_passive.py</code>), the current adapter
+  (<code>diiid_current.py</code>), the artifact publication entry point
+  (<code>diiid_machine_artifact.py</code>, from <code>nova/scripts/</code>) and the
+  EFIT source reader (<code>diiid_efit.py</code>, from <code>nova/media/sources/</code>).
+  They keep their names and their logic: only the intra-package import of the
+  current adapter changed, from the relative form to the absolute one that names
+  the member.</p>
+
+  <p id="one-ids-seam-s4-invariant">The seam now runs one way only. The member may
+  import nova; nova never imports the member. Every consumer that read a moved
+  name — thirty-five benchmark modules, twelve scripts, fourteen test modules,
+  two figure-generation scripts under <code>docs/figures/</code> — imports it
+  from the member instead. The census test asserts that nova now carries no
+  DIII-D row, and the structural gate in
+  <code>packages/nova-ingest/tests/test_diiid_seam.py</code> reads the import
+  graph rather than the text: no module under <code>nova/</code> names the
+  member, no module under <code>nova/</code> is named <code>diiid_*.py</code>,
+  no consumer imports a name the move removed, and exactly one function named
+  <code>build_diiid_machine_ids</code> exists in the tree.</p>
+
+  <h3 id="one-ids-seam-s4-identity">The written entry reproduces the authored arrays</h3>
+
+  <p id="one-ids-seam-s4-snapshot">Two measurements stand behind the identity
+  claim. The first compares the authoring itself across the revision that carried
+  the modules in nova and the revision that carries them in the member. Each
+  measurement digests every leaf the forward solve consumes — the wall, active
+  coil and magnetics leaves, the corrected F-coil bulk-element turns and every
+  element's written <code>turns_with_sign</code>, and all 47 passive loops with
+  their outlines, resistances and the slender-operator matrix — so a change in
+  any array changes a digest.</p>
+
+<pre id="one-ids-seam-s4-snapshot-log">base_leaves 1804 head_leaves 1804
+keys_equal True
+differing_leaves 0
+base_combined  41a58a271959a5998effcbeedb6260a9c0285aa26b6a2c220ae740d8bb3409d3
+head_combined  41a58a271959a5998effcbeedb6260a9c0285aa26b6a2c220ae740d8bb3409d3
+VERDICT IDENTICAL</pre>
+
+  <p id="one-ids-seam-s4-roundtrip">The second measurement is the round trip the
+  seam exists to guarantee. The member publishes the description to a netCDF
+  entry once, and nova's generic readers open that entry and return the arrays
+  the forward solve consumes: the wall units through
+  <code>wall_units_from_ids</code>, the poloidal probe positions and the active
+  coil flux response through <code>active_coil_response_from_imas</code> on the
+  reference shot's EFIT grid. Every leaf read back from the entry equals the leaf
+  the authoring held in memory, with the same dtype and shape, under
+  <code>np.array_equal</code>.</p>
+
+  <h3 id="one-ids-seam-s4-control">The identity comparison is sensitive to a perturbed turn count</h3>
+
+  <p id="one-ids-seam-s4-negative">The negative control declares, in the node's
+  own words, that a coil turn count perturbed in the written entry fails the
+  identity comparison. The gate authors a second entry from a bundle whose first
+  F-coil element carries one more turn than the clean entry, writes it to its own
+  path, and reads both entries through the same generic reader. The perturbed
+  entry's active-coil response differs from the clean entry's; the probe
+  positions, which the perturbation does not touch, are equal. So the comparison
+  is measuring the written turn count and not, say, the identity of the reader.</p>
+
+  <h3 id="one-ids-seam-s4-deferred">What stays in nova, and why</h3>
+
+  <p id="one-ids-seam-s4-machine-artifact">The machine-generic publication path,
+  <code>nova/imas/machine_artifact.py</code>, stays in nova. It authors no
+  machine data: it resolves a cache, verifies a manifest and publishes an entry
+  the machine-specific authoring hands it, and MAST's geometry modules call it at
+  runtime through nova's own imports. Moving it would make nova import the
+  member, which is the invariant this node exists to establish. Its single census
+  row is deferred to the section that installs the generic publication path on
+  the ingest side and rewires the MAST callers, and it is recorded in this node's
+  manifest as outside scope.</p>
+
+</article>
+</main>
+</body>
+</html>

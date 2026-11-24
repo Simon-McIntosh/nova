@@ -199,7 +199,7 @@ def write_repaired_artifact_receipt(
 ) -> dict[str, Any]:
     """Record the repaired ring and its distinct publication identities."""
 
-    from nova.imas.diiid_machine_ids import build_diiid_machine_ids
+    from nova_ingest.diiid_machine_ids import build_diiid_machine_ids
     from nova.imas.machine_artifact import MachineArtifactManifest
 
     bundle = build_diiid_machine_ids(source_path)
@@ -297,7 +297,7 @@ def build_receipt(
     source: dict[str, Any], competition_grid: dict[str, Any]
 ) -> tuple[dict[str, Any], Any]:
     """Route the static entry through Nova and classify every quantity."""
-    from nova.imas.diiid_machine_ids import repair_limiter_ring
+    from nova_ingest.diiid_machine_ids import repair_limiter_ring
     from nova.imas.machine import StaticMachineDescription
     from nova_cocos import (
         B0_LIKE,

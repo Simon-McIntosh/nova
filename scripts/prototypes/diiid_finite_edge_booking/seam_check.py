@@ -19,9 +19,9 @@ from dataclasses import dataclass
 import jax.numpy as jnp
 import numpy as np
 
-from nova.imas import diiid_current
-from nova.imas.diiid_current import complete_profile_current_adapter
-from nova.imas.diiid_description import CIRCUIT_DRIVEN_CONDUCTORS, POLOIDAL_CONDUCTORS
+from nova_ingest import diiid_current
+from nova_ingest.diiid_current import complete_profile_current_adapter
+from nova_ingest.diiid_description import CIRCUIT_DRIVEN_CONDUCTORS, POLOIDAL_CONDUCTORS
 
 SHIPPED = tuple(POLOIDAL_CONDUCTORS)
 ROWS = {"grid": 7, "wall": 5, "sample": 6}

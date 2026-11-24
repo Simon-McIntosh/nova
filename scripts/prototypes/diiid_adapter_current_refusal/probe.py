@@ -97,13 +97,13 @@ def _module(path: str):
     """Load the adapter module from a named source file, or from the tree."""
 
     if path == "tree":
-        from nova.imas import diiid_current
+        from nova_ingest import diiid_current
 
         return diiid_current
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
-        "nova.imas.diiid_current_probe", path
+        "nova_ingest.diiid_current_probe", path
     )
     if spec is None or spec.loader is None:
         raise RuntimeError(f"cannot load the adapter module from {path}")

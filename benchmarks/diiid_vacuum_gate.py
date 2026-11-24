@@ -21,7 +21,7 @@ from benchmarks.diiid_corpus_conventions import (
     CORPUS_COCOS,
     nova_total_flux_to_corpus,
 )
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     STARTER_KIT_VACUUM_BAR_SOURCE,
     STARTER_KIT_VACUUM_R2_BAR,
     DiiidDescriptionRegistry,

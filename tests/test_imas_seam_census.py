@@ -116,7 +116,9 @@ def test_destinations_name_the_outcome(census):
 def test_a_machine_row_names_the_machine_it_serves(census):
     rows = {row.path: row for row in census.rows}
     assert rows["nova/imas/mast_geometry.py"].machine == "MAST"
-    assert rows["nova/imas/diiid_machine_ids.py"].machine == "DIII-D"
+    # The DIII-D authoring has moved into the ingest member, which the census
+    # scans as an import target only, so nova now carries no DIII-D row.
+    assert not [row for row in census.rows if row.machine == "DIII-D"]
 
 
 def test_no_convention_row_stays(census):

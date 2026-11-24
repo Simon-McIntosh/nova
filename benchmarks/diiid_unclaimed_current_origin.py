@@ -30,7 +30,7 @@ from benchmarks.diiid_negative_tail_attribution import _current_vector
 from benchmarks.diiid_root_existence import _profile_source
 from benchmarks.diiid_state_of_play_figures import boundary_gradient_minimum
 from nova.equilibrium.map_extraction import apply_delta_star
-from nova.imas.diiid_description import DiiidDescriptionRegistry, vacuum_response
+from nova_ingest.diiid_description import DiiidDescriptionRegistry, vacuum_response
 from nova.jax.config import configure_dtypes
 
 DEFAULT_DATA = exact_tare.DEFAULT_DATA

@@ -37,7 +37,7 @@ from benchmarks.diiid_root_existence import (
     _profile_source,
     boundary_discrepancy,
 )
-from nova.imas.diiid_description import DiiidDescriptionRegistry, vacuum_response
+from nova_ingest.diiid_description import DiiidDescriptionRegistry, vacuum_response
 
 
 DEFAULT_OUTPUT = Path("docs/figures/diiid-forward-onboarding/sign-control")

@@ -137,7 +137,7 @@ def _read_pulse(arguments: argparse.Namespace) -> Pulse:
         from nova.media.sources.mast_efit import read_pulse
 
         return read_pulse(int(arguments.pulse), require_plasma=arguments.current_floor)
-    from nova.media.sources.diiid_efit import read_pulse
+    from nova_ingest.diiid_efit import read_pulse
 
     return read_pulse(arguments.pulse, stride=arguments.stride)
 

@@ -11,7 +11,7 @@ import pytest
 
 from benchmarks import diiid_current_pinned_forward as pinned
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.diiid_description import CIRCUIT_DRIVEN_CONDUCTORS, POLOIDAL_CONDUCTORS
+from nova_ingest.diiid_description import CIRCUIT_DRIVEN_CONDUCTORS, POLOIDAL_CONDUCTORS
 
 
 def test_declaration_keeps_the_constraint_explicit_and_the_system_square() -> None:
@@ -36,7 +36,7 @@ def test_declaration_keeps_the_constraint_explicit_and_the_system_square() -> No
     assert declaration["shared_inputs"]["coefficients_fitted"] == 0
     assert declaration["shared_inputs"]["currents_adjusted"] == 0
     assert declaration["shared_inputs"]["current_authority"] == (
-        "nova.imas.diiid_current fixed wiring"
+        "nova_ingest.diiid_current fixed wiring"
     )
     assert not declaration["shared_inputs"][
         "label_recovered_current_prescriptions_used"

@@ -47,11 +47,11 @@ from nova.equilibrium.source import (
     SCALAR_CURRENT_AMPLITUDE_BAND,
 )
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.diiid_current import (
+from nova_ingest.diiid_current import (
     complete_profile_current_adapter,
     shipped_current_at,
 )
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     POLOIDAL_CONDUCTORS,
     dataset_machine_description,
 )
@@ -180,7 +180,7 @@ def preregistration() -> dict[str, Any]:
                 "circuit; the shipped bcoil channel supplies the toroidal-field "
                 "function"
             ),
-            "current_authority": "nova.imas.diiid_current fixed wiring",
+            "current_authority": "nova_ingest.diiid_current fixed wiring",
             "label_recovered_current_prescriptions_used": False,
             "coefficients_fitted": 0,
             "currents_adjusted": 0,
@@ -1125,7 +1125,7 @@ def run(data: Path, output: Path) -> dict[str, Any]:
     receipt = {
         "current_arm_choice": {
             "name": "circuit_driven_fixed_wiring",
-            "authority": "nova.imas.diiid_current fixed wiring",
+            "authority": "nova_ingest.diiid_current fixed wiring",
             "uses_pf_active_circuit": True,
             "label_recovered_current_prescriptions_used": False,
         },

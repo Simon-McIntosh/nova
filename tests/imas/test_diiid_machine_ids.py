@@ -10,7 +10,7 @@ from benchmarks.diiid_ids_machine_description import (
     VERBATIM_ARTIFACT_CONTENT_SHA256,
     write_repaired_artifact_receipt,
 )
-from nova.imas.diiid_machine_ids import (
+from nova_ingest.diiid_machine_ids import (
     IDS_NAMES,
     SOURCE_PATH,
     _primitive_leaves,
@@ -18,7 +18,7 @@ from nova.imas.diiid_machine_ids import (
     machine_ids_snapshot,
     round_trip_leaf_receipt,
 )
-from nova.scripts.diiid_machine_artifact import publish_diiid_machine_artifact
+from nova_ingest.diiid_machine_artifact import publish_diiid_machine_artifact
 
 
 DEFAULT_OUTPUT = Path(

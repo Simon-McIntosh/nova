@@ -57,7 +57,7 @@ def _corpus_row():
 
 
 def _machine(bench, row):
-    from nova.imas.diiid_description import dataset_machine_description
+    from nova_ingest.diiid_description import dataset_machine_description
 
     return dataset_machine_description(
         row, source_row=str(row.get("_source_path", "corpus row"))
@@ -106,7 +106,7 @@ def _adapted(bench, row, expansion):
 
     import numpy as np
 
-    from nova.imas.diiid_current import complete_profile_current_adapter
+    from nova_ingest.diiid_current import complete_profile_current_adapter
 
     profile, seed, label, wall, _reliable, _statement = bench.build_profile(
         row, FRAME, expansion
@@ -333,7 +333,7 @@ def main():
         run("row", _adapted(bench, scaled_row, PSEUDO_WALL_EXPANSION), row, pre)
 
     if "warm" in arms:
-        from nova.imas.diiid_current import resolve_diiid_currents
+        from nova_ingest.diiid_current import resolve_diiid_currents
 
         built = _adapted(bench, row, PSEUDO_WALL_EXPANSION)
         scaled_shipped, _time = _shipped(bench, scaled_row)

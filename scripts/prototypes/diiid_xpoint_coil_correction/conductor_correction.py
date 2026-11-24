@@ -7,7 +7,7 @@ Keeping that arithmetic in one place makes the two agree by construction, and
 lets it be checked against a hand-computed case without a solve.
 
 The measured vector itself is not re-derived here. The current adapter installs
-``nova.imas.diiid_current.shipped_current_at``, so the arm reads the same
+``nova_ingest.diiid_current.shipped_current_at``, so the arm reads the same
 function; anything else would be a second interpolation of the same columns and
 could disagree with the vector the solve records.
 """

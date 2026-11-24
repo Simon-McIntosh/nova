@@ -131,7 +131,7 @@ def test_the_shifted_column_reads_back_as_the_applied_current():
     read both fail rather than cancelling.
     """
 
-    from nova.imas.diiid_current import shipped_current_at
+    from nova_ingest.diiid_current import shipped_current_at
 
     shift = conductor_correction.column_shift(54058.1495258983, 1.0)
     column = -177.235036006 + shift

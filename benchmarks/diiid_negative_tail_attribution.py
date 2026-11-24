@@ -22,7 +22,7 @@ import numpy as np
 
 from benchmarks import diiid_plasma_subtraction_gate as gate
 from benchmarks.diiid_corpus_conventions import nova_total_flux_to_corpus
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     DiiidDescription,
     DiiidDescriptionRegistry,
     geometry_digest,

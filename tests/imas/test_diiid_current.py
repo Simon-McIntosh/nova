@@ -13,8 +13,8 @@ from nova.equilibrium.conductor_current import (
     UnknownCurrentPrior,
     solve_conductor_currents,
 )
-from nova.imas import diiid_current, diiid_description
-from nova.imas.diiid_description import (
+from nova_ingest import diiid_current, diiid_description
+from nova_ingest.diiid_description import (
     CIRCUIT_DRIVEN_CONDUCTORS,
     PF_ACTIVE_CIRCUIT,
     POLOIDAL_CONDUCTORS,

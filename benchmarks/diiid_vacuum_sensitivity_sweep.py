@@ -12,7 +12,7 @@ import numpy as np
 from benchmarks.diiid_corpus_conventions import nova_total_flux_to_corpus
 from benchmarks.diiid_vacuum_gate import _exterior, _r2, _row
 from nova.biot.polygon import polygon_greens
-from nova.imas.diiid_description import DiiidDescriptionRegistry, section_vertices
+from nova_ingest.diiid_description import DiiidDescriptionRegistry, section_vertices
 
 
 DEFAULT_DATA = Path("/work/projects/imas_gpu/sophelio/raw/data/diii_d_train")

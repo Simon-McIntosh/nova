@@ -31,11 +31,11 @@ from nova.equilibrium.fixed_point import (
 )
 from nova.equilibrium.forward import SaddleSeedGeometry
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.diiid_current import (
+from nova_ingest.diiid_current import (
     complete_profile_current_adapter,
     shipped_current_at,
 )
-from nova.imas.diiid_description import POLOIDAL_CONDUCTORS, dataset_machine_description
+from nova_ingest.diiid_description import POLOIDAL_CONDUCTORS, dataset_machine_description
 from nova.jax.config import configure_dtypes
 
 

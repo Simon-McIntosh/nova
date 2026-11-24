@@ -41,7 +41,7 @@ SPEC.loader.exec_module(held_measure)
 import numpy as np  # noqa: E402
 
 from benchmarks import diiid_forward_gs_match as bench  # noqa: E402
-from nova.imas.diiid_current import shipped_current_at  # noqa: E402
+from nova_ingest.diiid_current import shipped_current_at  # noqa: E402
 
 import conductor_correction  # noqa: E402
 

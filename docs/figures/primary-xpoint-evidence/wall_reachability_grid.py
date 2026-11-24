@@ -26,7 +26,7 @@ from nova.equilibrium.flux_surface_connectivity import (
     label_connected_components,
     private_flux_mask,
 )
-from nova.imas.diiid_machine_ids import repair_limiter_ring
+from nova_ingest.diiid_machine_ids import repair_limiter_ring
 from nova.jax.config import configure_dtypes
 
 

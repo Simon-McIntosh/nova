@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import BoundaryNorm, ListedColormap
 
-from nova.imas.diiid_description import POLOIDAL_CONDUCTORS
+from nova_ingest.diiid_description import POLOIDAL_CONDUCTORS
 
 DEFAULT_ENTRY = Path("/home/ITER/tribolp/Public/imasdb/DIII-D/200000.nc")
 DEFAULT_OUTPUT = Path("docs/figures/diiid-forward-onboarding/wiring")

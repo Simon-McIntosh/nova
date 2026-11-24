@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nova.imas import diiid_passive as passive
+from nova_ingest import diiid_passive as passive
 
 
 def _measured_wall_arcs(description: passive.DiiidPassiveDescription) -> list[float]:

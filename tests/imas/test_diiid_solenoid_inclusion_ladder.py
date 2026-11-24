@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from benchmarks import diiid_solenoid_inclusion_ladder as ladder
-from nova.imas.diiid_description import POLOIDAL_CONDUCTORS
+from nova_ingest.diiid_description import POLOIDAL_CONDUCTORS
 
 
 def test_declaration_fixes_ecoila_only_current_authority() -> None:

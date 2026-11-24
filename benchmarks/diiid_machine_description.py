@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     DiiidDatasetMachineDescription,
     dataset_machine_description,
 )

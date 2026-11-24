@@ -26,7 +26,7 @@ import numpy as np
 from benchmarks import diiid_exact_clipped_tare as exact_tare
 from benchmarks.diiid_corpus_conventions import nova_total_flux_to_corpus
 from nova.equilibrium.convention import toroidal_current_density
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     ALL_CONDUCTORS,
     DiiidDescriptionRegistry,
     vacuum_psi,

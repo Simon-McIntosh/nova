@@ -1,0 +1,46 @@
+[project]
+name = "nova-ingest"
+dynamic = ["version"]
+description = "Authors machine descriptions as Data Dictionary IDSs for nova"
+license = { text = "ITER GIP" }
+readme = "README.md"
+requires-python = ">=3.14"
+authors = [{ name = "Simon McIntosh", email = "simon.mcintosh@iter.org" }]
+dependencies = [
+  "imas-python>=2.2",
+  "imas-data-dictionaries",
+  "numpy>=2",
+  "scipy>=1.14",
+  "nova-stella",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.uv.sources]
+nova-stella = { workspace = true }
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.version.raw-options]
+version_scheme = "post-release"
+git_describe_command = [
+  "git",
+  "describe",
+  "--dirty",
+  "--tags",
+  "--long",
+  "--match",
+  "[0-9]*.[0-9]*",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["nova_ingest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

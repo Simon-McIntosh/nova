@@ -5,7 +5,7 @@ import json
 import numpy as np
 import pytest
 
-from nova.imas import diiid_description as diiid
+from nova_ingest import diiid_description as diiid
 
 
 def _row() -> dict[str, object]:

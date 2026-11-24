@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from benchmarks.diiid_machine_description import build_receipt, write_figures
-from nova.imas import diiid_description as diiid
+from nova_ingest import diiid_description as diiid
 from nova.imas.machine import StaticMachineDescription
 
 

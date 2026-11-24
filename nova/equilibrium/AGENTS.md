@@ -235,7 +235,6 @@ scan-flagged pairs `_tensor_bernstein`, `Aphi`, `_first_residual` and
   `nova/geometry/select.py`
 **graphics/** `nova/graphics/line.py` `nova/graphics/plot.py`
 **imas/** `nova/imas/__init__.py` `nova/imas/database.py` `nova/imas/dataset.py`
-  `nova/imas/diiid_current.py` `nova/imas/diiid_description.py`
   `nova/imas/edge_consistency.py` `nova/imas/ids_entry.py` `nova/imas/ids_index.py`
   `nova/imas/machine_artifact.py` `nova/imas/machine_drive.py`
   `nova/imas/machine_evidence.py` `nova/imas/mast_block_scale.py`

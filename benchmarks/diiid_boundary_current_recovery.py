@@ -40,7 +40,7 @@ from benchmarks.diiid_forward_gs_match import (
 from benchmarks.diiid_label_resolve_gate import _operator
 from benchmarks.diiid_root_existence import _profile_source
 from nova.biot.polygon import polygon_greens
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     DiiidDescriptionRegistry,
     vacuum_psi,
     vacuum_response,

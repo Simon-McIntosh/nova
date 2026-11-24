@@ -51,11 +51,11 @@ from nova.biot.polygon import polygon_greens
 from nova.equilibrium import fixed_point
 from nova.equilibrium.forward import ForwardProfile
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.diiid_current import (
+from nova_ingest.diiid_current import (
     complete_profile_current_adapter,
     shipped_current_at,
 )
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     POLOIDAL_CONDUCTORS,
     dataset_machine_description,
 )
@@ -117,7 +117,7 @@ def preregistration() -> dict[str, Any]:
                 "circuit"
             ),
             "arm_choice": "circuit_driven_fixed_wiring",
-            "authority": "nova.imas.diiid_current fixed wiring",
+            "authority": "nova_ingest.diiid_current fixed wiring",
             "label_recovered_current_prescriptions_used": False,
             "poloidal_conductor_count": len(POLOIDAL_CONDUCTORS) + len(OMITTED_COILS),
             "coefficients_fitted": 0,
@@ -940,7 +940,7 @@ def run(data: Path, output: Path) -> dict[str, Any]:
     receipt = {
         "current_arm_choice": {
             "name": "circuit_driven_fixed_wiring",
-            "authority": "nova.imas.diiid_current fixed wiring",
+            "authority": "nova_ingest.diiid_current fixed wiring",
             "uses_pf_active_circuit": True,
             "label_recovered_current_prescriptions_used": False,
         },

@@ -35,7 +35,7 @@ from benchmarks.diiid_label_resolve_gate import _operator
 from benchmarks.diiid_vacuum_quiescent_gate import normalised_flux
 from nova.equilibrium.convention import grad_shafranov_source
 from nova.equilibrium.map_extraction import extract_flux_functions
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     DiiidDescriptionRegistry,
     vacuum_psi,
     vacuum_response,

@@ -16,9 +16,9 @@ from benchmarks.diiid_ids_machine_description import (
     VERBATIM_ARTIFACT_SEMANTIC_IDENTITY,
     write_repaired_artifact_receipt,
 )
-from nova.imas.diiid_machine_ids import SOURCE_PATH, build_diiid_machine_ids
+from nova_ingest.diiid_machine_ids import SOURCE_PATH, build_diiid_machine_ids
 from nova.imas.machine_artifact import MachineArtifactManifest, publication_dd_version
-from nova.scripts.diiid_machine_artifact import publish_diiid_machine_artifact
+from nova_ingest.diiid_machine_artifact import publish_diiid_machine_artifact
 
 
 def _provenance_sources(node: object) -> list[str]:

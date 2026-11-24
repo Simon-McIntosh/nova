@@ -44,7 +44,7 @@ from benchmarks.diiid_vacuum_from_description import (
     _persisted_response,
 )
 from nova.equilibrium.map_extraction import apply_delta_star
-from nova.imas.diiid_description import PF_ACTIVE_CIRCUIT, POLOIDAL_CONDUCTORS
+from nova_ingest.diiid_description import PF_ACTIVE_CIRCUIT, POLOIDAL_CONDUCTORS
 from nova.jax.config import configure_dtypes
 
 DEFAULT_DATA = exact_tare.DEFAULT_DATA

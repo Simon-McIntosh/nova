@@ -29,7 +29,7 @@ from benchmarks.diiid_corpus_conventions import (
 )
 from nova.biot.greens import greens_psi
 from nova.equilibrium.map_extraction import apply_delta_star
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     ALL_CONDUCTORS,
     DiiidDescriptionRegistry,
     vacuum_psi,

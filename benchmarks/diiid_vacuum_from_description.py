@@ -34,7 +34,7 @@ from benchmarks.diiid_forward_gs_match import (
     _read,
 )
 from nova.biot.polygon import polygon_greens
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     POLOIDAL_CONDUCTORS,
     _imas_element_vertices,
     dataset_machine_description,
@@ -81,7 +81,7 @@ def _persisted_response(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict[str, Any]]:
     """Read every persisted pf_active coil element and return (psi, Br, Bz).
 
-    Mirrors ``nova.imas.diiid_description.active_coil_response_from_imas``
+    Mirrors ``nova_ingest.diiid_description.active_coil_response_from_imas``
     but keeps all three ``polygon_greens`` outputs instead of flux alone, so
     the field can be compared as well as the flux.
     """

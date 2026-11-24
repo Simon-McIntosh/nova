@@ -36,7 +36,7 @@ from benchmarks import diiid_plasma_subtraction_gate as gate
 from benchmarks import diiid_vacuum_quiescent_gate as quiescent
 from benchmarks.diiid_corpus_conventions import nova_total_flux_to_corpus
 from nova.biot.polygon import polygon_greens
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     ALL_CONDUCTORS,
     POLOIDAL_CONDUCTORS,
     DiiidDescription,

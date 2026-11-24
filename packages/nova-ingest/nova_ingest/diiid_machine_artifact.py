@@ -14,7 +14,7 @@ from typing import Any
 import imas
 from imas_data_dictionaries import dd_xml_versions, parse_dd_version
 
-from nova.imas.diiid_machine_ids import (
+from nova_ingest.diiid_machine_ids import (
     IDS_NAMES,
     SOURCE_PATH,
     DiiidMachineIds,

@@ -45,7 +45,7 @@ from benchmarks.diiid_vacuum_quiescent_gate import normalised_flux
 from nova.biot.polygon import polygon_greens
 from nova.equilibrium.convention import grad_shafranov_source
 from nova.equilibrium.map_extraction import apply_delta_star, extract_flux_functions
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     dataset_machine_description,
     vacuum_psi,
     vacuum_response,

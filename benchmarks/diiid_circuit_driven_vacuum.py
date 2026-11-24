@@ -50,7 +50,7 @@ from benchmarks.diiid_forward_gs_match import (
 )
 from benchmarks.diiid_state_of_play_figures import boundary_gradient_minimum
 from benchmarks.diiid_vacuum_against_exact_tare import comparison_metrics
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     DiiidDescriptionRegistry,
     POLOIDAL_CONDUCTORS,
     vacuum_psi,

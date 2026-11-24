@@ -260,6 +260,7 @@ def _run(case, args, label, knob):
         singular_values=spectrum.tolist(),
         terminal_update=receipt.last_flux_update,
         terminal_misfit=receipt.terminal_misfit,
+        terminal_flux=np.asarray(receipt.terminal_state.flux).tolist(),
         device=str(receipt.device),
         flux_evaluations=receipt.flux_evaluations,
         sensor_evaluations=receipt.sensor_evaluations,
@@ -301,6 +302,7 @@ def main(argv=None):
     parser.add_argument("--rcond", type=float, default=1.0e-8)
     parser.add_argument("--java", type=int, default=0)
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--warm-passes", type=int, default=0)
     parser.add_argument(
         "--knobs",
         default='{"default": {}}',
@@ -334,6 +336,19 @@ def main(argv=None):
     rows = []
     for name in [item for item in args.cases.split(",") if item]:
         case = _case(name, output / "case-evidence")
+        if args.warm_passes:
+            # a warm start is the same state with the branch question already
+            # answered, so a knob can be compared on the rate alone
+            warm_args = argparse.Namespace(**vars(args))
+            warm_args.passes = args.warm_passes
+            warm_args.verbose = False
+            warm = _run(case, warm_args, "warmup", {})
+            case = dict(case)
+            case["initial_flux"] = np.asarray(warm.pop("terminal_flux"))
+            warm["case_wall_seconds"] = warm["wall_seconds"]
+            rows.append(warm)
+            (output / f"{name}-warmup.json").write_text(json.dumps(warm, indent=2))
+            print("WARMUP " + json.dumps({k: v for k, v in warm.items() if k != "terminal_flux"}), flush=True)
         for label, knob in knobs.items():
             started = perf_counter()
             try:

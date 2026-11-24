@@ -24,22 +24,16 @@ centroid-constrained or frame row: the coarse centroid rungs cannot meet the
 1e-2 relative-sup bound, so they are excluded from it and a value supplied on
 such a row is recorded without being judged.  Support stability and the
 boundary class are judged only where the row declares them.
-
-``NOVA_JOINT_ACCEPTANCE_RESIDUAL_ONLY`` reduces the predicate to the global
-residual alone.  It exists so a test can show that the residual-only reading
-admits a state the joint predicate refuses; it is not a production switch.
 """
 
 from __future__ import annotations
 
-import os
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 __all__ = [
     "AIR_CORE",
     "ANALYTIC",
-    "ATTRIBUTES",
     "BOUNDARY_CLASS",
     "CENTROID",
     "COMPILE_COST",
@@ -55,7 +49,6 @@ __all__ = [
     "MAP_FIDELITY",
     "NULL_BOUND_PITCHES",
     "NULL_POSITION",
-    "RESIDUAL_ONLY_ENV",
     "RowAcceptance",
     "SUPPORT_STABILITY",
     "TRACING",
@@ -71,7 +64,6 @@ SUPPORT_STABILITY = "support_stability"
 BOUNDARY_CLASS = "boundary_class"
 COMPILE_COST = "compile_cost"
 TRACING = "tracing"
-ATTRIBUTES = "attributes"
 
 UPPER = "upper"
 MAGNITUDE = "magnitude"
@@ -92,8 +84,6 @@ NOT_MEASURED = "not_measured"
 ADMITTED = "admitted"
 REFUSED = "refused"
 INCOMPLETE = "incomplete"
-
-RESIDUAL_ONLY_ENV = "NOVA_JOINT_ACCEPTANCE_RESIDUAL_ONLY"
 
 # The null-position bound is fixed by the acceptance: the axis and every
 # admitted X-point sit within one pitch.  A row may declare a tighter scale
@@ -156,7 +146,6 @@ _FAMILY_ORDER = (
     BOUNDARY_CLASS,
     COMPILE_COST,
     TRACING,
-    ATTRIBUTES,
 )
 
 
@@ -314,10 +303,6 @@ def _verdict(
     )
 
 
-def _residual_only() -> bool:
-    return os.environ.get(RESIDUAL_ONLY_ENV, "") not in ("", "0")
-
-
 def evaluate(
     row: str,
     kind: str,
@@ -341,8 +326,6 @@ def evaluate(
 
     required = _REQUIRED[kind]
     excluded = _EXCLUDED[kind]
-    residual_only = _residual_only()
-
     verdicts: list[ClauseVerdict] = []
     for family in _FAMILY_ORDER:
         declared = by_family[family]
@@ -388,18 +371,7 @@ def evaluate(
                     detail="the axis position clause is not declared",
                 )
             )
-            continue
         for clause in declared:
-            if residual_only and clause.family != GLOBAL_RESIDUAL:
-                verdicts.append(
-                    _verdict(
-                        clause,
-                        NOT_APPLICABLE,
-                        "residual-only mutation: every clause but the global "
-                        "residual is skipped",
-                    )
-                )
-                continue
             ceiling = NULL_BOUND_PITCHES if family == NULL_POSITION else None
             state, judged_bound = _judge(clause, ceiling)
             verdicts.append(_verdict(clause, state, judged_bound=judged_bound))

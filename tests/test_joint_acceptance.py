@@ -9,20 +9,23 @@ is the record of that state, so this test reads the measured clauses from it
 rather than restating them.  Its own values are asserted before the verdict, so
 a corrupted or relocated receipt fails here instead of quietly passing.
 
-The negative control runs the same test with ``NOVA_JOINT_ACCEPTANCE_RESIDUAL_ONLY``
-set: with only the global residual judged the state is admitted and the refusal
-test fails by id, which is what shows the refusal comes from the clauses and not
-from the row being unadmittable.
+The negative control is applied by the refusal test itself: with
+``NOVA_JOINT_ACCEPTANCE_CONTROL`` set, that test reduces the predicate's required
+families to the global residual alone, the state is admitted, and the test fails
+by id.  The production module has no residual-only path; the control mutates its
+own applicability tables from the test.
 """
 
 from __future__ import annotations
 
 import json
 import os
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
+from nova.equilibrium import joint_acceptance
 from nova.equilibrium.joint_acceptance import (
     AIR_CORE,
     ANALYTIC,
@@ -33,8 +36,8 @@ from nova.equilibrium.joint_acceptance import (
     GLOBAL_RESIDUAL,
     MAGNITUDE,
     MAP_FIDELITY,
+    KINDS,
     NULL_POSITION,
-    RESIDUAL_ONLY_ENV,
     SUPPORT_STABILITY,
     TRACING,
     Clause,
@@ -53,6 +56,20 @@ HOST_MEMORY_LIMIT_BYTES = 64_000_000_000
 PITCH = "pitches of the analytic axis position"
 SPAN = "fraction of the analytic flux span"
 BYTES = "bytes"
+# The negative control's flag.  It is read only by the refusal test, and only to
+# reduce the predicate's required families to the global residual; nothing in
+# nova.equilibrium reads it.
+_CONTROL_ENV = "NOVA_JOINT_ACCEPTANCE_CONTROL"
+
+
+def _residual_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Reduce the required families to the global residual, as the control asks."""
+
+    if os.environ.get(_CONTROL_ENV, "") in ("", "0"):
+        return
+    monkeypatch.setattr(
+        joint_acceptance, "_REQUIRED", dict.fromkeys(KINDS, (GLOBAL_RESIDUAL,))
+    )
 
 
 def _clause_values() -> dict[str, object]:
@@ -216,21 +233,18 @@ def _centroid_row(boundary_measured: float, *, executable: float = 4.0e7):
             comparison=MAGNITUDE,
         ),
         Clause(f"{NULL_POSITION}.axis", NULL_POSITION, 0.021, 0.1),
-        Clause(f"{COMPILE_COST}.programs_per_shape", COMPILE_COST, 1.0, 1.0),
-        Clause(
-            f"{COMPILE_COST}.executable_size",
-            COMPILE_COST,
-            executable,
-            float(EXECUTABLE_LIMIT_BYTES),
-        ),
-        Clause(f"{COMPILE_COST}.compile_wall", COMPILE_COST, 12.0, 60.0),
-        Clause(
-            f"{COMPILE_COST}.host_memory",
-            COMPILE_COST,
-            3.0e10,
-            float(HOST_MEMORY_LIMIT_BYTES),
-        ),
-        Clause(f"{TRACING}.jit_and_vmap", TRACING, 1.0, 1.0),
+        *_lane_clauses(executable),
+    )
+
+
+def _lane_clauses(executable: float = 4.0e7) -> tuple[Clause, ...]:
+    """Passing lane clauses, with the executable size as the caller sets it."""
+
+    return tuple(
+        replace(clause, measured=executable)
+        if clause.key == f"{COMPILE_COST}.executable_size"
+        else clause
+        for clause in _passing_lane_clauses()
     )
 
 
@@ -261,9 +275,12 @@ def test_the_strong_row_reaches_the_residual_its_refusal_is_not_from() -> None:
     assert abs(failing) > float(clauses["boundary_limit_over_span"])
 
 
-def test_strong_1000_is_refused_by_the_joint_predicate() -> None:
+def test_strong_1000_is_refused_by_the_joint_predicate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """The state is refused, and the boundary-level clause is what names it."""
 
+    _residual_only(monkeypatch)
     acceptance = evaluate(
         "strong-rotation-compact-static-1000",
         CENTROID,
@@ -336,10 +353,16 @@ def test_an_unknown_row_kind_is_refused() -> None:
         evaluate("row", "unclassified", _centroid_row(5.0e-4))
 
 
-def test_the_residual_only_mutation_is_not_in_force_by_default() -> None:
-    """The production predicate is the joint one unless the control asks otherwise."""
+def test_the_production_predicate_requires_the_joint_clause_set() -> None:
+    """No residual-only path is reachable from the production module."""
 
-    assert os.environ.get(RESIDUAL_ONLY_ENV, "") in ("", "0")
+    required = joint_acceptance._REQUIRED[CENTROID]
+    assert GLOBAL_RESIDUAL in required
+    assert CONSTRAINT_ROW in required
+    assert NULL_POSITION in required
+    assert COMPILE_COST in required
+    assert TRACING in required
+    assert MAP_FIDELITY not in required
 
 
 def test_the_null_position_clause_cannot_be_loosened_past_one_pitch() -> None:
@@ -362,3 +385,67 @@ def test_the_null_position_clause_cannot_be_loosened_past_one_pitch() -> None:
     assert acceptance.state == "refused"
     assert acceptance.failing_clauses == (f"{NULL_POSITION}.axis",)
     assert acceptance.verdict(f"{NULL_POSITION}.axis").bound == 1.0
+
+
+def test_each_constraint_row_is_judged_at_its_own_declared_scale() -> None:
+    """A row is judged at its own scale, never at another row's tighter one."""
+
+    clauses = (
+        Clause(GLOBAL_RESIDUAL, GLOBAL_RESIDUAL, 1.0e-14, 1.0e-12),
+        Clause(
+            f"{CONSTRAINT_ROW}.centroid_r",
+            CONSTRAINT_ROW,
+            1.0e-4,
+            1.0e-4,
+            comparison=MAGNITUDE,
+        ),
+        # above the tightest row tolerance and inside its own declared tolerance
+        Clause(
+            f"{CONSTRAINT_ROW}.centroid_z",
+            CONSTRAINT_ROW,
+            5.0e-4,
+            1.0e-3,
+            comparison=MAGNITUDE,
+        ),
+        Clause(f"{NULL_POSITION}.axis", NULL_POSITION, 0.021, 0.1),
+        *_passing_lane_clauses(),
+    )
+    admitted = evaluate("per-row-scale-control", CENTROID, clauses)
+
+    assert admitted.state == "admitted"
+    assert admitted.verdict(f"{CONSTRAINT_ROW}.centroid_z").state == "pass"
+
+    over = tuple(
+        replace(clause, measured=2.0e-3)
+        if clause.key == f"{CONSTRAINT_ROW}.centroid_z"
+        else clause
+        for clause in clauses
+    )
+    refused = evaluate("per-row-scale-control", CENTROID, over)
+
+    assert refused.state == "refused"
+    assert refused.failing_clauses == (f"{CONSTRAINT_ROW}.centroid_z",)
+
+
+def test_declared_nulls_are_judged_when_the_axis_clause_is_absent() -> None:
+    """A missing axis clause still leaves a verdict for every declared X-point."""
+
+    clauses = (
+        Clause(GLOBAL_RESIDUAL, GLOBAL_RESIDUAL, 1.0e-14, 1.0e-12),
+        Clause(
+            f"{CONSTRAINT_ROW}.centroid",
+            CONSTRAINT_ROW,
+            1.0e-15,
+            1.9e-4,
+            comparison=MAGNITUDE,
+        ),
+        Clause(f"{NULL_POSITION}.x_point_upper", NULL_POSITION, 0.4, 1.0),
+        Clause(f"{NULL_POSITION}.x_point_lower", NULL_POSITION, 2.0, 1.0),
+        *_passing_lane_clauses(),
+    )
+    acceptance = evaluate("nulls-without-axis", CENTROID, clauses)
+
+    assert f"{NULL_POSITION}.axis" in acceptance.unmeasured_clauses
+    assert acceptance.verdict(f"{NULL_POSITION}.x_point_upper").state == "pass"
+    assert acceptance.verdict(f"{NULL_POSITION}.x_point_lower").state == "fail"
+    assert acceptance.failing_clauses == (f"{NULL_POSITION}.x_point_lower",)

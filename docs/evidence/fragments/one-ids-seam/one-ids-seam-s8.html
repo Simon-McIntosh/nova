@@ -100,12 +100,20 @@ with a live move of the same content. That sequencing is the coordinator's call.
 
 <h3 id="one-ids-seam-s8-outside">Outside this node's scope</h3>
 
-<p id="one-ids-seam-s8-census-bug"><code>scripts/imas_seam_census.py</code> does not parse:
-line 236 reads <code>except SyntaxError, UnicodeDecodeError, OSError:</code>, which is not valid
-Python 3, so the module raises <code>SyntaxError: multiple exception types must be parenthesized</code>
-on import. It has been unimportable since the commit that added it. §6's import guard reads this
-scan, and <code>tests/test_imas_seam_census.py</code> cannot import it either. Reported, not
-repaired: the census is §1's territory and outside this node's declared paths.</p>
+<p id="one-ids-seam-s8-census-bug">The census parses and runs. Its
+<code>_parse</code> helper writes an unparenthesised <code>except SyntaxError, UnicodeDecodeError,
+OSError:</code>, which reads like the retired Python 2 tuple form but is the parenthesised
+form without its parentheses, allowed since Python 3.14 (PEP 758); the interpreter here is
+3.14.2 and the module imports and runs clean. This was checked rather than inferred, after a
+first reading of the line concluded the opposite.</p>
+
+<p id="one-ids-seam-s8-census-drift">One measured fact about the record, offered because §6's import
+guard reads it. Regenerating the scan with <code>--check</code> at this revision exits 0 with
+<code>files_seen=3531 module_rows=94 importer_rows=390 convention_rows=36 rows_total=520
+unrowed=0</code>, while the committed record describes 3498 files and 517 rows, and its class
+counts differ by one in two classes (generic reader 33 → 32, convention conversion 5 → 6). The
+record has not been regenerated since the tree advanced past it. It was regenerated in this
+worktree to make the check and then restored, so this node publishes no census change.</p>
 </main>
 </body>
 </html>

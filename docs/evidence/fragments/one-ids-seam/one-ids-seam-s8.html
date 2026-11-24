@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>one-ids-seam-s8 — MAST analysis reads through the generic readers</title>
+</head>
+<body>
+<main>
+<h2 id="one-ids-seam-s8-head">§8 — MAST analysis reads through the generic readers</h2>
+
+<p id="one-ids-seam-s8-outcome">This node changed no source. The four modules cannot be
+generalised in one dispatch, and the measurement below is why. The base revision is clean, so
+nothing is half-rewired and nothing is at risk.</p>
+
+<p id="one-ids-seam-s8-measure">§8's measure is that each of four modules reads its machine
+description and solve inputs only through nova's generic readers, carries no machine name, and
+imports nothing the §1 census moves to the ingest member, with per-module output identity on
+shot 21978 and a perturbed-turn-count negative control. The four modules are 4117 lines between
+them (<code>mast_channel_drive</code> 625, <code>mast_flux_loop_adjudication</code> 1463,
+<code>mast_parity_chain</code> 711, <code>mast_parity_gate</code> 1318), and the rename alone
+reaches 17 files.</p>
+
+<h3 id="one-ids-seam-s8-imports">What each module imports from a member-bound module</h3>
+
+<table id="one-ids-seam-s8-import-rows">
+<caption>Member-bound symbols the §1 census moves to the ingest member, with call sites in the reading module</caption>
+<thead><tr><th>module</th><th>member-bound import</th><th>mentions (import + call site)</th><th>what the generic path must supply</th></tr></thead>
+<tbody>
+<tr><td><code>mast_channel_drive</code></td><td><code>mast_fitted_parameters.fitted_turns</code>, <code>PUBLISHED_*</code> constants</td><td>5, 2, 2</td><td>the signed turn count <em>and its uncertainty interval</em></td></tr>
+<tr><td><code>mast_flux_loop_adjudication</code></td><td><code>catalog.mast_geometry</code> (2 names); <code>mast_solve_inputs</code> (6 names)</td><td>4; 20</td><td>loop mount positions and reconstruction loop rows from the magnetics IDS</td></tr>
+<tr><td><code>mast_parity_chain</code></td><td><code>mast_solve_inputs</code> (<code>CorrectedSolveInputs</code>, <code>read_corrected_solve_inputs</code>)</td><td>10</td><td>one corrected solve-input payload read from an IDS entry</td></tr>
+<tr><td><code>mast_parity_gate</code></td><td><code>mast_chain_factory</code> (360 lines); <code>mast_efit_referee</code> (1153 lines, 5 names); <code>mast_solve_inputs</code> (3 names)</td><td>2; 19; 12</td><td>a generic equilibrium-reference reader and a chain built from a description</td></tr>
+</tbody>
+</table>
+
+<p id="one-ids-seam-s8-gate-dep">The gate is the load-bearing case. Its scoring API is typed on <code>RefereedParityResult</code>,
+which is defined in <code>mast_efit_referee</code>: ten mentions of that type sit across its
+public functions and dataclasses, and it calls <code>build_mast_parity_chain</code> to construct
+the chain. Removing
+those two imports means splitting 1513 lines of reader machinery out of two member-bound
+modules before the gate can be rewired at all. That split is the shape §3 needs anyway, and it
+is not this node's work to invent.</p>
+
+<h3 id="one-ids-seam-s8-authoring">What the identity instrument needs that does not exist yet</h3>
+
+<p id="one-ids-seam-s8-desc">The machine-description half is ready and was measured. Today's
+authoring writes the 21978 description with no external data in 1.2 s
+(<code>publish_refined_artifact</code>), and reading it back through
+<code>open_verified_description</code> yields 13 coils, 44 full-turn flux loops, 139 probes and
+16 passive loops. For eleven coils the authored <code>turns_with_sign</code> equals
+<code>fitted_turns(family).turns</code> exactly; the two unidentified coils (<code>p6_lower</code>,
+<code>p6_upper</code>) are unset in both, as NaN in the fit table and <code>None</code> in the
+description. <strong>The uncertainty interval does not round-trip.</strong> A channel drive carries
+a <code>Uncertainty</code> built from the fit's half-width, which the IDS has no field for, so
+<code>channel_drives</code> cannot be reproduced bit for bit until the interval is authored into
+the entry. That is an authoring decision, not an import rename.</p>
+
+<p id="one-ids-seam-s8-inputs">The solve-input half is harder. The corrected payload for 21978 is
+7500 field-clock slices with 13 coil channels and 100 sensor channels; reading it takes 5 s and
+carries 117 provenance rows plus one correction disposition per sensor. Five acquisition scales
+are applied and 38 channels are <em>unmeasured</em>, which no IDS field expresses. Today's
+authoring writes converted samples per signal on each signal's own clock; it does not write the
+corrected dense payload, the source channel identity it came from, or the correction
+dispositions. So "<em>an IDS entry that today's MAST authoring writes</em>" does not yet carry what
+these modules read, and producing identity requires extending the authoring path — which is the
+member's work under §3, and touches the module §3 is concurrently moving.</p>
+
+<h3 id="one-ids-seam-s8-control">The negative control is constructible today</h3>
+
+<p id="one-ids-seam-s8-nc">The instrument the follow-on node will need was exercised at this
+revision. The description was authored, one coil's <code>turns_with_sign</code> was perturbed in
+the written entry (<code>p4_lower</code> 23 → 24 inside <code>pf_active.h5</code>), and the entry
+reopened through the generic read path returned 24. The control fires; the log is
+<code>logs/negative-control.log</code> in the run directory and ends <code>EXIT=0</code>.</p>
+
+<h3 id="one-ids-seam-s8-cut">A cut that lands, with the sizes measured</h3>
+
+<ol id="one-ids-seam-s8-cut-list">
+<li><strong>Split the neutral readers out of the member-bound modules.</strong> Move the
+description and solve-input reading halves of <code>mast_solve_inputs</code> (1418 lines) and the
+equilibrium-reference half of <code>mast_efit_referee</code> (1153 lines) into neutral modules
+that both nova and the member import. No analysis module changes yet. Measure: every symbol the
+four modules import resolves from a module the census keeps, and the suite adds no failure.</li>
+<li><strong>Author the payload the readers need.</strong> Extend the authoring path to write, for
+21978, the turn-count uncertainty intervals and the corrected dense solve-input payload with its
+per-channel disposition and source identity. Measure: read back through the neutral readers, the
+corrected payload is bit-identical to <code>read_corrected_solve_inputs(21978)</code> and every
+drive interval is equal.</li>
+<li><strong>Rewire and rename, one module at a time.</strong> Smallest first:
+<code>mast_channel_drive</code> (9 member-bound mentions), then <code>mast_parity_chain</code> (10),
+then <code>mast_flux_loop_adjudication</code> (24), then <code>mast_parity_gate</code> (33). Each rename reaches the 17 measured consumers (nova 5, tests 8,
+benchmarks 4). Measure per module: outputs equal base within 1e-12 relative, the perturbed-turn
+control fails the comparison, and the module imports nothing the census moves.</li>
+</ol>
+
+<p id="one-ids-seam-s8-collision">The cut is ordered this way for one more reason: the neutral
+readers must be extracted from modules the §3 authoring move is concurrently relocating. Doing
+the extraction after that move is a rename of the new member's modules; doing it now collides
+with a live move of the same content. That sequencing is the coordinator's call.</p>
+
+<h3 id="one-ids-seam-s8-outside">Outside this node's scope</h3>
+
+<p id="one-ids-seam-s8-census-bug"><code>scripts/imas_seam_census.py</code> does not parse:
+line 236 reads <code>except SyntaxError, UnicodeDecodeError, OSError:</code>, which is not valid
+Python 3, so the module raises <code>SyntaxError: multiple exception types must be parenthesized</code>
+on import. It has been unimportable since the commit that added it. §6's import guard reads this
+scan, and <code>tests/test_imas_seam_census.py</code> cannot import it either. Reported, not
+repaired: the census is §1's territory and outside this node's declared paths.</p>
+</main>
+</body>
+</html>

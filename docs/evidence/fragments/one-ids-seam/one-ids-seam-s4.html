@@ -45,13 +45,29 @@
   <code>build_diiid_machine_ids</code> exists in the tree.</p>
 
   <p id="one-ids-seam-s4-revision">Every gate log this record cites was measured
-  at revision <code>3d97d4df4a8d</code>. Commits after that revision change only
-  this evidence fragment.</p>
+  at revision <code>994cc57d628d</code>, the merge that reconciled this move
+  with the primary branch. Commits after that revision change only this
+  evidence fragment.</p>
 
-<pre id="one-ids-seam-s4-gate-summaries">seam-structure.log    5 passed in 28.85s
-identity-gate.log     3 passed in 26.85s
-negative-control.log  1 passed, 2 deselected in 19.34s
-diiid-suite.log       140 passed, 1 warning in 383.64s (0:06:23)</pre>
+<pre id="one-ids-seam-s4-gate-summaries">seam-structure.log    5 passed in 27.89s
+identity-gate.log     3 passed in 30.63s
+negative-control.log  1 passed, 2 deselected in 20.68s
+diiid-suite.log       140 passed, 1 warning in 388.96s (0:06:28)</pre>
+
+  <h3 id="one-ids-seam-s4-merge-head">The move landed as a merge against the primary branch</h3>
+
+  <p id="one-ids-seam-s4-merge">The primary branch had meanwhile deleted the
+  unreached drivers under <code>benchmarks/</code> and <code>scripts/</code> and
+  twenty-four unreached modules under <code>nova/</code>. Seven of those
+  deletions met this move as modify/delete on files it had rewired:
+  <code>scripts/media/efit_pulse_gif.py</code>, the two
+  <code>diiid_adapter_current_refusal</code> drivers,
+  <code>diiid_finite_edge_booking/seam_check.py</code> and the three
+  <code>diiid_xpoint_coil_correction</code> modules. Both changes are honoured
+  by taking the deletion: the rewiring was a mechanical import rewrite in
+  scripts that nothing imports, so it carries no content of its own to keep, and
+  no surviving consumer names any of them. Nothing else overlapped. The merge
+  commit is <code>1e9efc778</code>, and the gates above were measured after it.</p>
 
   <h3 id="one-ids-seam-s4-identity">The written entry reproduces the authored arrays</h3>
 
@@ -108,8 +124,12 @@ VERDICT IDENTICAL</pre>
   root and regenerating the lock file are landing work on paths this node was
   not granted, so the root configuration is left at its base content and this
   node's manifest names the two commands the coordinator runs from the main
-  checkout. The member's own tests run today with the worktree and its
-  <code>packages/nova-ingest</code> directory on <code>PYTHONPATH</code>.</p>
+  checkout. Until that registration lands the member is not installed into the
+  environment a bare checkout runs against, so the root <code>conftest.py</code>
+  puts the checked-out member source on <code>sys.path</code>, gated on the
+  directory existing. The suite and the member's own tests therefore collect
+  and run from the tree they were invoked in, with no
+  <code>PYTHONPATH</code> extension and no installed distribution.</p>
 
 </article>
 </main>

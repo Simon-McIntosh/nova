@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="docs-project" content="nova">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-evidence-for" content="one-ids-seam">
+<title>MAST authoring cannot move to the ingest member as one dispatch</title>
+</head>
+<body>
+<main>
+<article class="landing" data-node="one-ids-seam-s3">
+
+<h2 id="one-ids-seam-s3-scope">The MAST authoring move spans 147 importing files and needs slicing before it can land</h2>
+
+<p>The section's measure is the bit-identity of the arrays the forward solve consumes,
+after the MAST description is authored once by a new ingest member and read back through
+nova's generic readers. That part is data-feasible: the committed catalog registry selects
+the reference shot 21978 (<code>MachineGeometryRegistry.default().select(21978)</code>
+returns a selection), and <code>publish_refined_artifact</code> authors the active-coil,
+passive-structure, magnetics and wall IDS set from the packaged
+<code>nova/catalog/mast_geometry.json</code> with no external data. The
+<code>/work/projects/imas_gpu/mast/level1/shots/21978.zarr</code> store is present; the
+content-addressed artifact cache the chain-factory test looks for at
+<code>/run/user/39486/imas-ambix-machine-artifact</code> is absent, so that one test skips
+as written.</p>
+
+<p id="one-ids-seam-s3-blocker">What does not fit one dispatch is the rest of the
+done-when. It requires that no module in the nova package be named <code>mast_*</code>, that
+none import the member, and that none import a module the census moved there; and that no
+consumer in <code>apps/</code>, <code>scripts/</code>, <code>benchmarks/</code> or
+<code>tests/</code> import a moved name. The census moves nine MAST modules to the ingest
+member, and together they are imported by <b>147 files</b> outside the new member:</p>
+
+<table class="census">
+<thead><tr><th>tree</th><th>files importing a moved module</th></tr></thead>
+<tbody>
+<tr><td>nova/</td><td>18</td></tr>
+<tr><td>tests/</td><td>43</td></tr>
+<tr><td>scripts/</td><td>16</td></tr>
+<tr><td>benchmarks/</td><td>69</td></tr>
+<tr><td>apps/</td><td>1</td></tr>
+<tr><td><b>total (unique)</b></td><td><b>147</b></td></tr>
+</tbody>
+</table>
+
+<p id="one-ids-seam-s3-modules">The nine moved modules and their importer counts, split by
+tree, from an AST scan of the base revision:</p>
+
+<table class="census">
+<thead><tr><th>module</th><th>nova</th><th>tests</th><th>scripts</th><th>benchmarks</th><th>apps</th></tr></thead>
+<tbody>
+<tr><td><code>nova/catalog/mast_geometry.py</code> (+ JSON)</td><td>12</td><td>17</td><td>3</td><td>8</td><td>0</td></tr>
+<tr><td><code>nova/imas/machine_artifact.py</code> (publication path)</td><td>4</td><td>8</td><td>0</td><td>5</td><td>1</td></tr>
+<tr><td><code>nova/imas/mast_geometry.py</code></td><td>1</td><td>6</td><td>0</td><td>2</td><td>0</td></tr>
+<tr><td><code>nova/imas/mast_solve_input_ids.py</code></td><td>1</td><td>2</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td><code>nova/imas/mast_solve_inputs.py</code> (conversion)</td><td>5</td><td>15</td><td>1</td><td>58</td><td>0</td></tr>
+<tr><td><code>+ mast_chain_factory / mast_efit_referee / mast_fitted_parameters / mast_efit</code></td><td>9</td><td>12</td><td>12</td><td>15</td><td>0</td></tr>
+</tbody>
+</table>
+
+<p id="one-ids-seam-s3-why">No subset of this can land alone. The done-when forbids shims:
+a module left in nova cannot be named <code>mast_*</code> and cannot import the member, and
+no consumer may import a moved name. So moving any one of the high-fan-in modules
+(<code>catalog/mast_geometry</code>, <code>mast_solve_inputs</code>, the
+<code>machine_artifact</code> publication path) breaks dozens of files at once, and the
+suite cannot stay green until every consumer is either rewired or itself moved. The three
+non-analysis nova consumers are small and mechanical: <code>nova/catalog/__init__.py</code>
+re-exports registry names, <code>nova/calibrate/sweep.py</code> selects its shot through the
+registry, and <code>nova/scripts/diiid_machine_artifact.py</code> uses the publication path.
+The semantic work is concentrated in four analysis modules that today call authoring
+functions directly and must instead read the written IDS through the generic readers:
+<code>mast_channel_drive</code> (imports <code>mast_fitted_parameters</code>),
+<code>mast_flux_loop_adjudication</code> (imports <code>catalog.mast_geometry</code> and
+<code>mast_solve_inputs</code>), <code>mast_parity_chain</code> and
+<code>mast_parity_gate</code>. Each of those is a rewrite against the IDS, not an import
+rename.</p>
+
+<p id="one-ids-seam-s3-slices">The plan's own text says this section "may be cut into
+several nodes along the census's groups", and the workstation's node-sizing rule caps a node
+at three done-when clauses. A defensible cut, each node small enough to land on its own
+review:</p>
+<ol>
+<li><b>Identity instrument.</b> Author the MAST description for shot 21978, write it as a
+DDv4.1.1 IDS entry, read it back through nova's generic readers, and commit the gate that
+compares every forward-consumed array against the base path's arrays bit for bit, with the
+negative control (a perturbed coil turn count fails the comparison). No module moves yet;
+this node establishes the measure the move must preserve and proves it can be produced.</li>
+<li><b>Authoring move.</b> Create <code>packages/nova-ingest</code> as a workspace member
+(may import nova; nova never imports it), move the nine authoring modules into it, split
+<code>machine_artifact.py</code> so the content-addressed cache primitives stay in nova, and
+rewire the three mechanical consumers and their tests. This is the 147-file churn; it is one
+coherent landing because it is one compile unit.</li>
+<li><b>Analysis generalisation.</b> Rename the remaining <code>mast_*</code> analysis
+modules and rewrite the four that call authoring functions to read the IDS through the
+generic readers, so the closure condition ("no module named <code>mast_*</code>", "no
+consumer imports a moved name") holds.</li>
+</ol>
+
+<p id="one-ids-seam-s3-state">This node changed no source. The base revision is clean,
+so nothing is half-moved and nothing is at risk. The facts above are offered so the
+coordinator can re-dispatch against measured sizes rather than re-deriving them.</p>
+
+</article>
+</main>
+</body>
+</html>

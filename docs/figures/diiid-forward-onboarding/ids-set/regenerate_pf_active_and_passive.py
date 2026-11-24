@@ -22,26 +22,26 @@ from typing import Any
 import imas
 import numpy as np
 
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     ALL_PF_ACTIVE_CIRCUITS,
     ALL_PF_ACTIVE_SUPPLIES,
     F_COIL_BULK_ELEMENT_TURNS_WITH_SIGN,
     author_pf_active_circuits,
     correct_f_coil_bulk_element_turns,
 )
-from nova.imas.diiid_machine_ids import (
+from nova_ingest.diiid_machine_ids import (
     IDS_NAMES,
     build_diiid_machine_ids,
     machine_ids_snapshot,
     round_trip_leaf_receipt,
     _primitive_leaves,
 )
-from nova.imas.diiid_passive import LOOP_COUNT, build_description as build_pf_passive
+from nova_ingest.diiid_passive import LOOP_COUNT, build_description as build_pf_passive
 from nova.imas.machine_artifact import (
     ArtifactShotRange,
     create_machine_artifact_manifest,
 )
-from nova.scripts.diiid_machine_artifact import (
+from nova_ingest.diiid_machine_artifact import (
     _publication_floor_receipt,
     _write_publication_recipe,
 )
@@ -388,7 +388,7 @@ def regenerate(output: Path = OUTPUT_IDS) -> dict[str, Any]:
             "recommended_follow_up": (
                 "a separately dispatched node should build the vacuum field from "
                 "this regenerated pf_active/pf_passive description (reusing "
-                "nova.imas.diiid_description.active_coil_response_from_imas "
+                "nova_ingest.diiid_description.active_coil_response_from_imas "
                 "against the persisted diiid_machine_description.nc) and compare "
                 "frame 89's X-point separation against the banked receipt"
             ),

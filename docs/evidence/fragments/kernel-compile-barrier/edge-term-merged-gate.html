@@ -149,13 +149,14 @@ run ended, so no arm produced a completed log and no delta can be computed.</p>
 </tbody>
 </table>
 
-<p>At the larger request both arms ran past the first file and died inside the
-second, at the same point. The base arm recorded 26 results from
-<code>test_edge_term_tangents.py</code> &mdash; 12 passed, 9 failed, 4 skipped,
-1 error &mdash; and the head arm recorded 24 from it &mdash; 9 passed, 9 failed,
-4 skipped, 1 xfail, 1 error. The failure sets visible in both arms up to that
-point are the same rows, so no divergence between the revisions was observed in
-the completed part; the runs are too short to support a delta either way.</p>
+<p>At the larger request both arms were still inside the first file when they
+died. The progress each log flushed before the kill was 18 results at the base
+&mdash; 11 passed, 7 failed &mdash; and 15 at the head &mdash; 8 passed, 7 failed.
+Up to the thirteenth result the two arms agree exactly; the base arm then passes
+the row at position 14 while the head arm fails it, and the head arm reaches no
+further. Fifteen and eighteen results out of the file's twenty-six, and one file
+of twenty-seven, are far too little to compute a delta, and the differing row is
+as consistent with a wall-clock ceiling on one arm as with a real change.</p>
 
 <p>The growth is structural rather than a tuning miss. The node carries 125 GB,
 and the resident set climbs monotonically through the compile-heavy rows and is

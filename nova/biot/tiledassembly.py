@@ -2072,12 +2072,12 @@ _EDGE_ATOM_RESOLUTION = 2.0
 # maximises energy, not how large the error is: on a 9.375 mm x 112.5 mm strip
 # a rule raising 92 of 1409 near pairs to 32 nodes carries a smaller error form
 # than the single 24-node rule (norm 5.19e-6 against 8.39e-6 in the bound's
-# metric) and still reads five times further above the bound (quotient
-# 1.0000159 against 1.0000033), because its error lands on that mode.  Both
-# forms are exactly symmetric -- antisymmetric share 4e-17 -- so this is not a
-# lost reciprocity between (i, j) and (j, i): a pair raised at a different
-# order from its neighbours is integrated by a different rule than the couplings
-# it enters, and that mixture is not the error of any single rule.
+# metric) and still reads 1.0000159 against 1.0000033, because its error at
+# the mode each rule maximises is 1.86e-5 against 5.28e-6.  Both forms are
+# exactly symmetric -- antisymmetric share 4e-17 -- so this is not a lost
+# reciprocity between (i, j) and (j, i): a pair raised at a different order
+# from its neighbours is integrated by a different rule than the couplings it
+# enters, and that mixture is not the error of any single rule.
 
 
 def _near_edge_nodes(order, span, separation, ladder=_EDGE_ATOM_NODE_LADDER):

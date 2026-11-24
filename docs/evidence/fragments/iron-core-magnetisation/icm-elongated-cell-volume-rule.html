@@ -319,6 +319,102 @@
     <code>1 &minus; q</code> in units of 1&eacute;&minus;7.</figcaption>
   </figure>
 
+<h3 id="icm-elongated-cell-volume-rule-uniform">One uniform near-pair order, and why it does not replace the ladder</h3>
+  <p>The ladder chooses a node count per pair, so the assembled form is a
+  mixture of orders. The alternative is one order on every regular-near pair,
+  the smallest of 32, 48 or 64 that holds the bound at every cell aspect. Both
+  were measured on two strip families with the same five arms each &mdash; the
+  caller's single order of 24, the ladder, and uniform 32, 48 and 64 on every
+  regular-near pair &mdash; with every quotient's eigen-residual at or below
+  1.3&nbsp;&times;&nbsp;10<sup>&minus;14</sup>.</p>
+  <p><strong>No uniform order holds the bound everywhere.</strong> On the
+  four-column strip (four cells across, eight along, cell aspect set by the
+  vertical size) the ladder reads above the bound from aspect 12 upward,
+  uniform 32 from 12, and uniform 48 and 64 from 32.5; uniform 64 reads 1.0429
+  at aspect 65 and 1.8373 at 130. On the single-column strip (one cell across, 609.6&nbsp;mm long, 8 to 1 cells
+  along) the ladder holds at every aspect, while uniform 64 reads 1.0261 at 65
+  and 1.5120 at 130. Raising the self and adjacent classes as well does not
+  rescue it: at aspect 130 that arm reads 3.1100 against 3.1099 for the
+  near-pair-only arm, so the near pairs carry the departure.</p>
+  <table>
+    <caption>Quotient against the demagnetisation bound on the four-column
+    strip; cells 32 at aspects 4&ndash;12 and 36 above them.</caption>
+    <thead>
+      <tr><th>aspect</th><th>single 24</th><th>ladder</th><th>uniform 32</th><th>uniform 48</th><th>uniform 64</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>4.0</td><td>0.99999999</td><td>0.99999999</td><td>0.99999999</td><td>0.99999999</td><td>0.99999999</td></tr>
+      <tr><td>6.0</td><td>0.99999999</td><td>0.99999999</td><td>0.99999999</td><td>0.99999999</td><td>0.99999999</td></tr>
+      <tr><td>8.1</td><td>1.0000000012</td><td>1.0000000012</td><td>0.9999999893</td><td>0.9999999893</td><td>0.9999999893</td></tr>
+      <tr><td>10.0</td><td>1.0000003114</td><td>1.0000003114</td><td>0.9999999784</td><td>0.9999999732</td><td>0.9999999732</td></tr>
+      <tr><td>12.0</td><td>1.0000033128</td><td>1.0000158978</td><td>1.0000000651</td><td>0.9999999668</td><td>0.9999999667</td></tr>
+      <tr><td>16.3</td><td>1.0026517047</td><td>1.0000001403</td><td>1.0000078306</td><td>0.9999999791</td><td>0.9999999766</td></tr>
+      <tr><td>32.5</td><td>1.1633257563</td><td>1.0000281998</td><td>1.0410830119</td><td>1.0030987239</td><td>1.0001057051</td></tr>
+      <tr><td>65.0</td><td>3.0462377139</td><td>1.0000412217</td><td>1.8155294564</td><td>1.1707482629</td><td>1.0429047614</td></tr>
+      <tr><td>130.0</td><td>13.9096964946</td><td>1.0008837858</td><td>7.4523853446</td><td>3.1099045615</td><td>1.8373259593</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <caption>Quotient on the single-column strip, the family the earlier
+    aspect-16-to-130 evidence used.</caption>
+    <thead>
+      <tr><th>aspect</th><th>single 24</th><th>ladder</th><th>uniform 32</th><th>uniform 48</th><th>uniform 64</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>16.3</td><td>1.0014477835</td><td>0.9999998026</td><td>0.9999999402</td><td>0.9999999470</td><td>0.9999999470</td></tr>
+      <tr><td>32.5</td><td>1.1027321536</td><td>0.9999996030</td><td>1.0254691262</td><td>1.0011982565</td><td>0.9999660254</td></tr>
+      <tr><td>65.0</td><td>2.2305076986</td><td>0.9999992598</td><td>1.5027406038</td><td>1.1068486149</td><td>1.0260726627</td></tr>
+      <tr><td>130.0</td><td>8.1629430298</td><td>0.9965837308</td><td>4.7022879001</td><td>2.2636667697</td><td>1.5119686986</td></tr>
+    </tbody>
+  </table>
+  <p>Why a partial raise can move the quotient away from the bound is not a
+  question about symmetry: the assembled form is mirrored entry by entry, and
+  its antisymmetric share is 4&nbsp;&times;&nbsp;10<sup>&minus;17</sup> under
+  every rule measured, so a lost reciprocity between (i, j) and (j, i) is not
+  the mechanism. The quotient follows how the quadrature error projects onto
+  the mode that maximises energy, not how large the error is. At aspect 12 the
+  ladder raises 92 of 1409 near pairs to 32 nodes; against the uniform-48 form
+  its error form has norm 5.19&nbsp;&times;&nbsp;10<sup>&minus;6</sup> in the
+  bound's metric where the single 24-node rule's has
+  8.39&nbsp;&times;&nbsp;10<sup>&minus;6</sup>, yet the ladder reads 1.0000159
+  against 1.0000033, because its error on the mode each rule maximises is
+  1.86&nbsp;&times;&nbsp;10<sup>&minus;5</sup> against
+  5.28&nbsp;&times;&nbsp;10<sup>&minus;6</sup>. The mixed rule's error is smaller
+  and lands harder. A pair raised at a different order from its neighbours is
+  integrated by a different rule than the couplings it enters, and that
+  mixture is not the error of any single rule. The sentence sits beside the
+  ladder in <code>nova/biot/tiledassembly.py</code>, with both numbers.</p>
+  <p>The cost says the same thing from the other side. Uniform 32, 48 and 64
+  carry 1.78, 4.00 and 7.11 times the single rule's near-class quadrature work
+  at every aspect, and still leave the top of the aspect range unresolved. The
+  ladder spends where the ridge is: 1.00 to 1.31 up to aspect 16.3, then 2.85
+  at 32.5, 9.22 at 65 and 20.01 at 130 on the four-column strip, and 1.44,
+  5.29, 34.38 and 106.67 at 16.3, 32.5, 65 and 130 on the single-column one.
+  The whole assembly is not near-class work: on the compact 40&nbsp;mm shell
+  the three selected cells assemble in 22.10&nbsp;s with the single order,
+  21.97&nbsp;s with uniform 48 and 25.34&nbsp;s with uniform 64, because the far
+  pairs dominate the wall. On the four-column strip the arms are within noise
+  from aspect 4 to 16 (127&ndash;142&nbsp;s), and at aspect 130 the ladder's
+  high rungs cost 125&nbsp;s against 97&nbsp;s for the single order.</p>
+  <figure>
+    <img src="/nova/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-uniform-against-aspect.svg"
+         alt="Quotient against cell aspect for the single order, the ladder and uniform near-pair orders">
+    <figcaption>Quotient against cell aspect on both strip families, log axes.
+    The ladder is drawn in colour; the single order of 24 is grey; uniform 32,
+    48 and 64 are lightness steps of one hue. The dotted line is the bound at
+    1. Both families show the uniform arms leaving the bound as aspect grows
+    while the ladder holds on the single-column strip and departs only
+    slightly on the four-column one.</figcaption>
+  </figure>
+  <p>The ladder therefore stays. No tolerance, material law or solve changed
+  in this round: the uniform arms were measured, not adopted. The cheapest
+  uniform arm that holds the bound is 32 at aspect 16.3 of the single-column
+  strip, at 1.78 times the single rule's near work against the ladder's 1.44;
+  at 32.5 only 64 holds, at 7.11 against 5.29; and at 65 and 130 none of the
+  three holds, where the ladder reads 0.99999926 and 0.99658. On the
+  four-column strip the uniform family fails from aspect 32.5 while the ladder
+  reads 3e-5 and 9e-4 above the bound at 65 and 130, its own measured limit.</p>
+
   <h3 id="icm-elongated-cell-volume-rule-control">The negative control</h3>
   <p>The rule before the change fails the reproducer's bound test: the
   pre-change tree with the test dropped in reports

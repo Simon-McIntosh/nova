@@ -5,6 +5,7 @@ from nova.jax.config import configure_dtypes
 
 configure_dtypes()
 
+from collections import Counter
 import re
 
 import jax
@@ -49,6 +50,48 @@ def _hlo_constants(lowered):
             if 0 not in shape:
                 shapes.append(shape)
     return shapes
+
+
+def _constant_multiset(lowered):
+    """Count literal types, shapes and values independently of instruction names."""
+    source = lowered.compiler_ir("hlo").as_hlo_text(print_large_constants=True)
+    constants = Counter(
+        re.findall(
+            r"^\s*[^=\n]+ = ([a-z0-9]+\[[0-9,]*\](?:\{[^}]*\})?) constant\((.*)\)$",
+            source,
+            re.M,
+        )
+    )
+    assert constants, "the HLO instrument must see the known algorithm literals"
+    return constants
+
+
+def _lower_request(state, operands, *, baked_scalar=False):
+    """Lower one request, optionally inserting a host-captured norm defect."""
+    residual = _map
+    if baked_scalar:
+        captured = 1e-3 * float(np.linalg.norm(np.asarray(state)))
+
+        def residual(value, ops):
+            return _map(value, ops) + captured
+
+    factored = solve.factor(_map, state, operands)
+    return jax.jit(
+        lambda value, ops, fac: solve.fixed_point(
+            residual, value, ops, factor=fac, max_corrections=2
+        )
+    ).lower(state, operands, factored)
+
+
+def _assert_request_constants_invariant(lower_request=_lower_request):
+    requests = (
+        (START, OPERANDS),
+        (START * 8, OPERANDS),
+        (START, (ROOT, COUPLING * 0.7)),
+    )
+    constants = [_constant_multiset(lower_request(*request)) for request in requests]
+    for observed in constants[1:]:
+        assert observed == constants[0], "request values changed the HLO constants"
 
 
 @pytest.mark.slow
@@ -140,9 +183,27 @@ def test_compiled_solve_carries_no_state_scaled_constant():
     assert small and large
     for shape in small + large:
         assert shape == ()
-    assert sum(np.prod(shape) for shape in small) == sum(
-        np.prod(shape) for shape in large
-    )
+
+    captured = jnp.asarray([0.25, 0.5, 0.75, 1.0, 1.25, 1.5])
+    trapped = jax.jit(lambda state: state + captured).lower(jnp.zeros_like(captured))
+    assert (captured.size,) in _hlo_constants(trapped)
+    with pytest.raises(AssertionError):
+        for shape in _hlo_constants(trapped):
+            assert shape == ()
+
+
+@pytest.mark.slow
+def test_compiled_constants_are_invariant_to_request_values():
+    _assert_request_constants_invariant()
+
+
+@pytest.mark.slow
+def test_constant_invariance_rejects_a_state_derived_scalar():
+    def baked(state, operands):
+        return _lower_request(state, operands, baked_scalar=True)
+
+    with pytest.raises(AssertionError, match="request values changed"):
+        _assert_request_constants_invariant(baked)
 
 
 def _constrained(state, operands):

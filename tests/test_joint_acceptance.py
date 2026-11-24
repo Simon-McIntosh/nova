@@ -340,3 +340,25 @@ def test_the_residual_only_mutation_is_not_in_force_by_default() -> None:
     """The production predicate is the joint one unless the control asks otherwise."""
 
     assert os.environ.get(RESIDUAL_ONLY_ENV, "") in ("", "0")
+
+
+def test_the_null_position_clause_cannot_be_loosened_past_one_pitch() -> None:
+    """A row that declares a wider null tolerance is still judged at one pitch."""
+
+    clauses = tuple(
+        Clause(
+            clause.key,
+            clause.family,
+            2.0 if clause.family == NULL_POSITION else clause.measured,
+            5.0 if clause.family == NULL_POSITION else clause.bound,
+            comparison=clause.comparison,
+            scale=clause.scale,
+            detail=clause.detail,
+        )
+        for clause in _centroid_row(5.0e-4)
+    )
+    acceptance = evaluate("loose-null-control", CENTROID, clauses)
+
+    assert acceptance.state == "refused"
+    assert acceptance.failing_clauses == (f"{NULL_POSITION}.axis",)
+    assert acceptance.verdict(f"{NULL_POSITION}.axis").bound == 1.0

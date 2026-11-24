@@ -53,6 +53,7 @@ __all__ = [
     "LOWER",
     "MAGNITUDE",
     "MAP_FIDELITY",
+    "NULL_BOUND_PITCHES",
     "NULL_POSITION",
     "RESIDUAL_ONLY_ENV",
     "RowAcceptance",
@@ -93,6 +94,11 @@ REFUSED = "refused"
 INCOMPLETE = "incomplete"
 
 RESIDUAL_ONLY_ENV = "NOVA_JOINT_ACCEPTANCE_RESIDUAL_ONLY"
+
+# The null-position bound is fixed by the acceptance: the axis and every
+# admitted X-point sit within one pitch.  A row may declare a tighter scale
+# (the centroid certificate asks a tenth of a pitch) but never a looser one.
+NULL_BOUND_PITCHES = 1.0
 
 # Families judged for each row kind.  The map-fidelity clause is absent from
 # every kind but the analytic one, and support stability and the boundary class
@@ -273,28 +279,36 @@ def _validate_clauses(clauses: Sequence[Clause]) -> None:
         seen.add(clause.key)
 
 
-def _compare(clause: Clause) -> str:
+def _judge(clause: Clause, ceiling: float | None = None) -> tuple[str, float | None]:
+    """Return the clause's state and the bound it was judged against."""
+
     if clause.measured is None or clause.bound is None:
-        return NOT_MEASURED
-    measured, bound = clause.measured, clause.bound
+        return NOT_MEASURED, clause.bound
+    measured = clause.measured
+    bound = clause.bound if ceiling is None else min(clause.bound, ceiling)
     if clause.comparison == EQUALITY:
-        return PASS if measured == bound else FAIL
+        return (PASS if measured == bound else FAIL), bound
     if isinstance(measured, str):
-        return FAIL
+        return FAIL, bound
     if clause.comparison == LOWER:
-        return PASS if measured >= bound else FAIL
+        return (PASS if measured >= bound else FAIL), bound
     if clause.comparison == MAGNITUDE:
-        return PASS if abs(measured) <= bound else FAIL
-    return PASS if measured <= bound else FAIL
+        return (PASS if abs(measured) <= bound else FAIL), bound
+    return (PASS if measured <= bound else FAIL), bound
 
 
-def _verdict(clause: Clause, state: str, detail: str = "") -> ClauseVerdict:
+def _verdict(
+    clause: Clause,
+    state: str,
+    detail: str = "",
+    judged_bound: float | None = None,
+) -> ClauseVerdict:
     return ClauseVerdict(
         key=clause.key,
         family=clause.family,
         state=state,
         measured=clause.measured,
-        bound=clause.bound,
+        bound=clause.bound if judged_bound is None else judged_bound,
         scale=clause.scale,
         detail=detail or clause.detail,
     )
@@ -386,6 +400,8 @@ def evaluate(
                     )
                 )
                 continue
-            verdicts.append(_verdict(clause, _compare(clause)))
+            ceiling = NULL_BOUND_PITCHES if family == NULL_POSITION else None
+            state, judged_bound = _judge(clause, ceiling)
+            verdicts.append(_verdict(clause, state, judged_bound=judged_bound))
 
     return RowAcceptance(row=row, kind=kind, verdicts=tuple(verdicts))

@@ -2067,9 +2067,17 @@ _EDGE_ATOM_NODE_LADDER = (24, 32, 48, 64, 96, 128, 192, 256)
 # rule's measured limit rather than claimed as resolved.
 _EDGE_ATOM_RESOLUTION = 2.0
 
-# One node count for every regular-near pair, used instead of the ladder when
-# set.  None keeps the elongation rule; an integer is a comparison arm.
-_REGULAR_NEAR_ORDER = None
+# Raising a subset of near pairs is not monotone towards the bound.  The
+# quotient follows how the quadrature error projects onto the mode that
+# maximises energy, not how large the error is: on a 9.375 mm x 112.5 mm strip
+# a rule raising 92 of 1409 near pairs to 32 nodes carries a smaller error form
+# than the single 24-node rule (norm 5.19e-6 against 8.39e-6 in the bound's
+# metric) and still reads five times further above the bound (quotient
+# 1.0000159 against 1.0000033), because its error lands on that mode.  Both
+# forms are exactly symmetric -- antisymmetric share 4e-17 -- so this is not a
+# lost reciprocity between (i, j) and (j, i): a pair raised at a different
+# order from its neighbours is integrated by a different rule than the couplings
+# it enters, and that mixture is not the error of any single rule.
 
 
 def _near_edge_nodes(order, span, separation, ladder=_EDGE_ATOM_NODE_LADDER):
@@ -2083,10 +2091,8 @@ def _near_edge_nodes(order, span, separation, ladder=_EDGE_ATOM_NODE_LADDER):
     separation is a coincident or crossing pair, whose singularity the callers
     handle through the Duffy classes, so a pair must be taken as it is.
     """
-    span = np.asarray(span, dtype=float)
-    if _REGULAR_NEAR_ORDER is not None:
-        return np.full(span.shape, float(_REGULAR_NEAR_ORDER))
     rungs = np.array(sorted(set(ladder) | {order}), dtype=float)
+    span = np.asarray(span, dtype=float)
     separation = np.asarray(separation, dtype=float)
     wanted = np.full(span.shape, float(order))
     elongated = separation > 0.0

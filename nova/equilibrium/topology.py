@@ -2537,23 +2537,19 @@ class BiotMomentCoupling:
 
     @jax.jit
     def evaluate(self, point, moments):
+        from nova.biot.polygon import _packed_topology
+
         value, radial, vertical, radial_radial, height_radial = self._field_rows(
             point, moments, field_derivatives=True
         )
-        # Ray crossings use the packed contour, including horizontal edges and
-        # excluding padding. Ampere's law needs the local linear source density.
-        start_r, start_z, end_r, end_z = (self.edge[:, i] for i in range(4))
-        straddles = (start_z > point[1]) != (end_z > point[1])
-        height = end_z - start_z
-        crossing_r = start_r + (end_r - start_r) * (point[1] - start_z) / jnp.where(
-            height != 0.0, height, 1.0
+        _, present, _, _ = _packed_topology(jnp, self.weight)
+        # Repeated first vertices close the padding without adding an edge.
+        polygon_r, polygon_z = (
+            jnp.where(present, self.edge[:, axis], self.edge[0, axis])
+            for axis in (0, 1)
         )
-        inside = (
-            jnp.sum(
-                straddles & (point[0] < crossing_r) & ~jnp.signbit(self.weight), axis=0
-            )
-            % 2
-            == 1
+        inside = jax.vmap(_points_inside_polygon, in_axes=(None, None, 1, 1))(
+            point[0], point[1], polygon_r, polygon_z
         )
         basis = jnp.concatenate(
             (jnp.ones_like(self.norm[:, None]), point - self.centre), axis=1

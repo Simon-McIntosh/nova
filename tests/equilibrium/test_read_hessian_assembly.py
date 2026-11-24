@@ -16,6 +16,7 @@ import pytest
 from shapely.geometry import Point, Polygon
 
 from nova.biot import polygonanalytic as kernel
+from nova.biot import polygon
 from nova.equilibrium import topology
 from tests.equilibrium.test_topology_read import (
     _analytic_inputs,
@@ -32,6 +33,104 @@ def carrier():
     geometry = _realised_hex_geometry(wall, 24)
     field = _kernel_backed_field("diverted", oracle, total, geometry)
     return field.coupling, field.moments, geometry
+
+
+@pytest.fixture
+def small_coupling():
+    coupling = topology.BiotMomentCoupling.from_polygons(
+        (
+            np.array([[1.0, -0.5], [2.0, -0.5], [2.0, 0.5], [1.0, 0.5]]),
+            np.array([[4.0, -0.5], [5.0, -0.5], [4.0, 0.5]]),
+        )
+    )
+    moments = (jnp.array([1.0, 2.0]), jnp.zeros(2), jnp.zeros(2))
+    return coupling, moments
+
+
+def _direct_value_gradient(coupling, moments, point):
+    rows = kernel.packed_analytic_moments(
+        jnp,
+        jnp.broadcast_to(point[0], coupling.norm.shape),
+        jnp.broadcast_to(point[1], coupling.norm.shape),
+        coupling.edge,
+        coupling.weight,
+        coupling.norm,
+        coupling.centre.T,
+        coupling.centre.T,
+        coupling.reflection_axis,
+        coupling.reflection_partner,
+    )
+    coefficient = coupling.coefficients(moments)
+    value, radial, vertical = (
+        jnp.sum(
+            rows[offset] * coefficient[:, 0]
+            + rows[offset + 1] * coefficient[:, 1]
+            + rows[offset + 2] * coefficient[:, 2]
+        )
+        for offset in (0, 3, 6)
+    )
+    return value, 2 * jnp.pi * point[0] * jnp.stack((vertical, -radial))
+
+
+def test_local_current_uses_shared_polygon_owners(small_coupling, monkeypatch):
+    coupling, moments = small_coupling
+    calls = {"containment": 0, "topology": 0}
+    containment = topology._points_inside_polygon
+    packed_topology = polygon._packed_topology
+
+    def counted_containment(*args):
+        calls["containment"] += 1
+        return containment(*args)
+
+    def counted_topology(*args):
+        calls["topology"] += 1
+        return packed_topology(*args)
+
+    def empty_rows(self, point, moments, *, field_derivatives=False):
+        assert field_derivatives
+        return (jnp.asarray(0.0),) * 5
+
+    monkeypatch.setattr(topology, "_points_inside_polygon", counted_containment)
+    monkeypatch.setattr(polygon, "_packed_topology", counted_topology)
+    monkeypatch.setattr(topology.BiotMomentCoupling, "_field_rows", empty_rows)
+    points = np.array([[1.5, 0.0], [4.25, 0.0], [0.1, 0.1], [1.5, 0.5]])
+    inside = np.array([[True, False], [False, True], [False, False], [True, False]])
+    jax.clear_caches()
+    try:
+        actual = np.stack(
+            [coupling.evaluate(jnp.asarray(point), moments).hessian for point in points]
+        )
+        print(f"CONTAINMENT_OWNERS {calls}")
+        assert calls == {"containment": 1, "topology": 1}
+        current = inside @ (abs(np.asarray(coupling.norm)) * np.asarray(moments[0]))
+        np.testing.assert_allclose(actual[:, 0, 0], -2 * np.pi * points[:, 0] * current)
+        np.testing.assert_array_equal(actual[:, 0, 1], 0.0)
+        np.testing.assert_array_equal(actual[:, 1, 0], 0.0)
+        np.testing.assert_array_equal(actual[:, 1, 1], 0.0)
+    finally:
+        jax.clear_caches()
+
+
+def test_primal_reference_excludes_shared_reduction(small_coupling, monkeypatch):
+    coupling, moments = small_coupling
+    shared = topology.BiotMomentCoupling._field_rows
+
+    def biased_rows(*args, **kwargs):
+        rows = shared(*args, **kwargs)
+        return (rows[0] + 1.0, rows[1] + 0.5, rows[2] - 0.25, *rows[3:])
+
+    monkeypatch.setattr(topology.BiotMomentCoupling, "_field_rows", biased_rows)
+    point = jnp.array([3.15, 0.23])
+    jax.clear_caches()
+    try:
+        actual_value, actual_gradient = coupling.value_gradient(point, moments)
+        reference_value, reference_gradient = _direct_value_gradient(
+            coupling, moments, point
+        )
+        assert float(abs(actual_value - reference_value)) > 0.1
+        assert float(jnp.max(abs(actual_gradient - reference_gradient))) > 0.1
+    finally:
+        jax.clear_caches()
 
 
 def test_field_evaluation_has_one_packed_kernel(carrier, monkeypatch):
@@ -108,10 +207,12 @@ def test_assembled_hessian_matches_differentiation(carrier):
     )
 
     def gradient(point):
-        return coupling.value_gradient(point, moments)[1]
+        return _direct_value_gradient(coupling, moments, point)[1]
 
     differentiated = jax.vmap(jax.jacfwd(gradient))
-    value_gradient = jax.vmap(lambda point: coupling.value_gradient(point, moments))
+    value_gradient = jax.vmap(
+        lambda point: _direct_value_gradient(coupling, moments, point)
+    )
     # Eager primitive dispatch avoids compiling the differentiated mega-program.
     # Fixed-size target batches bound the reference's working set while sharing
     # primitive dispatch. The production read's compile is measured separately.

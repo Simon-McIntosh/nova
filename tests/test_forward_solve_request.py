@@ -48,6 +48,7 @@ POLICY_FIELDS = (
     "cached_machine",
     "compilation_cache",
     "topology",
+    "solve",
 )
 RECEIPT_FIELDS = (
     "terminal_state",

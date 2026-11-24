@@ -206,6 +206,23 @@ def test_constant_invariance_rejects_a_state_derived_scalar():
         _assert_request_constants_invariant(baked)
 
 
+def test_forward_policy_carries_the_solver_policy_through_serialization():
+    import json
+
+    from nova.equilibrium.solve_request import ForwardSolvePolicy
+
+    policy = ForwardSolvePolicy(solve={"max_corrections": 3, "krylov_dimension": 2})
+    restored = ForwardSolvePolicy.from_dict(json.loads(json.dumps(policy.to_dict())))
+    assert restored.solve == solve.SolvePolicy(max_corrections=3, krylov_dimension=2)
+    result = solve.fixed_point(_map, START, OPERANDS, policy=restored.solve)
+    assert int(result.corrections) == 3
+    assert not bool(result.converged)
+    with pytest.raises(TypeError, match="SolvePolicy"):
+        ForwardSolvePolicy(solve="unresolved")
+    with pytest.raises(ValueError, match="krylov_dimension"):
+        ForwardSolvePolicy(solve={"krylov_dimension": 0})
+
+
 def _constrained(state, operands):
     root, coupling = operands
     raw = _map(state, operands)

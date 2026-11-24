@@ -165,7 +165,7 @@ override-dependencies = [
 # The COCOS algebra is a distributable workspace member so a Python 3.12 engine
 # can install the factor table without nova's own dependency floor.
 [tool.uv.workspace]
-members = ["packages/nova-cocos", "packages/nova-ingest"]
+members = ["packages/nova-cocos"]
 
 [tool.uv.sources]
 nova-cocos = { workspace = true }

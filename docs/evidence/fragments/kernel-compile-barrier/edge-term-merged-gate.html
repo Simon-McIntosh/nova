@@ -77,7 +77,10 @@ and closing with a bare <code>EXIT=</code> line:</p>
 <li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/main.log</code></li>
 </ul>
 
-<h4>Rerun with one pytest invocation per arm</h4>
+<h4>Supplementary reading: one pytest invocation per arm</h4>
+<p>The gate this node owes is the two-fresh-processes-per-arm shape of job
+<code>1338302</code>, recorded above. The run below repeats the same measurement
+as a single invocation per arm and is a supplementary reading, not the gate.</p>
 <p>Job <code>1339328</code> repeated the measurement with the same shape (betelgeuse,
 reservation <code>gpu_0003_grpA</code>, one H200, four cores, 96 GB, four hours,
 job-local compile cache) but with <strong>one pytest invocation per arm</strong>
@@ -111,7 +114,9 @@ assertion:</p>
 &mdash; 300 s pytest-timeout in the merged arm only. The merged arm took 4021 s
 against main's 3422 s on the same node in the same job, so a row that sits near
 the 300 s ceiling can cross it by load alone; the row passes in the older
-unloaded H200 arm.</li>
+unloaded H200 arm, which is what makes it device- and load-qualified rather than
+a difference the merge introduced. There is no assertion failure at the merge in
+this run.</li>
 <li><strong>cleared</strong>: <code>test_tangent_matches_base_jvp[edge_terms]</code> and
 <code>test_truncated_tangent_fails_identity[edge_terms]</code>.</li>
 </ul>
@@ -128,16 +133,19 @@ closing with one bare <code>EXIT=</code> line:</p>
 <li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/main-single.log</code></li>
 </ul>
 
-<h4>The 27-file CPU suite arms could not complete in one invocation</h4>
-<p>Two arms were asked for over a 27-file CPU set, one pytest invocation each, at
-the base revision <code>03b10519204fa44ab0084cb4fbf2839d19426606</code> and at
-the head <code>4e4bbaeb345fc99ebf1d7c80b4f8d836c550df30</code>, with
-<code>JAX_PLATFORMS=cpu</code> on <code>rigel</code>. Four submissions were made
-and every one of them was killed by the job's memory cgroup before its pytest
-run ended, so no arm produced a completed log and no delta can be computed.</p>
+<h4>The 27-file CPU suite arms were not run</h4>
+<p>Two arms over a 27-file CPU set, one pytest invocation each at the base
+revision <code>03b10519204fa44ab0084cb4fbf2839d19426606</code> and at the head,
+with <code>JAX_PLATFORMS=cpu</code> on <code>rigel</code>, are outside this
+node: the node's gate is the two-process-per-arm shape recorded above, and the
+coordinator ruled that no further job is submitted for the suite. Four attempts
+were made before that ruling and every one was ended by the job's memory cgroup
+before its pytest run finished, so there is no suite arm and no suite verdict is
+claimed. The attempts are recorded only so that the failure is not mistaken
+later for a run that was never started.</p>
 
 <table>
-<caption>Suite arm attempts and how each ended</caption>
+<caption>Suite attempts, not run: how each was ended by the memory cgroup</caption>
 <thead>
 <tr><th>job</th><th>arm</th><th>memory request</th><th>outcome</th></tr>
 </thead>

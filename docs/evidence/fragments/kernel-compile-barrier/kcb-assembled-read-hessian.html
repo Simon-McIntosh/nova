@@ -123,10 +123,30 @@
     restoring a reference through <code>value_gradient</code> fails
     <code>test_primal_reference_excludes_shared_reduction</code> in 31.30 s.
     Each restored-defect log ends with <code>EXIT=1</code>.</p>
-  <p>The complete repair suite pair is running in one 120 GiB Sirius job,
+  <p>The complete repair suite pair finishes in one 120 GiB Sirius job,
     <code>1343327</code>: reviewed base <code>138cc686a</code> and repair head
     <code>f4c645453</code>, each in a fresh process with the complete scoped
-    test file. No complete paired verdict is claimed while that job runs.</p>
+    test file. Both logs reach their pytest summary and finish with a bare
+    <code>EXIT=0</code>; neither arm has a failing test id. The scheduler records
+    <code>COMPLETED</code>, <code>03:44:51</code> elapsed, and exit
+    <code>0:0</code>. The two additional head passes are the containment-owner
+    and independent-reference regressions.</p>
+  <table>
+    <thead><tr><th>Repair arm</th><th>Tests passed</th><th>Pytest wall [s]</th><th>Hessian maximum relative error</th><th>Value maximum relative error</th><th>Gradient maximum relative error</th></tr></thead>
+    <tbody>
+      <tr><td>Base 138cc686a</td><td>2</td><td>6651.61</td><td>4.1266383450376652e-10</td><td>9.6753246559252636e-16</td><td>1.2250737948978237e-11</td></tr>
+      <tr><td>Head f4c645453</td><td>4</td><td>6798.73</td><td>4.1266315467316982e-10</td><td>9.1504807026559478e-16</td><td>1.2250737948978239e-11</td></tr>
+    </tbody>
+  </table>
+  <p>Each arm retains all 200 targets. The unchanged bounds are
+    <code>1e-9</code> for the Hessian and <code>1e-10</code> for the value and
+    gradient. Exact mixed-derivative symmetry passes, and the head lowering
+    still reports one packed instance, one tracing call and 21,608 attributed
+    kernel instructions. The head containment regression observes one call to
+    each shared owner. The job removes both source/cache extractions and its
+    private node-local root on exit. The original node base
+    <code>97ee1aad</code> has no scoped test file and is not relabelled as this
+    measured repair baseline.</p>
   <p>Receipts and logs are retained under
     <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261123T062959420490-kcb-assembled-read-hessian/</code>:
     <code>reproduce.log</code>, <code>negative-control.log</code>,
@@ -135,20 +155,23 @@
     <code>base-24.json</code> / <code>head-24.json</code> /
     <code>base-132.json</code> / <code>head-132.json</code> and terminal resource
     receipts, and the corresponding <code>demand-*.json</code> source censuses.
-    The final numerical gate is <code>scale-relative-gate.log</code>;
+    The initial assembled product's numerical gate is
+    <code>scale-relative-gate.log</code>;
     <code>scale-relative-gate-receipt.json</code> retains its maxima, revision,
     command and complete passing verdict. The initial red session remains in
     <code>scoped-gate-1795471586190039749.log</code> and
     <code>long-gate-receipt.json</code>. The historical
     <code>delivery-provenance.json</code> binds that initial session to its
-    delivery; <code>final-delivery-provenance.json</code> verifies that the
-    product source and instance-count test are unchanged from their measured
-    revisions, and that the final test file is identical to the green rerun's
-    committed revision. The reuse repair adds <code>reuse-reproduce.log</code>,
+    delivery; the historical <code>final-delivery-provenance.json</code>
+    binds the initial delivery before the reuse repair. The reuse repair adds
+    <code>reuse-reproduce.log</code>,
     <code>reuse-controls.json</code>, <code>reuse-controls-head.log</code>,
     <code>reuse-negative-containment.log</code> and
     <code>reuse-negative-reference.log</code>; its complete suite pair records
     into <code>reuse-suite-pair.json</code> and the two
     <code>reuse-baseline_suite.log</code> / <code>reuse-after_suite.log</code>
-    arm logs.</p>
+    arm logs. <code>reuse-suite-summary.json</code> records the parsed complete
+    arm observations and maxima, and <code>reuse-delivery-provenance.json</code>
+    binds the delivered product and test bytes to measured repair revision
+    <code>f4c645453</code>.</p>
 </section>

@@ -59,9 +59,11 @@ the entry. That is an authoring decision, not an import rename.</p>
 7500 field-clock slices with 13 coil channels and 100 sensor channels; reading it takes 5 s and
 carries 117 provenance rows plus one correction disposition per sensor. Five acquisition scales
 are applied and 38 channels are <em>unmeasured</em>, which no IDS field expresses. Today's
-authoring writes converted samples per signal on each signal's own clock; it does not write the
-corrected dense payload, the source channel identity it came from, or the correction
-dispositions. So "<em>an IDS entry that today's MAST authoring writes</em>" does not yet carry what
+authoring writes converted samples per signal on each signal's own clock; it writes neither the
+corrected dense payload, nor the source channel identity it came from, nor the dispositions.
+That is read from the entries rather than assumed: the authored description holds static
+geometry only (coil names and outlines, probe poses, flux-loop polygons, and no per-shot data),
+and the shot load writes a value, a clock and a method name per signal into the dynamic nodes. So "<em>an IDS entry that today's MAST authoring writes</em>" does not yet carry what
 these modules read, and producing identity requires extending the authoring path — which is the
 member's work under §3, and touches the module §3 is concurrently moving.</p>
 

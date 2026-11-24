@@ -1,10 +1,23 @@
 """Session-wide pytest configuration."""
 
 import os
+import sys
 
 import pytest
 
 from nova.jax.config import bound_compilation_retention
+
+# The ingest member ships its own distribution and is not installed into the
+# environment a bare checkout runs against, while nova's consumers import its
+# modules as ``nova_ingest``. Put the checked-out member source on the path so
+# the suite and the member's own tests run from the tree they were invoked in.
+_MEMBER_ROOT = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "packages", "nova-ingest"
+)
+if os.path.isdir(os.path.join(_MEMBER_ROOT, "nova_ingest")) and (
+    _MEMBER_ROOT not in sys.path
+):
+    sys.path.insert(0, _MEMBER_ROOT)
 
 # Force a non-interactive matplotlib backend before any test module imports
 # pyplot, so plotting tests never open a window or block on a GUI event loop

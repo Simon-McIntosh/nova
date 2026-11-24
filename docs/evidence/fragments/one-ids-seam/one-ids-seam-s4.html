@@ -30,9 +30,13 @@
   name inside the scanned trees — thirty-three benchmark modules, eleven
   prototype scripts and fourteen test modules — imports it from the member
   instead. Two figure-generation scripts under <code>docs/figures/</code> also
-  name the moved modules; that directory is outside this node's write grant, so
-  they are left on their base content and recorded as deferred to the figure
-  node that owns them. The census test asserts that nova now carries no
+  named the moved modules, and that directory is outside this node's write
+  grant. The ids-set generator is imported by
+  <code>tests/test_diiid_pf_active_circuits.py</code>, so it must follow the
+  move: it keeps the member import and its path is asked to be accepted at
+  landing. The remaining script has no importer, is left on its base content,
+  and is recorded as deferred to the figure node that owns it. The census test
+  asserts that nova now carries no
   DIII-D row, and the structural gate in
   <code>packages/nova-ingest/tests/test_diiid_seam.py</code> reads the import
   graph rather than the text: no module under <code>nova/</code> names the

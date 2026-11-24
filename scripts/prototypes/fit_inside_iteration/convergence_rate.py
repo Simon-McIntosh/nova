@@ -92,13 +92,12 @@ def _target_weight(case, scale):
 class _Trace:
     """Hold the map and the step behind every pass."""
 
-    def __init__(self):
+    def __init__(self, verbose=False):
         self.passes = []
         self.started = perf_counter()
+        self.verbose = verbose
 
     def __call__(self, index, before, step, after, history):
-        if not hasattr(self, "passes"):
-            self.__init__()
         self.passes.append(
             dict(
                 index=int(index),
@@ -109,6 +108,19 @@ class _Trace:
                 wall=perf_counter() - self.started,
             )
         )
+        if self.verbose:
+            print(
+                "PASS "
+                + json.dumps(
+                    dict(
+                        index=int(index),
+                        step=float(np.max(np.abs(step))),
+                        history=int(history),
+                        wall=perf_counter() - self.started,
+                    )
+                ),
+                flush=True,
+            )
 
 
 def _contraction(updates, start=0):
@@ -205,8 +217,7 @@ def _power_iteration(fitter, coefficients, flux, target, weight, rcond, steps):
 
 def _run(case, args, label, knob):
     fitter = _fitter(case)
-    trace = _Trace()
-    trace.__init__()
+    trace = _Trace(args.verbose)
     span = _span(case)
     target, weight = _target_weight(case, case["plasma_current"])
     kwargs = dict(
@@ -258,7 +269,7 @@ def _run(case, args, label, knob):
         stalled_pass=receipt.stalled_pass,
         stalled_message=receipt.stalled_message,
     )
-    if args.java and trace.passes:
+    if (args.java or knob.get("java")) and trace.passes:
         coefficients = np.asarray(receipt.passes[-1].coefficients, dtype=np.float64)
         try:
             row["one_pass_map"] = _power_iteration(
@@ -268,7 +279,7 @@ def _run(case, args, label, knob):
                 target,
                 weight,
                 args.rcond,
-                steps=args.java,
+                steps=int(knob.get("java", args.java)),
             )
         except Exception as error:
             row["one_pass_map"] = dict(error=f"{type(error).__name__}: {error}")
@@ -289,6 +300,7 @@ def main(argv=None):
     parser.add_argument("--max-update", type=float, default=1.0)
     parser.add_argument("--rcond", type=float, default=1.0e-8)
     parser.add_argument("--java", type=int, default=0)
+    parser.add_argument("--verbose", action="store_true")
     parser.add_argument(
         "--knobs",
         default='{"default": {}}',

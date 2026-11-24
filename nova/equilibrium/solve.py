@@ -310,7 +310,7 @@ def _program(residual_fn, policy, has_aux):
         value = residual_fn(state, operands)
         empty = jnp.zeros((0,), dtype=value.dtype)
         return value, ResidualInfo(
-            _inf_norm(value), empty, empty, jnp.asarray(True), jnp.int32(-1)
+            jnp.zeros((), value.dtype), empty, empty, jnp.asarray(True), jnp.int32(-1)
         )
 
     @jax.jit
@@ -366,18 +366,23 @@ def _program(residual_fn, policy, has_aux):
             magnitude = _norm(rhs)
             return stream._replace(
                 phase=jnp.int32(_Phase.ARNOLDI),
-                basis=jnp.zeros_like(stream.basis)
-                .at[0]
-                .set(rhs / jnp.where(magnitude > 0, magnitude, 1.0)),
+                basis=jnp.concatenate(
+                    (
+                        (rhs / jnp.where(magnitude > 0, magnitude, 1.0))[None],
+                        jnp.zeros_like(stream.basis[1:]),
+                    )
+                ),
                 triangular=jnp.eye(dimension, dtype=dtype),
                 cosine=jnp.zeros_like(stream.cosine),
                 sine=jnp.zeros_like(stream.sine),
-                rhs=jnp.zeros_like(stream.rhs).at[0].set(magnitude),
+                rhs=jnp.concatenate((magnitude[None], jnp.zeros_like(stream.rhs[1:]))),
                 column=jnp.int32(0),
             )
 
         def initial_response(stream, value, tangent, observed):
             del tangent
+            if not has_aux:
+                observed = observed._replace(global_residual=_inf_norm(value))
             converged = _converged(value, observed, policy.tolerance)
             valid = _valid(value, observed)
             stream = start_cycle(stream._replace(value=value, info=observed), -value)
@@ -487,6 +492,8 @@ def _program(residual_fn, policy, has_aux):
 
         def search_response(stream, value, tangent, observed):
             del tangent
+            if not has_aux:
+                observed = observed._replace(global_residual=_inf_norm(value))
             accepted = _valid(value, observed) & (
                 0.5 * _dot(value, value)
                 <= 0.5 * _dot(stream.value, stream.value)
@@ -564,12 +571,12 @@ def _program(residual_fn, policy, has_aux):
                     jnp.zeros_like(state),
                 ),
             )
-            value, tangent, observed = jax.jvp(
+            value, linear_action, observed = jax.linearize(
                 lambda point: evaluate(point, operands),
-                (trial,),
-                (direction,),
+                trial,
                 has_aux=True,
             )
+            tangent = linear_action(direction)
             consumers = (
                 initial_response,
                 arnoldi_response,

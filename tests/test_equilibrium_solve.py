@@ -281,16 +281,26 @@ def test_constraint_residual_prevents_false_convergence():
 @pytest.mark.slow
 def test_map_body_occurs_once_in_optimized_scan():
     def marked(state, operands):
-        return jnp.sin(_map(state, operands))
+        with jax.named_scope("residual_body"):
+            return jnp.sin(_map(state, operands))
 
     def count(function, *args):
         executable = jax.jit(function).lower(*args).compile()
-        return len(
-            re.findall(r"^\s*(?:ROOT )?%\S+ = .* sine\(", executable.as_text(), re.M)
+        source = executable.as_text()
+        return sum(
+            bool(re.search(r'op_name="[^"]*/(?:jvp\()?residual_body\)?/sin"', line))
+            and " fusion(" not in line
+            for line in source.splitlines()
         )
 
     control = count(marked, START, OPERANDS) - count(_map, START, OPERANDS)
     assert control == 1
+    duplicate = count(
+        lambda state, ops: (marked(state, ops), marked(state + 0.1, ops)),
+        START,
+        OPERANDS,
+    )
+    assert duplicate == 2
     unmarked = count(
         lambda state, ops: solve.fixed_point(_map, state, ops), START, OPERANDS
     )

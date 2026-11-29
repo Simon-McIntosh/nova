@@ -64,16 +64,12 @@ REBUILT_RECEIPT_DIR = Path(
     "r-20261121T205405910971-mast-known-state-carriers-rebuilt/logs/receipts"
 )
 # grid_points -> (carrier file name, rebuild receipt name)
-GRID_CARRIERS = {
-    None: (
-        "1d2c4a2b2f448ab8f1ae981031bbaf85fe4ee87f8ed9606fe6847d0fc9f1e994.npz",
-        "stride-build.json",
-    ),
-    65: (
-        "75029bb0f932cd4f6f57aa145eb49a938e2b973393ce8ae90b27634b1f6c526d.npz",
-        "full-build.json",
-    ),
-}
+# The response carrier is indexed by circuit, not by mesh node, so both lattice
+# rungs read the same carrier and the same rebuild receipt.
+TRACE_CARRIER = (
+    "1d2c4a2b2f448ab8f1ae981031bbaf85fe4ee87f8ed9606fe6847d0fc9f1e994.npz",
+    "stride-build.json",
+)
 
 
 def _promotion_residuals(result: Any) -> dict[str, list[float]]:
@@ -143,7 +139,7 @@ def measure(grid_points: Any, promotions: int) -> dict[str, Any]:
     case, context = _mast_case_from_selection(
         SHOT_STORE, selected_row, qualification, grid_points=grid_points
     )
-    carrier_name, receipt_name = GRID_CARRIERS[grid_points]
+    carrier_name, receipt_name = TRACE_CARRIER
     response_cache, _carrier_evidence = _persisted_response_cache(
         CARRIER_STORE / carrier_name, REBUILT_RECEIPT_DIR / receipt_name
     )
@@ -185,16 +181,12 @@ def measure(grid_points: Any, promotions: int) -> dict[str, Any]:
     residuals = _promotion_residuals(result)
     trajectory = residuals["promotion_trajectory"]
     terminal = float(np.asarray(equilibrium.fixed_point.residual))
-    radial, vertical = np.shape(
-        np.asarray(profile.operator.connectivity_grid_axes()[2])
-    )
-    return {
+    report = {
         "arm": f"MAST {TRACE_SHOT}/{int(selected_row['slice_index'])} pure",
         "shot": TRACE_SHOT,
         "slice_index": int(selected_row["slice_index"]),
         "grid_points": grid_points,
         "grid_description": passive_case["mesh"]["kind"],
-        "grid_nodes": int(radial) * int(vertical),
         "promotion_budget": int(promotions),
         "solve_wall_seconds": round(solve_wall, 3),
         "receipt_wall_seconds": float(getattr(receipt, "wall_seconds", float("nan"))),
@@ -234,12 +226,44 @@ def measure(grid_points: Any, promotions: int) -> dict[str, Any]:
         "reached_criterion_in_production_budget": bool(
             terminal <= PRODUCTION_CRITERION and promotions <= NEWTON_STEPS
         ),
-        "resolved_defaults": (
-            receipt.resolved_defaults.to_dict()
-            if getattr(receipt, "resolved_defaults", None) is not None
-            else None
-        ),
     }
+
+    # Every diagnostic below is optional: a failure in one must not cost the
+    # solve's numbers, which were the only irreplaceable product of a run that
+    # took hours to execute.  A failed field records its exception instead.
+    errors: dict[str, str] = {}
+
+    def optional(label: str, compute: object, default: object = None) -> object:
+        try:
+            return compute()  # type: ignore[operator]
+        except Exception as error:  # noqa: BLE001
+            errors[label] = f"{type(error).__name__}: {error}"
+            return default
+
+    shape = optional(
+        "grid_shape",
+        lambda: tuple(
+            int(value) for value in profile.operator.connectivity_grid_axes()[2]
+        ),
+        (0, 0),
+    )
+    report["grid_nodes"] = int(shape[0]) * int(shape[1])
+    report["grid_shape"] = list(shape)
+    report["resolved_defaults"] = optional(
+        "resolved_defaults",
+        lambda: receipt.resolved_defaults.to_dict(),
+    )
+    report["map_trace"] = optional(
+        "map_trace",
+        lambda: [
+            float(value)
+            for value in np.asarray(result.trace, dtype=np.float64).reshape(-1)
+            if np.isfinite(value)
+        ],
+        [],
+    )
+    report["field_errors"] = errors
+    return report
 
 
 def jax_x64_enabled() -> bool:

@@ -17,6 +17,11 @@ R="${1:?usage: submit_ladder.sh <run-dir> <partition> [nodelist] [memory]}"
 PARTITION="${2:?missing partition}"
 NODELIST="${3:-}"
 MEMORY="${4:-64G}"
+shift 4 2>/dev/null || shift $#
+TARGET_ARGS=("$@")
+if ((${#TARGET_ARGS[@]} == 0)); then
+  TARGET_ARGS=(--ladder --promotions 12 --out "$R/ladder.json")
+fi
 W="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 PY=/home/ITER/mcintos/Code/nova/.venv/bin/python
 
@@ -42,15 +47,16 @@ export TMPDIR=/tmp JAX_PLATFORMS=cpu MPLCONFIGDIR=/tmp/mpl
 export PYTHONPATH="$W"
 unset UV_NO_SYNC UV_RUN_RECURSION_DEPTH
 cd "$W"
-"$PY" scripts/prototypes/stall_trace_at_head/measure_trace.py \
-  --ladder --promotions 12 --out "$R/ladder.json"
+# shellcheck disable=SC2086
+"$PY" scripts/prototypes/stall_trace_at_head/measure_trace.py $TARGET_STRING
 STATUS=$?
 printf 'EXIT=%s\n' "$STATUS"
 exit "$STATUS"
 INNER
 )
 
+TARGET_STRING=$(printf '%q ' "${TARGET_ARGS[@]}")
 sbatch --partition="$PARTITION" "${NODE_ARG[@]}" \
   --cpus-per-task=8 --mem="$MEMORY" --job-name=stall-ladder \
-  --output="$R/logs/ladder-${PARTITION}.log" \
-  --wrap="export R=$R W=$W PY=$PY; $PAYLOAD"
+  --output="$R/logs/ladder-${PARTITION}-$(date +%H%M%S).log" \
+  --wrap="export R=$R W=$W PY=$PY TARGET_STRING='$TARGET_STRING'; $PAYLOAD"

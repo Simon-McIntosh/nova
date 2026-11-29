@@ -9,7 +9,13 @@
     "scripts/iron_discrete_limbs/measure.py:334"
   ],
   "completed_at": "2026-11-29T16:36:00.479Z",
-  "dimension_dispositions": {},
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "folded",
+      "node": "repair-of-icm-discrete-limbs-fca6dcef61b8",
+      "recorded_at": "2026-11-29T17:03:36.203500+00:00"
+    }
+  },
   "dispatched_at": "2026-11-29T16:22:21Z",
   "findings": [
     {

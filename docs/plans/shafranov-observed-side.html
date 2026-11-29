@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
 <meta name="plan-north-star" content="ns-accurate-millisecond-gs">
-<meta name="plan-version" content="27">
-<meta name="plan-modified" content="2026-11-23">
+<meta name="plan-version" content="28">
+<meta name="plan-modified" content="2026-11-29">
 <meta name="plan-blocks" content="">
 <meta name="plan-standalone" content="The plan it unblocked, constraint-augmented-newton-krylov, is superseded; no open plan waits on the Shafranov observed side and it waits on none.">
 <meta name="plan-section-depends-on" content="{&quot;s3&quot;:[&quot;shafranov-observed-side#s1&quot;,&quot;shafranov-observed-side#s2&quot;,&quot;shafranov-observed-side#s4&quot;]}">
@@ -63,11 +63,11 @@
     nine constructions rather than two solves, and the receipt's 0 kernel calls per evaluation is a literal in
     the driver. Construct the blocks inside the operator build from the machine's cached radial and vertical
     field tuples, replace the reuse test with one counting kernel evaluations across two solves on one operator,
-    and commit the kernel counter so 76 at build and 0 per evaluation are measured in the tree.</p>
+    and commit the kernel counter so the build count and 0 per evaluation are measured in the tree.</p>
     <p><strong>Done when.</strong> A production solve on a MAST bank row carries the field blocks under the
     same cache path as the flux response, the two-solve test asserts zero kernel evaluations on the second, and
-    the receipt numbers come from the committed counter. The same test shows the counter is live: it reads the
-    nonzero build count (76 on the MAST row) during the operator build, and a second operator built for a changed
+    the receipt numbers come from the committed counter. The same test shows the counter is live: it reads a
+    nonzero build count during the operator build, which the receipt states as measured rather than checks against a constant, and a second operator built for a changed
     geometry, where reuse is defeated, records nonzero kernel evaluations.</p>
 
     <h2 id="s2">§2 — The grid route converges at order 1.1 where a fixed-weight cubic stencil should give two</h2>
@@ -110,8 +110,13 @@
     reference for the panel: EFIT's stored scalars are reproduced by a denominator radius near the boundary
     minor radius, so the panel compares on nova's convention and says so.</p>
     <p><strong>Done when.</strong> The constraint row carries no formula, and on the analytic state of the
-    Shafranov integral certificate the observed side reproduces the certificate's exact beta_p + l_i/2 to within
-    the certificate's own error at the production contour sampling. The six-row receipt states the observed column
+    Shafranov integral certificate the observed side reproduces the certificate's exact-field contour route (<code>analytic_route_value</code>,
+    1.51064) within 1e-5, three times the largest gap the certificate measured between the grid-imaged and
+    the exact field (2.8e-6), at the certificate's grid and contour sampling. The record states beside it the
+    certificate's 0.27485 offset of that route from the volume definition (<code>exact</code>, 1.23255): the
+    certificate traces it to the volume side's cell-centre identity residual, amplified about 7000 times
+    because twice the vertical moment nearly cancels the toroidal volume, so it is the volume-term plateau §4
+    owns and is reported, not gated. The six-row receipt states the observed column
     as the contour integral with the toroidal term's provenance per §4 and, on each row, beside EFIT's archived
     beta_p + l_i/2 with their difference, and the discriminator strip is regenerated on it with both null sets,
     wall and shared levels.</p>

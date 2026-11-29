@@ -25,8 +25,8 @@
   <title>Kernel Compile Barrier | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="149">
-<meta name="plan-modified" content="2026-11-24">
+<meta name="plan-version" content="150">
+<meta name="plan-modified" content="2026-11-29">
 </head>
 <body>
   <main class="plan-doc">
@@ -400,6 +400,9 @@
 </div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261124T073841662098-review-of-kcb-assembled-read-hessian-07e1fd2c7aa5" data-who="reckon-build" data-when="2026-11-24T07:48:33.103Z">
     <div class="r-comment-body"><p>Independent review of r-20261123T062959420490-kcb-assembled-read-hessian read at base 97ee1aad5e7e50f547bd4c8af899a2b7cf970118 and head 07e1fd2c7aa51cf75b79efad8b3521a176cdc416. Verdict: no blocking finding. The prior reuse finding is repaired — topology.py:2551 delegates containment to connectivity_boundary._points_inside_polygon and topology.py:2545 takes presence from polygon._packed_topology; reuse scores 20. The prior shared-helper finding is also repaired — the numerical reference now reduces kernel rows directly and test_primal_reference_excludes_shared_reduction fails if it routes through _field_rows. Scores goal_fidelity 20, evidence 19, scope_discipline 19, durability 19, fit 19, reuse 20. One non-blocking finding: the exact-symmetry assertion at test_read_hessian_assembly.py:262 is tautological because both off-diagonals are assigned the same `mixed` value at topology.py:2565-2572.</p></div>
+</div>
+<div class="r-comment" data-section="s9" data-id="c-run-r-20261123T062959420490-kcb-assembled-read-hessian" data-who="reckon-build" data-when="2026-11-24T07:38:22Z">
+    <div class="r-comment-body"><p>Reused the existing point-in-polygon and packed-topology owners for source density and replaced the shared primal reference with a direct kernel-row oracle. The complete repair baseline has 2 passes and the repaired head has 4 passes, with zero failures and no added ids; restored containment and shared-reference defects each fail the corresponding new check. At 200 targets the repaired Hessian/value/gradient maximum relative errors are 4.1266315467316982e-10, 9.1504807026559478e-16 and 1.2250737948978239e-11 against unchanged bounds 1e-9/1e-10/1e-10. Exact symmetry passes; lowering retains one packed instance, and the routing check sees one call to each shared owner.</p></div>
 </div>
 </section>
 </main>

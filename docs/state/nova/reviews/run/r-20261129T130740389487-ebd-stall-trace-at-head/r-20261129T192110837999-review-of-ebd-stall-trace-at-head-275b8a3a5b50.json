@@ -1,0 +1,140 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "assertion_review": [
+    {
+      "conditions_for_failure": "Fails if contraction.tail_contraction stops returning the geometric mean of the last nine ratios, or if the embedded August series is altered away from the report's values; reddens on a regression in contraction.py.",
+      "independence": "The embedded AUGUST_SERIES and the expected REPORTED_Q are separate constants, so the assertion is not a value compared against itself.",
+      "limit": "Guards only contraction.py and the embedded constant; it never runs the measurement driver.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:56-59"
+    },
+    {
+      "conditions_for_failure": "Fails if the log-projection formula in the test or a real contraction change moves the projected budget outside 425+/-10; reddens if tail_contraction regresses.",
+      "independence": "The expected 425 comes from the report, not from the series being tested.",
+      "limit": "Same limit: exercises constants and contraction.py, not measure_trace.py.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:62-68"
+    },
+    {
+      "conditions_for_failure": "Fails if a regenerated report's q_tail_nine disagrees with tail_contraction over its own trajectory, e.g. if measure_trace changed the window from 9 or the report were hand-edited.",
+      "independence": "Both sides are read from the same stored report that measure_trace.py wrote, so it is a record-consistency check rather than an independent check of the method.",
+      "limit": "Does not catch a driver that records only the last active-set trip, because the report and the recomputation agree on that wrong window.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:71-77"
+    },
+    {
+      "conditions_for_failure": "Fails if a regenerated head report shows reached_criterion_in_production_budget true or terminal_residual at/below the criterion.",
+      "independence": "Asserts recorded fields, not a value compared against the same input.",
+      "limit": "Enshrines the current recorded conclusion without testing whether the solve configuration is the one the goal names.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:80-83"
+    },
+    {
+      "conditions_for_failure": "Fails if reconcile_ladder reports all_checks_pass false or a projection at/below the budget.",
+      "independence": "Reads reconciliation.json written by a separate script, so it is independent of the assertion's own inputs.",
+      "limit": "Reconciliation only re-derives q from the same arrays, so a wrong window passes both sides.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:86-93"
+    }
+  ],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-11-29T19:34:09.435Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-ebd-stall-trace-at-head-275b8a3a5b50",
+      "recorded_at": "2026-11-29T19:53:24.169034+00:00"
+    }
+  },
+  "dispatched_at": "2026-11-29T19:21:42Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-ebd-stall-trace-at-head-275b8a3a5b50",
+      "recorded_at": "2026-11-29T19:53:23.937054+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/efit-baseline-demonstration/ebd-stall-trace-at-head.html",
+      "line": 3,
+      "severity": "blocking",
+      "text": "blocking: The headline says the head reaches 3.432e-4 'in the 12-promotion budget' and is '13.4x lower ... at the same promotion index' than August's 4.590e-3, but the recorded run attempted 192 promotions across 16 active-set trips (manifest artifacts head_attempted_promotions=192; fragment line 5 itself states 192) while the August diagnostic ran 12 promotions total; the two terminals are at different promotion indices, and 'starts 16.5x lower at the first promotion' compares the head's final-trip start (4.05e-4) against August's run start (6.70e-3). The factor-of-63 budget excess at line 6 is likewise computed against 12 rather than 192 (3.9x). The comparison must be stated at a common index or with the differing budgets made explicit before this record lands as evidence."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/measure_trace.py",
+      "line": 88,
+      "severity": "non-blocking",
+      "text": "non-blocking: _promotion_residuals builds promotion_trajectory as before[:1] plus the finite after-array, and both arrays hold only the final active-set trip's 12 entries while attempted_newton_promotions is 192; the recorded 'per-promotion' trajectory is therefore 12 of 192 promotions, so the plotted series and q are a tail window and the figure's 'Newton promotion' x-axis is not a solve-wide index. A full per-promotion trace (or an explicit statement that only the terminal window is recorded) is needed for the per-promotion deliverable to be complete."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/diagnose_solve.py",
+      "line": 42,
+      "severity": "non-blocking",
+      "text": "non-blocking: diagnose_solve.py imports GRID_CARRIERS from measure_trace, but measure_trace.py:69 defines TRACE_CARRIER and never defines GRID_CARRIERS, so the diagnostic raises ImportError on start and cannot be the tool the fragment describes."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py",
+      "line": 51,
+      "severity": "non-blocking",
+      "text": "non-blocking: the gate skips (green) when the run-directory JSON is absent, and every test reads stored numbers rather than exercising measure_trace.measure or plot_trace; a regression in the trajectory capture or in the projection would not redden this gate in a fresh checkout, so the suite does not durably guard the method it claims to read back."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "line": 29,
+      "severity": "non-blocking",
+      "text": "non-blocking: AUGUST_PROMOTION_RESIDUALS duplicates the August series already defined at replay_august_tail.py:32, so the figure and the negative control can drift apart if one copy is edited; the plot should import the single owner."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "none \u2014 no production module under nova/, benchmarks/, tests/ or apps/ imports or references scripts/prototypes/stall_trace_at_head/.",
+    "diff": "Read all 12 commits from d10fff46 to 275b8a3a5; they add 9 prototype scripts, 1 test, 1 evidence fragment and 1 figure, with no solver-default change, and every path is inside the declared scope.",
+    "done_when": "The done_when's three clauses map to the pytest gate at test_stall_trace_record.py plus the reconciliation; clause (2)'s matched mesh ladder is met only for the coarse 33-point rung (grid_nodes 1089), with the 65-point rung recorded as not measured at ebd-stall-trace-at-head.html:9.",
+    "goal": "The goal is to repeat the August stall trace at HEAD with per-promotion residual and tail contraction beside August q, plus a matched mesh ladder stating per arm whether 1e-8 is reached; the fragment ebd-stall-trace-at-head.html:3-6 reports the MAST 21978/35 pure arm at 3.432e-4, q=0.9862, and a 754-promotion projection that misses the criterion, so the arm-level verdict is delivered while the fine ladder rung and the exact August configuration are not.",
+    "manifest": "Read the reviewed manifest; it states status complete, records the gate command and the logs/stall-trace-record-gate.log (5 passed in 2.88s), the negative-control log, and a truthful outside_scope list, but its evidence_inputs misattributes the August series to 'the plan's quotation' when the numbers came from the off-tree crew report.",
+    "write_paths": "Read the manifest's declared paths; all 11 diff paths lie inside scripts/prototypes/stall_trace_at_head/, docs/evidence/fragments/efit-baseline-demonstration/, and docs/figures/efit-baseline-demonstration/, and no nova/ or benchmark source was touched."
+  },
+  "justifications": {
+    "durability": "test_stall_trace_record.py:51 skips green when the external run-dir JSON is absent and no test exercises measure_trace.py or plot_trace.py, so reverting the driver's trajectory capture (measure_trace.py:88) would leave the gate green.",
+    "evidence": "The gate at test_stall_trace_record.py:56-89 and reconciliation.json all_checks_pass=true record real numbers, but the matched ladder's fine rung was never measured and the fragment's '13.4x at the same promotion index' compares mismatched budgets.",
+    "fit": "The modules follow the surrounding prototype style and use mechanism names, but diagnose_solve.py:42 imports GRID_CARRIERS, which measure_trace.py:69 does not define.",
+    "goal_fidelity": "The stall-trace re-measurement and August comparison land at ebd-stall-trace-at-head.html:3-6, but the head ran the production active-set path to 192 attempted promotions (measure_trace.py:84) while August was a 12-promotion diagnostic, so 'repeat the exact trace' is only partly satisfied.",
+    "reuse": "No repository owner of a windowed geometric-mean tail contraction exists (nova/transport/coupled_window.py:1289 _contraction_estimate is a private single-step ratio, a different capability), but the August series is duplicated verbatim at replay_august_tail.py:32 and plot_trace.py:29.",
+    "scope_discipline": "Every path in the diff is inside the declared write paths and no solver default changed, per the commit-by-commit read from d10fff46 to 275b8a3a5."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the goal is to repeat the August stall trace at HEAD with per-promotion residual and tail q beside August and a matched mesh ladder stating whether 1e-8 is reached; ebd-stall-trace-at-head.html:3-6 reports MAST 21978/35 pure at 3.432e-4, q=0.9862 and a 754-promotion projection that misses, so the arm verdict is delivered but the fine ladder rung and the exact August configuration are not.\nVERDICT done_when: the three done_when clauses map to test_stall_trace_record.py and the reconciliation; clause (2)'s matched ladder is met for the coarse 33-point rung only, with the 65-point rung recorded not measured at ebd-stall-trace-at-head.html:9.\nVERDICT write_paths: read the manifest's declared paths; all 11 diff paths lie inside scripts/prototypes/stall_trace_at_head/, docs/evidence/fragments/efit-baseline-demonstration/ and docs/figures/efit-baseline-demonstration/.\nVERDICT manifest: read; it states complete, records the gate command and logs/stall-trace-record-gate.log (5 passed in 2.88s), the negative-control log, and a truthful outside_scope list, though evidence_inputs misattributes the August series to the plan's quotation.\nVERDICT diff: read all 12 commits from d10fff46 to 275b8a3a5; nine prototype scripts, one test, one fragment and one figure, no solver-default change, all inside the declared scope.\nVERDICT call_sites: none \u2014 no production module under nova/, benchmarks/, tests/ or apps/ references scripts/prototypes/stall_trace_at_head/.\nCALL_SITES: none\nSCORE goal_fidelity: 12\nJUSTIFICATION goal_fidelity: the re-measurement lands at ebd-stall-trace-at-head.html:3-6 but the head ran the active-set path to 192 promotions (measure_trace.py:84) against August's 12-promotion diagnostic.\nSCORE evidence: 10\nJUSTIFICATION evidence: test_stall_trace_record.py:56-93 and reconciliation.json record real numbers, but the fine ladder rung is unmeasured and the '13.4x at the same promotion index' compares mismatched budgets.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: every diff path is inside the declared write paths and no solver default changed across d10fff46..275b8a3a5.\nSCORE durability: 8\nJUSTIFICATION durability: test_stall_trace_record.py:51 skips green without the external JSON and no test exercises measure_trace.py:88, so the driver's trajectory capture is unguarded.\nSCORE fit: 16\nJUSTIFICATION fit: the modules follow the prototype idiom and use mechanism names, but diagnose_solve.py:42 imports a symbol measure_trace.py never defines.\nSCORE reuse: 14\nJUSTIFICATION reuse: no owner of a windowed geometric-mean tail contraction exists (nova/transport/coupled_window.py:1289 is a private single-step ratio), but the August series is duplicated at replay_august_tail.py:32 and plot_trace.py:29.\nFINDING docs/evidence/fragments/efit-baseline-demonstration/ebd-stall-trace-at-head.html:3 blocking: 'in the 12-promotion budget' and '13.4x lower at the same promotion index' compare a 192-promotion head terminal against a 12-promotion August terminal; the comparison must use a common index or state both budgets.\nFINDING scripts/prototypes/stall_trace_at_head/measure_trace.py:88 non-blocking: the recorded promotion trajectory is only the final active-set trip (12 of 192 promotions), so the plotted per-promotion series is a tail window, not the solve-wide trace.\nFINDING scripts/prototypes/stall_trace_at_head/diagnose_solve.py:42 non-blocking: GRID_CARRIERS is imported from measure_trace, which defines TRACE_CARRIER only, so the diagnostic raises ImportError.\nFINDING scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:51 non-blocking: the gate skips green when the run-dir JSON is absent and never exercises the measurement driver, so it does not durably guard the method.\nFINDING scripts/prototypes/stall_trace_at_head/plot_trace.py:29 non-blocking: the August series is duplicated from replay_august_tail.py:32 and can drift.\n",
+  "review_method": "Read-only source, evidence-fragment, figure, manifest and recorded-log review against the six-item checklist; no suite rerun and no mutation experiment. Re-ran nothing heavy; the node's own gate log and negative-control log were read at their recorded paths.",
+  "review_run_id": "r-20261129T192110837999-review-of-ebd-stall-trace-at-head-275b8a3a5b50",
+  "reviewed_base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+  "reviewed_head_sha": "275b8a3a5b50052f28ea7cd0fb80c585f196216a",
+  "reviewed_run_id": "r-20261129T130740389487-ebd-stall-trace-at-head",
+  "scores": {
+    "durability": 8,
+    "evidence": 10,
+    "fit": 16,
+    "goal_fidelity": 12,
+    "reuse": 14,
+    "scope_discipline": 19
+  },
+  "source_commits": [
+    "7f02f2c15",
+    "35fc88e1e",
+    "69b4d1be0",
+    "cd8758c5a",
+    "acd243ca6",
+    "598c5742c",
+    "e10c675ff",
+    "1eda707c6",
+    "b1c6639f2",
+    "88a95b35e",
+    "8eb5e4259",
+    "275b8a3a5"
+  ],
+  "status": "parsed",
+  "suite_evidence": {
+    "after_suite": null,
+    "baseline_suite": null,
+    "note": "The reviewed run was dispatched with the suite fence unarmed; its manifest records empty baseline_suite/after_suite fields, so added_failure_count is an integer zero with no failure ids, not a waived count."
+  },
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T20:00:43.538920+00:00",
+  "total": 79
+}

@@ -1,0 +1,57 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-11-29T19:22:28Z",
+  "figures": {
+    "docs/figures/efit-baseline-demonstration/ebd-stall-trace-at-head/residual-against-promotion.svg": {
+      "contrast": "Pass \u2014 dark text on white clears 12:1, both series clear 3:1, and the grey criterion rule reads against white; see the record's findings for the encoding note.",
+      "data_ink": "Pass \u2014 no fills, gradients or shading; two thin marked lines and a dotted criterion rule. Caveat: the traces occupy only the top quarter of the panel because the 1e-8 criterion fixes the floor.",
+      "decoration": "Pass \u2014 no gridlines, background fill or decorative styling; top and right spines removed.",
+      "label_collision": "Pass \u2014 no label is clipped or overlaps another label or the data; clipping appears only at the two edge data markers.",
+      "legibility": "Pass \u2014 axis labels, tick labels and the single frameless legend are crisp at the rendered size; the August dashed dark, head solid blue and dotted criterion are distinguishable without zooming.",
+      "table_form": "Pass \u2014 a trajectory against a threshold is naturally a plot; nothing tabular is drawn as an image."
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "id": "feff2e13e6e",
+      "line": 125,
+      "severity": "non-blocking",
+      "summary": "The 1e-8 criterion drawn here sets the axis floor five decades below the head trace (3.4e-4) and four below the August trace, so both series sit in the top quarter of the panel and render visually flat. The caption's central claim that the two curves are 'converging rather than one simply overtaking' rests on a slope difference of about 0.986 against 0.969 per promotion, which the rendered picture does not let a reader see; the magnitudes and the unreached criterion are both visible, and the caption states the rates in words, so the figure is honest but the rate comparison it motivates is only in the prose."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "id": "f0b8bd87ed1",
+      "line": 135,
+      "severity": "non-blocking",
+      "summary": "The x limits are pinned to the data's own span (0..12), so the first and last markers at promotions 0 and 12 are cut flat by the axes clip box and render as half markers at the left and right edges. Cosmetic: the points and their values remain readable."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "id": "f330916d523",
+      "line": 100,
+      "severity": "non-blocking",
+      "summary": "The August series is drawn in near-black #333333 with a dashed rule, the encoding the project's plot style reserves for a model or design line, while it is a measured baseline trace the style would normally carry in neutral grey. The legend names it and the caption calls it a retrace, so a reader is not misled; the finding is that the encoding says 'model' about a measurement."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261129T192158994262-review-of-ebd-stall-trace-at-head-275b8a3a5b50-figure",
+  "reviewed_base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+  "reviewed_head_sha": "275b8a3a5b50052f28ea7cd0fb80c585f196216a",
+  "reviewed_run_id": "r-20261129T130740389487-ebd-stall-trace-at-head",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass \u2014 near-black axis and tick text on white (about 12.6:1), the blue head trace and dark dashed August trace both clear 3:1, and the #888888 criterion rule reads at the produced grey against white.",
+    "data_ink": "Pass \u2014 the figure carries no fills, gradients or shading; the data are two thin marked lines and a 1.2 pt dotted criterion rule. Recorded as a caveat, not a failure: the traces occupy only the top quarter of a panel spanning about six decades, because the 1e-8 criterion fixes the floor.",
+    "decoration": "Pass \u2014 no gridlines, background fill or decorative styling; the top and right spines are removed, so only the two scales remain.",
+    "label_collision": "Pass \u2014 no text label is clipped or overlaps another label or the data; the legend sits in clear space above the panel, and the only clipping in the picture is at the two edge data markers, not on any label.",
+    "legibility": "Pass \u2014 the axis labels (16 pt), tick labels and the single frameless legend across the top are crisp at the rendered size, and the dashed dark August trace, the solid blue head trace and the dotted criterion are distinguishable without zooming.",
+    "table_form": "Pass \u2014 a promotion-indexed residual trajectory compared against a threshold is naturally a plot, and no tabular content is depicted as an image."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T19:31:29.276421+00:00",
+  "total": null
+}

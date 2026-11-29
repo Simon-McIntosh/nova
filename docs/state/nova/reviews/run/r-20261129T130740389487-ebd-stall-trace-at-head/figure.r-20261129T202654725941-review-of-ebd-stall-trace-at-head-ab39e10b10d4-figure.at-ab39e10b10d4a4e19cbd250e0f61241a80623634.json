@@ -1,7 +1,7 @@
 {
   "added_failure_count": 0,
   "added_failure_ids": [],
-  "completed_at": "",
+  "completed_at": "2026-11-29T20:31:54.204Z",
   "dispatched_at": "2026-11-29T20:27:25Z",
   "figures": {
     "docs/figures/efit-baseline-demonstration/ebd-stall-trace-at-head/residual-against-promotion.svg": {
@@ -16,28 +16,24 @@
   "findings": [
     {
       "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
-      "id": "f144412c22b",
       "line": 147,
       "severity": "non-blocking",
       "summary": "Drawing the 1e-8 criterion as an axhline pins the semilog y-axis to about six decades while the data span only the top two (head 4.5e-3 to 3.4e-4, August 6.7e-3 to 4.6e-3), so both series render in the top quarter of the panel and the rate difference the caption argues (q 0.986 head against 0.970 August) reads as a slope difference too shallow to see at full height."
     },
     {
       "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
-      "id": "fa371ff3e81",
       "line": 157,
       "severity": "non-blocking",
       "summary": "The x-limit starts at 0 with roughly 3% headroom only at the right, so the twelve-promotion August series is compressed into the first ~6% of the axis width and the promotion-0 marker is drawn against the left spine, leaving the August trace's per-promotion variation and its dash encoding unreadable at the rendered size."
     },
     {
       "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
-      "id": "fc03db17cc4",
       "line": 113,
       "severity": "non-blocking",
       "summary": "The legend label 'head, 33 point (16 active-set trips)' uses '33 point' to mean the 33-point stride lattice, but placed beside a 16-trip count a reader may take 33 as the number of plotted points; the lattice-versus-markers distinction is only in the caption."
     },
     {
       "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
-      "id": "f2c6532afe9",
       "line": 106,
       "severity": "non-blocking",
       "summary": "The August series is drawn near-black (#333333) with a dashed rule, the project plot-style encoding reserved for a model or design line, though it is a measured baseline trace; the legend names it and the caption calls it a replay, so no reader is misled, but the encoding says 'model' about a measurement."
@@ -59,6 +55,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-11-29T20:31:57.423280+00:00",
+  "timestamp": "2026-11-29T20:36:27.673866+00:00",
   "total": null
 }

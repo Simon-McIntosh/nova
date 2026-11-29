@@ -1,0 +1,97 @@
+<section id="read-hessian-merged-gate">
+  <h2>Merged-head gate for the assembled read Hessian</h2>
+  <p>The delivered run
+    <code>r-20261123T062959420490-kcb-assembled-read-hessian</code> was landed by
+    hand merge because its new test file
+    <code>tests/equilibrium/test_read_hessian_assembly.py</code> takes about two
+    hours per arm on the CPU backend, past the landing measure. This gate merges
+    the reviewed head <code>07e1fd2c7aa51cf75b79efad8b3521a176cdc416</code>
+    onto main and measures the merge directly.</p>
+
+  <h3 id="read-hessian-merged-gate-measure">Assembly measurements from the delivered run</h3>
+  <p>The delivered run replaces the differentiated flux Hessian with an
+    assembly from the packed kernel's field-derivative rows: divergence gives
+    <code>∂z Bz = −Br/r − ∂r Br</code> and Ampère gives
+    <code>∂r Bz = ∂z Br − μ₀Jφ</code>, completing the symmetric Hessian from the
+    value and gradient's shared moment-row arithmetic. Its paired cold CPU
+    compile (Sirius job <code>1341264</code>, 120 GiB, x64) compiles the
+    complete read without executing it:</p>
+  <table>
+    <thead><tr><th>Cells</th><th>Arm</th><th>Result</th><th>Wall [s]</th><th>Peak host RSS [GB]</th></tr></thead>
+    <tbody>
+      <tr><td>24</td><td>base</td><td>MemoryError: std::bad_alloc</td><td>3163.21</td><td>122.42</td></tr>
+      <tr><td>24</td><td>head</td><td>compiled</td><td>463.74</td><td>19.75</td></tr>
+      <tr><td>132</td><td>base</td><td>SIGSEGV; exit 139</td><td>not retained</td><td>122.44</td></tr>
+      <tr><td>132</td><td>head</td><td>compiled</td><td>439.70</td><td>16.44</td></tr>
+    </tbody>
+  </table>
+  <p>The differentiated base is killed at 24 cells (122.42 GB peak) while the
+    assembled head compiles there at 19.75 GB and at 132 cells at 16.44 GB.
+    Numerical agreement over 200 generic targets on the 24-cell diverted
+    fixture (job <code>1342820</code> at test revision
+    <code>09c124e51</code>, <strong>2 passed in 6,547.25 s</strong>,
+    <code>EXIT=0</code>) records a maximum Hessian relative error
+    <code>4.1266383450376652e-10</code> against the <code>1e-9</code> bound, a
+    maximum value error <code>9.6753246559252636e-16</code> and a maximum
+    gradient error <code>1.2250737948978237e-11</code>, each against the
+    <code>1e-10</code> bound, with exact mixed-derivative symmetry. The
+    containment-owner repair at product revision
+    <code>f4c645453</code> (job <code>1343327</code>) re-measures the same
+    bounds at <code>4.1266315467316982e-10</code>,
+    <code>9.1504807026559478e-16</code> and
+    <code>1.2250737948978239e-11</code> with <strong>4 passed</strong>.</p>
+
+  <h3 id="read-hessian-merged-gate-gate">Merged-head gate</h3>
+  <p>The reviewed head was merged with
+    <code>git merge --no-ff --no-autostash</code> onto main
+    <code>d3efe35aea1e8426a3367661a4c6c6c918e7a611</code>, producing merge
+    <code>dbac299c549beb0d8b545d3ca728601bc1810839</code>; the merge was clean.
+    The gate is the new file plus the six existing test files that exercise
+    <code>BiotMomentCoupling</code>, measured at both revisions.</p>
+  <p>The new file passes at the merge in one pytest process: Sirius job
+    <code>1349134</code> records <strong>4 passed in 5,734.75 s</strong> and
+    <code>EXIT=0</code> at <code>dbac299c</code>, so every test of
+    <code>test_read_hessian_assembly.py</code> passes at the merged head.</p>
+  <p>The six shared files produce byte-identical outcomes at main
+    <code>d3efe35ae</code> and merged <code>dbac299c</code> (Sirius job
+    <code>1348906</code>, each file run in its own fresh process at each
+    revision so one failure cannot mask another):</p>
+  <table>
+    <thead><tr><th>File</th><th>Main <code>d3efe35ae</code></th><th>Merged <code>dbac299c</code></th></tr></thead>
+    <tbody>
+      <tr><td>test_moment_field_hessian.py</td><td>9 passed</td><td>9 passed</td></tr>
+      <tr><td>test_topology_read.py</td><td>6 failed, 28 passed, 3 skipped, 7 errors</td><td>same ids</td></tr>
+      <tr><td>test_bounded_point_program.py</td><td>1 passed</td><td>1 passed</td></tr>
+      <tr><td>test_field_derivative_outputs.py</td><td>10 passed</td><td>10 passed</td></tr>
+      <tr><td>test_polygon_edge_line_tangent.py</td><td>4 passed</td><td>4 passed</td></tr>
+      <tr><td>test_operand_cache.py</td><td>killed after 5 passed</td><td>same point</td></tr>
+    </tbody>
+  </table>
+  <p>Because the two revisions' failure and error id sets are identical, the
+    merge adds <strong>no failure ids</strong> and the gate passes. The
+    absolute <code>test_topology_read.py</code> failures and the
+    <code>test_operand_cache.py</code> kill are pre-existing and do not move
+    with the merge. They are largely scaffolding under the measurement's
+    <code>git archive</code> extraction: the tree has no <code>.git</code>, so
+    the <code>kernel_compile_budget</code> fixture's
+    <code>git rev-parse HEAD</code> returns 128 (seven setup errors), and the
+    operand cache cannot write its <code>/work/.../values</code> pending file
+    on the fenced read-only tree, alongside one <code>git-archive</code>-tree
+    timeout; two further assertions
+    (<code>test_traced_read_limited_quadratic</code> and
+    <code>test_kernel_backed_read_traces_each_stage_once</code>) reproduce
+    identically at both revisions and are reported here as pre-existing, not
+    merge regressions.</p>
+  <p>The brief's single-invocation form of the gate (Sirius job
+    <code>1348723</code>, one process spanning all seven and all six files)
+    aborted with <code>SIGABRT</code> in an XLA CPU compile at both revisions
+    before reaching a pytest summary, under memory accumulated from the
+    preceding compiles. The fresh-process per-file comparison is therefore the
+    authoritative instrument, and its identity across revisions is what the
+    verdict rests on.</p>
+  <p>Logs: <code>~/.config/reckon/crew/runs/r-20261129T131048022501-read-hessian-merged-gate/newfile-merged.log</code>
+    (new file at the merge), <code>diag-main-*.log</code> and
+    <code>diag-merged-*.log</code> (the six shared files at each revision),
+    and <code>merged.log</code>/<code>main.log</code> (the aborting
+    single-invocation attempt).</p>
+</section>

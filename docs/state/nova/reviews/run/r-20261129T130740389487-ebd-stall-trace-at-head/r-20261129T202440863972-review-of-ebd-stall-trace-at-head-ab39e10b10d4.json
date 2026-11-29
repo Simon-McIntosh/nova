@@ -4,6 +4,14 @@
   "call_sites": [],
   "completed_at": "2026-11-29T20:33:48.126Z",
   "dispatched_at": "2026-11-29T20:26:25Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-11-29T20:55:06.127622+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261129T130740389487-ebd-stall-trace-at-head"
+    }
+  },
   "findings": [
     {
       "file": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py",

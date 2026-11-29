@@ -25,7 +25,7 @@
   <title>Iron Core Magnetisation | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="165">
+<meta name="plan-version" content="166">
 <meta name="plan-modified" content="2026-11-29">
 </head>
 <body>
@@ -1037,16 +1037,19 @@ reuse 16), added_failure_count 0, five non-blocking findings.</p></div>
 </div>
 <div class="r-comment" data-section="s8" data-id="c-run-r-20261129T162146087453-review-of-icm-discrete-limbs-fca6dcef61b8" data-who="reckon-build" data-when="2026-11-29T16:36:00.479Z">
     <div class="r-comment-body"><p>Independent review of the delta 661b8431187b..fca6dcef61b8 attached as a parsed record.
-Verdict: the five findings of the previous review are all acted on — the fragment&#x27;s
+Verdict: the five findings of the previous review are all acted on — the fragment's
 misattributed near-edge margins and its mixed-window table row are rewritten, the after
 arm is now a genuine run from its own git-archive tree, the duplicated atomic saver is
 replaced by an import from scripts/iron_limb_production/outline.py, and the figure exists and renders.
-Clause (2)&#x27;s claim holds: I reconciled 45 of 45 window radii within 2 %, median 1.740/1.751 %,
+Clause (2)'s claim holds: I reconciled 45 of 45 window radii within 2 %, median 1.740/1.751 %,
 worst 1.827/1.833 %, dipole ratios 0.9799 as built and 0.99964 at axis radius, and the
 smear control at exactly 0.0 T, against summary.json at discrete-limbs-013. Three non-blocking
-findings remain: figure.py&#x27;s verify omits legend text and duplicates check_labels, the brick
+findings remain: figure.py's verify omits legend text and duplicates check_labels, the brick
 test docstring states factor 1.32 where 11/6 = 1.833, and the cell_values copy assertion cannot
 fail on its integer fixture.</p></div>
+</div>
+<div class="r-comment" data-section="s8" data-id="c-run-r-20261129T170310840810-review-of-icm-discrete-limbs-fc30f226cee3-figure" data-who="reckon-build" data-when="2026-11-29T17:07:25.674Z">
+    <div class="r-comment-body"><p>Figure review of r-20261114T144531369043-icm-discrete-limbs at head fc30f226: the rendered discrete-limbs figure reads cleanly; all six rubric items pass, with one non-blocking overlap finding on the right panel&#x27;s two near-coincident series.</p></div>
 </div>
 </section>
 </main>

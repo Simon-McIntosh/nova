@@ -1,0 +1,39 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "A figure review runs no suite; no test result is claimed.",
+  "attachments_read": [
+    "image-0.png"
+  ],
+  "completed_at": "2026-11-29T17:07:25.674Z",
+  "dispatched_at": "2026-11-29T17:03:37Z",
+  "figure": "docs/figures/iron-core-magnetisation/icm-discrete-limbs/discrete-limbs.svg",
+  "findings": [
+    {
+      "file": "scripts/iron_discrete_limbs/figure.py",
+      "line": 78,
+      "severity": "non-blocking",
+      "summary": "The right panel plots the Z = 0 series (blue) first and the Z = 0.6 m series (purple) second at the same 2.6 pt stroke, so the purple stroke covers the blue: a pixel count of this render gives 1435 purple pixels against 234 blue in the right panel, the blue surviving only as faint fringes. The two heights differ by ~0.05 percentage points across the window, so the reader sees essentially one curve where the legend names two and cannot read the Z = 0 series separately. The record's claim that both heights sit inside the 2 % band stays legible, and the caption already states the 1.54-1.83 % range, so this does not stop a reader; drawing one series dashed would make the second visible. Non-blocking."
+    }
+  ],
+  "project": "nova",
+  "review_node": "review-of-icm-discrete-limbs-fc30f226cee3-figure",
+  "review_run_id": "r-20261129T170310840810-review-of-icm-discrete-limbs-fc30f226cee3-figure",
+  "reviewed_base_sha": "b62734cdf482fa9bf8963412ef0bd5505f84b668",
+  "reviewed_head_sha": "fc30f226cee3e0ba7c24d04e94e457588856c2cd",
+  "reviewed_run_id": "r-20261114T144531369043-icm-discrete-limbs",
+  "reviewer": "figure review of the rendered PNG attached to this run (image-0.png), judged from the rendered pixels only",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Passes. Legend entries and axis text render in near-black on white; the grey used for the between-limbs line sample and the dotted rules is a data/limit mark, not text. No low-contrast text observed in the render.",
+    "data_ink": "Passes. Both panels are thin line plots on a white canvas with no fills, gradients or shading. The only non-data ink is the limb-box rule and the +/-2 % band rules, each marking a stated criterion rather than decorating.",
+    "decoration": "Passes. No gradient, background fill, gridline or shadow anywhere; the figure sets a white face and removes the top and right spines on both panels, leaving only the axes that carry a scale.",
+    "label_collision": "Passes. All content sits inside the 1400x600 canvas; both legends are placed above their panels and clear of the data, so no legend, tick label or axis label overlaps another or the curves. The figure is checked by the certificate-panel label check before it is written.",
+    "legibility": "The left panel reads at a glance: two curves labelled by the legend above it (behind a limb, between limbs), a decade-log y-axis (0.1/1/10 mT), the limb box edge marked by a dotted rule at ~6.0 m, and the behind/between separation widening toward the coil edge. The right panel's band conclusion is readable (both heights sit under the dotted +2 % rule). One limitation stated in the finding below: the right panel's two heights are drawn on top of one another, so a reader sees essentially one curve where the legend names two (this render: 1435 purple px against 234 blue px in the right panel). Non-blocking, since the caption gives the 1.54-1.83 % range the band claim rests on.",
+    "table_form": "Passes. Both panels plot a continuous quantity against major radius (iron |B| versus R, and the vertical relative difference versus R). The figure carries the shape a table does not: a behind/between ratio decaying toward parity and a residual that is flat in R and inside the band everywhere."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T17:38:26.118548+00:00",
+  "total": null
+}

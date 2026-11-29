@@ -1,0 +1,63 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's own arm logs: baseline_suite (b62734cdf482fa9bf8963412ef0bd5505f84b668) records '22 passed, 1 warning in 115.24s (0:01:55)' and EXIT=0 with failure_ids [], and after_suite (360978980320561f192e0eeb546a92b1010d1ae0) records '36 passed, 5 warnings in 121.16s (0:02:01)' and EXIT=0 with failure_ids []; the set difference is empty (0).",
+  "call_site_count": 1,
+  "call_sites": [
+    "scripts/iron_discrete_limbs/figure.py:110"
+  ],
+  "completed_at": "",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-11-29T17:02:52Z",
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/figure.py",
+      "id": "f7d7dec3f4a",
+      "line": "211",
+      "severity": "non-blocking",
+      "text": "non-blocking: two check_labels owners now coexist in the repository \u2014 scripts/iron_operator_bound/figure.py:211 (clipping and overlap only, raises SystemExit) and scripts/prototypes/certificate_rows_remeasure/certificate_panel.py:76 (the same plus a sits-on-panel-data refusal, raises ValueError); the repair imports the certificate_panel copy, which is the stricter one, but the duplicate capability is left in place and consolidation is outside this node's write scope."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "scripts/iron_discrete_limbs/figure.py:110 is the only production caller of the newly imported check_labels (draw() is reached through the module's __main__); the tests exercise check_labels directly but are not production sites.",
+    "diff": "read fca6dcef61b8..fc30f226cee3 commit by commit (4 commits); 360978980 imports certificate_panel.check_labels into figure.py, replaces in-axes annotations with legends above each panel, corrects the brick guard docstring from 1.32 to 11/6 = 1.833 and rewrites the cell-value test to pin the copy, and 7aa452b87/f5bd5fac2/fc30f226c add the repair-round gate rows and correct their wording; all 5 paths are within the goal's named set.",
+    "done_when": "done_when asks (1) phi-resolved midplane |B| behind and between limbs from the coil edge to 6 m, (2) toroidal average within 2 % of the axisymmetric result beyond 2 m, and (3) the decision's dimensions plus a zero-smear control above round-off; docs/evidence/fragments/iron-core-magnetisation/icm-discrete-limbs.html:26-33 and :239-258 report all three and the gate arms, and the delta changes only commentary and gate rows, not the numbers.",
+    "goal": "the node goal is the six discrete WEST limbs magnetised from their real section with |B| behind/between and a toroidal average; the gained commits answer the prior review's reuse finding in scripts/iron_discrete_limbs/figure.py and re-record the gate arms without altering the measurement.",
+    "manifest": "read; status complete, it names jobs 1339630 and 1349030 and both arm logs; baseline_suite b62734cdf is EXIT 0 with 22 passed and failure_ids [], after_suite 360978980 is EXIT 0 with 36 passed and failure_ids [], and the headline numbers I re-checked against discrete-limbs-013 summary.json agree.",
+    "write_paths": "the declared paths are the evidence fragment and docs/figures/iron-core-magnetisation/icm-discrete-limbs; the gained commits' five paths (fragment, figure.py, SVG, and the two test files) are all inside the goal's named set and the prior review's folded finding, and no unrelated file is touched."
+  },
+  "justifications": {
+    "durability": "tests/test_iron_discrete_limbs.py:93 asserts figure.py's check_labels is certificate_panel's, :105 asserts a legend at loc=center raises ValueError 'sits on the panel data', and :85 asserts the reduction does not share memory with a float64 input; negative-control-figure.log (3 failed) and negative-control-cell-values.log (1 failed) go red when the repairs are reverted.",
+    "evidence": "the manifest's two arms ran from separate git-archive trees (job 1349030) at b62734cdf (22 passed, EXIT=0) and 360978980 (36 passed, EXIT=0), and I reproduced the committed SVG by rendering scripts/iron_discrete_limbs/figure.py at fc30f226c against discrete-limbs-013 summary.json \u2014 EXIT=0, byte-identical but for the dc:date and matplotlib marker ids.",
+    "fit": "scripts/iron_discrete_limbs/figure.py:33-122 follows the repo script idiom, reuses nova.media.ink trace_axes and the certificate panels' check_labels, and no symbol or comment carries a plan label; the brick guard docstring at tests/test_brick_evaluator_scale.py:7 now states 11/6 = 1.833.",
+    "goal_fidelity": "scripts/iron_discrete_limbs/figure.py:110 calls the shared check_labels and :68-73 names every mark by a legend above its panel, exactly answering the reuse finding while leaving the \u00a78 measurement and its reported numbers unchanged.",
+    "reuse": "figure.py:20-23 imports check_labels from scripts/prototypes/certificate_rows_remeasure/certificate_panel.py:76 rather than defining a third copy, so the addition extends the existing owner; the older duplicate at scripts/iron_operator_bound/figure.py:211 is pre-existing and left unconsolidated.",
+    "scope_discipline": "every path in fca6dcef6..fc30f226c is one of the five the goal names (fragment, figure.py, SVG, tests/test_brick_evaluator_scale.py, tests/test_iron_discrete_limbs.py), and the full node diff's out-of-declared-path scripts were the prior review's already-scored scope."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is the six discrete WEST limbs magnetised from their real section with |B| behind/between and a toroidal average; the gained commits answer the prior review's reuse finding in scripts/iron_discrete_limbs/figure.py and re-record the gate arms without altering the measurement.\nVERDICT done_when: done_when asks (1) phi-resolved midplane |B| behind and between limbs from the coil edge to 6 m, (2) toroidal average within 2 % of the axisymmetric result beyond 2 m, and (3) the decision's dimensions plus a zero-smear control above round-off; docs/evidence/fragments/iron-core-magnetisation/icm-discrete-limbs.html:26-33 and :239-258 report all three and the gate arms, and the delta changes only commentary and gate rows, not the numbers.\nVERDICT write_paths: the declared paths are the evidence fragment and docs/figures/iron-core-magnetisation/icm-discrete-limbs; the gained commits' five paths (fragment, figure.py, SVG, and the two test files) are all inside the goal's named set and the prior review's folded finding, and no unrelated file is touched.\nVERDICT manifest: read; status complete, it names jobs 1339630 and 1349030 and both arm logs; baseline_suite b62734cdf is EXIT 0 with 22 passed and failure_ids [], after_suite 360978980 is EXIT 0 with 36 passed and failure_ids [], and the headline numbers I re-checked against discrete-limbs-013 summary.json agree.\nVERDICT diff: read fca6dcef61b8..fc30f226cee3 commit by commit (4 commits); 360978980 imports certificate_panel.check_labels into figure.py, replaces in-axes annotations with legends above each panel, corrects the brick guard docstring from 1.32 to 11/6 = 1.833 and rewrites the cell-value test to pin the copy, and 7aa452b87/f5bd5fac2/fc30f226c add the repair-round gate rows and correct their wording; all 5 paths are within the goal's named set.\nCALL_SITES: scripts/iron_discrete_limbs/figure.py:110\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: scripts/iron_discrete_limbs/figure.py:110 calls the shared check_labels and :68-73 names every mark by a legend above its panel, exactly answering the reuse finding while leaving the \u00a78 measurement and its reported numbers unchanged.\nSCORE evidence: 18\nJUSTIFICATION evidence: the manifest's two arms ran from separate git-archive trees (job 1349030) at b62734cdf (22 passed, EXIT=0) and 360978980 (36 passed, EXIT=0), and I reproduced the committed SVG by rendering scripts/iron_discrete_limbs/figure.py at fc30f226c against discrete-limbs-013 summary.json \u2014 EXIT=0, byte-identical but for the dc:date and matplotlib marker ids.\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: every path in fca6dcef6..fc30f226c is one of the five the goal names (fragment, figure.py, SVG, tests/test_brick_evaluator_scale.py, tests/test_iron_discrete_limbs.py), and the full node diff's out-of-declared-path scripts were the prior review's already-scored scope.\nSCORE durability: 17\nJUSTIFICATION durability: tests/test_iron_discrete_limbs.py:93 asserts figure.py's check_labels is certificate_panel's, :105 asserts a legend at loc=center raises ValueError 'sits on the panel data', and :85 asserts the reduction does not share memory with a float64 input; negative-control-figure.log (3 failed) and negative-control-cell-values.log (1 failed) go red when the repairs are reverted.\nSCORE fit: 17\nJUSTIFICATION fit: scripts/iron_discrete_limbs/figure.py:33-122 follows the repo script idiom, reuses nova.media.ink trace_axes and the certificate panels' check_labels, and no symbol or comment carries a plan label; the brick guard docstring at tests/test_brick_evaluator_scale.py:7 now states 11/6 = 1.833.\nSCORE reuse: 18\nJUSTIFICATION reuse: figure.py:20-23 imports check_labels from scripts/prototypes/certificate_rows_remeasure/certificate_panel.py:76 rather than defining a third copy, so the addition extends the existing owner; the older duplicate at scripts/iron_operator_bound/figure.py:211 is pre-existing and left unconsolidated.\nFINDING scripts/iron_operator_bound/figure.py:211 non-blocking: two check_labels owners now coexist in the repository \u2014 scripts/iron_operator_bound/figure.py:211 (clipping and overlap only, raises SystemExit) and scripts/prototypes/certificate_rows_remeasure/certificate_panel.py:76 (the same plus a sits-on-panel-data refusal, raises ValueError); the repair imports the certificate_panel copy, which is the stricter one, but the duplicate capability is left in place and consolidation is outside this node's write scope.\n",
+  "review_node": "review-of-icm-discrete-limbs-fc30f226cee3",
+  "review_run_id": "r-20261129T170213472151-review-of-icm-discrete-limbs-fc30f226cee3",
+  "reviewed_base_sha": "fca6dcef61b812fb4f3c5f213d0f2d7b1cb7aa6e",
+  "reviewed_head_sha": "fc30f226cee3e0ba7c24d04e94e457588856c2cd",
+  "reviewed_run_id": "r-20261114T144531369043-icm-discrete-limbs",
+  "reviewer": {
+    "backend": "clive",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261129T170213472151-review-of-icm-discrete-limbs-fc30f226cee3"
+  },
+  "scores": {
+    "durability": 17,
+    "evidence": 18,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 18,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T17:38:14.877026+00:00",
+  "total": 106
+}

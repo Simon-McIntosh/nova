@@ -22,6 +22,7 @@ import argparse
 import json
 import subprocess
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 import jax
@@ -133,6 +134,7 @@ def _selected_row(shot: Any) -> tuple[dict[str, Any], dict[str, Any]]:
 
 
 def measure(grid_points: Any, promotions: int) -> dict[str, Any]:
+    started = perf_counter()
     configure_dtypes()
     if not jax_x64_enabled():
         raise RuntimeError("configure_dtypes did not enable float64")
@@ -150,6 +152,12 @@ def measure(grid_points: Any, promotions: int) -> dict[str, Any]:
     )
     seed = jnp.asarray(passive_case["state"])
     target_current = abs(float(passive_case["reference"]["plasma_current_a"]))
+    print(
+        f"STAGE prepared arm={TRACE_SHOT}/{selected_row['slice_index']} "
+        f"grid={grid_points} elapsed={perf_counter() - started:.1f}s",
+        flush=True,
+    )
+    solve_started = perf_counter()
     receipt = _solve_pure(
         profile,
         seed,
@@ -160,7 +168,14 @@ def measure(grid_points: Any, promotions: int) -> dict[str, Any]:
         ),
         promotions=promotions,
     )
+    solve_wall = perf_counter() - solve_started
     equilibrium = receipt.equilibrium
+    print(
+        f"STAGE solved arm={TRACE_SHOT}/{selected_row['slice_index']} "
+        f"grid={grid_points} solve_wall={solve_wall:.1f}s "
+        f"elapsed={perf_counter() - started:.1f}s",
+        flush=True,
+    )
     result = equilibrium.fixed_point
     reason_value = int(np.asarray(receipt.termination_reason))
     try:
@@ -181,6 +196,9 @@ def measure(grid_points: Any, promotions: int) -> dict[str, Any]:
         "grid_description": passive_case["mesh"]["kind"],
         "grid_nodes": int(radial) * int(vertical),
         "promotion_budget": int(promotions),
+        "solve_wall_seconds": round(solve_wall, 3),
+        "receipt_wall_seconds": float(getattr(receipt, "wall_seconds", float("nan"))),
+        "compilation_cache_hit": bool(getattr(receipt, "compilation_cache_hit", False)),
         "production_budget": NEWTON_STEPS,
         "criterion": PRODUCTION_CRITERION,
         "attempted_promotions": int(np.asarray(result.attempted_newton_promotions)),

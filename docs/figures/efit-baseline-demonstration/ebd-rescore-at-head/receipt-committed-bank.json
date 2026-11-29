@@ -1,0 +1,846 @@
+{
+  "artifact": "fixed-cohort EFIT baseline demonstration score",
+  "contract": "banked-inclusive-three-gate-contract",
+  "diiid": {
+    "declared_row_count": 5,
+    "rows": [
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.008932295297471016,
+        "comparison_failures": [],
+        "converged": false,
+        "finite": true,
+        "identity": {
+          "frame": 179,
+          "shot": "d3d_shot_00000c4a7b.parquet"
+        },
+        "saddle_distance_m": 0.013890953627546337,
+        "terminal_residual": 0.00015265370036428796
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": true,
+        "finite": true,
+        "identity": {
+          "frame": 44,
+          "shot": "d3d_shot_0003ff34e7.parquet"
+        },
+        "saddle_distance_m": 0.4643909881018086,
+        "terminal_residual": 8.465386334067015e-11
+      },
+      {
+        "class_agreement": null,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "solve_exception_before_geometry"
+        ],
+        "converged": false,
+        "finite": false,
+        "identity": {
+          "frame": 144,
+          "shot": "d3d_shot_001554e054.parquet"
+        },
+        "saddle_distance_m": null,
+        "terminal_residual": null
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.008643875295477771,
+        "comparison_failures": [],
+        "converged": false,
+        "finite": true,
+        "identity": {
+          "frame": 146,
+          "shot": "d3d_shot_002495e835.parquet"
+        },
+        "saddle_distance_m": 0.02461960705692207,
+        "terminal_residual": 0.0002471010342651418
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": false,
+        "finite": true,
+        "identity": {
+          "frame": 137,
+          "shot": "d3d_shot_0040ca9bdc.parquet"
+        },
+        "saddle_distance_m": 0.01900922443223472,
+        "terminal_residual": 0.0004298867763992886
+      }
+    ]
+  },
+  "gates": {
+    "closed_boundary_symmetric_rms": {
+      "contributing_rows": [
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "eligible_converged_class_agreement",
+          "value": 0.033713863753380494
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "eligible_converged_class_agreement",
+          "value": 0.03371386375337702
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "eligible_converged_class_agreement",
+          "value": 0.02918379939897571
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "eligible_converged_class_agreement",
+          "value": 0.029183799398975092
+        }
+      ],
+      "excluded_rows": [
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "non_converged;comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "non_converged;comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "non_converged;comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "non_converged;comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "frame": 179,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_00000c4a7b.parquet"
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "frame": 44,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_0003ff34e7.parquet"
+          },
+          "reason": "comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "frame": 144,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_001554e054.parquet"
+          },
+          "reason": "class_agreement_unavailable;non_converged;non_finite_receipt;comparison_operand_failure:solve_exception_before_geometry;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "frame": 146,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_002495e835.parquet"
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "frame": 137,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_0040ca9bdc.parquet"
+          },
+          "reason": "non_converged;comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        }
+      ],
+      "measured": {
+        "declared_denominator": 17,
+        "eligible_row_count": 4,
+        "worst_closed_boundary_symmetric_rms_m": 0.033713863753380494
+      },
+      "passes": false,
+      "threshold": {
+        "maximum_inclusive_m": 0.55
+      }
+    },
+    "declared_row_saddle_distance": {
+      "contributing_rows": [
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.02565262166261168
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.025652621662611286
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.028621178073144283
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.03418467947883132
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.02150353955888829
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.02178165965889985
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.05297230436758437
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.01871134493743362
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.02472594435520049
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.024650131420501434
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.028048380708132828
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.02804838070813235
+        },
+        {
+          "identity": {
+            "frame": 179,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_00000c4a7b.parquet"
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.013890953627546337
+        },
+        {
+          "identity": {
+            "frame": 44,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_0003ff34e7.parquet"
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.4643909881018086
+        },
+        {
+          "identity": {
+            "frame": 146,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_002495e835.parquet"
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.02461960705692207
+        },
+        {
+          "identity": {
+            "frame": 137,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_0040ca9bdc.parquet"
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.01900922443223472
+        }
+      ],
+      "excluded_rows": [
+        {
+          "identity": {
+            "frame": 144,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_001554e054.parquet"
+          },
+          "reason": "saddle_distance_unavailable",
+          "value": null
+        }
+      ],
+      "measured": {
+        "declared_denominator": 17,
+        "worst_saddle_distance_m": 0.4643909881018086
+      },
+      "passes": false,
+      "threshold": {
+        "maximum_inclusive_m": 0.04
+      }
+    },
+    "mast_class_agreement": {
+      "contributing_rows": [
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "class_agreement",
+          "value": true
+        }
+      ],
+      "excluded_rows": [],
+      "measured": {
+        "agreement_count": 12,
+        "declared_denominator": 12
+      },
+      "passes": true,
+      "threshold": {
+        "declared_denominator": 12,
+        "minimum_inclusive": 7
+      }
+    }
+  },
+  "inputs": {
+    "diiid": {
+      "declared_identities": [
+        {
+          "frame": 179,
+          "shot": "d3d_shot_00000c4a7b.parquet"
+        },
+        {
+          "frame": 44,
+          "shot": "d3d_shot_0003ff34e7.parquet"
+        },
+        {
+          "frame": 144,
+          "shot": "d3d_shot_001554e054.parquet"
+        },
+        {
+          "frame": 146,
+          "shot": "d3d_shot_002495e835.parquet"
+        },
+        {
+          "frame": 137,
+          "shot": "d3d_shot_0040ca9bdc.parquet"
+        }
+      ],
+      "path": "docs/figures/diiid-forward-onboarding/forward-gs-2026-11/forward_gs_receipt.json",
+      "sha256": "6d0647ea271e9b4f73eb21733e78006f2a009efdf2accb44917746b1b2767572"
+    },
+    "mast": {
+      "declared_identities": [
+        {
+          "arm": "pure",
+          "shot": 21978,
+          "slice_index": 35
+        },
+        {
+          "arm": "mixed",
+          "shot": 21978,
+          "slice_index": 35
+        },
+        {
+          "arm": "pure",
+          "shot": 21983,
+          "slice_index": 35
+        },
+        {
+          "arm": "mixed",
+          "shot": 21983,
+          "slice_index": 35
+        },
+        {
+          "arm": "pure",
+          "shot": 21985,
+          "slice_index": 51
+        },
+        {
+          "arm": "mixed",
+          "shot": 21985,
+          "slice_index": 51
+        },
+        {
+          "arm": "pure",
+          "shot": 21986,
+          "slice_index": 46
+        },
+        {
+          "arm": "mixed",
+          "shot": 21986,
+          "slice_index": 46
+        },
+        {
+          "arm": "pure",
+          "shot": 21989,
+          "slice_index": 55
+        },
+        {
+          "arm": "mixed",
+          "shot": 21989,
+          "slice_index": 55
+        },
+        {
+          "arm": "pure",
+          "shot": 22086,
+          "slice_index": 43
+        },
+        {
+          "arm": "mixed",
+          "shot": 22086,
+          "slice_index": 43
+        }
+      ],
+      "path": "docs/figures/primary-xpoint-evidence/efit-topology-corroboration.json",
+      "sha256": "f912de2040ffc804e4dcd61fbd90d0b1858e5d4fff77fcca95163518454ae69d"
+    }
+  },
+  "mast": {
+    "declared_row_count": 12,
+    "rows": [
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.033713863753380494,
+        "comparison_failures": [],
+        "converged": true,
+        "identity": {
+          "arm": "pure",
+          "shot": 21978,
+          "slice_index": 35
+        },
+        "saddle_distance_m": 0.02565262166261168,
+        "terminal_residual": 3.857344474796854e-16
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.03371386375337702,
+        "comparison_failures": [],
+        "converged": true,
+        "identity": {
+          "arm": "mixed",
+          "shot": 21978,
+          "slice_index": 35
+        },
+        "saddle_distance_m": 0.025652621662611286,
+        "terminal_residual": 3.0996518101046146e-16
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.04336401421246076,
+        "comparison_failures": [],
+        "converged": false,
+        "identity": {
+          "arm": "pure",
+          "shot": 21983,
+          "slice_index": 35
+        },
+        "saddle_distance_m": 0.028621178073144283,
+        "terminal_residual": 0.000239868328628578
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": false,
+        "identity": {
+          "arm": "mixed",
+          "shot": 21983,
+          "slice_index": 35
+        },
+        "saddle_distance_m": 0.03418467947883132,
+        "terminal_residual": 0.0002460963048402929
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.03122768152238278,
+        "comparison_failures": [],
+        "converged": false,
+        "identity": {
+          "arm": "pure",
+          "shot": 21985,
+          "slice_index": 51
+        },
+        "saddle_distance_m": 0.02150353955888829,
+        "terminal_residual": 0.0006680817136734577
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.031535775488585535,
+        "comparison_failures": [],
+        "converged": false,
+        "identity": {
+          "arm": "mixed",
+          "shot": 21985,
+          "slice_index": 51
+        },
+        "saddle_distance_m": 0.02178165965889985,
+        "terminal_residual": 0.0006535225590323439
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.02101715604421023,
+        "comparison_failures": [],
+        "converged": false,
+        "identity": {
+          "arm": "pure",
+          "shot": 21986,
+          "slice_index": 46
+        },
+        "saddle_distance_m": 0.05297230436758437,
+        "terminal_residual": 0.0013530525770496962
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": false,
+        "identity": {
+          "arm": "mixed",
+          "shot": 21986,
+          "slice_index": 46
+        },
+        "saddle_distance_m": 0.01871134493743362,
+        "terminal_residual": 0.0013465497226240197
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": false,
+        "identity": {
+          "arm": "pure",
+          "shot": 21989,
+          "slice_index": 55
+        },
+        "saddle_distance_m": 0.02472594435520049,
+        "terminal_residual": 0.0007349976987057086
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": false,
+        "identity": {
+          "arm": "mixed",
+          "shot": 21989,
+          "slice_index": 55
+        },
+        "saddle_distance_m": 0.024650131420501434,
+        "terminal_residual": 0.0007376349253747673
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.02918379939897571,
+        "comparison_failures": [],
+        "converged": true,
+        "identity": {
+          "arm": "pure",
+          "shot": 22086,
+          "slice_index": 43
+        },
+        "saddle_distance_m": 0.028048380708132828,
+        "terminal_residual": 3.5849824357505203e-16
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.029183799398975092,
+        "comparison_failures": [],
+        "converged": true,
+        "identity": {
+          "arm": "mixed",
+          "shot": 22086,
+          "slice_index": 43
+        },
+        "saddle_distance_m": 0.02804838070813235,
+        "terminal_residual": 4.929350849156965e-16
+      }
+    ]
+  },
+  "thresholds": {
+    "closed_boundary_symmetric_rms_maximum_inclusive_m": 0.55,
+    "declared_row_saddle_distance_denominator": 17,
+    "declared_row_saddle_distance_maximum_inclusive_m": 0.04,
+    "mast_class_agreement_denominator": 12,
+    "mast_class_agreement_minimum_inclusive": 7
+  },
+  "verdict": "FAIL"
+}

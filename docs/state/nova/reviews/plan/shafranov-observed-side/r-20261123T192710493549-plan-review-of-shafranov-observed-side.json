@@ -33,7 +33,30 @@
   "plan_slug": "shafranov-observed-side",
   "plan_version": 27,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "035cbe4433cd09a3c1808fd8dea5491276a14098",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "s3 gates the observed side on the certificate's exact-field contour route (analytic_route_value 1.51064) within 1e-5, three times its measured grid gap 2.8e-6, and reports the 0.27485 volume-term plateau to exact beside it rather than gating on it (plan v28, commit 035cbe443)",
+      "reason": "",
+      "when": "2026-11-29T13:13:22.560155+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "035cbe4433cd09a3c1808fd8dea5491276a14098",
+      "commit_basis": "edit",
+      "note": "s3 gates the observed side on the certificate's exact-field contour route (analytic_route_value 1.51064) within 1e-5, three times its measured grid gap 2.8e-6, and reports the 0.27485 volume-term plateau to exact beside it rather than gating on it (plan v28, commit 035cbe443)",
+      "reason": "",
+      "when": "2026-11-29T13:13:22.560155+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/shafranov-observed-side/r-20261123T192710493549-plan-review-of-shafranov-observed-side.json",
   "review_run_id": "r-20261123T192710493549-plan-review-of-shafranov-observed-side",
   "reviewed_blob_sha": "e51918527ea4823b3167fa347cb9d2e6d0452591",
   "rubric": "content",

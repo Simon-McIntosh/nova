@@ -1,0 +1,57 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "A figure review runs no suite; no test result is claimed.",
+  "attachments_read": [
+    "image-0.png"
+  ],
+  "completed_at": "2026-11-29T16:31:45.747Z",
+  "dispatched_at": "2026-11-29T16:22:51Z",
+  "figure": "docs/figures/iron-core-magnetisation/icm-discrete-limbs/discrete-limbs.svg",
+  "findings": [
+    {
+      "file": "scripts/iron_discrete_limbs/figure.py",
+      "line": 116,
+      "severity": "non-blocking",
+      "summary": "The right panel draws the Z = 0 series first in blue and the Z = 0.6 m series second in purple at the same 2.6 pt stroke, so the later stroke covers the earlier one: a pixel count of the rendered PNG gives 1403 purple pixels against 371 blue in the right panel, the blue surviving only as fringes along the purple stroke. The two heights differ by about a hundredth of a percentage point across the whole window, so the reader sees one curve where the legend names two and cannot read the Z = 0 series separately. The record's claim (both heights inside the 2 % band) stays legible, so this does not hold the node; drawing one series dashed, or stating the maximum separation in the caption, would make the second series visible."
+    },
+    {
+      "file": "scripts/iron_discrete_limbs/figure.py",
+      "line": 121,
+      "severity": "non-blocking",
+      "summary": "The '2 % band' label is placed at the last radius minus one metre, at y = +2 %, with a 4 pt upward offset with va='bottom', and the -2 % rule is never labelled. In the rendered PNG the label's glyphs occupy rows 19-29 while the +2 rule sits at rows 39-40 and the top of the axes box is row 37, so the phrase is drawn outside the plotting area and floats above the panel like a title. A reader looking for what bounds the band finds a faint caption-like phrase above the frame rather than a label on either limit line."
+    },
+    {
+      "file": "scripts/iron_discrete_limbs/figure.py",
+      "line": 22,
+      "severity": "non-blocking",
+      "summary": "The 'between' direct label (drawn in BETWEEN = '#929292' at line 93) and the two annotations 'limb box edge' (line 102) and '2 % band' (line 126) inherit LIMIT = '#929292'. They render at RGB(146,146,146), which is 3.11:1 against the white canvas: it clears the 3:1 bar a data mark needs but not the 4.5:1 that text at 14 pt needs, and all four read faintly beside the black axis text. The grey is the right colour for the 'between' curve itself; the labels stacked on it want a darker neutral."
+    },
+    {
+      "file": "scripts/iron_discrete_limbs/figure.py",
+      "line": 84,
+      "severity": "non-blocking",
+      "summary": "The 'behind' and 'between' direct labels are anchored to the last data point at 16.2 m, where the two series have converged to 0.107 and 0.106 mT (ratio 1.009 in the evidence table), eleven metres beyond the limb box. The content the panel exists to show - a 3.12x behind/between ratio at the coil edge falling to 1.01 - is confined to the left third of the axes, while the labels naming the two curves sit at the far right where the distinction is invisible. A reader's eye is directed away from the evidence; anchoring the labels near the limb box, or adding a second pair there, would put them where the separation is."
+    }
+  ],
+  "project": "nova",
+  "review_node": "review-of-icm-discrete-limbs-fca6dcef61b8-figure",
+  "review_run_id": "r-20261129T162232015935-review-of-icm-discrete-limbs-fca6dcef61b8-figure",
+  "reviewed_base_sha": "b62734cdf482fa9bf8963412ef0bd5505f84b668",
+  "reviewed_head_sha": "fca6dcef61b812fb4f3c5f213d0f2d7b1cb7aa6e",
+  "reviewed_run_id": "r-20261114T144531369043-icm-discrete-limbs",
+  "reviewer": "figure review of the rendered PNG attached to this run",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Fails at the stated bar for the grey text. The 'between' direct label, 'limb box edge' and '2 % band' all render at RGB(146,146,146) = 3.11:1 against white, below the 4.5:1 that 14 pt text needs. Black axis labels, tick labels and legend entries are far above it. The grey itself is legible, so this is recorded as non-blocking rather than as a defect that stops a reader.",
+    "data_ink": "Passes. Both panels are thin line plots on white with no fills, gradients or shading. The only non-data ink is the limb-box rule and the +/-2 % band rules, each naming a stated criterion rather than decorating. Note recorded rather than filed: the right panel's series occupy 1.45-1.83 % of a -2..+2 axis, so its lower half carries no series; the symmetric limit is what lets the band read as a band, so this is a deliberate axis choice.",
+    "decoration": "Passes. No gradient, background fill, gridline or shadow anywhere on the canvas. Spines are removed on the top and right of both panels: a pixel probe of the rendered PNG finds exactly two full-height vertical lines (the left spines at x=82 and x=786) and one full-width horizontal line (the shared baseline at y=527-528).",
+    "label_collision": "Passes. All content lies inside the canvas (pixels span x 14-1385 and y 15-582 of a 1400x600 canvas), so nothing is clipped; the figure's own verify() refuses overlapping text and was passed; and in the render the '2 % band' phrase is clear of the +2 rule and of the legend, whose right edge reaches x=1385, 15 px short of the canvas edge, without touching the curve. Recorded as a separate non-blocking finding: '2 % band' is drawn above the axes box rather than on either limit line.",
+    "legibility": "Reads at a glance for the left panel and for the band conclusion: two labelled curves, a decade-log axis, the limb box edge marked, and a right panel whose single visible curve lies inside the dotted +/-2 % band. Two defects stated in the findings below: the right panel's two heights are drawn on top of one another so a reader sees one curve where the legend names two (1403 purple pixels against 371 visible blue in the rendered PNG), and the four grey annotations render at 3.11:1 on white and read faintly.",
+    "table_form": "Passes. Both panels plot a continuous quantity against major radius (iron |B| against R, and the vertical relative difference against R). The same values are already tabulated in the evidence fragment, and what the figure adds is the shape a table does not carry: a 3.12x behind/between ratio at the coil edge decaying to 1.01 at 16 m, and a residual that is flat in R and inside the band everywhere."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T16:32:05.064255+00:00",
+  "total": null
+}

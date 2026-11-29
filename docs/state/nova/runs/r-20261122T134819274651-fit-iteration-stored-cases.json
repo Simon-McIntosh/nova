@@ -1285,6 +1285,58 @@
   "plan_link": null,
   "promoted_by": null,
   "promoted_revision": "38ced6955501f7133d48964d9f16c2f28b08e1f4",
+  "release": {
+    "process_signalled": false,
+    "process_withheld": "manifest is blocked; process kept for resume",
+    "scratch_withheld": "run retained for recovery",
+    "worktree_audit": {
+      "counts": {
+        "dirty": 0,
+        "disposable": 0,
+        "integrated": 0,
+        "live-referenced": 0,
+        "retained-for-resume": 1,
+        "unintegrated": 0
+      },
+      "worktrees": [
+        {
+          "artifact_classification": "unintegrated",
+          "available": true,
+          "claimed_by_live_runs": [],
+          "classification": "retained-for-resume",
+          "commits_unmeasured_reason": "release_residue is false: this caller did not ask for the commits beyond the integration head to be measured",
+          "dirty": [],
+          "head": "38ced6955501f7133d48964d9f16c2f28b08e1f4",
+          "integrated_into": "HEAD",
+          "non_equivalent_commits": null,
+          "patch_equivalent_commits": null,
+          "path": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/fit-iteration-stored-cases",
+          "reclaimable": false,
+          "retention": {
+            "classification": "retained-for-resume",
+            "retained_at": "2026-11-22T17:52:33.761Z",
+            "session_id": "816d0a02-64a3-4842-bc2d-4fbd15295afc",
+            "session_source": "pointer",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/fit-iteration-stored-cases"
+          },
+          "shadow_patch": "",
+          "shadow_run_id": "",
+          "status_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status_entries": [],
+          "withheld": "this worktree is the working directory of recoverable session 816d0a02-64a3-4842-bc2d-4fbd15295afc"
+        }
+      ]
+    },
+    "worktree_released": false,
+    "worktree_retention": {
+      "classification": "retained-for-resume",
+      "retained_at": "2026-11-22T17:52:33.761Z",
+      "session_id": "816d0a02-64a3-4842-bc2d-4fbd15295afc",
+      "session_source": "pointer",
+      "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/fit-iteration-stored-cases"
+    },
+    "worktree_withheld": "retained as the working directory of recoverable session 816d0a02-64a3-4842-bc2d-4fbd15295afc"
+  },
   "resume_waiver": {
     "reason": "its driver change is already carried on main by 6079d92eb and its stored-case measurement is now section 10's node; resuming would re-run a build the stall diagnosis showed is quadratic, so the session holds nothing to continue",
     "session_id": "816d0a02-64a3-4842-bc2d-4fbd15295afc",

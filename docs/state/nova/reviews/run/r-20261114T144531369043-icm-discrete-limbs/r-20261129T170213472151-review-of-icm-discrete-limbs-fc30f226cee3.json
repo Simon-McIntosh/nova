@@ -8,13 +8,12 @@
   "call_sites": [
     "scripts/iron_discrete_limbs/figure.py:110"
   ],
-  "completed_at": "",
+  "completed_at": "2026-11-29T17:08:17.425Z",
   "dimension_dispositions": {},
   "dispatched_at": "2026-11-29T17:02:52Z",
   "findings": [
     {
       "file": "scripts/iron_operator_bound/figure.py",
-      "id": "f7d7dec3f4a",
       "line": "211",
       "severity": "non-blocking",
       "text": "non-blocking: two check_labels owners now coexist in the repository \u2014 scripts/iron_operator_bound/figure.py:211 (clipping and overlap only, raises SystemExit) and scripts/prototypes/certificate_rows_remeasure/certificate_panel.py:76 (the same plus a sits-on-panel-data refusal, raises ValueError); the repair imports the certificate_panel copy, which is the stricter one, but the duplicate capability is left in place and consolidation is outside this node's write scope."
@@ -58,6 +57,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-11-29T17:38:14.877026+00:00",
+  "timestamp": "2026-11-29T17:39:00.840094+00:00",
   "total": 106
 }

@@ -1,0 +1,216 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "assertion_review": [
+    {
+      "conditions_for_failure": "Fails if _promotion_residuals stops keeping the entry residual or drops a finite promotion outcome; the expected list is a literal, and logs/negative-control-capture-regression.log shows it reddening on exactly that reversion.",
+      "independence": "Expected values are literals, not the input array the test passed in.",
+      "limit": "Exercises the capture helper only, not the solve that produces the arrays.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:71-82"
+    },
+    {
+      "conditions_for_failure": "Fails if padding beyond the attempted count or a non-finite outcome is retained in the trajectory.",
+      "independence": "Literal expected list.",
+      "limit": "Same scope as the previous test.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:85-91"
+    },
+    {
+      "conditions_for_failure": "Fails if the trajectory is no longer trimmed to attempted_newton_promotions.",
+      "independence": "Literal expected list.",
+      "limit": "Same scope.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:94-100"
+    },
+    {
+      "conditions_for_failure": "Fails if the projection stops inverting the exponential fit, either by leaving the anchored 754 value or by breaking terminal*q**promotions == criterion.",
+      "independence": "The anchor comes from the report's terminal and q, not from the function's own output.",
+      "limit": "The second assertion is algebraic and holds for any correct inversion; the anchor is the real guard.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:103-107"
+    },
+    {
+      "conditions_for_failure": "Fails if a non-contracting or unknown q returns a number, or a series already at the criterion returns a positive count.",
+      "independence": "Literal inputs with literal expected results.",
+      "limit": "Covers the guard branches only.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:110-113"
+    },
+    {
+      "conditions_for_failure": "Fails if plot_trace reintroduces its own August copy instead of reading replay_august_tail.AUGUST_SERIES.",
+      "independence": "Identity check across two modules, so it cannot pass while the duplication returns.",
+      "limit": "Guards ownership, not the values in the series.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:116-118"
+    },
+    {
+      "conditions_for_failure": "Fails if trip_points spaces trip ends by anything other than attempted/trips or indexes them from zero.",
+      "independence": "Literal expected positions against synthetic input.",
+      "limit": "Synthetic only; the real report's spacing is an inference the record discloses.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:121-130"
+    },
+    {
+      "conditions_for_failure": "Fails if the fallback path for a report with no active-set residuals returns something other than the recorded window at unit spacing.",
+      "independence": "Literal expected positions.",
+      "limit": "Covers the degenerate path only.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:133-138"
+    },
+    {
+      "conditions_for_failure": "Fails if plot_trace.main raises on a recorded report or the rendered legend loses the word August.",
+      "independence": "Renders from a synthetic report written by the test.",
+      "limit": "Smoke test only: it does not assert that any value reached the axes, so a plot with the wrong series still passes.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:141-162"
+    },
+    {
+      "conditions_for_failure": "Fails if the embedded August series no longer reproduces the report's q under the shared extractor.",
+      "independence": "REPORTED_Q is a separate literal from the report, not derived from AUGUST_SERIES.",
+      "limit": "Both live in one module, so a coordinated edit of both passes.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:165-167"
+    },
+    {
+      "conditions_for_failure": "Fails if the August budget recomputed through projected_promotions leaves 425+/-10.",
+      "independence": "REPORTED_PROMOTIONS_TO_CRITERION is a separate literal.",
+      "limit": "Same single-module limit as above.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:170-175"
+    },
+    {
+      "conditions_for_failure": "Fails if the trajectory record drops the scope label or records the wrong promotion count.",
+      "independence": "Expected scope and count are literals; the trajectory assertion uses a literal expected list.",
+      "limit": "Guards the record shape, not the numbers.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:178-185"
+    },
+    {
+      "conditions_for_failure": "Fails if the stored q_tail_nine or terminal_residual drifts from the stored trajectory, e.g. a hand-edited report.",
+      "independence": "Both sides derive from the same stored report, so a wrong window chosen by measure_trace passes.",
+      "limit": "Record-consistency only; the capture tests are what guard the window.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:188-193"
+    },
+    {
+      "conditions_for_failure": "Fails if the head's first trip end stops matching August's terminal within 2%.",
+      "independence": "Compares the head report against the embedded August series, two independent sources.",
+      "limit": "Tolerance 2% against a measured 0.9% difference; a drift inside that band would pass.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:196-202"
+    },
+    {
+      "conditions_for_failure": "Fails if the fragment reverts to the withdrawn 13.4x or 16.5x headline or loses the common-index numbers; logs/negative-control-revert-record.log shows it reddening on the reverted text.",
+      "independence": "Reads the fragment file, a different artefact from the code under test.",
+      "limit": "Prose matching: it checks three presence strings and two absence strings, and does not check the budget arithmetic that this review flags.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:205-213"
+    },
+    {
+      "conditions_for_failure": "Fails if the head terminal reaches the criterion, the report claims the criterion was reached in budget, or the trajectory is widened to cover every attempted promotion.",
+      "independence": "Asserts recorded fields that a changed solve would alter.",
+      "limit": "Reads one stored report; a stale report with the same conclusion passes.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:216-219"
+    },
+    {
+      "conditions_for_failure": "Fails if the reconciliation stops passing or its projection falls at or below the attempted count without the arm having reached the criterion.",
+      "independence": "Reads reconciliation.json written by a separate script.",
+      "limit": "The reconciliation re-derives q from the same arrays, so a wrong window passes both sides.",
+      "location": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:222-231"
+    }
+  ],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-11-29T20:10:10.184Z",
+  "dispatched_at": "2026-11-29T19:54:46Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/efit-baseline-demonstration/ebd-stall-trace-at-head.html",
+      "line": 3,
+      "severity": "blocking",
+      "text": "blocking: The promoted shortfall mixes a remaining-after count with a total count. projected_promotions (contraction.py:27-42) computes log(criterion/terminal)/log(q), so 754 is the promotions still needed from the terminal residual at promotion 192, not a total; the sentence 'the head solve had 192, so it falls 3.9x short' subtracts an attempted total from a remaining-after figure. The head needs 192+754=946 promotions in total against August's 12+425=437, so it is 4.9x short of its own demand (or 754 short with none of that demand yet spent). Line 6 repeats the error by calling 754 'total promotions' and saying the head 'has used 192 of it', and the manifest landing line carries the same 3.9x. The verdict (the arm misses 1e-8) is unaffected and in fact firmer, but the record is about to land as plan evidence carrying arithmetic a reader cannot reproduce."
+    },
+    {
+      "file": "docs/evidence/fragments/efit-baseline-demonstration/ebd-stall-trace-at-head.html",
+      "line": 3,
+      "severity": "non-blocking",
+      "text": "non-blocking: 'q = 0.9865 across all sixteen trips' has no committed derivation. From the committed active_set_residuals the geometric mean of the fifteen per-trip ratios raised to 1/12 is 0.98574, and a least-squares fit of log residual against cumulative promotion gives 0.98660; the manifest's head_q_over_all_trips 0.98646 matches neither. The qualitative claim that the terminal window's rate and the whole-run rate agree survives (0.9857-0.9866 against 0.9862), but the quoted figure is unreproducible and the estimator should be named or the number dropped."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "line": 113,
+      "severity": "non-blocking",
+      "text": "non-blocking: The legend label 'head, 33 point (16 active-set trips)' hardcodes the trip count while trip_points (plot_trace.py:43-61) derives the count and positions from len(active_set_residuals). The figure is regenerated per run from a report path argument, so any other report renders a series labelled with the wrong trip count; format the label from the report's own trip count."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py",
+      "line": 188,
+      "severity": "non-blocking",
+      "text": "non-blocking: The recorded-trajectory check compares head['q_tail_nine'] against tail_contraction recomputed over the same stored report, so both sides move together and a wrong window chosen by measure_trace passes it; it catches only a hand edit or drift. The method checks at :71-130 are what genuinely guard the driver, and the record should not be read as having an independent check of the recorded window."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read the four commits gained since the prior review (9f3f6c5fd, 8ceaa5239, 0d25c4a91, c324e733e) and the node's earlier twelve against d10fff46: they correct the headline comparison, add a method-exercising gate, consolidate the projection in contraction.py and give the August series one owner, leaving the promotion-budget arithmetic internally inconsistent at ebd-stall-trace-at-head.html:3 and :6.",
+    "done_when": "The done_when's three clauses map to test_stall_trace_record.py:165-231 plus reconciliation.json; clause (1)'s per-promotion residual is a twelve-promotion terminal-trip window and clause (2)'s matched ladder is the coarse 33-point rung only, both disclosed at ebd-stall-trace-at-head.html:10 and measure_trace.py:106.",
+    "goal": "The goal is to re-measure the MAST stall-trace tail contraction at HEAD on the shipped solve-domain cutover; ebd-stall-trace-at-head.html:3 states the corrected common-index level and rate verdict and the figure is regenerated against cumulative promotion, so the arm-level deliverable is present while the fine ladder rung stays declared not measured at line 10.",
+    "manifest": "Read; status complete, the gate command and both arm logs at logs/stall-trace-record-gate-after.log and -base.log, three negative-control logs, and a truthful outside_scope; re-running the named command at c324e733e in a scratch extraction gave 17 passed in 8.90s, matching the record.",
+    "write_paths": "Read the manifest's declared paths; all eleven paths in the d10fff46..c324e733e diff lie inside scripts/prototypes/stall_trace_at_head/ and the two docs/ subtree prefixes, and no file outside them was changed."
+  },
+  "justifications": {
+    "durability": "test_stall_trace_record.py:71-100 reddens on the reverted promotion capture and :205-213 on the reverted fragment, but :188-193 compares the stored report against a recomputation of the same report and :141-162 only checks that a render produced a path and the word August.",
+    "evidence": "The gate at test_stall_trace_record.py:71-231 is real and negative-controlled (logs/negative-control-capture-regression.log shows three capture checks failing on the reverted capture), but the fine 65-point rung is unmeasured, the recorded after_suite ran at 8ceaa5239 two docs commits before the reviewed head, and nothing checks the budget arithmetic at ebd-stall-trace-at-head.html:3.",
+    "fit": "The modules follow the surrounding prototype idiom with mechanism names in categories forbidden by the repository naming rules, and diagnose_solve.py:42 now imports the TRACE_CARRIER constant measure_trace.py actually defines, verified by importing both modules at the review head.",
+    "goal_fidelity": "ebd-stall-trace-at-head.html:3 now states the level at the common promotion index (4.549e-3 against 4.590e-3, 0.9% apart) and the rate (q 0.9862 against 0.9698), and the figure joins both series at promotion 12, so the re-measurement on the shipped cutover is delivered.",
+    "reuse": "No owner of a windowed geometric-mean contraction exists (nova/transport/coupled_window.py:1282 _contraction_estimate is a private single last ratio, a different capability); the repair also moved the projection out of reconcile_ladder.py and made replay_august_tail.AUGUST_SERIES the single owner the figure reads.",
+    "scope_discipline": "Every path in the d10fff46..c324e733e diff lies inside the declared scripts/prototypes/stall_trace_at_head/, docs/evidence/fragments/efit-baseline-demonstration/ and docs/figures/efit-baseline-demonstration/ scope, and no nova/ source or solver default was touched."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the goal is to re-measure the MAST stall-trace tail contraction at HEAD on the shipped solve-domain cutover; ebd-stall-trace-at-head.html:3 states the corrected common-index level (4.549e-3 against 4.590e-3) and rate (q 0.9862 against 0.9698), so the arm-level deliverable is present while the fine ladder rung stays declared not measured at line 10.\nVERDICT done_when: the three clauses map to test_stall_trace_record.py:165-231 plus reconciliation.json; clause (1)'s per-promotion residual is a twelve-promotion terminal-trip window and clause (2)'s matched ladder is the coarse 33-point rung only, both disclosed at ebd-stall-trace-at-head.html:10.\nVERDICT write_paths: read the manifest's declared paths; all eleven diff paths lie inside scripts/prototypes/stall_trace_at_head/ and the two docs/ subtree prefixes, and no nova/ source or solver default changed.\nVERDICT manifest: read; status complete, the gate command and both arm logs, three negative-control logs and a truthful outside_scope; re-running the named command at c324e733e in a scratch extraction gave 17 passed in 8.90s, matching the record.\nVERDICT diff: read the four commits gained since the prior review (9f3f6c5fd, 8ceaa5239, 0d25c4a91, c324e733e) and the earlier twelve against d10fff46; they correct the headline comparison and add a method-exercising gate, but the promotion-budget arithmetic at ebd-stall-trace-at-head.html:3 and :6 remains internally inconsistent.\nCALL_SITES: none\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: ebd-stall-trace-at-head.html:3 states the level at the common index and the per-promotion rate, and the regenerated figure joins both series at promotion 12.\nSCORE evidence: 15\nJUSTIFICATION evidence: test_stall_trace_record.py:71-231 is negative-controlled, but the fine ladder rung is unmeasured, the after_suite ran at 8ceaa5239 before the reviewed head, and the budget arithmetic at ebd-stall-trace-at-head.html:3 is unchecked.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every path in the d10fff46..c324e733e diff is inside the declared write paths and no solver default changed.\nSCORE durability: 15\nJUSTIFICATION durability: test_stall_trace_record.py:71-100 reddens on the reverted capture and :205-213 on the reverted fragment, but :188-193 is a same-report recomputation and nothing guards the headline arithmetic.\nSCORE fit: 17\nJUSTIFICATION fit: the modules follow the prototype idiom with mechanism names, and diagnose_solve.py:42 now imports TRACE_CARRIER from measure_trace.py:69, verified by importing both at the review head.\nSCORE reuse: 19\nJUSTIFICATION reuse: no owner of a windowed tail contraction exists (nova/transport/coupled_window.py:1282 is a private single-ratio helper), and the repair removed reconcile_ladder.py's duplicate projection and plot_trace.py's duplicate August series.\nFINDING docs/evidence/fragments/efit-baseline-demonstration/ebd-stall-trace-at-head.html:3 blocking: the promoted shortfall mixes a residual-index base with a total-count base \u2014 projected_promotions.py computes log(criterion/terminal)/log(q), so 754 is the promotions still needed FROM the terminal at promotion 192, not a total, and 'the head solve had 192, so it falls 3.9x short' subtracts a total attempted count from a remaining-after count; the head needs 192+754=946 promotions in total against August's 12+425=437, so it falls 4.9x short of its own demand, and line 6 repeats the error by calling 754 'total promotions' and saying the head 'has used 192 of it'.\nFINDING docs/evidence/fragments/efit-baseline-demonstration/ebd-stall-trace-at-head.html:3 non-blocking: 'q = 0.9865 across all sixteen trips' is not reproducible from the committed arrays \u2014 the geometric mean of the fifteen per-trip ratios raised to 1/12 is 0.98574 and a least-squares fit of log residual against promotion gives 0.98660, and the manifest's head_q_over_all_trips 0.98646 matches neither, so the number a reader would quote has no committed derivation.\nFINDING scripts/prototypes/stall_trace_at_head/plot_trace.py:113 non-blocking: the legend string 'head, 33 point (16 active-set trips)' hardcodes the trip count while trip_points derives it from len(active_set_residuals), so regenerating the figure from any other report mislabels the series it plots.\nFINDING scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:188 non-blocking: the recorded-trajectory check compares head['q_tail_nine'] against tail_contraction recomputed over the same stored report, so it cannot detect a wrong window chosen by measure_trace and only catches a hand edit or drift between the two; the method checks at :71-130 are what actually guard the driver.",
+  "review_method": "Read-only review of the four commits gained since the prior review at 275b8a3a5, read against the node base d10fff46, plus the source node's goal, done_when, declared write paths, manifest, gate and negative-control logs. Re-ran only the single gate command the manifest names, at c324e733e in a scratch extraction under TMPDIR (17 passed in 8.90s), and imported diagnose_solve to confirm the prior ImportError is repaired; the changed figure was rendered to PNG and inspected. No mutation experiment and no full-suite run.",
+  "review_run_id": "r-20261129T195415981860-review-of-ebd-stall-trace-at-head-c324e733efc2",
+  "reviewed_base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+  "reviewed_head_sha": "c324e733efc24a0e2c464e9ed84a6cccc13b275d",
+  "reviewed_run_id": "r-20261129T130740389487-ebd-stall-trace-at-head",
+  "scores": {
+    "durability": 15,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 17,
+    "reuse": 19,
+    "scope_discipline": 20
+  },
+  "source_commits": [
+    "7f02f2c15",
+    "35fc88e1e",
+    "69b4d1be0",
+    "cd8758c5a",
+    "acd243ca6",
+    "598c5742c",
+    "e10c675ff",
+    "1eda707c6",
+    "b1c6639f2",
+    "88a95b35e",
+    "8eb5e4259",
+    "275b8a3a5",
+    "9f3f6c5fd",
+    "8ceaa5239",
+    "0d25c4a91",
+    "c324e733e"
+  ],
+  "status": "parsed",
+  "suite_evidence": {
+    "after_suite": {
+      "completed": true,
+      "exit_status": 0,
+      "failure_count": 0,
+      "failure_ids": [],
+      "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/logs/stall-trace-record-gate-after.log",
+      "revision": "8ceaa5239909d005ca10ee9fa83b884c9c9dfe07"
+    },
+    "baseline_suite": {
+      "completed": false,
+      "exit_status": 4,
+      "failure_count": null,
+      "failure_ids": [],
+      "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/logs/stall-trace-record-gate-base.log",
+      "revision": "d10fff46d5ce71a8c5f573115852e334eed084b6"
+    },
+    "note": "added_failure_count is zero: the after arm has no failing ids and the baseline arm collected nothing (the module does not exist at the base revision), so no failure id is added by this change.",
+    "review_rerun_at_head": {
+      "completed": true,
+      "exit_status": 0,
+      "failure_count": 0,
+      "revision": "c324e733efc24a0e2c464e9ed84a6cccc13b275d",
+      "summary": "17 passed in 8.90s"
+    }
+  },
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T20:13:36.020640+00:00",
+  "total": 103
+}

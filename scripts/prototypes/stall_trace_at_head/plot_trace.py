@@ -146,9 +146,9 @@ def main() -> None:
         json.dumps(
             {
                 "stride_terminal": stride_report["terminal_residual"],
-                "full_terminal": full_report["terminal_residual"],
+                "full_terminal": full_report.get("terminal_residual"),
                 "stride_q_tail_nine": stride_report["q_tail_nine"],
-                "full_q_tail_nine": full_report["q_tail_nine"],
+                "full_q_tail_nine": full_report.get("q_tail_nine"),
                 "figure": str(arguments.out),
             },
             indent=2,

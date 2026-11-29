@@ -26,7 +26,10 @@ import numpy as np
 CANVAS = (14.0, 7.2)
 SUBJECT = "#1f6fb4"
 COMPARISON = "#8a8a8a"
-ARMS = (("default", "half-cycle step", COMPARISON), ("late1.0", "whole cycle once settled", SUBJECT))
+ARMS = (
+    ("default", "half-cycle step", COMPARISON),
+    ("late1.0", "whole cycle once settled", SUBJECT),
+)
 TOLERANCE = 1.0e-10
 
 
@@ -74,15 +77,28 @@ def main(argv):
     figure = Path(argv[2]).resolve()
     figure.mkdir(parents=True, exist_ok=True)
     panels = [
-        ("stored TCV", [("stored/tcv/tcv-default.json", ARMS[0][1], ARMS[0][2]), ("stored/tcv/tcv-late1.0.json", ARMS[1][1], ARMS[1][2])]),
+        (
+            "stored TCV",
+            [
+                ("stored/tcv/tcv-default.json", ARMS[0][1], ARMS[0][2]),
+                ("stored/tcv/tcv-late1.0.json", ARMS[1][1], ARMS[1][2]),
+            ],
+        ),
         (
             "Solov'ev known state",
-            [("cold/solovev-default.json", ARMS[0][1], ARMS[0][2]), ("cold/solovev-late1.0.json", ARMS[1][1], ARMS[1][2])],
+            [
+                ("cold/solovev-default.json", ARMS[0][1], ARMS[0][2]),
+                ("cold/solovev-late1.0.json", ARMS[1][1], ARMS[1][2]),
+            ],
         ),
     ]
     available = []
     for title, rows in panels:
-        present = [(measure / path, name, colour) for path, name, colour in rows if (measure / path).is_file()]
+        present = [
+            (measure / path, name, colour)
+            for path, name, colour in rows
+            if (measure / path).is_file()
+        ]
         if present:
             available.append((title, present))
     if not available:

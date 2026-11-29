@@ -27,6 +27,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--driver", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--cache-path",
+        type=Path,
+        default=None,
+        help="operand cache path; defaults inside the output directory",
+    )
     arguments = parser.parse_args()
 
     output_dir = arguments.output_dir.resolve()
@@ -34,7 +40,13 @@ def main() -> None:
     driver = _load_driver(arguments.driver.resolve())
     driver.OUTPUT_JSON = output_dir / "mast-topology-bank.json"
     driver.OUTPUT_PNG = output_dir / "mast-topology-bank.png"
-    driver.CACHE_PATH = output_dir / "mast-topology-bank-cache.npz"
+    cache_path = (
+        arguments.cache_path.resolve()
+        if arguments.cache_path is not None
+        else output_dir / "mast-topology-bank-cache.npz"
+    )
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    driver.CACHE_PATH = cache_path
 
     payload = driver.run()
     print(

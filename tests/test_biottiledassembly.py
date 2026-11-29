@@ -174,7 +174,17 @@ _STRIP_LENGTH = 0.6096
 # eight along, cell aspect set by the vertical size) it stays below the bound
 # from aspect 4 to 8.1 and within the margin below at 10.  Aspect 12 and above
 # is outside what the ladder holds and outside what this test asserts.
-_SINGLE_COLUMN_ALONG = (8, 4, 2, 1)
+# The sweeps are numerical measurements (each case costs a solve pair of 19 to
+# 120 s), so every case carries the slow marker except the cheapest
+# single-column one: aspect 32.5 runs in the default lane and is the case that
+# fails on the rule without the elongation ladder, so the default lane still
+# guards the repair.
+_SINGLE_COLUMN_ALONG = (
+    pytest.param(8, marks=pytest.mark.slow),
+    pytest.param(4, marks=pytest.mark.slow),
+    pytest.param(1, marks=pytest.mark.slow),
+    pytest.param(2),
+)
 _FOUR_COLUMN_ASPECTS = (4.0, 6.0, 8.128, 10.0)
 
 # Measured excess of the ladder's quotient above the bound at aspect 10 on the
@@ -247,7 +257,8 @@ def test_the_ladder_holds_the_bound_on_single_column_strips(along, monkeypatch):
     rather than aliased. The rule before the change held one node count for
     every near pair and reads above the demagnetisation bound here; the rule
     after it reads below the bound by the margin the converged rule leaves.
-    Aspects run from 16.3 (eight cells along) to 130 (one cell along).
+    Aspects run from 16.3 (eight cells along) to 130 (one cell along).  Only
+    aspect 32.5 runs in the default lane; the rest carry the slow marker.
     """
     import shapely
 
@@ -275,6 +286,7 @@ def test_the_ladder_holds_the_bound_on_single_column_strips(along, monkeypatch):
     assert delivered["maximum"] > 1.0 + delivered_residual
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("aspect", _FOUR_COLUMN_ASPECTS)
 def test_the_ladder_holds_the_bound_on_four_column_strips(aspect):
     """The ladder's quotient stays at the bound on the wide strip family.

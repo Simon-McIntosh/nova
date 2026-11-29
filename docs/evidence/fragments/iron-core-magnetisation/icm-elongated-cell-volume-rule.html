@@ -438,30 +438,37 @@
   <p>Both arms ran the same twelve files &mdash; every test file importing
   <code>nova.biot.tiledassembly</code> &mdash; with <code>-m 'not slow'</code>
   explicitly, one job each from its own <code>git archive</code> tree. The base
-  arm is <code>a00b4897</code>; the after arm is <code>cd82e79c</code>,
-  the head as it stood when these arms ran. The base arm reports 11 failed, 866 passed and 50
-  deselected in 15&nbsp;min 51&nbsp;s; the after arm reports 11 failed, 867
-  passed and 50 deselected in 20&nbsp;min 21&nbsp;s. The one extra pass is the
-  new bound test, which does not exist at the base revision, and the
-  two failure sets are <strong>identical id for id</strong>, so among the tests
-  the archive trees could evaluate the change adds none.</p>
-  <p>Five of the failures are
+  arm is <code>a00b4897</code>; the after arm is <code>918f2e89</code>, the
+  final head. The base arm reports 11 failed, 866 passed and 50 deselected in
+  20&nbsp;min 17&nbsp;s; the after arm reports 10 failed, 875 passed and 50
+  deselected in 30&nbsp;min 18&nbsp;s. Nine tests pass at the head that do not
+  pass at the base: the eight bound cases the test now carries across both
+  strip families, and the compact pin, which is the eleventh base failure and
+  passes after the re-pin. The ten failures that remain are the base's other
+  ten, <strong>id for id</strong>, so the change adds none.</p>
+  <p>Five of the ten are
   <code>test_magnetisation.py::test_control_receipt_*</code>, the receipts known
-  to fail on main. Six read something the archive tree does not carry: five
-  <code>test_sheet_tile.py</code> tests stop on <code>FileNotFoundError</code>
-  for the WEST prototype table and the limb-fill summary under
-  <code>/work/projects/imas_gpu/nova/evidence</code>, and
-  <code>test_linear_shell_operator_pin[compact]</code> stops on
-  <code>git show 424ec195:nova/biot/tiledassembly.py</code>, because a
-  <code>git archive</code> tree has no object store. That last one pins an
-  interaction value, so it was re-run in a tree carrying the object store; both
-  results are reported above. After the re-pin the compact arm reads the
-  committed record and needs no object store, so the file that carries the new
-  coverage was re-run on both sides in one job each:
-  <code>tests/test_biottiledassembly.py</code> reports 12 passed at
-  <code>731d78be</code> and 11 passed at <code>a00b4897</code>, the extra
-  collection at the head being the near-pair elongation test added at
-  <code>7e3ec183</code>.</p>
+  to fail on main. The other five are <code>test_sheet_tile.py</code> tests that
+  stop on <code>FileNotFoundError</code> for the WEST prototype table and the
+  limb-fill summary under <code>/work/projects/imas_gpu/nova/evidence</code>,
+  which a <code>git archive</code> tree does not carry. The base's eleventh
+  failure is <code>test_linear_shell_operator_pin[compact]</code>, which reads
+  <code>git show 424ec195:nova/biot/tiledassembly.py</code> from a tree with no
+  object store; it pins an interaction value, so it was re-run at both
+  interaction values in a tree carrying the object store, and both results are
+  reported above. After the re-pin the compact arm reads the committed record
+  and needs no object store, so it passes in the archive tree.</p>
+  <p>The file that carries the new coverage was re-run at the final head on both
+  sides. At <code>a00b4897</code> it reports 11 passed. At <code>918f2e89</code>
+  it reports 18 passed with <code>-m 'not slow'</code>, the one deselection
+  being the slow pooled test, and 18 passed with one failure when the slow test
+  is included: the pooled test cannot create a multiprocessing lock because this
+  attempt's fence mounts <em>/dev/shm</em> read-only, which a five-second probe
+  reproduces with a bare <code>multiprocessing.Lock()</code> before any nova code
+  runs. That is the fence and not the code: the same test passed in the previous
+  attempt's runs, and the same file reported 12 passed at <code>731d78be</code>
+  under that attempt's environment. The final head's compact-shell pin passes in
+  the worktree carrying its object store, 2 passed in 147&nbsp;s.</p>
 </main>
 </body>
 </html>

@@ -1,0 +1,1471 @@
+{
+  "agent": {
+    "alias": "dsv4.1-flash",
+    "backend": "clive",
+    "effective_input_window": 230144,
+    "effort": "high",
+    "launch": "cli",
+    "local": true,
+    "model": "deepseek-v4.1-flash",
+    "sandbox": "read-only",
+    "usable_input_window": 230144
+  },
+  "attempt": 1,
+  "attempt_kind": "dispatch",
+  "backend": "clive",
+  "base_sha": "87d5900ecdb7d6d4d3ebc5989c46f0653174373d",
+  "boundary_waiver": null,
+  "brief": {
+    "path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T195436639571-review-of-ebd-stall-trace-at-head-c324e733efc2-figure/brief.md",
+    "sha256": "c9fba2a5364a8fd14728ed81e6a7a5e863e5df44657e9723483fedf663945294"
+  },
+  "budget": {
+    "budget_overrun": false,
+    "budget_overrun_notice": null,
+    "budget_overrun_seconds": 0,
+    "budget_overrun_tokens": 0,
+    "cost_usd": null,
+    "cost_usd_cumulative": null,
+    "cost_usd_imputed": true,
+    "detail": "no rate-limit event in the stream yet",
+    "headroom": "unknown",
+    "rate_limit_period_minutes": null,
+    "rate_limit_type": null,
+    "refusal": false,
+    "resets_at": null,
+    "surpassed_threshold": null,
+    "threshold_status": null,
+    "tokens": {
+      "cache_creation_input_tokens": 0,
+      "cache_creation_input_tokens_cumulative": 0,
+      "cache_read_input_tokens": 0,
+      "cache_read_input_tokens_cumulative": 0,
+      "fallback_credit": null,
+      "inference_geo": "",
+      "input_tokens": 2286067,
+      "input_tokens_cumulative": 2286067,
+      "output_tokens": 17013,
+      "output_tokens_cumulative": 17013,
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "utilisation_pct": null
+  },
+  "changed_lines": null,
+  "clone_matches": {
+    "reason": "the run asserted no revision pair to compare",
+    "status": "unmeasured"
+  },
+  "commit_resolution": null,
+  "commits": [],
+  "completed_at": "2026-11-29T20:01:01.292Z",
+  "completed_at_source": "terminal_event",
+  "dispatch_width": "section",
+  "dispatched_at": "2026-11-29T19:55:12Z",
+  "disposition": null,
+  "dispute_count": 0,
+  "domain_waiver": null,
+  "duration_measurement": null,
+  "execution_fit": {
+    "allowed": true,
+    "execution_capable": false,
+    "matched_measure": null,
+    "override": false,
+    "role": "review",
+    "status": "no-execution-measure"
+  },
+  "failure_classification": null,
+  "gate": "not-run",
+  "gate_check": null,
+  "impl_move": {
+    "at_complete": null,
+    "at_dispatch": 0.75,
+    "plan": "efit-baseline-demonstration",
+    "reason": "role-not-enforced:review",
+    "verdict": "exempt"
+  },
+  "lane": "clive",
+  "lane_advisory": {
+    "backend": "clive",
+    "burn_multiple": null,
+    "cheaper_lane": {
+      "detail": "",
+      "lane": null,
+      "state": "not_evaluated"
+    },
+    "detail": "'clive' is unmetered, so it has no window to exhaust; the local lane's scarcity is throughput, which it does not publish",
+    "horizon_ends_at": "2026-11-30T01:54:37.133624+00:00",
+    "horizon_seconds": 21600,
+    "metered": false,
+    "observed_at": null,
+    "precedes_horizon": null,
+    "projected_exhaustion_at": null,
+    "resets_at": null,
+    "seconds_until_reset": null,
+    "state": "quiet",
+    "utilisation_pct": null
+  },
+  "lane_declaration": {
+    "backend": null,
+    "headroom": null,
+    "metered": false,
+    "observed_at": null,
+    "read_at": "2026-11-29T19:54:37Z",
+    "resolved_backend": "clive",
+    "utilisation_pct": null
+  },
+  "lane_reading": {
+    "age_seconds": 4,
+    "binding_observed": "unknown",
+    "detail": "",
+    "generating": 1,
+    "headroom": 9,
+    "mean_context": 53333,
+    "observed_at": "2026-11-29T19:54:33Z",
+    "state": "fresh",
+    "suggested_shelf_life_seconds": 45,
+    "throughput": {
+      "age_seconds": 4,
+      "aggregate_tokens_per_second": 268.706,
+      "detail": "",
+      "mean_tokens_per_second": 89.569,
+      "observed_at": "2026-11-29T19:54:33Z",
+      "runs": 3.0,
+      "state": "measured"
+    },
+    "waiting": 0
+  },
+  "lane_receipt": {
+    "effective_context_window": "unmeasured",
+    "notional_cost_usd": "unmeasured",
+    "observed_at": "2026-11-29T20:01:01.292Z",
+    "quota_state": "unmeasured",
+    "quota_windows": [],
+    "rate_basis": "unmeasured",
+    "unmeasured": {
+      "effective_context_window": "missing_rollout",
+      "notional_cost_usd": "missing_rollout",
+      "quota_windows": "unmetered",
+      "rate_basis": "missing_rollout"
+    }
+  },
+  "lineage": null,
+  "local": true,
+  "manifest_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T195436639571-review-of-ebd-stall-trace-at-head-c324e733efc2-figure/manifest.md",
+  "member": "disposable-r-20261129T195436639571-review-of-ebd-stall-trace-at-head-c324e733efc2-figure",
+  "model_key": "flash",
+  "negative_control": {
+    "reason": "node-writes-no-test-path",
+    "verdict": "exempt"
+  },
+  "no_commit": null,
+  "node": "review-of-ebd-stall-trace-at-head-c324e733efc2-figure",
+  "node_definition": {
+    "admission_findings": [],
+    "after": [],
+    "anchor_paths": [],
+    "brief": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/figure-review-brief.md",
+    "brief_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T195436639571-review-of-ebd-stall-trace-at-head-c324e733efc2-figure/brief.md",
+    "brief_sha256": "c9fba2a5364a8fd14728ed81e6a7a5e863e5df44657e9723483fedf663945294",
+    "capability": {
+      "class": "general",
+      "requirements": {},
+      "version": "1.0"
+    },
+    "compares_with": "",
+    "coordinator": {
+      "authoring_turn": {
+        "detail": "the dispatching harness exposed no authoring-turn token usage",
+        "status": "unknown",
+        "tokens": null
+      },
+      "harness": null,
+      "runtime_session_id": null,
+      "session_id": "d05cb1ec-4ff4-4522-a11b-c1ba0f43b533"
+    },
+    "done_when": "the figure review for r-20261129T130740389487-ebd-stall-trace-at-head stores a parsed read-only rubric record with all 6 rubric items at a declared write path, anchored to the reviewed base and head",
+    "estimated_hours": null,
+    "goal": "attach an independent figure review to run r-20261129T130740389487-ebd-stall-trace-at-head",
+    "id": "review-of-ebd-stall-trace-at-head-c324e733efc2-figure",
+    "images": [
+      "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T195436639571-review-of-ebd-stall-trace-at-head-c324e733efc2-figure/image-0.png"
+    ],
+    "inputs": [],
+    "lane_declaration": {
+      "backend": null,
+      "headroom": null,
+      "metered": false,
+      "observed_at": null,
+      "read_at": "2026-11-29T19:54:37Z",
+      "resolved_backend": "clive",
+      "utilisation_pct": null
+    },
+    "lane_reading": {
+      "age_seconds": 4,
+      "binding_observed": "unknown",
+      "detail": "",
+      "generating": 1,
+      "headroom": 9,
+      "mean_context": 53333,
+      "observed_at": "2026-11-29T19:54:33Z",
+      "state": "fresh",
+      "suggested_shelf_life_seconds": 45,
+      "throughput": {
+        "age_seconds": 4,
+        "aggregate_tokens_per_second": 268.706,
+        "detail": "",
+        "mean_tokens_per_second": 89.569,
+        "observed_at": "2026-11-29T19:54:33Z",
+        "runs": 3.0,
+        "state": "measured"
+      },
+      "waiting": 0
+    },
+    "manifest_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T195436639571-review-of-ebd-stall-trace-at-head-c324e733efc2-figure/manifest.md",
+    "mcp_set": "",
+    "negative_control": "",
+    "node_body": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T195436639571-review-of-ebd-stall-trace-at-head-c324e733efc2-figure/node.json",
+    "over_fence_note": "",
+    "over_fence_reason": "",
+    "peer_scopes": {},
+    "plan": "efit-baseline-demonstration",
+    "regenerate_paths": [],
+    "requested_backend": null,
+    "requires_decisions": [],
+    "role": "review",
+    "section": "§3",
+    "spec_level": "exact",
+    "time_budget": "6h",
+    "token_budget": null,
+    "waits_only_after": false,
+    "write_paths": [
+      "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.figure.json",
+      "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.figure.at-c324e733efc24a0e2c464e9ed84a6cccc13b275d.json"
+    ]
+  },
+  "orchestrator_lane_override": null,
+  "orientation_input_tokens": null,
+  "outcome": "",
+  "outside_scope_paths": [],
+  "pace": {
+    "allowance": null,
+    "bar": null,
+    "clocks": {
+      "five_hour": {
+        "age_seconds": null,
+        "observed_at": null,
+        "period": "five_hour",
+        "resets_at": null,
+        "state": "unknown",
+        "utilisation": null,
+        "window_minutes": null
+      },
+      "seven_day": {
+        "age_seconds": null,
+        "observed_at": null,
+        "period": "seven_day",
+        "resets_at": null,
+        "state": "unknown",
+        "utilisation": null,
+        "window_minutes": null
+      }
+    },
+    "group": null,
+    "hold": null,
+    "lane": "clive",
+    "lift_id": null,
+    "member": null,
+    "node": "review-of-ebd-stall-trace-at-head-c324e733efc2-figure",
+    "policy": {
+      "drain_lead_hours": 12.0,
+      "pace_multiple": 1.1
+    },
+    "reason": "the lane declares no budget group, so no wallet paced it",
+    "recorded_at": "2026-11-29T19:54:57.259558+00:00",
+    "score": 0.625,
+    "session": null,
+    "source": null,
+    "state": "unknown"
+  },
+  "picker_selection": {
+    "action": "refuse",
+    "answering_model": null,
+    "backend": null,
+    "comment": "",
+    "confidence": null,
+    "decision_source": "refused",
+    "effort": null,
+    "excluded": [
+      {
+        "availability": "not-probed",
+        "backend": "claude",
+        "budget_age_s": 148.684224,
+        "budget_reason": null,
+        "budget_source": "document",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": 180.2632,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 1.1611223707890332,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 5.794247757951389,
+        "effort": "high",
+        "family": "claude",
+        "local": false,
+        "model": "claude-fable-5-1",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 0.0346286326656618,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend",
+          "reserved-lane: claude is offered at its hardest tier ['reasoning', 'risk', 'verification'] or after 2 attempts; this node declares neither (attempts 0)"
+        ],
+        "reservation": {
+          "attempts": 0,
+          "attempts_threshold": 2,
+          "ceiling_pct": 60.0,
+          "family": "claude",
+          "floor": [
+            "reasoning",
+            "risk",
+            "verification"
+          ],
+          "intent": "the orchestrators' own shared capacity, spent on work a wrong answer would make expensive: open-ended, multi-file or diagnostic work, and work that has grown hard by failing elsewhere",
+          "lift": null,
+          "lift_in_force": false,
+          "window_utilisation_pct": 3.0,
+          "withheld": "reserved-lane: claude is offered at its hardest tier ['reasoning', 'risk', 'verification'] or after 2 attempts; this node declares neither (attempts 0)"
+        },
+        "reserved": true,
+        "resets_at": "2026-12-05T15:00:00.521870+00:00",
+        "stale": false,
+        "suits": "The most capable and most expensive Claude model, about two and a half times Opus's token price. Reserve it for the very hardest nodes.",
+        "utilisation_pct": 20.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "claude",
+        "budget_age_s": 148.684224,
+        "budget_reason": null,
+        "budget_source": "document",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": 180.2632,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 1.1611223707890332,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 5.794247757951389,
+        "effort": "high",
+        "family": "claude",
+        "local": false,
+        "model": "claude-haiku-5-5",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 0.0346286326656618,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend",
+          "reserved-lane: claude is offered at its hardest tier ['reasoning', 'risk', 'verification'] or after 2 attempts; this node declares neither (attempts 0)"
+        ],
+        "reservation": {
+          "attempts": 0,
+          "attempts_threshold": 2,
+          "ceiling_pct": 60.0,
+          "family": "claude",
+          "floor": [
+            "reasoning",
+            "risk",
+            "verification"
+          ],
+          "intent": "the orchestrators' own shared capacity, spent on work a wrong answer would make expensive: open-ended, multi-file or diagnostic work, and work that has grown hard by failing elsewhere",
+          "lift": null,
+          "lift_in_force": false,
+          "window_utilisation_pct": 3.0,
+          "withheld": "reserved-lane: claude is offered at its hardest tier ['reasoning', 'risk', 'verification'] or after 2 attempts; this node declares neither (attempts 0)"
+        },
+        "reserved": true,
+        "resets_at": "2026-12-05T15:00:00.521870+00:00",
+        "stale": false,
+        "suits": "The lane's fastest and cheapest model, about a twentieth of Sonnet's token price. Suits light, well-defined work.",
+        "utilisation_pct": 20.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "claude",
+        "budget_age_s": 148.684224,
+        "budget_reason": null,
+        "budget_source": "document",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": 180.2632,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 1.1611223707890332,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 5.794247757951389,
+        "effort": "high",
+        "family": "claude",
+        "local": false,
+        "model": "claude-opus-5-5",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 0.0346286326656618,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend",
+          "reserved-lane: claude is offered at its hardest tier ['reasoning', 'risk', 'verification'] or after 2 attempts; this node declares neither (attempts 0)"
+        ],
+        "reservation": {
+          "attempts": 0,
+          "attempts_threshold": 2,
+          "ceiling_pct": 60.0,
+          "family": "claude",
+          "floor": [
+            "reasoning",
+            "risk",
+            "verification"
+          ],
+          "intent": "the orchestrators' own shared capacity, spent on work a wrong answer would make expensive: open-ended, multi-file or diagnostic work, and work that has grown hard by failing elsewhere",
+          "lift": null,
+          "lift_in_force": false,
+          "window_utilisation_pct": 3.0,
+          "withheld": "reserved-lane: claude is offered at its hardest tier ['reasoning', 'risk', 'verification'] or after 2 attempts; this node declares neither (attempts 0)"
+        },
+        "reserved": true,
+        "resets_at": "2026-12-05T15:00:00.521870+00:00",
+        "stale": false,
+        "suits": "A strong general model for deep or open-ended work, about twice Sonnet's token price.",
+        "utilisation_pct": 20.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "claude",
+        "budget_age_s": 148.684224,
+        "budget_reason": null,
+        "budget_source": "document",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": 180.2632,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 1.1611223707890332,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 5.794247757951389,
+        "effort": "medium",
+        "family": "claude",
+        "local": false,
+        "model": "claude-sonnet-5-5",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 0.0346286326656618,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend",
+          "reserved-lane: claude is offered at its hardest tier ['reasoning', 'risk', 'verification'] or after 2 attempts; this node declares neither (attempts 0)"
+        ],
+        "reservation": {
+          "attempts": 0,
+          "attempts_threshold": 2,
+          "ceiling_pct": 60.0,
+          "family": "claude",
+          "floor": [
+            "reasoning",
+            "risk",
+            "verification"
+          ],
+          "intent": "the orchestrators' own shared capacity, spent on work a wrong answer would make expensive: open-ended, multi-file or diagnostic work, and work that has grown hard by failing elsewhere",
+          "lift": null,
+          "lift_in_force": false,
+          "window_utilisation_pct": 3.0,
+          "withheld": "reserved-lane: claude is offered at its hardest tier ['reasoning', 'risk', 'verification'] or after 2 attempts; this node declares neither (attempts 0)"
+        },
+        "reserved": true,
+        "resets_at": "2026-12-05T15:00:00.521870+00:00",
+        "stale": false,
+        "suits": "The lane default, an everyday coding model at about half of Opus's token price. Suits guided implementation and full reviews.",
+        "utilisation_pct": 20.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "clive",
+        "budget_age_s": null,
+        "budget_reason": null,
+        "budget_source": null,
+        "burn": null,
+        "burn_multiple": null,
+        "congestion": {
+          "admission_verdict": "open",
+          "running": 4,
+          "slots_state": "measured",
+          "stale": false,
+          "waiting": 0
+        },
+        "context": null,
+        "days_to_reset": null,
+        "effort": "high",
+        "family": "local",
+        "local": true,
+        "model": "deepseek-v4.1-flash",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 231,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": null,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "reserved-lane: claude is offered at its hardest tier ['reasoning', 'risk', 'verification'] or after 2 attempts; this node declares neither (attempts 0)"
+        ],
+        "reservation": {
+          "attempts": 0,
+          "attempts_threshold": 2,
+          "ceiling_pct": 60.0,
+          "family": "claude",
+          "floor": [
+            "reasoning",
+            "risk",
+            "verification"
+          ],
+          "intent": "the orchestrators' own shared capacity, spent on work a wrong answer would make expensive: open-ended, multi-file or diagnostic work, and work that has grown hard by failing elsewhere",
+          "lift": null,
+          "lift_in_force": false,
+          "window_utilisation_pct": null,
+          "withheld": "reserved-lane: claude is offered at its hardest tier ['reasoning', 'risk', 'verification'] or after 2 attempts; this node declares neither (attempts 0)"
+        },
+        "reserved": true,
+        "resets_at": null,
+        "stale": null,
+        "suits": null,
+        "utilisation_pct": null,
+        "worker_slots": 8
+      },
+      {
+        "availability": "not-probed",
+        "backend": "codex",
+        "budget_age_s": 476274.802583,
+        "budget_reason": null,
+        "budget_source": "ledger",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": null,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 0.08439728436160421,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 0.36469310667824073,
+        "effort": "xhigh",
+        "family": "codex",
+        "local": false,
+        "model": "gpt-6-astra",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 1.0,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend"
+        ],
+        "reservation": null,
+        "reserved": false,
+        "resets_at": "2026-11-30T04:41:27+00:00",
+        "stale": true,
+        "suits": "The lane's frontier model, strongest and slowest, about five times sol's token price. Suits deep or open-ended design, elevated or critical risk, and nodes that already failed on another model.",
+        "utilisation_pct": 8.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "codex",
+        "budget_age_s": 476274.802583,
+        "budget_reason": null,
+        "budget_source": "ledger",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": null,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 0.08439728436160421,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 0.36469310667824073,
+        "effort": "xhigh",
+        "family": "codex",
+        "local": false,
+        "model": "gpt-6-luna",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 1.0,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend"
+        ],
+        "reservation": null,
+        "reserved": false,
+        "resets_at": "2026-11-30T04:41:27+00:00",
+        "stale": true,
+        "suits": "The lane's fast, affordable model, about a twentieth of sol's token price. Suits well-defined, less difficult work: reviews, exact-spec implementation, tests and documentation.",
+        "utilisation_pct": 8.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "codex",
+        "budget_age_s": 476274.802583,
+        "budget_reason": null,
+        "budget_source": "ledger",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": null,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 0.08439728436160421,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 0.36469310667824073,
+        "effort": "high",
+        "family": "codex",
+        "local": false,
+        "model": "gpt-6.1-sol",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 12,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 1.0,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend"
+        ],
+        "reservation": null,
+        "reserved": false,
+        "resets_at": "2026-11-30T04:41:27+00:00",
+        "stale": true,
+        "suits": "The lane default, the current-generation general model. Suits guided implementation, tests and full reviews at standard or deep reasoning and moderate risk. About twenty times luna's token price and a fifth of astra's.",
+        "utilisation_pct": 8.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "native",
+        "budget_age_s": null,
+        "budget_reason": null,
+        "budget_source": null,
+        "burn": null,
+        "burn_multiple": null,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": null,
+        "effort": "high",
+        "family": "in-harness",
+        "local": false,
+        "model": null,
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": null,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend",
+          "in-harness-backend"
+        ],
+        "reservation": null,
+        "reserved": false,
+        "resets_at": null,
+        "stale": null,
+        "suits": null,
+        "utilisation_pct": null,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "omp-local",
+        "budget_age_s": null,
+        "budget_reason": null,
+        "budget_source": null,
+        "burn": null,
+        "burn_multiple": null,
+        "congestion": {
+          "admission_verdict": "open",
+          "running": 4,
+          "slots_state": "measured",
+          "stale": false,
+          "waiting": 0
+        },
+        "context": null,
+        "days_to_reset": null,
+        "effort": "high",
+        "family": "omp",
+        "local": false,
+        "model": "local/deepseek-v4.1-flash",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 134,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": null,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "local-backend: local work is offered through clive"
+        ],
+        "reservation": null,
+        "reserved": false,
+        "resets_at": null,
+        "stale": null,
+        "suits": null,
+        "utilisation_pct": null,
+        "worker_slots": 8
+      }
+    ],
+    "fallback_reason": "no-eligible-candidates; default-backend-ineligible",
+    "family": null,
+    "jev_latency_ms": 0.0,
+    "jev_model": "~typesafe/jev-latest",
+    "latency_ms": 286.053,
+    "model": null,
+    "offered": [],
+    "probabilities": {},
+    "questions": {},
+    "rendered_state": "{\"node\":{\"role\":\"review\",\"spec_level\":\"exact\",\"capability\":{\"version\":\"1.0\",\"class\":\"general\",\"requirements\":{}},\"goal\":\"attach an independent figure review to run r-20261129T130740389487-ebd-stall-trace-at-head\",\"done_when\":\"the figure review for r-20261129T130740389487-ebd-stall-trace-at-head stores a parsed read-only rubric record with all 6 rubric items at a declared write path, anchored to the reviewed base and head\",\"urgency\":{\"due\":null,\"seconds_to_due\":null,\"reason\":null},\"estimated_context\":50392,\"estimated_hours\":16.0,\"estimated_hours_source\":\"request\",\"attempts\":0,\"write_path_count\":2,\"negative_control_declared\":false,\"serving_lanes\":[],\"serving_lane_count\":0,\"hold_waits_for\":null,\"lift_preference\":null},\"orchestrator_comment\":\"\",\"candidates\":{},\"return_times\":{},\"lanes\":{},\"local_lane\":{\"admission\":\"unavailable\",\"expected_wait_s\":801,\"expected_wait_profile_age_s\":12098.797813,\"running\":4,\"waiting\":0,\"queue_position\":1,\"headroom\":8,\"worker_slots\":10,\"tokens_per_second\":81.975,\"read_at\":\"2026-11-29T19:56:17.775183+00:00\"}}",
+    "rendered_token_estimate": 262,
+    "stage_ms": {
+      "budget-snapshot": 1759.082,
+      "context-estimate": 18.193,
+      "records": 1198.793,
+      "verdict-inputs": 177.276
+    },
+    "template_digest": "5ea6c8844f959f84293c0d2c90c1db0de4375d09e641cca7be7c360603b00202",
+    "usage": {}
+  },
+  "plan": null,
+  "plan_impl_at_dispatch": 0.75,
+  "plan_link": null,
+  "promoted_by": "review-self",
+  "promoted_revision": "87d5900ecdb7d6d4d3ebc5989c46f0653174373d",
+  "resume_waiver": null,
+  "review": {
+    "absent": [],
+    "id": "r-20261129T195436639571-review-of-ebd-stall-trace-at-head-c324e733efc2-figure",
+    "reviewed_base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+    "reviewed_head_sha": "c324e733efc24a0e2c464e9ed84a6cccc13b275d",
+    "scores": {},
+    "status": "parsed",
+    "total": null
+  },
+  "review_tier": "full",
+  "role": "review",
+  "route_mode": "explicit",
+  "run_id": "r-20261129T195436639571-review-of-ebd-stall-trace-at-head-c324e733efc2-figure",
+  "scope_acceptances": null,
+  "scope_changed": false,
+  "section": "§3",
+  "session": "d05cb1ec-4ff4-4522-a11b-c1ba0f43b533",
+  "session_harness": "claude",
+  "session_id": "62ea49f1-4454-411f-a365-3571a9546de6",
+  "session_model": "deepseek-v4.1-flash",
+  "shadow_controlled": null,
+  "shadow_patch": "",
+  "spec_level": "exact",
+  "stalled": false,
+  "suite_delta": null,
+  "tests_added": null,
+  "throughput": {
+    "cumulative_cached_input_tokens": 0,
+    "cumulative_input_tokens": 2286067,
+    "detail": "generation and wall clock reported separately by the backend; utilisation divided by the configured lane window 230144",
+    "elapsed_seconds": 283.461,
+    "generated_tokens": 17013,
+    "generation_seconds": 266.694,
+    "input_budget_tokens": 230144,
+    "input_utilisation_pct": 44.8,
+    "machine_seconds": 16.767,
+    "peak_input_tokens": 103153,
+    "tokens_per_second": 63.79,
+    "wall_tokens_per_second": 60.02
+  },
+  "time_budget": "6h",
+  "tool_steps": 34.0,
+  "unplanned_reason": null,
+  "unreconciled_override": {
+    "grace": "15m",
+    "requested": true,
+    "source": "coordinator",
+    "waived_runs": [
+      {
+        "backend": "clive",
+        "budget_overrun": false,
+        "budget_overrun_seconds": 0,
+        "budget_seconds": 21600,
+        "classification": "blocked",
+        "commits_beyond_base": 17,
+        "delivery": {},
+        "detail": "the worker manifest reports blocked: The twelve-arm MAST regeneration at this head did not land; and it is the only unmet deliverable. Cause; measured: (a) no GPU is reachable from a job this fenced worker submits (fence mounts a fresh devtmpfs over /dev and binds no NVIDIA nodes; H200 job 1348780 CUDA_ERROR_NO_DEVICE; titan probe 1348833 [CpuDevice(id=0)]); (b) the CPU rung cannot serve it in budget (job 1348838; 2 h 15 min; zero of six shots; LLVM out of section memory; EXIT=134). Action for the coordinator: submit the committed payload on the H200 rung from worktree head 1253a4432; outside the fence; with a writable compilation cache root and logs on GPFS; then resume this run to score the produced bank and record its per-row table beside the committed-bank one.",
+        "effective_phase": "complete",
+        "elapsed_seconds": 12099,
+        "ended_during_launch": false,
+        "exit_record": {
+          "attempt": 1,
+          "ended_during": "working",
+          "ended_pids": [],
+          "exit_code": 0,
+          "exited_at": "2026-11-29T16:43:32Z",
+          "last_record_type": "result",
+          "launched_at": "2026-11-29T13:22:02Z",
+          "recorded_by": "supervisor",
+          "removed_harness_caches": [],
+          "run_id": "r-20261129T130658360053-ebd-rescore-at-head",
+          "signal": null,
+          "signal_name": null,
+          "stream_records_seen": 45458,
+          "worker_pid": 590584
+        },
+        "external_wait": null,
+        "fleet_verdict": {
+          "detail": "The twelve-arm MAST regeneration at this head did not land; and it is the only unmet deliverable. Cause; measured: (a) no GPU is reachable from a job this fenced worker submits (fence mounts a fresh devtmpfs over /dev and binds no NVIDIA nodes; H200 job 1348780 CUDA_ERROR_NO_DEVICE; titan probe 1348833 [CpuDevice(id=0)]); (b) the CPU rung cannot serve it in budget (job 1348838; 2 h 15 min; zero of six shots; LLVM out of section memory; EXIT=134). Action for the coordinator: submit the committed payload on the H200 rung from worktree head 1253a4432; outside the fence; with a writable compilation cache root and logs on GPFS; then resume this run to score the produced bank and record its per-row table beside the committed-bank one.",
+          "lifting_condition": null,
+          "next_action": "read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130658360053-ebd-rescore-at-head/manifest.md; resolve the blocker before resuming the run",
+          "promotion_recorded": false,
+          "recovery": "decide",
+          "recovery_classification": "blocked",
+          "stall_base_detail": null,
+          "stall_base_state": null,
+          "stall_pause_reason": null,
+          "stall_process_state": null,
+          "stall_quiet_seconds": null,
+          "stall_window_seconds": 900,
+          "state": "blocked"
+        },
+        "interruption": null,
+        "lane": "clive",
+        "lane_cause": null,
+        "lane_ended_at": "2026-11-29T16:43:32Z",
+        "lane_event": null,
+        "launch_error": null,
+        "lifting_condition": null,
+        "liveness_proven": true,
+        "log_age_seconds": 11480,
+        "log_fresh": false,
+        "manifest_commits": [
+          "376634900",
+          "cef863578",
+          "e75abc169",
+          "e26a86d3c",
+          "62b646f97",
+          "f417e7de3",
+          "2d6329ba6",
+          "52dd4dda7",
+          "d9aa44306",
+          "87ac384d3",
+          "bfcf2a7f0",
+          "a4f39b44c",
+          "a6da4c91b",
+          "1253a4432",
+          "90418175a",
+          "568d1ac20",
+          "1961b7c46"
+        ],
+        "manifest_derived": false,
+        "manifest_digest": "048e3d752b31e2c9721ac720884c8672cfbd4c99a7ead2880bb623becc625c05",
+        "manifest_error": null,
+        "manifest_file_present": true,
+        "manifest_fresh": true,
+        "manifest_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130658360053-ebd-rescore-at-head/manifest.md",
+        "manifest_present": true,
+        "manifest_reported_status": "blocked",
+        "manifest_status": "blocked",
+        "marker": "!",
+        "model_key": "flash",
+        "needs_help_complete": false,
+        "next_action": "read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130658360053-ebd-rescore-at-head/manifest.md; resolve the blocker before resuming the run",
+        "node": "ebd-rescore-at-head",
+        "orientation_check": {
+          "checked_at": "2026-11-29T16:42:53Z",
+          "detail": "",
+          "expected": {
+            "base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/ebd-rescore-at-head",
+            "write_paths": [
+              "benchmarks/demonstration_threshold_score.py",
+              "docs/evidence/fragments/efit-baseline-demonstration/ebd-rescore-at-head.html",
+              "docs/evidence/fragments/efit-baseline-demonstration/rescore-at-head.html",
+              "docs/figures/efit-baseline-demonstration/ebd-rescore-at-head",
+              "docs/figures/efit-baseline-demonstration/rescore-at-head/",
+              "nova/imas/mast_efit_referee.py",
+              "nova/imas/mast_parity_chain.py",
+              "tests/test_demonstration_threshold_score.py",
+              "tests/test_mast_efit_referee.py"
+            ]
+          },
+          "inputs": {
+            "commits": [
+              "376634900",
+              "cef863578",
+              "e75abc169",
+              "e26a86d3c",
+              "62b646f97",
+              "f417e7de3",
+              "2d6329ba6",
+              "52dd4dda7",
+              "d9aa44306",
+              "87ac384d3",
+              "bfcf2a7f0",
+              "a4f39b44c",
+              "a6da4c91b",
+              "1253a4432",
+              "90418175a",
+              "568d1ac20",
+              "1961b7c46"
+            ],
+            "expected": {
+              "base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/ebd-rescore-at-head",
+              "write_paths": [
+                "benchmarks/demonstration_threshold_score.py",
+                "docs/evidence/fragments/efit-baseline-demonstration/ebd-rescore-at-head.html",
+                "docs/evidence/fragments/efit-baseline-demonstration/rescore-at-head.html",
+                "docs/figures/efit-baseline-demonstration/ebd-rescore-at-head",
+                "docs/figures/efit-baseline-demonstration/rescore-at-head/",
+                "nova/imas/mast_efit_referee.py",
+                "nova/imas/mast_parity_chain.py",
+                "tests/test_demonstration_threshold_score.py",
+                "tests/test_mast_efit_referee.py"
+              ]
+            },
+            "head": "1961b7c46359d7ea92dbef92c3b588439daaaa7b",
+            "reported": {
+              "base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/ebd-rescore-at-head",
+              "write_paths": [
+                "benchmarks/demonstration_threshold_score.py",
+                "docs/evidence/fragments/efit-baseline-demonstration/ebd-rescore-at-head.html",
+                "docs/evidence/fragments/efit-baseline-demonstration/rescore-at-head.html",
+                "docs/figures/efit-baseline-demonstration/ebd-rescore-at-head",
+                "docs/figures/efit-baseline-demonstration/rescore-at-head/",
+                "nova/imas/mast_efit_referee.py",
+                "nova/imas/mast_parity_chain.py",
+                "tests/test_demonstration_threshold_score.py",
+                "tests/test_mast_efit_referee.py"
+              ]
+            },
+            "status": "blocked"
+          },
+          "matched": true,
+          "mismatches": [],
+          "reported": {
+            "base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/ebd-rescore-at-head",
+            "write_paths": [
+              "benchmarks/demonstration_threshold_score.py",
+              "docs/evidence/fragments/efit-baseline-demonstration/ebd-rescore-at-head.html",
+              "docs/evidence/fragments/efit-baseline-demonstration/rescore-at-head.html",
+              "docs/figures/efit-baseline-demonstration/ebd-rescore-at-head",
+              "docs/figures/efit-baseline-demonstration/rescore-at-head/",
+              "nova/imas/mast_efit_referee.py",
+              "nova/imas/mast_parity_chain.py",
+              "tests/test_demonstration_threshold_score.py",
+              "tests/test_mast_efit_referee.py"
+            ]
+          }
+        },
+        "phase": "complete",
+        "plan": "efit-baseline-demonstration",
+        "process_alive": false,
+        "process_descendant_alive": null,
+        "project": "nova",
+        "recovery": "decide",
+        "recovery_classification": "blocked",
+        "resets_at": null,
+        "review_error": null,
+        "review_present": false,
+        "review_run_id": null,
+        "review_run_phase": null,
+        "review_status": null,
+        "run_id": "r-20261129T130658360053-ebd-rescore-at-head",
+        "session": "d05cb1ec-4ff4-4522-a11b-c1ba0f43b533",
+        "session_resolution": {
+          "consulted": [
+            "pointer",
+            "stream",
+            "ledger"
+          ],
+          "resolved": true,
+          "run_id": "r-20261129T130658360053-ebd-rescore-at-head",
+          "session_id": "e47f056a-352e-4ffd-b734-b0251d434859",
+          "source": "pointer"
+        },
+        "settled": null,
+        "stored_phase": "complete",
+        "stuck": false,
+        "stuck_reason": null,
+        "terminal_age_seconds": 11492,
+        "terminal_at": "2026-11-29T16:43:17Z",
+        "wait_age_seconds": null,
+        "wait_class": null,
+        "wait_condition_state": null,
+        "wait_key_defect": null,
+        "wait_observed": null,
+        "wait_overdue": null,
+        "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/ebd-rescore-at-head"
+      },
+      {
+        "backend": "clive",
+        "budget_overrun": false,
+        "budget_overrun_seconds": 0,
+        "budget_seconds": 21600,
+        "classification": "promotable",
+        "commits_beyond_base": 0,
+        "delivery": {
+          "phase": "promotion-requested",
+          "requested_at": "2026-11-29T19:22:47.897118+00:00",
+          "status": "promotion-queued"
+        },
+        "detail": "the review run's worker has ended and attempt 1 filed a review record holding every measurement its rubric demands (/home/ITER/mcintos/.config/reckon/crew/reviews/nova/r-20261129T130740389487-ebd-stall-trace-at-head.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json) at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T192110837999-review-of-ebd-stall-trace-at-head-275b8a3a5b50/attempt-1-review-filed.json; the run reads delivered whatever its manifest's status word says",
+        "effective_phase": "complete",
+        "elapsed_seconds": 747,
+        "ended_during_launch": false,
+        "exit_record": {
+          "attempt": 1,
+          "ended_during": "working",
+          "ended_pids": [],
+          "exit_code": 0,
+          "exited_at": "2026-11-29T19:34:10Z",
+          "last_record_type": "result",
+          "launched_at": "2026-11-29T19:21:59Z",
+          "recorded_by": "supervisor",
+          "removed_harness_caches": [],
+          "run_id": "r-20261129T192110837999-review-of-ebd-stall-trace-at-head-275b8a3a5b50",
+          "signal": null,
+          "signal_name": null,
+          "stream_records_seen": 7011,
+          "worker_pid": 3075146
+        },
+        "external_wait": null,
+        "fleet_verdict": {
+          "detail": "promotion has been requested; waiting for the promotion service",
+          "lifting_condition": null,
+          "next_action": "promote the completed review run; its filed review is at /home/ITER/mcintos/.config/reckon/crew/reviews/nova/r-20261129T130740389487-ebd-stall-trace-at-head.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+          "promotion_recorded": false,
+          "recovery": "promote",
+          "recovery_classification": "promotion-queued",
+          "stall_base_detail": null,
+          "stall_base_state": null,
+          "stall_pause_reason": null,
+          "stall_process_state": null,
+          "stall_quiet_seconds": null,
+          "stall_window_seconds": 900,
+          "state": "promotion-queued"
+        },
+        "interruption": null,
+        "lane": "clive",
+        "lane_cause": null,
+        "lane_ended_at": "2026-11-29T19:34:10Z",
+        "lane_event": null,
+        "launch_error": null,
+        "lifting_condition": null,
+        "liveness_proven": true,
+        "log_age_seconds": 1240,
+        "log_fresh": false,
+        "manifest_commits": [
+          "none — read-only review run; no commit to cite"
+        ],
+        "manifest_derived": false,
+        "manifest_digest": "d3a1fdfc96e6044f50afdd318b3f796eefbdeaad6f0d10cbd57554bd2fe2a46a",
+        "manifest_error": null,
+        "manifest_file_present": true,
+        "manifest_fresh": true,
+        "manifest_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T192110837999-review-of-ebd-stall-trace-at-head-275b8a3a5b50/manifest.md",
+        "manifest_present": true,
+        "manifest_reported_status": "complete",
+        "manifest_status": "complete",
+        "marker": null,
+        "model_key": "flash",
+        "needs_help_complete": null,
+        "next_action": "promote the completed review run; its filed review is at /home/ITER/mcintos/.config/reckon/crew/reviews/nova/r-20261129T130740389487-ebd-stall-trace-at-head.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+        "node": "review-of-ebd-stall-trace-at-head-275b8a3a5b50",
+        "orientation_check": {
+          "checked_at": "2026-11-29T19:34:22Z",
+          "detail": "",
+          "expected": {
+            "base_sha": "0d8fd001abac8994c124aa99f13d293966e0413f",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/review-of-ebd-stall-trace-at-head-275b8a3a5b50",
+            "write_paths": [
+              "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+              "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.json"
+            ]
+          },
+          "inputs": {
+            "commits": [
+              "none — read-only review run; no commit to cite"
+            ],
+            "expected": {
+              "base_sha": "0d8fd001abac8994c124aa99f13d293966e0413f",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/review-of-ebd-stall-trace-at-head-275b8a3a5b50",
+              "write_paths": [
+                "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+                "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.json"
+              ]
+            },
+            "head": "0d8fd001abac8994c124aa99f13d293966e0413f",
+            "reported": {
+              "base_sha": "0d8fd001abac8994c124aa99f13d293966e0413f",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/review-of-ebd-stall-trace-at-head-275b8a3a5b50",
+              "write_paths": [
+                "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+                "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.json"
+              ]
+            },
+            "status": "complete"
+          },
+          "matched": true,
+          "mismatches": [],
+          "reported": {
+            "base_sha": "0d8fd001abac8994c124aa99f13d293966e0413f",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/review-of-ebd-stall-trace-at-head-275b8a3a5b50",
+            "write_paths": [
+              "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+              "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.json"
+            ]
+          }
+        },
+        "phase": "complete",
+        "plan": "efit-baseline-demonstration",
+        "process_alive": false,
+        "process_descendant_alive": null,
+        "project": "nova",
+        "recovery": "promote",
+        "recovery_classification": "promotable",
+        "resets_at": null,
+        "review_error": null,
+        "review_present": false,
+        "review_run_id": null,
+        "review_run_phase": null,
+        "review_status": null,
+        "run_id": "r-20261129T192110837999-review-of-ebd-stall-trace-at-head-275b8a3a5b50",
+        "session": "d05cb1ec-4ff4-4522-a11b-c1ba0f43b533",
+        "settled": null,
+        "stored_phase": "complete",
+        "stuck": false,
+        "stuck_reason": null,
+        "terminal_age_seconds": 1265,
+        "terminal_at": "2026-11-29T19:33:44Z",
+        "wait_age_seconds": null,
+        "wait_class": null,
+        "wait_condition_state": null,
+        "wait_key_defect": null,
+        "wait_observed": null,
+        "wait_overdue": null,
+        "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/review-of-ebd-stall-trace-at-head-275b8a3a5b50"
+      },
+      {
+        "backend": "clive",
+        "budget_overrun": false,
+        "budget_overrun_seconds": 0,
+        "budget_seconds": 21600,
+        "classification": "promotable",
+        "commits_beyond_base": 0,
+        "delivery": {
+          "phase": "promotion-requested",
+          "requested_at": "2026-11-29T19:22:54.227421+00:00",
+          "status": "promotion-queued"
+        },
+        "detail": "the review run's worker has ended and attempt 1 filed a review record holding every measurement its rubric demands (/home/ITER/mcintos/.config/reckon/crew/reviews/nova/r-20261129T130740389487-ebd-stall-trace-at-head.figure.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json) at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T192158994262-review-of-ebd-stall-trace-at-head-275b8a3a5b50-figure/attempt-1-review-filed.json; the run reads delivered whatever its manifest's status word says",
+        "effective_phase": "complete",
+        "elapsed_seconds": 537,
+        "ended_during_launch": false,
+        "exit_record": {
+          "attempt": 1,
+          "ended_during": "working",
+          "ended_pids": [],
+          "exit_code": 0,
+          "exited_at": "2026-11-29T19:31:27Z",
+          "last_record_type": "result",
+          "launched_at": "2026-11-29T19:22:44Z",
+          "recorded_by": "supervisor",
+          "removed_harness_caches": [],
+          "run_id": "r-20261129T192158994262-review-of-ebd-stall-trace-at-head-275b8a3a5b50-figure",
+          "signal": null,
+          "signal_name": null,
+          "stream_records_seen": 5716,
+          "worker_pid": 3079055
+        },
+        "external_wait": null,
+        "fleet_verdict": {
+          "detail": "promotion has been requested; waiting for the promotion service",
+          "lifting_condition": null,
+          "next_action": "promote the completed review run; its filed review is at /home/ITER/mcintos/.config/reckon/crew/reviews/nova/r-20261129T130740389487-ebd-stall-trace-at-head.figure.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+          "promotion_recorded": false,
+          "recovery": "promote",
+          "recovery_classification": "promotion-queued",
+          "stall_base_detail": null,
+          "stall_base_state": null,
+          "stall_pause_reason": null,
+          "stall_process_state": null,
+          "stall_quiet_seconds": null,
+          "stall_window_seconds": 900,
+          "state": "promotion-queued"
+        },
+        "interruption": null,
+        "lane": "clive",
+        "lane_cause": null,
+        "lane_ended_at": "2026-11-29T19:31:27Z",
+        "lane_event": null,
+        "launch_error": null,
+        "lifting_condition": null,
+        "liveness_proven": true,
+        "log_age_seconds": 1403,
+        "log_fresh": false,
+        "manifest_commits": [
+          "none (read-only figure review; no repository file was written)"
+        ],
+        "manifest_derived": false,
+        "manifest_digest": "0bf8c5505e40a20aeb7c9e7842ac0f2af55bfd7d0c3efd2a7b45d926d52600c2",
+        "manifest_error": null,
+        "manifest_file_present": true,
+        "manifest_fresh": true,
+        "manifest_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T192158994262-review-of-ebd-stall-trace-at-head-275b8a3a5b50-figure/manifest.md",
+        "manifest_present": true,
+        "manifest_reported_status": "complete",
+        "manifest_status": "complete",
+        "marker": null,
+        "model_key": "flash",
+        "needs_help_complete": null,
+        "next_action": "promote the completed review run; its filed review is at /home/ITER/mcintos/.config/reckon/crew/reviews/nova/r-20261129T130740389487-ebd-stall-trace-at-head.figure.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+        "node": "review-of-ebd-stall-trace-at-head-275b8a3a5b50-figure",
+        "orientation_check": {
+          "checked_at": "2026-11-29T19:31:42Z",
+          "detail": "",
+          "expected": {
+            "base_sha": "0d8fd001abac8994c124aa99f13d293966e0413f",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/review-of-ebd-stall-trace-at-head-275b8a3a5b50-figure",
+            "write_paths": [
+              "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.figure.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+              "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.figure.json"
+            ]
+          },
+          "inputs": {
+            "commits": [
+              "none (read-only figure review; no repository file was written)"
+            ],
+            "expected": {
+              "base_sha": "0d8fd001abac8994c124aa99f13d293966e0413f",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/review-of-ebd-stall-trace-at-head-275b8a3a5b50-figure",
+              "write_paths": [
+                "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.figure.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+                "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.figure.json"
+              ]
+            },
+            "head": "0d8fd001abac8994c124aa99f13d293966e0413f",
+            "reported": {
+              "base_sha": "0d8fd001abac8994c124aa99f13d293966e0413f",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/review-of-ebd-stall-trace-at-head-275b8a3a5b50-figure",
+              "write_paths": [
+                "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.figure.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+                "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.figure.json"
+              ]
+            },
+            "status": "complete"
+          },
+          "matched": true,
+          "mismatches": [],
+          "reported": {
+            "base_sha": "0d8fd001abac8994c124aa99f13d293966e0413f",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/review-of-ebd-stall-trace-at-head-275b8a3a5b50-figure",
+            "write_paths": [
+              "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.figure.at-275b8a3a5b50052f28ea7cd0fb80c585f196216a.json",
+              "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/review-records/r-20261129T130740389487-ebd-stall-trace-at-head.figure.json"
+            ]
+          }
+        },
+        "phase": "complete",
+        "plan": "efit-baseline-demonstration",
+        "process_alive": false,
+        "process_descendant_alive": null,
+        "project": "nova",
+        "recovery": "promote",
+        "recovery_classification": "promotable",
+        "resets_at": null,
+        "review_error": null,
+        "review_present": false,
+        "review_run_id": null,
+        "review_run_phase": null,
+        "review_status": null,
+        "run_id": "r-20261129T192158994262-review-of-ebd-stall-trace-at-head-275b8a3a5b50-figure",
+        "session": "d05cb1ec-4ff4-4522-a11b-c1ba0f43b533",
+        "settled": null,
+        "stored_phase": "complete",
+        "stuck": false,
+        "stuck_reason": null,
+        "terminal_age_seconds": 1421,
+        "terminal_at": "2026-11-29T19:31:09Z",
+        "wait_age_seconds": null,
+        "wait_class": null,
+        "wait_condition_state": null,
+        "wait_key_defect": null,
+        "wait_observed": null,
+        "wait_overdue": null,
+        "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/d05cb1ec-4ff4-4522-a11b-c1ba0f43b533/review-of-ebd-stall-trace-at-head-275b8a3a5b50-figure"
+      }
+    ]
+  },
+  "wall_seconds": 349,
+  "watch_override": null,
+  "worker_exit": {
+    "attempt": 1,
+    "ended_during": "working",
+    "ended_pids": [],
+    "exit_code": 0,
+    "exited_at": "2026-11-29T20:01:03Z",
+    "last_record_type": "result",
+    "launched_at": "2026-11-29T19:56:13Z",
+    "recorded_by": "supervisor",
+    "removed_harness_caches": [],
+    "run_id": "r-20261129T195436639571-review-of-ebd-stall-trace-at-head-c324e733efc2-figure",
+    "signal": null,
+    "signal_name": null,
+    "stream_records_seen": 2656,
+    "worker_pid": 3316267
+  },
+  "worker_seconds": 276,
+  "worker_seconds_source": "stream_events",
+  "worktree_retention": null
+}

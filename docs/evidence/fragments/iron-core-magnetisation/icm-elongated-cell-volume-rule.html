@@ -414,12 +414,25 @@
   three holds, where the ladder reads 0.99999926 and 0.99658. On the
   four-column strip the uniform family fails from aspect 32.5 while the ladder
   reads 3e-5 and 9e-4 above the bound at 65 and 130, its own measured limit.</p>
+  <p><strong>The ladder is the delivered rule and this record is
+  complete.</strong> Two follow-ups stay open beside these measurements. The
+  first is to reassemble graded 16/80 on the H200 with the shipped rule and
+  re-measure the bound: the four-column strip stays above it at aspect 12
+  (1.0000159) and from 32.5 to 130 (up to 1.00088), and aspect 10 reads
+  1.0000003. The second is to design a rule whose order scales with span over
+  separation and holds both strip families, rather than a fixed ladder whose
+  top rung stops at 256 nodes.</p>
 
   <h3 id="icm-elongated-cell-volume-rule-control">The negative control</h3>
   <p>The rule before the change fails the reproducer's bound test: the
-  pre-change tree with the test dropped in reports
-  <code>FAILED tests/test_biottiledassembly.py::test_the_edge_rule_holds_the_bound_on_elongated_cells</code>
-  and <code>EXIT=1</code>.</p>
+  pre-change tree with the test dropped in reports <code>FAILED</code> on the
+  single-column strip and <code>EXIT=1</code>. The test has since been split by
+  aspect into <code>test_the_ladder_holds_the_bound_on_single_column_strips</code>
+  and <code>test_the_ladder_holds_the_bound_on_four_column_strips</code>, and the
+  recorded run predates the split, so its log names the test by its former
+  name, <code>test_the_edge_rule_holds_the_bound_on_elongated_cells</code>; the
+  case it fails is the eight-cell strip, which the single-column test still
+  carries at four cells along.</p>
 
   <h3 id="icm-elongated-cell-volume-rule-suites">Both suite arms</h3>
   <p>Both arms ran the same twelve files &mdash; every test file importing

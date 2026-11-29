@@ -1,0 +1,64 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-11-29T20:27:25Z",
+  "figures": {
+    "docs/figures/efit-baseline-demonstration/ebd-stall-trace-at-head/residual-against-promotion.svg": {
+      "contrast": "Pass \u2014 dark text on white well above the text bar, both series clear 3:1, the grey criterion rule about 3.5:1.",
+      "data_ink": "Pass with a caveat \u2014 no fills or gradients; the criterion-pinned six-decade axis leaves both traces in the top quarter and flattens the rate comparison the caption makes.",
+      "decoration": "Pass \u2014 no gridlines, background fill or decorative styling; top and right spines removed.",
+      "label_collision": "Pass \u2014 no label is clipped or overlaps another label or the data; the rightmost marker is fully drawn, and the only edge-clipped mark is data at the promotion-0 left spine.",
+      "legibility": "Pass for the message, caveat on the August series \u2014 the head trace and both axis labels and the legend are crisp; the August dashed trace is crowded into the first ~6% of the axis, so its shape and dash are not readable, though the join at promotion 12 is.",
+      "table_form": "Pass \u2014 a trajectory against a threshold is naturally a plot; nothing tabular is drawn as an image."
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "id": "f144412c22b",
+      "line": 147,
+      "severity": "non-blocking",
+      "summary": "Drawing the 1e-8 criterion as an axhline pins the semilog y-axis to about six decades while the data span only the top two (head 4.5e-3 to 3.4e-4, August 6.7e-3 to 4.6e-3), so both series render in the top quarter of the panel and the rate difference the caption argues (q 0.986 head against 0.970 August) reads as a slope difference too shallow to see at full height."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "id": "fa371ff3e81",
+      "line": 157,
+      "severity": "non-blocking",
+      "summary": "The x-limit starts at 0 with roughly 3% headroom only at the right, so the twelve-promotion August series is compressed into the first ~6% of the axis width and the promotion-0 marker is drawn against the left spine, leaving the August trace's per-promotion variation and its dash encoding unreadable at the rendered size."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "id": "fc03db17cc4",
+      "line": 113,
+      "severity": "non-blocking",
+      "summary": "The legend label 'head, 33 point (16 active-set trips)' uses '33 point' to mean the 33-point stride lattice, but placed beside a 16-trip count a reader may take 33 as the number of plotted points; the lattice-versus-markers distinction is only in the caption."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "id": "f2c6532afe9",
+      "line": 106,
+      "severity": "non-blocking",
+      "summary": "The August series is drawn near-black (#333333) with a dashed rule, the project plot-style encoding reserved for a model or design line, though it is a measured baseline trace; the legend names it and the caption calls it a replay, so no reader is misled, but the encoding says 'model' about a measurement."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261129T202654725941-review-of-ebd-stall-trace-at-head-ab39e10b10d4-figure",
+  "reviewed_base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+  "reviewed_head_sha": "ab39e10b10d4a4e19cbd250e0f61241a80623634",
+  "reviewed_run_id": "r-20261129T130740389487-ebd-stall-trace-at-head",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass \u2014 near-black axis, tick and legend text on white clears well over the text bar; the blue head trace (#2b6cb0) clears about 3:1 against white, the dark August trace (#333333) about 12:1, and the grey (#888888) dotted criterion rule reads at about 3.5:1, above the 3:1 non-text bar.",
+    "data_ink": "Pass with a caveat, not a failure. No fills, gradients or shading: two thin marked lines and a 1.2 pt dotted criterion rule. Because the y-axis is pinned to the 1e-8 criterion it spans about six decades, so both traces occupy only the top quarter of the panel (head 4.5e-3 to 3.4e-4, August 6.7e-3 to 4.6e-3). The magnitudes, the common value at promotion 12, and the gap to the never-reached criterion all read; the rate difference the prose argues (q 0.986 head against 0.970 August) does not read as a slope difference.",
+    "decoration": "Pass \u2014 no gridlines, no background fill, no shading; only the left and bottom spines are present, dropping the top and right ones so only the two scales that carry data remain.",
+    "label_collision": "Pass \u2014 no text label is clipped or overlaps another label or the data. The legend sits in clear space above the panel, the three entries do not touch, the x and y axis labels are fully inside the canvas, and the rightmost head marker at promotion 192 is drawn inside the right margin. The only mark at an axis edge is the promotion-0 August data marker against the left spine, which is data, not a label.",
+    "legibility": "Pass for the figure's message, with a visible caveat on the reference series. Judged on the rendered PNG image-0.png (1400x720). The axis labels 'cumulative Newton promotion' and 'relative sup residual', the tick labels, and the single frameless three-column legend across the top are crisp at the rendered size. The blue head trace reads clearly from promotion 12 out to 192, falling from about 4.5e-3 to 3.4e-4. The dark August trace is legible only as a short segment crowded into the first ~6% of the x-axis; its per-promotion variation and its dash encoding are not readable at that compression, though the join with the head series at promotion 12 at the same residual is visible, which is what the figure exists to show.",
+    "table_form": "Pass \u2014 a promotion-indexed residual trajectory compared against a tolerance is naturally a plot; no tabular content is depicted as an image."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T20:31:57.423280+00:00",
+  "total": null
+}

@@ -1,0 +1,70 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-11-29T20:33:48.126Z",
+  "dispatched_at": "2026-11-29T20:26:25Z",
+  "findings": [
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py",
+      "line": 119,
+      "severity": "non-blocking",
+      "text": "non-blocking: `assert remaining < attempted + remaining` is a tautology \u2014 it reduces to `attempted > 0`, so it holds for any value projected_promotions returns and survives the very total-versus-remaining regression the test is named for. The real discriminator in the same test is the preceding line (terminal*q**(remaining-attempted) > 10*criterion), which does redden if the projection is read as a total; the tautology adds no guard and should be dropped or replaced by an assertion that pins remaining as a remaining-after quantity."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read the four commits c324e733e..ab39e10b1 (407b5f1d9, e9dfedcc3, c7393c51c, ab39e10b1); the repair states the budget as totals in the record and adds two guards, and the last three commits only refine the gate-citation sentence; the earlier 3.9x/754-as-total arithmetic is withdrawn and replaced with 946 in total against 437 in total.",
+    "done_when": "done_when's three clauses map to the record and test_stall_trace_record.py; the delta adds test_budget_totals_are_reproducible_from_the_recorded_numbers (:266) and test_fragment_states_the_budget_as_totals (:276) that assert the corrected totals (946 and 437 against literals) and redden on the reverted remaining-after form, though the fine 65-point ladder rung stays declared not measured at ebd-stall-trace-at-head.html:10 as before.",
+    "goal": "The node goal is to re-measure the stalled MAST tail contraction at HEAD and state per-promotion residual, q and a residual-against-promotion figure beside August; the delta does not touch the measurement but corrects the record's stated arithmetic to totals (ebd-stall-trace-at-head.html:3) so the verdict a reader quotes is reproducible, and the re-measurement, q and figure the goal names are present.",
+    "manifest": "Read; status complete, gate command and both arm logs at logs/stall-trace-record-gate-after.log and -base.log, and negative-control-revert-arithmetic.log showing test_fragment_states_the_budget_as_totals failing (1 failed, 18 passed) on the restored pre-repair fragment.",
+    "write_paths": "The delta's two paths \u2014 docs/evidence/fragments/efit-baseline-demonstration/ebd-stall-trace-at-head.html and scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py \u2014 both lie inside the declared write paths."
+  },
+  "justifications": {
+    "durability": "test_stall_trace_record.py:276 reddens on the reverted remaining-after headline, demonstrated by negative-control-revert-arithmetic.log, and :266 anchors the totals against independent literals, though the tautology at :119 adds no guard.",
+    "evidence": "logs/stall-trace-record-gate-after.log records 19 passed in 22.38s at c7393c51c with an EXIT=0 last line, and logs/negative-control-revert-arithmetic.log shows the new fragment guard failing on the reverted text; the fine ladder rung remains unmeasured as declared.",
+    "fit": "The added test functions and comments (test_stall_trace_record.py:110-119, 241-267) use mechanism names and the existing prototype idiom, with no plan or ticket identifiers.",
+    "goal_fidelity": "ebd-stall-trace-at-head.html:3 now states 946 (192 run plus 754 still to run) against August's 437 (12 plus 425) and 4.9x short, so the record's arithmetic is reproducible and no longer mixes a remaining figure with a total.",
+    "reuse": "The delta adds only test functions and prose; it reuses projected_promotions from contraction.py:27 and the single AUGUST_SERIES owner in replay_august_tail rather than forking a capability.",
+    "scope_discipline": "Both paths in the c324e733e..ab39e10b1 diff sit inside the declared write paths; no nova/ source, solver default or other file changed."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is to re-measure the stalled MAST tail contraction at HEAD; the delta leaves the measurement intact and corrects the record's arithmetic at ebd-stall-trace-at-head.html:3 so the verdict is reproducible, with the re-measurement, q and figure already present.\nVERDICT done_when: the delta adds test_budget_totals_are_reproducible_from_the_recorded_numbers (test_stall_trace_record.py:266) and test_fragment_states_the_budget_as_totals (:276) asserting the corrected totals against literals, though the fine 65-point rung stays declared not measured at ebd-stall-trace-at-head.html:10.\nVERDICT write_paths: the delta's two paths, ebd-stall-trace-at-head.html and test_stall_trace_record.py, both lie inside the declared write paths.\nVERDICT manifest: read; status complete, gate command and both arm logs, and negative-control-revert-arithmetic.log showing the new fragment guard failing (1 failed, 18 passed) on the restored pre-repair fragment.\nVERDICT diff: read the four commits c324e733e..ab39e10b1; the repair replaces the mixed 754-vs-192 arithmetic with 946 in total against 437 in total and adds two guards, and the last three commits refine only the gate-citation sentence.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: ebd-stall-trace-at-head.html:3 states 946 total against 437 total and 4.9x short, so the record's arithmetic is reproducible.\nSCORE evidence: 17\nJUSTIFICATION evidence: logs/stall-trace-record-gate-after.log records 19 passed in 22.38s at c7393c51c with EXIT=0, and negative-control-revert-arithmetic.log shows the new fragment guard failing on the reverted text.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: both paths in the c324e733e..ab39e10b1 diff sit inside the declared write paths and no solver default changed.\nSCORE durability: 16\nJUSTIFICATION durability: test_stall_trace_record.py:276 reddens on the reverted headline (demonstrated) and :266 anchors the totals against literals, but the tautology at :119 guards nothing.\nSCORE fit: 18\nJUSTIFICATION fit: the added test functions and comments at test_stall_trace_record.py:110-119 and 241-267 follow the prototype idiom with mechanism names and no plan or ticket identifiers.\nSCORE reuse: 20\nJUSTIFICATION reuse: the delta adds only test functions and prose and reuses projected_promotions from contraction.py:27 and the AUGUST_SERIES owner rather than forking a capability.\nFINDING scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py:119 non-blocking: `assert remaining < attempted + remaining` is a tautology that reduces to `attempted > 0`, holds for any projected_promotions output, and survives the total-versus-remaining regression the test is named for; the preceding line is the real discriminator and this one should be dropped or replaced.",
+  "review_method": "Read-only review of the four commits gained since the prior review at c324e733e, read against the reviewed head ab39e10b1: the goal, done_when, declared write paths, manifest, both arm gate logs and the arithmetic negative-control log, then a capability search for production importers of the changed prototype modules. Verified the budget arithmetic (753.97 remaining, 945.97 total, 4.93x, 2.16x) independently in Python and confirmed the final fragment carries the totals strings and the 19-passed citation. No mutation experiment, no full-suite run, no re-derivation of the implementation.",
+  "review_run_id": "r-20261129T202440863972-review-of-ebd-stall-trace-at-head-ab39e10b10d4",
+  "reviewed_base_sha": "c324e733efc24a0e2c464e9ed84a6cccc13b275d",
+  "reviewed_head_sha": "ab39e10b10d4a4e19cbd250e0f61241a80623634",
+  "reviewed_run_id": "r-20261129T130740389487-ebd-stall-trace-at-head",
+  "scores": {
+    "durability": 16,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "suite_evidence": {
+    "after_suite": {
+      "command": "PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py",
+      "completed": true,
+      "exit_status": 0,
+      "failure_count": 0,
+      "failure_ids": [],
+      "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/logs/stall-trace-record-gate-after.log",
+      "revision": "c7393c51c752d7060923ee5df8840f6aed68ee14"
+    },
+    "baseline_suite": {
+      "command": "PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q scripts/prototypes/stall_trace_at_head/test_stall_trace_record.py",
+      "completed": false,
+      "exit_status": 4,
+      "failure_count": null,
+      "failure_ids": [],
+      "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130740389487-ebd-stall-trace-at-head/logs/stall-trace-record-gate-base.log",
+      "revision": "d10fff46d5ce71a8c5f573115852e334eed084b6"
+    },
+    "note": "added_failure_count is zero: the after arm reports 19 passed (EXIT=0) and the baseline arm collected nothing because the test module does not exist at the base revision (no tests ran in 0.00s, EXIT=4), so no failure id is added by this change."
+  },
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T20:35:41.463281+00:00",
+  "total": 109
+}

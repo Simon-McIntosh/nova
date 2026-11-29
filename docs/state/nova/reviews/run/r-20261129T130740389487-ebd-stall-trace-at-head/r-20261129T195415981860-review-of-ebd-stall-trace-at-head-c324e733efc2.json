@@ -109,6 +109,13 @@
   "call_sites": [],
   "completed_at": "2026-11-29T20:10:10.184Z",
   "dispatched_at": "2026-11-29T19:54:46Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-ebd-stall-trace-at-head-c324e733efc2",
+      "recorded_at": "2026-11-29T20:24:29.738499+00:00"
+    }
+  },
   "findings": [
     {
       "file": "docs/evidence/fragments/efit-baseline-demonstration/ebd-stall-trace-at-head.html",

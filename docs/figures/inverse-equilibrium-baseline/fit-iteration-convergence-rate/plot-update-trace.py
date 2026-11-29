@@ -124,7 +124,6 @@ def main(argv):
     fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.93))
     target = figure / "flux-update-per-pass.svg"
     fig.savefig(target, format="svg")
-    fig.savefig(figure / "flux-update-per-pass.png", dpi=200)
     print(target)
 
 

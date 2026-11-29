@@ -11,6 +11,7 @@ __all__ = [
     "BoundaryMode",
     "ClosedBoundaryComparison",
     "classify_boundary_mode",
+    "closed_boundary_separation_m",
     "compare_closed_boundaries",
 ]
 
@@ -219,3 +220,44 @@ def compare_closed_boundaries(
         x_point_distance_m=x_distance,
         failures=tuple(failures),
     )
+
+
+def _finite_polyline(points: object) -> np.ndarray | None:
+    """Return the finite rows of a boundary as a float array, or fail closed."""
+
+    if points is None:
+        return None
+    try:
+        polyline = np.asarray(points, dtype=float)
+    except TypeError, ValueError:
+        return None
+    if polyline.ndim != 2 or polyline.shape[1] != 2:
+        return None
+    polyline = polyline[np.isfinite(polyline).all(axis=1)]
+    return polyline if len(polyline) >= 3 else None
+
+
+def closed_boundary_separation_m(
+    first: object,
+    second: object,
+    *,
+    sample_count: int = 2000,
+) -> float | None:
+    """Return the symmetric RMS closed-boundary separation in metres.
+
+    Both point strings are reduced to their finite rows and compared through
+    :func:`compare_closed_boundaries`, so every caller shares one boundary
+    distance definition.  A boundary that cannot support a metric yields
+    ``None`` rather than a non-finite number.
+    """
+
+    comparison = compare_closed_boundaries(
+        _finite_polyline(first),
+        _finite_polyline(second),
+        class_margin=None,
+        reference_mode=None,
+        predicted_saddle_rz_m=None,
+        reference_x_points_rz_m=None,
+        sample_count=sample_count,
+    )
+    return comparison.symmetric_rms_distance_m

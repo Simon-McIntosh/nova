@@ -25,6 +25,7 @@ from nova.imas.mast_parity_chain import (
     TopologyLabels,
     run_parity_chain,
 )
+from nova.equilibrium.boundary_comparison import closed_boundary_separation_m
 from nova.imas.mast_vacuum_cohort import SHOT_STORE
 from nova.imas.parity_tolerances import IMAS_COMPARISON_BANDS, ScorecardField
 
@@ -261,19 +262,16 @@ def _nearest_reference_indices(
 
 
 def _boundary_distance(first: np.ndarray, second: np.ndarray) -> float:
-    """Return the symmetric mean nearest-point separation of two boundaries."""
+    """Return the shared closed-boundary separation, or NaN when unmeasurable."""
 
-    first = np.asarray(first, dtype=float)
-    second = np.asarray(second, dtype=float)
-    first = first[_valid_points(first)]
-    second = second[_valid_points(second)]
-    if first.shape[0] < 3 or second.shape[0] < 3:
+    first_points = np.asarray(first, dtype=float)
+    second_points = np.asarray(second, dtype=float)
+    if first_points.ndim != 2 or second_points.ndim != 2:
         return float("nan")
-    separation = np.linalg.norm(first[:, None, :] - second[None, :, :], axis=2)
-    return float(
-        0.5
-        * (np.mean(np.min(separation, axis=0)) + np.mean(np.min(separation, axis=1)))
-    )
+    first_points = first_points[_valid_points(first_points)]
+    second_points = second_points[_valid_points(second_points)]
+    separation = closed_boundary_separation_m(first_points, second_points)
+    return float("nan") if separation is None else float(separation)
 
 
 def _finite_median(

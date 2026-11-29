@@ -438,10 +438,13 @@
   <p>Both arms ran the same twelve files &mdash; every test file importing
   <code>nova.biot.tiledassembly</code> &mdash; with <code>-m 'not slow'</code>
   explicitly, one job each from its own <code>git archive</code> tree. The base
-  arm is <code>a00b4897</code>; the after arm is <code>918f2e89</code>, the
-  final head. The base arm reports 11 failed, 866 passed and 50 deselected in
-  20&nbsp;min 17&nbsp;s; the after arm reports 10 failed, 875 passed and 50
-  deselected in 30&nbsp;min 18&nbsp;s. Nine tests pass at the head that do not
+  arm is <code>a00b4897</code>; the after arm is <code>918f2e89</code>. The base
+  arm reports 11 failed, 866 passed and 50 deselected in 20&nbsp;min 17&nbsp;s;
+  the after arm reports 10 failed, 875 passed and 50 deselected in
+  30&nbsp;min 18&nbsp;s. The after arm was run a second time at
+  <code>193f59270</code>, which differs from <code>918f2e89</code> only in this
+  fragment, and reports the same ten failures and 875 passes in
+  30&nbsp;min&nbsp;27&nbsp;s. Nine tests pass at the head that do not
   pass at the base: the eight bound cases the test now carries across both
   strip families, and the compact pin, which is the eleventh base failure and
   passes after the re-pin. The ten failures that remain are the base's other

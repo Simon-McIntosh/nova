@@ -8,25 +8,25 @@
     "direct_builder_modules_entered": [],
     "reached_persisted_carrier": true,
     "source_store_opened": false,
-    "warm_load_seconds": 0.0626469450071454
+    "warm_load_seconds": 0.012706469744443893
   },
   "carrier": {
-    "file_sha256": "1da2b7bdb4a79d6b81513fa4aba909d318bd157c9b5453340b122bfd595428c9",
+    "file_sha256": "ef980d4a32e43cc4f0d346cd0375c460d3fe21e694ec779c4f85badfe8f6fc75",
     "frozen_reference_count": 6,
-    "path": "/work/projects/imas_gpu/sophelio/mast_frozen_six_response_carriers/1d2c4a2b2f448ab8f1ae981031bbaf85fe4ee87f8ed9606fe6847d0fc9f1e994.npz",
+    "path": "/work/projects/imas_gpu/nova/mast_frozen_six_response_carriers/1d2c4a2b2f448ab8f1ae981031bbaf85fe4ee87f8ed9606fe6847d0fc9f1e994.npz",
     "resolved_target_digest": "5623983f54f144edd70f113bdf66ed60fd4de6b751bb8312a31aa422d158b4a9",
-    "response_sha256": "79afd30bfa88bacc9a51d2747fde88b3a644ef15a677a7e13f981f65aecbca93",
+    "response_sha256": "88e49824c364803bfa92955986e8013cc9518a2639a0a309c35b1063efe32632",
     "response_shape": [
       1126,
       101
     ],
     "semantic_response_identity": "1d2c4a2b2f448ab8f1ae981031bbaf85fe4ee87f8ed9606fe6847d0fc9f1e994",
-    "size_bytes": 645864,
+    "size_bytes": 645446,
     "stored_circuit_count": 101,
-    "warm_load_seconds": 0.0626469450071454
+    "warm_load_seconds": 0.012706469744443893
   },
   "cold_build": {
-    "direct_response_build_seconds": 475.00447567459196,
+    "direct_response_build_seconds": 220.30608444102108,
     "frozen_references": [
       {
         "shot": 21978,
@@ -53,20 +53,31 @@
         "slice_index": 43
       }
     ],
-    "machine_resolution_seconds": 17.919244821183383,
-    "publication_seconds": 0.02537372335791588,
+    "grid": {
+      "axis_points": null,
+      "name": "stored-axis-stride",
+      "pinned_before_build": true,
+      "resolved_target_digest": "5623983f54f144edd70f113bdf66ed60fd4de6b751bb8312a31aa422d158b4a9",
+      "response_shape": [
+        1126,
+        101
+      ],
+      "semantic_response_identity": "1d2c4a2b2f448ab8f1ae981031bbaf85fe4ee87f8ed9606fe6847d0fc9f1e994"
+    },
+    "machine_resolution_seconds": 41.844166811555624,
+    "publication_seconds": 0.03508494421839714,
     "section_kernel_evaluations": 938,
-    "total_before_publication_seconds": 492.92372049577534,
-    "total_seconds": 492.94909421913326
+    "total_before_publication_seconds": 262.1502512525767,
+    "total_seconds": 262.1853361967951
   },
   "receipt": "persisted MAST frozen-reference response carrier",
   "runtime": {
-    "advisory_lock": "/work/projects/imas_gpu/sophelio/mast_frozen_six_response_carriers/1d2c4a2b2f448ab8f1ae981031bbaf85fe4ee87f8ed9606fe6847d0fc9f1e994.npz.lock",
-    "hostname": "98dci4-gpu-0003.iter.org",
-    "slurm_job_gpus": "0",
-    "slurm_job_id": "1254245",
-    "slurm_partition": "betelgeuse",
-    "slurm_reservation": "gpu_0003_grpA"
+    "advisory_lock": "/work/projects/imas_gpu/nova/mast_frozen_six_response_carriers/1d2c4a2b2f448ab8f1ae981031bbaf85fe4ee87f8ed9606fe6847d0fc9f1e994.npz.lock",
+    "hostname": "98dci4-clu-2026.iter.org",
+    "slurm_job_gpus": null,
+    "slurm_job_id": "1335939",
+    "slurm_partition": "rigel",
+    "slurm_reservation": null
   },
   "verdict": {
     "all_stored_circuits_carried": true,

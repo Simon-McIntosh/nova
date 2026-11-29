@@ -239,8 +239,19 @@
         <tbody>
           <tr><td>base</td><td><code>b62734cdf482fa9bf8963412ef0bd5505f84b668</code></td><td><code>tests/test_iron_limb_reference.py</code></td><td>20 passed, 2 deselected in 3.41s</td></tr>
           <tr><td>head</td><td><code>26a80ed02</code></td><td><code>tests/test_iron_discrete_limbs.py</code>, <code>tests/test_iron_limb_reference.py</code>, <code>tests/test_brick_evaluator_scale.py</code></td><td>31 passed, 2 deselected, 4 warnings in 4.77s</td></tr>
+          <tr><td>base</td><td><code>b62734cdf482</code></td><td><code>tests/test_iron_limb_reference.py</code></td><td>22 passed, 1 warning in 115.24s</td></tr>
+          <tr><td>head</td><td><code>360978980</code></td><td><code>tests/test_brick_evaluator_scale.py</code>, <code>tests/test_iron_discrete_limbs.py</code>, <code>tests/test_iron_limb_reference.py</code></td><td>36 passed, 5 warnings in 121.16s</td></tr>
         </tbody>
       </table>
+
+      <p>
+        The last two rows are the re-run with the figure's label check and the
+        two test corrections in place, as one <code>all_debug</code> job
+        (1349030) at 128G. Both arms collect the two slow sphere tests that a
+        named test path brings into the run rather than deselecting, and the
+        base arm peaks near 53G, which is why a 32G allocation is killed on
+        it.
+      </p>
 
       <p>
         <code>tests/test_brick_evaluator_scale.py</code> guards the evaluator

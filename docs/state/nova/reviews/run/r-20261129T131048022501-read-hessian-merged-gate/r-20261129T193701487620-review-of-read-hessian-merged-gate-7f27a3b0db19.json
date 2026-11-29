@@ -1,0 +1,72 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "d3efe35aea1e8426a3367661a4c6c6c918e7a611",
+  "call_site_count": 3,
+  "call_sites": [
+    "nova/equilibrium/topology.py:2561 TotalField.value -> BiotMomentCoupling.value_gradient",
+    "nova/equilibrium/topology.py:2570 TotalField.evaluate -> BiotMomentCoupling.evaluate",
+    "nova/equilibrium/fixed_points.py:547 maintain_rows receives topology.BiotMomentCoupling"
+  ],
+  "completed_at": "2026-11-29T19:45:12.705Z",
+  "dispatched_at": "2026-11-29T19:37:28Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/kernel-compile-barrier/read-hessian-merged-gate.html",
+      "line": "85",
+      "severity": "non-blocking",
+      "text": "non-blocking: the done_when requires ONE sirius job running both arms as one pytest invocation each; job 1348723 (merged.sha dbac299c, main d3efe35ae) aborted SIGABRT with EXIT=134 at both arms (merged.log, main.log), and the delivered verdict rests on a different instrument (job 1348906 fresh-process-per-file, job 1349134 for the new file), so the gate's specified form was never executed to a result."
+    },
+    {
+      "file": "docs/evidence/fragments/kernel-compile-barrier/read-hessian-merged-gate.html",
+      "line": "67",
+      "severity": "non-blocking",
+      "text": "non-blocking: the table reports tests/test_operand_cache.py as \"killed after 5 passed\" with \"same point\" at both revisions, but the 6th test test_two_concurrent_processes_never_see_a_partial_matrix FAILED before the OOM kill at both revisions (diag-main-test_operand_cache.log:21, diag-merged-test_operand_cache.log:21), so that gate file never reached a pass/fail summary and its contribution is a truncation at the same point, not a completed comparison."
+    }
+  ],
+  "head_log_revision": "dbac299c549beb0d8b545d3ca728601bc1810839",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified two production call sites of BiotMomentCoupling.evaluate/value_gradient in nova/equilibrium/topology.py (TotalField.value:2561, TotalField.evaluate:2570) and the row builder at nova/equilibrium/fixed_points.py:547.",
+    "diff": "read commit by commit: 8498f1c5b adds the assembly, f4c645453 reuses polygon containment, the docs commits build the branch fragment, dbac299c merges it, and 7f27a3b0d adds the 97-line gate fragment which is the node's own authored change.",
+    "done_when": "the done_when's measure is no added failure ids plus every test of test_read_hessian gate walk; measured as 0 added ids and 4/4 new-file passes; but the single-invocation two-arm form of clause 2 aborted (merged.log/main.log EXIT=134), so the measure holds only on the substitute per-file instrument.",
+    "goal": "the reviewed node's goal is to produce the merged-head gate for kcb-assembled-read-hessian; the diff merges reviewed head 07e1fd2c onto main d3efe35ae (merge dbac299c) and adds docs/evidence/fragments/kernel-compile-barrier/read-hessian-merged-gate.html recording the measurements and the gate result.",
+    "manifest": "read; status complete, commits dbac299c and 7f27a3b0d, changed_paths the fragment, tests the new-file command, test_logs naming newfile-merged.log, the diag-main-*/diag-merged-* arms and merged.log/main.log, and retry_failures recording the SIGABRT attempt; baseline_suite/after_suite keys are absent and the arms are carried in test_logs instead.",
+    "write_paths": "the node's declared write path was docs/evidence/fragments/kernel-compile-barrier/read-hessian-merged-gate.html; the diff's other three paths (kcb-assembled-read-hessian.html, nova/equilibrium/topology.py, tests/equilibrium/test_read_hessian_assembly.py) are the merge content of reviewed head 07e1fd2c that clause 1 instructed."
+  },
+  "justifications": {
+    "durability": "tests/equilibrium/test_read_hessian_assembly.py:239-262 fails if the assembled Hessian diverges from the independently differentiated reference, and :170-171 fails if evaluate stops using exactly one packed kernel; the evidence fragment itself carries no guard, which is expected of a document.",
+    "evidence": "newfile-merged.log reads 4 passed in 5734.75s EXIT=0 at dbac299c, and diag-main-*/diag-merged-* give byte-identical failed and error id sets, so zero failures are added; but tests/test_operand_cache.py was OOM-killed after 5 passed + 1 FAILED at both revisions (diag-merged-test_operand_cache.log:21) and test_topology_read.py has 7 git-archive setup errors, so two of seven gate files never completed.",
+    "fit": "nova/equilibrium/topology.py:2510-2515 names the new helper _field_rows and its field_derivatives keyword by the mechanism they expose, with no plan, sprint or ticket identifier and no attribution anywhere in the added code.",
+    "goal_fidelity": "docs/evidence/fragments/kernel-compile-barrier/read-hessian-merged-gate.html:24-28 records the merge sha dbac299c on main d3efe35ae and the assembled-head measurements, but the single-invocation two-arm gate the done_when specifies was not the instrument that produced the verdict (job 1348723 aborted SIGABRT at both revisions).",
+    "reuse": "nova/equilibrium/topology.py:20 imports _points_inside_polygon from nova/equilibrium/connectivity_boundary.py:207 and :2524 uses nova/biot/polygon.py:294 _packed_topology, extending both owners rather than forking a containation or topology routine.",
+    "scope_discipline": "git diff --stat d3efe35ae..7f27a3b0d lists only the declared fragment plus the content of the merge dbac299c of reviewed head 07e1fd2c that clause 1 instructed, and topology.py and the test file are byte-identical to 07e1fd2c at the merge, so the node authored nothing outside its declared write path."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the reviewed node's goal is to produce the merged-head gate for kcb-assembled-read-hessian; the diff merges reviewed head 07e1fd2c onto main d3efe35ae (merge dbac299c) and adds docs/evidence/fragments/kernel-compile-barrier/read-hessian-merged-gate.html recording the measurements and the gate result.\nVERDICT done_when: the done_when's measure is no added failure ids plus every test of test_read_hessian_assembly.py passing; measured as 0 added ids and 4/4 new-file passes; but the single-invocation two-arm form of clause 2 aborted (merged.log/main.log EXIT=134), so the measure holds only on the substitute per-file instrument.\nVERDICT write_paths: the node's declared write path was docs/evidence/fragments/kernel-compile-barrier/read-hessian-merged-gate.html; the diff's other three paths (kcb-assembled-read-hessian.html, nova/equilibrium/topology.py, tests/equilibrium/test_read_hessian_assembly.py) are the merge content of reviewed head 07e1fd2c that clause 1 instructed.\nVERDICT manifest: read; status complete, commits dbac299c and 7f27a3b0d, changed_paths the fragment, tests the new-file command, test_logs naming newfile-merged.log, the diag-main-*/diag-merged-* arms and merged.log/main.log, and retry_failures recording the SIGABRT attempt; baseline_suite/after_suite keys are absent and the arms are carried in test_logs instead.\nVERDICT diff: read commit by commit: 8498f1c5b adds the assembly, f4c645453 reuses polygon containment, the docs commits build the branch fragment, dbac299c merges it, and 7f27a3b0d adds the 97-line gate fragment which is the node's own authored change.\nCALL_SITES: nova/equilibrium/topology.py:2561 TotalField.value -> BiotMomentCoupling.value_gradient, nova/equilibrium/topology.py:2570 TotalField.evaluate -> BiotMomentCoupling.evaluate, nova/equilibrium/fixed_points.py:547 maintain_rows receives topology.BiotMomentCoupling\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/kernel-compile-barrier/read-hessian-merged-gate.html:24-28 records the merge sha dbac299c on main d3efe35ae and the assembled-head measurements, but the single-invocation two-arm gate the done_when specifies was not the instrument that produced the verdict (job 1348723 aborted SIGABRT at both revisions).\nSCORE evidence: 15\nJUSTIFICATION evidence: newfile-merged.log reads 4 passed in 5734.75s EXIT=0 at dbac299c, and diag-main-*/diag-merged-* give byte-identical failed and error id sets, so zero failures are added; but tests/test_operand_cache.py was OOM-killed after 5 passed + 1 FAILED at both revisions (diag-merged-test_operand_cache.log:21) and test_topology_read.py has 7 git-archive setup errors, so two of seven gate files never completed.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: git diff --stat d3efe35ae..7f27a3b0d lists only the declared fragment plus the content of the merge dbac299c of reviewed head 07e1fd2c that clause 1 instructed, and topology.py and the test file are byte-identical to 07e1fd2c at the merge, so the node authored nothing outside its declared write path.\nSCORE durability: 17\nJUSTIFICATION durability: tests/equilibrium/test_read_hessian_assembly.py:239-262 fails if the assembled Hessian diverges from the independently differentiated reference, and :170-171 fails if evaluate stops using exactly one packed kernel; the evidence fragment itself carries no guard, which is expected of a document.\nSCORE fit: 18\nJUSTIFICATION fit: nova/equilibrium/topology.py:2510-2515 names the new helper _field_rows and its field_derivatives keyword by the mechanism they expose, with no plan, sprint or ticket identifier and no attribution anywhere in the added code.\nSCORE reuse: 19\nJUSTIFICATION reuse: nova/equilibrium/topology.py:20 imports _points_inside_polygon from nova/equilibrium/connectivity_boundary.py:207 and :2524 uses nova/biot/polygon.py:294 _packed_topology, extending both owners rather than forking a containment or topology routine.\nFINDING docs/evidence/fragments/kernel-compile-barrier/read-hessian-merged-gate.html:85 non-blocking: the done_when requires ONE sirius job running both arms as one pytest invocation each; job 1348723 aborted SIGABRT with EXIT=134 at both arms (merged.log, main.log), and the delivered verdict rests on a different instrument (job 1348906 fresh-process-per-file, job 1349134 for the new file), so the gate's specified form was never executed to a result.\nFINDING docs/evidence/fragments/kernel-compile-barrier/read-hessian-merged-gate.html:67 non-blocking: the table reports tests/test_operand_cache.py as \"killed after 5 passed\" with \"same point\" at both revisions, but the 6th test test_two_concurrent_processes_never_see_a_partial_matrix FAILED before the OOM kill at both revisions (diag-main-test_operand_cache.log:21, diag-merged-test_operand_cache.log:21), so that gate file never reached a pass/fail summary and its contribution is a truncation at the same point, not a completed comparison.",
+  "review_run_id": "r-20261129T193701487620-review-of-read-hessian-merged-gate-7f27a3b0db19",
+  "reviewed_base_sha": "d3efe35aea1e8426a3367661a4c6c6c918e7a611",
+  "reviewed_head_sha": "7f27a3b0db19b804e09804690cdd16ee4ebcbf3c",
+  "reviewed_run_id": "r-20261129T131048022501-read-hessian-merged-gate",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261129T193701487620-review-of-read-hessian-merged-gate-7f27a3b0db19"
+  },
+  "reviewer_run_id": "r-20261129T193701487620-review-of-read-hessian-merged-gate-7f27a3b0db19",
+  "scores": {
+    "durability": 17,
+    "evidence": 15,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 19,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T20:00:58.387095+00:00",
+  "total": 105
+}

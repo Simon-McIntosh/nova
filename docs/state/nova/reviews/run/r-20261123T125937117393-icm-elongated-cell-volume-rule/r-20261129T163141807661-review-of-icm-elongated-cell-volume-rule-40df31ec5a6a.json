@@ -1,0 +1,101 @@
+{
+  "added_failure_count": 1,
+  "added_failure_ids": [
+    "tests/test_biottiledassembly.py::test_a_pooled_build_matches_a_serial_one"
+  ],
+  "addendum": "The single added failure, tests/test_biottiledassembly.py::test_a_pooled_build_matches_a_serial_one, is the /dev/shm read-only fence in this attempt's environment: the manifest's probe-shm.out shows a bare multiprocessing.Lock() failing before nova code runs, and the same test passed in the previous attempt. The brief's twelve-file pair (baseline_suite_twelve vs after_suite_twelve) lists the same eleven ids at base and head, so its id-delta is zero; the one-failure count here follows the two keys the review contract names.",
+  "completed_at": "2026-11-29T16:43:52.152Z",
+  "dispatched_at": "2026-11-29T16:32:15Z",
+  "draining": "none",
+  "findings": [
+    {
+      "file": "tests/test_magnetisation.py",
+      "line": 1666,
+      "severity": "blocking",
+      "summary": "At the delivered head the recorded default-lane arm after-suite-twelve-n8.log (revision 40df31ec, -n 8) fails test_linear_shell_operator_pin[compact] at frobenius_relative 8.48e-12 against the 1e-12 bar, while the manifest's pin_gate and the evidence fragment report it passing; the 1e-12 bar is below the operator's parallel reproducibility, so the pin is red in the default lane the coordinator runs and the record claiming a pass is contradicted by its own arm.",
+      "text": "At the delivered head the recorded default-lane arm after-suite-twelve-n8.log (revision 40df31ec, -n 8) fails test_linear_shell_operator_pin[compact] at frobenius_relative 8.48e-12 against the 1e-12 bar, while the manifest's pin_gate and the evidence fragment report it passing; the 1e-12 bar is below the operator's parallel reproducibility, so the pin is red in the default lane the coordinator runs and the record claiming a pass is contradicted by its own arm."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-elongated-cell-volume-rule.html",
+      "line": 463,
+      "severity": "non-blocking",
+      "summary": "The suite paragraph says the compact pin 'passes in the archive tree' after the re-pin and counts it among nine head-only passes; the recorded after arm at the final head shows it failing at 8.48e-12, so the fragment's account of its own gate is wrong.",
+      "text": "The suite paragraph says the compact pin 'passes in the archive tree' after the re-pin and counts it among nine head-only passes; the recorded after arm at the final head shows it failing at 8.48e-12, so the fragment's account of its own gate is wrong."
+    },
+    {
+      "file": "tests/test_biottiledassembly.py",
+      "line": 313,
+      "severity": "non-blocking",
+      "summary": "test_the_ladder_holds_the_bound_on_four_column_strips carries no negative control and pins a 1e-6 margin that the delivered rule already meets at aspects 4-10 (aspect 10 reads 1.0000003 <= 1+1e-6), so reverting the ladder leaves the test green; it does not guard the repair it is named for.",
+      "text": "test_the_ladder_holds_the_bound_on_four_column_strips carries no negative control and pins a 1e-6 margin that the delivered rule already meets at aspects 4-10 (aspect 10 reads 1.0000003 <= 1+1e-6), so reverting the ladder leaves the test green; it does not guard the repair it is named for."
+    },
+    {
+      "file": "nova/biot/tiledassembly.py",
+      "line": 2022,
+      "severity": "non-blocking",
+      "summary": "point_to_segment re-implements the clamped foot-of-perpendicular distance that nova/equilibrium/boundary_comparison.py:81 _point_to_segment_distances already owns; the clamp the node presents as part of its repair already exists in the repository, in a different package area and a batched form.",
+      "text": "point_to_segment re-implements the clamped foot-of-perpendicular distance that nova/equilibrium/boundary_comparison.py:81 _point_to_segment_distances already owns; the clamp the node presents as part of its repair already exists in the repository, in a different package area and a batched form."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-elongated-cell-volume-rule.html",
+      "line": 62,
+      "severity": "non-blocking",
+      "summary": "The repair changes no operator entry at aspect <=10 and the reproducer is aspect 16.3, so the delivered rule does not reach the graded-16/80 witness geometry (aspect 3.3 and 8.1) the node was chartered to fix, nor the aspect 3-8 reproducer the brief asked for; the reassembly on graded 16/80 is deferred to a follow-up.",
+      "text": "The repair changes no operator entry at aspect <=10 and the reproducer is aspect 16.3, so the delivered rule does not reach the graded-16/80 witness geometry (aspect 3.3 and 8.1) the node was chartered to fix, nor the aspect 3-8 reproducer the brief asked for; the reassembly on graded 16/80 is deferred to a follow-up."
+    },
+    {
+      "file": "manifest.md",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The manifest's baseline_suite and after_suite keys hold the single-file tests/test_biottiledassembly.py arms, not the twelve-file arms over every importer that the brief named for those keys; the twelve-file pair sits under baseline_suite_twelve/after_suite_twelve, so a reader taking the named keys reads a suite six times narrower than the one the brief specified.",
+      "text": "The manifest's baseline_suite and after_suite keys hold the single-file tests/test_biottiledassembly.py arms, not the twelve-file arms over every importer that the brief named for those keys; the twelve-file pair sits under baseline_suite_twelve/after_suite_twelve, so a reader taking the named keys reads a suite six times narrower than the one the brief specified."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-elongated-cell-volume-rule.html",
+      "line": 214,
+      "severity": "non-blocking",
+      "summary": "The fragment says the operator record was regenerated at revision 731d78be, but the record's own revision field reads f5d4f1e0b (the tree the expectation was generated from, one commit before the re-pin landed); the two revisions are different and the prose conflates the generating tree with the carrying commit.",
+      "text": "The fragment says the operator record was regenerated at revision 731d78be, but the record's own revision field reads f5d4f1e0b (the tree the expectation was generated from, one commit before the re-pin landed); the two revisions are different and the prose conflates the generating tree with the carrying commit."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/test_biottiledassembly.py:252 carries a real negative control (monkeypatch of _EDGE_ATOM_RESOLUTION makes the delivered rule read above 1) but the four-column test at line 313 has none and tolerates the delivered values.",
+    "evidence": "tests/test_biottiledassembly.py:313 pins a 1e-6 four-column margin that the delivered rule already satisfies (aspect 10 reads 1.0000003), and the fragment line 463 claims a passing pin that after-suite-twelve-n8.log records as failing at 8.48e-12.",
+    "fit": "nova/biot/tiledassembly.py:2012 and 2083 follow the module's numpy-vectorised idiom and name constants by mechanism (_EDGE_ATOM_NODE_LADDER, _EDGE_ATOM_RESOLUTION) with no plan or ticket labels.",
+    "goal_fidelity": "nova/biot/tiledassembly.py:2083 leaves the operator unchanged at aspect <=10 (evidence fragment line 62), so the repair does not act on the graded-16/80 witness geometry at aspect 3.3 and 8.1 the node was chartered to fix.",
+    "reuse": "nova/biot/tiledassembly.py:2022 point_to_segment re-implements the clamped point-to-segment projection already owned by nova/equilibrium/boundary_comparison.py:81 _point_to_segment_distances.",
+    "scope_discipline": "The diff touches only the source, its test, the evidence and figures plus the two files the brief's re-pin clause authorises; scripts/iron_operator_bound, named in the declared paths, is untouched because the reproducer was built in the test."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261129T163141807661-review-of-icm-elongated-cell-volume-rule-40df31ec5a6a",
+  "reviewed_base_sha": "a00b489757927ed7dc7b9e75cb4295e36a7e56af",
+  "reviewed_head_sha": "40df31ec5a6aab1572c6a2f452edd74f217ae5a4",
+  "reviewed_run_id": "r-20261123T125937117393-icm-elongated-cell-volume-rule",
+  "rubric": {
+    "call_sites": "answered",
+    "diff": "answered",
+    "done_when": "answered",
+    "goal": "answered",
+    "manifest": "answered",
+    "write_paths": "answered"
+  },
+  "scores": {
+    "durability": 13,
+    "evidence": 12,
+    "fit": 17,
+    "goal_fidelity": 12,
+    "reuse": 12,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T17:05:53.693476+00:00",
+  "total": 81,
+  "verdicts": {
+    "diff": "Read all 24 commits against a00b4897: the source change is _segment_separation plus the _near_edge_nodes ladder and the per-rung loop in _linear_edge_mutual, one test file, one test re-pin, the operator record, a 477-line fragment and three figures.",
+    "done_when": "The gate (tests/test_biottiledassembly.py:252,291) asserts quotient <= 1 on single-column strips and <= 1+1e-6 four-column; the manifest records 18 passed with -m 'not slow' and both twelve-file arms, but the four-column aspect 12 case is deliberately unasserted and the operator pin fails in the -n 8 default-lane arm.",
+    "goal": "The node's goal is to repair the near-pair quadrature so an elongated-cell reproducer reads a demagnetisation quotient at or below 1; nova/biot/tiledassembly.py:2083 _near_edge_nodes holds the bound on the single-column strip at aspects 16.3-130 (0.9999998 to 0.9966) but is inert at aspect <=10, where the graded-16/80 witness lives.",
+    "manifest": "Read; status complete and it records both gate arms, the re-pin and the follow-ups, but its baseline_suite/after_suite keys hold the single-file tiledassembly arms rather than the twelve-file pair the brief named, and it reports the pin passing at head where after-suite-twelve-n8.log shows it failing.",
+    "write_paths": "Declared five paths; the diff stays inside nova/biot/tiledassembly.py, tests/test_biottiledassembly.py, the evidence fragment and three figures, plus scripts/iron_linear_magnetisation/operator-control.json and tests/test_magnetisation.py, which the brief's re-pin clause authorises but the declared list omits."
+  }
+}

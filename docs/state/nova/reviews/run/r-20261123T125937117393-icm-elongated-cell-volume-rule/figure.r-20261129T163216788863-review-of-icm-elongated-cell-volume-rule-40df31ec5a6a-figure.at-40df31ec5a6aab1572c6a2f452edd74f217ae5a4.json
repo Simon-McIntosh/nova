@@ -1,0 +1,40 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-11-29T16:33:01Z",
+  "findings": [
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/near-pair-nodes-compact-shell.svg",
+      "id": "f09d4888f53",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The bar chart is drawn on a logarithmically scaled ordinate, so each bar's height encodes log(count) rather than count. The 76,054 reference bar is visually only a few times taller than the 108 bar although the true ratio is about 700x; the bar lengths therefore misrepresent the magnitudes they encode. The exact count is printed above every bar and the axis is a log scale, so the values remain readable, but the visual comparison a reader makes from the bars is wrong."
+    },
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-uniform-against-aspect.svg",
+      "id": "f00cbc8b79f",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The y-axis quantity label renders its combining-hat accents as detached floating marks (the 'q' and 'H' appear with stray circumflex glyphs beside them), so the quantity being plotted is hard to parse. The label is partially readable but impaired; a cleaner hat/overline construction would make the axis quantity unambiguous."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261129T163216788863-review-of-icm-elongated-cell-volume-rule-40df31ec5a6a-figure",
+  "reviewed_base_sha": "a00b489757927ed7dc7b9e75cb4295e36a7e56af",
+  "reviewed_head_sha": "40df31ec5a6aab1572c6a2f452edd74f217ae5a4",
+  "reviewed_run_id": "r-20261123T125937117393-icm-elongated-cell-volume-rule",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "All text reads as dark ink on a white background in all three figures; the faint dotted 'uniform 32' and 'bound' series are thin lines, not text, and the axis and tick text clears its background.",
+    "data_ink": "The data carry the visual weight in all three. quotient-uniform-against-aspect and quotient-against-cell-aspect are plain line plots on white; near-pair-nodes-compact-shell is solid bars with values printed above each, no decorative ink.",
+    "decoration": "No gradient, background fill or decorative shading in any figure; backgrounds are plain white.",
+    "label_collision": "No label is clipped or overlapping another label or the data in any figure. In near-pair-nodes-compact-shell the count labels sit above their bars with clearance; in quotient-uniform-against-aspect the single-row legend sits above both panels without crowding; in quotient-against-cell-aspect the 'delivered rule' and 'repaired rule' annotations sit in clear space beside their curves.",
+    "legibility": "All three figures read at a glance. near-pair-nodes-compact-shell: counts legible above solid bars, axis and legend clear. quotient-against-cell-aspect: two stacked panels with a red delivered-rule curve and a teal repaired-rule curve, both panels labelled, readable. quotient-uniform-against-aspect: two panels with a distinguishable legend and panel titles; its y-axis quantity label renders combining hats as detached marks, an impairment recorded as a non-blocking finding but not enough to stop the reading.",
+    "table_form": "None of the three depicts table-shaped information as an image; the counts and quotients are plotted relationships."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T16:39:29.785563+00:00",
+  "total": null
+}

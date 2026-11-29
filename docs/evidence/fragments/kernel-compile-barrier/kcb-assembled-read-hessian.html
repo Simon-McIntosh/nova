@@ -1,0 +1,180 @@
+<section id="kcb-assembled-read-hessian">
+  <h2>Analytic assembly of the read's flux Hessian</h2>
+  <p><code>BiotMomentCoupling.evaluate</code> now consumes the packed kernel's
+    <code>field_derivatives=True</code> rows in one reduction. The extra triplets
+    give ∂r Br and ∂z Br in the same uniform, radial and vertical source-moment
+    basis as the field. Cylindrical divergence gives ∂z Bz = −Br/r − ∂r Br;
+    Ampère's law gives ∂r Bz = ∂z Br − μ₀Jφ. The local linear current density
+    uses the coupling's moment coefficients and the shared
+    <code>connectivity_boundary._points_inside_polygon</code> predicate.
+    <code>polygon._packed_topology</code> supplies the present-edge mask;
+    repeating the first vertex through padding adapts the contour without
+    adding a separate parity or padding rule. Horizontal and boundary edges
+    follow the shared predicate's convention.
+    These identities assemble the symmetric flux Hessian directly, while the
+    value and gradient retain their shared moment-row arithmetic.</p>
+  <p>The lowering check at base
+    <code>97ee1aad5e7e50f547bd4c8af899a2b7cf970118</code> reports three packed
+    instances, four tracing calls and 62,991 attributed kernel instructions;
+    it fails <code>test_field_evaluation_has_one_packed_kernel</code>. At product
+    head <code>8498f1c5ba8eb55bf02b1eeffa99bd849dafafe5</code> the same check
+    reports one instance, one tracing call and 21,608 attributed instructions.
+    Restoring the differentiated evaluator in an isolated copy of that head
+    restores the three instances and fails the same test id, with
+    <code>EXIT=1</code>. The subsequent test-only commits retain identical
+    product source and an identical instance-count test AST.</p>
+  <h3 id="kcb-assembled-read-hessian-cpu">Paired cold CPU compilation</h3>
+  <p>One Sirius job, <code>1341264</code>, runs fresh processes at base and head
+    with CPU x64 arithmetic, persistent compilation disabled, a 120 GiB
+    allocation and a 120 GiB address-space ceiling per compiler process. It
+    compiles the complete kernel-backed limited-fixture read without executing
+    it. Each process records its imported module and working directory from
+    its own revision's node-local extraction.</p>
+  <table>
+    <thead><tr><th>Cells</th><th>Arm</th><th>Result</th><th>Process wall [s]</th><th>Peak host RSS [GB]</th><th>Temporary storage [GB]</th></tr></thead>
+    <tbody>
+      <tr><td>24</td><td>Base</td><td>MemoryError: std::bad_alloc</td><td>3163.21</td><td>122.42</td><td>No executable</td></tr>
+      <tr><td>24</td><td>Head</td><td>Compiled</td><td>463.74</td><td>19.75</td><td>84.51</td></tr>
+      <tr><td>132</td><td>Base</td><td>SIGSEGV; exit 139</td><td>Not retained</td><td>122.44</td><td>No executable</td></tr>
+      <tr><td>132</td><td>Head</td><td>Compiled</td><td>439.70</td><td>16.44</td><td>436.00</td></tr>
+    </tbody>
+  </table>
+  <p>The head's 24-cell XLA compile takes 422.11 s after 12.27 s of lowering.
+    Its serialized executable occupies 295,630,431 bytes. The executable's
+    memory analysis reports 84,505,579,560 temporary bytes, 79,245 argument bytes
+    and 175,953 output bytes. These are planned program buffers; host RSS is
+    measured independently with process resource accounting. The raw analysis
+    also reports zero generated-code bytes and a 363,138-byte peak field;
+    neither substitutes for the positive serialized size or the measured host
+    peak. At 132 cells, XLA compilation takes 400.64 s after 11.49 s of lowering;
+    the serialized executable occupies 261,954,390 bytes, with 436,000,217,032
+    temporary bytes, 275,049 argument bytes and 599,853 output bytes in its
+    memory analysis. Both head compiles use less than 64 GB of host RSS. A
+    failed compile has no executable memory analysis.</p>
+  <p>The base 132-cell compiler's supervisor retains its native child exit
+    status, −11, and its 122,439,909,376-byte peak through terminal process
+    resource accounting. Its ordinary receipt stops at the lowering checkpoint;
+    that checkpoint's 1.45 GB RSS and 35.25 s elapsed value are not a terminal
+    peak or wall time. The paired summary uses the terminal resource receipt
+    and leaves the unrecorded terminal wall time empty.</p>
+  <p>The pre-optimization census resolves the HLO module's indexed source
+    tables and positively identifies 433,561 polygon-kernel instructions at
+    base and 55,134 at head. The largest head value family at 24 cells is
+    <code>gradedresidual.py:230</code>'s <code>sinh</code>, including
+    <code>f64[121,9,768,128]</code> values; at 132 cells the same family includes
+    <code>f64[121,9,2640,128]</code> values, with 43,950 polygon instructions
+    positively identified. Summed unfused values are a source
+    attribution, not a resident-memory estimate. No cache-load, H200 execution
+    or first-call bound is claimed by this compile-only measurement.</p>
+  <p>These cold CPU arms measure initial assembled product revision
+    <code>8498f1c5ba8eb55bf02b1eeffa99bd849dafafe5</code>. The subsequent
+    containment-owner reuse is covered by its own scoped repair gates; these
+    compile measurements are retained at their measured source revision.</p>
+  <h3 id="kcb-assembled-read-hessian-agreement">Numerical agreement</h3>
+  <p>The independent comparison retains 200 generic targets on the 24-cell
+    diverted fixture, with 126 inside source material and 74 outside. It
+    compares the compiled assembled Hessian with forward-mode differentiation
+    of the existing gradient in eager batches of eight, with an unchanged
+    1e−9 relative bound, normalized separately at each target by the largest
+    absolute reference Hessian component. All 200 targets complete with maximum
+    relative error <code>4.1266383450376652e-10</code>, satisfying the
+    <code>1e-9</code> Hessian bound.</p>
+  <p>The initial complete scoped test session records one pass and one failure
+    in 7,542.73 s. After the Hessian comparison and value-preservation
+    assertion pass, the additional gradient-preservation assertion fails at
+    <code>rtol=1e-13</code>, <code>atol=1e-13</code>. It compares the compiled
+    evaluator against eager batched evaluation of the existing gradient;
+    20 of 400 components differ beyond that tolerance, with maximum absolute
+    difference <code>4.85160089e-13</code> and maximum relative difference
+    among those violations <code>2.11960732e-10</code>. That session does not
+    reach its final exact-symmetry assertion.</p>
+  <p>The complete rerun measures value and gradient preservation against their
+    per-target scales: absolute eager value for the scalar, and the maximum
+    absolute eager gradient component for the vector. Each relative bound is
+    <code>1e-10</code>. Across all 200 targets the maximum value error is
+    <code>9.6753246559252636e-16</code> and the maximum gradient error is
+    <code>1.2250737948978237e-11</code>. The Hessian bound remains
+    <code>1e-9</code>, with the same measured maximum
+    <code>4.1266383450376652e-10</code>. The exact mixed-derivative symmetry
+    assertion also passes. Sirius job <code>1342820</code>, with 120 GiB and a
+    four-hour limit, records <strong>2 passed in 6,547.25 s</strong> and
+    <code>EXIT=0</code> at test revision
+    <code>09c124e51e2f301c12dc240cb35eb3a00fbdfdf1</code>. Its private
+    node-local cache and source extraction are removed by the job's EXIT trap;
+    no shared pre-warm cache is written.</p>
+  <h3 id="kcb-assembled-read-hessian-reuse">Shared containment and independent reference</h3>
+  <p>Repair commit <code>f4c6454537919e1d45b613d38bc0301c66d9028e</code>
+    removes the local straddle/crossing/parity implementation and the repeated
+    sign-bit padding predicate. A vectorized call to the existing polygon
+    predicate classifies each source section, using the existing packed
+    topology owner's presence array. The regression covers a rectangle and a
+    padded triangle, interior and exterior targets, and a horizontal boundary
+    target. On reviewed base <code>138cc686a</code> the test observes zero calls
+    to both owners and fails by id; on the repair it observes one call to each
+    owner and passes.</p>
+  <p>The numerical oracle now reduces the existing nine kernel rows directly,
+    separately from <code>BiotMomentCoupling._field_rows</code>. Its
+    value, gradient and differentiated Hessian therefore cannot move together
+    with a defect injected into that shared reduction. The independence
+    regression introduces a shared-row bias and verifies that the direct
+    reference detects it. The two new focused checks pass in 68.96 s.
+    Restoring the pre-repair product fails
+    <code>test_local_current_uses_shared_polygon_owners</code> in 13.55 s;
+    restoring a reference through <code>value_gradient</code> fails
+    <code>test_primal_reference_excludes_shared_reduction</code> in 31.30 s.
+    Each restored-defect log ends with <code>EXIT=1</code>.</p>
+  <p>The complete repair suite pair finishes in one 120 GiB Sirius job,
+    <code>1343327</code>: reviewed base <code>138cc686a</code> and repair head
+    <code>f4c645453</code>, each in a fresh process with the complete scoped
+    test file. Both logs reach their pytest summary and finish with a bare
+    <code>EXIT=0</code>; neither arm has a failing test id. The scheduler records
+    <code>COMPLETED</code>, <code>03:44:51</code> elapsed, and exit
+    <code>0:0</code>. The two additional head passes are the containment-owner
+    and independent-reference regressions.</p>
+  <p>The baseline runner summary is
+    <code>2 passed in 6651.61s (1:50:51)</code>; the head runner summary is
+    <code>4 passed in 6798.73s (1:53:18)</code>.</p>
+  <table>
+    <thead><tr><th>Repair arm</th><th>Tests passed</th><th>Pytest wall [s]</th><th>Hessian maximum relative error</th><th>Value maximum relative error</th><th>Gradient maximum relative error</th></tr></thead>
+    <tbody>
+      <tr><td>Base 138cc686a</td><td>2</td><td>6651.61</td><td>4.1266383450376652e-10</td><td>9.6753246559252636e-16</td><td>1.2250737948978237e-11</td></tr>
+      <tr><td>Head f4c645453</td><td>4</td><td>6798.73</td><td>4.1266315467316982e-10</td><td>9.1504807026559478e-16</td><td>1.2250737948978239e-11</td></tr>
+    </tbody>
+  </table>
+  <p>Each arm retains all 200 targets. The unchanged bounds are
+    <code>1e-9</code> for the Hessian and <code>1e-10</code> for the value and
+    gradient. Exact mixed-derivative symmetry passes, and the head lowering
+    still reports one packed instance, one tracing call and 21,608 attributed
+    kernel instructions. The head containment regression observes one call to
+    each shared owner. The job removes both source/cache extractions and its
+    private node-local root on exit. The original node base
+    <code>97ee1aad</code> has no scoped test file and is not relabelled as this
+    measured repair baseline.</p>
+  <p>Receipts and logs are retained under
+    <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261123T062959420490-kcb-assembled-read-hessian/</code>:
+    <code>reproduce.log</code>, <code>negative-control.log</code>,
+    <code>negative-control-provenance.json</code>, <code>paired-compile.json</code>,
+    <code>compile-pair-summary.json</code>, the per-arm
+    <code>base-24.json</code> / <code>head-24.json</code> /
+    <code>base-132.json</code> / <code>head-132.json</code> and terminal resource
+    receipts, and the corresponding <code>demand-*.json</code> source censuses.
+    The initial assembled product's numerical gate is
+    <code>scale-relative-gate.log</code>;
+    <code>scale-relative-gate-receipt.json</code> retains its maxima, revision,
+    command and complete passing verdict. The initial red session remains in
+    <code>scoped-gate-1795471586190039749.log</code> and
+    <code>long-gate-receipt.json</code>. The historical
+    <code>delivery-provenance.json</code> binds that initial session to its
+    delivery; the historical <code>final-delivery-provenance.json</code>
+    binds the initial delivery before the reuse repair. The reuse repair adds
+    <code>reuse-reproduce.log</code>,
+    <code>reuse-controls.json</code>, <code>reuse-controls-head.log</code>,
+    <code>reuse-negative-containment.log</code> and
+    <code>reuse-negative-reference.log</code>; its complete suite pair records
+    into <code>reuse-suite-pair.json</code> and the two
+    <code>reuse-baseline_suite.log</code> / <code>reuse-after_suite.log</code>
+    arm logs. <code>reuse-suite-summary.json</code> records the parsed complete
+    arm observations and maxima, and <code>reuse-delivery-provenance.json</code>
+    binds the delivered product and test bytes to measured repair revision
+    <code>f4c645453</code>.</p>
+</section>

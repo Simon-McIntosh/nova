@@ -2507,8 +2507,7 @@ class BiotMomentCoupling:
         first = jnp.einsum("nij,nj->ni", self.inverse_second_moment, values[:, 1:])
         return jnp.concatenate((values[:, :1], first), axis=1)
 
-    @jax.jit
-    def value_gradient(self, point, moments):
+    def _field_rows(self, point, moments, *, field_derivatives=False):
         from nova.biot.polygonanalytic import packed_analytic_moments
 
         rows = packed_analytic_moments(
@@ -2522,23 +2521,59 @@ class BiotMomentCoupling:
             self.centre.T,
             self.reflection_axis,
             self.reflection_partner,
+            field_derivatives=field_derivatives,
         )
         coefficient = self.coefficients(moments).T
-        value = jnp.sum(jnp.stack(rows[:3]) * coefficient)
-        radial_field = jnp.sum(jnp.stack(rows[3:6]) * coefficient)
-        vertical_field = jnp.sum(jnp.stack(rows[6:]) * coefficient)
+        return tuple(
+            jnp.sum(jnp.stack(rows[offset : offset + 3]) * coefficient)
+            for offset in range(0, len(rows), 3)
+        )
+
+    @jax.jit
+    def value_gradient(self, point, moments):
+        value, radial_field, vertical_field = self._field_rows(point, moments)
         gradient = 2 * jnp.pi * point[0] * jnp.stack((vertical_field, -radial_field))
         return value, gradient
 
     @jax.jit
     def evaluate(self, point, moments):
-        def gradient_with_value(target):
-            value, gradient = self.value_gradient(target, moments)
-            return gradient, (value, gradient)
+        from nova.biot.polygon import _packed_topology
 
-        hessian, (value, gradient) = jax.jacfwd(gradient_with_value, has_aux=True)(
-            point
+        value, radial, vertical, radial_radial, height_radial = self._field_rows(
+            point, moments, field_derivatives=True
         )
+        _, present, _, _ = _packed_topology(jnp, self.weight)
+        # Repeated first vertices close the padding without adding an edge.
+        polygon_r, polygon_z = (
+            jnp.where(present, self.edge[:, axis], self.edge[0, axis])
+            for axis in (0, 1)
+        )
+        inside = jax.vmap(_points_inside_polygon, in_axes=(None, None, 1, 1))(
+            point[0], point[1], polygon_r, polygon_z
+        )
+        basis = jnp.concatenate(
+            (jnp.ones_like(self.norm[:, None]), point - self.centre), axis=1
+        )
+        current = jnp.sum(
+            jnp.where(
+                inside,
+                jnp.abs(self.norm)
+                * jnp.sum(self.coefficients(moments) * basis, axis=1),
+                0.0,
+            )
+        )
+        mixed = -radial - point[0] * radial_radial
+        hessian = (
+            2
+            * jnp.pi
+            * jnp.array(
+                (
+                    (vertical + point[0] * (height_radial - current), mixed),
+                    (mixed, -point[0] * height_radial),
+                )
+            )
+        )
+        gradient = 2 * jnp.pi * point[0] * jnp.stack((vertical, -radial))
         return FieldJet(value, gradient, hessian)
 
 

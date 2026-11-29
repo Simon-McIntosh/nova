@@ -53,6 +53,16 @@
       "note": "s3 now names analytic_route_value as the reference the observed side must land on, and states exact as the volume definition whose offset is the certificate's amplified cell-centre residual owned by s4",
       "reason": "",
       "when": "2026-11-29T13:13:30.522135+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "035cbe4433cd09a3c1808fd8dea5491276a14098",
+      "commit_basis": "edit",
+      "finding": "done_when-2",
+      "note": "s1 drops the 76 constant: the test reads a nonzero build count during the build and the receipt states the measured count; the changed-geometry nonzero control stays",
+      "reason": "",
+      "when": "2026-11-29T13:13:38.668991+00:00"
     }
   ],
   "responses": {
@@ -64,6 +74,15 @@
       "note": "s3 gates the observed side on the certificate's exact-field contour route (analytic_route_value 1.51064) within 1e-5, three times its measured grid gap 2.8e-6, and reports the 0.27485 volume-term plateau to exact beside it rather than gating on it (plan v28, commit 035cbe443)",
       "reason": "",
       "when": "2026-11-29T13:13:22.560155+00:00"
+    },
+    "done_when-2": {
+      "action": "acted",
+      "by": "",
+      "commit": "035cbe4433cd09a3c1808fd8dea5491276a14098",
+      "commit_basis": "edit",
+      "note": "s1 drops the 76 constant: the test reads a nonzero build count during the build and the receipt states the measured count; the changed-geometry nonzero control stays",
+      "reason": "",
+      "when": "2026-11-29T13:13:38.668991+00:00"
     },
     "reasoning-1": {
       "action": "acted",

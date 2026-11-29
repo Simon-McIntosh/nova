@@ -1,0 +1,74 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's own arm logs: baseline_suite (b62734cdf482fa9bf8963412ef0bd5505f84b668) records '20 passed, 2 deselected in 3.41s' EXIT before the summary and EXIT=0 with failure_ids [], and after_suite (26a80ed021e87a4fbd28df8e7e7ef32cfeb0f363) records '31 passed, 2 deselected, 4 warnings in 4.77s' and EXIT=0 with failure_ids []; the set difference is empty (0).",
+  "call_site_count": 1,
+  "call_sites": [
+    "scripts/iron_discrete_limbs/measure.py:334"
+  ],
+  "completed_at": "2026-11-29T16:36:00.479Z",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-11-29T16:22:21Z",
+  "findings": [
+    {
+      "file": "scripts/iron_discrete_limbs/figure.py",
+      "line": "29",
+      "severity": "non-blocking",
+      "text": "non-blocking: _texts collects only axes.texts, tick labels and axis labels, so verify() cannot refuse a legend or figure-level text that overlaps data or labels, and it duplicates the more complete check_labels at scripts/iron_operator_bound/figure.py:211 rather than reusing it; a legend placed over a curve, so the legend text-on-data rule is unenforced."
+    },
+    {
+      "file": "tests/test_brick_evaluator_scale.py",
+      "line": "8",
+      "severity": "non-blocking",
+      "text": "non-blocking: the module docstring says an eleven-image composition overstates the field 'by a factor 1.32', but 11/6 = 1.833, the figure the fragment and manifest both state; a reader of the guard is given the wrong magnitude for the defect it pins."
+    },
+    {
+      "file": "tests/test_iron_discrete_limbs.py",
+      "line": "82",
+      "severity": "non-blocking",
+      "text": "non-blocking: the test supplies an integer coefficient array, so np.array(..., dtype=float) always copies; the coefficients[0, 0, 1] == 2.0 assertion therefore cannot fail for an in-place implementation acting on float input, so it does not guard the no-mutation property its name claims."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "scripts/iron_discrete_limbs/measure.py:334 is the only production caller of bricks.response; bricks.images is called only inside bricks and by the new test, and scripts/iron_limb_reference/surface.py imports only constants from the bricks module.",
+    "diff": "read 661b8431187b..fca6dcef61b8 commit by commit (8 commits); it fixes the images() rebinding, re-solves the sector as both halves with overlap-weighted sampling, adds tests/test_iron_discrete_limbs.py and tests/test_brick_evaluator_scale.py, re-runs both arms from separate git-archive trees, and adds the figure and its script.",
+    "done_when": "done_when asks for (1) phi-resolved midplane |B| behind and between limbs, (2) a toroidal average within 2 % beyond 2 m, and (3) the decision's dimensions plus a smear control at round-off; docs/evidence/fragments/iron-core-magnetisation/icm-discrete-limbs.html:26-32 reports all three and I reconciled each against summary.json at discrete-limbs-013.",
+    "goal": "the node goal is to magnetise six discrete limbs of their real section and report |B| behind and between them with its toroidal average; the delta rewrites the sector to span both halves of the midplane (measure.sector_bricks), samples the iron by overlap-weighted average (measure.sample_bricks), images it through six rotations alone (bricks.images(mirror=False)) and reproduces record 013's |B| behind/between and toroidal average.",
+    "manifest": "read; status complete, it names jobs 1339630 and 1339428, the two arm logs, and it records the evaluator defect and its fix; its headline numbers reconcile with summary.json at discrete-limbs-013.",
+    "write_paths": "the declared paths are the evidence fragment and docs/figures/iron-core-magnetisation/icm-discrete-limbs; the delta also touches scripts/iron_discrete_limbs/{measure,representations,figure}.py, scripts/prototypes/iron_limb_fill/bricks.py and two test files, all of which the goal's measurement and its evaluator defect imply, and the manifest records why."
+  },
+  "justifications": {
+    "durability": "tests/test_brick_evaluator_scale.py:134 and tests/test_iron_discrete_limbs.py:65 go red on brick-negative-control.log and negative-control.log when the defects are reinstated, but measure() and figure.py have no test.",
+    "evidence": "I reconciled the fragment's headline numbers against /work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/discrete-limbs-013/summary.json \u2014 45 of 45 window radii within 2 %, median 1.740/1.751 %, worst 1.827/1.833 %, dipole ratios 0.9799/0.99964, smear 0.0 \u2014 and both arms are recorded from separate trees with EXIT=0.",
+    "fit": "scripts/iron_discrete_limbs/figure.py:52-160 follows the repo script idiom and reuses nova.media.ink trace_axes, and no symbol or comment carries a plan label, though the test docstring at tests/test_brick_evaluator_scale.py:8 states the wrong factor.",
+    "goal_fidelity": "scripts/iron_discrete_limbs/measure.py:273-340 builds the both-halves sector and reports |B| behind/between and the toroidal average exactly as the goal states.",
+    "reuse": "the delta correctly replaces the duplicated atomic saver; figure.py:29-57 re-implements the text-clip/overlap capability already owned by scripts/iron_operator_bound/figure.py:211 and omits legend text the owner catches.",
+    "scope_discipline": "six of the eight diff paths lie outside the two declared write paths, though every one of them is the machinery of \u00a78's measurement and no unrelated file is touched."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is to magnetise six discrete limbs of their real section and report |B| behind and between them with its toroidal average; the delta rewrites the sector to span both halves of the midplane (measure.sector_bricks), samples the iron by overlap-weighted average (measure.sample_bricks), images it through six rotations alone (bricks.images(mirror=False)) and reproduces record 013's |B| behind/between and toroidal average.\nVERDICT done_when: done_when asks for (1) phi-resolved midplane |B| behind and between limbs, (2) a toroidal average within 2 % beyond 2 m, and (3) the decision's dimensions plus a smear control at round-off; docs/evidence/fragments/iron-core-magnetisation/icm-discrete-limbs.html:26-32 reports all three and I reconciled each against summary.json at discrete-limbs-013.\nVERDICT write_paths: the declared paths are the evidence fragment and docs/figures/iron-core-magnetisation/icm-discrete-limbs; the delta also touches scripts/iron_discrete_limbs/{measure,representations,figure}.py, scripts/prototypes/iron_limb_fill/bricks.py and two test files, all of which the goal's measurement and its evaluator defect imply, and the manifest records why.\nVERDICT manifest: read; status complete, it names jobs 1339630 and 1339428, the two arm logs, and it records the evaluator defect and its fix; its headline numbers reconcile with summary.json at discrete-limbs-013.\nVERDICT diff: read 661b8431187b..fca6dcef61b8 commit by commit (8 commits); it fixes the images() rebinding, re-solves the sector as both halves with overlap-weighted sampling, adds tests/test_iron_discrete_limbs.py and tests/test_brick_evaluator_scale.py, re-runs both arms from separate git-archive trees, and adds the figure and its script.\nCALL_SITES: scripts/iron_discrete_limbs/measure.py:334\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: scripts/iron_discrete_limbs/measure.py:273-340 builds the both-halves sector and reports |B| behind/between and the toroidal average exactly as the goal states.\nSCORE evidence: 17\nJUSTIFICATION evidence: I reconciled the fragment's headline numbers against /work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/discrete-limbs-013/summary.json \u2014 45 of 45 window radii within 2 %, median 1.740/1.751 %, worst 1.827/1.833 %, dipole ratios 0.9799/0.99964, smear 0.0 \u2014 and both arms are recorded from separate trees with EXIT=0.\nSCORE scope_discipline: 14\nJUSTIFICATION scope_discipline: six of the eight diff paths lie outside the two declared write paths, though every one of them is the machinery of \u00a78's measurement and no unrelated file is touched.\nSCORE durability: 15\nJUSTIFICATION durability: tests/test_brick_evaluator_scale.py:134 and tests/test_iron_discrete_limbs.py:65 go red on brick-negative-control.log and negative-control.log when the defects are reinstated, but measure() and figure.py have no test.\nSCORE fit: 16\nJUSTIFICATION fit: scripts/iron_discrete_limbs/figure.py:52-160 follows the repo script idiom and reuses nova.media.ink trace_axes, and no symbol or comment carries a plan label, though the test docstring at tests/test_brick_evaluator_scale.py:8 states the wrong factor.\nSCORE reuse: 8\nJUSTIFICATION reuse: the delta correctly replaces the duplicated atomic saver; figure.py:29-57 re-implements the text-clip/overlap capability already owned by scripts/iron_operator_bound/figure.py:211 and omits legend text the owner catches.\nFINDING scripts/iron_discrete_limbs/figure.py:29 non-blocking: _texts collects only axes.texts, tick labels and axis labels, so verify() cannot refuse a legend or figure-level text that overlaps data or labels, and it duplicates the more complete check_labels at scripts/iron_operator_bound/figure.py:211 rather than reusing it; a legend placed over a curve, so the legend text-on-data rule is unenforced.\nFINDING tests/test_brick_evaluator_scale.py:8 non-blocking: the module docstring says an eleven-image composition overstates the field \"by a factor 1.32\", but 11/6 = 1.833, the figure the fragment and manifest both state; a reader of the guard is given the wrong magnitude for the defect it pins.\nFINDING tests/test_iron_discrete_limbs.py:82 non-blocking: the test supplies an integer coefficient array, so np.array(..., dtype=float) always copies; the coefficients[0, 0, 1] == 2.0 assertion therefore cannot fail for an in-place implementation acting on float input, so it does not guard the no-mutation property its name claims.\n",
+  "review_node": "review-of-icm-discrete-limbs-fca6dcef61b8",
+  "review_run_id": "r-20261129T162146087453-review-of-icm-discrete-limbs-fca6dcef61b8",
+  "reviewed_base_sha": "661b8431187b0844a9fca7cb6f1867cf52a9286f",
+  "reviewed_head_sha": "fca6dcef61b812fb4f3c5f213d0f2d7b1cb7aa6e",
+  "reviewed_run_id": "r-20261114T144531369043-icm-discrete-limbs",
+  "reviewer": {
+    "backend": "clive",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261129T162146087453-review-of-icm-discrete-limbs-fca6dcef61b8"
+  },
+  "scores": {
+    "durability": 15,
+    "evidence": 17,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 8,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T16:37:06.310133+00:00",
+  "total": 88
+}

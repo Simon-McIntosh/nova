@@ -25,7 +25,7 @@
   <title>Iron Core Magnetisation | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="164">
+<meta name="plan-version" content="165">
 <meta name="plan-modified" content="2026-11-29">
 </head>
 <body>
@@ -1033,7 +1033,20 @@ b62734cdf482fa9bf8963412ef0bd5505f84b668: parsed, total 80 of 120
 reuse 16), added_failure_count 0, five non-blocking findings.</p></div>
 </div>
 <div class="r-comment" data-section="s8" data-id="c-run-r-20261129T162232015935-review-of-icm-discrete-limbs-fca6dcef61b8-figure" data-who="reckon-build" data-when="2026-11-29T16:31:45.747Z">
-    <div class="r-comment-body"><p>Figure review of docs/figures/iron-core-magnetisation/icm-discrete-limbs/discrete-limbs.svg at head fca6dcef: parsed, all 6 rubric items answered, 4 findings, all non-blocking (coincident right-panel series; &#x27;2 % band&#x27; label outside the axes; grey annotation text at 3.11:1; direct labels anchored where the two curves have converged).</p></div>
+    <div class="r-comment-body"><p>Figure review of docs/figures/iron-core-magnetisation/icm-discrete-limbs/discrete-limbs.svg at head fca6dcef: parsed, all 6 rubric items answered, 4 findings, all non-blocking (coincident right-panel series; '2 % band' label outside the axes; grey annotation text at 3.11:1; direct labels anchored where the two curves have converged).</p></div>
+</div>
+<div class="r-comment" data-section="s8" data-id="c-run-r-20261129T162146087453-review-of-icm-discrete-limbs-fca6dcef61b8" data-who="reckon-build" data-when="2026-11-29T16:36:00.479Z">
+    <div class="r-comment-body"><p>Independent review of the delta 661b8431187b..fca6dcef61b8 attached as a parsed record.
+Verdict: the five findings of the previous review are all acted on — the fragment&#x27;s
+misattributed near-edge margins and its mixed-window table row are rewritten, the after
+arm is now a genuine run from its own git-archive tree, the duplicated atomic saver is
+replaced by an import from scripts/iron_limb_production/outline.py, and the figure exists and renders.
+Clause (2)&#x27;s claim holds: I reconciled 45 of 45 window radii within 2 %, median 1.740/1.751 %,
+worst 1.827/1.833 %, dipole ratios 0.9799 as built and 0.99964 at axis radius, and the
+smear control at exactly 0.0 T, against summary.json at discrete-limbs-013. Three non-blocking
+findings remain: figure.py&#x27;s verify omits legend text and duplicates check_labels, the brick
+test docstring states factor 1.32 where 11/6 = 1.833, and the cell_values copy assertion cannot
+fail on its integer fixture.</p></div>
 </div>
 </section>
 </main>

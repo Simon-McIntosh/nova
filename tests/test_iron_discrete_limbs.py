@@ -74,9 +74,58 @@ def test_rotation_only_imaging_keeps_a_half_odd_field():
     assert abs(mirrored[0]) < 1e-3 * abs(rotated[0])
 
 
-def test_cell_values_drops_the_gradients_without_touching_the_values():
-    coefficients = np.array([[[1.0, 2.0, 3.0], [-4.0, -5.0, -6.0]]])
+def test_cell_values_drops_the_gradients_without_touching_the_input():
+    coefficients = np.array([[[1.0, 2.0, 3.0], [-4.0, -5.0, -6.0]]], dtype=float)
     reduced = representations.cell_values(coefficients)
     assert np.array_equal(reduced[:, :, 0], coefficients[:, :, 0])
     assert not reduced[:, :, 1:].any()
-    assert coefficients[0, 0, 1] == 2.0
+    # A float64 input needs no conversion, so the assertion below pins the
+    # copy rather than the dtype: a reduction that zeroed the gradients in
+    # place would still pass the value comparison above and fail here.
+    assert not np.shares_memory(reduced, coefficients)
+    assert np.array_equal(coefficients[0, 0], [1.0, 2.0, 3.0])
+
+
+def test_the_figure_reuses_the_shared_label_check():
+    from scripts.iron_discrete_limbs import figure as figure_module
+    from scripts.prototypes.certificate_rows_remeasure import certificate_panel
+
+    assert figure_module.check_labels is certificate_panel.check_labels
+
+
+def test_the_label_check_refuses_a_legend_drawn_over_the_axes():
+    from scripts.iron_discrete_limbs import figure as figure_module
+
+    import matplotlib.pyplot as plt
+
+    drawn, axis = plt.subplots()
+    axis.plot([0.0, 1.0], [0.0, 1.0], label="series")
+    axis.legend(loc="center")
+    try:
+        with pytest.raises(ValueError, match="sits on the panel data"):
+            figure_module.check_labels(drawn)
+    finally:
+        plt.close(drawn)
+
+
+def test_the_label_check_accepts_a_legend_above_the_axes():
+    from scripts.iron_discrete_limbs import figure as figure_module
+
+    import matplotlib
+    import matplotlib.pyplot as plt
+
+    drawn, axis = plt.subplots()
+    axis.plot([0.0, 1.0], [0.0, 1.0], label="series")
+    # Explicit limits and pruned locators, as the figure sets them: a locator
+    # left on the autoscaled range keeps label objects for ticks just outside
+    # the view, and the check measures those as text that leaves the canvas.
+    axis.set_xlim(0.0, 1.0)
+    axis.set_ylim(0.0, 1.0)
+    axis.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=5, prune="both"))
+    axis.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=5, prune="both"))
+    axis.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False)
+    drawn.tight_layout(rect=(0.0, 0.0, 1.0, 0.9))
+    try:
+        assert figure_module.check_labels(drawn) > 0
+    finally:
+        plt.close(drawn)

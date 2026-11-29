@@ -4,8 +4,8 @@ The closed-form brick tensor must reduce to the analytic field of a point
 dipole as the brick shrinks against its distance, and the six-rotation
 composition must reproduce a point-dipole sum over the same bricks. A
 composition that emits eleven images instead of six — rotations for all six
-sectors plus a mirror for five of them — overstates the vertical field by a
-factor 1.32, which is the scale question this file guards.
+sectors plus a mirror for five of them — overstates the vertical field by
+11/6 = 1.833, which is the scale question this file guards.
 """
 
 from __future__ import annotations

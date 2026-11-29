@@ -2,11 +2,12 @@
 
 Panel a is the resolved midplane iron field behind a limb and between two
 limbs, panel b the toroidal average's vertical component against the
-axisymmetric limb field on the 2 % band the criterion names.
+axisymmetric limb field on the 2 % band the criterion names. Every mark is
+named by a legend above its panel, so no text is drawn over the data, and the
+figure is checked by the label check the certificate panels already use.
 """
 
 import argparse
-import itertools
 import json
 from pathlib import Path
 
@@ -17,6 +18,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 from nova.media.ink import DEFAULT_INK, trace_axes  # noqa: E402
+from scripts.prototypes.certificate_rows_remeasure.certificate_panel import (  # noqa: E402
+    check_labels,
+)
 
 BEHIND = "#1f78b8"
 BETWEEN = "#929292"
@@ -24,35 +28,6 @@ MIDPLANE = "#1f78b8"
 OFF_MIDPLANE = "#7b4fa8"
 LIMIT = "#929292"
 BAND = 0.02
-
-
-def _texts(axes):
-    """Yield every text artist a reader has to be able to read."""
-    for item in itertools.chain(
-        axes.texts, axes.get_xticklabels(), axes.get_yticklabels()
-    ):
-        if item.get_text():
-            yield item
-    yield from (axes.xaxis.label, axes.yaxis.label)
-
-
-def verify(figure, panels):
-    """Refuse to write a figure whose text leaves the canvas or overlaps."""
-    figure.canvas.draw()
-    renderer = figure.canvas.get_renderer()
-    canvas = figure.bbox
-    boxes = []
-    for panel in panels:
-        for item in _texts(panel):
-            box = item.get_window_extent(renderer)
-            if not canvas.contains(box.x0, box.y0) or not canvas.contains(
-                box.x1, box.y1
-            ):
-                raise ValueError(f"text {item.get_text()!r} leaves the canvas")
-            boxes.append((item.get_text(), box))
-    for (first, one), (second, other) in itertools.combinations(boxes, 2):
-        if one.overlaps(other):
-            raise ValueError(f"text {first!r} overlaps {second!r}")
 
 
 def draw(path, target):
@@ -68,9 +43,11 @@ def draw(path, target):
     figure.set_facecolor("white")
 
     trace_axes(left, style)
-    left.plot(radius, behind, color=BEHIND, linewidth=3.0, zorder=3)
-    left.plot(radius, between, color=BETWEEN, linewidth=2.6)
-    left.axvline(edge, color=LIMIT, linewidth=1.2, linestyle=":")
+    left.plot(
+        radius, behind, color=BEHIND, linewidth=3.0, zorder=3, label="behind a limb"
+    )
+    left.plot(radius, between, color=BETWEEN, linewidth=2.6, label="between limbs")
+    left.axvline(edge, color=LIMIT, linewidth=1.2, linestyle=":", label="limb box edge")
     left.set_yscale("log")
     left.set_xlim(radius[0] - 0.2, radius[-1] + 1.8)
     left.set_ylim(0.08, 30.0)
@@ -81,27 +58,12 @@ def draw(path, target):
     left.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     left.set_xlabel(r"$R$ [m]", fontsize=16)
     left.set_ylabel(r"midplane iron $|B|$ [mT]", fontsize=16)
-    for name, column, shift in (
-        ("behind", behind, 12.0),
-        ("between", between, -12.0),
-    ):
-        left.annotate(
-            name,
-            xy=(radius[-1], column[-1]),
-            xytext=(6, shift),
-            textcoords="offset points",
-            color=BEHIND if name == "behind" else BETWEEN,
-            fontsize=14,
-            va="center",
-        )
-    left.annotate(
-        "limb box edge",
-        xy=(edge, 0.09),
-        xytext=(4, 0),
-        textcoords="offset points",
-        color=LIMIT,
+    left.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.0),
+        ncol=3,
+        frameon=False,
         fontsize=14,
-        va="bottom",
     )
 
     trace_axes(right, style)
@@ -114,20 +76,16 @@ def draw(path, target):
         sample_height = record["average"]["height_samples"][sample]
         percent = 100.0 * np.array(sample_height["vertical_relative_difference"])
         right.plot(average_radius, percent, color=color, linewidth=2.6, label=name)
-    for level in (-100.0 * BAND, 100.0 * BAND):
-        right.axhline(level, color=LIMIT, linewidth=1.2, linestyle=":")
+    right.axhline(
+        100.0 * BAND,
+        color=LIMIT,
+        linewidth=1.2,
+        linestyle=":",
+        label="2 % band",
+    )
+    right.axhline(-100.0 * BAND, color=LIMIT, linewidth=1.2, linestyle=":")
     right.axhline(0.0, color=LIMIT, linewidth=1.0)
     right.axvline(edge, color=LIMIT, linewidth=1.2, linestyle=":")
-    right.annotate(
-        "2 % band",
-        xy=(average_radius[-1] - 1.0, 100.0 * BAND),
-        xytext=(0, 4),
-        textcoords="offset points",
-        color=LIMIT,
-        fontsize=14,
-        va="bottom",
-        ha="right",
-    )
     right.set_xlim(average_radius[0] - 0.1, average_radius[-1] + 2.6)
     # A fresh locator on each axis, so no tick survives from the range the
     # axes carried before these limits were set. ``prune`` drops the ticks a
@@ -136,12 +94,20 @@ def draw(path, target):
     right.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=5, prune="both"))
     right.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=5, prune="both"))
     left.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=6, prune="both"))
-    right.legend(frameon=False, fontsize=14, loc="upper right")
     right.set_xlabel(r"$R$ [m]", fontsize=16)
     right.set_ylabel("vertical difference [%]", fontsize=16)
+    right.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.0),
+        ncol=3,
+        frameon=False,
+        fontsize=14,
+    )
 
-    figure.tight_layout()
-    verify(figure, (left, right))
+    # The legends sit above the panels, so reserve the top of the canvas for
+    # them before the panels are laid out.
+    figure.tight_layout(rect=(0.0, 0.0, 1.0, 0.90))
+    check_labels(figure)
     figure.savefig(target, format="svg")
     plt.close(figure)
     print(target)

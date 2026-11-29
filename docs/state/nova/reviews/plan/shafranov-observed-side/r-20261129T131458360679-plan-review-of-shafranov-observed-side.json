@@ -1,0 +1,78 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-29T13:25:58.601Z",
+  "dispatched_at": "2026-11-29T13:15:36Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/shafranov-observed-side.html#s3",
+      "id": "done_when-1",
+      "reason": "the reproduction already fails on the unfixed formula route (which returns the large-aspect-ratio value near 1.23255, 0.28 away), so the gate discriminates without a separate control.",
+      "text": "\u00a73's done-when names no declared negative control; its only falsifier is the 1e-5 reproduction against 1.51064, unlike \u00a71's changed-geometry operator and \u00a74's sign-flip control",
+      "type": "done_when",
+      "would_change": false
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/shafranov-observed-side.html#s2",
+      "id": "done_when-2",
+      "reason": "s2 is landed with the order receipt-backed at 2.03 and \u00a73 rests on the receipt value, not on the assertion's strictness, so this only overstates the achieved gate.",
+      "text": "\u00a72's done-when requires \"the test asserts the order the discretisation predicts,\" but the shipped test asserts a one-sided floor quadrature_order > 1.8 (tests/test_equilibrium_diagnostics.py:795, QUADRATURE_ORDER_FLOOR=1.8), which admits any order above 1.8 rather than the predicted \u22482.0",
+      "type": "done_when",
+      "would_change": false
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/shafranov-observed-side.html#s2",
+      "id": "anchors_resolve-1",
+      "reason": "it is a historical review record, not a target a node follows, so an unresolvable base does not steer work.",
+      "text": "the review comment c-run-r-20261123T060011363220 cites base sha 062298ce691bf2db318801efe27c5b457fa4e2b7, which is not an object in the repository (git cat-file fails) while its head f0e895842237 resolves",
+      "type": "anchors_resolve",
+      "would_change": false
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/shafranov-observed-side.html#s3",
+      "id": "reasoning-1",
+      "reason": "\u00a73 already states the offset is \"reported, not gated,\" so the gate and receipt path are unaffected even though the \"\u00a74 owns\" wording invites the wrong expectation that \u00a74 will close the gap.",
+      "text": "\u00a73 calls the 0.27485 offset \"the volume-term plateau \u00a74 owns,\" but \u00a74's MAST ruling (comment c-s4-mast-solved-state-ruling, 2026-11-22) takes Z from the solved-state integral on MAST, the very volume side the certificate blames for the cell-centre identity residual, so \u00a74 changes Z's provenance and does not remove the plateau on the same rows \u00a73's six-row receipt reports",
+      "type": "reasoning",
+      "would_change": false
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/shafranov-observed-side.html#s3",
+      "id": "done_when-3",
+      "reason": "the stated 1e-5 is wider than the measured gap at 161, so the gate only becomes looser and a worker is not steered wrong.",
+      "text": "the \u00a73 tolerance is justified as \"three times the largest gap (2.8e-6)\" for 1e-5, but 3\u00d72.837e-6 is 8.5e-6, and the largest gap is grid_gap_max at grid 21, not \"the certificate's grid\" of 161 where the gap is far smaller",
+      "type": "done_when",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "035cbe4433cd09a3c1808fd8dea5491276a14098",
+  "plan_fingerprint": "84a674d366e366b5d51603c5d83b8a196896b3c2ffa364b9d852c8decc4f1714",
+  "plan_slug": "shafranov-observed-side",
+  "plan_version": 28,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261129T131458360679-plan-review-of-shafranov-observed-side",
+  "reviewed_blob_sha": "5bed3f21e42701a6a373ac56b19ae969cd490914",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 every cited file and commit resolves except one base sha named in a stored review comment.",
+    "done_when": "a finding \u2014 \u00a73's done-when names no declared negative control, and \u00a72's done-when claims \"the predicted order\" while the shipped test asserts only a one-sided floor.",
+    "evidence_paths": "pass \u2014 the plan's record is docs/evidence/archive/shafranov-observed-side-landed... shafranov-observed-side-landed.html and the certificate receipt is docs/figures/constraint-augmented-newton-krylov/shafranov-integral/receipt.json, both tracked and durable; \u00a71's counter is committed code.",
+    "naming": "pass \u2014 no plan labels, version tags or ticket numbers reach code symbols; the sos- ids appear only as historical run records in comments.",
+    "reasoning": "a finding \u2014 the root causes match the cited evidence (constraint.py:1853 still embeds the ln(8R/a) identity, no committed construction passes radial_response/vertical_response, and the receipt numbers match the plan's 1.51064/1.23255/0-x2.8e-6), but \u00a73 misattributes the 22 percent plateau to \u00a74.",
+    "single_goal": "pass \u2014 each section names one deliverable; \u00a73's observed-side change and its receipt regeneration are one endpoint's production plus its evidence.",
+    "wiring": "pass \u2014 depends-on s3\u2192[s1,s2,s4] resolves to existing sections, and \u00a71 (grid-imaged field), \u00a72 (certificate receipt) and \u00a74 (Z provenance) are exactly what \u00a73's body consumes."
+  },
+  "section_digests": {
+    "_document": "bed068e052bd6353ddf47129e3245da7ac804b6801e0c33dd7e736e266afe7ea",
+    "s-contract": "61c7b0c442759ab5a82fd40553b706909db7709feb4d44f4c9ea07221e6c0c82",
+    "s0": "d88c6a2860e5b0c59b37aa9054e43e4eb03dfa63d26c9d615ff39140715c16ac",
+    "s1": "6cfdd581ce76b0a7e066972fd53f28c7e1c4b0872524677734760fa3a28f5a46",
+    "s2": "a65e4034bc865f895d045dd9a91dd94f5e1b38efe7a2abd7129d4a1347f2fe7d",
+    "s3": "e471caccb1af7b72746aed564f82021556922287d3056b9c156dda2f5c894b46",
+    "s4": "3e5ccd5452d0e5f7e57476f3bbbc6fc837aad75ff5b90a19d02ef090f1e1edcd"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T13:25:59.720300+00:00",
+  "total": null
+}

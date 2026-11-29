@@ -20,7 +20,7 @@
   <meta name="plan-owner" content="Simon McIntosh">
   <meta name="plan-tags" content="equilibrium,topology,efit,mast,diii-d">
   <meta name="plan-depends-on" content="separatrix-spline-extraction#s1,separatrix-spline-extraction#s2,separatrix-spline-extraction#s3,separatrix-spline-extraction#s4,separatrix-spline-extraction#s5,separatrix-spline-extraction#s6,separatrix-spline-extraction#s7,separatrix-spline-extraction#s8,separatrix-spline-extraction#s9">
-  <meta name="plan-version" content="69">
+  <meta name="plan-version" content="70">
 <meta name="plan-modified" content="2026-11-29">
 <title>EFIT Baseline Demonstration | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
@@ -426,6 +426,9 @@
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261129T130740389487-ebd-stall-trace-at-head" data-who="reckon-build" data-when="2026-11-29T20:23:29Z">
     <div class="r-comment-body"><p>ebd-stall-trace-at-head: at a common promotion index the shipped solve-domain cutover does not lower the stalled MAST 21978/35 pure arm's residual (4.549e-3 at twelve promotions against August's 4.590e-3 terminal, within one percent) and it slows the per-promotion contraction from q=0.9698 to q=0.9862, so the head's 3.432e-4 terminal is bought with sixteen active-set trips and 192 promotions, leaves the arm 4.5 orders above 1e-8, and its measured rate demands 754 promotions more than it ran, 946 in total against August's 437 (2.2x the total demand) so it ended 4.9x short of its own demand with 754 still unspent; the 65-point rung was not measured and no solver default changed.</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-close-s3" data-who="reckon-build" data-when="2026-11-29T20:54:48.509607+00:00">
+    <div class="r-comment-body"><p>Landed r-20261129T130740389487-ebd-stall-trace-at-head on the measured suite pair; <a href="/nova/evidence/archive/efit-baseline-demonstration-landed.html#ebd-stall-trace-at-head">evidence</a></p></div>
 </div>
 </section>
 </main>

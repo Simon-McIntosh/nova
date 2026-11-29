@@ -10,12 +10,13 @@
 # writable base inside the run directory before it starts, so the compile is
 # read rather than repeated.
 #
-# Usage: submit_ladder.sh <run-dir> <partition> [nodelist]
+# Usage: submit_ladder.sh <run-dir> <partition> [nodelist] [memory]
 set -euo pipefail
 
-R="${1:?usage: submit_ladder.sh <run-dir> <partition> [nodelist]}"
+R="${1:?usage: submit_ladder.sh <run-dir> <partition> [nodelist] [memory]}"
 PARTITION="${2:?missing partition}"
 NODELIST="${3:-}"
+MEMORY="${4:-64G}"
 W="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 PY=/home/ITER/mcintos/Code/nova/.venv/bin/python
 
@@ -50,6 +51,6 @@ INNER
 )
 
 sbatch --partition="$PARTITION" "${NODE_ARG[@]}" \
-  --cpus-per-task=8 --mem=64G --job-name=stall-ladder \
+  --cpus-per-task=8 --mem="$MEMORY" --job-name=stall-ladder \
   --output="$R/logs/ladder-${PARTITION}.log" \
   --wrap="export R=$R W=$W PY=$PY; $PAYLOAD"

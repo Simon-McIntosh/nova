@@ -14,6 +14,15 @@
   "completed_at": "2026-11-24T07:48:33.103Z",
   "dimension_dispositions": {},
   "dispatched_at": "2026-11-24T07:39:46Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-11-29T19:40:38.927551+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261123T062959420490-kcb-assembled-read-hessian",
+      "section": "\u00a79"
+    }
+  },
   "findings": [
     {
       "file": "tests/equilibrium/test_read_hessian_assembly.py",

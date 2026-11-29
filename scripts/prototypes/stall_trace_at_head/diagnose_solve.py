@@ -39,7 +39,7 @@ from nova.equilibrium.solve_request import ExplicitSolveSeed, ForwardSolveReques
 from nova.imas.mast_solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
-from measure_trace import CARRIER_STORE, GRID_CARRIERS, REBUILT_RECEIPT_DIR, TRACE_SHOT
+from measure_trace import CARRIER_STORE, REBUILT_RECEIPT_DIR, TRACE_CARRIER, TRACE_SHOT
 
 
 def stage(label: str, started: float) -> None:
@@ -69,7 +69,7 @@ def main() -> None:
     )
     stage("case", started)
 
-    carrier_name, receipt_name = GRID_CARRIERS[None]
+    carrier_name, receipt_name = TRACE_CARRIER
     response_cache, _evidence = _persisted_response_cache(
         CARRIER_STORE / carrier_name, REBUILT_RECEIPT_DIR / receipt_name
     )

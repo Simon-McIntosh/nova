@@ -73,7 +73,15 @@ TRACE_CARRIER = (
 
 
 def _promotion_residuals(result: Any) -> dict[str, list[float]]:
-    """Return the per-promotion residual transition arrays as plain floats."""
+    """Return the per-promotion residual transition arrays as plain floats.
+
+    The solver reports one residual per promotion for the active-set trip it
+    last solved, not for the whole solve, so the trajectory is a window: the
+    solve's own progression across trips is ``active_set_residuals``, one value
+    per frozen-mask solve.  A reader comparing this window with another run's
+    trace must compare slopes over a common number of promotions, never a
+    promotion index across the two solves.
+    """
 
     def _floats(name: str) -> list[float]:
         values = np.asarray(getattr(result, name), dtype=np.float64).reshape(-1)
@@ -91,6 +99,24 @@ def _promotion_residuals(result: Any) -> dict[str, list[float]]:
         "residuals_before": before,
         "residuals_after": after,
         "promotion_trajectory": trajectory,
+    }
+
+
+def _trajectory_record(result: Any) -> dict[str, Any]:
+    """Return the report fields that carry the promotion trace and its scope.
+
+    The scope travels with the numbers, because a later reader comparing two
+    runs must know that this trace is one active-set trip's window rather than
+    the whole solve.
+    """
+    residuals = _promotion_residuals(result)
+    trajectory = residuals["promotion_trajectory"]
+    return {
+        "residuals_before": residuals["residuals_before"],
+        "residuals_after": residuals["residuals_after"],
+        "promotion_trajectory": trajectory,
+        "trajectory_scope": "terminal_active_set_trip",
+        "trajectory_promotions": max(len(trajectory) - 1, 0),
     }
 
 
@@ -178,9 +204,8 @@ def measure(grid_points: Any, promotions: int) -> dict[str, Any]:
         reason = FixedPointTerminationReason(reason_value).name.lower()
     except ValueError:
         reason = f"unknown_{reason_value}"
-    residuals = _promotion_residuals(result)
-    trajectory = residuals["promotion_trajectory"]
     terminal = float(np.asarray(equilibrium.fixed_point.residual))
+    trajectory = _promotion_residuals(result)["promotion_trajectory"]
     report = {
         "arm": f"MAST {TRACE_SHOT}/{int(selected_row['slice_index'])} pure",
         "shot": TRACE_SHOT,
@@ -198,9 +223,7 @@ def measure(grid_points: Any, promotions: int) -> dict[str, Any]:
         "converged": bool(np.asarray(receipt.qualified)),
         "termination_reason": reason,
         "terminal_residual": terminal,
-        "residuals_before": residuals["residuals_before"],
-        "residuals_after": residuals["residuals_after"],
-        "promotion_trajectory": trajectory,
+        **_trajectory_record(result),
         "active_set_iterations": int(np.asarray(result.active_set_iterations)),
         "active_set_residuals": [
             float(value)

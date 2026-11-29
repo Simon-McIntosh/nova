@@ -13,22 +13,15 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 from pathlib import Path
 from typing import Any
 
-from contraction import tail_contraction
+from contraction import projected_promotions, tail_contraction
 
 
 AUGUST_Q = 0.96987
 AUGUST_BUDGET = 425
 CRITERION = 1.0e-8
-
-
-def _projected_promotions(terminal: float, q: float | None) -> float | None:
-    if q is None or not 0.0 < q < 1.0 or terminal <= CRITERION:
-        return 0.0 if terminal <= CRITERION else None
-    return math.log(CRITERION / terminal) / math.log(q)
 
 
 def _row(path: Path) -> dict[str, Any]:
@@ -57,7 +50,7 @@ def _row(path: Path) -> dict[str, Any]:
         "terminal_matches_record": abs(terminal - report["terminal_residual"])
         <= 1.0e-15,
         "reached_criterion": terminal <= CRITERION,
-        "projected_promotions_to_criterion": _projected_promotions(terminal, q_nine),
+        "projected_promotions_to_criterion": projected_promotions(terminal, q_nine),
         "termination_reason": report["termination_reason"],
         "active_set_iterations": report["active_set_iterations"],
         "active_set_residuals": report["active_set_residuals"],
@@ -86,33 +79,34 @@ def main() -> int:
         },
         "rows": rows,
         "all_checks_pass": all(
-            row["q_matches_record"] and row["terminal_matches_record"]
-            for row in rows
+            row["q_matches_record"] and row["terminal_matches_record"] for row in rows
         ),
     }
     arguments.out.parent.mkdir(parents=True, exist_ok=True)
     arguments.out.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-    print(json.dumps(
-        {
-            "all_checks_pass": summary["all_checks_pass"],
-            "rows": [
-                {
-                    key: row[key]
-                    for key in (
-                        "grid_points",
-                        "grid_nodes",
-                        "terminal_residual",
-                        "q_tail_nine",
-                        "reached_criterion",
-                        "projected_promotions_to_criterion",
-                    )
-                }
-                for row in rows
-            ],
-        },
-        indent=2,
-        sort_keys=True,
-    ))
+    print(
+        json.dumps(
+            {
+                "all_checks_pass": summary["all_checks_pass"],
+                "rows": [
+                    {
+                        key: row[key]
+                        for key in (
+                            "grid_points",
+                            "grid_nodes",
+                            "terminal_residual",
+                            "q_tail_nine",
+                            "reached_criterion",
+                            "projected_promotions_to_criterion",
+                        )
+                    }
+                    for row in rows
+                ],
+            },
+            indent=2,
+            sort_keys=True,
+        )
+    )
     return 0 if summary["all_checks_pass"] else 1
 
 

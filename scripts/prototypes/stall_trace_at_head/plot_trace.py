@@ -1,11 +1,14 @@
 """Plot the MAST 21978/35 pure residual against promotion, at head beside August.
 
-The figure compares the production-budget trace measured here on the 33-point
-(stride) and 65-point (stored) lattices with the August trace on the same arm.
-The August series is the post-routing retrace recorded in
-``crew/reports/s16-landing-20260826/residual-stall-characterization.md``; its
-first value and terminal are exact and the intermediate promotion-scale values
-are the eight significant digits that report prints.
+Both series are drawn against cumulative promotion, so the head's extra work is
+visible rather than hidden: the August diagnostic ran its twelve promotions in
+one trip, while the head solve ran sixteen active-set trips and spent 192
+promotions to reach its terminal residual.  The head series is the residual at
+each trip's end, placed at the promotion count that trip reached, because the
+solver records a per-promotion residual only for the trip it last solved.
+
+The August series has one owner, ``replay_august_tail.AUGUST_SERIES``, so the
+figure and the negative control cannot drift apart.
 
 Run from the repository root with the shared environment interpreter.
 """
@@ -23,24 +26,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 from nova.media.ink import DEFAULT_INK, trace_axes  # noqa: E402
-
-
-# Post-routing August retrace (origin/main a6f3db2b), promotion scale 0..12.
-AUGUST_PROMOTION_RESIDUALS = [
-    0.006699021397243278,
-    0.00646193,
-    0.01170399,
-    0.00604806,
-    0.00586312,
-    0.00568501,
-    0.00551142,
-    0.00534189,
-    0.00517842,
-    0.00501998,
-    0.00486539,
-    0.00471825,
-    0.0045902694042077455,
-]
+from replay_august_tail import AUGUST_SERIES  # noqa: E402
 
 SUBJECT_COLORS = ("#2b6cb0", "#2e8b57")  # 33-point, 65-point
 REFERENCE_COLOR = "#333333"
@@ -51,6 +37,25 @@ CRITERION = 1.0e-8
 def _trajectory(path: Path) -> tuple[list[float], dict]:
     report = json.loads(path.read_text())
     return report["promotion_trajectory"], report
+
+
+def trip_points(report: dict) -> tuple[list[float], list[float]]:
+    """Return each active-set trip's end, as a cumulative promotion index.
+
+    The per-promotion residual is recorded only for the trip the solver last solved,
+    so a solve-wide series is the residual at the end of every trip, placed at the
+    cumulative promotion count that trip reached.  The solve's attempted
+    promotions divided by its trip count is the spacing, which is exact when
+    every trip ran its Newton cap and is the only spacing the record supports
+    when it is not.
+    """
+    residuals = [float(value) for value in report.get("active_set_residuals") or []]
+    attempted = int(report.get("attempted_promotions") or 0)
+    if len(residuals) < 2 or attempted <= 0:
+        values = report["promotion_trajectory"]
+        return [float(index) for index in range(len(values))], values
+    spacing = attempted / len(residuals)
+    return [spacing * (index + 1) for index in range(len(residuals))], residuals
 
 
 def _data_ink_sheet() -> str:
@@ -86,33 +91,50 @@ def main() -> None:
     arguments = parser.parse_args()
 
     _apply_style()
-    stride_values, stride_report = _trajectory(arguments.stride)
-    full_values, full_report = (
-        _trajectory(arguments.full) if arguments.full is not None else ([], {})
-    )
+    _, stride_report = _trajectory(arguments.stride)
+    stride_promotions, stride_values = trip_points(stride_report)
+    full_report = _trajectory(arguments.full)[1] if arguments.full is not None else {}
+    full_promotions, full_values = trip_points(full_report) if full_report else ([], [])
 
     figure, axes = plt.subplots(figsize=(14, 7.2), dpi=100)
     trace_axes(axes, DEFAULT_INK)
     series = (
         (
-            AUGUST_PROMOTION_RESIDUALS,
-            "August (33 point, post-routing)",
+            [float(index) for index in range(len(AUGUST_SERIES))],
+            AUGUST_SERIES,
+            "August (12 promotions, whole run)",
             REFERENCE_COLOR,
             "--",
             2.4,
         ),
-        (stride_values, "head, 33 point", SUBJECT_COLORS[0], "-", 3.0),
+        (
+            stride_promotions,
+            stride_values,
+            "head, 33 point (16 active-set trips)",
+            SUBJECT_COLORS[0],
+            "-",
+            3.0,
+        ),
     ) + (
-        ((full_values, "head, 65 point", SUBJECT_COLORS[1], "-", 2.6),)
+        (
+            (
+                full_promotions,
+                full_values,
+                "head, 65 point",
+                SUBJECT_COLORS[1],
+                "-",
+                2.6,
+            ),
+        )
         if full_values
         else ()
     )
-    for values, label, color, linestyle, width in series:
-        promotion = np.arange(len(values))
+    for promotion, values, label, color, linestyle, width in series:
         finite = np.asarray(values, dtype=float)
+        positions = np.asarray(promotion, dtype=float)
         valid = np.isfinite(finite) & (finite > 0.0)
         axes.semilogy(
-            promotion[valid],
+            positions[valid],
             finite[valid],
             linestyle=linestyle,
             color=color,
@@ -130,12 +152,12 @@ def main() -> None:
         label="criterion 1e-8",
         zorder=1,
     )
-    axes.set_xlabel("Newton promotion")
+    axes.set_xlabel("cumulative Newton promotion")
     axes.set_ylabel("relative sup residual")
-    axes.set_xlim(0, max(len(stride_values), len(full_values), 13) - 1)
+    axes.set_xlim(0, max([*stride_promotions, *full_promotions, 12.0]) * 1.03)
     figure.legend(
         loc="upper center",
-        ncol=4,
+        ncol=3,
         frameon=False,
         bbox_to_anchor=(0.5, 0.99),
     )

@@ -35,6 +35,16 @@
       "note": "s10 clause (1) now defines converged as the applied flux update falling to 1e-10 of the axis-to-boundary span, the iteration's default tolerance that s9 ran at (plan v144, commit 035cbe443)",
       "reason": "",
       "when": "2026-11-29T13:12:57.833393+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "035cbe4433cd09a3c1808fd8dea5491276a14098",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "s10's opening no longer concludes budget limit: it cites TCV's misfit rising 5.195 to 6.978 and says the section measures budget limit versus walk toward the wrong map; clause (2) records a converged case whose terminal misfit exceeds its first-pass misfit with both misfits and does not score it as the baseline",
+      "reason": "",
+      "when": "2026-11-29T13:13:15.482906+00:00"
     }
   ],
   "responses": {
@@ -46,6 +56,15 @@
       "note": "s10 clause (1) now defines converged as the applied flux update falling to 1e-10 of the axis-to-boundary span, the iteration's default tolerance that s9 ran at (plan v144, commit 035cbe443)",
       "reason": "",
       "when": "2026-11-29T13:12:57.833393+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "035cbe4433cd09a3c1808fd8dea5491276a14098",
+      "commit_basis": "edit",
+      "note": "s10's opening no longer concludes budget limit: it cites TCV's misfit rising 5.195 to 6.978 and says the section measures budget limit versus walk toward the wrong map; clause (2) records a converged case whose terminal misfit exceeds its first-pass misfit with both misfits and does not score it as the baseline",
+      "reason": "",
+      "when": "2026-11-29T13:13:15.482906+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261123T195331449683-plan-review-of-inverse-equilibrium-baseline.json",

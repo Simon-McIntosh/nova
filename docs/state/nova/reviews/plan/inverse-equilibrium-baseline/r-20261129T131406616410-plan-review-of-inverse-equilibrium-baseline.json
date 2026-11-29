@@ -1,0 +1,69 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-29T13:21:36.788Z",
+  "dispatched_at": "2026-11-29T13:14:44Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/nova/plan-review/inverse-equilibrium-baseline/r-20261129T131406616410-plan-review-of-inverse-equilibrium-baseline/plan.html:24",
+      "id": "wiring-1",
+      "reason": "without a declared dependency on \u00a710 the node either re-runs a costly 500-pass job in parallel with \u00a710 or stalls, and the dispatch order is governed by the plan's relationships.",
+      "text": "\u00a711's done-when (plan.html:209) measures \"the per-pass contraction \u2026 the slowest mode of the linearised iteration map\" on \"the three stored cases\", whose iteration histories are produced only by \u00a710's 500-pass run; but \u00a711's declared `plan-section-depends-on` entry is `s11:[s9]` only, so the scheduler may dispatch \u00a711 before \u00a710 exists, leaving the node to duplicate the stored-case run or to measure against nothing",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/nova/plan-review/inverse-equilibrium-baseline/r-20261129T131406616410-plan-review-of-inverse-equilibrium-baseline/plan.html:213",
+      "id": "done_when-1",
+      "reason": "fixing a floor (e.g. a factor the record must beat, such as 2\u00d7) makes the section's central claim falsifiable rather than self-graded.",
+      "text": "\u00a712 clause (1) says the chosen change \"reduces the passes to tolerance by a stated factor on every case that took more than one pass before\" but sets no minimum factor, so a node may declare 1.01 and satisfy the section without a measurable improvement in the rate-limited case it exists to fix",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/nova/plan-review/inverse-equilibrium-baseline/r-20261129T131406616410-plan-review-of-inverse-equilibrium-baseline/plan.html:69",
+      "id": "wiring-2",
+      "reason": "the authoritative waits for \u00a710\u2013\u00a712 are already complete and correct in `plan-section-depends-on` (s10:[s9], s11:[s9], s12:[s11,s10]), so the omission misleads a reader who consults only the table but does not send a dispatched node down a wrong path.",
+      "text": "the \"Section contract\" table lists only \u00a71\u2013\u00a79, omitting \u00a710, \u00a711 and \u00a712 (their hours, risk and waits), and its \u00a75 row still reads \"\u00a73 and a decision\" although the `reduced-reconstructions` decision is locked and \u00a75 landed; the table's row hours also sum to 47 against the `plan-effort-hours` meta of 64.0",
+      "type": "wiring",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "035cbe4433cd09a3c1808fd8dea5491276a14098",
+  "plan_fingerprint": "f23038f0c6b91aeaf35259f646dcb9a0273e70177d0ea203be5410c57a5df5de",
+  "plan_slug": "inverse-equilibrium-baseline",
+  "plan_version": 144,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261129T131406616410-plan-review-of-inverse-equilibrium-baseline",
+  "reviewed_blob_sha": "48d27c7a2d0e1f7b67b89bfdd4ee1d00ed975510",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 every cited file, figure, archive anchor and extensionless href resolves; `forward-solve-near-stored-states#s4` exists and is the batched-public-solve section \u00a74 waits on.",
+    "done_when": "a finding \u2014 \u00a712 clause (1) requires the passes to fall \"by a stated factor\" but fixes no floor, so a node can declare a trivial factor and pass.",
+    "evidence_paths": "pass \u2014 records sit on durable repo paths (`docs/evidence/archive/\u2026-landed.html`, `docs/evidence/fragments/inverse-equilibrium-baseline/*.html`, `docs/figures/inverse-equilibrium-baseline/*`), with large receipts routed to the GPFS evidence root in \u00a710; no session scratchpad or node-local temp path is named.",
+    "naming": "pass \u2014 the plan prescribes no code symbol, file or stage label; the only symbol-like strings (`test_a_far_start_recovers_the_state_the_rows_came_from`, `SurfaceGeometryError`, `q95_from_flux_map`) sit in run comments, not in plan-authored naming or deliverables.",
+    "reasoning": "pass \u2014 \u00a710's root cause (a shrinking flux update is not convergence to the truth, evidenced by the rising TCV misfit) matches its cited measurement; every section states a check that can fail; no section names a code path, function or formula for a worker to implement (\u00a79 describes an already-landed mechanism as its record, not as an instruction).",
+    "single_goal": "pass \u2014 each of \u00a71\u2013\u00a712 names one deliverable; \u00a72 bundles several done-when clauses but they measure one comparison, and \u00a79's known-state and stored-case clauses all test one reconstruction form.",
+    "wiring": "a finding \u2014 \u00a711's done-when measures the stored cases' per-pass contraction but its `plan-section-depends-on` entry names only \u00a79 (s11:[s9]), not \u00a710, which is the section that runs those cases at a longer budget."
+  },
+  "section_digests": {
+    "_document": "35451fe5ea6e096485040dde64a1c075fc6579a695ceb9c7b9e6c2a807328541",
+    "s0": "222214efd929830ab3769e033a76bb2b0b963eee1000f2f8d79d3f78da1ee921",
+    "s1": "e3a082598a63630e13bf545e0689016045bcbe7ed604ec272fee0957b9012a7a",
+    "s10": "dda9c66c579d736eff1898446d9c359dfc087a160782994b4ece2d527dd524b6",
+    "s11": "3ad4d4f9dd13506b6db05524c4cb96e7263fdcfd1c4ff204af39e4f0915edc4e",
+    "s12": "7de72f07db63b8b9b0c38c6ee16a15eb85d09ea542860cfcc0ef8f1792ead24f",
+    "s2": "1d7c7611f002d7765b98531126cc095d6d244b387578c5d44d7284ff93c9e59c",
+    "s3": "ffe1ae40fdd119d382956b68d70b5ac439dfd6ba20fecc88ab8ca5d01fd2a8a5",
+    "s4": "95b901a9be71a11db2f0b5f656f0952915a0c3838fafa8e46f0bf5675bd54527",
+    "s5": "29c483a08413dd1159c9231c767d22b4355253776c11cd6ac1fd6286aa327477",
+    "s6": "38673123cc34cb5be04fbd26c1a149df7d18d2adc2937221123fbc79c8308d95",
+    "s7": "46d0b31ae1bfd2347befe820b2b71442fafa724354e9fb3836af929192f8e4d1",
+    "s8": "5f1a44b0fc4688ef69242b46b85666aefaf1d27e32404e14f4874b566bc15a1f",
+    "s9": "6b59708e5b47c987c440323356fb9dd0f2ec4438ce599455f755a5cf0772d5bb"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T13:21:15.923988+00:00",
+  "total": null
+}

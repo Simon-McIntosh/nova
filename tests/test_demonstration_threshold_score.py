@@ -45,6 +45,7 @@ def _mast_row(
         "arm": arm,
         "time_s": 0.2,
         "converged": True,
+        "terminal_residual": 1e-9,
         "efit_label": "diverted",
         "nova_achieved_class": "diverted",
         "label_agreement": agrees,
@@ -79,6 +80,7 @@ def _diiid_bank() -> dict:
                     "frame": frame,
                     "finite": True,
                     "converged": True,
+                    "fixed_point_relative_residual": 3e-8,
                     "metrics": {
                         "topology_class_agreement": True,
                         "boundary_comparison_failures": [],
@@ -119,6 +121,23 @@ def _expected_reference_reading(row: dict) -> tuple[float | None, float | None]:
     )
     scores = compare_reference_geometry(np.array([row["time_s"]]), topology, referee)
     return scores.lcfs_distance_m[0], scores.x_point_distance_m[0]
+
+
+def test_every_row_receipt_carries_its_converged_flag_and_terminal_residual():
+    mast = _mast_bank()
+    mast["rows"][0]["converged"] = False
+    mast["rows"][0]["terminal_residual"] = 2.4e-4
+    diiid = _diiid_bank()
+    diiid["result"]["frame_records"][1]["converged"] = False
+    diiid["result"]["frame_records"][1]["fixed_point_relative_residual"] = 4.3e-4
+
+    result = score_payloads(mast, diiid)
+
+    assert result["mast"]["rows"][0]["converged"] is False
+    assert result["mast"]["rows"][0]["terminal_residual"] == pytest.approx(2.4e-4)
+    assert result["diiid"]["rows"][1]["converged"] is False
+    assert result["diiid"]["rows"][1]["terminal_residual"] == pytest.approx(4.3e-4)
+    assert result["diiid"]["rows"][0]["terminal_residual"] == pytest.approx(3e-8)
 
 
 def test_synthetic_complete_banks_pass_all_three_gates():

@@ -263,6 +263,7 @@ def _mast_score(rows: list[dict[str, Any]]) -> dict[str, Any]:
             {
                 "identity": _identity_record(identity, ("shot", "slice_index", "arm")),
                 "converged": converged,
+                "terminal_residual": _finite_number(row.get("terminal_residual")),
                 "class_agreement": agrees,
                 "comparison_failures": comparison_failures,
                 "closed_boundary_symmetric_rms_m": rms_distance,
@@ -286,6 +287,9 @@ def _diiid_score(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 "identity": _identity_record(identity, ("shot", "frame")),
                 "finite": _explicit_boolean(row.get("finite")),
                 "converged": _explicit_boolean(row.get("converged")),
+                "terminal_residual": _finite_number(
+                    row.get("fixed_point_relative_residual")
+                ),
                 "class_agreement": _explicit_boolean(
                     metrics.get("topology_class_agreement")
                 ),

@@ -3,7 +3,7 @@
 Run with the repository environment's interpreter and the measure directory of
 the run this figure belongs to::
 
-    python plot-update-trace.py <measure-directory> <figure-directory>
+    python plot-update-trace.py <figure-directory> <measure-directory> [...]
 
 Each arm's JSON holds ``pass_update``, the largest flux change of every pass
 divided by the axis-to-boundary span, and ``span`` for the axis label's scale.
@@ -60,11 +60,11 @@ def _panel(axis, rows, title):
     axis.set_ylim(TOLERANCE / 3.0, peak * 3.0)
     axis.axhline(TOLERANCE, color="#8a8a8a", linewidth=1.2, linestyle=":", zorder=1)
     axis.text(
-        0.99,
+        0.01,
         TOLERANCE * 1.4,
         "tolerance",
         transform=axis.get_yaxis_transform(),
-        ha="right",
+        ha="left",
         va="bottom",
         color="#5a5a5a",
     )
@@ -73,8 +73,8 @@ def _panel(axis, rows, title):
 
 
 def main(argv):
-    measure = Path(argv[1]).resolve()
-    figure = Path(argv[2]).resolve()
+    figure = Path(argv[1]).resolve()
+    roots = [Path(item).resolve() for item in argv[2:]]
     figure.mkdir(parents=True, exist_ok=True)
     panels = [
         (
@@ -87,22 +87,23 @@ def main(argv):
         (
             "Solov'ev known state",
             [
-                ("cold/solovev-default.json", ARMS[0][1], ARMS[0][2]),
-                ("cold/solovev-late1.0.json", ARMS[1][1], ARMS[1][2]),
+                ("solovev/solovev-default.json", ARMS[0][1], ARMS[0][2]),
+                ("solovev/solovev-late1.0.json", ARMS[1][1], ARMS[1][2]),
             ],
         ),
     ]
     available = []
     for title, rows in panels:
-        present = [
-            (measure / path, name, colour)
-            for path, name, colour in rows
-            if (measure / path).is_file()
-        ]
+        present = []
+        for path, name, colour in rows:
+            for root in roots:
+                if (root / path).is_file():
+                    present.append((root / path, name, colour))
+                    break
         if present:
             available.append((title, present))
     if not available:
-        raise SystemExit(f"no arm JSON under {measure}")
+        raise SystemExit(f"no arm JSON under {roots}")
     plt.style.use("data-ink")
     fig, axes = plt.subplots(1, len(available), figsize=CANVAS, squeeze=False)
     handles = {}

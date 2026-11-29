@@ -18,6 +18,7 @@ PARTITION="${2:?missing partition}"
 NODELIST="${3:-}"
 MEMORY="${4:-64G}"
 shift 4 2>/dev/null || shift $#
+if [[ "${1:-}" == "--" ]]; then shift; fi
 TARGET_ARGS=("$@")
 if ((${#TARGET_ARGS[@]} == 0)); then
   TARGET_ARGS=(--ladder --promotions 12 --out "$R/ladder.json")

@@ -1,0 +1,64 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-11-29T19:55:12Z",
+  "figures": {
+    "docs/figures/efit-baseline-demonstration/ebd-stall-trace-at-head/residual-against-promotion.svg": {
+      "contrast": "Pass \u2014 dark text on white clears 12:1, both series clear 3:1, and the grey criterion rule reads at about 3.5:1; see the record's findings for the encoding note.",
+      "data_ink": "Pass with a caveat \u2014 no fills or gradients; two thin marked lines and a dotted criterion. The traces occupy only the top quarter of a six-decade panel because the 1e-8 criterion fixes the floor, which flattens the rate comparison the caption makes.",
+      "decoration": "Pass \u2014 no gridlines, background fill or decorative styling; top and right spines removed.",
+      "label_collision": "Pass \u2014 no label is clipped or overlaps another label or the data; the rightmost marker is fully drawn, and clipping appears only on the promotion-0 data marker at the left spine.",
+      "legibility": "Pass \u2014 axis labels, tick labels and the single frameless legend are crisp at the rendered size; the August dashed dark, the head solid blue and the dotted criterion are distinguishable without zooming; the two series visibly join at promotion 12.",
+      "table_form": "Pass \u2014 a trajectory against a threshold is naturally a plot; nothing tabular is drawn as an image."
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "id": "fc8d84cc656",
+      "line": 148,
+      "severity": "non-blocking",
+      "summary": "The 1e-8 criterion rule forces the y-axis to span roughly six decades while the head trace occupies only 4.5e-3 down to 3.4e-4 and the August trace 6.7e-3 to 4.6e-3, so both series render in the top quarter of the panel and the rate difference the caption argues (q 0.986 head against 0.970 August) reads as a difference of slope too shallow to read."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "id": "fa371ff3e81",
+      "line": 157,
+      "severity": "non-blocking",
+      "summary": "The x limits start at 0 with no margin, so the promotion-0 August marker is cut by the left spine and renders as a partial marker at the axis edge. Cosmetic: the point and its value remain readable, and only data, not a label, is clipped."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "id": "fc03db17cc4",
+      "line": 113,
+      "severity": "non-blocking",
+      "summary": "The legend label 'head, 33 point (16 active-set trips)' uses '33 point' to mean the 33-point stride lattice resolution, but it reads beside a 16-trip series as if the series carries 33 plotted points; a reader must reach the caption to learn that 33 names the lattice and 16 the number of markers."
+    },
+    {
+      "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
+      "id": "f2c6532afe9",
+      "line": 106,
+      "severity": "non-blocking",
+      "summary": "The August series is drawn in near-black #333333 with a dashed rule, the project plot-style encoding reserved for a model or design line, though it is a measured baseline trace. The legend names it and the caption calls it a replay, so no reader is misled; the finding is that the encoding says 'model' about a measurement."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261129T195436639571-review-of-ebd-stall-trace-at-head-c324e733efc2-figure",
+  "reviewed_base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+  "reviewed_head_sha": "c324e733efc24a0e2c464e9ed84a6cccc13b275d",
+  "reviewed_run_id": "r-20261129T130740389487-ebd-stall-trace-at-head",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass \u2014 near-black axis and tick text on white clears about 12:1; the blue head trace #2b6cb0 clears 3:1 against white, the dark dashed August trace clears about 12:1, and the grey #888888 criterion rule reads at about 3.5:1 against white, above the 3:1 non-text bar.",
+    "data_ink": "Pass with a caveat, not a failure. No fills, gradients or shading: two thin marked lines and a 1.2 pt dotted criterion rule. The traces sit in the top quarter of a panel spanning roughly six decades from 1e-8 to 1e-2, because the 1e-8 criterion is load-bearing for the figure's message (neither arm approaches it). The cost is that the rate difference the prose argues (q 0.986 head against 0.970 August) is not visible as a slope difference in the picture; the magnitudes', the common value at promotion 12 and the unreached criterion all are.",
+    "decoration": "Pass \u2014 no gridlines, no background fill, no shading; top and right spines removed, leaving only the two scales the data need.",
+    "label_collision": "Pass \u2014 no text label is clipped or overlaps another label or the data. The legend sits in clear space above the panel and the rightmost head marker at promotion 192 is fully drawn inside the right margin, not clipped. The only clipping in the picture is on the promotion-0 data marker at the left spine, which is data, not a label.",
+    "legibility": "Pass \u2014 judged on the rendered PNG image-0.png (1400x720). The axis labels 'cumulative Newton promotion' and 'relative sup residual', the tick labels and the single frameless three-column legend across the top are crisp at the rendered size; the dashed dark August trace, the solid blue head trace and the dotted grey criterion rule are distinguishable without zooming, and the two series join readably at promotion 12.",
+    "table_form": "Pass \u2014 a promotion-indexed residual trajectory compared with a threshold is naturally a plot; no tabular content is depicted as an image."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T20:01:05.153042+00:00",
+  "total": null
+}

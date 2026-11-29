@@ -1,7 +1,7 @@
 {
   "added_failure_count": 0,
   "added_failure_ids": [],
-  "completed_at": "",
+  "completed_at": "2026-11-29T19:31:25.552Z",
   "dispatched_at": "2026-11-29T19:22:28Z",
   "figures": {
     "docs/figures/efit-baseline-demonstration/ebd-stall-trace-at-head/residual-against-promotion.svg": {
@@ -16,21 +16,18 @@
   "findings": [
     {
       "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
-      "id": "feff2e13e6e",
       "line": 125,
       "severity": "non-blocking",
       "summary": "The 1e-8 criterion drawn here sets the axis floor five decades below the head trace (3.4e-4) and four below the August trace, so both series sit in the top quarter of the panel and render visually flat. The caption's central claim that the two curves are 'converging rather than one simply overtaking' rests on a slope difference of about 0.986 against 0.969 per promotion, which the rendered picture does not let a reader see; the magnitudes and the unreached criterion are both visible, and the caption states the rates in words, so the figure is honest but the rate comparison it motivates is only in the prose."
     },
     {
       "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
-      "id": "f0b8bd87ed1",
       "line": 135,
       "severity": "non-blocking",
       "summary": "The x limits are pinned to the data's own span (0..12), so the first and last markers at promotions 0 and 12 are cut flat by the axes clip box and render as half markers at the left and right edges. Cosmetic: the points and their values remain readable."
     },
     {
       "file": "scripts/prototypes/stall_trace_at_head/plot_trace.py",
-      "id": "f330916d523",
       "line": 100,
       "severity": "non-blocking",
       "summary": "The August series is drawn in near-black #333333 with a dashed rule, the encoding the project's plot style reserves for a model or design line, while it is a measured baseline trace the style would normally carry in neutral grey. The legend names it and the caption calls it a retrace, so a reader is not misled; the finding is that the encoding says 'model' about a measurement."
@@ -52,6 +49,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-11-29T19:31:29.276421+00:00",
+  "timestamp": "2026-11-29T20:01:20.912436+00:00",
   "total": null
 }

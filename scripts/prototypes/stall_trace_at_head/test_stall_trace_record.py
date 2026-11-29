@@ -107,7 +107,16 @@ def test_projection_inverts_the_contraction_it_was_fitted_to() -> None:
     assert terminal * q**promotions == pytest.approx(CRITERION, rel=1.0e-9)
 
 
-def test_projection_refuses_a_series_that_does_not_contract() -> None:
+def test_projection_counts_from_the_terminal_not_the_run_start() -> None:
+    # The projection is the promotions still ahead of the terminal residual, so
+    # it composes with the terminal and not with the promotions already spent.
+    # Reading it as a total and subtracting an attempted count understates the
+    # budget by exactly the promotions already run.
+    terminal, q, attempted = 3.431881076452265e-4, 0.9862442633700164, 192
+    remaining = projected_promotions(terminal, q)
+    assert terminal * q**remaining == pytest.approx(CRITERION, rel=1.0e-9)
+    assert terminal * q ** (remaining - attempted) > CRITERION * 10.0
+    assert remaining < attempted + remaining
     assert projected_promotions(1.0e-3, 1.0) is None
     assert projected_promotions(1.0e-3, None) is None
     assert projected_promotions(1.0e-9, 0.9) == 0.0
@@ -229,3 +238,32 @@ def test_reconciliation_passes_and_projects_past_the_attempted_budget(
     (row,) = summary["rows"]
     assert row["projected_promotions_to_criterion"] > head["attempted_promotions"]
     assert row["reached_criterion"] is False
+
+
+def test_budget_totals_are_reproducible_from_the_recorded_numbers(head: dict) -> None:
+    # A total budget is the promotions already spent plus those the measured
+    # rate still needs.  Quoting the remaining figure alone against an attempted
+    # count mixes a remaining-after quantity with a total one and understates
+    # the demand by every promotion already run.
+    attempted = head["attempted_promotions"]
+    remaining = projected_promotions(head["terminal_residual"], head["q_tail_nine"])
+    head_total = attempted + remaining
+    august_total = (
+        len(replay_august_tail.AUGUST_SERIES)
+        - 1
+        + replay_august_tail.REPORTED_PROMOTIONS_TO_CRITERION
+    )
+    assert head_total == pytest.approx(946.0, abs=1.5)
+    assert august_total == pytest.approx(437.0, abs=1.5)
+    assert head_total / attempted == pytest.approx(4.93, abs=0.01)
+    assert head_total / august_total == pytest.approx(2.16, abs=0.01)
+
+
+def test_fragment_states_the_budget_as_totals() -> None:
+    if not FRAGMENT.exists():
+        pytest.skip(f"no evidence fragment at {FRAGMENT}")
+    text = FRAGMENT.read_text()
+    assert "946 in total" in text
+    assert "437 in total" in text
+    assert "4.9x short" in text
+    assert "3.9x short" not in text

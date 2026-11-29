@@ -81,13 +81,15 @@ def _apply_style() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--stride", type=Path, required=True)
-    parser.add_argument("--full", type=Path, required=True)
+    parser.add_argument("--full", type=Path, default=None)
     parser.add_argument("--out", type=Path, required=True)
     arguments = parser.parse_args()
 
     _apply_style()
     stride_values, stride_report = _trajectory(arguments.stride)
-    full_values, full_report = _trajectory(arguments.full)
+    full_values, full_report = (
+        _trajectory(arguments.full) if arguments.full is not None else ([], {})
+    )
 
     figure, axes = plt.subplots(figsize=(14, 7.2), dpi=100)
     trace_axes(axes, DEFAULT_INK)
@@ -100,7 +102,10 @@ def main() -> None:
             2.4,
         ),
         (stride_values, "head, 33 point", SUBJECT_COLORS[0], "-", 3.0),
-        (full_values, "head, 65 point", SUBJECT_COLORS[1], "-", 2.6),
+    ) + (
+        ((full_values, "head, 65 point", SUBJECT_COLORS[1], "-", 2.6),)
+        if full_values
+        else ()
     )
     for values, label, color, linestyle, width in series:
         promotion = np.arange(len(values))

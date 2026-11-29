@@ -68,11 +68,13 @@ def _row(path: Path) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--stride", type=Path, required=True)
-    parser.add_argument("--full", type=Path, required=True)
+    parser.add_argument("--full", type=Path, default=None)
     parser.add_argument("--out", type=Path, required=True)
     arguments = parser.parse_args()
 
-    rows = [_row(arguments.stride), _row(arguments.full)]
+    rows = [_row(arguments.stride)]
+    if arguments.full is not None:
+        rows.append(_row(arguments.full))
     for row in rows:
         row["q_ratio_to_august"] = (
             row["q_tail_nine"] / AUGUST_Q if row["q_tail_nine"] else None

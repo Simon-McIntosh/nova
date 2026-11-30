@@ -17,7 +17,9 @@ if [ "${PLATFORM:-cpu}" = "cuda" ]; then
   export JAX_ENABLE_COMPILATION_CACHE=1
   export JAX_PERSISTENT_CACHE_ENABLE_XLA_CACHES=none
   export JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=0
-  export JAX_COMPILATION_CACHE_DIR="$("${PYTHON}" -c 'import cache_guard; print(cache_guard.pinned_cache_directory())')"
+  # a device that shares no compiled program with the pinned pre-warm compiles
+  # into a directory of its own, named by the submitting script
+  export JAX_COMPILATION_CACHE_DIR="${JAX_COMPILATION_CACHE_DIR:-$("${PYTHON}" -c 'import cache_guard; print(cache_guard.pinned_cache_directory())')}"
   "${PYTHON}" -c 'import cache_guard; cache_guard.emit_header(cache_guard.pinned_cache_directory())'
 else
   export JAX_PLATFORMS=cpu

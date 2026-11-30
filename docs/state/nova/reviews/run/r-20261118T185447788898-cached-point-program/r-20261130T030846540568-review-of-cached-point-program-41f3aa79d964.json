@@ -1,0 +1,76 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "scripts/h200_test_lane/prewarm.sh:146-161",
+    "scripts/prototypes/cached_point_program/run_job.sh:95,128,142",
+    "scripts/prototypes/cached_point_program/measure.py:38"
+  ],
+  "completed_at": "2026-11-30T03:10:16.728Z",
+  "dispatched_at": "2026-11-30T03:09:39Z",
+  "findings": [
+    {
+      "file": "scripts/prototypes/cached_point_program/measure.py",
+      "line": "40",
+      "severity": "non-blocking",
+      "text": "non-blocking: SECOND_BOUND and BYTE_BOUND are never referenced, so a warm first call over 60 s or 64 GB still exits 0; only the receipt test enforces the bound."
+    },
+    {
+      "file": "scripts/prototypes/cached_point_program/run_job.sh",
+      "line": "74",
+      "severity": "non-blocking",
+      "text": "non-blocking: the control loop records CONTROL_STATUS but never folds it into the job status, so a control that wrongly exits 0 leaves JOB_EXIT at 0."
+    },
+    {
+      "file": "scripts/prototypes/cached_point_program/run_job.sh",
+      "line": "162",
+      "severity": "non-blocking",
+      "text": "non-blocking: rm -rf under the caller-supplied OUT path should instead target a directory under the job-local JOB_DIRECTORY the EXIT trap owns."
+    },
+    {
+      "file": "scripts/prototypes/cached_point_program/run_job.sh",
+      "line": "27",
+      "severity": "non-blocking",
+      "text": "non-blocking: the committed job-local CACHE_PARENT has no H200 run behind it; all cited receipts name /work served roots from the earlier script."
+    },
+    {
+      "file": "tests/test_fixed_points.py",
+      "line": "466",
+      "severity": "non-blocking",
+      "text": "non-blocking: the identity assertions read measure.compare's own receipt fields, so a regression inside bitwise_equal stays green."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read all eight commits commit by commit: six files and 766 added lines add the arm driver, job script, four prewarm rows, two receipt tests and the fragment, with the last two commits moving caches job-local and quoting log revisions.",
+    "done_when": "The three clauses are measured by H200 jobs 1328218 and 1328539: warm first calls 31.04-32.63 s at 2.58-2.63 GiB with misses 0, cold compiles 331-350 s, bit identity on all 1,164 census-250 nodes and 64 nodes of each coarse arm, control misses 1 and exit 1, and census 2 passed in 382.03 s; the runner does not itself enforce the bounds or the control failure.",
+    "goal": "The goal is to add the production point program to the pre-warm at the row window, the 282-cell arm and the 2,132-node arm and measure its warm first call; prewarm.sh:131-161 and arms.py:40-52 deliver all four arms.",
+    "manifest": "The manifest reports status complete, eight commits, baseline 19 passed EXIT=0 at 88604e24, after 19 passed and 2 skipped EXIT=0 at 8004c117f, and the recorded rm -rf incident; the after arm is not at the reviewed head.",
+    "write_paths": "Every path in the diff from 88604e24 to 41f3aa79d lies inside the five declared write paths; six files changed and no figure was written."
+  },
+  "justifications": {
+    "durability": "tests/test_fixed_points.py:435-466 fails on control receipts, but :466-479 reads measure.compare's own verdict, so a compare regression stays green.",
+    "evidence": "The recorded receipts reconcile with the fragment, but measure.py:40-41 never enforces the bounds and run_job.sh:74-82 never fails on a passing control.",
+    "fit": "measure.py follows the prewarm_row.py receipt idiom and no added name uses forbidden vocabulary; :40-41 leaves dead constants.",
+    "goal_fidelity": "arms.py:40-52 and prewarm.sh:131-161 provide every arm the done_when names and the receipts show each measured warm.",
+    "reuse": "Searches over scripts/h200_test_lane and scripts/prototypes found no point-program driver at the reviewed revisions; the change reuses cache_guard.py, prewarm_row.py and profile.py:_machine.",
+    "scope_discipline": "git diff --stat from 88604e24 to 41f3aa79d lists exactly the six files inside the declared write paths."
+  },
+  "project": "nova",
+  "review_method": "Read-only artefact review of the plan section, done_when, brief, manifest, eight commits and diff, lane and prototype sources, and the recorded H200 receipts and logs; no suite rerun and no mutation.",
+  "review_run_id": "r-20261130T030846540568-review-of-cached-point-program-41f3aa79d964",
+  "reviewed_base_sha": "88604e24cc22c778a7fc6d7e0fd961d64b2336e3",
+  "reviewed_head_sha": "41f3aa79d96491e25a50763906b81308a31b1b8b",
+  "reviewed_run_id": "r-20261118T185447788898-cached-point-program",
+  "scores": {
+    "durability": 14,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T03:27:01.647658+00:00",
+  "total": 105
+}

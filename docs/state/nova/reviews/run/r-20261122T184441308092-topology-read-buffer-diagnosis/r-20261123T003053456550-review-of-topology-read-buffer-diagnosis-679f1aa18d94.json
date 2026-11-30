@@ -5,6 +5,13 @@
   "call_sites": "none",
   "call_sites_note": "the diff adds only a docs evidence fragment and scripts under scripts/prototypes/topology_read_compile_clause; no runtime module under nova imports them. The production code they read, nova/equilibrium/topology.py _wall_events with its vmap(one) at line 2998, is read and not modified.",
   "completed_at": "2026-11-30T04:45:01.818Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-topology-read-buffer-diagnosis-679f1aa18d94",
+      "recorded_at": "2026-11-30T05:27:41.999553+00:00"
+    }
+  },
   "dispatched_at": "2026-11-30T04:20:05Z",
   "durability_note": "no test runs these scripts: the brief forbade changing product source or tests, so nothing in the change is a suite test. The guards at measure.py:163 and signature_bytes.py:64 are runtime checks that fail only when the script is re-executed, not assertions a suite runs, so a regression in the demand grouping or the layout parse would not redden any test.",
   "figure_check": "no figure is delivered and the declared figures path docs/figures/kernel-compile-barrier/topology-read-buffer-diagnosis is empty in the diff; the node's done_when does not require a figure, so this is recorded and not scored as a defect.",

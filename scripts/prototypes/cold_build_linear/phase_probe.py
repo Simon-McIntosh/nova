@@ -169,7 +169,15 @@ sys.argv = [
     MAX_PASSES,
 ]
 started = time.perf_counter()
-runpy.run_path(str(driver), run_name="__main__")
+try:
+    runpy.run_path(str(driver), run_name="__main__")
+except SystemExit as stop:
+    if stop.code not in (None, 0):
+        print(f"PHASE driver_exit={stop.code}", flush=True)
+except BaseException as error:
+    print(f"PHASE driver_error={type(error).__name__}: {error}", flush=True)
+finally:
+    print(f"PROBE_DRIVER_END s={time.perf_counter() - started:.3f}", flush=True)
 total = time.perf_counter() - started
 
 print("PHASE_STEP_SUMMARY", flush=True)

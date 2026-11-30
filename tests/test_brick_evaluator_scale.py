@@ -4,8 +4,8 @@ The closed-form brick tensor must reduce to the analytic field of a point
 dipole as the brick shrinks against its distance, and the six-rotation
 composition must reproduce a point-dipole sum over the same bricks. A
 composition that emits eleven images instead of six — rotations for all six
-sectors plus a mirror for five of them — overstates the vertical field by a
-factor 1.32, which is the scale question this file guards.
+sectors plus a mirror for five of them — overstates the vertical field by
+11/6 = 1.833, which is the scale question this file guards.
 """
 
 from __future__ import annotations
@@ -128,6 +128,19 @@ def test_one_sector_with_six_rotations_matches_the_point_dipole():
     point = _compose(_dipole, target, centres, half, LIMB_MOMENT, _rotations())
     assert abs(brick[2] - point[2]) <= 1e-5 * abs(point[2]), (brick, point)
     np.testing.assert_allclose(brick[2], 1.2194067e-3, rtol=1e-5)
+
+
+def test_the_flag_alone_decides_the_image_count():
+    assert len(list(images())) == 2 * SECTORS
+    assert len(list(images(mirror=False))) == SECTORS
+    centres, half = _limb_slab()
+    target = np.array([8.4667, 0.0, 0.6])
+    moment = np.tile(LIMB_MOMENT, (len(centres), 1)).ravel()
+    field = MU0 * (
+        response(target[None, :], centres, half, mirror=False) @ moment
+    ).reshape(-1, 3)[0]
+    point = _compose(_dipole, target, centres, half, LIMB_MOMENT, _rotations())
+    assert abs(field[2] - point[2]) <= 1e-5 * abs(point[2]), (field, point)
 
 
 def test_the_shipped_evaluator_matches_its_twelve_image_point_sum():

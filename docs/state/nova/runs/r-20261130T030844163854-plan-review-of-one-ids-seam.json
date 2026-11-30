@@ -1,0 +1,1637 @@
+{
+  "agent": {
+    "alias": "dsv4.1-flash",
+    "backend": "clive",
+    "effective_input_window": 230144,
+    "effort": "high",
+    "launch": "cli",
+    "local": true,
+    "model": "deepseek-v4.1-flash",
+    "sandbox": "read-only",
+    "usable_input_window": 230144
+  },
+  "attempt": 1,
+  "attempt_kind": "dispatch",
+  "backend": "clive",
+  "base_sha": "04c1120b0d73a2276ac5ee051a80c24b77157b03",
+  "boundary_waiver": null,
+  "brief": {
+    "path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T030844163854-plan-review-of-one-ids-seam/brief.md",
+    "sha256": "a90eb18e54ef16935f1637c3032af82de9f4091f0ed55909bb88246181f7bb3c"
+  },
+  "budget": {
+    "budget_overrun": false,
+    "budget_overrun_notice": null,
+    "budget_overrun_seconds": 0,
+    "budget_overrun_tokens": 0,
+    "cost_usd": null,
+    "cost_usd_cumulative": null,
+    "cost_usd_imputed": true,
+    "detail": "no rate-limit event in the stream yet",
+    "headroom": "unknown",
+    "rate_limit_period_minutes": null,
+    "rate_limit_type": null,
+    "refusal": false,
+    "resets_at": null,
+    "surpassed_threshold": null,
+    "threshold_status": null,
+    "tokens": {
+      "cache_creation_input_tokens": 0,
+      "cache_creation_input_tokens_cumulative": 0,
+      "cache_read_input_tokens": 0,
+      "cache_read_input_tokens_cumulative": 0,
+      "fallback_credit": null,
+      "inference_geo": "",
+      "input_tokens": 1627426,
+      "input_tokens_cumulative": 1627426,
+      "output_tokens": 20621,
+      "output_tokens_cumulative": 20621,
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "utilisation_pct": null
+  },
+  "changed_lines": null,
+  "clone_matches": {
+    "reason": "the run asserted no revision pair to compare",
+    "status": "unmeasured"
+  },
+  "commit_resolution": null,
+  "commits": [],
+  "completed_at": "2026-11-30T03:16:01.872Z",
+  "completed_at_source": "terminal_event",
+  "dispatch_width": "section",
+  "dispatched_at": "2026-11-30T03:09:37Z",
+  "disposition": null,
+  "dispute_count": 0,
+  "domain_waiver": null,
+  "duration_measurement": null,
+  "execution_fit": {
+    "allowed": true,
+    "execution_capable": false,
+    "matched_measure": null,
+    "override": false,
+    "role": "review",
+    "status": "no-execution-measure"
+  },
+  "failure_classification": null,
+  "gate": "not-run",
+  "gate_check": null,
+  "impl_move": {
+    "at_complete": null,
+    "at_dispatch": null,
+    "plan": "",
+    "reason": "brief-names-no-plan",
+    "verdict": "exempt"
+  },
+  "lane": "clive",
+  "lane_advisory": {
+    "backend": "clive",
+    "burn_multiple": null,
+    "cheaper_lane": {
+      "detail": "",
+      "lane": null,
+      "state": "not_evaluated"
+    },
+    "detail": "'clive' is unmetered, so it has no window to exhaust; the local lane's scarcity is throughput, which it does not publish",
+    "horizon_ends_at": "2026-11-30T03:28:44.186490+00:00",
+    "horizon_seconds": 1200,
+    "metered": false,
+    "observed_at": null,
+    "precedes_horizon": null,
+    "projected_exhaustion_at": null,
+    "resets_at": null,
+    "seconds_until_reset": null,
+    "state": "quiet",
+    "utilisation_pct": null
+  },
+  "lane_declaration": {
+    "backend": "clive",
+    "headroom": null,
+    "metered": false,
+    "observed_at": null,
+    "read_at": "2026-11-30T03:08:44Z",
+    "resolved_backend": "clive",
+    "utilisation_pct": null
+  },
+  "lane_reading": {
+    "age_seconds": 11,
+    "binding_observed": "unknown",
+    "detail": "",
+    "generating": 6,
+    "headroom": 6,
+    "mean_context": 146667,
+    "observed_at": "2026-11-30T03:08:33Z",
+    "state": "fresh",
+    "suggested_shelf_life_seconds": 45,
+    "throughput": {
+      "age_seconds": 11,
+      "aggregate_tokens_per_second": 315.343,
+      "detail": "",
+      "mean_tokens_per_second": 65.696,
+      "observed_at": "2026-11-30T03:08:33Z",
+      "runs": 4.8,
+      "state": "measured"
+    },
+    "waiting": 0
+  },
+  "lane_receipt": {
+    "effective_context_window": "unmeasured",
+    "notional_cost_usd": "unmeasured",
+    "observed_at": "2026-11-30T03:16:01.872Z",
+    "quota_state": "unmeasured",
+    "quota_windows": [],
+    "rate_basis": "unmeasured",
+    "unmeasured": {
+      "effective_context_window": "missing_rollout",
+      "notional_cost_usd": "missing_rollout",
+      "quota_windows": "unmetered",
+      "rate_basis": "missing_rollout"
+    }
+  },
+  "lineage": null,
+  "local": true,
+  "manifest_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T030844163854-plan-review-of-one-ids-seam/manifest.md",
+  "member": "disposable-r-20261130T030844163854-plan-review-of-one-ids-seam",
+  "model_key": "flash",
+  "negative_control": {
+    "reason": "node-writes-no-test-path",
+    "verdict": "exempt"
+  },
+  "no_commit": null,
+  "node": "plan-review-of-one-ids-seam",
+  "node_definition": {
+    "admission_findings": [],
+    "after": [],
+    "anchor_paths": [],
+    "brief": "/home/ITER/mcintos/.config/reckon/crew/reports/nova/plan-review/one-ids-seam/r-20261130T030841843505-plan-review-of-one-ids-seam/brief.md",
+    "brief_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T030844163854-plan-review-of-one-ids-seam/brief.md",
+    "brief_sha256": "a90eb18e54ef16935f1637c3032af82de9f4091f0ed55909bb88246181f7bb3c",
+    "capability": null,
+    "compares_with": "",
+    "coordinator": {
+      "authoring_turn": {
+        "source": "claude-code-session-transcript",
+        "status": "measured",
+        "tokens": {
+          "cache_creation_input_tokens": 1655,
+          "cached_input_tokens": 362466,
+          "input_tokens": 364123,
+          "output_tokens": 464,
+          "reasoning_output_tokens": 62,
+          "total_tokens": 364587,
+          "uncached_input_tokens": 2
+        }
+      },
+      "harness": "claude-code",
+      "runtime_session_id": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "session_id": "f11e82bb-3e5e-411f-9c3b-47cad61282e3"
+    },
+    "done_when": "/home/ITER/mcintos/.config/reckon/crew/reports/nova/plan-review/one-ids-seam/r-20261130T030841843505-plan-review-of-one-ids-seam/report.md contains RUBRIC lines for every checklist item and FINDING lines carrying WOULD_CHANGE_THE_PLAN and REASON for each finding; the manifest names the delivered report",
+    "estimated_hours": null,
+    "goal": "review the content of plan one-ids-seam",
+    "id": "plan-review-of-one-ids-seam",
+    "images": [],
+    "inputs": [],
+    "lane_declaration": {
+      "backend": "clive",
+      "headroom": null,
+      "metered": false,
+      "observed_at": null,
+      "read_at": "2026-11-30T03:08:44Z",
+      "resolved_backend": "clive",
+      "utilisation_pct": null
+    },
+    "lane_reading": {
+      "age_seconds": 11,
+      "binding_observed": "unknown",
+      "detail": "",
+      "generating": 6,
+      "headroom": 6,
+      "mean_context": 146667,
+      "observed_at": "2026-11-30T03:08:33Z",
+      "state": "fresh",
+      "suggested_shelf_life_seconds": 45,
+      "throughput": {
+        "age_seconds": 11,
+        "aggregate_tokens_per_second": 315.343,
+        "detail": "",
+        "mean_tokens_per_second": 65.696,
+        "observed_at": "2026-11-30T03:08:33Z",
+        "runs": 4.8,
+        "state": "measured"
+      },
+      "waiting": 0
+    },
+    "manifest_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T030844163854-plan-review-of-one-ids-seam/manifest.md",
+    "mcp_set": "",
+    "negative_control": "",
+    "node_body": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T030844163854-plan-review-of-one-ids-seam/node.json",
+    "over_fence_note": "",
+    "over_fence_reason": "",
+    "peer_scopes": {},
+    "plan": "",
+    "regenerate_paths": [],
+    "requested_backend": "clive",
+    "requires_decisions": [],
+    "role": "review",
+    "section": "",
+    "spec_level": "exact",
+    "time_budget": "20m",
+    "token_budget": null,
+    "waits_only_after": false,
+    "write_paths": [
+      "/home/ITER/mcintos/.config/reckon/crew/reports/nova/plan-review/one-ids-seam/r-20261130T030841843505-plan-review-of-one-ids-seam"
+    ]
+  },
+  "orchestrator_lane_override": null,
+  "orientation_input_tokens": 440469.0,
+  "outcome": "plan review stored with 3 finding(s), 3 of which would change the plan",
+  "outside_scope_paths": [],
+  "pace": {
+    "allowance": null,
+    "bar": null,
+    "clocks": {
+      "five_hour": {
+        "age_seconds": null,
+        "observed_at": null,
+        "period": "five_hour",
+        "resets_at": null,
+        "state": "unknown",
+        "utilisation": null,
+        "window_minutes": null
+      },
+      "seven_day": {
+        "age_seconds": null,
+        "observed_at": null,
+        "period": "seven_day",
+        "resets_at": null,
+        "state": "unknown",
+        "utilisation": null,
+        "window_minutes": null
+      }
+    },
+    "group": null,
+    "hold": null,
+    "lane": "clive",
+    "lift_id": null,
+    "member": null,
+    "node": "plan-review-of-one-ids-seam",
+    "policy": {
+      "drain_lead_hours": 12.0,
+      "pace_multiple": 1.1
+    },
+    "reason": "the lane declares no budget group, so no wallet paced it",
+    "recorded_at": "2026-11-30T03:09:12.118443+00:00",
+    "score": 0.475,
+    "session": null,
+    "source": null,
+    "state": "unknown"
+  },
+  "picker_selection": {
+    "action": "refuse",
+    "answering_model": null,
+    "backend": null,
+    "comment": "",
+    "confidence": null,
+    "decision_source": "refused",
+    "effort": null,
+    "excluded": [
+      {
+        "availability": "not-probed",
+        "backend": "claude",
+        "budget_age_s": 889.728206,
+        "budget_reason": null,
+        "budget_source": "document",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": 401.5204,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 1.2542525263946362,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 5.493105322789352,
+        "effort": "high",
+        "family": "claude",
+        "local": false,
+        "model": "claude-fable-5-1",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 0.03350439238607998,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend",
+          "reserved-lane: claude is reserved while the orchestrators it shares with it needs it; its window reading is unknown or stale"
+        ],
+        "reservation": {
+          "attempts": 7,
+          "attempts_threshold": 2,
+          "ceiling_pct": 60.0,
+          "family": "claude",
+          "floor": [
+            "reasoning",
+            "risk",
+            "verification"
+          ],
+          "intent": "the orchestrators' own shared capacity, spent on work a wrong answer would make expensive: open-ended, multi-file or diagnostic work, and work that has grown hard by failing elsewhere",
+          "lift": null,
+          "lift_in_force": false,
+          "window_utilisation_pct": null,
+          "withheld": "reserved-lane: claude is reserved while the orchestrators it shares with it needs it; its window reading is unknown or stale"
+        },
+        "reserved": true,
+        "resets_at": "2026-12-05T15:00:00.823430+00:00",
+        "stale": true,
+        "suits": "The most capable and most expensive Claude model, about two and a half times Opus's token price. Reserve it for the very hardest nodes.",
+        "utilisation_pct": 27.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "claude",
+        "budget_age_s": 889.728206,
+        "budget_reason": null,
+        "budget_source": "document",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": 401.5204,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 1.2542525263946362,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 5.493105322789352,
+        "effort": "high",
+        "family": "claude",
+        "local": false,
+        "model": "claude-haiku-5-5",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 0.03350439238607998,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend",
+          "reserved-lane: claude is reserved while the orchestrators it shares with it needs it; its window reading is unknown or stale"
+        ],
+        "reservation": {
+          "attempts": 7,
+          "attempts_threshold": 2,
+          "ceiling_pct": 60.0,
+          "family": "claude",
+          "floor": [
+            "reasoning",
+            "risk",
+            "verification"
+          ],
+          "intent": "the orchestrators' own shared capacity, spent on work a wrong answer would make expensive: open-ended, multi-file or diagnostic work, and work that has grown hard by failing elsewhere",
+          "lift": null,
+          "lift_in_force": false,
+          "window_utilisation_pct": null,
+          "withheld": "reserved-lane: claude is reserved while the orchestrators it shares with it needs it; its window reading is unknown or stale"
+        },
+        "reserved": true,
+        "resets_at": "2026-12-05T15:00:00.823430+00:00",
+        "stale": true,
+        "suits": "The lane's fastest and cheapest model, about a twentieth of Sonnet's token price. Suits light, well-defined work.",
+        "utilisation_pct": 27.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "claude",
+        "budget_age_s": 889.728206,
+        "budget_reason": null,
+        "budget_source": "document",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": 401.5204,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 1.2542525263946362,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 5.493105322789352,
+        "effort": "high",
+        "family": "claude",
+        "local": false,
+        "model": "claude-opus-5-5",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 0.03350439238607998,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend",
+          "reserved-lane: claude is reserved while the orchestrators it shares with it needs it; its window reading is unknown or stale"
+        ],
+        "reservation": {
+          "attempts": 7,
+          "attempts_threshold": 2,
+          "ceiling_pct": 60.0,
+          "family": "claude",
+          "floor": [
+            "reasoning",
+            "risk",
+            "verification"
+          ],
+          "intent": "the orchestrators' own shared capacity, spent on work a wrong answer would make expensive: open-ended, multi-file or diagnostic work, and work that has grown hard by failing elsewhere",
+          "lift": null,
+          "lift_in_force": false,
+          "window_utilisation_pct": null,
+          "withheld": "reserved-lane: claude is reserved while the orchestrators it shares with it needs it; its window reading is unknown or stale"
+        },
+        "reserved": true,
+        "resets_at": "2026-12-05T15:00:00.823430+00:00",
+        "stale": true,
+        "suits": "A strong general model for deep or open-ended work, about twice Sonnet's token price.",
+        "utilisation_pct": 27.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "claude",
+        "budget_age_s": 889.728206,
+        "budget_reason": null,
+        "budget_source": "document",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": 401.5204,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 1.2542525263946362,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 5.493105322789352,
+        "effort": "medium",
+        "family": "claude",
+        "local": false,
+        "model": "claude-sonnet-5-5",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 0.03350439238607998,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend",
+          "reserved-lane: claude is reserved while the orchestrators it shares with it needs it; its window reading is unknown or stale"
+        ],
+        "reservation": {
+          "attempts": 7,
+          "attempts_threshold": 2,
+          "ceiling_pct": 60.0,
+          "family": "claude",
+          "floor": [
+            "reasoning",
+            "risk",
+            "verification"
+          ],
+          "intent": "the orchestrators' own shared capacity, spent on work a wrong answer would make expensive: open-ended, multi-file or diagnostic work, and work that has grown hard by failing elsewhere",
+          "lift": null,
+          "lift_in_force": false,
+          "window_utilisation_pct": null,
+          "withheld": "reserved-lane: claude is reserved while the orchestrators it shares with it needs it; its window reading is unknown or stale"
+        },
+        "reserved": true,
+        "resets_at": "2026-12-05T15:00:00.823430+00:00",
+        "stale": true,
+        "suits": "The lane default, an everyday coding model at about half of Opus's token price. Suits guided implementation and full reviews.",
+        "utilisation_pct": 27.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "clive",
+        "budget_age_s": null,
+        "budget_reason": null,
+        "budget_source": null,
+        "burn": null,
+        "burn_multiple": null,
+        "congestion": {
+          "admission_verdict": "open",
+          "running": 4,
+          "slots_state": "measured",
+          "stale": false,
+          "waiting": 0
+        },
+        "context": null,
+        "days_to_reset": null,
+        "effort": "high",
+        "family": "local",
+        "local": true,
+        "model": "deepseek-v4.1-flash",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 233,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": null,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "reserved-lane: claude is reserved while the orchestrators it shares with it needs it; its window reading is unknown or stale"
+        ],
+        "reservation": {
+          "attempts": 7,
+          "attempts_threshold": 2,
+          "ceiling_pct": 60.0,
+          "family": "claude",
+          "floor": [
+            "reasoning",
+            "risk",
+            "verification"
+          ],
+          "intent": "the orchestrators' own shared capacity, spent on work a wrong answer would make expensive: open-ended, multi-file or diagnostic work, and work that has grown hard by failing elsewhere",
+          "lift": null,
+          "lift_in_force": false,
+          "window_utilisation_pct": null,
+          "withheld": "reserved-lane: claude is reserved while the orchestrators it shares with it needs it; its window reading is unknown or stale"
+        },
+        "reserved": true,
+        "resets_at": null,
+        "stale": null,
+        "suits": null,
+        "utilisation_pct": null,
+        "worker_slots": 16
+      },
+      {
+        "availability": "not-probed",
+        "backend": "codex",
+        "budget_age_s": 489698.750541,
+        "budget_reason": null,
+        "budget_source": "ledger",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": null,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 0.09082479650983177,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 0.06354718123842593,
+        "effort": "xhigh",
+        "family": "codex",
+        "local": false,
+        "model": "gpt-6-astra",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 1.0,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend"
+        ],
+        "reservation": null,
+        "reserved": false,
+        "resets_at": "2026-11-30T04:41:27+00:00",
+        "stale": true,
+        "suits": "The lane's frontier model, strongest and slowest, about five times sol's token price. Suits deep or open-ended design, elevated or critical risk, and nodes that already failed on another model.",
+        "utilisation_pct": 9.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "codex",
+        "budget_age_s": 489698.750541,
+        "budget_reason": null,
+        "budget_source": "ledger",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": null,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 0.09082479650983177,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 0.06354718123842593,
+        "effort": "xhigh",
+        "family": "codex",
+        "local": false,
+        "model": "gpt-6-luna",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 1.0,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend"
+        ],
+        "reservation": null,
+        "reserved": false,
+        "resets_at": "2026-11-30T04:41:27+00:00",
+        "stale": true,
+        "suits": "The lane's fast, affordable model, about a twentieth of sol's token price. Suits well-defined, less difficult work: reviews, exact-spec implementation, tests and documentation.",
+        "utilisation_pct": 9.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "codex",
+        "budget_age_s": 489698.750541,
+        "budget_reason": null,
+        "budget_source": "ledger",
+        "burn": {
+          "runway_hours": null,
+          "window_even_share_pct": null,
+          "window_rate_pct_per_hour": null
+        },
+        "burn_multiple": 0.09082479650983177,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": 0.06354718123842593,
+        "effort": "high",
+        "family": "codex",
+        "local": false,
+        "model": "gpt-6.1-sol",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 12,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": 1.0,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend"
+        ],
+        "reservation": null,
+        "reserved": false,
+        "resets_at": "2026-11-30T04:41:27+00:00",
+        "stale": true,
+        "suits": "The lane default, the current-generation general model. Suits guided implementation, tests and full reviews at standard or deep reasoning and moderate risk. About twenty times luna's token price and a fifth of astra's.",
+        "utilisation_pct": 9.0,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "native",
+        "budget_age_s": null,
+        "budget_reason": null,
+        "budget_source": null,
+        "burn": null,
+        "burn_multiple": null,
+        "congestion": null,
+        "context": null,
+        "days_to_reset": null,
+        "effort": "high",
+        "family": "in-harness",
+        "local": false,
+        "model": null,
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": null,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "review-excluded-backend",
+          "in-harness-backend"
+        ],
+        "reservation": null,
+        "reserved": false,
+        "resets_at": null,
+        "stale": null,
+        "suits": null,
+        "utilisation_pct": null,
+        "worker_slots": null
+      },
+      {
+        "availability": "not-probed",
+        "backend": "omp-local",
+        "budget_age_s": null,
+        "budget_reason": null,
+        "budget_source": null,
+        "burn": null,
+        "burn_multiple": null,
+        "congestion": {
+          "admission_verdict": "open",
+          "running": 4,
+          "slots_state": "measured",
+          "stale": false,
+          "waiting": 0
+        },
+        "context": null,
+        "days_to_reset": null,
+        "effort": "high",
+        "family": "omp",
+        "local": false,
+        "model": "local/deepseek-v4.1-flash",
+        "moved_in": {
+          "failed": 0,
+          "not-run": 0,
+          "passed": 0,
+          "unknown": 0
+        },
+        "moved_off": 0,
+        "note": null,
+        "outcomes": {
+          "failed": 0,
+          "not-run": 129,
+          "passed": 0,
+          "unknown": 0
+        },
+        "outcomes_at_requirement": null,
+        "pace_allowance": null,
+        "preferences": [],
+        "prior_outcomes": null,
+        "reasons": [
+          "local-backend: local work is offered through clive"
+        ],
+        "reservation": null,
+        "reserved": false,
+        "resets_at": null,
+        "stale": null,
+        "suits": null,
+        "utilisation_pct": null,
+        "worker_slots": 16
+      }
+    ],
+    "fallback_reason": "no-eligible-candidates; default-backend-ineligible",
+    "family": null,
+    "jev_latency_ms": 0.0,
+    "jev_model": "~typesafe/jev-latest",
+    "latency_ms": 247.022,
+    "model": null,
+    "offered": [],
+    "probabilities": {},
+    "questions": {},
+    "rendered_state": "{\"node\":{\"role\":\"review\",\"spec_level\":\"exact\",\"capability\":null,\"goal\":\"review the content of plan one-ids-seam\",\"done_when\":\"/home/ITER/mcintos/.config/reckon/crew/reports/nova/plan-review/one-ids-seam/r-20261130T030841843505-plan-review-of-one-ids-seam/report.md contains RUBRIC lines for every checklist item and FINDING lines carrying WOULD_CHANGE_THE_PLAN and REASON for each finding; the manifest names the delivered report\",\"urgency\":{\"due\":null,\"seconds_to_due\":null,\"reason\":null},\"estimated_context\":50392,\"estimated_hours\":null,\"estimated_hours_source\":null,\"attempts\":7,\"write_path_count\":1,\"negative_control_declared\":false,\"serving_lanes\":[],\"serving_lane_count\":0,\"hold_waits_for\":null,\"lift_preference\":null},\"orchestrator_comment\":\"\",\"candidates\":{},\"return_times\":{},\"lanes\":{},\"local_lane\":{\"admission\":\"unavailable\",\"expected_wait_s\":774.0,\"expected_wait_profile_age_s\":18715.098031,\"running\":4,\"waiting\":0,\"queue_position\":1,\"headroom\":10,\"worker_slots\":18,\"tokens_per_second\":63.982,\"read_at\":\"2026-11-30T03:09:56.701638+00:00\"}}",
+    "rendered_token_estimate": 263,
+    "stage_ms": {
+      "budget-snapshot": 1699.461,
+      "context-estimate": 115.206,
+      "records": 970.029,
+      "verdict-inputs": 391.347
+    },
+    "template_digest": "5ea6c8844f959f84293c0d2c90c1db0de4375d09e641cca7be7c360603b00202",
+    "usage": {}
+  },
+  "plan": null,
+  "plan_link": null,
+  "promoted_by": "review-self",
+  "promoted_revision": "04c1120b0d73a2276ac5ee051a80c24b77157b03",
+  "resume_waiver": null,
+  "review": {
+    "absent": [],
+    "id": "r-20261130T030844163854-plan-review-of-one-ids-seam",
+    "scores": {},
+    "status": "ready",
+    "total": null
+  },
+  "review_tier": "none",
+  "role": "review",
+  "route_mode": "explicit",
+  "run_id": "r-20261130T030844163854-plan-review-of-one-ids-seam",
+  "scope_acceptances": null,
+  "scope_changed": false,
+  "section": "",
+  "session": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+  "session_harness": "claude",
+  "session_id": "bc5023b2-c09d-428e-a7af-70e566d29f58",
+  "session_model": "deepseek-v4.1-flash",
+  "shadow_controlled": null,
+  "shadow_patch": "",
+  "spec_level": "exact",
+  "stalled": false,
+  "suite_delta": null,
+  "tests_added": null,
+  "throughput": {
+    "cumulative_cached_input_tokens": 0,
+    "cumulative_input_tokens": 1627426,
+    "detail": "generation and wall clock reported separately by the backend; utilisation divided by the configured lane window 230144",
+    "elapsed_seconds": 359.259,
+    "generated_tokens": 20621,
+    "generation_seconds": 345.189,
+    "input_budget_tokens": 230144,
+    "input_utilisation_pct": 48.1,
+    "machine_seconds": 14.07,
+    "peak_input_tokens": 110678,
+    "tokens_per_second": 59.74,
+    "wall_tokens_per_second": 57.4
+  },
+  "time_budget": "20m",
+  "tool_steps": 19.0,
+  "unplanned_reason": null,
+  "unreconciled_override": {
+    "grace": "15m",
+    "requested": true,
+    "source": "coordinator",
+    "waived_runs": [
+      {
+        "backend": "clive",
+        "budget_overrun": false,
+        "budget_overrun_seconds": 0,
+        "budget_seconds": 86400,
+        "classification": "blocked",
+        "commits_beyond_base": 5,
+        "delivery": {},
+        "detail": "committed path outside declared scope: docs/evidence/contour-tree-topology-authority/reuse-map.md; committed path outside declared scope: docs/research/imas-seam-census.html; committed path outside declared scope: nova/imas/contour_tree.py; committed path outside declared scope: nova/imas/contour_tree_layout.py; committed path outside declared scope: nova/imas/current.py; committed path outside declared scope: nova/imas/decimate.py; committed path outside declared scope: nova/imas/fuse.py; committed path outside declared scope: nova/imas/toroidal_field_coil.py; committed path outside declared scope: nova/imas/transient.py; committed path outside declared scope: nova/imas/waveform.py; committed path outside declared scope: scripts/imas_seam_census.py; committed path outside declared scope: tests/test_imas_seam_census.py; committed path outside declared scope: nova/imas/pulseprofile.py; committed path outside declared scope: nova/imas/pulseschedule.py; orientation mismatch: write_paths expected=[\"docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html\", \"docs/figures/one-ids-seam/one-ids-seam-s2\", \"nova/imas/ensemble.py\"] reported=[\"docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html\", \"docs/figures/one-ids-seam/one-ids-seam-s2\"]",
+        "effective_phase": "blocked",
+        "elapsed_seconds": 710,
+        "ended_during_launch": false,
+        "exit_record": {
+          "attempt": 2,
+          "ended_during": "working",
+          "ended_pids": [],
+          "exit_code": 0,
+          "exited_at": "2026-11-24T07:27:40Z",
+          "last_record_type": "result",
+          "launched_at": "2026-11-24T07:15:51Z",
+          "recorded_by": "supervisor",
+          "removed_harness_caches": [],
+          "run_id": "r-20261122T143932212403-one-ids-seam-s2",
+          "signal": null,
+          "signal_name": null,
+          "stream_records_seen": 11753,
+          "worker_pid": 2151121
+        },
+        "external_wait": null,
+        "fleet_verdict": {
+          "detail": "committed path outside declared scope: docs/evidence/contour-tree-topology-authority/reuse-map.md; committed path outside declared scope: docs/research/imas-seam-census.html; committed path outside declared scope: nova/imas/contour_tree.py; committed path outside declared scope: nova/imas/contour_tree_layout.py; committed path outside declared scope: nova/imas/current.py; committed path outside declared scope: nova/imas/decimate.py; committed path outside declared scope: nova/imas/fuse.py; committed path outside declared scope: nova/imas/toroidal_field_coil.py; committed path outside declared scope: nova/imas/transient.py; committed path outside declared scope: nova/imas/waveform.py; committed path outside declared scope: scripts/imas_seam_census.py; committed path outside declared scope: tests/test_imas_seam_census.py; committed path outside declared scope: nova/imas/pulseprofile.py; committed path outside declared scope: nova/imas/pulseschedule.py; orientation mismatch: write_paths expected=[\"docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html\", \"docs/figures/one-ids-seam/one-ids-seam-s2\", \"nova/imas/ensemble.py\"] reported=[\"docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html\", \"docs/figures/one-ids-seam/one-ids-seam-s2\"]",
+          "lifting_condition": null,
+          "next_action": "inspect the worktree at /home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s2 before promoting run r-20261122T143932212403-one-ids-seam-s2",
+          "promotion_recorded": false,
+          "recovery": "decide",
+          "recovery_classification": "blocked",
+          "stall_base_detail": null,
+          "stall_base_state": null,
+          "stall_pause_reason": null,
+          "stall_process_state": null,
+          "stall_quiet_seconds": null,
+          "stall_window_seconds": 900,
+          "state": "blocked"
+        },
+        "interruption": null,
+        "lane": "clive",
+        "lane_cause": null,
+        "lane_ended_at": "2026-11-24T07:27:40Z",
+        "lane_event": null,
+        "launch_error": null,
+        "lifting_condition": null,
+        "liveness_proven": true,
+        "log_age_seconds": 502869,
+        "log_fresh": false,
+        "manifest_commits": [
+          "8079d648c",
+          "0a7723181",
+          "0cdcfd9e4",
+          "420a02139",
+          "3f96910dd"
+        ],
+        "manifest_derived": false,
+        "manifest_digest": "51143c3e6c477bcb16bb91a598883fb6fa78386ed8118d5fa2b04099b1fe679a",
+        "manifest_error": null,
+        "manifest_file_present": true,
+        "manifest_fresh": true,
+        "manifest_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T143932212403-one-ids-seam-s2/manifest.md",
+        "manifest_present": true,
+        "manifest_reported_status": "complete",
+        "manifest_status": "complete",
+        "marker": null,
+        "model_key": "flash",
+        "needs_help_complete": null,
+        "next_action": "inspect the worktree at /home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s2 before promoting run r-20261122T143932212403-one-ids-seam-s2",
+        "node": "one-ids-seam-s2",
+        "orientation_check": {
+          "checked_at": "2026-11-24T07:27:46Z",
+          "detail": "committed path outside declared scope: docs/evidence/contour-tree-topology-authority/reuse-map.md; committed path outside declared scope: docs/research/imas-seam-census.html; committed path outside declared scope: nova/imas/contour_tree.py; committed path outside declared scope: nova/imas/contour_tree_layout.py; committed path outside declared scope: nova/imas/current.py; committed path outside declared scope: nova/imas/decimate.py; committed path outside declared scope: nova/imas/fuse.py; committed path outside declared scope: nova/imas/toroidal_field_coil.py; committed path outside declared scope: nova/imas/transient.py; committed path outside declared scope: nova/imas/waveform.py; committed path outside declared scope: scripts/imas_seam_census.py; committed path outside declared scope: tests/test_imas_seam_census.py; committed path outside declared scope: nova/imas/pulseprofile.py; committed path outside declared scope: nova/imas/pulseschedule.py; orientation mismatch: write_paths expected=[\"docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html\", \"docs/figures/one-ids-seam/one-ids-seam-s2\", \"nova/imas/ensemble.py\"] reported=[\"docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html\", \"docs/figures/one-ids-seam/one-ids-seam-s2\"]",
+          "expected": {
+            "base_sha": "7a93be4008dadfdcb5879caabdfc5388f2259b2b",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s2",
+            "write_paths": [
+              "docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html",
+              "docs/figures/one-ids-seam/one-ids-seam-s2",
+              "nova/imas/ensemble.py"
+            ]
+          },
+          "inputs": {
+            "commits": [
+              "8079d648c",
+              "0a7723181",
+              "0cdcfd9e4",
+              "420a02139",
+              "3f96910dd"
+            ],
+            "expected": {
+              "base_sha": "7a93be4008dadfdcb5879caabdfc5388f2259b2b",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s2",
+              "write_paths": [
+                "docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html",
+                "docs/figures/one-ids-seam/one-ids-seam-s2",
+                "nova/imas/ensemble.py"
+              ]
+            },
+            "head": "3f96910dd2f0f400c187c1ad19e2c2eb4c669a9e",
+            "reported": {
+              "base_sha": "7a93be4008dadfdcb5879caabdfc5388f2259b2b",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s2",
+              "write_paths": [
+                "docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html",
+                "docs/figures/one-ids-seam/one-ids-seam-s2"
+              ]
+            },
+            "status": "complete"
+          },
+          "matched": false,
+          "mismatches": [
+            "write_paths"
+          ],
+          "reported": {
+            "base_sha": "7a93be4008dadfdcb5879caabdfc5388f2259b2b",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s2",
+            "write_paths": [
+              "docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html",
+              "docs/figures/one-ids-seam/one-ids-seam-s2"
+            ]
+          }
+        },
+        "phase": "blocked",
+        "plan": "one-ids-seam",
+        "process_alive": false,
+        "process_descendant_alive": null,
+        "project": "nova",
+        "recovery": "decide",
+        "recovery_classification": "blocked",
+        "resets_at": null,
+        "review_error": null,
+        "review_present": false,
+        "review_run_id": null,
+        "review_run_phase": null,
+        "review_status": null,
+        "run_id": "r-20261122T143932212403-one-ids-seam-s2",
+        "session": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+        "session_resolution": {
+          "consulted": [
+            "pointer",
+            "stream",
+            "ledger"
+          ],
+          "resolved": true,
+          "run_id": "r-20261122T143932212403-one-ids-seam-s2",
+          "session_id": "ae35909d-eb41-47bc-9ffe-55a3d103e00f",
+          "source": "pointer"
+        },
+        "settled": null,
+        "stored_phase": "blocked",
+        "stuck": false,
+        "stuck_reason": null,
+        "terminal_age_seconds": 502926,
+        "terminal_at": "2026-11-24T07:26:42Z",
+        "wait_age_seconds": null,
+        "wait_class": null,
+        "wait_condition_state": null,
+        "wait_key_defect": null,
+        "wait_observed": null,
+        "wait_overdue": null,
+        "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s2"
+      },
+      {
+        "backend": "clive",
+        "budget_overrun": false,
+        "budget_overrun_seconds": 0,
+        "budget_seconds": 86400,
+        "classification": "blocked",
+        "commits_beyond_base": 1,
+        "delivery": {},
+        "detail": "the worker manifest reports blocked: The section's done-when cannot be met as one dispatch. It requires zero modules named mast_*; zero nova imports of the member; and zero consumers of any moved name; partial landing is impossible because no shim is permitted; so moving any high-fan-in module breaks 40+ files at once and the suite cannot stay green until all 147 importing files are rewired or moved. Four analysis modules additionally need a semantic rewrite against the IDS (\"reads through the generic readers\"); not an import rename. This is a multi-day refactor that the plan itself says may be cut into several nodes and that the node-sizing rule caps at three clauses per dispatch. A slicing proposal is in evidence_inputs and in the committed fragment; the coordinator should re-dispatch as the three nodes named there.",
+        "effective_phase": "complete",
+        "elapsed_seconds": 904,
+        "ended_during_launch": false,
+        "exit_record": {
+          "attempt": 1,
+          "ended_during": "working",
+          "ended_pids": [],
+          "exit_code": 0,
+          "exited_at": "2026-11-24T06:15:34Z",
+          "last_record_type": "result",
+          "launched_at": "2026-11-24T06:00:44Z",
+          "recorded_by": "supervisor",
+          "removed_harness_caches": [],
+          "run_id": "r-20261122T143933704607-one-ids-seam-s3",
+          "signal": null,
+          "signal_name": null,
+          "stream_records_seen": 8392,
+          "worker_pid": 1710600
+        },
+        "external_wait": null,
+        "fleet_verdict": {
+          "detail": "The section's done-when cannot be met as one dispatch. It requires zero modules named mast_*; zero nova imports of the member; and zero consumers of any moved name; partial landing is impossible because no shim is permitted; so moving any high-fan-in module breaks 40+ files at once and the suite cannot stay green until all 147 importing files are rewired or moved. Four analysis modules additionally need a semantic rewrite against the IDS (\"reads through the generic readers\"); not an import rename. This is a multi-day refactor that the plan itself says may be cut into several nodes and that the node-sizing rule caps at three clauses per dispatch. A slicing proposal is in evidence_inputs and in the committed fragment; the coordinator should re-dispatch as the three nodes named there.",
+          "lifting_condition": null,
+          "next_action": "read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T143933704607-one-ids-seam-s3/manifest.md; resolve the blocker before resuming the run",
+          "promotion_recorded": false,
+          "recovery": "decide",
+          "recovery_classification": "blocked",
+          "stall_base_detail": null,
+          "stall_base_state": null,
+          "stall_pause_reason": null,
+          "stall_process_state": null,
+          "stall_quiet_seconds": null,
+          "stall_window_seconds": 900,
+          "state": "blocked"
+        },
+        "interruption": null,
+        "lane": "clive",
+        "lane_cause": null,
+        "lane_ended_at": "2026-11-24T06:15:34Z",
+        "lane_event": null,
+        "launch_error": null,
+        "lifting_condition": null,
+        "liveness_proven": true,
+        "log_age_seconds": 507198,
+        "log_fresh": false,
+        "manifest_commits": [
+          "91f2349dd"
+        ],
+        "manifest_derived": false,
+        "manifest_digest": "fc95f047da2689b62f19fdb8f75b3c328eedd196f2d8602544676ea9b6198209",
+        "manifest_error": null,
+        "manifest_file_present": true,
+        "manifest_fresh": true,
+        "manifest_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T143933704607-one-ids-seam-s3/manifest.md",
+        "manifest_present": true,
+        "manifest_reported_status": "blocked",
+        "manifest_status": "blocked",
+        "marker": "!",
+        "model_key": "flash",
+        "needs_help_complete": false,
+        "next_action": "read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T143933704607-one-ids-seam-s3/manifest.md; resolve the blocker before resuming the run",
+        "node": "one-ids-seam-s3",
+        "orientation_check": {
+          "checked_at": "2026-11-24T06:15:48Z",
+          "detail": "",
+          "expected": {
+            "base_sha": "1e86c41ed7e14f44c87d2cfb84408182cc709cb6",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s3",
+            "write_paths": [
+              "docs/evidence/fragments/one-ids-seam/one-ids-seam-s3.html",
+              "docs/figures/one-ids-seam/one-ids-seam-s3"
+            ]
+          },
+          "inputs": {
+            "commits": [
+              "91f2349dd"
+            ],
+            "expected": {
+              "base_sha": "1e86c41ed7e14f44c87d2cfb84408182cc709cb6",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s3",
+              "write_paths": [
+                "docs/evidence/fragments/one-ids-seam/one-ids-seam-s3.html",
+                "docs/figures/one-ids-seam/one-ids-seam-s3"
+              ]
+            },
+            "head": "91f2349dd2b031a6b7927d2f40f075464c5b5d6e",
+            "reported": {
+              "base_sha": "1e86c41ed7e14f44c87d2cfb84408182cc709cb6",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s3",
+              "write_paths": [
+                "docs/evidence/fragments/one-ids-seam/one-ids-seam-s3.html",
+                "docs/figures/one-ids-seam/one-ids-seam-s3"
+              ]
+            },
+            "status": "blocked"
+          },
+          "matched": true,
+          "mismatches": [],
+          "reported": {
+            "base_sha": "1e86c41ed7e14f44c87d2cfb84408182cc709cb6",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s3",
+            "write_paths": [
+              "docs/evidence/fragments/one-ids-seam/one-ids-seam-s3.html",
+              "docs/figures/one-ids-seam/one-ids-seam-s3"
+            ]
+          }
+        },
+        "phase": "complete",
+        "plan": "one-ids-seam",
+        "process_alive": false,
+        "process_descendant_alive": null,
+        "project": "nova",
+        "recovery": "decide",
+        "recovery_classification": "blocked",
+        "resets_at": null,
+        "review_error": null,
+        "review_present": false,
+        "review_run_id": null,
+        "review_run_phase": null,
+        "review_status": null,
+        "run_id": "r-20261122T143933704607-one-ids-seam-s3",
+        "session": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+        "session_resolution": {
+          "consulted": [
+            "pointer",
+            "stream",
+            "ledger"
+          ],
+          "resolved": true,
+          "run_id": "r-20261122T143933704607-one-ids-seam-s3",
+          "session_id": "216c14d7-ced0-49ea-a8ca-099db480024c",
+          "source": "pointer"
+        },
+        "settled": null,
+        "stored_phase": "complete",
+        "stuck": false,
+        "stuck_reason": null,
+        "terminal_age_seconds": 507216,
+        "terminal_at": "2026-11-24T06:15:12Z",
+        "wait_age_seconds": null,
+        "wait_class": null,
+        "wait_condition_state": null,
+        "wait_key_defect": null,
+        "wait_observed": null,
+        "wait_overdue": null,
+        "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s3"
+      },
+      {
+        "backend": "clive",
+        "budget_overrun": false,
+        "budget_overrun_seconds": 0,
+        "budget_seconds": 86400,
+        "classification": "blocked",
+        "commits_beyond_base": 12,
+        "delivery": {},
+        "detail": "committed path outside declared scope: benchmarks/diiid_boundary_current_recovery.py; committed path outside declared scope: benchmarks/diiid_circuit_driven_forward_validation.py; committed path outside declared scope: benchmarks/diiid_circuit_driven_vacuum.py; committed path outside declared scope: benchmarks/diiid_coil_wiring.py; committed path outside declared scope: benchmarks/diiid_constrained_cold_start.py; committed path outside declared scope: benchmarks/diiid_current_pinned_forward.py; committed path outside declared scope: benchmarks/diiid_current_polarity_audit.py; committed path outside declared scope: benchmarks/diiid_diverted_root_full_currents.py; committed path outside declared scope: benchmarks/diiid_diverted_solve_overlay.py; committed path outside declared scope: benchmarks/diiid_five_column_residual_adjudication.py; committed path outside declared scope: benchmarks/diiid_flux_space_adjudication.py; committed path outside declared scope: benchmarks/diiid_forward_gs_match.py; committed path outside declared scope: benchmarks/diiid_grid_residual_current_regression.py; committed path outside declared scope: benchmarks/diiid_ids_machine_description.py; committed path outside declared scope: benchmarks/diiid_machine_description.py; committed path outside declared scope: benchmarks/diiid_negative_tail_attribution.py; committed path outside declared scope: benchmarks/diiid_plasma_subtraction_gate.py; committed path outside declared scope: benchmarks/diiid_poloidal_figures.py; committed path outside declared scope: benchmarks/diiid_recovered_current_sign_control.py; committed path outside declared scope: benchmarks/diiid_repaired_solve_remeasure.py; committed path outside declared scope: benchmarks/diiid_residual_decomposition.py; committed path outside declared scope: benchmarks/diiid_root_convention_sweep.py; committed path outside declared scope: benchmarks/diiid_root_existence.py; committed path outside declared scope: benchmarks/diiid_solenoid_inclusion_ladder.py; committed path outside declared scope: benchmarks/diiid_state_of_play_figures.py; committed path outside declared scope: benchmarks/diiid_unclaimed_current_origin.py; committed path outside declared scope: benchmarks/diiid_unclaimed_current_patches.py; committed path outside declared scope: benchmarks/diiid_vacuum_against_exact_tare.py; committed path outside declared scope: benchmarks/diiid_vacuum_composition_audit.py; committed path outside declared scope: benchmarks/diiid_vacuum_from_description.py; committed path outside declared scope: benchmarks/diiid_vacuum_gate.py; committed path outside declared scope: benchmarks/diiid_vacuum_quiescent_gate.py; committed path outside declared scope: benchmarks/diiid_vacuum_sensitivity_sweep.py; committed path outside declared scope: docs/figures/diiid-forward-onboarding/ids-set/regenerate_pf_active_and_passive.py; committed path outside declared scope: docs/figures/primary-xpoint-evidence/wall_reachability_grid.py; committed path outside declared scope: nova/equilibrium/AGENTS.md; committed path outside declared scope: nova/imas/__init__.py; committed path outside declared scope: nova/imas/diiid_current.py; committed path outside declared scope: nova/imas/diiid_description.py; committed path outside declared scope: nova/imas/diiid_machine_ids.py; committed path outside declared scope: nova/imas/diiid_passive.py; committed path outside declared scope: nova/media/sources/diiid_efit.py; committed path outside declared scope: nova/scripts/diiid_machine_artifact.py; committed path outside declared scope: packages/nova-ingest/README.md; committed path outside declared scope: packages/nova-ingest/nova_ingest/__init__.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_machine_artifact.py; committed path outside declared scope: packages/nova-ingest/pyproject.toml; committed path outside declared scope: packages/nova-ingest/tests/test_diiid_description_identity.py; committed path outside declared scope: packages/nova-ingest/tests/test_diiid_seam.py; committed path outside declared scope: pyproject.toml; committed path outside declared scope: scripts/constrained_parity_reuse/reuse-report.md; committed path outside declared scope: scripts/media/efit_pulse_gif.py; committed path outside declared scope: scripts/prototypes/diiid_adapter_current_refusal/caller_sweep.py; committed path outside declared scope: scripts/prototypes/diiid_adapter_current_refusal/probe.py; committed path outside declared scope: scripts/prototypes/diiid_adapter_current_refusal/refusal_arms.py; committed path outside declared scope: scripts/prototypes/diiid_authoring_identity/diiid_authoring_snapshot.py; committed path outside declared scope: scripts/prototypes/diiid_external_current_propagation/measure.py; committed path outside declared scope: scripts/prototypes/diiid_finite_edge_booking/seam_check.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_attribution/attribute.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_coil_correction/conductor_correction.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_coil_correction/measure.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_coil_correction/test_conductor_correction.py; committed path outside declared scope: scripts/prototypes/polygon_near_band/measure.py; committed path outside declared scope: tests/imas/test_diiid_current.py; committed path outside declared scope: tests/imas/test_diiid_current_pinned_forward.py; committed path outside declared scope: tests/imas/test_diiid_description.py; committed path outside declared scope: tests/imas/test_diiid_machine_description.py; committed path outside declared scope: tests/imas/test_diiid_machine_ids.py; committed path outside declared scope: tests/imas/test_diiid_passive.py; committed path outside declared scope: tests/imas/test_diiid_repaired_machine_artifact.py; committed path outside declared scope: tests/imas/test_diiid_solenoid_inclusion_ladder.py; committed path outside declared scope: tests/test_diiid_artifact_publication.py; committed path outside declared scope: tests/test_diiid_pf_active_circuits.py; committed path outside declared scope: tests/test_filepath_data_roots.py; committed path outside declared scope: tests/test_imas_position_reads.py; committed path outside declared scope: tests/test_imas_seam_census.py; committed path outside declared scope: tests/test_wall_units.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_current.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_description.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_efit.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_machine_ids.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_passive.py; committed path outside declared scope: conftest.py",
+        "effective_phase": "blocked",
+        "elapsed_seconds": 6733,
+        "ended_during_launch": false,
+        "exit_record": {
+          "attempt": 2,
+          "ended_during": "working",
+          "ended_pids": [],
+          "exit_code": 0,
+          "exited_at": "2026-11-24T10:46:01Z",
+          "last_record_type": "result",
+          "launched_at": "2026-11-24T08:53:48Z",
+          "recorded_by": "supervisor",
+          "removed_harness_caches": [],
+          "run_id": "r-20261122T143935246475-one-ids-seam-s4",
+          "signal": null,
+          "signal_name": null,
+          "stream_records_seen": 33096,
+          "worker_pid": 2730212
+        },
+        "external_wait": null,
+        "fleet_verdict": {
+          "detail": "committed path outside declared scope: benchmarks/diiid_boundary_current_recovery.py; committed path outside declared scope: benchmarks/diiid_circuit_driven_forward_validation.py; committed path outside declared scope: benchmarks/diiid_circuit_driven_vacuum.py; committed path outside declared scope: benchmarks/diiid_coil_wiring.py; committed path outside declared scope: benchmarks/diiid_constrained_cold_start.py; committed path outside declared scope: benchmarks/diiid_current_pinned_forward.py; committed path outside declared scope: benchmarks/diiid_current_polarity_audit.py; committed path outside declared scope: benchmarks/diiid_diverted_root_full_currents.py; committed path outside declared scope: benchmarks/diiid_diverted_solve_overlay.py; committed path outside declared scope: benchmarks/diiid_five_column_residual_adjudication.py; committed path outside declared scope: benchmarks/diiid_flux_space_adjudication.py; committed path outside declared scope: benchmarks/diiid_forward_gs_match.py; committed path outside declared scope: benchmarks/diiid_grid_residual_current_regression.py; committed path outside declared scope: benchmarks/diiid_ids_machine_description.py; committed path outside declared scope: benchmarks/diiid_machine_description.py; committed path outside declared scope: benchmarks/diiid_negative_tail_attribution.py; committed path outside declared scope: benchmarks/diiid_plasma_subtraction_gate.py; committed path outside declared scope: benchmarks/diiid_poloidal_figures.py; committed path outside declared scope: benchmarks/diiid_recovered_current_sign_control.py; committed path outside declared scope: benchmarks/diiid_repaired_solve_remeasure.py; committed path outside declared scope: benchmarks/diiid_residual_decomposition.py; committed path outside declared scope: benchmarks/diiid_root_convention_sweep.py; committed path outside declared scope: benchmarks/diiid_root_existence.py; committed path outside declared scope: benchmarks/diiid_solenoid_inclusion_ladder.py; committed path outside declared scope: benchmarks/diiid_state_of_play_figures.py; committed path outside declared scope: benchmarks/diiid_unclaimed_current_origin.py; committed path outside declared scope: benchmarks/diiid_unclaimed_current_patches.py; committed path outside declared scope: benchmarks/diiid_vacuum_against_exact_tare.py; committed path outside declared scope: benchmarks/diiid_vacuum_composition_audit.py; committed path outside declared scope: benchmarks/diiid_vacuum_from_description.py; committed path outside declared scope: benchmarks/diiid_vacuum_gate.py; committed path outside declared scope: benchmarks/diiid_vacuum_quiescent_gate.py; committed path outside declared scope: benchmarks/diiid_vacuum_sensitivity_sweep.py; committed path outside declared scope: docs/figures/diiid-forward-onboarding/ids-set/regenerate_pf_active_and_passive.py; committed path outside declared scope: docs/figures/primary-xpoint-evidence/wall_reachability_grid.py; committed path outside declared scope: nova/equilibrium/AGENTS.md; committed path outside declared scope: nova/imas/__init__.py; committed path outside declared scope: nova/imas/diiid_current.py; committed path outside declared scope: nova/imas/diiid_description.py; committed path outside declared scope: nova/imas/diiid_machine_ids.py; committed path outside declared scope: nova/imas/diiid_passive.py; committed path outside declared scope: nova/media/sources/diiid_efit.py; committed path outside declared scope: nova/scripts/diiid_machine_artifact.py; committed path outside declared scope: packages/nova-ingest/README.md; committed path outside declared scope: packages/nova-ingest/nova_ingest/__init__.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_machine_artifact.py; committed path outside declared scope: packages/nova-ingest/pyproject.toml; committed path outside declared scope: packages/nova-ingest/tests/test_diiid_description_identity.py; committed path outside declared scope: packages/nova-ingest/tests/test_diiid_seam.py; committed path outside declared scope: pyproject.toml; committed path outside declared scope: scripts/constrained_parity_reuse/reuse-report.md; committed path outside declared scope: scripts/media/efit_pulse_gif.py; committed path outside declared scope: scripts/prototypes/diiid_adapter_current_refusal/caller_sweep.py; committed path outside declared scope: scripts/prototypes/diiid_adapter_current_refusal/probe.py; committed path outside declared scope: scripts/prototypes/diiid_adapter_current_refusal/refusal_arms.py; committed path outside declared scope: scripts/prototypes/diiid_authoring_identity/diiid_authoring_snapshot.py; committed path outside declared scope: scripts/prototypes/diiid_external_current_propagation/measure.py; committed path outside declared scope: scripts/prototypes/diiid_finite_edge_booking/seam_check.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_attribution/attribute.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_coil_correction/conductor_correction.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_coil_correction/measure.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_coil_correction/test_conductor_correction.py; committed path outside declared scope: scripts/prototypes/polygon_near_band/measure.py; committed path outside declared scope: tests/imas/test_diiid_current.py; committed path outside declared scope: tests/imas/test_diiid_current_pinned_forward.py; committed path outside declared scope: tests/imas/test_diiid_description.py; committed path outside declared scope: tests/imas/test_diiid_machine_description.py; committed path outside declared scope: tests/imas/test_diiid_machine_ids.py; committed path outside declared scope: tests/imas/test_diiid_passive.py; committed path outside declared scope: tests/imas/test_diiid_repaired_machine_artifact.py; committed path outside declared scope: tests/imas/test_diiid_solenoid_inclusion_ladder.py; committed path outside declared scope: tests/test_diiid_artifact_publication.py; committed path outside declared scope: tests/test_diiid_pf_active_circuits.py; committed path outside declared scope: tests/test_filepath_data_roots.py; committed path outside declared scope: tests/test_imas_position_reads.py; committed path outside declared scope: tests/test_imas_seam_census.py; committed path outside declared scope: tests/test_wall_units.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_current.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_description.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_efit.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_machine_ids.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_passive.py; committed path outside declared scope: conftest.py",
+          "lifting_condition": null,
+          "next_action": "inspect the worktree at /home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s4 before promoting run r-20261122T143935246475-one-ids-seam-s4",
+          "promotion_recorded": false,
+          "recovery": "decide",
+          "recovery_classification": "blocked",
+          "stall_base_detail": null,
+          "stall_base_state": null,
+          "stall_pause_reason": null,
+          "stall_process_state": null,
+          "stall_quiet_seconds": null,
+          "stall_window_seconds": 900,
+          "state": "blocked"
+        },
+        "interruption": null,
+        "lane": "clive",
+        "lane_cause": null,
+        "lane_ended_at": "2026-11-24T10:46:01Z",
+        "lane_event": null,
+        "launch_error": null,
+        "lifting_condition": null,
+        "liveness_proven": true,
+        "log_age_seconds": 490970,
+        "log_fresh": false,
+        "manifest_commits": [
+          "590429f30e6539cdd0805172248c1efa116dced9",
+          "e84bf06955d86cbeab5d30bc6612a376788a1b4c",
+          "78eab6d22d3614c268b18d256742ba963008e558",
+          "98934ae31321973f97a4eb749d52c5024677ca4c",
+          "30244924eb2df83718cf6190eb2fc6a0f5ca87bc",
+          "d015a5d5d24939c7e012e777ff4dbdfc2baa969d",
+          "3d97d4df4a8d359d7e7358d8c3e085653c812dc2",
+          "800d91d08c627739badd5eadf13f969c2b16de8d",
+          "1e18d9ce9df07bad66c993e0eff523cffc4a28aa",
+          "1e9efc7781ec3a80b56c91a0f3cbedba2882ebcb",
+          "994cc57d628d917cdc09958b8480a7710a6b8c97",
+          "ff91606815a01fadb3b62aab33103bddacb3f948"
+        ],
+        "manifest_derived": false,
+        "manifest_digest": "fec695eae458df8c219fa93747d09d934fc7cdbc4254855b1514d47edfa80ef5",
+        "manifest_error": null,
+        "manifest_file_present": true,
+        "manifest_fresh": true,
+        "manifest_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T143935246475-one-ids-seam-s4/manifest.md",
+        "manifest_present": true,
+        "manifest_reported_status": "complete",
+        "manifest_status": "complete",
+        "marker": null,
+        "model_key": "flash",
+        "needs_help_complete": null,
+        "next_action": "inspect the worktree at /home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s4 before promoting run r-20261122T143935246475-one-ids-seam-s4",
+        "node": "one-ids-seam-s4",
+        "orientation_check": {
+          "checked_at": "2026-11-24T10:46:30Z",
+          "detail": "committed path outside declared scope: benchmarks/diiid_boundary_current_recovery.py; committed path outside declared scope: benchmarks/diiid_circuit_driven_forward_validation.py; committed path outside declared scope: benchmarks/diiid_circuit_driven_vacuum.py; committed path outside declared scope: benchmarks/diiid_coil_wiring.py; committed path outside declared scope: benchmarks/diiid_constrained_cold_start.py; committed path outside declared scope: benchmarks/diiid_current_pinned_forward.py; committed path outside declared scope: benchmarks/diiid_current_polarity_audit.py; committed path outside declared scope: benchmarks/diiid_diverted_root_full_currents.py; committed path outside declared scope: benchmarks/diiid_diverted_solve_overlay.py; committed path outside declared scope: benchmarks/diiid_five_column_residual_adjudication.py; committed path outside declared scope: benchmarks/diiid_flux_space_adjudication.py; committed path outside declared scope: benchmarks/diiid_forward_gs_match.py; committed path outside declared scope: benchmarks/diiid_grid_residual_current_regression.py; committed path outside declared scope: benchmarks/diiid_ids_machine_description.py; committed path outside declared scope: benchmarks/diiid_machine_description.py; committed path outside declared scope: benchmarks/diiid_negative_tail_attribution.py; committed path outside declared scope: benchmarks/diiid_plasma_subtraction_gate.py; committed path outside declared scope: benchmarks/diiid_poloidal_figures.py; committed path outside declared scope: benchmarks/diiid_recovered_current_sign_control.py; committed path outside declared scope: benchmarks/diiid_repaired_solve_remeasure.py; committed path outside declared scope: benchmarks/diiid_residual_decomposition.py; committed path outside declared scope: benchmarks/diiid_root_convention_sweep.py; committed path outside declared scope: benchmarks/diiid_root_existence.py; committed path outside declared scope: benchmarks/diiid_solenoid_inclusion_ladder.py; committed path outside declared scope: benchmarks/diiid_state_of_play_figures.py; committed path outside declared scope: benchmarks/diiid_unclaimed_current_origin.py; committed path outside declared scope: benchmarks/diiid_unclaimed_current_patches.py; committed path outside declared scope: benchmarks/diiid_vacuum_against_exact_tare.py; committed path outside declared scope: benchmarks/diiid_vacuum_composition_audit.py; committed path outside declared scope: benchmarks/diiid_vacuum_from_description.py; committed path outside declared scope: benchmarks/diiid_vacuum_gate.py; committed path outside declared scope: benchmarks/diiid_vacuum_quiescent_gate.py; committed path outside declared scope: benchmarks/diiid_vacuum_sensitivity_sweep.py; committed path outside declared scope: docs/figures/diiid-forward-onboarding/ids-set/regenerate_pf_active_and_passive.py; committed path outside declared scope: docs/figures/primary-xpoint-evidence/wall_reachability_grid.py; committed path outside declared scope: nova/equilibrium/AGENTS.md; committed path outside declared scope: nova/imas/__init__.py; committed path outside declared scope: nova/imas/diiid_current.py; committed path outside declared scope: nova/imas/diiid_description.py; committed path outside declared scope: nova/imas/diiid_machine_ids.py; committed path outside declared scope: nova/imas/diiid_passive.py; committed path outside declared scope: nova/media/sources/diiid_efit.py; committed path outside declared scope: nova/scripts/diiid_machine_artifact.py; committed path outside declared scope: packages/nova-ingest/README.md; committed path outside declared scope: packages/nova-ingest/nova_ingest/__init__.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_machine_artifact.py; committed path outside declared scope: packages/nova-ingest/pyproject.toml; committed path outside declared scope: packages/nova-ingest/tests/test_diiid_description_identity.py; committed path outside declared scope: packages/nova-ingest/tests/test_diiid_seam.py; committed path outside declared scope: pyproject.toml; committed path outside declared scope: scripts/constrained_parity_reuse/reuse-report.md; committed path outside declared scope: scripts/media/efit_pulse_gif.py; committed path outside declared scope: scripts/prototypes/diiid_adapter_current_refusal/caller_sweep.py; committed path outside declared scope: scripts/prototypes/diiid_adapter_current_refusal/probe.py; committed path outside declared scope: scripts/prototypes/diiid_adapter_current_refusal/refusal_arms.py; committed path outside declared scope: scripts/prototypes/diiid_authoring_identity/diiid_authoring_snapshot.py; committed path outside declared scope: scripts/prototypes/diiid_external_current_propagation/measure.py; committed path outside declared scope: scripts/prototypes/diiid_finite_edge_booking/seam_check.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_attribution/attribute.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_coil_correction/conductor_correction.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_coil_correction/measure.py; committed path outside declared scope: scripts/prototypes/diiid_xpoint_coil_correction/test_conductor_correction.py; committed path outside declared scope: scripts/prototypes/polygon_near_band/measure.py; committed path outside declared scope: tests/imas/test_diiid_current.py; committed path outside declared scope: tests/imas/test_diiid_current_pinned_forward.py; committed path outside declared scope: tests/imas/test_diiid_description.py; committed path outside declared scope: tests/imas/test_diiid_machine_description.py; committed path outside declared scope: tests/imas/test_diiid_machine_ids.py; committed path outside declared scope: tests/imas/test_diiid_passive.py; committed path outside declared scope: tests/imas/test_diiid_repaired_machine_artifact.py; committed path outside declared scope: tests/imas/test_diiid_solenoid_inclusion_ladder.py; committed path outside declared scope: tests/test_diiid_artifact_publication.py; committed path outside declared scope: tests/test_diiid_pf_active_circuits.py; committed path outside declared scope: tests/test_filepath_data_roots.py; committed path outside declared scope: tests/test_imas_position_reads.py; committed path outside declared scope: tests/test_imas_seam_census.py; committed path outside declared scope: tests/test_wall_units.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_current.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_description.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_efit.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_machine_ids.py; committed path outside declared scope: packages/nova-ingest/nova_ingest/diiid_passive.py; committed path outside declared scope: conftest.py",
+          "expected": {
+            "base_sha": "1e86c41ed7e14f44c87d2cfb84408182cc709cb6",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s4",
+            "write_paths": [
+              "docs/evidence/fragments/one-ids-seam/one-ids-seam-s4.html",
+              "docs/figures/one-ids-seam/one-ids-seam-s4"
+            ]
+          },
+          "inputs": {
+            "commits": [
+              "590429f30e6539cdd0805172248c1efa116dced9",
+              "e84bf06955d86cbeab5d30bc6612a376788a1b4c",
+              "78eab6d22d3614c268b18d256742ba963008e558",
+              "98934ae31321973f97a4eb749d52c5024677ca4c",
+              "30244924eb2df83718cf6190eb2fc6a0f5ca87bc",
+              "d015a5d5d24939c7e012e777ff4dbdfc2baa969d",
+              "3d97d4df4a8d359d7e7358d8c3e085653c812dc2",
+              "800d91d08c627739badd5eadf13f969c2b16de8d",
+              "1e18d9ce9df07bad66c993e0eff523cffc4a28aa",
+              "1e9efc7781ec3a80b56c91a0f3cbedba2882ebcb",
+              "994cc57d628d917cdc09958b8480a7710a6b8c97",
+              "ff91606815a01fadb3b62aab33103bddacb3f948"
+            ],
+            "expected": {
+              "base_sha": "1e86c41ed7e14f44c87d2cfb84408182cc709cb6",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s4",
+              "write_paths": [
+                "docs/evidence/fragments/one-ids-seam/one-ids-seam-s4.html",
+                "docs/figures/one-ids-seam/one-ids-seam-s4"
+              ]
+            },
+            "head": "ff91606815a01fadb3b62aab33103bddacb3f948",
+            "reported": {
+              "base_sha": "1e86c41ed7e14f44c87d2cfb84408182cc709cb6",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s4",
+              "write_paths": [
+                "docs/evidence/fragments/one-ids-seam/one-ids-seam-s4.html",
+                "docs/figures/one-ids-seam/one-ids-seam-s4"
+              ]
+            },
+            "status": "complete"
+          },
+          "matched": false,
+          "mismatches": [],
+          "reported": {
+            "base_sha": "1e86c41ed7e14f44c87d2cfb84408182cc709cb6",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s4",
+            "write_paths": [
+              "docs/evidence/fragments/one-ids-seam/one-ids-seam-s4.html",
+              "docs/figures/one-ids-seam/one-ids-seam-s4"
+            ]
+          }
+        },
+        "phase": "blocked",
+        "plan": "one-ids-seam",
+        "process_alive": false,
+        "process_descendant_alive": null,
+        "project": "nova",
+        "recovery": "decide",
+        "recovery_classification": "blocked",
+        "resets_at": null,
+        "review_error": null,
+        "review_present": false,
+        "review_run_id": null,
+        "review_run_phase": null,
+        "review_status": null,
+        "run_id": "r-20261122T143935246475-one-ids-seam-s4",
+        "session": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+        "session_resolution": {
+          "consulted": [
+            "pointer",
+            "stream",
+            "ledger"
+          ],
+          "resolved": true,
+          "run_id": "r-20261122T143935246475-one-ids-seam-s4",
+          "session_id": "a5ce7a1a-3189-41bc-b55b-a8f11608554b",
+          "source": "pointer"
+        },
+        "settled": null,
+        "stored_phase": "blocked",
+        "stuck": false,
+        "stuck_reason": null,
+        "terminal_age_seconds": 490989,
+        "terminal_at": "2026-11-24T10:45:39Z",
+        "wait_age_seconds": null,
+        "wait_class": null,
+        "wait_condition_state": null,
+        "wait_key_defect": null,
+        "wait_observed": null,
+        "wait_overdue": null,
+        "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s4"
+      },
+      {
+        "backend": "clive",
+        "budget_overrun": false,
+        "budget_overrun_seconds": 0,
+        "budget_seconds": 14400,
+        "classification": "blocked",
+        "commits_beyond_base": 5,
+        "delivery": {},
+        "detail": "the worker manifest reports blocked: §8's done-when cannot be met in this dispatch; and its cut needs three coordinator decisions before re-dispatch. (a) Sequence: extracting the neutral readers from mast_solve_inputs collides with the §3 authoring move that is concurrently relocating the same content — either pause that move or land §8's extraction first. (b) Where the reading halves live: split mast_solve_inputs (1418 lines) and mast_efit_referee (1153 lines) into neutral modules that both nova and the member import; which is the shape §3 needs anyway. (c) Authoring duties: the drive uncertainty intervals and the corrected solve-input payload (channel identity; per-channel dispositions; provenance) must be written by the authoring path before any of the four can read them; the plan does not say whether that belongs to §3's move or a new node. Measured sizes for the cut are in the landing fragment.",
+        "effective_phase": "complete",
+        "elapsed_seconds": 1111,
+        "ended_during_launch": false,
+        "exit_record": {
+          "attempt": 1,
+          "ended_during": "working",
+          "ended_pids": [],
+          "exit_code": 0,
+          "exited_at": "2026-11-24T07:16:59Z",
+          "last_record_type": "result",
+          "launched_at": "2026-11-24T06:58:32Z",
+          "recorded_by": "supervisor",
+          "removed_harness_caches": [],
+          "run_id": "r-20261124T063027236779-one-ids-seam-s8",
+          "signal": null,
+          "signal_name": null,
+          "stream_records_seen": 10885,
+          "worker_pid": 2069189
+        },
+        "external_wait": null,
+        "fleet_verdict": {
+          "detail": "§8's done-when cannot be met in this dispatch; and its cut needs three coordinator decisions before re-dispatch. (a) Sequence: extracting the neutral readers from mast_solve_inputs collides with the §3 authoring move that is concurrently relocating the same content — either pause that move or land §8's extraction first. (b) Where the reading halves live: split mast_solve_inputs (1418 lines) and mast_efit_referee (1153 lines) into neutral modules that both nova and the member import; which is the shape §3 needs anyway. (c) Authoring duties: the drive uncertainty intervals and the corrected solve-input payload (channel identity; per-channel dispositions; provenance) must be written by the authoring path before any of the four can read them; the plan does not say whether that belongs to §3's move or a new node. Measured sizes for the cut are in the landing fragment.",
+          "lifting_condition": null,
+          "next_action": "read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261124T063027236779-one-ids-seam-s8/manifest.md; resolve the blocker before resuming the run",
+          "promotion_recorded": false,
+          "recovery": "decide",
+          "recovery_classification": "blocked",
+          "stall_base_detail": null,
+          "stall_base_state": null,
+          "stall_pause_reason": null,
+          "stall_process_state": null,
+          "stall_quiet_seconds": null,
+          "stall_window_seconds": 900,
+          "state": "blocked"
+        },
+        "interruption": null,
+        "lane": "clive",
+        "lane_cause": null,
+        "lane_ended_at": "2026-11-24T07:16:59Z",
+        "lane_event": null,
+        "launch_error": null,
+        "lifting_condition": null,
+        "liveness_proven": true,
+        "log_age_seconds": 503510,
+        "log_fresh": false,
+        "manifest_commits": [
+          "4ae7f19fa77e06c016b6454f96d45ebbb523d5de",
+          "ace4f4df3",
+          "50b24fd54",
+          "9a6ac2016",
+          "57b02e759"
+        ],
+        "manifest_derived": false,
+        "manifest_digest": "d94962df5545659608a8a5bb50df757885179d6fce723a85c7b3c43cef1769ed",
+        "manifest_error": null,
+        "manifest_file_present": true,
+        "manifest_fresh": true,
+        "manifest_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261124T063027236779-one-ids-seam-s8/manifest.md",
+        "manifest_present": true,
+        "manifest_reported_status": "blocked",
+        "manifest_status": "blocked",
+        "marker": "!",
+        "model_key": "flash",
+        "needs_help_complete": false,
+        "next_action": "read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261124T063027236779-one-ids-seam-s8/manifest.md; resolve the blocker before resuming the run",
+        "node": "one-ids-seam-s8",
+        "orientation_check": {
+          "checked_at": "2026-11-24T07:16:30Z",
+          "detail": "",
+          "expected": {
+            "base_sha": "62ee09f0ccc4a861fe691ef02d090dfa202f3228",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s8",
+            "write_paths": [
+              "docs/evidence/fragments/one-ids-seam/one-ids-seam-s8.html",
+              "docs/figures/one-ids-seam/one-ids-seam-s8",
+              "nova/imas/mast_channel_drive.py",
+              "nova/imas/mast_flux_loop_adjudication.py",
+              "nova/imas/mast_parity_chain.py",
+              "nova/imas/mast_parity_gate.py"
+            ]
+          },
+          "inputs": {
+            "commits": [
+              "4ae7f19fa77e06c016b6454f96d45ebbb523d5de",
+              "ace4f4df3",
+              "50b24fd54",
+              "9a6ac2016",
+              "57b02e759"
+            ],
+            "expected": {
+              "base_sha": "62ee09f0ccc4a861fe691ef02d090dfa202f3228",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s8",
+              "write_paths": [
+                "docs/evidence/fragments/one-ids-seam/one-ids-seam-s8.html",
+                "docs/figures/one-ids-seam/one-ids-seam-s8",
+                "nova/imas/mast_channel_drive.py",
+                "nova/imas/mast_flux_loop_adjudication.py",
+                "nova/imas/mast_parity_chain.py",
+                "nova/imas/mast_parity_gate.py"
+              ]
+            },
+            "head": "57b02e759fc362fd7db5643fb52d1d1c28ec8076",
+            "reported": {
+              "base_sha": "62ee09f0ccc4a861fe691ef02d090dfa202f3228",
+              "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s8",
+              "write_paths": [
+                "docs/evidence/fragments/one-ids-seam/one-ids-seam-s8.html",
+                "docs/figures/one-ids-seam/one-ids-seam-s8",
+                "nova/imas/mast_channel_drive.py",
+                "nova/imas/mast_flux_loop_adjudication.py",
+                "nova/imas/mast_parity_chain.py",
+                "nova/imas/mast_parity_gate.py"
+              ]
+            },
+            "status": "blocked"
+          },
+          "matched": true,
+          "mismatches": [],
+          "reported": {
+            "base_sha": "62ee09f0ccc4a861fe691ef02d090dfa202f3228",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s8",
+            "write_paths": [
+              "docs/evidence/fragments/one-ids-seam/one-ids-seam-s8.html",
+              "docs/figures/one-ids-seam/one-ids-seam-s8",
+              "nova/imas/mast_channel_drive.py",
+              "nova/imas/mast_flux_loop_adjudication.py",
+              "nova/imas/mast_parity_chain.py",
+              "nova/imas/mast_parity_gate.py"
+            ]
+          }
+        },
+        "phase": "complete",
+        "plan": "one-ids-seam",
+        "process_alive": false,
+        "process_descendant_alive": null,
+        "project": "nova",
+        "recovery": "decide",
+        "recovery_classification": "blocked",
+        "resets_at": null,
+        "review_error": null,
+        "review_present": false,
+        "review_run_id": null,
+        "review_run_phase": null,
+        "review_status": null,
+        "run_id": "r-20261124T063027236779-one-ids-seam-s8",
+        "session": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+        "session_resolution": {
+          "consulted": [
+            "pointer",
+            "stream",
+            "ledger"
+          ],
+          "resolved": true,
+          "run_id": "r-20261124T063027236779-one-ids-seam-s8",
+          "session_id": "f1d1a009-aa2c-4253-901c-c44356e3f3e7",
+          "source": "pointer"
+        },
+        "settled": null,
+        "stored_phase": "complete",
+        "stuck": false,
+        "stuck_reason": null,
+        "terminal_age_seconds": 503525,
+        "terminal_at": "2026-11-24T07:16:44Z",
+        "wait_age_seconds": null,
+        "wait_class": null,
+        "wait_condition_state": null,
+        "wait_key_defect": null,
+        "wait_observed": null,
+        "wait_overdue": null,
+        "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s8"
+      }
+    ]
+  },
+  "wall_seconds": 384,
+  "watch_override": null,
+  "worker_exit": {
+    "attempt": 1,
+    "ended_during": "working",
+    "ended_pids": [],
+    "exit_code": 0,
+    "exited_at": "2026-11-30T03:16:07Z",
+    "last_record_type": "result",
+    "launched_at": "2026-11-30T03:09:57Z",
+    "recorded_by": "supervisor",
+    "removed_harness_caches": [],
+    "run_id": "r-20261130T030844163854-plan-review-of-one-ids-seam",
+    "signal": null,
+    "signal_name": null,
+    "stream_records_seen": 5402,
+    "worker_pid": 1960474
+  },
+  "worker_seconds": 345,
+  "worker_seconds_source": "stream_events",
+  "worktree_retention": null
+}

@@ -1,0 +1,65 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T03:16:01.872Z",
+  "dispatched_at": "2026-11-30T03:09:37Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:131",
+      "id": "reasoning-1",
+      "reason": "a worker would either perform an unmeasured refactor or skip it, and the plan should state the endpoint (the four read through generic readers; \u00a73 moves only authoring) and leave the splitting to the node.",
+      "text": "\u00a78 prescribes an implementation step (\"The reading halves of `mast_solve_inputs.py` and `mast_efit_referee.py` split out into neutral modules that nova keeps, so \u00a73 moves only the authoring halves\") instead of the endpoint, and its done-when covers only \"each of the four\", so the split is both a fixed method and an ungated deliverable",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:135",
+      "id": "done_when-1",
+      "reason": "without splitting \"equal where a field exists\" from \"named and absent otherwise\" and mapping the two unplaced components, the node cannot tell whether to invent a field, fail, or accept absence, and the clause is not satisfiable as written.",
+      "text": "\u00a79's first clause requires the generic readers to \"return them equal to that payload, value for value\" while the same section says a quantity with no Data Dictionary home \"is named in the record and read as absent\", and two payload components (applied acquisition scales, unmeasured channels) have no stated field",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:131",
+      "id": "done_when-2",
+      "reason": "with no defined record or return value the worker can pass the no-uncertainty case trivially; naming where the missing-quantity list is emitted makes the check falsifiable and pairs with \u00a79's absence test.",
+      "text": "\u00a78's absent-path clause \"each module completes and names the quantities it lacked\" names no artifact by which \"names\" is observed, so that half of the gate cannot fail mechanically",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "fff55bddb59f724fdc2d254594523c94042db4ec",
+  "plan_fingerprint": "4b5d4e8fe5b07f24ba7d553d90b2e2d2d1c2c677fff005fe0fb197c7f6c6b765",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 22,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261130T030841843505-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "7df81aac3c296db2798eebf9c46879dda2c9a63d",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the four cited modules (mast_channel_drive.py, mast_flux_loop_adjudication.py, mast_parity_chain.py, mast_parity_gate.py) and the two split targets (mast_solve_inputs.py, mast_efit_referee.py) all exist under nova/imas, and every section cross-reference (\u00a71, \u00a73, \u00a74, \u00a78, \u00a79) resolves.",
+    "done_when": "a finding \u2014 \u00a79's first clause requires value-for-value equality with today's payload while \u00a79's own rule reads fieldless quantities as absent and two payload components have no stated field.",
+    "evidence_paths": "pass \u2014 no evidence path in these units points at a scratchpad; \u00a78's cited fragment resolves under the house `.html` convention and its landing was already answered in a prior round.",
+    "naming": "pass \u2014 no plan labels, ticket numbers or version tags reach a symbol or filename; the named files are existing modules.",
+    "reasoning": "a finding \u2014 \u00a78's paragraph prescribes an implementation refactor (\"split out into neutral modules\") rather than stating the endpoint, and its done-when never measures it.",
+    "single_goal": "pass \u2014 \u00a78's endpoint is \"the four read through the generic readers\"; the module split is stated as a method toward that endpoint, not a second deliverable.",
+    "wiring": "pass \u2014 s8 declares s1 and s9, s9 declares s4, and s3 declares s8; every depends-on target exists and the added s9\u2192s4 and s8\u2192s9 edges match the sequence the prose states (\u00a74 makes the member, \u00a79 writes the quantities, \u00a78 reads them, \u00a73 then moves the authoring)."
+  },
+  "section_digests": {
+    "_document": "7086a84ad417e8e202a4c76a60bdeaf32d5727a931ace331c5297b585895def8",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "d3a14ce3055a9ef3ed010477050d86646096e933c0f989b6a122d7e68878a934",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "7047ae78b112c700a41facc69ef9ce80b9d99ba08997f8289cf312f5f9210b6e",
+    "s6": "e8683fc2c1f7e0c827c6e7825b90a3907be409c0ebb99a64c29d956ee77e81d3",
+    "s7": "953227931f58fcac68dba80d7a089238e98ad7483629eed3a39e52c94effb2fa",
+    "s8": "fb1f1671849f805658c05634d21d80a17d44061e98a807f3ed8f52869d8e5bd2",
+    "s9": "99b2f39e84ebe9e3efc9b8aa0f54f656e7c40c9c0485d909116b17b855804adc"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T03:16:14.600938+00:00",
+  "total": null
+}

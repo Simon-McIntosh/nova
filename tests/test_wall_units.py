@@ -8,7 +8,7 @@ from nova.equilibrium.wall_mask import (
     pack_wall_units,
     wall_units_from_ids,
 )
-from nova.imas.diiid_machine_ids import write_wall_units
+from nova_ingest.diiid_machine_ids import write_wall_units
 from nova.imas.mast_geometry import _author_wall as author_mast_wall
 from nova.imas.test_utilities import mark
 

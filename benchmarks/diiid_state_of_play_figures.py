@@ -43,7 +43,7 @@ from benchmarks.diiid_unclaimed_current_patches import EXACT_TARE_FLOOR
 from nova.equilibrium.connectivity_boundary import host_boundary_read
 from nova.equilibrium.map_extraction import apply_delta_star
 from nova.equilibrium.wall_mask import inside_polygon
-from nova.imas.diiid_description import POLOIDAL_CONDUCTORS
+from nova_ingest.diiid_description import POLOIDAL_CONDUCTORS
 from nova.jax.config import configure_dtypes
 
 
@@ -1017,7 +1017,7 @@ def write_figures(
                         "sources": {
                             "limiter_conductors_diagnostics": geometry.source_path,
                             "shipped_conductor_names": (
-                                "nova.imas.diiid_description.POLOIDAL_CONDUCTORS"
+                                "nova_ingest.diiid_description.POLOIDAL_CONDUCTORS"
                             ),
                             "grid_extent": (
                                 f"{frames[0].spec.shot}:efit_grid_R,efit_grid_Z"

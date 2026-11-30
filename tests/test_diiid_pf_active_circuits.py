@@ -10,7 +10,7 @@ import pytest
 
 import math
 
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     ALL_PF_ACTIVE_CIRCUITS,
     ALL_PF_ACTIVE_SUPPLIES,
     CIRCUIT_DRIVEN_CONDUCTORS,
@@ -19,8 +19,8 @@ from nova.imas.diiid_description import (
     author_pf_active_circuits,
     correct_f_coil_bulk_element_turns,
 )
-from nova.imas.diiid_machine_ids import SOURCE_PATH, build_diiid_machine_ids
-from nova.imas.diiid_passive import LOOP_COUNT
+from nova_ingest.diiid_machine_ids import SOURCE_PATH, build_diiid_machine_ids
+from nova_ingest.diiid_passive import LOOP_COUNT
 
 REGENERATE_MODULE_PATH = Path(
     "docs/figures/diiid-forward-onboarding/ids-set/regenerate_pf_active_and_passive.py"

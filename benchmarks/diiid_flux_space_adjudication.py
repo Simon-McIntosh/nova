@@ -26,7 +26,7 @@ from benchmarks import diiid_five_column_residual_adjudication as prior
 from benchmarks import diiid_negative_tail_attribution as attribution
 from benchmarks.diiid_corpus_conventions import nova_total_flux_to_corpus
 from nova.equilibrium.convention import toroidal_current_density
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     DiiidDescriptionRegistry,
     active_coil_response_from_imas,
     vacuum_response,

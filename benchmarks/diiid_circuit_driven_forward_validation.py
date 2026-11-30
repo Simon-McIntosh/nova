@@ -52,17 +52,17 @@ from nova.equilibrium.boundary_comparison import (
 )
 from nova.equilibrium.separatrix_branches import assemble_separatrix_branches
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.diiid_current import (
+from nova_ingest.diiid_current import (
     complete_profile_current_adapter,
     shipped_current_at,
 )
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     PF_ACTIVE_CIRCUIT,
     POLOIDAL_CONDUCTORS,
     dataset_machine_description,
     geometry_digest,
 )
-from nova.imas.diiid_passive import build_description as build_passive_description
+from nova_ingest.diiid_passive import build_description as build_passive_description
 from nova.jax.config import configure_dtypes
 
 

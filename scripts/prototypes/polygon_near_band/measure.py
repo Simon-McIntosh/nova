@@ -27,7 +27,7 @@ assert jax.config.jax_enable_x64
 from nova.biot.polygon import pad_batch  # noqa: E402
 import nova.biot.polygonanalytic as polygonanalytic  # noqa: E402
 from nova.catalog.mast_geometry import MachineGeometryRegistry  # noqa: E402
-from nova.imas.diiid_current import (  # noqa: E402
+from nova_ingest.diiid_current import (  # noqa: E402
     DEFAULT_ACTIVE_COIL_DD_VERSION,
 )
 

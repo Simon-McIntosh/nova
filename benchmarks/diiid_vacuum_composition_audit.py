@@ -22,7 +22,7 @@ from benchmarks.diiid_corpus_conventions import (
     nova_total_flux_to_corpus,
 )
 from nova.biot.greens import greens_psi
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     DiiidDescriptionRegistry,
     vacuum_psi,
     vacuum_response,

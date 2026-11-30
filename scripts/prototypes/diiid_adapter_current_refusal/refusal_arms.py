@@ -40,12 +40,12 @@ def _digest(array) -> str:
 
 def _module(path: str):
     if path == "tree":
-        from nova.imas import diiid_current
+        from nova_ingest import diiid_current
 
         return diiid_current
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("nova.imas.diiid_current_arm", path)
+    spec = importlib.util.spec_from_file_location("nova_ingest.diiid_current_arm", path)
     if spec is None or spec.loader is None:
         raise RuntimeError("cannot load " + path)
     module = importlib.util.module_from_spec(spec)
@@ -85,7 +85,7 @@ def _shipped(bench, row):
 def _completed(bench, profile, shipped):
     """Install the resolution the way every caller does and size the result."""
 
-    from nova.imas import diiid_current
+    from nova_ingest import diiid_current
 
     adapter = diiid_current.complete_profile_current_adapter(
         profile,

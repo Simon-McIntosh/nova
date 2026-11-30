@@ -39,7 +39,7 @@ from benchmarks.diiid_vacuum_quiescent_gate import (
 from nova.biot.greens import greens_psi
 from nova.equilibrium.convention import toroidal_current_density
 from nova.equilibrium.map_extraction import extract_flux_functions
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     DiiidDescriptionRegistry,
     vacuum_psi,
     vacuum_response,

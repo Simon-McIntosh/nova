@@ -191,7 +191,7 @@ def read_static_geometry(source_path: Path = NETCDF_SOURCE) -> StaticGeometry:
 def _competition_columns() -> list[str]:
     """Return the explicit parquet allow-list needed for the plotted frame."""
 
-    from nova.imas.diiid_description import F_COILS
+    from nova_ingest.diiid_description import F_COILS
 
     return [
         "efit_times",
@@ -282,7 +282,7 @@ def build_subtraction_fields(frame: CompetitionFrame) -> dict[str, np.ndarray]:
         filament_response,
         project_label_plasma,
     )
-    from nova.imas.diiid_description import (
+    from nova_ingest.diiid_description import (
         DiiidDescriptionRegistry,
         vacuum_psi,
         vacuum_response,

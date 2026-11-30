@@ -108,7 +108,7 @@ from nova.equilibrium.solve_request import (
 from nova.equilibrium.source import DomainProfile, ForwardSource
 from nova.equilibrium.topology import NoQualifiedAxisError, TopologyClass
 from nova.equilibrium.wall_mask import inside_polygon
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     CIRCUIT_DRIVEN_CONDUCTORS,
     POLOIDAL_CONDUCTORS,
     active_coil_response_from_imas,
@@ -116,7 +116,7 @@ from nova.imas.diiid_description import (
     geometry_digest,
     vacuum_response,
 )
-from nova.imas.diiid_current import (
+from nova_ingest.diiid_current import (
     DEFAULT_ACTIVE_COIL_DD_VERSION,
     DEFAULT_ACTIVE_COIL_ENTRY,
     circuit_current_map,

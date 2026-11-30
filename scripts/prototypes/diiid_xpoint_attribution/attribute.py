@@ -352,12 +352,12 @@ def analyze(frame, folder, archive, output):
     from nova.equilibrium.forward import ForwardProfile
     from nova.equilibrium.map_extraction import apply_delta_star
     from nova.equilibrium.solve_request import SampledFluxFunction
-    from nova.imas.diiid_current import circuit_current_map
-    from nova.imas.diiid_description import (
+    from nova_ingest.diiid_current import circuit_current_map
+    from nova_ingest.diiid_description import (
         CIRCUIT_DRIVEN_CONDUCTORS,
         active_coil_response_from_imas,
     )
-    from nova.imas.diiid_current import (
+    from nova_ingest.diiid_current import (
         DEFAULT_ACTIVE_COIL_ENTRY,
         DEFAULT_ACTIVE_COIL_DD_VERSION,
     )

@@ -35,7 +35,7 @@ from benchmarks.diiid_forward_gs_match import (
     _LABEL_COLUMNS,
 )
 from nova.equilibrium.map_extraction import apply_delta_star
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     DiiidDescriptionRegistry,
     active_coil_response_from_imas,
     vacuum_response,

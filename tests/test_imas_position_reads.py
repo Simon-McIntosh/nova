@@ -14,7 +14,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from nova.imas import diiid_machine_ids, mast_chain_factory
+from nova.imas import mast_chain_factory
+from nova_ingest import diiid_machine_ids
 from nova.imas.machine import Wall
 from nova.imas.test_utilities import mark
 

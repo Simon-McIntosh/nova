@@ -23,7 +23,7 @@ from scipy.stats import pearsonr, spearmanr
 from benchmarks import diiid_exact_clipped_tare as exact_tare
 from benchmarks.diiid_vacuum_quiescent_gate import smoothed_native_derivative
 from nova.equilibrium.map_extraction import apply_delta_star
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     ALL_CONDUCTORS,
     DiiidDescriptionRegistry,
     vacuum_response,

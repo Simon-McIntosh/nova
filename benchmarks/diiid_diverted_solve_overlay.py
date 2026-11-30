@@ -65,7 +65,7 @@ from benchmarks.diiid_state_of_play_figures import (
 )
 from nova.equilibrium.separatrix_branches import assemble_separatrix_branches
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.diiid_description import POLOIDAL_CONDUCTORS
+from nova_ingest.diiid_description import POLOIDAL_CONDUCTORS
 from nova.jax.config import configure_dtypes
 
 

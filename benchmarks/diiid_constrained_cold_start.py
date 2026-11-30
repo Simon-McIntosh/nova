@@ -44,13 +44,13 @@ from benchmarks.diiid_forward_gs_match import (
     _read,
     build_profile,
 )
-from nova.imas.diiid_current import (
+from nova_ingest.diiid_current import (
     DiiidCurrentAdapter,
     complete_profile_current_adapter,
     resolve_diiid_currents,
     shipped_current_at,
 )
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     PF_ACTIVE_CIRCUIT,
     POLOIDAL_CONDUCTORS,
     dataset_machine_description,

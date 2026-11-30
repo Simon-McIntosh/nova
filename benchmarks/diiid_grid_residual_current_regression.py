@@ -34,7 +34,7 @@ from benchmarks.diiid_corpus_conventions import (
     corpus_flux_to_nova_total,
     nova_total_flux_to_corpus,
 )
-from nova.imas.diiid_description import (
+from nova_ingest.diiid_description import (
     DiiidDescriptionRegistry,
     active_coil_response_from_imas,
     vacuum_response,

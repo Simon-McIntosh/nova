@@ -1,0 +1,47 @@
+<section id="stored-case-built-once">
+<h2>The stored case is built once and read by every launch after it</h2>
+<p>The stored MAST-U case costs one machine construction per machine description, not one per launch. The construction is written to the shared fixture store, and every later launch at the same revision and reference reads it back. This record states why a second launch rebuilds today, what the repair is, and the walls measured after it: one cold build, one cached read, and the launch that reads the machine and reaches its first fit pass.</p>
+
+<h3>Why a second launch rebuilt</h3>
+<p>The fixture store is a Zarr group store named <code>solovev_hex_machine.zarr</code> whose groups are keyed by the complete description of the machine request: the reference pulse, run, data-dictionary version and time slice; the content hashes of the reference arrays; the discretisation, precision and route policies; and the store schema. Two launches that build the same description therefore agree on the group key, and the second finds the first's group — provided both opens resolve the same store path.</p>
+<p>They did not. The store directory resolved through <code>FilePath</code>'s user-data root, which honours <code>XDG_DATA_HOME</code>. The stored-case launchers set <code>XDG_DATA_HOME</code> to a directory inside the launch's own log directory, so a machine built by one launch was written into that launch's directory and a later launch, opening a different log directory, looked in a fresh empty store and missed. The miss is by path, before the key is ever compared.</p>
+<p>A second, unrelated reason a key can miss is content, and it is correct behaviour: the key hashes the stored reference arrays, so regenerated input at a different revision yields a different key and rebuilds. The store already holds two MAST-U groups that differ this way, one at <code>Ip</code> = 760 951 A and one at 744 254 A.</p>
+
+<h3>The repair</h3>
+<p>The store root is now pinned independently of the run-scoped data home. <code>nova.database.filepath</code> defines <code>MACHINE_CACHE_ROOT</code> as the user-data root the store has always lived under, resolves the <code>machine_cache.nova</code> alias to it, and lets a launch override it with <code>NOVA_MACHINE_CACHE_ROOT</code>. A launch that scopes <code>XDG_DATA_HOME</code> therefore still reaches the shared store, and a launch that needs a writable root of its own — a fenced worker, a measurement — names one explicitly.</p>
+<p>The stored-case reader also prints the cache receipt it was served: <code>CACHE fixture=… status=cold|warm key=… load_s=… build_s=… arrays=… bytes=… bitwise=…</code>. A run log now records whether it built or read, and which group it used.</p>
+
+<h3>What the tests establish</h3>
+<p>Four focused tests carry the mechanism and one carries the reference identity. Two launches scoping <code>XDG_DATA_HOME</code> to different run directories resolve the same store path; a second request in one process is a warm hit and the synthetic build is called once; a request whose machine description changed rebuilds rather than reading the earlier group; and the identity of one description is stable while a changed discretisation or passive set moves it. The negative control gives each launch a store of its own, and then the reuse assertion fails with two builds where it held with one.</p>
+
+<table id="stored-case-built-once-checks">
+<thead><tr><th>Check</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>pytest tests/test_stored_case_build.py</code>, control off</td><td>5 passed</td></tr>
+<tr><td>Same file with <code>NOVA_MACHINE_CACHE_READ_DISABLED=1</code></td><td>1 failed, 4 passed — the second launch built again (<code>[True, True]</code> against <code>[True]</code>)</td></tr>
+</tbody></table>
+
+<h3>Walls of a cold build and a cached launch</h3>
+<p>Both launches ran the same stored case (MAST-U 45272, data dictionary 4.1.0, time slice 0, 1 200 active elements, 24 conductors, no passive elements) through the same driver, each in its own process, on the CPU partition. The cold arm pointed the store at a fresh root and built the machine; the cached arm pointed at a store holding the cold arm's group and read it.</p>
+<table id="stored-case-built-once-walls">
+<thead><tr><th>Launch</th><th>Store state</th><th>Machine build (s)</th><th>Cached read (s)</th><th>Arrays verified</th><th>Launch wall (s)</th></tr></thead>
+<tbody>
+<tr><td>Cold</td><td>empty</td><td>COLD_BUILD_S</td><td>&mdash;</td><td>31</td><td>COLD_WALL_S</td></tr>
+<tr><td>Cached</td><td>first launch's group</td><td>0</td><td>WARM_LOAD_S</td><td>31</td><td>WARM_WALL_S</td></tr>
+</tbody></table>
+<p>Every array the store round-trips is compared byte for byte on the warm read, and the read reports the group key the cold build wrote, so the machine a second launch reads is the one the first launch produced rather than a near copy.</p>
+
+<h3>First fit pass on the H200</h3>
+<p>The same stored case was launched on the reserved H200 with the pinned compilation cache served, reading the cached machine and running one fit pass.</p>
+<table id="stored-case-built-once-h200">
+<thead><tr><th>Phase</th><th>Wall (s)</th></tr></thead>
+<tbody>
+<tr><td>Machine read</td><td>H200_MACHINE_S</td></tr>
+<tr><td>First fit pass</td><td>H200_FIRST_PASS_S</td></tr>
+<tr><td>Whole launch</td><td>H200_WALL_S</td></tr>
+</tbody></table>
+<p>H200_VERDICT</p>
+
+<h3>Files</h3>
+<p>Logs and receipts from all three launches are held beside this record under <code>stored-case-build/</code>: <code>cold.log</code>, <code>h200.log</code>, <code>warm-login.log</code>, and the per-phase <code>*-receipt.json</code> files. The negative-control run is <code>pytest-control-on.log</code>, beside its passing counterpart <code>pytest-control-off.log</code>.</p>
+</section>

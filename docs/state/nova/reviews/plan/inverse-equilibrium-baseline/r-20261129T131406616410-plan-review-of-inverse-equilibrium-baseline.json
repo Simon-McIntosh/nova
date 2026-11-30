@@ -40,9 +40,28 @@
       "finding": "wiring-1",
       "reason": "s11 measures the per-pass contraction from its own short runs per knob on each case (TCV already measured at 96 passes with default and late arms), not from s10's 500-pass history; making s11 wait on s10 would serialise a diagnosis that needs none of s10's output",
       "when": "2026-11-30T03:09:06.502842+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "95b2297687b21c286b5e4bf0329846a4b526b542",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "s12 clause (1) now requires at least a factor of two fewer passes to tolerance on every case that took more than one pass (commit 95b229768)",
+      "reason": "",
+      "when": "2026-11-30T03:09:37.660011+00:00"
     }
   ],
   "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "95b2297687b21c286b5e4bf0329846a4b526b542",
+      "commit_basis": "edit",
+      "note": "s12 clause (1) now requires at least a factor of two fewer passes to tolerance on every case that took more than one pass (commit 95b229768)",
+      "reason": "",
+      "when": "2026-11-30T03:09:37.660011+00:00"
+    },
     "wiring-1": {
       "action": "declined",
       "by": "",

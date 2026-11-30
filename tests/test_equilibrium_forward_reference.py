@@ -1142,7 +1142,7 @@ def _machine_cache_store(
 ) -> tuple[ZarrStore, dict[str, object]]:
     """Return the shared user-data store and semantic identity for one request."""
     identity = machine_cache_identity(case, cells, passive=passive)
-    store = ZarrStore(filename=MACHINE_CACHE_FILENAME, dirname=".nova")
+    store = ZarrStore(filename=MACHINE_CACHE_FILENAME, dirname="machine_cache.nova")
     store.group = store.hash_attrs(identity)
     return store, identity
 

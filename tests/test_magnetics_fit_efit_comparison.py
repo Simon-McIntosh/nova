@@ -780,6 +780,7 @@ def _problem(data, monkeypatch):
         context.setattr(owner, "DD_VERSION", "4.1.0")
         context.setattr(owner, "TIME_SLICE", data["reference_slice"])
         machine = owner.cached_machine(case, -300, passive=bool(case.passive))
+    print(owner.machine_cache_summary(data["name"], machine), flush=True)
     sample_nodes = machine.moment_geometry.sample_node_coordinates
     distance, rows = cKDTree(machine.sample_coordinates).query(sample_nodes)
     assert np.max(distance) < 1e-12

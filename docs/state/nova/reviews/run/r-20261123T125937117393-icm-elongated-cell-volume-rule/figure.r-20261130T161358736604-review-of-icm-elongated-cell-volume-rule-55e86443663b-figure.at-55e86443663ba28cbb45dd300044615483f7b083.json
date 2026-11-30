@@ -1,0 +1,121 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-11-30T16:54:14.799Z",
+  "dispatched_at": "2026-11-30T16:14:30Z",
+  "findings": [
+    {
+      "file": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "line": 302,
+      "severity": "non-blocking",
+      "summary": "near-pair-nodes-compact-shell uses a linear ordinate from 0 to 1.06 x 76,054. With the single grey point at 76,054 and the seven repaired-rule counts at 108 down to 20, every non-outlier point renders within a few pixels of the axis, so a reader cannot compare the rung counts by position; the values are each printed above their point, so the numbers are still readable, but the visual comparison the chart exists to make is carried entirely by the printed labels."
+    },
+    {
+      "file": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "line": 315,
+      "severity": "non-blocking",
+      "summary": "near-pair-nodes-compact-shell sets ylim to start at 0 while the seven repaired counts sit at 108/78/256's range of a 76,054 span, so their circles are centred within about a pixel of the bottom spine and are drawn as half discs cut off by the axis. They remain visible as semicircles, but the marks encode a truncated position."
+    },
+    {
+      "file": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "line": 158,
+      "severity": "non-blocking",
+      "summary": "quotient-against-cell-aspect places the 'bound' annotation 18 points below its anchor at (aspect 32.5, y=1). Because the upper panel's ylim starts at 0.99, that anchor sits a couple of pixels above the panel's bottom spine, so the label lands outside the upper axes in the whitespace between the two panels. A reader can mistake it for a caption of the lower panel, and it is detached from the line it names."
+    },
+    {
+      "file": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "line": 131,
+      "severity": "non-blocking",
+      "summary": "In quotient-against-cell-aspect the dotted bound at y=1 is drawn at zorder 1 and the repaired curve, which sits at about y=1, is drawn at zorder 4, so the bound line is covered along the whole of the repaired curve's flat region. The 'bound' label names a line the reader cannot actually see; the value 1 is still available from the axis, so the reading is not stopped."
+    },
+    {
+      "file": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "line": 178,
+      "severity": "non-blocking",
+      "summary": "In quotient-against-cell-aspect the lower-panel value label '3.4e-03' is offset from the point at aspect 130 toward the line, and the leading '3' is struck through by the teal margin curve. The glyphs stay legible, but the label sits on the data rather than in clear space."
+    },
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-against-cell-aspect.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The caption states the delivered rule 'reads 1.0014 at aspect 16.3 and 1.103 at 32.5, so its curve lies under the repaired one until aspect 65'. The rendered upper panel shows the opposite direction: the red delivered curve sits above the flat teal repaired curve from aspect 16.3 onward (1.0014 > 0.9999998, 1.103 > 0.9999996). A reader who trusts the caption reads the delivered-versus-repaired comparison inverted."
+    },
+    {
+      "file": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "line": 236,
+      "severity": "non-blocking",
+      "summary": "quotient-uniform-against-aspect draws the dotted bound at y=1 with zorder 2 while the ladder is drawn at zorder 5 and lies flat at about y=1, so the bound is only intermittently visible as stray grey dots beside the ladder in both panels, and is fully hidden where the ladder runs exactly on it. The legend names a 'bound' line that a reader cannot trace; the value 1 is still readable off the y tick."
+    },
+    {
+      "file": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "line": 225,
+      "severity": "non-blocking",
+      "summary": "In quotient-uniform-against-aspect the 'uniform 32' series is a light green (#8fc7a8) 1,1.6-dotted line at 2.4 pt; against white it is the faintest series and at aspects 4-13 it sits essentially on the ladder line, so its early values are hard to separate from the ladder by eye. The other four series remain clearly distinguishable and the legend identifies it."
+    }
+  ],
+  "notes": "Read-only figure review at reviewed head 55e86443663ba28cbb45dd300044615483f7b083. Only the three named PNGs were opened and their cropped zooms rendered from those same PNGs; no SVG was opened, read, listed or shown, and no file was edited, created, moved, deleted, redrawn, relabelled or reformatted. Findings are anchored to figure repository paths and to lines of scripts/iron_linear_magnetisation/figure_bound.py as the run's diff shows it. No suite ran, so added_failure_count is 0 with an empty id list. The prior figure review at head b84d0987 recorded a log-ordinate bar defect in near-pair-nodes-compact-shell; at this head that figure is drawn on a linear ordinate with one marker per rung, so that log-bar defect is resolved, though the linear span now flattens the non-outlier counts. The prior review's caption-direction finding and the 'bound' placement finding persist at this head.",
+  "per_figure_rubric": {
+    "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/near-pair-nodes-compact-shell.svg": {
+      "contrast": "pass - dark axis and tick text on white; the grey 76,054 label is about 3:1 and reads at 14 pt.",
+      "data_ink": "pass - the eight marks and their printed counts are the only ink; no fill or band.",
+      "decoration": "pass - white background, no gridlines, top and right spines removed.",
+      "label_collision": "pass - each count label clears its point and the tick labels; nothing clipped; markers are partly cut by the axis but that is not a label.",
+      "legibility": "pass - one marker and one printed count per rung on a linearly labelled ordinate; every count legible, though the 76,054 grey point flattens the other seven onto the axis.",
+      "table_form": "pass - discrete rung count distribution, not a table."
+    },
+    "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-against-cell-aspect.svg": {
+      "contrast": "pass - red, teal and dark-grey text all clear white.",
+      "data_ink": "pass - markers and lines only, no fills.",
+      "decoration": "pass - white background, no gridlines, top and right spines removed on both panels.",
+      "label_collision": "pass with recorded defects - no label overlaps another label or is clipped; the 'bound' annotation sits outside the upper axes ('bound' in the inter-panel gap) and the '3.4e-03' label strikes the teal line.",
+      "legibility": "pass - red delivered and teal repaired curves and the log margin panel read clearly at a glance.",
+      "table_form": "pass - a trend against a continuous aspect axis."
+    },
+    "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-uniform-against-aspect.svg": {
+      "contrast": "pass - dark legend and axis text on white; the lightest series is a thin line, not text.",
+      "data_ink": "pass - five non-decorative series with small markers and no fill.",
+      "decoration": "pass - white background, no gridlines, top and right spines removed.",
+      "label_collision": "pass - one-row legend clears both panels, panel titles and tick labels separated, nothing clipped.",
+      "legibility": "pass - five series and the bound named in a single legend with two titled panels; the y-label sub/superscripts render attached and legible; the bound line under the ladder is the only visibility loss.",
+      "table_form": "pass - five rules compared across a continuous log aspect axis in two panel families."
+    }
+  },
+  "project": "nova",
+  "review_run_id": "r-20261130T161358736604-review-of-icm-elongated-cell-volume-rule-55e86443663b-figure",
+  "reviewed_base_sha": "a00b489757927ed7dc7b9e75cb4295e36a7e56af",
+  "reviewed_figures": [
+    {
+      "drawing_script": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T161358736604-review-of-icm-elongated-cell-volume-rule-55e86443663b-figure/image-0.png",
+      "pixels": "1400x500",
+      "rendered_from": "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/near-pair-nodes-compact-shell.svg"
+    },
+    {
+      "drawing_script": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T161358736604-review-of-icm-elongated-cell-volume-rule-55e86443663b-figure/image-1.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-against-cell-aspect.svg"
+    },
+    {
+      "drawing_script": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T161358736604-review-of-icm-elongated-cell-volume-rule-55e86443663b-figure/image-2.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-uniform-against-aspect.svg"
+    }
+  ],
+  "reviewed_head_sha": "55e86443663ba28cbb45dd300044615483f7b083",
+  "reviewed_run_id": "r-20261123T125937117393-icm-elongated-cell-volume-rule",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "All text is dark enough on white; the only marginal element is the grey '76,054' label in near-pair-nodes-compact-shell, which is drawn in the neutral #929292 at about 3:1 and reads at its 14 pt size. The lightest elements elsewhere are thin lines rather than text.",
+    "data_ink": "The data carry the visual weight in all three. near-pair-nodes-compact-shell draws one marker and one printed count per rung with no fills or bands; quotient-against-cell-aspect is markers-and-labels; quotient-uniform-relative draws five non-decorative dashed and dotted series with no area fill or shaded region.",
+    "decoration": "No gradient, background fill, gridline, frame or decorative shading appears in any figure; the backgrounds are plain white and the top and right spines are removed from every panel.",
+    "label_collision": "No label is clipped at a canvas edge and no two labels overlap in any figure. In near-pair-nodes-compact-shell the count labels clear their points with clearance; in quotient-against-cell-aspect the 'delivered rule' and 'repaired rule' annotations sit in clear space and the 'bound' annotation is placed in the inter-panel gap (recorded); in quotient-uniform-against-aspect the single-row legend clears both panels. One recorded overlap of a value label onto its data line: '3.4e-03' in the quotient-against-cell-aspect lower panel.",
+    "legibility": "All three figures read at a glance. near-pair-nodes-compact-shell prints every count above its point on a labelled 'near pairs [count]' ordinate, so each value is readable even though the linear span of 76,054 flattens the seven repaired counts onto the axis. quotient-against-cell-aspect shows a red delivered curve, a flat teal repaired curve and a logarithmic repaired-margin panel with each point labelled; both axes and labels are legible. quotient-uniform-against-aspect shows five dashed/solid/dotted series with a single six-entry legend, two titled panels, and a y-label whose unicode sub/superscripts render attached. Recorded non-blocking defects: the compressed rung positions, two value labels touching or near the line, and the bound line hidden under two of the drawn curves.",
+    "table_form": "None of the three depicts information that is naturally a table as an image: near-pair-nodes-compact-shell is a count distribution over a discrete rung axis, and the other two are quotient trends against a continuous log aspect axis."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T16:32:53Z",
+  "total": null
+}

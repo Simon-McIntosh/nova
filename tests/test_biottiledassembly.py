@@ -162,3 +162,152 @@ def test_a_pooled_build_matches_a_serial_one(tmp_path):
         np.testing.assert_array_equal(
             np.asarray(one[name][:]), np.asarray(many[name][:])
         )
+
+
+_STRIP_WIDTH = 0.009375
+_STRIP_LENGTH = 0.6096
+
+# The elongation ladder is measured against the demagnetisation bound on two
+# strip families.  On the single-column strip (one cell across, 8 to 1 cells
+# along the 609.6 mm length) the quotient stays at or below the bound at every
+# cell aspect from 16.3 to 130.  On the four-column strip (four cells across,
+# eight along, cell aspect set by the vertical size) it stays below the bound
+# from aspect 4 to 8.1 and within the margin below at 10.  Aspect 12 and above
+# is outside what the ladder holds and outside what this test asserts.
+# The sweeps are numerical measurements (each case costs a solve pair of 19 to
+# 120 s), so every case carries the slow marker except the cheapest
+# single-column one: aspect 32.5 runs in the default lane and is the case that
+# fails on the rule without the elongation ladder, so the default lane still
+# guards the repair.
+_SINGLE_COLUMN_ALONG = (
+    pytest.param(8, marks=pytest.mark.slow),
+    pytest.param(4, marks=pytest.mark.slow),
+    pytest.param(1, marks=pytest.mark.slow),
+    pytest.param(2),
+)
+_FOUR_COLUMN_ASPECTS = (4.0, 6.0, 8.128, 10.0)
+
+# Measured excess of the ladder's quotient above the bound at aspect 10 on the
+# four-column strip is 3.1e-7; the case pins the stated margin rather than
+# claiming the bound is met exactly there.
+_FOUR_COLUMN_MARGIN = 1e-6
+
+
+def elongated_strip(along=8):
+    """Return a thin strip meshed into cells that span many separations.
+
+    The delivered edge rule integrates a near atom pair at a fixed node count,
+    which is the right rule for a compact cell and not resolved for a cell whose
+    own atoms are many separations long. This strip is that geometry at a size
+    the CPU solves in seconds: a 9.375 mm wide annulus about 0.61 m long, the
+    proportions of the thin iron limb whose cells carry the graded operator's
+    excess.
+    """
+    shapely = pytest.importorskip("shapely")
+    from nova.biot.magnetisation import CellSizeField, _mesh
+
+    region = shapely.box(4.9, 0.0, 4.9 + _STRIP_WIDTH, _STRIP_LENGTH)
+    field = CellSizeField(
+        lambda radial: _STRIP_WIDTH, lambda vertical: _STRIP_LENGTH / along
+    )
+    return _mesh(region, field)
+
+
+def four_column_strip(aspect):
+    """Return the wide strip family, four cells across by eight along.
+
+    Each cell is one strip width across and ``aspect`` widths tall, so the
+    measured cell aspect is the argument.  This is the family on which the
+    ladder's quotient reaches the bound from above as the aspect grows.
+    """
+    shapely = pytest.importorskip("shapely")
+    from nova.biot.magnetisation import CellSizeField, _mesh
+
+    dz = _STRIP_WIDTH * aspect
+    region = shapely.box(4.9, 0.0, 4.9 + 4 * _STRIP_WIDTH, 8 * dz)
+    field = CellSizeField(lambda radial: _STRIP_WIDTH, lambda vertical: dz)
+    return _mesh(region, field)
+
+
+def edge_bound(cells):
+    """Return the affine interaction's spectrum and its eigen-residual."""
+    from nova.biot import magnetisation as iron
+
+    operator, blocks = iron.linear_galerkin_cell_interaction(
+        cells.polygons, plan=iron._PLAN
+    )
+    spectrum = iron.galerkin_block_spectrum(blocks, operator, witness=True)
+    metric = spectrum["metric"]
+    energy = metric @ np.asarray(operator) / iron._MU0
+    energy = (energy + energy.T) / 2
+    vector = spectrum["witness"]
+    residual = float(
+        np.linalg.norm(energy @ vector - spectrum["maximum"] * (metric @ vector))
+        / np.linalg.norm(energy @ vector)
+    )
+    return spectrum, residual
+
+
+@pytest.mark.parametrize("along", _SINGLE_COLUMN_ALONG)
+def test_the_ladder_holds_the_bound_on_single_column_strips(along, monkeypatch):
+    """The affine interaction stays dissipative on cells whose atoms are long.
+
+    A near atom pair is integrated at a node count chosen from the pair's
+    elongation, so a cell whose facing span crosses many separations is resolved
+    rather than aliased. The rule before the change held one node count for
+    every near pair and reads above the demagnetisation bound here; the rule
+    after it reads below the bound by the margin the converged rule leaves.
+    Aspects run from 16.3 (eight cells along) to 130 (one cell along).  Only
+    aspect 32.5 runs in the default lane; the rest carry the slow marker.
+    """
+    import shapely
+
+    from nova.biot import tiledassembly
+
+    cells = elongated_strip(along)
+    bodies = [shapely.Polygon(polygon) for polygon in cells.polygons]
+    assert len(bodies) >= 2
+    aspect = [
+        max(body.bounds[2] - body.bounds[0], body.bounds[3] - body.bounds[1])
+        / min(body.bounds[2] - body.bounds[0], body.bounds[3] - body.bounds[1])
+        for body in bodies
+    ]
+    assert min(aspect) > 8.0
+
+    repaired, repaired_residual = edge_bound(cells)
+    resolution = getattr(tiledassembly, "_EDGE_ATOM_RESOLUTION", 0.0)
+    with monkeypatch.context() as patch:
+        if resolution > 0.0:
+            patch.setattr(tiledassembly, "_EDGE_ATOM_RESOLUTION", 0.0)
+        delivered, delivered_residual = edge_bound(cells)
+    assert repaired_residual < 1e-9
+    assert delivered_residual < 1e-9
+    assert repaired["maximum"] <= 1.0
+    assert delivered["maximum"] > 1.0 + delivered_residual
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("aspect", _FOUR_COLUMN_ASPECTS)
+def test_the_ladder_holds_the_bound_on_four_column_strips(aspect):
+    """The ladder's quotient stays at the bound on the wide strip family.
+
+    Four cells across by eight along, with the vertical cell size setting the
+    aspect. This is the family where the quotient climbs through the bound as
+    the aspect grows, so the asserted range stops at 10: aspect 12 reads
+    1.0000159 and the aspects above it are outside what the ladder holds.
+    """
+    import shapely
+
+    cells = four_column_strip(aspect)
+    bodies = [shapely.Polygon(polygon) for polygon in cells.polygons]
+    assert len(bodies) >= 32
+    measured = [
+        max(body.bounds[2] - body.bounds[0], body.bounds[3] - body.bounds[1])
+        / min(body.bounds[2] - body.bounds[0], body.bounds[3] - body.bounds[1])
+        for body in bodies
+    ]
+    assert abs(np.median(measured) - aspect) < 1e-6
+
+    spectrum, residual = edge_bound(cells)
+    assert residual < 1e-9
+    assert spectrum["maximum"] <= 1.0 + _FOUR_COLUMN_MARGIN

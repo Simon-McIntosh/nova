@@ -516,6 +516,48 @@ class TiledPolySection(PolySection):
         return super().Bz
 
     @cached_property
+    def PsiR(self):
+        """Return the radial flux companion of the requested exact rows."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._selected_row("PsiR")
+        return super().PsiR
+
+    @cached_property
+    def PsiZ(self):
+        """Return the vertical flux companion of the requested exact rows."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._selected_row("PsiZ")
+        return super().PsiZ
+
+    @cached_property
+    def BrR(self):
+        """Return the radial field's radial companion of the requested rows."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._selected_row("BrR")
+        return super().BrR
+
+    @cached_property
+    def BrZ(self):
+        """Return the radial field's vertical companion of the requested rows."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._selected_row("BrZ")
+        return super().BrZ
+
+    @cached_property
+    def BzR(self):
+        """Return the vertical field's radial companion of the requested rows."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._selected_row("BzR")
+        return super().BzR
+
+    @cached_property
+    def BzZ(self):
+        """Return the vertical field's vertical companion of the requested rows."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._selected_row("BzZ")
+        return super().BzZ
+
+    @cached_property
     def _coupling(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Return packed tile results accumulated onto authored source columns."""
         if self.policy.exact_kernel == "closed_form":

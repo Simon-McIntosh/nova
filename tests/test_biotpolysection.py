@@ -874,6 +874,42 @@ def test_a_requested_row_subset_returns_the_full_kernel_rows(offset):
     np.testing.assert_allclose(conductor.Bz, section(None).Bz, rtol=0.0, atol=1e-17)
 
 
+@pytest.mark.slow
+def test_a_flux_only_request_serves_its_companions_without_the_field_rows():
+    """A lane that reads three flux rows never asks the kernel for a field row.
+
+    The pre-clip sample solve consumes Psi with its two companions. Reading a
+    companion must resolve that one row from the request, not expand the request
+    to the six companion rows the full nine-row result carries, or a flux-only
+    lane fails on a row it never reads.
+    """
+    policy = PolySectionPolicy(
+        exact_kernel="closed_form",
+        backend="jax",
+        device_eligibility="axisymmetric_ring",
+    )
+    section = TiledPolySection(
+        hex_mesh_source(),
+        Target({"x": [2.72, 3.0, 3.31, 4.2], "z": [-0.16, 0.01, 0.22, -0.5]}),
+        turns=[False, False],
+        reduce=[False, False],
+        policy=policy,
+        moment_components=("Psi", "PsiR", "PsiZ"),
+    )
+    reference = TiledPolySection(
+        hex_mesh_source(),
+        Target({"x": [2.72, 3.0, 3.31, 4.2], "z": [-0.16, 0.01, 0.22, -0.5]}),
+        turns=[False, False],
+        reduce=[False, False],
+        policy=policy,
+        moment_components=None,
+    )
+    for name in ("Psi", "PsiR", "PsiZ"):
+        np.testing.assert_array_equal(getattr(section, name), getattr(reference, name))
+    with pytest.raises(ValueError, match="outside this tile's request"):
+        section.BrR
+
+
 def test_moment_row_selection_rejects_a_name_outside_the_exact_rows():
     """A misspelt row is refused at construction rather than surfacing as a KeyError."""
     policy = PolySectionPolicy(backend="jax", device_eligibility="axisymmetric_ring")

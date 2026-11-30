@@ -32,14 +32,20 @@ readonly ORACLE=/home/ITER/mcintos/.local/share/nova/0.11.0
 readonly REVISION="$(git -C "${REPO}" rev-parse HEAD)"
 readonly ARMS="${NOVA_CACHED_POINT_ARMS:-row-132 census-250 census-500 census-2132}"
 
-# Shared storage is never written to or removed from: it is where other lanes
-# keep their receipts, and a removal there destroys work that cannot be
-# reconstructed from this repository. Refuse rather than recreate that hazard.
+# The shared project store is neither written to nor removed from: other lanes
+# keep their receipts there, and a removal destroys work this repository cannot
+# reconstruct. The job reads nothing from it and writes nothing there -- its
+# receipts go to the caller's output directory, which may itself be shared, but
+# every cache directory and the operand store live under one job-local
+# directory in /tmp removed by the trap above. Refuse rather than recreate the
+# hazard. SHARED_ROOT exists so the refusal can be exercised against a
+# throwaway directory instead of the real store.
+readonly SHARED_ROOT="${NOVA_CACHED_POINT_SHARED_ROOT:-/work}"
 for path in "${OUT}" "${CACHE_PARENT}"; do
   resolved="$(realpath -m -- "${path}")"
   case "${resolved}" in
-    /work|/work/*)
-      printf 'error: %s resolves to %s, under shared storage; this job writes and removes nothing there\n' \
+    "${SHARED_ROOT}"|"${SHARED_ROOT}"/*)
+      printf 'error: %s resolves to %s, under the shared project store; this job writes and removes nothing there\n' \
         "${path}" "${resolved}" >&2
       exit 2
       ;;

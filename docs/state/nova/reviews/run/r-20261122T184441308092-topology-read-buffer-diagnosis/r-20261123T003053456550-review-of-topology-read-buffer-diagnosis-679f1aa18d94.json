@@ -1,0 +1,72 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "the reviewed run armed no suite: its manifest records no baseline_suite and no after_suite, consistent with a diagnosis node whose brief forbids changing product source or tests. No gate log exists from which a failure delta could be derived, so no failure id is attributed; this is an unarmed suite, not a measured zero.",
+  "call_sites": "none",
+  "call_sites_note": "the diff adds only a docs evidence fragment and scripts under scripts/prototypes/topology_read_compile_clause; no runtime module under nova imports them. The production code they read, nova/equilibrium/topology.py _wall_events with its vmap(one) at line 2998, is read and not modified.",
+  "completed_at": "2026-11-30T04:45:01.818Z",
+  "dispatched_at": "2026-11-30T04:20:05Z",
+  "durability_note": "no test runs these scripts: the brief forbade changing product source or tests, so nothing in the change is a suite test. The guards at measure.py:163 and signature_bytes.py:64 are runtime checks that fail only when the script is re-executed, not assertions a suite runs, so a regression in the demand grouping or the layout parse would not redden any test.",
+  "figure_check": "no figure is delivered and the declared figures path docs/figures/kernel-compile-barrier/topology-read-buffer-diagnosis is empty in the diff; the node's done_when does not require a figure, so this is recorded and not scored as a defect.",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html",
+      "line": 35,
+      "severity": "non-blocking",
+      "text": "the record cites nova/equilibrium/topology.py:2993 for points,values = jax.vmap(one)(start,edge), but at the reviewed head 679f1aa18 and at its base 783b491e5 that call is at line 2998 and line 2993 is endpoints = jnp.stack((first, first + direction)), so a reader following the citation lands on the wrong statement."
+    },
+    {
+      "file": "docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html",
+      "line": 35,
+      "severity": "non-blocking",
+      "text": "the sentence equates the packed source axis 2640 (20 per cell) with the coupling leaf (10,4,132) whose element count is 5280 (40 per cell) in slurm-1337726-geometry.log, a factor-of-two mismatch presented as a match; the growth 2640 to 5400 still holds but the per-cell identity does not."
+    },
+    {
+      "file": "docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html",
+      "line": 14,
+      "severity": "non-blocking",
+      "text": "the ten largest rows are grouped pre-optimization instruction sums from the traced dataflow, not the buffer-assignment allocations the done_when names, and no memory_analysis exists; status-repair.json records the coordinator's acceptance of this substitution, so the gap is recorded rather than treated as a blocking defect of the landed change."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/measure.py",
+      "line": 419,
+      "severity": "non-blocking",
+      "text": "buffers falls back to the largest assignment of any other module; when the read's assignment is absent it prints BUFFER_TOTALS for a jit_convert_element_type dump (cpu-inline/buffers-132.log, 2 allocations, 88704 bytes), so a re-run on an OOM dump can report another module's allocation as the read's."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T184441308092-topology-read-buffer-diagnosis/manifest.md",
+      "line": 23,
+      "severity": "non-blocking",
+      "text": "changed_paths names six files and omits the committed scripts/prototypes/topology_read_compile_clause/signature_bytes.py, the script every argument and output byte in the record is measured from."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read commit by commit from 783b491e5 to 679f1aa18; seven new paths totalling 1408 insertions, the fragment plus six prototype scripts, with measure.py extending the prior run's driver by 389 added lines and run_job.sh, plot_demand.py and plot_receipts.py carried verbatim.",
+    "done_when": "the done_when asks one compile-only job reporting memory_analysis and the ten largest buffers with defining HLO op and source line, a paragraph naming the source operation and smallest fix, and a record citing job and log; clause 2 and clause 3 are met, clause 1 is substituted by a pre-optimization traced-demand census plus measured argument and output bytes, and the record states that plainly.",
+    "goal": "the node's goal is a compile-only diagnosis of the kernel-backed topology read at 132 and 300 cells; docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html gives the attribution, the unbatched jax.vmap over (121,9) in _wall_events, and the demand census, but not the memory_analysis and post-optimization buffer assignment the goal names.",
+    "manifest": "read; status complete (repaired from blocked by the coordinator), twelve commits listed, but changed_paths names six files and omits scripts/prototypes/topology_read_compile_clause/signature_bytes.py, and the run arms no baseline_suite or after_suite.",
+    "write_paths": "the node was fenced to docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html, scripts/prototypes/topology_read_compile_clause and docs/figures/kernel-compile-barrier/topology-read-buffer-diagnosis; all seven files in the diff fall inside those three, and no product or test file is touched."
+  },
+  "measured_revision_note": "the reviewed head 679f1aa18 is not merged into this review worktree's HEAD 629496bed; the reviewed base 783b491e5 is the merge base, and every file was read from git show at 679f1aa18. The record's demand and signature numbers were re-read from the on-disk receipts under the cache path ~/.cache/nova-kernel-compile-barrier/topology-read-buffer-diagnosis/, and reconcile exactly with the record.",
+  "node": "topology-read-buffer-diagnosis",
+  "plan": "kernel-compile-barrier",
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node's goal is a compile-only diagnosis of the kernel-backed topology read at 132 and 300 cells; the landed record docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html gives the attribution and the demand census but not the memory_analysis and post-optimization buffer assignment the goal names.\nVERDICT done_when: the done_when asks one compile-only job reporting memory_analysis and the ten largest buffers with defining HLO op and source line, a paragraph naming the source operation and smallest fix, and a record citing job and log; clause 2 (the unbatched jax.vmap over (121,9) at nova/equilibrium/topology.py:2998, growth 2640 to 5400, named fix jax.lax.map batch_size=8) and clause 3 are met, clause 1 is substituted by a pre-optimization traced-demand census plus measured argument and output bytes, and the record says so.\nVERDICT write_paths: the node was fenced to docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html, scripts/prototypes/topology_read_compile_clause and docs/figures/kernel-compile-barrier/topology-read-buffer-diagnosis; all seven files in the diff fall inside those three, and no product or test file is touched.\nVERDICT manifest: read; status complete (repaired from blocked by the coordinator), twelve commits listed, but changed_paths names six files and omits scripts/prototypes/topology_read_compile_clause/signature_bytes.py, and the run arms no baseline_suite or after_suite.\nVERDICT diff: read commit by commit from 783b491e5 to 679f1aa18; seven new paths totalling 1408 insertions, the fragment plus six prototype scripts, with measure.py extending the prior run's driver by 389 added lines and run_job.sh, plot_demand.py and plot_receipts.py carried verbatim.\nCALL_SITES: none\nSCORE goal_fidelity: 12\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html:21 reports a pre-optimization group census, and its limits section at line 41 states no memory_analysis or buffer assignment exists on any arm, so the literal goal clause 1 is not delivered.\nSCORE evidence: 13\nJUSTIFICATION evidence: the record's numbers reconcile with the on-disk receipts - signature_bytes.py on dump-132 gives 275049 and 599517 bytes, demand-132.json gives 473102 instructions and 34.66 TiB, and the shape census matches at 2640, 5400 and 768 - but no gate asserts the done_when's measure and the manifest lists job ids rather than a command.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: every path in the diff is inside the declared write paths, though run_job.sh:1 and plot_receipts.py:1 carry the sibling load-clause apparatus this node never ran.\nSCORE durability: 7\nJUSTIFICATION durability: no test runs these scripts; the guards at measure.py:163 and signature_bytes.py:64 fail only when re-executed, and the brief forbade adding a test, so nothing reddens if the demand grouping or layout parse regresses.\nSCORE fit: 18\nJUSTIFICATION fit: compile_only at measure.py:281 and buffers at measure.py:409 follow the surrounding prototype idiom and carry descriptive names with no plan, sprint or ticket identifier.\nSCORE reuse: 18\nJUSTIFICATION reuse: scripts/prototypes/topology_read_compile_clause/measure.py extends the prior run's own driver line for line, and signature_bytes.py's entry-layout parse has no existing owner in scripts or nova.\nFINDING docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html:35 non-blocking: the record cites nova/equilibrium/topology.py:2993 for points,values = jax.vmap(one)(start,edge), but at the reviewed head and its base that call is at line 2998 and line 2993 is endpoints = jnp.stack((first, first + direction)), so a reader following the citation lands on the wrong statement.\nFINDING docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html:35 non-blocking: the sentence equates the packed source axis 2640 (20 per cell) with the coupling leaf (10,4,132) whose element count is 5280 (40 per cell) in slurm-1337726-geometry.log, a factor-of-two mismatch the text presents as a match.\nFINDING docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html:14 non-blocking: the ten largest rows are grouped pre-optimization instruction sums from the traced dataflow, not the buffer-assignment allocations the done_when names, and no memory_analysis exists; the coordinator accepted this substitution in status-repair.json, so it is recorded, not repaired here.\nFINDING scripts/prototypes/topology_read_compile_clause/measure.py:419 non-blocking: buffers falls back to the largest assignment of any other module, so when the read's assignment is absent it prints BUFFER_TOTALS for a jit_convert_element_type dump and a re-run on an OOM dump can report another module's allocation as the read's.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T184441308092-topology-read-buffer-diagnosis/manifest.md:23 non-blocking: changed_paths names six files and omits the committed scripts/prototypes/topology_read_compile_clause/signature_bytes.py, the script every argument and output byte in the record is measured from.",
+  "reuse_note": "searched scripts and nova by capability: no existing entry_computation_layout parser and no buffer-assignment parser exist, as grep for either over scripts and nova returns nothing. scripts/prototypes/topology_read_compile_clause/measure.py is the prior run's own driver, extended line for line with its 290 shared lines unchanged rather than forked, and it reuses nova.jax.config.configure_persistent_compilation_cache and the cache_guard plugin rather than reimplementing them.",
+  "review_run_id": "r-20261123T003053456550-review-of-topology-read-buffer-diagnosis-679f1aa18d94",
+  "reviewed_base_sha": "783b491e56ee6b6a2295b615854d90ed828e7a69",
+  "reviewed_head_sha": "679f1aa18d94109079f1a73ce0656dd56d4d1b8b",
+  "reviewed_run_id": "r-20261122T184441308092-topology-read-buffer-diagnosis",
+  "scores": {
+    "durability": 7,
+    "evidence": 13,
+    "fit": 18,
+    "goal_fidelity": 12,
+    "reuse": 18,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T04:45:12.964812+00:00",
+  "total": 84
+}

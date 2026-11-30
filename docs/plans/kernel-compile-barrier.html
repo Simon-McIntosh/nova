@@ -25,7 +25,7 @@
   <title>Kernel Compile Barrier | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="153">
+<meta name="plan-version" content="154">
 <meta name="plan-modified" content="2026-11-30">
 </head>
 <body>
@@ -321,10 +321,13 @@
     <div class="r-comment-body"><p>review of r-20261118T185447788898-cached-point-program at reviewed head 41f3aa79d scored goal_fidelity 18, evidence 16, scope_discipline 20, durability 14, fit 17, reuse 20 with five non-blocking findings and zero added failures</p></div>
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261130T032728385052-review-of-cached-point-program-50b19c917769" data-who="reckon-build" data-when="2026-11-30T03:28:56.700Z">
-    <div class="r-comment-body"><p>none — a read-only review lands no commit; its record is the deliverable and is stored under the reviewed run&#x27;s review-records directory.</p></div>
+    <div class="r-comment-body"><p>none — a read-only review lands no commit; its record is the deliverable and is stored under the reviewed run's review-records directory.</p></div>
 </div>
 <div class="r-comment" data-section="s4" data-id="c-s28-memory-review-20261123" data-who="S28 coordinator" data-when="2026-11-23">
     <div class="r-comment-body"><p>Lead direction, 2026-11-23: put full attention on the read's compile memory, with a full independent evaluation of whether memory is being spent chasing precision limits with derivatives, the corner-height samples in particular. State at this date: batching the wall-event enumeration (<code>ba58f0d69</code>) was a real defect and value-preserving at 132, 300 and 550 cells, but the read still exceeds 64 GB on the H200 host (job 1337904), 24 GB on titan and 96 GB on CPU. The read requests up to fourth derivatives of the field through forward-mode nesting, and the kernel's custom JVP rule computes, for every target, a stable-pole JVP pair and six Richardson corner-height samples, selected afterwards by <code>jnp.where</code>. Three nodes are measuring this: an independent census of compile cost by derivative order and rule variant (<code>r-20261123T045219222369-derivative-order-memory-census</code>), a second pre-optimization census of the reshaped read (<code>r-20261121T202518813620-topology-read-compile-clause</code>), and a code review of the kernel and read (<code>r-20261123T045039841271-review-code-c96487bc590c</code>). <code>moment-row-z-gradient</code>, which doubles the corner samples to twelve, is held from landing until the census reports.</p></div>
+</div>
+<div class="r-comment" data-section="s4" data-id="c-run-r-20261123T003053456550-review-of-topology-read-buffer-diagnosis-679f1aa18d94" data-who="reckon-build" data-when="2026-11-30T04:45:01.818Z">
+    <div class="r-comment-body"><p>stored a parsed run review for r-20261122T184441308092-topology-read-buffer-diagnosis at head 679f1aa18 with six scores, five non-blocking findings and zero added failures.</p></div>
 </div>
 <div class="r-comment" data-section="s5" data-id="c-run-r-20261027T105213580367-review-of-compile-pass-profile-56097c60b0a9-figure" data-who="reckon-build" data-when="2026-10-27T11:08:08.882Z">
     <div class="r-comment-body"><p>Figure review of the point-jet time-per-pass figure is parsed with all six rubric items: legibility, data_ink, decoration, contrast and label_collision pass, table_form carries the one non-blocking defect; four non-blocking findings are recorded and none blocks — the right panel's three bars sum to 99.235 s against the 96.116 s compile wall its axis names, aggregate passes are drawn identically to single passes, control figures sit in prose, and the blue/grey key lives only in the caption.</p></div>

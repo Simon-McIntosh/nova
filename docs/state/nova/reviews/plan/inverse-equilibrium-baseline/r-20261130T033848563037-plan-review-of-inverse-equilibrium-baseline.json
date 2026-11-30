@@ -1,0 +1,62 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T04:04:16.266Z",
+  "dispatched_at": "2026-11-30T03:45:21Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:221",
+      "id": "single_goal-1",
+      "reason": "a node that fixes only the cache satisfies (1) and (3) but fails (2), and one that only linearises the insertion satisfies (2) but not (1), so neither gate proves the other; this is the same two-deliverable split that \u00a711 and \u00a712 were already separated for.",
+      "text": "\u00a713 carries two independent deliverables: clause (1) caches the machine so a second launch reads it (with the cache-miss diagnosis), while clause (2) makes the cold insertion linear (fitted exponent at most 1.2, cold build within 30 minutes, machine identical row for row); the one negative control (cached read disabled) exercises only the caching half, so the linear-insertion half has no control and the node cannot be closed on one verdict",
+      "type": "single_goal",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:221",
+      "id": "reasoning-1",
+      "reason": "clause (2) binds its acceptance to \"over the same insertions the diagnosis measured\", so a node re-fitting the truncated 900-second window can show exponent at most 1.2 while the full 1,200-element build beyond 11,756 rows is still quadratic, and the measure would pass on the wrong population.",
+      "text": "the cited diagnosis does not support \"fitted exponent 2.1 over 1,907 insertions reaching 11,756 rows\": the fragment's table gives 1,907 sort_link calls in two arms that reached 900 s mid-insertion with a largest frame of 11,756 rows and never reached the build's end, while the MAST-U case inserts 1,200 active elements to about 30,000 rows, so the plan mislabels a truncated call count as an insertion count and a mid-build frame as the build's reach",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "ba1950eb6159b79b01bb332498a8d813a1089be5",
+  "plan_fingerprint": "2729a93332372e38f55a84bf53133044b3e0fb8e981d6e51a3275c8a2bd303f8",
+  "plan_slug": "inverse-equilibrium-baseline",
+  "plan_version": 150,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261130T033848563037-plan-review-of-inverse-equilibrium-baseline",
+  "reviewed_blob_sha": "427d9fc26736481fb62565e343b3e481442cb582",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the cited docs/evidence/fragments/inverse-equilibrium-baseline/stored-case-build-stall-diagnosis.html exists (9.2 kB); stored-case-built-once.html is the node's own deliverable.",
+    "done_when": "pass \u2014 s13's three clauses are each measurable (10-minute cached launch, fitted exponent at most 1.2, 30-minute cold build, row-for-row machine identity) and it names a negative control, the cached read disabled reproducing the cold wall beside the cached one.",
+    "evidence_paths": "pass \u2014 the record is named at docs/evidence/fragments/inverse-equilibrium-baseline/stored-case-built-once.html on the durable evidence tree.",
+    "naming": "pass \u2014 no ticket numbers, plan labels or version tags reach any symbol or comment; \u00a713 is a section id, not a code name.",
+    "reasoning": "a finding \u2014 s13 reports the diagnosis's measured population as \"1,907 insertions reaching 11,756 rows\", but 1,907 is the count of sort_link calls in two 900-second mid-insertion arms whose largest frame was 11,756 rows, and the case inserts 1,200 elements to about 30,000 rows, so the figure cites a truncated arm rather than the build.",
+    "single_goal": "a finding \u2014 \u00a713 carries two independent deliverables under one node, a cache-read repair (clause 1) and a linear-insertion algorithm repair (clause 2), with a single negative control that exercises only the caching half.",
+    "wiring": "pass \u2014 s13's `plan-section-depends-on is `s9`, `s10` now declares `s13`, the contract-table rows for \u00a710 (waits \u00a79 and \u00a713) and \u00a713 (waits \u00a79) match, and the thirteen section efforts sum to 70 which matches `plan-effort-hours` 70.0; \u00a711's body still says it also pays the rebuild but declares no wait on \u00a713 (it has already landed, so no dispatch is affected)."
+  },
+  "section_digests": {
+    "_document": "0375d61788cc5f93a1a30de05e0b55b3e9c95c3e6a256484147d088a7255a8da",
+    "s0": "fe849a4d9e6813ec464261f7babb797dc2241422faa50ac81f8e9a2c37be5290",
+    "s1": "e3a082598a63630e13bf545e0689016045bcbe7ed604ec272fee0957b9012a7a",
+    "s10": "dda9c66c579d736eff1898446d9c359dfc087a160782994b4ece2d527dd524b6",
+    "s11": "3ad4d4f9dd13506b6db05524c4cb96e7263fdcfd1c4ff204af39e4f0915edc4e",
+    "s12": "8e62bba7e2b66b22d993f28bf6e0e430668529369b964199933418b03b7e1080",
+    "s13": "5263ac2e7ea80c622fbb1698c1284ec2e00c3ba16296038f4a7252e889ff0027",
+    "s2": "1d7c7611f002d7765b98531126cc095d6d244b387578c5d44d7284ff93c9e59c",
+    "s3": "ffe1ae40fdd119d382956b68d70b5ac439dfd6ba20fecc88ab8ca5d01fd2a8a5",
+    "s4": "95b901a9be71a11db2f0b5f656f0952915a0c3838fafa8e46f0bf5675bd54527",
+    "s5": "29c483a08413dd1159c9231c767d22b4355253776c11cd6ac1fd6286aa327477",
+    "s6": "38673123cc34cb5be04fbd26c1a149df7d18d2adc2937221123fbc79c8308d95",
+    "s7": "46d0b31ae1bfd2347befe820b2b71442fafa724354e9fb3836af929192f8e4d1",
+    "s8": "5f1a44b0fc4688ef69242b46b85666aefaf1d27e32404e14f4874b566bc15a1f",
+    "s9": "6b59708e5b47c987c440323356fb9dd0f2ec4438ce599455f755a5cf0772d5bb"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T04:04:57.620790+00:00",
+  "total": null
+}

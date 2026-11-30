@@ -1,12 +1,12 @@
-"""Draw the cold-build phase split before and after, and the row-selection lever.
+"""Draw the cold-build phase split before and after the axis-rule repair.
 
-    python make_figure.py <before-log> <after-log> <row-log> <output.svg>
+    python make_figure.py <before-log> <after-log> <device-log> <output.svg>
 
 Left panel: the wall inside each instrumented phase of one cold arm, taken from
 two arms of the same driver on the same device, so the only difference between
-the two bars is the revision under test. Right panel: the cost of one exact
-section tile when the packed kernel is asked for all nine moment rows or for
-the rows one lane actually reads, resolved from the kernel timing log.
+the two bars is the revision under test. Right panel: what one pair costs the
+packed kernel before and after the rule repair, at two pair counts, with the
+axis rule the pairs sit on named in the caption.
 """
 
 from __future__ import annotations
@@ -26,36 +26,12 @@ STYLE = Path.home() / ".config/matplotlib/stylelib/data-ink.mplstyle"
 SUBJECT = "#2e6f9e"
 POPULATION = "#929292"
 
-BATCH = re.compile(
-    r"SOLVE_BATCH name=(\S+) n=(\d+) segment=(\S+) lane=(\S+) "
-    r"sources=(\d+) target=(\d+) source_total=(\d+) tiles=(\d+) s=([\d.]+)"
-)
 PHASE = re.compile(r"^PHASE ([a-z_.]+) calls=(\d+) total_s=([\d.]+)", re.M)
-TIME = re.compile(r"^TIME (near|far) (nine|flux|conductor) seconds=([\d.]+)", re.M)
-
-
-def read_batches(path: Path) -> list[dict]:
-    """Return one row per solve batch, with its lane and pair shape."""
-    rows = []
-    for line in path.read_text(errors="replace").splitlines():
-        found = BATCH.search(line)
-        if found is None:
-            continue
-        name, ordinal, _segment, lane, sources, target, _total, tiles, seconds = (
-            found.groups()
-        )
-        rows.append(
-            {
-                "name": name,
-                "ordinal": int(ordinal),
-                "lane": lane,
-                "sources": int(sources),
-                "target": int(target),
-                "tiles": int(tiles),
-                "seconds": float(seconds),
-            }
-        )
-    return rows
+COST = re.compile(
+    r"^NEARRULE pairs=(\d+) near=(\d+) corners=(\d+) bitwise=(\w+) "
+    r"max_abs=(\S+) max_rel=(\S+) device_us_per_pair=([\d.]+)",
+    re.M,
+)
 
 
 def read_phases(path: Path) -> dict[str, float]:
@@ -68,21 +44,31 @@ def read_phases(path: Path) -> dict[str, float]:
 
 def build_split(path: Path) -> dict[str, float]:
     """Return the solution phases that make up the cold pre-fit build."""
-    rows = read_batches(path)
     phases = read_phases(path)
-    totals: dict[str, float] = {}
-    for row in rows:
-        totals[row["name"]] = totals.get(row["name"], 0.0) + row["seconds"]
-    grid = phases.get("plasmagrid.solve", totals.get("plasmagrid", 0.0))
-    wall = phases.get("plasmawall.solve", totals.get("plasmawall", 0.0))
-    build = phases.get("machine.total")
-    if build is None:
-        build = grid + wall
+    grid = phases["plasmagrid.solve"]
+    wall = phases["plasmawall.solve"]
+    build = phases["machine.total"]
     return {
-        "plasma-grid solve": grid,
+        "plasma grid solve": grid,
         "wall solve": wall,
         "rest of the build": max(build - grid - wall, 0.0),
     }
+
+
+def read_costs(path: Path) -> list[dict]:
+    """Return one row per kernel timing, in log order (an arm, then its pairs)."""
+    return [
+        {
+            "pairs": int(pairs),
+            "near": int(near),
+            "corners": int(corners),
+            "bitwise": bitwise == "True",
+            "us_per_pair": float(per_pair),
+        }
+        for pairs, near, corners, bitwise, _a, _r, per_pair in COST.findall(
+            path.read_text(errors="replace")
+        )
+    ]
 
 
 def same_device(before: Path, after: Path) -> bool:
@@ -102,7 +88,7 @@ def same_device(before: Path, after: Path) -> bool:
 
 def main(argv: list[str]) -> int:
     before_log, after_log = Path(argv[1]), Path(argv[2])
-    row_log, output = Path(argv[3]), Path(argv[4])
+    device_log, output = Path(argv[3]), Path(argv[4])
     plt.style.use(str(STYLE))
     before = build_split(before_log)
     after = build_split(after_log)
@@ -110,79 +96,75 @@ def main(argv: list[str]) -> int:
         raise SystemExit("the two arms were not measured on the same node and platform")
 
     figure, (left, right) = plt.subplots(
-        1, 2, figsize=(14, 7.2), gridspec_kw={"width_ratios": (1.25, 1.0)}
+        1, 2, figsize=(14, 7.2), gridspec_kw={"width_ratios": (1.15, 1.0)}
     )
 
     phases = list(before)
     position = np.arange(len(phases))
-    height = 0.36
+    height = 0.34
     left.barh(
-        position + height / 0.8,
-        [before[name] for name in phases],
+        position + height / 2 + 0.01,
+        [before[name] / 60.0 for name in phases],
         height=height,
         color=POPULATION,
-        label="all nine rows",
+        label="before repair",
     )
     left.barh(
-        position - height / 0.8,
-        [after[name] for name in phases],
+        position - height / 2 - 0.01,
+        [after[name] / 60.0 for name in phases],
         height=height,
         color=SUBJECT,
-        label="rows each lane reads",
+        label="after repair",
     )
     left.set_yticks(position, phases)
-    left.set_xlabel("wall [s]")
-    highest = max(max(before.values()), max(after.values()))
+    left.set_xlabel("wall [min]")
+    highest = max(max(before.values()), max(after.values())) / 60.0
     for index, name in enumerate(phases):
         for offset, values, colour in (
-            (height / 0.8, before, POPULATION),
-            (-height / 0.8, after, SUBJECT),
+            (height / 2 + 0.01, before, POPULATION),
+            (-height / 2 - 0.01, after, SUBJECT),
         ):
             left.text(
-                values[name] + 0.012 * highest,
+                values[name] / 60.0 + 0.015 * highest,
                 index + offset,
-                f"{values[name] / 60:.1f} min",
+                f"{values[name] / 60.0:.1f}",
                 va="center",
                 fontsize=13,
                 color=colour,
             )
-    left.set_xlim(0, 1.28 * highest)
+    left.set_xlim(0, 1.3 * highest)
     left.legend(frameon=False, loc="upper right")
 
-    times: dict[tuple[str, str], float] = {}
-    for distance, request, seconds in TIME.findall(row_log.read_text(errors="replace")):
-        times[distance, request] = 1000.0 * float(seconds)
-    requests = ["nine", "flux", "conductor"]
-    names = ["all nine rows", "flux rows", "Psi, Br, Bz"]
-    x = np.arange(len(requests))
+    costs = read_costs(device_log)
+    counts = sorted({row["pairs"] for row in costs})
+    halves = [[row for row in costs if row["pairs"] == count] for count in counts]
+    x = np.arange(len(counts))
     width = 0.34
-    near = [times.get(("near", request), 0.0) for request in requests]
-    far = [times.get(("far", request), 0.0) for request in requests]
-    right.bar(x - width / 2, near, width=width, color=SUBJECT, label="near")
-    right.bar(x + width / 2, far, width=width, color=POPULATION, label="far")
-    right.set_xticks(x, names)
-    right.set_ylabel("one tile [ms]")
+    for arm, colour, name, shift in (
+        (0, POPULATION, "before repair", -width / 2),
+        (1, SUBJECT, "after repair", width / 2),
+    ):
+        values = [rows[arm]["us_per_pair"] for rows in halves]
+        right.bar(x + shift, values, width=width, color=colour, label=name)
+        for index, value in enumerate(values):
+            right.text(
+                index + shift,
+                value + 0.03 * max(row["us_per_pair"] for row in costs),
+                f"{value:.1f}",
+                ha="center",
+                fontsize=13,
+                color=colour,
+            )
+    right.set_xticks(
+        x,
+        [
+            f"{count:,} pairs\n{rows[0]['near']} near"
+            for count, rows in zip(counts, halves, strict=True)
+        ],
+    )
+    right.set_ylabel("one pair [µs]")
+    right.set_ylim(0, 1.2 * max(row["us_per_pair"] for row in costs))
     right.legend(frameon=False, loc="upper right")
-    ceiling = max(near + far)
-    for index, value in enumerate(near):
-        right.text(
-            index - width / 2,
-            value + 0.03 * ceiling,
-            f"{value:.0f}",
-            ha="center",
-            fontsize=13,
-            color=SUBJECT,
-        )
-    for index, value in enumerate(far):
-        right.text(
-            index + width / 2,
-            value + 0.03 * ceiling,
-            f"{value:.0f}",
-            ha="center",
-            fontsize=13,
-            color=POPULATION,
-        )
-    right.set_ylim(0, 1.15 * ceiling)
 
     for axis in (left, right):
         axis.spines["top"].set_visible(False)
@@ -194,8 +176,7 @@ def main(argv: list[str]) -> int:
         f"FIGURE {output} "
         f"before_min={sum(before.values()) / 60:.2f} "
         f"after_min={sum(after.values()) / 60:.2f} "
-        f"near_nine_ms={times.get(('near', 'nine'), -1):.1f} "
-        f"far_conductor_ms={times.get(('far', 'conductor'), -1):.1f}"
+        f"costs={[row['us_per_pair'] for row in costs]}"
     )
     return 0
 

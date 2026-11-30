@@ -50,6 +50,16 @@
       "note": "s12 clause (1) now requires at least a factor of two fewer passes to tolerance on every case that took more than one pass (commit 95b229768)",
       "reason": "",
       "when": "2026-11-30T03:09:37.660011+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "95b2297687b21c286b5e4bf0329846a4b526b542",
+      "commit_basis": "edit",
+      "finding": "wiring-2",
+      "note": "the contract table now lists s10 to s13 with hours, reasoning, risk and waits, and the s5 row reads decision locked; plan-effort-hours set to 70 to match the rows (commit 95b229768)",
+      "reason": "",
+      "when": "2026-11-30T03:10:12.486098+00:00"
     }
   ],
   "responses": {
@@ -67,6 +77,15 @@
       "by": "",
       "reason": "s11 measures the per-pass contraction from its own short runs per knob on each case (TCV already measured at 96 passes with default and late arms), not from s10's 500-pass history; making s11 wait on s10 would serialise a diagnosis that needs none of s10's output",
       "when": "2026-11-30T03:09:06.502842+00:00"
+    },
+    "wiring-2": {
+      "action": "acted",
+      "by": "",
+      "commit": "95b2297687b21c286b5e4bf0329846a4b526b542",
+      "commit_basis": "edit",
+      "note": "the contract table now lists s10 to s13 with hours, reasoning, risk and waits, and the s5 row reads decision locked; plan-effort-hours set to 70 to match the rows (commit 95b229768)",
+      "reason": "",
+      "when": "2026-11-30T03:10:12.486098+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261129T131406616410-plan-review-of-inverse-equilibrium-baseline.json",

@@ -284,30 +284,29 @@ def uniform_bound():
 
 
 def rung_counts():
-    """Near-pair counts by rung; counts labelled because the axis is logarithmic."""
+    """Near-pair counts by rung on a linear ordinate, each count labelled."""
     figure, axis = plt.subplots(figsize=(WIDTH_INCHES, 5.0))
     colours = [NEUTRAL] + [SUBJECT] * (len(RUNGS) - 1)
-    axis.set_yscale("log")
-    bars = axis.bar(range(len(RUNGS)), PAIRS, color=colours, width=0.66, zorder=3)
-    for index, (bar, value) in enumerate(zip(bars, PAIRS)):
+    for x, (value, colour) in enumerate(zip(PAIRS, colours)):
+        axis.plot([x], [value], marker="o", markersize=9, color=colour, zorder=3)
         axis.annotate(
             f"{value:,}",
-            xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()),
-            xytext=(0, 5),
+            xy=(x, value),
+            xytext=(0, 10),
             textcoords="offset points",
             ha="center",
             va="bottom",
-            color="#333333" if index else NEUTRAL,
+            color="#333333" if x else NEUTRAL,
             fontsize=14,
         )
+    axis.set_yscale("linear")
+    axis.set_ylim(0.0, 1.06 * max(PAIRS))
+    axis.set_yticks([0, 20000, 40000, 60000])
+    axis.set_yticklabels(["0", "20,000", "40,000", "60,000"])
     axis.set_xticks(range(len(RUNGS)))
     axis.set_xticklabels([str(rung) for rung in RUNGS])
     axis.set_xlabel("quadrature nodes on a regular-near pair", fontsize=16)
     axis.set_ylabel("near pairs [count]", fontsize=16)
-    axis.set_ylim(10, 2.0e5)
-    axis.set_yticks([10, 100, 1000, 10000, 100000])
-    axis.set_yticklabels(["10", "100", "1,000", "10,000", "100,000"])
-    axis.minorticks_off()
     axis.set_xlim(-0.7, len(RUNGS) - 0.3)
     axis.tick_params(labelsize=14)
     for spine in ("top", "right"):

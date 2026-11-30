@@ -199,9 +199,10 @@
     <img src="/nova/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/near-pair-nodes-compact-shell.svg"
          alt="Regular-near pairs per quadrature node count on the compact 40 mm shell">
     <figcaption>Regular-near pairs by the node count the repaired rule selects,
-    on the compact 40&nbsp;mm shell (228 cells, 76&thinsp;412 pairs, log
-    ordinate). The grey bar is the delivered single count, 76&thinsp;054 pairs;
-    the coloured bars are the 358 pairs the repaired rule raises. 64 pairs reach
+    on the compact 40&nbsp;mm shell (228 cells, 76&thinsp;412 pairs, linear
+    ordinate, every count labelled). The grey point is the delivered single
+    count, 76&thinsp;054 pairs; the coloured points are the 358 pairs the
+    repaired rule raises. 64 pairs reach
     the 256-node rung and 48 ask for more than the ladder holds.</figcaption>
   </figure>
 
@@ -311,9 +312,17 @@
   <code>1e-9</code>, wide enough to survive the family drift measured at
   <code>8.48&nbsp;&times;&nbsp;10<sup>&minus;12</sup></code> and narrow enough
   that the rule distance, <code>1.93&nbsp;&times;&nbsp;10<sup>&minus;7</sup></code>,
-  breaks it by four orders. No tolerance changed: the <code>1e-12</code> bar is
-  where it was, and the <code>1e-9</code> bar is a new bound on a quantity that
-  was previously not asserted at all.</p>
+  breaks it by four orders.</p>
+  <p>One bar moved, and it is the record's: the comparison against the stored
+  pin record went from <code>1e-12</code> to <code>1e-9</code>. A stored record
+  is bound to the CPU family that wrote it, and the drift measured between two
+  families is <code>8.48&nbsp;&times;&nbsp;10<sup>&minus;12</sup></code>, so a
+  <code>1e-12</code> bar on it fails on hardware the record was never written
+  for; <code>1e-9</code> clears the drift while the rule distance,
+  <code>1.93&nbsp;&times;&nbsp;10<sup>&minus;7</sup></code>, still breaks it by
+  two hundred times. The in-process comparison keeps the <code>1e-12</code> bar
+  it always had, because both sides of it are assembled on the same machine and
+  read bit-identical. No other tolerance, material law or solve moved.</p>
   <p>The commit that carries the change states both distances from the
   order-96 reference in its body, so a reader can re-derive the record's bar
   from the facts rather than take it.</p>

@@ -25,7 +25,30 @@
   "plan_slug": "inverse-equilibrium-baseline",
   "plan_version": 150,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "54661b8d2e9559ce4e5ae7b3743ee91b75455a04",
+      "commit_basis": "edit",
+      "finding": "single_goal-1",
+      "note": "split: s13 now covers only the cached second launch (cause of the miss, cached launch within 10 min, identical cached state, stale build refused) with its cache-disabled control; new s14 makes the cold build linear with its own control (repair reverted returns the exponent near 2); s10 waits on both (commit 54661b8d2)",
+      "reason": "",
+      "when": "2026-11-30T04:09:13.340273+00:00"
+    }
+  ],
+  "responses": {
+    "single_goal-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "54661b8d2e9559ce4e5ae7b3743ee91b75455a04",
+      "commit_basis": "edit",
+      "note": "split: s13 now covers only the cached second launch (cause of the miss, cached launch within 10 min, identical cached state, stale build refused) with its cache-disabled control; new s14 makes the cold build linear with its own control (repair reverted returns the exponent near 2); s10 waits on both (commit 54661b8d2)",
+      "reason": "",
+      "when": "2026-11-30T04:09:13.340273+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261130T033848563037-plan-review-of-inverse-equilibrium-baseline.json",
   "review_run_id": "r-20261130T033848563037-plan-review-of-inverse-equilibrium-baseline",
   "reviewed_blob_sha": "427d9fc26736481fb62565e343b3e481442cb582",
   "rubric": "content",

@@ -4,6 +4,15 @@
   "added_failure_ids": [],
   "completed_at": "2026-11-30T03:13:14.803Z",
   "dispatched_at": "2026-11-30T03:04:08Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-11-30T03:14:45.392438+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261122T143935246475-one-ids-seam-s4",
+      "section": "\u00a74"
+    }
+  },
   "findings": [
     {
       "file": "packages/nova-ingest/tests/test_diiid_description_identity.py",

@@ -1,27 +1,29 @@
 <section id="cold-build-linear-record">
-<h2>The cold pre-fit build's wall is the quadrature rule its plasma lane lands on</h2>
-<p>The stored MAST-U case's cold pre-fit build reaches its first fit pass by building the
-conductors and the 367-cell plasma mesh, coupling every plasma filament to every source
-through the exact polygonal-section kernel, and assembling the forward operator.
-<strong>On one P100 the build takes 57.9&nbsp;min, and the plasma-grid solve is 45.8&nbsp;min
-of it: 79&nbsp;% of the whole build. The wall solve is a further 7.8&nbsp;min, and every
-other phase of the build together is under 4.3&nbsp;min.</strong> What the dominant phase
-spends its time on is the axis rule the kernel picks for a block of pairs, not the tiling
-and not the operator assembly.</p>
+<h2>The cold pre-fit build spends 79 % of its wall in the plasma-grid solve, and the rule repair reaches 9 % of it</h2>
+<p>The stored MAST-U case's cold pre-fit build builds the conductors and the 367-cell plasma
+mesh, couples every target to every source through the exact polygonal-section kernel, and
+assembles the forward operator. <strong>On one P100 the build takes 57.9&nbsp;min and the
+plasma-grid solve is 45.8&nbsp;min of it, 79&nbsp;% of the whole build.</strong> Within that
+solve <strong>the conductor lane carries 2,405&nbsp;s of the 2,747&nbsp;s and the plasma lane
+is <em>not</em> the cost</strong> — 118 batches against 2. The pairing of the two quadrature
+rules is a real defect and it is repaired here, but on this build it reaches 9&nbsp;% of the
+dominant phase, so the two solve phases still land at 50.6&nbsp;min rather than the
+30&nbsp;min target.</p>
 
 <h3>Phase split on one device</h3>
 <table>
 <tr><th>phase</th><th>calls</th><th>wall</th><th>share of the build</th><th>what it is</th></tr>
-<tr><td><code>plasmagrid.solve</code></td><td>1</td><td>2750.5 s</td><td>79.1 %</td><td>exact polygonal-section coupling of the source set onto the 367 cell centres and the 1,350 unique pre-clip cell vertices</td></tr>
+<tr><td><code>plasmagrid.solve</code></td><td>1</td><td>2750.5 s</td><td>79.1 %</td><td>exact polygonal-section coupling of the 29,559 sources onto the 367 cell centres and the 1,350 pre-clip cell vertices</td></tr>
+<tr><td>&nbsp;&nbsp;— conductor lane</td><td>118</td><td>2404.9 s</td><td>69.2 %</td><td>500 sources per batch, 367 targets, 130 tiles per batch</td></tr>
+<tr><td>&nbsp;&nbsp;— plasma lane</td><td>2</td><td>342.3 s</td><td>9.8 %</td><td>grid onto itself (367×367) and onto the vertices (1,350 targets)</td></tr>
 <tr><td><code>plasmawall.solve</code></td><td>1</td><td>470.4 s</td><td>13.5 %</td><td>the same sources onto the 294 first-wall nodes</td></tr>
-<tr><td>insertion</td><td>2,524</td><td>45.1 s</td><td>1.3 %</td><td><code>FrameLink.insert</code> over the whole build; the multipoint sort is already linear</td></tr>
+<tr><td>insertion</td><td>2,524</td><td>45.1 s</td><td>1.3 %</td><td><code>FrameLink.insert</code>; the multipoint sort is already linear</td></tr>
 <tr><td>operator assembly</td><td>1</td><td>1.4 s</td><td>&lt; 0.1 %</td><td><code>forward_operator</code> consumes the solved arrays and performs no second solve</td></tr>
-<tr><td colspan="2"><code>machine.build_machine</code></td><td>3476.7 s</td><td>100 %</td><td>the build; <code>machine.total</code> adds 1.8 s of framing</td></tr>
+<tr><td colspan="2"><code>machine.build_machine</code></td><td>3476.7 s</td><td>100 %</td><td>the build</td></tr>
 </table>
 <p>Compilation is inside those phases, not beside them: 2,615 JIT events account for
-496.8&nbsp;s, spent tracing and lowering the first batch of each program. A cold arm pays it
-in-process, because the persistent compilation cache root is read-only inside the worker
-fence.</p>
+496.8&nbsp;s. A cold arm pays it in-process, because the persistent compilation cache root is
+read-only inside the worker fence.</p>
 <p>The <code>point</code> (447.5&nbsp;s over 10 calls), <code>probe</code> (160.8&nbsp;s over 5)
 and <code>poloidal_flux_loop</code> (47.2&nbsp;s over 5) batches are <em>not</em> build phases.
 They run in the fit pass that follows the build, which takes 675.3&nbsp;s to reach its
@@ -30,17 +32,14 @@ They run in the fit pass that follows the build, which takes 675.3&nbsp;s to rea
 <h3>The rule a block of pairs is evaluated with</h3>
 <p>The exact-section kernel integrates each pair's flux moments over the section's signed
 edge fan under one of two tensor rules: a graded 64×128 rule (8,192 nodes) for a pair whose
-target lies within sixteen section extents of the section centre, and a 12×12 rule (144
-nodes) otherwise. The reference pair loop picks the rule once per pair. The array path,
-which is what a device runs, walks its pairs in blocks of 128 and holds one rule per block
-so that every block keeps one compiled shape: it takes the graded rule whenever <em>any</em>
-pair in the block is near.</p>
-<p>That is what separates the two lanes of one solve. A plasma lane couples the grid to the
-plasma filaments themselves, and neighbouring cells sit close enough to each other that a
-block of 128 pairs almost always contains one that is near, so the whole lane pays the
-graded rule. A conductor lane's sections are far from the grid, its blocks are uniformly
-far, and it pays the 12×12 rule. The two lanes' walls are the same pair count times
-different rules.</p>
+target lies near the section centre, and a 12×12 rule (144 nodes) otherwise. The reference
+pair loop picks the rule once per pair. The array path, which is what a device runs, walks
+its pairs in blocks of 128 and holds one rule per block so that every block keeps one
+compiled shape: it takes the graded rule whenever <em>any</em> pair in the block is near.</p>
+<p>So a block that mixes the two populations charges every one of its pairs the graded rule.
+A lane whose blocks are uniformly far pays the cheap rule already; a lane whose blocks are
+uniformly near pays the graded rule and is entitled to it. The waste is the mixed block, and
+that is what the repair below removes.</p>
 
 <h3>The repair</h3>
 <p>Partition the pairs by their own rule before chunking, then index into that order and
@@ -51,10 +50,25 @@ scatters it: <strong>16.57&nbsp;→&nbsp;2.01&nbsp;µs per pair over 4,000 pairs
 15.28&nbsp;→&nbsp;1.33&nbsp;µs per pair over 16,384.</strong> The companion test asserts the
 property directly: a far pair's rows in a list that also holds nearby pairs are bitwise
 equal to the same rows evaluated alone, which the unpartitioned block cannot deliver.</p>
-<p>Per-pair cost also rises with the padded corner count — 75.3, 231.4, 674.7 and
-2,217.8&nbsp;µs per pair over the same 230,400 pairs at 6, 20, 60 and 200 corners — so the
-two factors act together. This repair addresses the rule; the corner count is set by the
-clipped geometry and is not changed by it.</p>
+
+<h3>What the repair reaches on the real build</h3>
+<figure>
+<img src="/nova/figures/inverse-equilibrium-baseline/cold-build-linear/cold-build-phases.svg"
+ alt="Left: the plasma-grid solve falls from 45.8 to 42.2 minutes and the wall solve is
+ unchanged at 7.8 against 8.3; right: one pair costs 16.6 against 2.0 microseconds at 4,000
+ pairs and 15.3 against 1.3 at 16,384.">
+<figcaption>Left: the two solve phases of the same cold arm on one P100, before and after the
+rule-pairing repair. Right: per-pair cost of the packed kernel on a list with a scattered
+near minority, which is the population a mixed block wastes.</figcaption>
+</figure>
+<p><strong>The plasma-grid solve falls from 45.8 to 42.2&nbsp;min, a factor of 1.09, and the
+wall solve is unchanged (7.8 against 8.3&nbsp;min).</strong> The reason the kernel's factor
+of eight does not become a build factor of eight is measured, not inferred: the plasma lane
+is only 342&nbsp;s of the dominant phase and was already uniformly near, so it gains nothing
+(342.3 → 340.8&nbsp;s), while the conductor lane gains 9&nbsp;% (2404.9 → 2192.6&nbsp;s). The
+remaining 91&nbsp;% of the dominant phase is pairs the kernel's own criterion admits as near,
+and they are entitled to the graded rule. Cutting them would mean changing the rule's node
+count, which is an accuracy decision and not this measurement's to make.</p>
 
 <h3>What the repair changes in the operator</h3>
 <p>A far pair that shared a block with a near one moves from the graded rule to the 12×12
@@ -69,10 +83,13 @@ need it, and the pre-repair device path was the one departing from the reference
 <h3>Arms</h3>
 <table>
 <tr><th>arm</th><th>device</th><th>revision</th><th>log</th><th>result</th></tr>
-<tr><td>phase split, before repair</td><td>P100 ×1</td><td><code>fe0cbc002</code></td><td><code>phase-before2.log</code></td><td>build 3476.7 s, first fit pass at 675.3 s, driver total 4287.9 s</td></tr>
+<tr><td>phase split, before repair</td><td>P100 ×1</td><td><code>fe0cbc002</code></td><td><code>phase-before2.log</code></td><td>build 3476.7 s, grid 2750.5 s, wall 470.4 s, first fit pass at 675.3 s</td></tr>
 <tr><td>axis-rule cost, both kernels</td><td>P100 ×1</td><td><code>1045f946d</code></td><td><code>near-rule-device.log</code></td><td>16.57 → 2.01 µs per pair (4,000); 15.28 → 1.33 (16,384)</td></tr>
 <tr><td>corner-count scaling</td><td>P100 ×1</td><td><code>1045f946d</code></td><td><code>edge-scaling.log</code></td><td>75.3 → 2,217.8 µs per pair, 6 → 200 corners</td></tr>
+<tr><td>cold build, repaired</td><td>P100 ×1</td><td><code>abb2f6ee7</code></td><td><code>phase-after3.log</code></td><td>grid 2533.4 s (conductor 2192.6, plasma 340.8), wall 499.5 s; cut short by its own 3,600 s bound inside the fit pass</td></tr>
 </table>
 <p>Every arm ran cold: a private <code>TMPDIR</code> and <code>XDG_DATA_HOME</code> per job, so
-no fixture-machine cache and no persistent compilation cache entry is reused between arms.</p>
+no fixture-machine cache and no persistent compilation cache entry is reused between arms.
+The repaired arm's phase totals are summed from its per-batch lines because its bound cut it
+short before the summary; on the before arm, which printed both, the two agree to 0.1&nbsp;%.</p>
 </section>

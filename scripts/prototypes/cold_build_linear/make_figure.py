@@ -27,6 +27,9 @@ SUBJECT = "#2e6f9e"
 POPULATION = "#929292"
 
 PHASE = re.compile(r"^PHASE ([a-z_.]+) calls=(\d+) total_s=([\d.]+)", re.M)
+BATCH = re.compile(
+    r"SOLVE_BATCH name=(?P<name>\S+) .*?tiles=(?P<tiles>\d+) s=(?P<seconds>[\d.]+)"
+)
 COST = re.compile(
     r"^NEARRULE pairs=(\d+) near=(\d+) corners=(\d+) bitwise=(\w+) "
     r"max_abs=(\S+) max_rel=(\S+) device_us_per_pair=([\d.]+)",
@@ -35,23 +38,29 @@ COST = re.compile(
 
 
 def read_phases(path: Path) -> dict[str, float]:
-    """Return each instrumented phase's total wall in seconds."""
-    return {
-        name: float(seconds)
-        for name, _calls, seconds in PHASE.findall(path.read_text(errors="replace"))
-    }
+    """Return each instrumented phase's total wall in seconds.
+
+    An arm its own bound cut short never reaches the phase summary, so its
+    per-batch lines are summed instead.  Where an arm prints both, the two
+    agree to 0.1 percent.
+    """
+    text = path.read_text(errors="replace")
+    phases = {name: float(seconds) for name, _calls, seconds in PHASE.findall(text)}
+    summed: dict[str, float] = {}
+    for match in BATCH.finditer(text):
+        key = f"{match['name']}.solve"
+        summed[key] = summed.get(key, 0.0) + float(match["seconds"])
+    for key, seconds in summed.items():
+        phases.setdefault(key, seconds)
+    return phases
 
 
 def build_split(path: Path) -> dict[str, float]:
-    """Return the solution phases that make up the cold pre-fit build."""
+    """Return the two solve phases that carry the cold pre-fit build."""
     phases = read_phases(path)
-    grid = phases["plasmagrid.solve"]
-    wall = phases["plasmawall.solve"]
-    build = phases["machine.total"]
     return {
-        "plasma grid solve": grid,
-        "wall solve": wall,
-        "rest of the build": max(build - grid - wall, 0.0),
+        "plasma grid solve": phases["plasmagrid.solve"],
+        "wall solve": phases["plasmawall.solve"],
     }
 
 

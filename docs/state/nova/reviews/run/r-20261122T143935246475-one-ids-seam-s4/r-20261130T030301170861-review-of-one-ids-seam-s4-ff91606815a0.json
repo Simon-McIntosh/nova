@@ -11,6 +11,13 @@
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261122T143935246475-one-ids-seam-s4",
       "section": "\u00a74"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-11-30T03:14:45.392438+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261122T143935246475-one-ids-seam-s4",
+      "section": "\u00a74"
     }
   },
   "findings": [

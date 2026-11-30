@@ -11,8 +11,10 @@
 #
 # usage: run_job.sh OUTPUT_DIRECTORY
 #
-# The cache root is a private directory on the shared store, never the pinned
-# root every lane serves.
+# Every cache directory this job creates lives under one job-local directory
+# removed by a trap on exit, never under shared storage and never the pinned
+# root a lane serves: a removal or rename under shared storage is forbidden
+# here, and a private root there was itself the hazard.
 
 set -uo pipefail
 
@@ -22,9 +24,10 @@ readonly REPO="$(realpath -e -- "${HERE}/../../..")"
 readonly LANE="${REPO}/scripts/h200_test_lane"
 readonly DRIVER="${HERE}/measure.py"
 readonly PYTHON=/home/ITER/mcintos/Code/nova/.venv/bin/python
-readonly CACHE_PARENT="${NOVA_CACHED_POINT_ROOT:-/work/projects/imas_gpu/sophelio/jax-cache/cached-point-program}"
+readonly JOB_DIRECTORY="$(mktemp -d "/tmp/${USER}-${SLURM_JOB_ID:-$$}-XXXX")"
+trap 'rm -rf -- "${JOB_DIRECTORY}"' EXIT
+readonly CACHE_PARENT="${NOVA_CACHED_POINT_ROOT:-${JOB_DIRECTORY}/cached-point-program}"
 readonly SERVED="${CACHE_PARENT}/served"
-readonly CONTROL="${CACHE_PARENT}/control"
 readonly ORACLE=/home/ITER/mcintos/.local/share/nova/0.11.0
 readonly REVISION="$(git -C "${REPO}" rev-parse HEAD)"
 readonly ARMS="${NOVA_CACHED_POINT_ARMS:-row-132 census-250 census-500 census-2132}"
@@ -57,6 +60,7 @@ printf 'NODE=%s\n' "$(hostname)"
 printf 'PARTITION=%s\n' "${SLURM_JOB_PARTITION:-unknown}"
 printf 'REVISION=%s\n' "${REVISION}"
 printf 'OUT=%s\n' "${OUT}"
+printf 'JOB_DIRECTORY=%s\n' "${JOB_DIRECTORY}"
 printf 'CACHE_PARENT=%s\n' "${CACHE_PARENT}"
 "${PYTHON}" -c 'import jax; print("DEVICES=%s" % [d.device_kind for d in jax.devices()])' 2>&1 | tail -1
 printf '\n'
@@ -64,12 +68,12 @@ printf '\n'
 status=0
 
 # (a) The control: an empty cache root must record misses and exit nonzero, so a
-# cold start cannot pass for a warm load. A fresh empty root per arm keeps the
-# first compile of each arm a miss.
+# cold start cannot pass for a warm load. Each arm gets its own never-reused
+# directory under the job-local parent, so the first compile is a miss without
+# any removal.
 for arm in ${ARMS}; do
-  rm -rf -- "${CONTROL}"
-  mkdir -p -- "${CONTROL}"
-  export NOVA_COMPILATION_CACHE_ROOT="${CONTROL}"
+  export NOVA_COMPILATION_CACHE_ROOT="${CACHE_PARENT}/control-${arm}"
+  mkdir -p -- "${NOVA_COMPILATION_CACHE_ROOT}"
   export NOVA_CACHE_MISS_BUDGET=0
   unset NOVA_CACHE_PREWARM_RUN
   run_log "${OUT}/control-${arm}.log" "${PYTHON}" "${DRIVER}" measure \

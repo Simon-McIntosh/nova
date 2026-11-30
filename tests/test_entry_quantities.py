@@ -348,3 +348,18 @@ def test_absence_read_as_zero_fails_an_absence_assertion(pf_active):
     element = pf_active.coil[0].element[0]
     with pytest.raises(AssertionError):
         assert zero_reader(element) is None
+
+
+def test_elements_that_agree_on_their_interval_state_one(pf_active):
+    """Two elements carrying the same interval are the ordinary multi-element coil.
+
+    Each element read builds its own interval object, so the agreement is between
+    equal values and not between the same object.
+    """
+
+    interval = Uncertainty(lower=13.0, upper=15.0, unit="turn")
+    pf_active.coil[0].element.resize(2)
+    for element in pf_active.coil[0].element:
+        write_turn_uncertainty(element, value=14, uncertainty=interval)
+
+    assert read_turn_uncertainties(pf_active) == {"p1_lower": interval}

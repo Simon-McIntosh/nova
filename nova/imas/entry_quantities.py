@@ -193,13 +193,17 @@ def read_turn_uncertainties(pf_active: Any) -> dict[str, Uncertainty] | None:
     The count is one statement about a conductor, so a coil's elements carry the
     same interval; a coil whose elements disagree is an entry that cannot say what
     its own interval is, and that is reported rather than resolved by picking one.
+
+    Intervals are compared by value: each element read builds its own
+    :class:`Uncertainty`, so an interval two elements agree on is two equal
+    objects, and identity would report that agreement as a disagreement.
     """
 
     intervals: dict[str, Uncertainty] = {}
     for coil in pf_active.coil:
         name = str(coil.name)
         found = {
-            id(interval): interval
+            interval
             for element in coil.element
             if (interval := read_turn_uncertainty(element)) is not None
         }
@@ -210,7 +214,7 @@ def read_turn_uncertainties(pf_active: Any) -> dict[str, Uncertainty] | None:
                 f"coil {name!r} carries {len(found)} different turn intervals across "
                 "its elements, so it does not state one"
             )
-        intervals[name] = next(iter(found.values()))
+        intervals[name] = next(iter(found))
     return intervals or None
 
 

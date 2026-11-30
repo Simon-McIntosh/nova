@@ -184,7 +184,7 @@ def test_stored_case_identity_is_stable_and_tracks_the_description():
 
 
 def test_a_changed_reference_array_moves_the_store_key():
-    """Reference content regenerated at another revision never reads the earlier build."""
+    """Content regenerated at another revision never reads the earlier build."""
     case = owner.require_reference()
 
     reference = owner.machine_cache_identity(case, CELLS, passive=False)

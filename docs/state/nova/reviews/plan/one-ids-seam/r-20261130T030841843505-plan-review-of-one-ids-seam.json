@@ -33,7 +33,30 @@
   "plan_slug": "one-ids-seam",
   "plan_version": 22,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "789371a2a5e7f847e934e4682ad8d7a235bf8bf0",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "Plan v24: \u00a78 drops the prescribed module split and states the endpoint (nothing the four depend on reads a machine source, so \u00a73 moves only authoring); how reading and authoring separate is the node's choice.",
+      "reason": "",
+      "when": "2026-11-30T03:22:19.107727+00:00"
+    }
+  ],
+  "responses": {
+    "reasoning-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "789371a2a5e7f847e934e4682ad8d7a235bf8bf0",
+      "commit_basis": "edit",
+      "note": "Plan v24: \u00a78 drops the prescribed module split and states the endpoint (nothing the four depend on reads a machine source, so \u00a73 moves only authoring); how reading and authoring separate is the node's choice.",
+      "reason": "",
+      "when": "2026-11-30T03:22:19.107727+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261130T030841843505-plan-review-of-one-ids-seam.json",
   "review_run_id": "r-20261130T030841843505-plan-review-of-one-ids-seam",
   "reviewed_blob_sha": "7df81aac3c296db2798eebf9c46879dda2c9a63d",
   "rubric": "content",

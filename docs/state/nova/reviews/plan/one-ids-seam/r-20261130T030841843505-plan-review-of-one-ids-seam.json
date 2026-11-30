@@ -53,6 +53,16 @@
       "note": "Plan v24: \u00a79's first clause splits fielded quantities (equal to the payload value for value) from fieldless ones (named in the record, read absent), and places unmeasured channels in validity flags and applied acquisition scales in ids_properties.provenance.",
       "reason": "",
       "when": "2026-11-30T03:22:44.111177+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "789371a2a5e7f847e934e4682ad8d7a235bf8bf0",
+      "commit_basis": "edit",
+      "finding": "done_when-2",
+      "note": "Plan v24: \u00a78's absent case now requires each module's returned result to carry the list of quantities it lacked, which the test asserts.",
+      "reason": "",
+      "when": "2026-11-30T03:23:11.701522+00:00"
     }
   ],
   "responses": {
@@ -64,6 +74,15 @@
       "note": "Plan v24: \u00a79's first clause splits fielded quantities (equal to the payload value for value) from fieldless ones (named in the record, read absent), and places unmeasured channels in validity flags and applied acquisition scales in ids_properties.provenance.",
       "reason": "",
       "when": "2026-11-30T03:22:44.111177+00:00"
+    },
+    "done_when-2": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "789371a2a5e7f847e934e4682ad8d7a235bf8bf0",
+      "commit_basis": "edit",
+      "note": "Plan v24: \u00a78's absent case now requires each module's returned result to carry the list of quantities it lacked, which the test asserts.",
+      "reason": "",
+      "when": "2026-11-30T03:23:11.701522+00:00"
     },
     "reasoning-1": {
       "action": "acted",

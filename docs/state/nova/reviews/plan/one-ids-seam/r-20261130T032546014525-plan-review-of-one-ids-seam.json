@@ -1,0 +1,120 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T03:36:39.592Z",
+  "dispatched_at": "2026-11-30T03:26:31Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:134",
+      "id": "wiring-1",
+      "reason": "the \u00a79 node either reimplements MAST authoring in the member (violating \u00a73's single-author rule) or imports nova's still-in-nova authoring, which \u00a73 must then unpick with no clause saying so.",
+      "text": "\u00a79 depends only on s4 yet its done-when (line 135) requires the ingest member to write MAST turn-uncertainty and corrected-solve-input quantities into the 21978 entry, while MAST authoring reaches the member only in \u00a73, which is gated behind \u00a78 behind \u00a79; the plan states no route by which the member obtains the MAST description payload before \u00a73, and \u00a73's \"exactly one module in the tree authors the MAST description IDSs\" forbids a second author in the member",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:84",
+      "id": "done_when-1",
+      "reason": "add packages/nova-ingest to both scans, otherwise \u00a73/\u00a74 close on a gate that never inspects the consumer most likely to hold the moved names.",
+      "text": "\u00a73's (and \u00a74's, line 94) closing clause \"No consumer in apps/, scripts/, benchmarks/, tests/ or imas-ambix is left importing a moved name\" omits packages/nova-ingest, which may import a name the census moves there, so the clause can pass while the member import dangles",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:91",
+      "id": "anchors_resolve-1",
+      "reason": "the move already landed, so the stale path costs a reader one lookup but sends no node down a wrong path; \u00a74 should be marked done rather than edited.",
+      "text": "\u00a74 (\"nova/scripts/diiid_machine_artifact.py ... moves into the member\") and \u00a71's done-when example (line 64) cite a path that \u00a74's own landing has already moved to packages/nova-ingest/nova_ingest/diiid_machine_artifact.py, so the anchor resolves to nothing at head",
+      "type": "anchors_resolve",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "789371a2a5e7f847e934e4682ad8d7a235bf8bf0",
+  "plan_fingerprint": "e1d67782f0ca560897324fc5ee283b20824b5f1d11444098c80bf0a6a6d5693a",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 24,
+  "project": "nova",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "ca1db7f8caab13153c9a19e1b29748bf52e5de5d",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "Plan v25: \u00a79 has each machine's current author write the quantities: the member for DIII-D, and the MAST authoring in nova, which \u00a73 moves whole with the writes inside it. So the s4 dependency is complete and the tree never holds a second MAST author.",
+      "reason": "",
+      "when": "2026-11-30T03:44:42.090267+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "ca1db7f8caab13153c9a19e1b29748bf52e5de5d",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "Plan v25: \u00a73's consumer scan adds packages/nova-ingest. For \u00a74, checked at the merged head: packages/nova-ingest names the six removed DIII-D modules only as forbidden names in its seam test, and imports none.",
+      "reason": "",
+      "when": "2026-11-30T03:45:02.432872+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "finding": "anchors_resolve-1",
+      "reason": "\u00a74 is merged (d4b536381) and its landing beat declares it done; the cited path records what moved, and rewriting a landed section's text would rewrite history",
+      "when": "2026-11-30T03:45:19.467595+00:00"
+    }
+  ],
+  "responses": {
+    "anchors_resolve-1": {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "reason": "\u00a74 is merged (d4b536381) and its landing beat declares it done; the cited path records what moved, and rewriting a landed section's text would rewrite history",
+      "when": "2026-11-30T03:45:19.467595+00:00"
+    },
+    "done_when-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "ca1db7f8caab13153c9a19e1b29748bf52e5de5d",
+      "commit_basis": "edit",
+      "note": "Plan v25: \u00a73's consumer scan adds packages/nova-ingest. For \u00a74, checked at the merged head: packages/nova-ingest names the six removed DIII-D modules only as forbidden names in its seam test, and imports none.",
+      "reason": "",
+      "when": "2026-11-30T03:45:02.432872+00:00"
+    },
+    "wiring-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "ca1db7f8caab13153c9a19e1b29748bf52e5de5d",
+      "commit_basis": "edit",
+      "note": "Plan v25: \u00a79 has each machine's current author write the quantities: the member for DIII-D, and the MAST authoring in nova, which \u00a73 moves whole with the writes inside it. So the s4 dependency is complete and the tree never holds a second MAST author.",
+      "reason": "",
+      "when": "2026-11-30T03:44:42.090267+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/nova/plan-one-ids-seam.v24.json",
+  "review_run_id": "r-20261130T032546014525-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "8e92a2ddc1a96cfd066484f7a46a93bdaee4ec64",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 \u00a74 and \u00a71 cite nova/scripts/diiid_machine_artifact.py, which \u00a74's own landing already moved into packages/nova-ingest/nova_ingest/, so the cited path no longer resolves at head; every other cited file, test, evidence fragment (incl. flux-function-sign.html, one-ids-seam-s3.html, one-ids-seam-s8.html) and extensionless href resolves, with the extensionless evidence hrefs resolving as `<path>.html`.",
+    "done_when": "a finding \u2014 \u00a73's and \u00a74's closing scan enumerates apps/, scripts/, benchmarks/, tests/ and imas-ambix but omits packages/nova-ingest, the one consumer that may import a moved name, so the clause passes while the member can break at run.",
+    "evidence_paths": "pass \u2014 every cited record sits under docs/evidence/fragments/{one-ids-seam,dd-cocos-ingest}/, docs/research/ or docs/figures/, all in-tree durable paths; no session scratchpad or node-local temporary path appears.",
+    "naming": "pass \u2014 the sections name code by what it does and require the moved modules to carry no machine name and the research record to drop machine names; the one tracker id (f-ddc-006) appears only as plan prose, not in any symbol or comment the plan would land.",
+    "reasoning": "pass \u2014 each section's stated root cause matches its cited evidence (the five unreached modules exist and are unimported; convention.py does import nova_cocos and states p\u2032 = \u2212dp/d\u03a6 with the \u22122\u03c0 current density \u00a77 quotes; DINA 105014/1 and 105013/1 are refused today as \u00a75 claims; the s8 fragment's 4117-line measurement and 21978 shot match), each endpoint is a record or figure obtainable from the described system, and no section prescribes an implementation formula or a function to call.",
+    "single_goal": "pass \u2014 each section heading names one deliverable (the census; delete unreached; MAST move; DIII-D move; one convention; the seam guard; the flux-function sign owner; the four-module generalisation; optional quantities), and each is closable on one verdict.",
+    "wiring": "a finding \u2014 \u00a79's declared depends-on (s4 only) does not put MAST authoring in the ingest member, yet \u00a79's done-when requires the member to write MAST turn-uncertainty and corrected-solve-input quantities; MAST authoring reaches the member only in \u00a73, which is gated behind \u00a78, which is gated behind \u00a79, so the real \u00a79\u2192\u00a73 input is unrepresentable in the DAG as declared."
+  },
+  "section_digests": {
+    "_document": "7086a84ad417e8e202a4c76a60bdeaf32d5727a931ace331c5297b585895def8",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "d3a14ce3055a9ef3ed010477050d86646096e933c0f989b6a122d7e68878a934",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "7047ae78b112c700a41facc69ef9ce80b9d99ba08997f8289cf312f5f9210b6e",
+    "s6": "e8683fc2c1f7e0c827c6e7825b90a3907be409c0ebb99a64c29d956ee77e81d3",
+    "s7": "953227931f58fcac68dba80d7a089238e98ad7483629eed3a39e52c94effb2fa",
+    "s8": "8b76e80d663d680585734c3c122ad161610295d0b31eab9b18568d399d9a75cb",
+    "s9": "320bbc86845333d2d19ef8dca281ac92d7fdb0ecd653f5b7e2f982df2d3a37ed"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T03:44:27.665491+00:00",
+  "total": null
+}

@@ -105,6 +105,25 @@ def iron_problem(outline):
     return region, b_field, permeability, limb
 
 
+def fill_fraction(outline, region):
+    """Return the toroidal iron fraction of each solved cell.
+
+    The stored outline smears six discrete limbs and two pairs of arms into
+    axisymmetric rings; ``outline.fill`` restores each region's own toroidal
+    area fraction at the cell centroid, which is the material's fill. Without
+    it the solved limbs carry a full torus of iron at the limb section, seven
+    times the machine's, and over-shield by that factor.
+    """
+    def fill(centroids):
+        centroids = np.asarray(centroids, dtype=float)
+        values = outline.fill(centroids)
+        if not np.all(np.isfinite(values)):
+            raise ValueError("the fill fraction is not finite")
+        return values
+
+    return fill
+
+
 def probe_points(diagnostics):
     return np.array(
         [
@@ -138,7 +157,16 @@ def rmse(prediction, measured):
     return float(np.sqrt(np.mean((np.asarray(measured) - prediction) ** 2)))
 
 
-def solve(label, region, b_field, permeability, tolerance, max_iterations):
+def solve(
+    label,
+    region,
+    b_field,
+    permeability,
+    fill,
+    cross,
+    tolerance,
+    max_iterations,
+):
     """Solve the material problem on the persisted operator of ``label``."""
     path = OPERATOR[label]
     if not path.is_file():
@@ -162,6 +190,8 @@ def solve(label, region, b_field, permeability, tolerance, max_iterations):
         basis="linear",
         tolerance=tolerance,
         max_iterations=max_iterations,
+        fill_fraction=fill,
+        cross_field_factor=cross,
         interaction=interaction,
     )
     solved = perf_counter() - started
@@ -352,6 +382,10 @@ def main():
     parser.add_argument("--brick", type=float, default=0.10)
     parser.add_argument("--permutations", type=int, default=200)
     parser.add_argument("--air-only", action="store_true")
+    parser.add_argument(
+        "--order",
+        type=int,
+        default=24)
     args = parser.parse_args()
     if not jax.config.jax_enable_x64:
         raise SystemExit("the material solve requires float64")
@@ -435,13 +469,21 @@ def main():
         if args.reuse_solution and saved.is_file():
             with saved.open("rb") as stream:
                 solution = pickle.load(stream)
-            record["iron"] = dict(reused=True)
+            previous = args.output / "receipt.json"
+            if previous.is_file():
+                record["iron"] = json.loads(previous.read_text()).get(
+                    "iron", dict(reused=True)
+                )
+            else:
+                record["iron"] = dict(reused=True)
         else:
             solution, iron_row = solve(
                 args.mesh,
                 region,
                 b_field,
                 permeability,
+                outline.fill,
+                outline.cross_field,
                 args.tolerance,
                 args.max_iterations,
             )
@@ -452,16 +494,18 @@ def main():
 
         coefficients = np.asarray(solution.linear_coefficients)
         full = solution.bound_currents()
-        iron_probe = project(full.field(points), diagnostics)
-        iron_loop = full.psi(loops)
+        iron_probe = project(full.field(points, order=args.order), diagnostics)
+        iron_loop = full.psi(loops, order=args.order)
         limbs_mask = limb.covered(np.asarray(solution._mesh.centroids))
         if not limbs_mask.any():
             raise ValueError("no limb cell on the solved mesh")
         limb_coefficients = coefficients.copy()
         limb_coefficients[:, ~limbs_mask, :] = 0.0
         limb_currents = full.set_currents(limb_coefficients.reshape(-1))
-        limb_probe = project(limb_currents.field(points), diagnostics)
-        limb_loop = limb_currents.psi(loops)
+        limb_probe = project(
+            limb_currents.field(points, order=args.order), diagnostics
+        )
+        limb_loop = limb_currents.psi(loops, order=args.order)
 
         limb_model = LimbModel(solution, limb, outline.limb_width, args.brick)
         angles = np.array(
@@ -479,7 +523,7 @@ def main():
             angles
         )
         discrete_loop = limb_model.averaged_flux(
-            loops[:, 0], loops[:, 1], step=0.05, count=24
+            loops[:, 0], loops[:, 1], step=0.15, count=12
         )
         record["limbs"] = dict(
             cells=int(limbs_mask.sum()),

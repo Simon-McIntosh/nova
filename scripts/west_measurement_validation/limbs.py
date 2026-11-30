@@ -116,7 +116,7 @@ class LimbModel:
             )
         )
 
-    def averaged_vertical(self, radius, height, step=0.05, count=24):
+    def averaged_vertical(self, radius, height, step=0.15, count=12):
         """Return the azimuthally averaged B_Z [T] on a radial line at height Z."""
         radius = np.asarray(radius, dtype=float)
         height = float(height)
@@ -129,7 +129,7 @@ class LimbModel:
         ]
         return grid, vertical.reshape(len(grid), count).mean(axis=1)
 
-    def averaged_flux(self, radius, height, step=0.05, count=24):
+    def averaged_flux(self, radius, height, step=0.15, count=12):
         """Return the toroidally averaged poloidal flux [Wb] at each radius.
 
         A flux loop is a ring around the torus, so it sees the toroidal average

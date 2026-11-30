@@ -851,6 +851,17 @@ def authored_turns() -> dict[str, float]:
     return {row.family: row.turns for row in VACUUM_FITTED_TURNS if row.identified}
 
 
+def authored_turn_uncertainties() -> dict[str, Uncertainty]:
+    """Return the interval each authored turn count is supported to.
+
+    The count and its interval are one statement about a conductor and travel
+    together: an entry that carries the count without the interval asserts that the
+    count is exact, which no fit here established.
+    """
+
+    return {row.family: row.interval for row in VACUUM_FITTED_TURNS if row.identified}
+
+
 def _turn_statement(row: FittedTurns) -> str:
     """Describe what established one coil's turn count, and how strongly."""
 

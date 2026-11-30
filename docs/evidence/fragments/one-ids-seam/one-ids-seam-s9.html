@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>one-ids-seam-s9 — uncertainties and corrections ride in the IDS</title>
+</head>
+<body>
+<main>
+<h2 id="one-ids-seam-s9-head">§9 — Uncertainties and corrections ride in the IDS when the source has them</h2>
+
+<p id="one-ids-seam-s9-outcome">Each of the three quantities now reaches a Data Dictionary
+field when its source measured it, and reads back from the entry. One quantity has no
+dictionary home and is named rather than faked. A source that measured none of them leaves an
+entry on which every reader reports absence, and none substitutes a zero.</p>
+
+<h3 id="one-ids-seam-s9-design">Where each quantity lives</h3>
+
+<table id="one-ids-seam-s9-fields">
+<caption>The quantity, its Data Dictionary home, and how its absence reads</caption>
+<thead><tr><th>quantity</th><th>field</th><th>encoding</th><th>absent as</th></tr></thead>
+<tbody>
+<tr><td>turn-count interval</td><td><code>pf_active/coil(i)/element(k)/turns_with_sign_error_{upper,lower}</code></td><td>distance from the count in each direction, the dictionary's own error convention</td><td><code>None</code></td></tr>
+<tr><td>channel disposition</td><td><code>magnetics/b_field_pol_probe(i)/field/validity</code>, <code>magnetics/flux_loop(i)/flux/validity</code></td><td><code>0</code> valid, <code>-1</code> refused, <code>-2</code> unmeasured</td><td><code>None</code> (unset)</td></tr>
+<tr><td>exact dispositions</td><td><code>ids_properties/provenance/node(i)/reference(j)/name</code></td><td><code>nova:entry-quantity:dispositions:&lt;json&gt;</code></td><td><code>None</code></td></tr>
+<tr><td>applied acquisition scales</td><td>same provenance row, next reference</td><td><code>nova:entry-quantity:acquisition-scales:&lt;json&gt;</code></td><td><code>None</code></td></tr>
+<tr><td>corrected-value sources</td><td>same provenance row, next reference</td><td><code>nova:entry-quantity:source:&lt;json&gt;</code></td><td><code>None</code></td></tr>
+<tr><td>candidate settings</td><td>none in the dictionary</td><td>named by <code>read_candidate_settings</code></td><td><code>None</code>, always</td></tr>
+</tbody>
+</table>
+
+<p id="one-ids-seam-s9-validity">The two validity-clean dispositions, measured and bracketed,
+share validity code <code>0</code> because both are valid data. The exact word for it and the
+value for every bracketed channel is carried in the disposition record, so the flag and the
+record are read together rather than one inferred from the other. A test compares them channel
+by channel on the reference shot so neither can drift.</p>
+
+<p id="one-ids-seam-s9-provenance">The provenance node array is fixed-size, and growing it resets
+every row it already holds. The writer therefore snapshots the existing rows (path, reference
+names and timestamps) and restores them after the growth, so another writer's record survives.
+This was measured: a single write survived a round trip while the second and third silently
+replaced the first, which is why the preservation is in the writer rather than in the reader.</p>
+
+<h3 id="one-ids-seam-s9-mast">The MAST reference shot, 21978</h3>
+
+<p id="one-ids-seam-s9-mast-counts">The refined description authors 11 turn-count intervals, one
+per identified conductor, and the generic reader returns all 11 equal to the fitted payload
+value for value. The corrected solve-input read carries 99 sensor channels on this shot, and
+after the shot is filled and the entry reopened the readers return 99 dispositions (36
+unmeasured, 62 bracketed, 1 refused), 5 applied acquisition scales, one field-group source and
+one current-group source. No channel with a node was lost.</p>
+
+<p id="one-ids-seam-s9-mast-gap">The description carries no corrections before a shot is filled:
+a description is geometry, and a shot's dispositions and settings are properties of the shot.
+The absence reader returns <code>None</code> for them on the published description, which is the
+same answer it gives on an entry that never had them.</p>
+
+<h3 id="one-ids-seam-s9-dii</h3>
+
+<p>The DIII-D reference description, written by the ingest member from a source that measured
+none of these, carries 24 active coils with no error bounds on any element, no validity flag,
+and one provenance node of the member's own that the reader does not mistake for its own. Every
+reader reports absence on it, through the same calls. That node is why the reader matches its
+own prefix rather than reading any reference it finds.</p>
+
+<h3 id="one-ids-seam-s9-control">Negative control</h3>
+
+<p id="one-ids-seam-s9-control-run">A reader that returns <code>0.0</code> for an absent
+interval fails the absence assertion: the control test asserts that the zero reader raises
+<code>AssertionError</code> against <code>is None</code>. The declared control is also run
+inside the absence test itself, so the failure is demonstrated rather than described.</p>
+
+<h3 id="one-ids-seam-s9-tests">Tests</h3>
+
+<p>The new module's 14 tests and the two affected modules run together: 105 passed. The
+refined artifact's pinned semantic identity moves with the entry, because the entry now asserts
+an interval it did not before, while its physical and registry digests do not change.</p>
+</main>
+</body>
+</html>

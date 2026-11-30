@@ -1,0 +1,97 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "call_sites_emission": "none",
+  "completed_at": "2026-11-30T22:44:18.443Z",
+  "dispatched_at": "2026-11-30T22:43:42Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html",
+      "line": 124,
+      "severity": "blocking",
+      "summary": "the record says the control ran two hundred derangements but the gate ran twenty",
+      "text": "the record states 'Two hundred derangements of the pairing' and quotes null +1.276e-3 +- 1.109e-3 mT (range -0.821e-3 to +3.568e-3), but the gate log true-80mm-1351504.log line 3 and evidence/true-80mm/receipt.json both carry --permutations 20 / \"permutations\": 20 and those exact statistics are the 20-draw sample; the 200-draw receipt evidence/uniform-0.04/receipt.json reads +1.646e-3 +- 1.184e-3, so the stated control size and the recorded numbers disagree and the record overstates the strength of done-when clause 2"
+    },
+    {
+      "file": "scripts/west_measurement_validation/measure.py",
+      "line": 407,
+      "severity": "non-blocking",
+      "summary": "the receipt's phase is written as reading and never advanced, so analyse.py refuses the gate receipt",
+      "text": "measure.py:407 sets phase=\"reading\" and no later save changes it, while analyse.py:28 refuses any phase but complete or scored; run against evidence/true-80mm/receipt.json from the head tree it prints 'the receipt is in phase reading' and exits 1 (logs/analyse-refusal.log), so the manifest's claim that the gate receipt is rebuildable offline through analyse is false as landed"
+    },
+    {
+      "file": "scripts/west_measurement_validation/limbs.py",
+      "line": 23,
+      "severity": "non-blocking",
+      "summary": "the brick-sector sampler is copied from the module that already owns it",
+      "text": "limbs.py:23 sector_bricks and limbs.py:33 sample_moment are byte-identical to scripts/iron_discrete_limbs/measure.py:62 sector_bricks and :77 sample_bricks apart from their docstrings, so the section 8 module's brick-sector capability is forked by copy rather than imported or extended, and a correction to the owner leaves this copy stale"
+    },
+    {
+      "file": "scripts/west_measurement_validation/limbs.py",
+      "line": 119,
+      "severity": "non-blocking",
+      "summary": "the toroidal average is re-implemented rather than taken from its owner",
+      "text": "limbs.py:119 averaged_vertical builds its own azimuth ring and mean of the Cartesian field, duplicating nova/biot/toroidalaverage.py:66 average_toroidal_field, which scripts/iron_discrete_limbs/measure.py:39 already imports for the same job"
+    },
+    {
+      "file": "scripts/west_measurement_validation/measure.py",
+      "line": 108,
+      "severity": "non-blocking",
+      "summary": "fill_fraction is defined and never called",
+      "text": "measure.py:108 defines fill_fraction(outline, region) but the solve receives outline.fill directly at measure.py:485, so the helper is dead code in a new module"
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html",
+      "line": 205,
+      "severity": "non-blocking",
+      "summary": "the record's 'the 40 mm arm never reached a solve' is contradicted by the run's own H200 job log and receipt",
+      "text": "the fragment says at :205 that the 40 mm arm never reached a solve and at :212 that job 1351274 was PENDING 'for the whole window', but h200-40mm-1351274.log shows that job running at 19:21 with 6632 cells and 39 792 unknowns, converged and EXIT=0, and evidence/uniform-0.04/receipt.json records the head revision's uniform-0.04 arm with 200 permutations; the result arrived after the fragment commit (18:53) and manifest (19:14), so the record now understates what the evidence directory holds, including the 40 mm operator the brief asked every iron arm to use"
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261114T144536248146-icm-measurement-validation/manifest.md",
+      "line": 26,
+      "severity": "non-blocking",
+      "summary": "the suite arms record a quoted result with no log path and no baseline_suite/after_suite objects",
+      "text": "the manifest's suite_arms entry records command, result pass and the command's printed '1 passed' but no log_path and no baseline_suite/after_suite JSON, so the added-failure count cannot be re-read from a log and this review derived 0 added failures from the two stated pass results rather than from a suite log"
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "No production call sites found; scripts/west_measurement_validation is imported only by its own analyse.py and is reached only through run.sbatch.",
+    "diff": "Read commit by commit from 20030622f9e1fc06a127220f5500b8eab3647e29 to 8092708fff25742f41c96f6894117effb878a0e3: five commits, seven added files, +1227 lines, and nothing under nova/, tests/, pyproject.toml or uv.lock.",
+    "done_when": "All three done-when clauses are answered in the fragment (residuals :96-118, preference and magnitude :119-122, permutation control :124-133) with the external-measurement clause declared unexercised at :227-230, and the gate is recorded at true-80mm-1351504.log EXIT=0, though clause 2's control size is misstated (FINDING :124).",
+    "goal": "Plan section 9 asks for the WEST 57410 vacuum residuals under air, axisymmetric iron and limb-corrected iron; docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:96-118 reports all three arms' RMS with the preference and its magnitude, so the goal is delivered.",
+    "manifest": "The manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261114T144536248146-icm-measurement-validation/manifest.md reads status complete with five commits, both suite arms '1 passed', and no log path for either arm; its 40 mm section is stale against h200-40mm-1351274.log and evidence/uniform-0.04/receipt.json.",
+    "write_paths": "The declared paths are the fragment and docs/figures/iron-core-magnetisation/icm-measurement-validation; the diff changes the fragment and adds scripts/west_measurement_validation/{__init__,analyse,inputs,limbs,measure}.py and run.sbatch outside them, with no production module touched."
+  },
+  "justifications": {
+    "durability": "No test file is added and the only checks are runtime guards such as measure.py:390's float64 check, so a regression in assemble (measure.py:235) or the limb subtraction (measure.py:502) would fail nothing.",
+    "evidence": "The gate is a recorded measurement (true-80mm-1351504.log ends EXIT=0 and receipt.json reconciles with every headline number) but the fragment's stated 200-derangement control at :124 is the 20-draw receipt's own statistics, so part of the stated gate did not run as described.",
+    "fit": "Module layout and docstrings follow scripts/iron_discrete_limbs/measure.py, but measure.py:499 and limbs.py:70 reach into the private solution._mesh and measure.py:108 leaves an unused fill_fraction.",
+    "goal_fidelity": "The fragment at docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:96-118 tabs the air, axisymmetric-iron and limb arm RMS on 55 probes and 17 loops, which is the deliverable plan section 9 asks for.",
+    "reuse": "limbs.py:23 and limbs.py:33 duplicate scripts/iron_discrete_limbs/measure.py:62 and :77 verbatim and limbs.py:119 duplicates nova/biot/toroidalaverage.py:66.",
+    "scope_discipline": "The diff touches only the declared fragment plus the node's own scripts/west_measurement_validation package, and `git diff --stat 20030622f 8092708ff -- nova tests pyproject.toml uv.lock` is empty, though the six script files lie outside the two declared paths."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: plan section 9 asks for the WEST 57410 vacuum residuals under air, axisymmetric iron and limb-corrected iron; docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:96-118 reports all three arms' RMS with the preference and its magnitude, so the goal is delivered.\nVERDICT done_when: all three done-when clauses are answered in the fragment (residuals :96-118, preference and magnitude :119-122, permutation control :124-133) with the external-measurement clause declared unexercised at :227-230, and the gate is recorded at true-80mm-1351504.log EXIT=0, though clause 2's control size is misstated (FINDING :124).\nVERDICT write_paths: the declared paths are the fragment and docs/figures/iron-core-magnetisation/icm-measurement-validation; the diff changes the fragment and adds scripts/west_measurement_validation/{__init__,analyse,inputs,limbs,measure}.py and run.sbatch outside them, with no production module touched.\nVERDICT manifest: the manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261114T144536248146-icm-measurement-validation/manifest.md reads status complete with five commits, both suite arms '1 passed', and no log path for either arm; its 40 mm section is stale against h200-40mm-1351274.log and evidence/uniform-0.04/receipt.json.\nVERDICT diff: read commit by commit from 20030622f9e1fc06a127220f5500b8eab3647e29 to 8092708fff25742f41c96f6894117effb878a0e3: five commits, seven added files, +1227 lines, and nothing under nova/, tests/, pyproject.toml or uv.lock.\nCALL_SITES: none\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: the fragment at docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:96-118 tabulates the air, axisymmetric-iron and limb arm RMS on 55 probes and 17 loops, which is the deliverable plan section 9 asks for.\nSCORE evidence: 10\nJUSTIFICATION evidence: the gate is a recorded measurement (true-80mm-1351504.log ends EXIT=0 and receipt.json reconciles with every headline number) but the fragment's stated 200-derangement control at :124 is the 20-draw receipt's own statistics, so part of the stated gate did not run as described.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: every path in the diff is the declared fragment plus the node's own scripts/west_measurement_validation package, and `git diff --stat 20030622f 8092708ff -- nova tests pyproject.toml uv.lock` is empty, though the six script files lie outside the two declared paths.\nSCORE durability: 4\nJUSTIFICATION durability: no test file is added and the only checks are runtime guards such as measure.py:390's float64 check, so a regression in assemble (measure.py:235) or the limb subtraction (measure.py:502) would fail nothing.\nSCORE fit: 13\nJUSTIFICATION fit: module layout and docstrings follow scripts/iron_discrete_limbs/measure.py, but measure.py:499 and limbs.py:70 reach into the private solution._mesh and measure.py:108 leaves an unused fill_fraction.\nSCORE reuse: 4\nJUSTIFICATION reuse: limbs.py:23 and limbs.py:33 duplicate scripts/iron_discrete_limbs/measure.py:62 and :77 verbatim and limbs.py:119 duplicates nova/biot/toroidalaverage.py:66.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:124 blocking: the record states 'Two hundred derangements' and quotes a null of +1.276e-3 +- 1.109e-3 mT, but the gate log true-80mm-1351504.log line 3 and evidence/true-80mm/receipt.json carry --permutations 20 / \"permutations\": 20 and those exact statistics are the 20-draw sample, while the 200-draw receipt evidence/uniform-0.04/receipt.json reads +1.646e-3 +- 1.184e-3, so the stated control size and the recorded numbers disagree.\nFINDING scripts/west_measurement_validation/measure.py:407 non-blocking: phase is set to \"reading\" and never advanced, so analyse.py:28 refuses the gate receipt ('the receipt is in phase 'reading'', exit 1, logs/analyse-refusal.log), contradicting the manifest's claim that the receipt is rebuildable offline through analyse.\nFINDING scripts/west_measurement_validation/limbs.py:23 non-blocking: sector_bricks and sample_moment (limbs.py:33) are byte-identical to scripts/iron_discrete_limbs/measure.py:62 and :77 apart from docstrings, so the section 8 module's brick-sector capability is forked rather than imported.\nFINDING scripts/west_measurement_validation/limbs.py:119 non-blocking: averaged_vertical re-implements the toroidal average already owned by nova/biot/toroidalaverage.py:66, which scripts/iron_discrete_limbs/measure.py:39 already imports.\nFINDING scripts/west_measurement_validation/measure.py:108 non-blocking: fill_fraction is defined and never called; the solve receives outline.fill directly at measure.py:485.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:205 non-blocking: the 40 mm arm is said never to have solved, but h200-40mm-1351274.log shows job 1351274 converged (6632 cells, 39 792 unknowns, EXIT=0) and evidence/uniform-0.04/receipt.json records the head revision's 40 mm arm with 200 permutations, both written after the fragment commit.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261114T144536248146-icm-measurement-validation/manifest.md:26 non-blocking: the suite arms record a quoted '1 passed' with no log path and no baseline_suite/after_suite objects, so the added-failure count cannot be re-read from a log.",
+  "review_run_id": "r-20261130T181453391890-review-of-icm-measurement-validation-8092708fff25",
+  "reviewed_base_sha": "20030622f9e1fc06a127220f5500b8eab3647e29",
+  "reviewed_head_sha": "8092708fff25742f41c96f6894117effb878a0e3",
+  "reviewed_run_id": "r-20261114T144536248146-icm-measurement-validation",
+  "scores": {
+    "durability": 4,
+    "evidence": 10,
+    "fit": 13,
+    "goal_fidelity": 16,
+    "reuse": 4,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T23:30:16.542145+00:00",
+  "total": 62
+}

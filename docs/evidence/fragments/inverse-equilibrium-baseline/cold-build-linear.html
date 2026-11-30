@@ -80,6 +80,27 @@ evaluates a far pair with the 12×12 rule, so the repaired device path is the on
 with the reference; the difference is the graded rule's over-resolution of pairs that do not
 need it, and the pre-repair device path was the one departing from the reference.</p>
 
+<h3>Entry by entry on the real build</h3>
+<p>A whole machine and operator were captured twice, cold, on one P100: at
+<code>e0d3fe6d9</code> (job 1350289) and at the repaired <code>abb2f6ee7</code> (job 1350848), the
+revision the cold arm above measured. The comparator was first run against a capture and
+itself and reports all 23 blocks identical, so a difference it reports belongs to the build
+and not to the reader.</p>
+<p><strong>Twelve of the 23 blocks are bitwise identical, and every one of the machine's own
+arrays is among them</strong> — <code>node</code>, <code>area</code>, <code>source_current</code>,
+<code>source_to_grid</code> and <code>source_to_wall</code>. The machine is therefore the same
+row for row, and the conductor-to-target coupling is unchanged to the last bit. Eleven blocks
+move, and none by more than <strong>2.066e-17 absolute</strong>: that is
+<code>vertical_field.0</code>, at 8.7e-12 of its own largest entry. The plasma-to-target
+couplings move by 4.4e-20 or less, and <code>source_to_sample</code> moves in 267 of
+1,620,000 entries. Over the whole capture, 1,066,055 of 6,318,546 entries differ (16.9&nbsp;%),
+all of them at the round-off of arrays whose entries are 1e-5.</p>
+<p>So "the same machine, row for row" is delivered and the conductor lane is delivered bit for
+bit; "identical entry for entry" is not, for the plasma lane. A narrowed request and a mixed
+block's rule change each compile a different program, and a different program rounds
+differently in its last bits. The displacement is eleven or twelve orders below the entries
+themselves, but it is not zero, and it is reported rather than rounded away.</p>
+
 <h3>Arms</h3>
 <table>
 <tr><th>arm</th><th>device</th><th>revision</th><th>log</th><th>result</th></tr>
@@ -87,6 +108,8 @@ need it, and the pre-repair device path was the one departing from the reference
 <tr><td>axis-rule cost, both kernels</td><td>P100 ×1</td><td><code>1045f946d</code></td><td><code>near-rule-device.log</code></td><td>16.57 → 2.01 µs per pair (4,000); 15.28 → 1.33 (16,384)</td></tr>
 <tr><td>corner-count scaling</td><td>P100 ×1</td><td><code>1045f946d</code></td><td><code>edge-scaling.log</code></td><td>75.3 → 2,217.8 µs per pair, 6 → 200 corners</td></tr>
 <tr><td>cold build, repaired</td><td>P100 ×1</td><td><code>abb2f6ee7</code></td><td><code>phase-after3.log</code></td><td>grid 2533.4 s (conductor 2192.6, plasma 340.8), wall 499.5 s; cut short by its own 3,600 s bound inside the fit pass</td></tr>
+<tr><td>machine and operator, base</td><td>P100 ×1</td><td><code>e0d3fe6d9</code></td><td><code>capture-before.log</code></td><td>23 blocks captured, one <code>.npz</code></td></tr>
+<tr><td>machine and operator, repaired</td><td>P100 ×1</td><td><code>abb2f6ee7</code></td><td><code>capture-after3.log</code></td><td>23 blocks captured; against the base, 12 bitwise identical, largest displacement 2.066e-17</td></tr>
 </table>
 <p>Every arm ran cold: a private <code>TMPDIR</code> and <code>XDG_DATA_HOME</code> per job, so
 no fixture-machine cache and no persistent compilation cache entry is reused between arms.

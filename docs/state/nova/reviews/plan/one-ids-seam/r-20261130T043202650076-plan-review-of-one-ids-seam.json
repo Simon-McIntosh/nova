@@ -1,0 +1,57 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T04:43:32.852Z",
+  "dispatched_at": "2026-11-30T04:32:38Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/one-ids-seam.html:131",
+      "id": "reasoning-1",
+      "reason": "the acceptance clause must be conditioned on the set \u00a79 actually places in the IDS (equality on the quantities placed, plus the asserted absence list for the rest), or \u00a78 and \u00a79 cannot both pass on the same entry and a review round is spent reconciling them.",
+      "text": "\u00a78 asserts each of the four generalised modules \"outputs equal the base revision's\" on \"the shot-21978 entry that carries the uncertainties and corrections\", but \u00a79 states that any quantity with no Data Dictionary home \"is named in the record and read as absent\", so on the very entry \u00a78 compares, that quantity is not there and the base outputs cannot be reproduced; the node will either fail its own done-when or quietly narrow the comparison",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:74",
+      "id": "done_when-1",
+      "reason": "\u00a71 already records imas-ambix importers as rows and my spot-check of the five modules \u00a72 names found no ambix importer, so this is a one-word scope widening of the control rather than a different endpoint.",
+      "text": "\u00a72's \"census scan over `nova/ tests/ scripts/ apps/ benchmarks/` returns no reference to any deleted module name\" omits the imas-ambix source and tests, which \u00a71's census scans and which \u00a73/\u00a74 each carry an explicit ambix rewiring beat for; a module imported only outside nova is classed unreached and deleted with no check that the sibling repository still resolves it",
+      "type": "done_when",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "5e2f864614da7c3973d36edba4aaed90afde1f9a",
+  "plan_fingerprint": "653fcf4e62241f7ae15583b7a925be8f80f463416e9478ac91cba49fa5b47da0",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 27,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261130T043202650076-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "0e7df1b85ad85be4df6ef51b2556f6da0b3bb563",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 every anchor I opened resolves: the two extensionless evidence hrefs resolve as `<path>.html`, `docs/research/imas-seam-census.html`, `docs/evidence/contour-tree-topology-authority/reuse-map.md`, `scripts/imas_seam_census.py`, `tests/test_imas_seam_census.py`, `packages/nova-ingest`, `packages/nova-cocos`, `nova/io/sourcemap.py`'s DD-to-COCOS helper, `tests/test_flux_function_sign.py::test_nova_owner_matches_the_cocos_17_relation` (present at line 156 under a `strict=True` xfail whose reason names `map_extraction.py:292`), `nova/imas/profiles.py`'s `flux_derivative_scale = 1.0 -> 2*pi`, and the cited code-review record `code-213417e86321.json`.",
+    "done_when": "a finding \u2014 \u00a72's no-reference scan (plan.html:74) is scoped to `nova/ tests/ scripts/ apps/ benchmarks/` and omits the imas-ambix source and tests that \u00a71's own census scans, so it cannot see an importer outside nova.",
+    "evidence_paths": "pass \u2014 both cited evidence fragments (`docs/evidence/fragments/dd-cocos-ingest/flux-function-sign.html`, `docs/evidence/fragments/one-ids-seam/one-ids-seam-s3.html`), the census record `docs/research/imas-seam-census.html` and the reuse map all live under the repository's committed `docs/` tree, not a scratchpad.",
+    "naming": "pass \u2014 no plan labels, stage names, ticket numbers or version tags reach a symbol; the two tracker identifiers (`f-ddc-006`, `dd-cocos-ingest`) appear only as provenance in plan prose, and \u00a73/\u00a78 state the code-side rule that generalised modules carry no machine name.",
+    "reasoning": "a finding \u2014 \u00a78's equality clause (plan.html:131) requires each of the four modules to lead to the base revision's outputs on \"the entry that carries the uncertainties and corrections\", while \u00a79 (plan.html:135) explicitly permits a quantity with no Data Dictionary home to be recorded and read as absent, so the state \u00a78 asserts equality on need never exist.",
+    "single_goal": "pass \u2014 each section names one deliverable (census, delete, MAST move, DIII-D move, one convention, generic-layer-only solves, flux-function sign, MAST-analysis rehoming, quantities in the IDS), and \u00a73's wider inventory is the retirement fold the `retirement-plan` decision assigns it.",
+    "wiring": "pass \u2014 every `plan-section-depends-on` edge resolves to a section that exists and is acyclic (s2\u2190s1, s3\u2190s1+s4+s8, s5\u2190s3+s4, s6\u2190s5+s7, s7\u2190s5, s8\u2190s1+s9, s9\u2190s4); \u00a73's declared wait on \u00a78 and \u00a78's stated \"lands before \u00a73 starts\" agree, and \u00a77's \"waits only on \u00a75\" matches its declared edge."
+  },
+  "section_digests": {
+    "_document": "7086a84ad417e8e202a4c76a60bdeaf32d5727a931ace331c5297b585895def8",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "00905fa1fb02dba8f9c83a6b37931e56d516bdd3107dc5c83382e2b4ed4c0aa4",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "7047ae78b112c700a41facc69ef9ce80b9d99ba08997f8289cf312f5f9210b6e",
+    "s6": "e8683fc2c1f7e0c827c6e7825b90a3907be409c0ebb99a64c29d956ee77e81d3",
+    "s7": "953227931f58fcac68dba80d7a089238e98ad7483629eed3a39e52c94effb2fa",
+    "s8": "8b76e80d663d680585734c3c122ad161610295d0b31eab9b18568d399d9a75cb",
+    "s9": "de8fc0dbb84d65e02cc3d6c128567bc5dbae00e7990accb68ecc1f158a6c14d3"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T04:43:40.679621+00:00",
+  "total": null
+}

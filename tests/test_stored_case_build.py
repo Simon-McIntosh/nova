@@ -8,6 +8,7 @@ machine rather than pay that build again, and it must never read a machine a
 different description produced.
 """
 
+import dataclasses
 import os
 
 import numpy as np
@@ -180,3 +181,19 @@ def test_stored_case_identity_is_stable_and_tracks_the_description():
     assert owner.machine_cache_identity(case, CELLS, passive=False) == reference
     assert owner.machine_cache_identity(case, -200, passive=False) != reference
     assert owner.machine_cache_identity(case, CELLS, passive=True) != reference
+
+
+def test_a_changed_reference_array_moves_the_store_key():
+    """Reference content regenerated at another revision never reads the earlier build."""
+    case = owner.require_reference()
+
+    reference = owner.machine_cache_identity(case, CELLS, passive=False)
+    regenerated = np.array(case.psi_norm, copy=True)
+    regenerated.flat[0] += 1.0
+
+    assert (
+        owner.machine_cache_identity(
+            dataclasses.replace(case, psi_norm=regenerated), CELLS, passive=False
+        )
+        != reference
+    )

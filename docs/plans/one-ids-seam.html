@@ -24,7 +24,7 @@
 <meta name="plan-sprint" content="S30">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;implementable&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;]}">
-<meta name="plan-version" content="27">
+<meta name="plan-version" content="28">
 <meta name="plan-modified" content="2026-11-30">
 </head>
 <body>
@@ -222,7 +222,7 @@
     <div class="r-comment-body"><p>Review of r-20261122T143932212403-one-ids-seam-s2 at base 7a93be4008dadfdcb5879caabdfc5388f2259b2b and head 0a77231817459e2446f7340be16b049000e55cc6 stored as a parsed record; verdict: §2 does not meet its first done-when clause — nova/imas/ensemble.py and nova/imas/pulseprofile.py are classed unreached by the head census yet remain, and docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html:47 falsely states every unreached module is gone.</p></div>
 </div>
 <div class="r-comment" data-section="s2" data-id="c-run-r-20261130T034900965873-review-of-one-ids-seam-s2-3f96910dd2f0" data-who="reckon-build" data-when="2026-11-30T04:00:52.464Z">
-    <div class="r-comment-body"><p>Reviewed r-20261122T143932212403-one-ids-seam-s2 at head 3f96910dd (base 7a93be400) as a parsed review scoring 107/120 — goal 19, evidence 17, scope 16, durability 18, fit 18, reuse 19 — with three non-blocking findings and no blocking finding; the two blocking findings of the prior review (the two unreached modules left in the tree and the fragment&#x27;s false claim) are repaired at this head.</p></div>
+    <div class="r-comment-body"><p>Reviewed r-20261122T143932212403-one-ids-seam-s2 at head 3f96910dd (base 7a93be400) as a parsed review scoring 107/120 — goal 19, evidence 17, scope 16, durability 18, fit 18, reuse 19 — with three non-blocking findings and no blocking finding; the two blocking findings of the prior review (the two unreached modules left in the tree and the fragment's false claim) are repaired at this head.</p></div>
 </div>
 <div class="r-comment" data-section="s4" data-id="c-run-r-20261124T070427454789-review-of-one-ids-seam-s4-1e18d9ce9df0" data-who="reckon-build" data-when="2026-11-24T07:13:22.439Z">
     <div class="r-comment-body"><p>Independent review of r-20261122T143935246475-one-ids-seam-s4 at head 1e18d9ce9 scores goal_fidelity 15, evidence 14, scope_discipline 16, durability 15, fit 18, reuse 17 (total 95); the DIII-D authoring move is sound and the seam invariants are genuinely guarded, with five non-blocking findings on the deferred machine_artifact row, the un-granted docs/figures edit, the base-identity having no durable test, a leaf-comparison reuse gap, and the stale census record.</p></div>
@@ -232,6 +232,9 @@
 </div>
 <div class="r-comment" data-section="s4" data-id="c-20261130T035147300092" data-who="coordinator" data-when="2026-11-30">
     <div class="r-comment-body">§4 landed by hand merge d4b536381, with the workspace registration in 9170856fb. Serial base/head runs on rigel show 0 added failures; the one failure predates §4 and depends on the CPU family. §9 is released.</div>
+</div>
+<div class="r-comment" data-section="s9" data-id="c-run-r-20261130T052020433412-review-of-one-ids-seam-s9-66281eac4124" data-who="reckon-build" data-when="2026-11-30T05:36:47.272Z">
+    <div class="r-comment-body"><p>review record filed for r-20261130T035512249827-one-ids-seam-s9 at head 66281eac4124c434240516d619589458e1bc2508, scores goal_fidelity 17, evidence 14, scope_discipline 11, durability 13, fit 18, reuse 17, total 90, one blocking finding on nova/imas/entry_quantities.py:202</p></div>
 </div>
 </section>
 </main>

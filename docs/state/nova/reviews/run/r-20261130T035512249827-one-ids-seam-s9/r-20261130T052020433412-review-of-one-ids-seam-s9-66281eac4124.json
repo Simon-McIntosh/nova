@@ -1,0 +1,70 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "nova/imas/mast_geometry.py:470 _author_fitted_turns -> write_turn_uncertainty",
+    "nova/imas/mast_geometry.py:504 author_refined_ids -> _author_fitted_turns",
+    "nova/imas/mast_solve_input_ids.py:249 fill_solve_inputs -> _write_correction_quantities",
+    "nova/imas/mast_solve_input_ids.py:263 _write_correction_quantities -> write_channel_validity/write_dispositions/write_acquisition_scales/write_sources",
+    "nova/imas/mast_solve_input_ids.py:426 fill_solve_inputs call in the publish path"
+  ],
+  "completed_at": "2026-11-30T05:36:47.272Z",
+  "dispatched_at": "2026-11-30T05:21:11Z",
+  "findings": [
+    {
+      "file": "nova/imas/entry_quantities.py:202",
+      "line": "202",
+      "severity": "blocking",
+      "text": "read_turn_uncertainties groups each coil's element intervals by id(interval) in `found = {id(interval): interval ...}`; every element yields a freshly constructed Uncertainty per read, so two elements carrying the identical interval are reported as disagreement and the reader raises ValueError 'carries 2 different turn intervals across its elements'. Reproduced by writing the same interval to both elements of a one-coil pf_active: the reader raises instead of returning the interval. A generic reader must return the interval for the dictionary's ordinary multi-element coil; grouping must be by interval value (Uncertainty is a frozen, hashable dataclass), not object identity."
+    },
+    {
+      "file": "tests/test_entry_quantities.py:189",
+      "line": "189",
+      "severity": "non-blocking",
+      "text": "The declared negative control is a tautology: test_a_zero_returning_reader_fails_the_absence_test defines zero_reader inside the test, asserts it is 0.0 and that 0.0 is not None, and test_absence_read_as_zero_fails_an_absence_assertion at :342 repeats it. Both pass whatever entry_quantities does, so neither would fail if a reader returned 0.0 for an absent uncertainty; the module's own absence guard is tests/test_entry_quantities.py:174, not this control."
+    },
+    {
+      "file": "tests/test_entry_quantities.py:260",
+      "line": "260",
+      "severity": "non-blocking",
+      "text": "test_the_reference_quantities subset assertion under-asserts the done_when: `assert set(recorded) <= set(payload)` cannot fail when the writer drops payload channels, while the done_when requires each quantity equal to the payload value for value and measure.json shows 99 of 99. Equality, or an explicit comparison of the recorded set with the described channels, would guard the requirement."
+    },
+    {
+      "file": "docs/evidence/fragments/one-ids-seam/one-ids-seam-s9.html:74",
+      "line": "74",
+      "severity": "non-blocking",
+      "text": "The evidence fragment records '105 passed' for the three-module gate, while logs/focused_gate.log records '107 passed, 8 warnings in 124.65s' at EXIT=0; the fragment's test count disagrees with the gate it describes."
+    },
+    {
+      "file": "nova/imas/entry_quantities.py:1",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "Six delivered files lie outside the node's declared write paths (nova/imas/entry_quantities.py, nova/imas/mast_fitted_parameters.py, nova/imas/mast_geometry.py, nova/imas/mast_solve_input_ids.py, tests/test_entry_quantities.py, tests/test_mast_vacuum_refinement.py); they are what \u00a79's done_when requires, so the declared scope, not the change, is what failed to name them."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261130T052020433412-review-of-one-ids-seam-s9-66281eac4124",
+  "reviewed_base_sha": "629496bedb5000be9cc34880df9dc59921c68b6e",
+  "reviewed_head_sha": "66281eac4124c434240516d619589458e1bc2508",
+  "reviewed_run_id": "r-20261130T035512249827-one-ids-seam-s9",
+  "rubric": "",
+  "scores": {
+    "durability": 13,
+    "evidence": 14,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 17,
+    "scope_discipline": 11
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T05:37:08.034004+00:00",
+  "total": 90,
+  "verdicts": {
+    "diff": "Read commit 66281eac4 against base 629496bed: 7 files, +907/-9; entry_quantities.py is new, mast_geometry.py and mast_solve_input_ids.py gain the writers, mast_fitted_parameters.py adds the interval accessor, and the tests and evidence fragment are new.",
+    "done_when": "The done_when requires the readers to return the payload value for value and to report absence on entries carrying none; tests/test_entry_quantities.py:120-190 and :218-280 assert both, and logs/focused_gate.log records 107 passed at EXIT=0.",
+    "goal": "The node goal is to write the MAST fitted turn uncertainties and the corrected solve inputs into their Data Dictionary fields and read them back absent when they are not present; nova/imas/entry_quantities.py:129-291 writes the interval, the validity flag and the provenance records in each dictionary's own field.",
+    "manifest": "Read; it records status complete, changed_paths of seven files, a focused gate of three test modules, after_suite '107 passed, 8 warnings in 124.65s', a declared negative control run without mutating a test path, and no baseline arm.",
+    "write_paths": "The declared write paths were docs/evidence/fragments/one-ids-seam/one-ids-seam-s9.html and docs/evidence/fragments/one-ids-seam/one-ids-seam-s9.html's figure directory; the delivered diff touches six further files under nova/imas/ and tests/, which \u00a79's done_when requires but the declared scope did not name."
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-11-30T06:15:32.255Z",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-11-30T06:15:09Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/kernel-compile-barrier/cached-point-program.html",
+      "line": "27",
+      "severity": "non-blocking",
+      "text": "non-blocking: the refusal paragraph states the restored pair passes in 9.65 s, but the negative-control log it points at (guard-negative-control.log) records 2 passed, 21 deselected in 10.16s; the quoted metric does not reconcile with the log it cites."
+    },
+    {
+      "file": "tests/test_fixed_points.py",
+      "line": "495",
+      "severity": "non-blocking",
+      "text": "non-blocking: both refusal tests set NOVA_CACHED_POINT_SHARED_ROOT to a temporary directory, so the default /work prefix at scripts/prototypes/cached_point_program/run_job.sh:43 that protects the real store is never exercised; changing that default to an unrelated path leaves both tests green."
+    },
+    {
+      "file": "tests/test_fixed_points.py",
+      "line": "517",
+      "severity": "non-blocking",
+      "text": "non-blocking: assert \"shared project store\" in completed.stderr pins the refusal's human wording rather than a behavioural contract, so rewording a correct refusal reddens two tests that the exit status and the no-creation assertions already guard."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read the four gained commits commit by commit against 50b19c917: 56251cbad adds the NOVA_CACHED_POINT_SHARED_ROOT seam and two refusal tests, c2758de24 documents the refusal as a tested check, a4d15dd1e records the suite arms, and 93a4c6978 records the final run; all stay inside the declared paths.",
+    "done_when": "The source done_when's H200 measurement is unchanged by these commits; the gate the worker ran over the gained change is tests/test_fixed_points.py, whose after arm at a4d15dd1e records 21 passed, 2 skipped in 43.70s at the reviewed parent, and the negative control in guard-negative-control.log shows the two new refusal tests redden when the guard is deleted.",
+    "goal": "The reviewed node's goal is that the point program be added to the pre-warm and clauses (1)-(3) measured on the H200; the four gained commits are the compliance close-out of that node, and run_job.sh:43-49 refuses an output or cache root under the shared project store, which is the plan's no-removal-under-/work rule made executable.",
+    "manifest": "Read the reviewed run's manifest: status complete, commits through 93a4c6978, baseline_suite 19 passed at 88604e24 (log 1796014405678187461, EXIT=0) and after_suite 21 passed, 2 skipped at a4d15dd1e (log 1796018300189129276, EXIT=0), both completed with zero failures.",
+    "write_paths": "The gained diff 50b19c917..93a4c6978 touches exactly three paths \u2014 docs/evidence/fragments/kernel-compile-barrier/cached-point-program.html, scripts/prototypes/cached_point_program/run_job.sh and tests/test_fixed_points.py \u2014 every one inside the declared write paths."
+  },
+  "justifications": {
+    "durability": "guard-negative-control.log shows both new tests failing with the refusal loop deleted (one TimeoutExpired at 120 s, one missing refusal in stderr) and both passing once restored, so the tests guard the refusal; the default /work prefix at run_job.sh:43 is not exercised because both tests override it.",
+    "evidence": "tests/test_fixed_points.py:510-531 are covered by the recorded after arm (21 passed, 2 skipped in 43.70s at a4d15dd1e) and by guard-negative-control.log, but that log records the restored pair at 10.16 s against the fragment's 9.65 s at cached-point-program.html:27.",
+    "fit": "The new tests use tmp_path and subprocess.run exactly as tests/test_prewarm_rows.py:29-43 does, and the fragment paragraph follows the surrounding <p id=...><code> idiom with no forbidden name.",
+    "goal_fidelity": "scripts/prototypes/cached_point_program/run_job.sh:43-49 makes the shared-storage refusal read its prefix from a variable and tests/test_fixed_points.py:510-531 exercises it, which is the close-out the prior review's durability finding asked for on this node.",
+    "reuse": "A search over tests/ for a shared subprocess script runner found only per-test inline subprocess.run calls (tests/test_prewarm_rows.py:29), so _run_point_job at tests/test_fixed_points.py:489 adds a local helper where no owner exists.",
+    "scope_discipline": "git diff --stat 50b19c917..93a4c6978 lists only scripts/prototypes/cached_point_program/run_job.sh, tests/test_fixed_points.py and docs/evidence/fragments/kernel-compile-barrier/cached-point-program.html, all declared."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261130T061433833936-review-of-cached-point-program-93a4c6978b7d",
+  "reviewed_base_sha": "50b19c917769f00b85af08f829d6c5d809fd0059",
+  "reviewed_commits": [
+    "56251cbaddb98f39cc84164b6d55057e8d8d79b4",
+    "c2758de249925aa831ba9deece4a1cef10d237ee",
+    "a4d15dd1ee79878008e7d2f423168aa169127796",
+    "93a4c6978b7dc04190b21a6db1ff74fa53389b56"
+  ],
+  "reviewed_head_sha": "93a4c6978b7dc04190b21a6db1ff74fa53389b56",
+  "reviewed_node_goal": "The production point program, at the 132-cell row, the 282-cell arm and the 2,132-node arm, is added to the programs the pre-warm compiles into the pinned cache, and clauses (1) to (3) are then measured on the H200 against that cache.",
+  "reviewed_run_id": "r-20261118T185447788898-cached-point-program",
+  "scores": {
+    "durability": 17,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T06:28:07.860505+00:00",
+  "total": 108
+}

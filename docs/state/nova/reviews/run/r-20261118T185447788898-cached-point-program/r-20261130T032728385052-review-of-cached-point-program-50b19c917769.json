@@ -1,0 +1,66 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-11-30T03:28:56.700Z",
+  "dispatched_at": "2026-11-30T03:28:21Z",
+  "findings": [
+    {
+      "file": "scripts/prototypes/cached_point_program/run_job.sh",
+      "line": "38",
+      "severity": "non-blocking",
+      "text": "non-blocking: the shared-storage refusal at :38-47 has no test and no captured log; deleting the whole loop leaves every test green, and the only record that it fires is prose in the reviewed run's manifest delivery_note_3."
+    },
+    {
+      "file": "scripts/prototypes/cached_point_program/run_job.sh",
+      "line": "35",
+      "severity": "non-blocking",
+      "text": "non-blocking: the comment claims shared storage is never written to, but the guard matches only /work and the job writes its receipts under the default OUT in $HOME/.cache, which is shared storage; the stated invariant is broader than the code enforces."
+    },
+    {
+      "file": "scripts/prototypes/cached_point_program/run_job.sh",
+      "line": "176",
+      "severity": "non-blocking",
+      "text": "non-blocking: the committed script revision has no H200 run behind it; the cited warm and census receipts predate 7b354ab88 and 50b19c917, so the job-local operand store at :176 has been exercised only by a local invocation, not on the H200."
+    },
+    {
+      "file": "manifest.md",
+      "line": "18",
+      "severity": "non-blocking",
+      "text": "non-blocking: the reviewed run's after_suite block names revision 8004c117f, not the reviewed head 50b19c917, so the declared after arm does not cover the last three commits; a CPU log at the head (after-cpu-file-50b19c917.log, 19 passed, 2 skipped, EXIT=0) exists but is not recorded in the suite block."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read the single commit 50b19c917 against 41f3aa79d commit by commit: 16 added lines add the /work refusal loop and move the census operand store from ${OUT} to ${JOB_DIRECTORY}, removing the rm -rf the prior review flagged at the old line 162.",
+    "done_when": "The source done_when's H200 measurement is unchanged by this commit and its receipts remain as recorded; the gate the worker ran for this commit is tests/test_fixed_points.py, whose 19 passed, 2 skipped at 50b19c917 (after-cpu-file-50b19c917.log, EXIT=0) never reaches run_job.sh, so it does not assert the refusal or the operand-store placement, and added_failure_count 0 derives from the run's baseline_suite (19 passed) and after_suite (19 passed, 2 skipped) logs.",
+    "goal": "The source node's goal is the warm point-program load measured on the H200 and the landed commit is a compliance repair to its job script: run_job.sh:35-47 refuses an output or cache root under /work and :174-177 moves the census operand store under the job-local JOB_DIRECTORY, matching the section's no-removal-under-/work rule.",
+    "manifest": "The manifest reports status complete, the commit as 50b19c917, baseline 19 passed at 88604e24 and after 19 passed 2 skipped at 8004c117f, and records the refusal exercise in delivery_note_3 without a log path.",
+    "write_paths": "The diff 41f3aa79d..50b19c917 touches exactly scripts/prototypes/cached_point_program/run_job.sh, inside the declared scripts/prototypes/cached_point_program path."
+  },
+  "justifications": {
+    "durability": "No test file is touched and no assertion covers run_job.sh, so reinstating the removed rm -rf or deleting the guard at :38-47 leaves every test green.",
+    "evidence": "The only gate recorded for this commit is tests/test_fixed_points.py, which does not execute run_job.sh:38-47; the refusal's exercise is a prose claim in the run manifest, though I reproduced both refusals firing with exit 2.",
+    "fit": "run_job.sh:38-47 follows the script's existing printf/case idiom and introduces no forbidden name, though the comment at :35-37 states a broader invariant than :41 enforces.",
+    "goal_fidelity": "run_job.sh:38-47 and :176-177 do what the commit message and the plan's no-removal-under-/work rule require, and the EXIT trap at :28 is now the script's only removal.",
+    "reuse": "A search over scripts/h200_test_lane, scripts/prototypes and nova/ for an existing shared-storage guard found only comments (prewarm.sh:4, cache_guard.py:62), so the refusal loop extends no existing owner because none exists.",
+    "review_method": "Read-only artefact review of run r-20261118T185447788898-cached-point-program: its brief and goal/done-when, manifest, the baseline_suite and after_suite gate logs, the single gained commit 50b19c917 against 41f3aa79d, run_job.sh at the head, and the repository for production call sites and an existing shared-storage guard; I ran bash -n and two refusal invocations. No suite re-run and no mutation.",
+    "scope_discipline": "git diff --stat 41f3aa79d..50b19c917 lists one file, scripts/prototypes/cached_point_program/run_job.sh, inside the declared write path."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261130T032728385052-review-of-cached-point-program-50b19c917769",
+  "reviewed_base_sha": "41f3aa79d96491e25a50763906b81308a31b1b8b",
+  "reviewed_head_sha": "50b19c917769f00b85af08f829d6c5d809fd0059",
+  "reviewed_run_id": "r-20261118T185447788898-cached-point-program",
+  "scores": {
+    "durability": 4,
+    "evidence": 9,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T04:08:07.461071+00:00",
+  "total": 89
+}

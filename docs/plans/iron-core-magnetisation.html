@@ -20,12 +20,12 @@
   <meta name="plan-owner" content="Simon McIntosh">
   <meta name="plan-tags" content="biot,iron-core,machine-description,jax,efit">
   <meta name="plan-after" content="kernel-compile-barrier">
-  <meta name="plan-section-declarations" content="{&quot;s0&quot;:&quot;done&quot;,&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;done&quot;,&quot;s6&quot;:&quot;done&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;implementable&quot;}">
+  <meta name="plan-section-declarations" content="{&quot;s0&quot;:&quot;done&quot;,&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;done&quot;,&quot;s6&quot;:&quot;done&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;implementable&quot;}">
   <meta name="plan-section-depends-on" content="{&quot;s3&quot;:[&quot;iron-core-magnetisation#s2&quot;],&quot;s4&quot;:[&quot;iron-core-magnetisation#s2&quot;,&quot;iron-core-magnetisation#s3&quot;],&quot;s5&quot;:[&quot;iron-core-magnetisation#s4&quot;],&quot;s6&quot;:[&quot;iron-core-magnetisation#s3&quot;,&quot;iron-core-magnetisation#s4&quot;,&quot;iron-core-magnetisation#s5&quot;],&quot;s7&quot;:[&quot;iron-core-magnetisation#s6&quot;,&quot;forward-solve-api#s1&quot;,&quot;converged-forward-solve#s9&quot;],&quot;s8&quot;:[&quot;iron-core-magnetisation#s6&quot;],&quot;s9&quot;:[&quot;iron-core-magnetisation#s6&quot;,&quot;iron-core-magnetisation#s8&quot;,&quot;iron-core-magnetisation#s10&quot;],&quot;s10&quot;:[&quot;iron-core-magnetisation#s5&quot;]}">
   <title>Iron Core Magnetisation | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="168">
+<meta name="plan-version" content="169">
 <meta name="plan-modified" content="2026-11-30">
 </head>
 <body>
@@ -487,7 +487,7 @@
     </p>
 
     <h2 id="s8">§8 — The six discrete limbs</h2>
-<section data-reckon="section" data-id="s8" data-effort-hours="6.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links=""></section>
+<section data-reckon="section" data-id="s8" data-effort-hours="6.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="done" data-links=""></section>
     <p>
       The axisymmetric smear is right for the toroidal average far from the legs and wrong near
       them. Magnetise six limbs of their real section in the axisymmetric field, with the piecewise-linear
@@ -1060,17 +1060,17 @@ finding (duplicate check_labels owners), status parsed.</p></div>
 </div>
 <div class="r-comment" data-section="s8" data-id="c-run-r-20261114T144531369043-icm-discrete-limbs" data-who="reckon-build" data-when="2026-11-29T17:01:09Z">
     <div class="r-comment-body"><p>The six discrete WEST limbs are rebuilt from one sixty-degree brick sector on
-the limb-geometry decision&#x27;s 0.800 m by 1.200 m section and measured against
+the limb-geometry decision's 0.800 m by 1.200 m section and measured against
 the axisymmetric limb field. The brick sector spans both halves of the
 midplane and is imaged through the six rotations alone: its axial dipole is
-3.6220e6 A m2 against the limb cells&#x27; 3.6962e6, ratio 0.9799, with no scale
+3.6220e6 A m2 against the limb cells' 3.6962e6, ratio 0.9799, with no scale
 factor, against 0.99964 when each brick is sampled at its own axis radius, so
 the 2 per cent residual is the curvature of a straight bar rather than
 bookkeeping. The resolved midplane iron field is 3.12 times stronger behind a
-limb than between limbs at the coil edge, 2.50 times at the limb box&#x27;s outer
+limb than between limbs at the coil edge, 2.50 times at the limb box's outer
 face, decaying to 1.10 at 10.26 m and 1.01 at 16.00 m; the smeared limbs
 differ by exactly 0.0 T between azimuths where the discrete limbs differ by
-1.7287e-3 T. Clause (2) holds: the toroidal average&#x27;s vertical component is
+1.7287e-3 T. Clause (2) holds: the toroidal average's vertical component is
 1.54 to 1.83 per cent below the axisymmetric limb field across all 45 window
 radii at both heights, 45 of 45 inside the 2 per cent bound, median 1.74 per
 cent at the midplane and 1.75 per cent at 0.6 m.</p></div>

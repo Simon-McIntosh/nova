@@ -14,7 +14,7 @@
 <meta name="plan-status" content="in-progress">
 <meta name="plan-roi" content="high">
 <meta name="plan-owner" content="Simon McIntosh">
-<meta name="plan-effort-hours" content="28.0">
+<meta name="plan-effort-hours" content="33.0">
 <meta name="plan-capability-version" content="1.0">
 <meta name="plan-capability-class" content="general">
 <meta name="plan-capability-reasoning" content="deep">
@@ -22,10 +22,10 @@
 <meta name="plan-capability-risk" content="elevated">
 <meta name="plan-tags" content="machine-description,mast,diii-d,efit">
 <meta name="plan-sprint" content="S30">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;}">
-<meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;]}">
-<meta name="plan-version" content="19">
-<meta name="plan-modified" content="2026-11-24">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;]}">
+<meta name="plan-version" content="22">
+<meta name="plan-modified" content="2026-11-30">
 </head>
 <body>
 <main class="plan-doc">
@@ -127,8 +127,12 @@
 </ul>
 
 <h2 id="s8">§8 — MAST analysis reads through the generic readers</h2>
-<section data-reckon="section" data-id="s8" data-effort-hours="4.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links="one-ids-seam#s1"></section>
-<p>The first §3 node measured the MAST move at base <code>1e86c41ed</code>. 147 files import the MAST authoring modules it moves first, and four of them are machine analysis that calls MAST authoring functions directly rather than reading an IDS: <code>nova/imas/mast_channel_drive.py</code>, <code>mast_flux_loop_adjudication.py</code>, <code>mast_parity_chain.py</code> and <code>mast_parity_gate.py</code> (evidence <a href="/nova/evidence/fragments/one-ids-seam/one-ids-seam-s3">one-ids-seam-s3</a>). By §1's class rule, machine analysis stays on the solver side, reads through the generic readers and carries no machine name. This section does that before the authoring moves, so that §3 is a move and a rename, with no rewrite inside it.</p><p>Done when:</p><ul><li>Each of the four reads its machine description and solve inputs only through nova's generic IMAS readers, from an IDS entry that today's MAST authoring writes for the §1 reference shot (21978). Each is named by what it does, with no machine name, and none imports a module the census sends to the member.</li><li>On shot 21978 each module's outputs equal the base revision's, bit for bit or within 1e-12 relative where the read path reorders a sum. The nova suite adds no failures against base.</li><li>Negative control: a coil turn count perturbed in the written entry changes the outputs and fails that comparison.</li></ul>
+<section data-reckon="section" data-id="s8" data-effort-hours="4.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links="one-ids-seam#s1,one-ids-seam#s9"></section>
+<p>The first §3 node measured the MAST move at base <code>1e86c41ed</code>. 147 files import the MAST authoring modules it moves first, and four of them are machine analysis that calls MAST authoring functions directly rather than reading an IDS: <code>nova/imas/mast_channel_drive.py</code>, <code>mast_flux_loop_adjudication.py</code>, <code>mast_parity_chain.py</code> and <code>mast_parity_gate.py</code> (evidence <a href="/nova/evidence/fragments/one-ids-seam/one-ids-seam-s3">one-ids-seam-s3</a>). By §1's class rule, machine analysis stays on the solver side, reads through the generic readers and carries no machine name. This section does that before the authoring moves, so that §3 is a move and a rename, with no rewrite inside it.</p><p>The first §8 node measured the four at 4117 lines. They read the fitted turn uncertainties and the corrected solve inputs, which §9 now writes into the IDS when the source has them. Each module reads those quantities as optional. With them present it reproduces today's result. Without them it still runs, and it states which quantities it lacked rather than failing or inventing them. The reading halves of <code>mast_solve_inputs.py</code> and <code>mast_efit_referee.py</code> split out into neutral modules that nova keeps, so §3 moves only the authoring halves. This section lands before §3 starts.</p><p>Done when:</p><ul><li>Each of the four reads its machine description and solve inputs only through nova's generic IMAS readers, from an IDS entry that today's MAST authoring writes for the §1 reference shot (21978). Each is named by what it does, with no machine name, and none imports a module the census sends to the member.</li><li>On the shot-21978 entry that carries the uncertainties and corrections, each module's outputs equal the base revision's, bit for bit or within 1e-12 relative where the read path reorders a sum. On the same entry without them, each module completes and names the quantities it lacked. The nova suite adds no failures against base.</li><li>Negative control: a coil turn count perturbed in the written entry changes the outputs and fails that comparison.</li></ul>
+
+<h2 id="s9">§9 — Uncertainties and corrections ride in the IDS when the source has them</h2>
+<section data-reckon="section" data-id="s9" data-effort-hours="5.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links="one-ids-seam#s4"></section>
+<p>The first §8 node found that the four MAST analysis modules read quantities no IDS carries today: the fitted coil-turn uncertainty intervals, and the corrected solve-input payload (per-channel dispositions, applied acquisition scales, unmeasured channels and provenance). The lead ruled on 2026-11-30 that the design must also work when these quantities are absent. Most sources carry no fitted uncertainty, and some carry no corrections at all.</p><p>The ingest member therefore writes each quantity that its source provides into the Data Dictionary field that carries it. Error bounds go beside their values, a channel's disposition goes in its validity flags, and corrections and their sources go in <code>ids_properties.provenance</code>. The member writes nothing where the source has nothing. nova's generic readers return each quantity as present, with its values, or explicitly absent. They never substitute a zero or a default. A quantity with no Data Dictionary home is named in the record and read as absent.</p><p>Done when:</p><ul><li>For the §1 MAST reference shot (21978), the member writes the turn uncertainties and the corrected solve inputs that today's in-memory payload holds into their Data Dictionary fields. nova's generic readers return them equal to that payload, value for value, and the record names each quantity that has no field.</li><li>The same readers, on an entry written without those quantities (the DIII-D reference shot, and the MAST entry with them left out), report each one absent, and every test of the readers passes on both entries.</li><li>Negative control: a reader that returns zero for an absent uncertainty fails the absence test.</li></ul>
 
 <section data-reckon="decisions" id="decisions" class="r-decisions">
 <h2><span class="sec">§</span> Decisions</h2>
@@ -179,6 +183,17 @@
       <button class="r-opt" data-value="park">Move to a parked directory</button>
       </p>
     <p class="r-dec-rat">Unreached code is deleted, and the landing names the deleting commit so it can be revived. &quot;Park, never discard&quot; governs plans, not dead code.</p>
+    </div>
+<div class="r-dec" data-key="uncertainty-absence" data-choice="robust-optional" data-by="Simon McIntosh" data-when="2026-11-30" data-sections="s8,s9">
+    <p class="r-dec-q">How does the seam handle uncertainties and corrections that only some sources carry?</p>
+    <p class="r-dec-ctx">The MAST analysis modules read fitted turn uncertainties and a corrected solve-input payload that no IDS carries, and most sources have neither.</p>
+    <p class="r-dec-opts">
+      <button class="r-opt chosen" data-value="robust-optional">Write them when present and read them as optional</button>
+      <button class="r-opt" data-value="author-required">Author them into IDSs as required fields</button>
+      <button class="r-opt" data-value="defer-analysis">Defer the analysis rewrite</button>
+      <button class="r-opt" data-value="retire-parity">Retire the MAST parity machinery</button>
+      </p>
+    <p class="r-dec-rat">The lead: design a robust system that also works when these uncertainties are not present. §9 writes them when the source has them, and readers and the §8 modules treat them as optional.</p>
     </div>
 </section>
 

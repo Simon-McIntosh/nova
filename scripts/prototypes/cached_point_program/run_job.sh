@@ -32,6 +32,20 @@ readonly ORACLE=/home/ITER/mcintos/.local/share/nova/0.11.0
 readonly REVISION="$(git -C "${REPO}" rev-parse HEAD)"
 readonly ARMS="${NOVA_CACHED_POINT_ARMS:-row-132 census-250 census-500 census-2132}"
 
+# Shared storage is never written to or removed from: it is where other lanes
+# keep their receipts, and a removal there destroys work that cannot be
+# reconstructed from this repository. Refuse rather than recreate that hazard.
+for path in "${OUT}" "${CACHE_PARENT}"; do
+  resolved="$(realpath -m -- "${path}")"
+  case "${resolved}" in
+    /work|/work/*)
+      printf 'error: %s resolves to %s, under shared storage; this job writes and removes nothing there\n' \
+        "${path}" "${resolved}" >&2
+      exit 2
+      ;;
+  esac
+done
+
 mkdir -p -- "${OUT}/control" "${OUT}/cold" "${OUT}/warm" "${OUT}/identity" \
   "${SERVED}"
 
@@ -159,9 +173,8 @@ done
 # by the run that includes that arm.
 case " ${ARMS} " in
 *" census-500 "*)
-  rm -rf -- "${OUT}/operand-store"
-  mkdir -p -- "${OUT}/operand-store"
-  export NOVA_OPERAND_CACHE="${OUT}/operand-store"
+  mkdir -p -- "${JOB_DIRECTORY}/operand-store"
+  export NOVA_OPERAND_CACHE="${JOB_DIRECTORY}/operand-store"
   export NOVA_ANALYTIC_ORACLE_CACHE="${ORACLE}"
   export NOVA_CACHE_MISS_BUDGET=1000000
   export JAX_COMPILATION_CACHE_DIR="$(

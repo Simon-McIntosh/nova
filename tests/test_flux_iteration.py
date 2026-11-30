@@ -530,6 +530,42 @@ def test_a_pass_moves_no_amplitude_past_the_trust_radius():
     assert np.max(np.abs(grow.passes[0].coefficients - held)) > radius
 
 
+def test_a_settled_walk_takes_the_whole_cycle_and_cuts_the_pass_count():
+    """The half-cycle cap protects the branch; once the walk settles it only damps.
+
+    From a start more than a span out, the mixed walk is built from half a
+    cycle because a whole one leaves the branch the rows were measured on. That
+    reason is spent once the applied update has fallen to a few per cent of the
+    span, and the cap then sets the rate. The same start takes 30 passes at the
+    cap and 13 when the step reaches a whole cycle after the update first falls
+    below 0.05 of the span; both walks recover the amplitudes and the flux, so
+    the change is a rate change and not a branch change.
+    """
+    def walk(**knob):
+        fitter, measurement, flux, cells = _instrument(
+            initial=TRUTH * 1.3, flux_weight=2.0
+        )
+        receipt = fitter.fit(
+            measurement,
+            np.zeros(CELLS),
+            plasma_current_scale=1.0,
+            flux_tolerance=1.0e-12,
+            max_passes=200,
+            **knob,
+        )
+        return receipt, flux, cells
+
+    default, flux, cells = walk()
+    late, late_flux, late_cells = walk(
+        mixing_fraction_late=1.0, mixing_switch=0.05
+    )
+    assert default.converged and late.converged
+    assert len(late.passes) * 2 < len(default.passes)
+    np.testing.assert_allclose(late.coefficients, TRUTH, atol=1.0e-8)
+    np.testing.assert_allclose(late.terminal_state.flux, flux, atol=1.0e-9)
+    np.testing.assert_allclose(late.terminal_state.cell_current, cells, rtol=1e-8)
+
+
 def test_a_scaled_input_leaves_the_plasma_current_band():
     fitter, measurement, _, _ = _instrument(initial=TRUTH * 1.05)
     scaled = SliceMeasurement(

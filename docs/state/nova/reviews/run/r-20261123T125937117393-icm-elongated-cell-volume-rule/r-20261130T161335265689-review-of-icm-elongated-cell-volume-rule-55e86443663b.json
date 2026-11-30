@@ -1,0 +1,56 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-11-30T16:38:37.795Z",
+  "dispatched_at": "2026-11-30T16:14:07Z",
+  "findings": [
+    {
+      "file": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "line": 303,
+      "severity": "non-blocking",
+      "summary": "The new linear ordinate (set_ylim 0..1.06*max(PAIRS)) collapses the 358 raised pairs to a flat row near zero: PAIRS at line 118 are 76,054 then 108, 78, 36, 20, 24, 28, 64, so on a linear axis the 700:1 ratio makes the raised distribution unreadable except via the printed labels. The prior log-axis figure misrepresented magnitude; this one misrepresents the distribution it exists to show, so the figure satisfies the letter of the earlier finding while losing the comparison the caption describes.",
+      "text": "The linear ordinate fix places 76,054 at the top and all raised counts (108 down to 20) as near-zero points; the reader cannot compare 108 against 20 visually, only by reading the annotations."
+    }
+  ],
+  "justifications": {
+    "durability": "figure_bound.py adds no assertion, and its hard-coded PAIRS at line 118 is not tied by any test to the measured rung_census, so a drift between the figure and the record would go unnoticed; the recording pin tests are unchanged from the prior commit.",
+    "evidence": "The fragment's 8.48e-12 drift and 1.93e-7 rule distance reconcile with baseline_suite.log and after_suite.log and with the pin logs the prior record cites, and the near-pair SVG re-renders from figure_bound.py:rung_counts with RUNGS/PAIRS matching the manifest's rung_census.",
+    "fit": "figure_bound.py:287 reuses the shared save_checked and data-ink style and names rung_counts by mechanism with no plan label.",
+    "goal_fidelity": "scripts/iron_linear_magnetisation/figure_bound.py:303 sets a linear ordinate and docs/evidence/fragments/iron-core-magnetisation/icm-elongated-cell-volume-rule.html states the record bar moved from 1e-12 to 1e-9, which are the two fixes the prior review asked for.",
+    "reuse": "figure_bound.py:19 imports save_checked from scripts/edge_sheet/figure.py rather than reimplementing the checked-save contract, so the capability is extended, not forked.",
+    "scope_discipline": "git show --stat 55e864436 lists exactly the five declared paths and nothing else."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261130T161335265689-review-of-icm-elongated-cell-volume-rule-55e86443663b",
+  "reviewed_base_sha": "b84d0987e923ec4e567a413d59e46beca5c9011f",
+  "reviewed_head_sha": "55e86443663ba28cbb45dd300044615483f7b083",
+  "reviewed_run_id": "r-20261123T125937117393-icm-elongated-cell-volume-rule",
+  "rubric": {
+    "call_sites": "answered",
+    "diff": "answered",
+    "done_when": "answered",
+    "goal": "answered",
+    "manifest": "answered",
+    "write_paths": "answered"
+  },
+  "scores": {
+    "durability": 13,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 17,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T16:46:20.715876+00:00",
+  "total": 103,
+  "verdicts": {
+    "call_sites": "none: the gained commit touches only a documentation fragment, a figure generator under scripts/, and three SVGs, none of which is imported by runtime code.",
+    "diff": "Read commit 55e864436 against b84d0987e: the fragment paragraph replaces the inaccurate 'No tolerance changed' sentence with the accurate 1e-12-to-1e-9 record-bar move, and figure_bound.py:rung_counts swaps log-scale bars for linear labelled markers; the two quotient SVGs differ only in render IDs and dates, the near-pair SVG in content.",
+    "done_when": "The commit changes no measured claim, so the degenerate done-when is that the regenerated figures match the one committed generator and the prose numbers reconcile with the recorded logs; the manifest records the failure delta as unchanged and the twelve-file arms at baseline 11 failed and after 10 failed are confirmed at baseline_suite.log and after_suite.log.",
+    "goal": "The one gained commit 55e864436 answers the two non-blocking findings of the b84d0987e review: it states the moved record bar in the fragment and redraws the rung-count figure on a linear ordinate; it advances no product code, which is correct because the previous round's product work was already reviewed.",
+    "manifest": "Read; it records the commit as docs-only, restates that the only commit after b84d0987e is 55e864436, and its baseline_suite/after_suite keys hold the twelve-file arms whose logs read 11 failed, 866 passed and 10 failed, 868 passed.",
+    "write_paths": "The node declared five paths and the commit touches exactly those five: docs/evidence/fragments/iron-core-magnetisation/icm-elongated-cell-volume-rule.html, scripts/iron_linear_magnetisation/figure_bound.py, and the three SVGs under docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/."
+  }
+}

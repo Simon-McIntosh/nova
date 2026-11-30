@@ -49,7 +49,24 @@
   "plan_slug": "shafranov-observed-side",
   "plan_version": 28,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "done_when-1",
+      "reason": "as the finding itself notes, the 1e-5 reproduction against 1.51064 already fails the formula route by 0.28, so it is the falsifier; a separate control adds nothing",
+      "when": "2026-11-30T03:10:31.882688+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "as the finding itself notes, the 1e-5 reproduction against 1.51064 already fails the formula route by 0.28, so it is the falsifier; a separate control adds nothing",
+      "when": "2026-11-30T03:10:31.882688+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/shafranov-observed-side/r-20261129T131458360679-plan-review-of-shafranov-observed-side.json",
   "review_run_id": "r-20261129T131458360679-plan-review-of-shafranov-observed-side",
   "reviewed_blob_sha": "5bed3f21e42701a6a373ac56b19ae969cd490914",
   "rubric": "content",

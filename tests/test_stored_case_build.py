@@ -8,6 +8,8 @@ machine rather than pay that build again, and it must never read a machine a
 different description produced.
 """
 
+import os
+
 import numpy as np
 
 from nova.database.filepath import machine_cache_root
@@ -64,15 +66,25 @@ def _synthetic_machine() -> owner.HexMachine:
 
 
 class _SyntheticStore:
-    """Serve one temporary store whose group follows the requested identity."""
+    """Serve one temporary store whose group follows the requested identity.
+
+    ``NOVA_MACHINE_CACHE_READ_DISABLED=1`` applies the declared negative control:
+    each launch receives a store of its own, so the second launch cannot read the
+    first launch's group and pays the build again.
+    """
 
     def __init__(self, tmp_path):
         self.tmp_path = tmp_path
         self.identity = {}
+        self.launches = 0
 
     def __call__(self, _case, _cells, *, passive=True):
         assert passive
-        store = ZarrStore(filename="fixture_machine", dirname=self.tmp_path)
+        root = self.tmp_path
+        if os.environ.get("NOVA_MACHINE_CACHE_READ_DISABLED") == "1":
+            self.launches += 1
+            root = self.tmp_path / f"launch-{self.launches}"
+        store = ZarrStore(filename="fixture_machine", dirname=root)
         store.group = store.hash_attrs(self.identity)
         return store, self.identity
 

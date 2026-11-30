@@ -1,0 +1,78 @@
+<section id="cold-build-linear-record">
+<h2>The cold pre-fit build's wall is the quadrature rule its plasma lane lands on</h2>
+<p>The stored MAST-U case's cold pre-fit build reaches its first fit pass by building the
+conductors and the 367-cell plasma mesh, coupling every plasma filament to every source
+through the exact polygonal-section kernel, and assembling the forward operator.
+<strong>On one P100 the build takes 57.9&nbsp;min, and the plasma-grid solve is 45.8&nbsp;min
+of it: 79&nbsp;% of the whole build. The wall solve is a further 7.8&nbsp;min, and every
+other phase of the build together is under 4.3&nbsp;min.</strong> What the dominant phase
+spends its time on is the axis rule the kernel picks for a block of pairs, not the tiling
+and not the operator assembly.</p>
+
+<h3>Phase split on one device</h3>
+<table>
+<tr><th>phase</th><th>calls</th><th>wall</th><th>share of the build</th><th>what it is</th></tr>
+<tr><td><code>plasmagrid.solve</code></td><td>1</td><td>2750.5 s</td><td>79.1 %</td><td>exact polygonal-section coupling of the source set onto the 367 cell centres and the 1,350 unique pre-clip cell vertices</td></tr>
+<tr><td><code>plasmawall.solve</code></td><td>1</td><td>470.4 s</td><td>13.5 %</td><td>the same sources onto the 294 first-wall nodes</td></tr>
+<tr><td>insertion</td><td>2,524</td><td>45.1 s</td><td>1.3 %</td><td><code>FrameLink.insert</code> over the whole build; the multipoint sort is already linear</td></tr>
+<tr><td>operator assembly</td><td>1</td><td>1.4 s</td><td>&lt; 0.1 %</td><td><code>forward_operator</code> consumes the solved arrays and performs no second solve</td></tr>
+<tr><td colspan="2"><code>machine.build_machine</code></td><td>3476.7 s</td><td>100 %</td><td>the build; <code>machine.total</code> adds 1.8 s of framing</td></tr>
+</table>
+<p>Compilation is inside those phases, not beside them: 2,615 JIT events account for
+496.8&nbsp;s, spent tracing and lowering the first batch of each program. A cold arm pays it
+in-process, because the persistent compilation cache root is read-only inside the worker
+fence.</p>
+<p>The <code>point</code> (447.5&nbsp;s over 10 calls), <code>probe</code> (160.8&nbsp;s over 5)
+and <code>poloidal_flux_loop</code> (47.2&nbsp;s over 5) batches are <em>not</em> build phases.
+They run in the fit pass that follows the build, which takes 675.3&nbsp;s to reach its
+<code>PASS</code> line; the driver's total is 4,287.9&nbsp;s.</p>
+
+<h3>The rule a block of pairs is evaluated with</h3>
+<p>The exact-section kernel integrates each pair's flux moments over the section's signed
+edge fan under one of two tensor rules: a graded 64×128 rule (8,192 nodes) for a pair whose
+target lies within sixteen section extents of the section centre, and a 12×12 rule (144
+nodes) otherwise. The reference pair loop picks the rule once per pair. The array path,
+which is what a device runs, walks its pairs in blocks of 128 and holds one rule per block
+so that every block keeps one compiled shape: it takes the graded rule whenever <em>any</em>
+pair in the block is near.</p>
+<p>That is what separates the two lanes of one solve. A plasma lane couples the grid to the
+plasma filaments themselves, and neighbouring cells sit close enough to each other that a
+block of 128 pairs almost always contains one that is near, so the whole lane pays the
+graded rule. A conductor lane's sections are far from the grid, its blocks are uniformly
+far, and it pays the 12×12 rule. The two lanes' walls are the same pair count times
+different rules.</p>
+
+<h3>The repair</h3>
+<p>Partition the pairs by their own rule before chunking, then index into that order and
+scatter back. Every block then holds one rule, the cheap rule reaches the pairs it belongs
+to, and a far pair returns exactly what it returns when evaluated alone. Measured on one
+P100 at six corners with a near minority scattered through the list, as a solve's ordering
+scatters it: <strong>16.57&nbsp;→&nbsp;2.01&nbsp;µs per pair over 4,000 pairs, and
+15.28&nbsp;→&nbsp;1.33&nbsp;µs per pair over 16,384.</strong> The companion test asserts the
+property directly: a far pair's rows in a list that also holds nearby pairs are bitwise
+equal to the same rows evaluated alone, which the unpartitioned block cannot deliver.</p>
+<p>Per-pair cost also rises with the padded corner count — 75.3, 231.4, 674.7 and
+2,217.8&nbsp;µs per pair over the same 230,400 pairs at 6, 20, 60 and 200 corners — so the
+two factors act together. This repair addresses the rule; the corner count is set by the
+clipped geometry and is not changed by it.</p>
+
+<h3>What the repair changes in the operator</h3>
+<p>A far pair that shared a block with a near one moves from the graded rule to the 12×12
+rule, and the two rules agree only to their own truncation. Over 16,384 pairs with 140 near,
+the two kernels' rows differ by at most <strong>2.328e-09 absolute</strong>, with
+<strong>38,038 of 49,152 entries</strong> moving at all and a largest relative change of
+3.448e-02 confined to entries whose own magnitude is near zero. The reference pair loop
+evaluates a far pair with the 12×12 rule, so the repaired device path is the one that agrees
+with the reference; the difference is the graded rule's over-resolution of pairs that do not
+need it, and the pre-repair device path was the one departing from the reference.</p>
+
+<h3>Arms</h3>
+<table>
+<tr><th>arm</th><th>device</th><th>revision</th><th>log</th><th>result</th></tr>
+<tr><td>phase split, before repair</td><td>P100 ×1</td><td><code>fe0cbc002</code></td><td><code>phase-before2.log</code></td><td>build 3476.7 s, first fit pass at 675.3 s, driver total 4287.9 s</td></tr>
+<tr><td>axis-rule cost, both kernels</td><td>P100 ×1</td><td><code>1045f946d</code></td><td><code>near-rule-device.log</code></td><td>16.57 → 2.01 µs per pair (4,000); 15.28 → 1.33 (16,384)</td></tr>
+<tr><td>corner-count scaling</td><td>P100 ×1</td><td><code>1045f946d</code></td><td><code>edge-scaling.log</code></td><td>75.3 → 2,217.8 µs per pair, 6 → 200 corners</td></tr>
+</table>
+<p>Every arm ran cold: a private <code>TMPDIR</code> and <code>XDG_DATA_HOME</code> per job, so
+no fixture-machine cache and no persistent compilation cache entry is reused between arms.</p>
+</section>

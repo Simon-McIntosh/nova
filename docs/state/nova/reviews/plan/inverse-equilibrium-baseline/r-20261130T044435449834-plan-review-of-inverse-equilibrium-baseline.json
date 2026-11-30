@@ -35,9 +35,28 @@
       "note": "s14 retargeted (commit 8ded042e8): it cites the landed linear sort (fde7cb21f, insertion 255.8 s over 29,559 rows) and now times the cold build by phase to its first fit pass, names the dominant phase (the plasma-grid Biot-Savart solve per that record) and repairs it to 30 min, with the reverted repair as control; the running s14 worker was redirected through its inbox",
       "reason": "",
       "when": "2026-11-30T05:18:07.031866+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "8ded042e80831a29d698852ec85efcefb8073353",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "s7 pins the reference 1/f corner at one cycle per sequence length, the lowest the sequence resolves, and its control reports the injected sensor noise's own lag-one beside each reconstructed quantity's, so a generator failure is distinguished from a pipeline failure (commit 8ded042e8)",
+      "reason": "",
+      "when": "2026-11-30T05:18:28.844059+00:00"
     }
   ],
   "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "8ded042e80831a29d698852ec85efcefb8073353",
+      "commit_basis": "edit",
+      "note": "s7 pins the reference 1/f corner at one cycle per sequence length, the lowest the sequence resolves, and its control reports the injected sensor noise's own lag-one beside each reconstructed quantity's, so a generator failure is distinguished from a pipeline failure (commit 8ded042e8)",
+      "reason": "",
+      "when": "2026-11-30T05:18:28.844059+00:00"
+    },
     "reasoning-1": {
       "action": "acted",
       "by": "",

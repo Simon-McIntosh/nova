@@ -1,0 +1,97 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-11-30T15:53:02.733Z",
+  "dispatched_at": "2026-11-30T15:31:57Z",
+  "findings": [
+    {
+      "file": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "line": 290,
+      "severity": "non-blocking",
+      "summary": "near-pair-nodes-compact-shell draws bars on a logarithmic ordinate (set_yscale(\"log\") over set_ylim(10, 2.0e5)), so each bar's height encodes log(count) and not count: the 76,054 grey bar is rendered only a few times taller than the 108 teal bar although the true ratio is about 700x. Every value is printed above its bar and the axis is a labelled log scale, so the numbers stay readable, but the visual comparison of bar lengths a reader makes is wrong."
+    },
+    {
+      "file": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "line": 158,
+      "severity": "non-blocking",
+      "summary": "quotient-against-cell-aspect draws its 'bound' annotation with an offset of (-4, -18) points from (aspect 32.5, y=1), while the upper panel's lower limit is 0.99. The text therefore lands outside the upper axes, in the whitespace between the two panels, where a reader can mistake it for belonging to the lower panel, and it does not visibly attach to the bound line. That dotted bound line lies within about two pixels of the panel's bottom spine and is drawn beneath the teal repaired curve at the same value, so the line the label names is itself almost invisible."
+    },
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-against-cell-aspect.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The figure's caption states that the delivered rule 'lies under the repaired one until aspect 65', but the rendered upper panel and the plotted values show the opposite: the delivered curve reads 1.0014 at aspect 16.3 and 1.103 at 32.5 against a repaired value of 0.9999998, i.e. it sits marginally above the repaired curve at every plotted aspect (both are visually on the bound until aspect 65). The sentence's direction is inverted relative to what is drawn, so a reader who trusts the caption reads the comparison inverted."
+    },
+    {
+      "file": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "line": 235,
+      "severity": "non-blocking",
+      "summary": "quotient-uniform-against-aspect draws the dotted grey bound line at zorder 2 and the solid teal 'ladder' series at zorder 5, and the ladder sits at about 1, so the bound is completely covered by the ladder across both panels. The legend and caption both name a 'bound' line that a reader cannot actually see; the value 1 is still available from the labelled y tick, so the reading is not stopped."
+    }
+  ],
+  "notes": "Read-only figure review. Only the three named PNGs were opened; no SVG and no other image was read, and no file was edited, created, moved, deleted, redrawn, relabelled or reformatted. The prior figure review of head 40df31ec recorded a detached combining-hat defect in the quotient-uniform-against-aspect y-axis label; at this head the label uses plain unicode sub/superscripts and renders attached, so that finding is resolved. No suite ran for this figure review, so added_failure_count is 0 with an empty id list.",
+  "per_figure_rubric": {
+    "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/near-pair-nodes-compact-shell.svg": {
+      "contrast": "pass \u2014 bar labels are dark grey (the 76,054 label in the neutral grey that matches its bar) and the axis and tick text are dark on white.",
+      "data_ink": "pass \u2014 the bar heights and their printed counts are the only ink; no fills, bands or decoration.",
+      "decoration": "pass \u2014 white background, no gridlines, top and right spines absent.",
+      "label_collision": "pass \u2014 every count label clears its bar, the axis label and tick labels are separated, nothing is clipped.",
+      "legibility": "pass \u2014 solid bars, count printed above every bar (76,054 at 24 nodes and 108/78/36/20/24/28/64 at the repaired rungs), log ordinate 'near pairs [count]' written out and every bar's value legible at a glance.",
+      "table_form": "pass \u2014 a distribution over a discrete rung axis is a spatial comparison, not a table."
+    },
+    "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-against-cell-aspect.svg": {
+      "contrast": "pass \u2014 red, teal and dark-grey text all read against white.",
+      "data_ink": "pass \u2014 two marker-and-line series above and one below, no fills.",
+      "decoration": "pass \u2014 white background, no gridlines, top/right spines removed on both panels.",
+      "label_collision": "pass \u2014 no text overlaps another text or the data; the 'bound' annotation is misplaced outside its axes but collides with nothing.",
+      "legibility": "pass \u2014 the delivered (red) and repaired (teal) curves and the repaired margin below are readable; the recorded defects are the delivered rule sitting within a pixel of the bound for aspects 16 and 33, and 'bound' placed in the inter-panel gap.",
+      "table_form": "pass \u2014 a trend against a continuous aspect axis is impossible to read as a table."
+    },
+    "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-uniform-against-aspect.svg": {
+      "contrast": "pass \u2014 dark-grey legend and axis text reads against white; the lightest series ('uniform 32') is a thin light-green dotted line, not text.",
+      "data_ink": "pass \u2014 five dashed/solid/dotted series with small markers, no fill or band, nothing decorative competes with the curves.",
+      "decoration": "pass \u2014 white background, no gridlines, top/right spines removed.",
+      "label_collision": "pass \u2014 the one-row legend clears both panels, the titles and tick labels are separated, nothing clipped.",
+      "legibility": "pass \u2014 five series and the bound are named in a single legend, both panels titled, the y-quantity label renders its superscript/subscript attached; the bound line itself is not visible because the ladder covers it.",
+      "table_form": "pass \u2014 five rules compared over a continuous log aspect axis in two panel families."
+    }
+  },
+  "project": "nova",
+  "review_run_id": "r-20261130T151001166459-review-of-icm-elongated-cell-volume-rule-b84d0987e923-figure",
+  "reviewed_base_sha": "a00b489757927ed7dc7b9e75cb4295e36a7e56af",
+  "reviewed_figures": [
+    {
+      "drawing_script": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T151001166459-review-of-icm-elongated-cell-volume-rule-b84d0987e923-figure/image-0.png",
+      "pixels": "1400x500",
+      "rendered_from": "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/near-pair-nodes-compact-shell.svg"
+    },
+    {
+      "drawing_script": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T151001166459-review-of-icm-elongated-cell-volume-rule-b84d0987e923-figure/image-1.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-against-cell-aspect.svg"
+    },
+    {
+      "drawing_script": "scripts/iron_linear_magnetisation/figure_bound.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T151001166459-review-of-icm-elongated-cell-volume-rule-b84d0987e923-figure/image-2.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/quotient-uniform-against-aspect.svg"
+    }
+  ],
+  "reviewed_head_sha": "b84d0987e923ec4e567a413d59e46beca5c9011f",
+  "reviewed_run_id": "r-20261123T125937117393-icm-elongated-cell-volume-rule",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Axis, tick, legend and direct-label text is dark grey-to-near-black on white. In quotient-uniform-against-aspect the legend text is a mid grey but still dark enough to read against white, and the lightest series ('uniform 32', a light-green dotted line) is a thin line rather than text, so it does not carry a text-contrast burden; every text element clears its background.",
+    "data_ink": "The data carry the visual weight in all three. near-pair-nodes-compact-shell plots one solid bar per rung with its count printed above, no fills or bands; quotient-against-cell-aspect is markers-and-lines on plain white; quotient-uniform-against-aspect is five dashed/solid/dotted series against one another with no area fill or shaded region anywhere.",
+    "decoration": "No gradient, background fill, gridline or decorative shading in any figure; backgrounds are plain white and the top and right spines are removed from every panel.",
+    "label_collision": "No label is clipped at the canvas edge or overlapping another label or the data in any figure. In near-pair-nodes-compact-shell the count labels sit above their bars with clearance; in quotient-against-cell-aspect the 'delivered rule' and 'repaired rule' annotations sit in clear space and the lower-panel margin, legend and tick text are all separated; in quotient-uniform-against-aspect the single-row legend clears both panels and the panel titles sit in clear space. Recorded non-blocking placement issues: 'bound' is placed outside the upper axes in the gap between the two panels of quotient-against-cell-aspect, and that panel's dotted bound line is hidden under the teal repaired curve.",
+    "legibility": "All three figures read at a glance. near-pair-nodes-compact-shell: a solid bar per rung with the count printed above each and a labelled 'near pairs [count]' log ordinate, every bar legible. quotient-against-cell-aspect: two stacked panels with a red 'delivered rule' curve and a teal 'repaired rule' curve, both panel axes and labels readable, the lower panel printing the repaired margin at each point. quotient-uniform-* : two titled panels, a single six-entry legend above them, and a y-axis quantity label whose unicode superscript/subscript glyphs render attached and legible at this head. Recorded non-blocking defects are the near-pair log-bar distortion, the floating 'bound' annotation and the hidden bound line, none of which stops the reading.",
+    "table_form": "None of the three depicts naturally tabular information as an image. near-pair-nodes-compact-shell shows a count distribution over a discrete rung axis, and the two other figures show quotient trends against a continuous log aspect axis; both are spatial comparisons, not scalar tables."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T16:45:00Z",
+  "total": null
+}

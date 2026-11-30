@@ -1,0 +1,65 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 4,
+  "call_sites": [
+    "nova/database/filepath.py:591",
+    "scripts/prototypes/stored_case_build/run.py:129",
+    "benchmarks/efit_forward_parity_slice.py:2665",
+    "benchmarks/sol_current_demonstration.py:83"
+  ],
+  "completed_at": "2026-11-30T10:03:30.680Z",
+  "dispatched_at": "2026-11-30T09:57:14Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/inverse-equilibrium-baseline/stored-case-built-once.html",
+      "line": "84",
+      "severity": "non-blocking",
+      "text": "non-blocking: the Files paragraph calls 484c9c4da27 'the head arm of the suite' and a359d2068493 'the suite arm at the head' in the same sentence, so two revisions are labelled head; the table row at line 29 likewise labels 484c9c4da 'Head arm of the suite'. A reader cannot tell which revision is the final head arm."
+    },
+    {
+      "file": "tests/test_stored_case_build.py",
+      "line": "132",
+      "severity": "non-blocking",
+      "text": "non-blocking: the assertion message 'identity follows the data home' states the opposite of the assertion, which requires the two identities to be equal (i.e. not follow the data home); a future failure of this line would misdirect the reader."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "the production resolver nova/database/filepath.py:591 returns machine_cache_root(); the driver scripts/prototypes/stored_case_build/run.py:129 and benchmarks/efit_forward_parity_slice.py:2665 and benchmarks/sol_current_demonstration.py:83 reach the fixture helper; no runtime library path beyond the resolver.",
+    "diff": "read commit by commit: dcf0425b8 adds the constructor test, a359d2068 drops the duplicated sentence, 67d98e49e/d85433354/7f4be40f4 update the record; no code path outside the declared scope changed.",
+    "done_when": "the done_when's unit measures are asserted by the seven stored-case tests and the suite arms; clause (1)'s 10-minute H200 figure is still substituted by the P100 pair, which the record states openly.",
+    "goal": "the section goal is a stored case built once; the delta strengthens the guard that a later launch reads the shared store, via the added constructor test at tests/test_stored_case_build.py:112.",
+    "manifest": "read; it records status complete, the seven focused tests, the negative-control logs, baseline_suite (629496bedb, 6 failures) and after_suite (a359d2068, same ids), and names the constructor revert logs.",
+    "write_paths": "read the manifest's declared paths; every path in the delta is inside them (tests/test_stored_case_build.py, the evidence fragment)."
+  },
+  "justifications": {
+    "durability": "the added test at tests/test_stored_case_build.py:127 fails if the constructor reverts, proven by pytest-store-helper-reverted.log (1 failed, the store landing under the first launch's data home) against pytest-store-helper-restored.log (1 passed).",
+    "evidence": "the after arm stored-case-build/suite-arms-round2-after.log records 6 failed, 14 passed in 22.83s and the baseline baseline_suite-1796028062218216406.log records 6 failed, 7 passed in 15.23s with the same six ids, so added_failure_count is 0; the done_when's H200 10-minute clause remains unmeasured for external capacity as the record states.",
+    "fit": "tests/test_stored_case_build.py:112 follows the surrounding test idiom and its docstring names the mechanism; the record labels two revisions as head at line 84.",
+    "goal_fidelity": "tests/test_stored_case_build.py:112-133 adds a test that calls owner._machine_cache_store directly, so the mechanism the node delivered is now exercised at the constructor the launch path uses, closing the gap the prior review named.",
+    "reuse": "nova/database/filepath.py:61 machine_cache_root reuses the _env_root helper and parallels operand_cache_root, adding no second resolution mechanism.",
+    "scope_discipline": "the delta commits 89bf0e08..7f4be40f touch only tests/test_stored_case_build.py and docs/evidence/fragments/inverse-equilibrium-baseline/stored-case-built-once.html, both inside the declared write paths."
+  },
+  "project": "nova",
+  "review_range_note": "Delta review of the five commits gained since the prior review at 89bf0e08ad4; the full delivered diff 629496bedb..7f4be40f was also read to confirm the delta extends the same mechanism.",
+  "review_run_id": "r-20261130T095635348174-review-of-stored-case-built-once-7f4be40f4f73",
+  "reviewed_base_sha": "89bf0e08ad4dc7b03e1bac804527c2b532e74fc2",
+  "reviewed_head_sha": "7f4be40f4f733c32cb1316dbfdbbc0c0b49ff720",
+  "reviewed_run_id": "r-20261130T041049907514-stored-case-built-once",
+  "reviewer_run_id": "r-20261130T095635348174-review-of-stored-case-built-once-7f4be40f4f73",
+  "scores": {
+    "durability": 18,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T10:16:07.162739+00:00",
+  "total": 107
+}

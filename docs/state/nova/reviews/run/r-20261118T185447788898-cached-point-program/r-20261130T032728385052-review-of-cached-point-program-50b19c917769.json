@@ -4,6 +4,11 @@
   "call_sites": [],
   "completed_at": "2026-11-30T03:28:56.700Z",
   "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-cached-point-program-50b19c917769",
+      "recorded_at": "2026-11-30T06:16:17.527277+00:00"
+    },
     "evidence": {
       "kind": "folded",
       "node": "repair-of-cached-point-program-50b19c917769",

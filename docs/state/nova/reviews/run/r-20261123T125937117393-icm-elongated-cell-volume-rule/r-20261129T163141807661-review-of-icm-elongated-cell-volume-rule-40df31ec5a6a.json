@@ -7,6 +7,13 @@
   "completed_at": "2026-11-29T16:43:52.152Z",
   "dispatched_at": "2026-11-29T16:32:15Z",
   "draining": "none",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "icm-elongated-cell-volume-rule",
+      "recorded_at": "2026-11-30T15:09:06.097403+00:00"
+    }
+  },
   "findings": [
     {
       "file": "tests/test_magnetisation.py",

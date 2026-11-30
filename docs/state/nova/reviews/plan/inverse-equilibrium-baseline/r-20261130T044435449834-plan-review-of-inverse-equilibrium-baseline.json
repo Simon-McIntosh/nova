@@ -1,0 +1,63 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T05:06:10.345Z",
+  "dispatched_at": "2026-11-30T04:45:09Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html#s7",
+      "id": "done_when-1",
+      "reason": "without a pinned reference corner frequency (or a restated threshold) \u00a77 can never pass its own control on correct data, so the section must fix the reference spectrum before it is dispatched.",
+      "text": "\u00a77's done-when (2) requires the reference 1/f sequence's lag-one correlation to exceed 0.5 on the axis position, boundary flux and q95, but the section fixes only the spectral index (1) and leaves the reference corner frequency undefined; the plan's own arms read the 1/f axis lag-one at 0.432 (comment c-run-r-20261120T223011590851, and drift-sequences-fit-iteration reporting the clause fails for both codes), so the control fails on a legitimate 1/f process purely because its corner was not chosen low enough, and the section's instruction to \"repair the generator\" then repairs nothing",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html#s14",
+      "id": "reasoning-1",
+      "reason": "the \u226430-minute target and the whole-build exponent gate are set by the Biot-Savart-solve step, so \u00a714 must name and measure that step or the node fixes an already-fixed sort and never reaches the target.",
+      "text": "\u00a714's premise and done-when (1) name \"the step the diagnosis found growing\" as the per-element frame re-sort and extrapolate the whole build to about four hours from its 2.1 exponent, but the plan's own landed multipoint-link-linear-build (recorded in \u00a79's comments, merge fde7cb21f) cut that sort from 1399.5 s (93.9 %) to 7.0 s (2.7 %) and completes the insertion phase at 255.8 s over 29,559 rows, leaving the remaining whole-build wall in the plasmagrid Biot-Savart solve; a node briefed as written re-times a build whose cost now lives in a step the section never names, and \u00a713's \"about four hours ... pays it again\" shares the stale figure",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "1fb4d357a393fc5684f313114fcd398f3744b920",
+  "plan_fingerprint": "7359f11aad8e45da5826e33e3373ffafbdc98fcfc52edab6bdd64ce3c3886cd3",
+  "plan_slug": "inverse-equilibrium-baseline",
+  "plan_version": 156,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261130T044435449834-plan-review-of-inverse-equilibrium-baseline",
+  "reviewed_blob_sha": "964c091e31d0e049473116d3d3ef2dd397c84572",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the sibling plans (spine-efit-parity, forward-solve-near-stored-states#s4, converged-forward-solve), the inverse-seam figure, the landed archive, the estimator-scoreboard directory and every cited evidence fragment resolve, with the extensionless /nova/spine-efit-parity resolving through the docs surface; the new s10/s12/s13/s14 record paths are forward references by design.",
+    "done_when": "a finding \u2014 \u00a77's negative control requires the 1/f reference sequence's lag-one correlation to exceed 0.5 (docs/plans/inverse-equilibrium-baseline.html#s7), a threshold the plan's own prior arms read at 0.432 and which depends on the reference corner frequency the section never fixes.",
+    "evidence_paths": "pass \u2014 every record sits under docs/evidence/fragments/inverse-equilibrium-baseline/ or the GPFS evidence root with the fragment naming the pointer, and figures under docs/figures/inverse-equilibrium-baseline/, none in a session scratchpad.",
+    "naming": "pass \u2014 evidence and figure filenames name what they measure (stored-cases-500-passes, fit-iteration-fewer-passes, cold-build-linear); no plan label, ticket number or version tag reaches a path or symbol.",
+    "reasoning": "a finding \u2014 \u00a714 (and \u00a713's shared \"about four hours\" premise) attributes the cold-build cost to the quadratic frame re-sort, a step the plan's own landed multipoint-link-linear-build has already repaired, so the section points a node at a fixed step.",
+    "single_goal": "pass \u2014 each section names one deliverable (one record or one experiment) with its bands and its control; \u00a77's four done-when clauses and \u00a710's conditional scoring are facets of one drift comparison and one 500-pass record respectively.",
+    "wiring": "a finding \u2014 \u00a77's lead ruling makes the nova column the \u00a77 node runs the \u00a79 fit-inside-the-iteration, but s7's plan-section-depends-on is only s6, s3 and s8 (and separately s2, s6 and s8 list \u00a71 in prose yet omit it from depends-on; all four targets are already landed, so no ordering impact today)."
+  },
+  "section_digests": {
+    "_document": "61b9e0d8fb794f53c4406680ee30b6cc7b6bdac43980ec151ee1716972ba4081",
+    "s0": "c76dc14a48f67d0b387bc28c3a0cfb41f2a0929c5c21c328417eeaa7776a4631",
+    "s1": "e3a082598a63630e13bf545e0689016045bcbe7ed604ec272fee0957b9012a7a",
+    "s10": "dda9c66c579d736eff1898446d9c359dfc087a160782994b4ece2d527dd524b6",
+    "s11": "75c8a976379618ff3b1ab5b56ca43675b9ae9ef9274408a82863ee2581695038",
+    "s12": "8e62bba7e2b66b22d993f28bf6e0e430668529369b964199933418b03b7e1080",
+    "s13": "9e2f43c6fd7d5fc8ad356263b5121c6b4d7e38568fda433c0d92ca9bb9ee24a1",
+    "s14": "33c69dafa4ca487a2614af48e5e0e66206ba36672f8b27145b674f3678f6895b",
+    "s2": "1d7c7611f002d7765b98531126cc095d6d244b387578c5d44d7284ff93c9e59c",
+    "s3": "ffe1ae40fdd119d382956b68d70b5ac439dfd6ba20fecc88ab8ca5d01fd2a8a5",
+    "s4": "95b901a9be71a11db2f0b5f656f0952915a0c3838fafa8e46f0bf5675bd54527",
+    "s5": "29c483a08413dd1159c9231c767d22b4355253776c11cd6ac1fd6286aa327477",
+    "s6": "38673123cc34cb5be04fbd26c1a149df7d18d2adc2937221123fbc79c8308d95",
+    "s7": "46d0b31ae1bfd2347befe820b2b71442fafa724354e9fb3836af929192f8e4d1",
+    "s8": "5f1a44b0fc4688ef69242b46b85666aefaf1d27e32404e14f4874b566bc15a1f",
+    "s9": "6b59708e5b47c987c440323356fb9dd0f2ec4438ce599455f755a5cf0772d5bb"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T05:03:53.840227+00:00",
+  "total": null
+}

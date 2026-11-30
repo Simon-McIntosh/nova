@@ -74,7 +74,7 @@ def _first_fit_pass(case, max_passes: int, flux_tolerance: float) -> dict[str, o
     first_pass: dict[str, object] = {}
     started = perf_counter()
 
-    def record(_fit):
+    def record(_index, _misfit, _update):
         first_pass.setdefault("seconds", perf_counter() - started)
 
     fitter = FluxIterationFit(

@@ -10,6 +10,13 @@
   ],
   "completed_at": "2026-11-30T05:36:47.272Z",
   "dispatched_at": "2026-11-30T05:21:11Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-one-ids-seam-s9-66281eac4124",
+      "recorded_at": "2026-11-30T06:34:06.965514+00:00"
+    }
+  },
   "findings": [
     {
       "file": "nova/imas/entry_quantities.py:202",

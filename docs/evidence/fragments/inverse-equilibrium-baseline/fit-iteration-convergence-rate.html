@@ -63,13 +63,16 @@
 <h3>What one change costs and buys, and what it does not touch</h3>
 <p>The change measured here &mdash; taking the whole cycle once the pass update has fallen below 5&nbsp;% of the span &mdash; reduces the Solov&rsquo;ev pass count to tolerance by a factor of 2.55 and its wall by 2.33, and turns the stored TCV walk from a non-converging 96 passes into a converged 95. It loses no case: every arm that converged at the default converged under it, with the terminal misfit unchanged. It keeps the known state inside its band, because the fit reaches an exact analytic answer (terminal misfit 7.7e-11 on a state whose scale is 1.26&nbsp;Wb of span). It is <strong>opt-in</strong>: <code>mixing_fraction_late</code> defaults to <code>None</code>, so the landed walk&rsquo;s defaults are unchanged by this node, and <code>tests/test_flux_iteration.py</code> exercises the rule only where it is asked for.</p>
 
+<h3>The focused suite, at both revisions</h3>
+<p>The gate is <code>tests/test_flux_iteration.py</code>, run at each revision in the shared environment on a compute node with <code>PYTHONPATH=. JAX_PLATFORMS=cpu …/python -m pytest -p no:cacheprovider -q tests/test_flux_iteration.py</code>. At the orientation base <code>9754fc2e7</code> it reports <code>13 passed in 2.75s</code>; at the head <code>8e13ecbac</code>, which adds the pass-count test, it reports <code>14 passed in 2.78s</code>. Both arms exit 0 and neither reports a failure.</p>
+
 <h3>What was not measured, and why</h3>
 <p>Two stored cases did not reach a pass inside the eight hours the job was given, and they are recorded as unmeasured rather than inferred from any earlier build:</p>
 <ul>
 <li><strong>stored MAST-U</strong> &mdash; the job ran its build from 00:00 to the 8&nbsp;h wall limit and produced only its inputs and profile audit (<code>measure3/mastu/stored-case-evidence/mastu-inputs.json</code>, <code>mastu-profile-audit.json</code>), never a fit pass. The cause is the build itself: the earlier diagnosis in <code>stored-case-build-stall-diagnosis.html</code> measures the conductor insertion as quadratic in the accumulated row count, about 4.0&nbsp;h of <code>sort_link</code> for one cold build of this case, and the fenced build here additionally cannot write <code>/dev/shm</code>, so the machine assembly runs without the process batch that would otherwise parallelise it.</li>
 <li><strong>stored ITER 135013</strong> &mdash; never started. It was third in the sweep and MAST-U&rsquo;s build consumed the remaining allocation.</li>
 </ul>
-<p>Both are re-queued in a second job with the corrected damped arm; whatever it reaches is recorded in the run&rsquo;s manifest rather than merged into this section after the fact.</p>
+<p>The corrected damped arm and the stored ITER case were re-queued as separate jobs after the eight-hour allocation ended. The damped arm completed and is in the table above. Stored ITER is building in a job of its own; if it reaches no pass, the run&rsquo;s manifest records it as unmeasured with that cause rather than merging an inference into this section after the fact.</p>
 
 <h3>Reproduction</h3>
 <p>The seven Solov&rsquo;ev arms are one command, run on a compute node with the shared interpreter:</p>

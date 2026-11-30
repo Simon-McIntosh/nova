@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
 <meta name="plan-north-star" content="ns-accurate-millisecond-gs">
-<meta name="plan-version" content="28">
-<meta name="plan-modified" content="2026-11-29">
+<meta name="plan-version" content="29">
+<meta name="plan-modified" content="2026-11-30">
 <meta name="plan-blocks" content="">
 <meta name="plan-standalone" content="The plan it unblocked, constraint-augmented-newton-krylov, is superseded; no open plan waits on the Shafranov observed side and it waits on none.">
 <meta name="plan-section-depends-on" content="{&quot;s3&quot;:[&quot;shafranov-observed-side#s1&quot;,&quot;shafranov-observed-side#s2&quot;,&quot;shafranov-observed-side#s4&quot;]}">
@@ -111,12 +111,13 @@
     minor radius, so the panel compares on nova's convention and says so.</p>
     <p><strong>Done when.</strong> The constraint row carries no formula, and on the analytic state of the
     Shafranov integral certificate the observed side reproduces the certificate's exact-field contour route (<code>analytic_route_value</code>,
-    1.51064) within 1e-5, three times the largest gap the certificate measured between the grid-imaged and
-    the exact field (2.8e-6), at the certificate's grid and contour sampling. The record states beside it the
+    1.51064) within 1e-5, a bound above every gap the certificate measured between the grid-imaged and
+    the exact field (largest 2.8e-6, at its coarsest grid), at the certificate's grid and contour sampling. The record states beside it the
     certificate's 0.27485 offset of that route from the volume definition (<code>exact</code>, 1.23255): the
     certificate traces it to the volume side's cell-centre identity residual, amplified about 7000 times
-    because twice the vertical moment nearly cancels the toroidal volume, so it is the volume-term plateau §4
-    owns and is reported, not gated. The six-row receipt states the observed column
+    because twice the vertical moment nearly cancels the toroidal volume. It is reported, not gated: §4 sets
+    where the toroidal term comes from, and on MAST, where that term is the solved state's own volume integral,
+    the same plateau remains on the rows the receipt reports. The six-row receipt states the observed column
     as the contour integral with the toroidal term's provenance per §4 and, on each row, beside EFIT's archived
     beta_p + l_i/2 with their difference, and the discriminator strip is regenerated on it with both null sets,
     wall and shared levels.</p>

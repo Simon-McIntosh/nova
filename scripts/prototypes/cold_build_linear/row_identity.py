@@ -27,11 +27,21 @@ FLUX = ("Psi", "PsiR", "PsiZ")
 CONDUCTOR = ("Psi", "Br", "Bz")
 
 
+def timed(function, arguments) -> float:
+    """Return one call's wall, with the device result read back."""
+    import time
+
+    clock = time.perf_counter()
+    jax.block_until_ready(function(*arguments))
+    return time.perf_counter() - clock
+
+
 def report(label: str, selected: tuple, full: tuple, names: tuple[str, ...]) -> None:
-    for name, got, expected in zip(names, selected, full, strict=True):
+    for name, got in zip(names, selected, strict=True):
         row = MOMENT_ROW_NAMES.index(name)
-        difference = float(np.max(np.abs(np.asarray(got) - np.asarray(expected[row]))))
-        scale = float(np.max(np.abs(np.asarray(expected[row]))))
+        expected = full[row]
+        difference = float(np.max(np.abs(np.asarray(got) - np.asarray(expected))))
+        scale = float(np.max(np.abs(np.asarray(expected))))
         print(
             f"ROW {label} {name} max_abs_diff={difference:.3e} "
             f"max_abs_value={scale:.3e} relative={difference / scale:.3e}",
@@ -56,6 +66,17 @@ def main(argv: list[str]) -> int:
         report(label, flux(*arguments), reference, FLUX)
         report(label, conductor(*arguments), reference, CONDUCTOR)
         report(label, conditioned(*arguments[:7]), reference, FLUX)
+        for name, function in (
+            ("nine", full),
+            ("flux", flux),
+            ("conductor", conductor),
+        ):
+            elapsed = float(np.median([timed(function, arguments) for _ in range(3)]))
+            print(
+                f"TIME {label} {name} seconds={elapsed:.4f} "
+                f"pairs={n_target * n_source}",
+                flush=True,
+            )
     print("ROW_DONE")
     return 0
 

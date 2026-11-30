@@ -1243,8 +1243,9 @@ def tile_evaluator(
     returns, in the order given; ``None`` returns all nine. A caller names the
     rows its dataset columns consume, and the rows it omits cost nothing
     because the packed reduction never forms them. Each returned row is the
-    expression the nine-row result uses, so a subset agrees with that result
-    bit for bit.
+    expression the nine-row result uses, so a subset agrees with that result to
+    the round-off of a differently shaped program: the flux rows bit for bit,
+    the field rows to a few units in the last place of their magnitude.
 
     ``edge_count`` is part of the executable identity because the edge loop is a
     static traced bound. Product and assembly adapters always supply it; direct

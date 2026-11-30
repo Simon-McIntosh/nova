@@ -3387,8 +3387,11 @@ def _packed_analytic_moments_primal(
 
     Rows are ``(Psi, PsiR, PsiZ, Br, BrR, BrZ, Bz, BzR, BzZ)``; ``components``
     selects and orders the rows to return, and ``None`` returns all nine.  A
-    selected row is formed by the identical expression the nine-row result
-    uses, so a subset is bit-identical to the same rows of the full result; the
+    selected row is formed by the expression the nine-row result uses, so a
+    subset differs from the same rows of the full result only where the
+    compiler fuses a differently shaped program differently: the flux rows come
+    back bitwise identical and the field rows agree to a few units in the last
+    place of their own magnitude.  The
     reduction is only how much of it is asked for.  The caller selects the rows
     its dataset columns consume, and the rows it does not select cost nothing:
     the companion quadratures, and the whole field contour when only the

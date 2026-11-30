@@ -59,7 +59,9 @@ def geometry(n_target: int, n_source: int, offset: float) -> dict[str, np.ndarra
 
 def as_device(g: dict[str, np.ndarray]) -> tuple:
     return tuple(
-        jnp.asarray(g[key], dtype=jnp.int32 if key == "reflection_partner" else jnp.float64)
+        jnp.asarray(
+            g[key], dtype=jnp.int32 if key == "reflection_partner" else jnp.float64
+        )
         for key in KEYS
     )
 

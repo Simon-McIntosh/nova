@@ -1,0 +1,67 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "629496bedb5000be9cc34880df9dc59921c68b6e",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-11-30T09:35:51.883Z",
+  "dispatched_at": "2026-11-30T09:29:37Z",
+  "findings": [
+    {
+      "file": "tests/test_stored_case_build.py",
+      "line": "101",
+      "severity": "non-blocking",
+      "text": "non-blocking: the shared-store test constructs ZarrStore with the literal dirname='machine_cache.nova' rather than calling owner._machine_cache_store, and test_second_launch_restores_the_published_machine (:136) patches that helper with a synthetic store, so neither exercises the one-line repair at tests/test_equilibrium_forward_reference.py:1145; reverting it to '.nova' leaves all six added tests green, which is the durability gap this score reflects. A test calling owner._machine_cache_store under two XDG_DATA_HOME values would fail on the revert."
+    },
+    {
+      "file": "tests/test_equilibrium_forward_reference.py",
+      "line": "1145",
+      "severity": "non-blocking",
+      "text": "non-blocking: this is the node's actual repair (dirname '.nova' -> 'machine_cache.nova') and it sits outside the node's declared write paths; it is load-bearing and disclosed in the manifest's outside_scope, so it is a scope deviation the merge reconciles rather than a defect, but the fence was overstepped."
+    },
+    {
+      "file": "docs/evidence/fragments/inverse-equilibrium-baseline/stored-case-built-once.html",
+      "line": "63",
+      "severity": "non-blocking",
+      "text": "non-blocking: the sentence 'They remain the useful record of the cost law, and of why the cold wall had to come from a device with a card to spare:' is duplicated verbatim within the paragraph."
+    }
+  ],
+  "head_log_revision": "484c9c4da275d93dcb404b3cf84e38ea8a85e029",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production (nova/, apps/, scripts/ outside the prototype) code reaches machine_cache_root or the machine_cache.nova alias; the only consumer is the test fixture _machine_cache_store and the prototype driver, so none.",
+    "diff": "read commit by commit against base 629496bedb: e0ab1c949 adds machine_cache_root/MACHINE_CACHE_ROOT and the machine_cache.nova alias in filepath.py and flips _machine_cache_store's dirname; 4ef7a30f9/65a8a755e/857514039/306e4fe0f add the six tests and the per-phase driver; 484c9c4da repairs the pass callback; the rest are the evidence record.",
+    "done_when": "the done_when names three clauses plus a negative control; the gate PYTHONPATH=. JAX_PLATFORMS=cpu pytest tests/test_magnetics_fit_efit_comparison.py tests/test_stored_case_build.py asserts identical-array reads and changed-description rebuilds (verify-gate-final.json, 6 pre-existing failures, 6 node tests pass) and the record carries both walls, but clause (1)'s 10-minute H200 figure is replaced by a 13.3-minute P100 figure, so the gate does not assert that clause's measure.",
+    "goal": "the plan section's goal (nova:inverse-equilibrium-baseline \u00a713, 'a stored case is built once') is to make a later launch read a prior launch's machine build; nova/database/filepath.py:61-70 and :590-591 repoint the fixture store to a path independent of run-scoped XDG_DATA_HOME, and the record's warm receipt shows a 0.73 s cached read, so the mechanism is delivered even though the named H200 acceptance target was not measurable.",
+    "manifest": "read; status complete, 16 commits, changed_paths listing the seven files, tests the six node cases, test_logs naming pytest-control-off.log and pytest-control-on.log, baseline_suite (629496bedb, 6 failures) and after_suite (484c9c4da, the same 6 ids), negative_control_log control-cold-status.log with EXIT=124.",
+    "write_paths": "read the manifest's declared paths; six of the seven delivered paths are inside them (nova/database/filepath.py, scripts/prototypes/stored_case_build/run.py, job.sh, tests/test_stored_case_build.py, tests/test_magnetics_fit_efit_comparison.py, the evidence fragment) and tests/test_equilibrium_forward_reference.py is outside, disclosed in outside_scope."
+  },
+  "justifications": {
+    "durability": "nova/database/filepath.py:590-591's new ['machine','cache'] case is guarded because test_machine_cache_store_is_shared_across_run_scoped_data_homes (tests/test_stored_case_build.py:101) would raise ValueError on its removal, but the actual repair at tests/test_equilibrium_forward_reference.py:1145 is not guarded: every added test hardcodes dirname='machine_cache.nova' (:101, :117) or patches _machine_cache_store with a synthetic store (:136), so reverting the repair to '.nova' leaves all six green.",
+    "evidence": "tests/test_equilibrium_forward_reference.py:1114 assert_machine_arrays_bitwise_identical is exercised inside cached_machine at :1188 and :1216 and the record carries both walls in docs/evidence/fragments/inverse-equilibrium-baseline/stored-case-built-once.html#stored-case-built-once-pair, but the done_when's H200 10-minute figure is not met and the after_suite arm ran at 484c9c4da rather than the head.",
+    "fit": "the added symbols machine_cache_root, MACHINE_CACHE_ROOT and the machine_cache.nova alias describe what they resolve and carry no plan, sprint or ticket identifier; docs/evidence/fragments/inverse-equilibrium-baseline/stored-case-built-once.html:63 however repeats one clause twice mid-sentence.",
+    "goal_fidelity": "nova/database/filepath.py:61-70 pins the store root to MACHINE_CACHE_ROOT and :590-591 resolves the machine_cache.nova alias to it, so a second launch reads the shared build: the record's titan receipt (stored-case-build/titan/first-fit-receipt.json) shows a 0.73 s warm read and status=warm, but clause (1)'s 'within 10 minutes on the H200' is unmeasured and the same-device P100 pair is 13.3 min against 71.5 min cold, a substitution the manifest states openly.",
+    "reuse": "the change extends nova/database/filepath.py's existing path resolver and the fixture ZarrStore cache rather than forking them, and scripts/prototypes/stored_case_build/run.py:71 reuses scripts/prototypes/fit_inside_iteration/run.py _stored_case instead of re-deriving the stored case.",
+    "scope_discipline": "git diff 629496bedb..89bf0e08 touches tests/test_equilibrium_forward_reference.py, which is outside the node's declared write paths; it is a single disclosed line (dirname '.nova' -> 'machine_cache.nova', the defect site) listed in the manifest's outside_scope, every other path inside the fence."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261130T092856027057-review-of-stored-case-built-once-89bf0e08ad4d",
+  "reviewed_base_sha": "629496bedb5000be9cc34880df9dc59921c68b6e",
+  "reviewed_head_sha": "89bf0e08ad4dc7b03e1bac804527c2b532e74fc2",
+  "reviewed_run_id": "r-20261130T041049907514-stored-case-built-once",
+  "reviewer_run_id": "r-20261130T092856027057-review-of-stored-case-built-once-89bf0e08ad4d",
+  "scores": {
+    "durability": 11,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 16,
+    "reuse": 19,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T09:49:59.649452+00:00",
+  "total": 92
+}

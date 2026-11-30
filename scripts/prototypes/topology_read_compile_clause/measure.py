@@ -335,9 +335,7 @@ METADATA_NUMBER = re.compile(r"(source_line|source_column|stack_frame_id)=(\d+)"
 
 def _instruction_metadata(dump_text: str) -> dict:
     """Map each HLO instruction name to its shape, opcode and source metadata."""
-    chunks = re.split(
-        r"\n(?=\s*(?:ROOT\s+)?%[A-Za-z0-9_.-]+ = )", dump_text
-    )
+    chunks = re.split(r"\n(?=\s*(?:ROOT\s+)?%[A-Za-z0-9_.-]+ = )", dump_text)
     table = {}
     for chunk in chunks:
         match = INSTRUCTION.match(chunk)
@@ -414,9 +412,24 @@ def buffers(arguments: argparse.Namespace) -> int:
         for path in sorted(directory.rglob("*buffer-assignment.txt"))
         if "buffer-assignment-values" not in path.name
     ]
-    # The read's own module, not the small conversion modules around it.
-    named = [path for path in assignment_files if "jit_read" in path.name]
-    assignment_files = named or assignment_files
+    # The read's own module. A small conversion module's allocation is a
+    # different program, so reporting it in the read's place would name the
+    # wrong program's buffers as the answer.
+    named = [path for path in assignment_files if arguments.module in path.name]
+    if not named:
+        print(
+            "NO_BUFFER_ASSIGNMENT dump=%s module=%s other_modules=%s"
+            % (
+                directory,
+                arguments.module,
+                json.dumps(
+                    [str(path.relative_to(directory)) for path in assignment_files]
+                ),
+            ),
+            flush=True,
+        )
+        return 1
+    assignment_files = named
     text_files = [
         path
         for path in sorted(directory.rglob("*.txt"))
@@ -450,9 +463,9 @@ def buffers(arguments: argparse.Namespace) -> int:
     total_bytes, assignment, records = max(candidates, key=lambda row: row[0])
     for record in records:
         record["hlo"] = metadata.get(record["instruction"] or "", {})
-        record["dtype"] = (
-            (record["shape"] or record["hlo"].get("shape", "")).split("[")[0] or None
-        )
+        record["dtype"] = (record["shape"] or record["hlo"].get("shape", "")).split(
+            "["
+        )[0] or None
         record["source"] = _source(record["hlo"])
     largest = sorted(records, key=lambda row: row["bytes"], reverse=True)
     receipt = {
@@ -466,7 +479,9 @@ def buffers(arguments: argparse.Namespace) -> int:
     }
     if arguments.receipt:
         Path(arguments.receipt).write_text(json.dumps(receipt, indent=2) + "\n")
-    print("BUFFER_LARGEST=" + json.dumps(receipt["largest"], sort_keys=True), flush=True)
+    print(
+        "BUFFER_LARGEST=" + json.dumps(receipt["largest"], sort_keys=True), flush=True
+    )
     for rank, row in enumerate(receipt["largest"], start=1):
         source = row["source"]
         print(
@@ -661,8 +676,7 @@ def main() -> int:
             command.add_argument("--dump", required=True)
             command.add_argument("--top", type=int, default=10)
             command.add_argument("--receipt", default=None)
-            if name == "demand":
-                command.add_argument("--module", default="jit_read")
+            command.add_argument("--module", default="jit_read")
         else:
             command.add_argument("--cells", type=int, choices=READ_CELLS, required=True)
             if name != "lower":

@@ -17,6 +17,7 @@ from nova.biot.cylinder import Cylinder
 from nova.biot.line import Line
 from nova.biot.polybeam import PolyBeam
 from nova.biot.polybow import PolyBow
+from nova.biot.polygonanalytic import MOMENT_ROW_NAMES
 from nova.biot.polysection import (
     DEFAULT_POLYSECTION_POLICY,
     PolySection,
@@ -37,6 +38,21 @@ IRON_COLUMN = "iron_source"
 
 IRON_TARGET_BLOCK = 512
 """Targets per bound-current matrix block, bounding one block's workspace."""
+
+
+def consumed_moment_rows(attrs, lane: str) -> tuple[str, ...]:
+    """Return the exact-section rows one batch of ``lane`` asks the kernel for.
+
+    The plasma lane carries the radial and vertical companions; every other lane
+    reads only the three base rows, which is why the packed kernel is asked for
+    a subset rather than the nine rows the exact section can supply.
+    """
+    return tuple(
+        name
+        for name in MOMENT_ROW_NAMES
+        if name in attrs
+        and not (name in _PLASMA_MOMENT_ATTRIBUTES and lane != "plasma")
+    )
 
 
 @dataclass(frozen=True)
@@ -357,6 +373,9 @@ class Solve(GroupSet):
             and batch.policy.backend == "jax"
         ):
             generator_class = TiledPolySection
+            components = consumed_moment_rows(self.attrs, batch.lane)
+            if components:
+                generator_kwargs["moment_components"] = components
         generator = generator_class(
             source,
             self.target,

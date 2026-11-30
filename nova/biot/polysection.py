@@ -25,6 +25,7 @@ from nova.biot.greens import section_centroid
 from nova.biot.matrix import Matrix
 from nova.biot.polygon import _N_NODES, _N_PANELS, polygon_greens
 from nova.biot.polygonanalytic import (
+    MOMENT_ROW_NAMES,
     _horizontal_reflection,
     _section_centroid,
     polygon_analytic_field_moments,
@@ -339,6 +340,19 @@ class TiledPolySection(PolySection):
 
     _tile_side: ClassVar[int] = 40
 
+    moment_components: tuple[str, ...] | None = None
+    """Rows the solve consumes; ``None`` returns all nine exact-section rows."""
+
+    @property
+    def _moment_rows(self) -> dict[str, int]:
+        """Return each requested moment row's index in the packed tile result."""
+        rows = (
+            MOMENT_ROW_NAMES
+            if self.moment_components is None
+            else self.moment_components
+        )
+        return {name: index for index, name in enumerate(rows)}
+
     def __post_init__(self):
         """Require the explicit accelerator route before allocating an evaluator."""
         super().__post_init__()
@@ -347,6 +361,17 @@ class TiledPolySection(PolySection):
             or self.policy.device_eligibility != "axisymmetric_ring"
         ):
             raise ValueError("tiled polygon sections require the JAX ring policy")
+        if self.moment_components is not None:
+            unknown = [
+                name for name in self.moment_components if name not in MOMENT_ROW_NAMES
+            ]
+            if unknown or len(set(self.moment_components)) != len(
+                self.moment_components
+            ):
+                raise ValueError(
+                    f"moment components must be unique exact-section rows, got "
+                    f"{self.moment_components!r}"
+                )
 
     def build_transform(self):
         """Avoid the unused target-by-source Cartesian transform allocation."""
@@ -382,7 +407,10 @@ class TiledPolySection(PolySection):
         )
         target_z = np.asarray(self.target.z, dtype=np.float64)
         sections, owner, fraction = self._packed_sections
-        outputs = np.zeros((9, target_r.size, len(self.source)), dtype=np.float64)
+        components = self.moment_components or MOMENT_ROW_NAMES
+        outputs = np.zeros(
+            (len(components), target_r.size, len(self.source)), dtype=np.float64
+        )
         if target_r.size == 0 or not sections:
             return tuple(outputs)
 
@@ -427,6 +455,7 @@ class TiledPolySection(PolySection):
             kernel="moments",
             precision=self.policy.precision,
             edge_count=edge.shape[0],
+            components=components,
         )
         for rows, columns in plan.tiles(target_r.size, len(sections)):
             tile = evaluate(
@@ -454,11 +483,43 @@ class TiledPolySection(PolySection):
                 result[rows] += reduced
         return tuple(outputs)
 
+    def _selected_row(self, name: str) -> np.ndarray:
+        """Return one requested row, refusing a row this request did not ask for."""
+        try:
+            index = self._moment_rows[name]
+        except KeyError:
+            raise ValueError(
+                f"moment row {name!r} is outside this tile's request "
+                f"{self.moment_components!r}"
+            ) from None
+        return self._closed_coupling[index]
+
+    @cached_property
+    def Psi(self):
+        """Return the poloidal flux row of the requested exact-section rows."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._selected_row("Psi")
+        return super().Psi
+
+    @cached_property
+    def Br(self):
+        """Return the radial field row of the requested exact-section rows."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._selected_row("Br")
+        return super().Br
+
+    @cached_property
+    def Bz(self):
+        """Return the vertical field row of the requested exact-section rows."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._selected_row("Bz")
+        return super().Bz
+
     @cached_property
     def _coupling(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Return packed tile results accumulated onto authored source columns."""
         if self.policy.exact_kernel == "closed_form":
-            return tuple(self._closed_coupling[index] for index in (0, 3, 6))
+            return (self.Psi, self.Br, self.Bz)
         from nova.biot.polygon import pad_batch
         from nova.biot.polygonanalytic import polygon_analytic_greens
         from nova.biot.tiledassembly import TilePlan, tile_evaluator
@@ -538,7 +599,10 @@ class TiledPolySection(PolySection):
     def _moment_coupling(self) -> tuple[np.ndarray, ...]:
         """Return traced companions, retaining the host quadrature reference."""
         if self.policy.exact_kernel == "closed_form":
-            return tuple(self._closed_coupling[index] for index in (1, 2, 4, 5, 7, 8))
+            return tuple(
+                self._selected_row(name)
+                for name in ("PsiR", "PsiZ", "BrR", "BrZ", "BzR", "BzZ")
+            )
         return super()._moment_coupling
 
     @cached_property

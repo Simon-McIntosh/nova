@@ -248,6 +248,8 @@ _HARMONICS = 9
 # section deviation is 2.3e-10 at 64 and saturates at 6e-12 from 128 on, the gap
 # being the most slender section's near-contour targets.
 _NODES = 128
+MOMENT_ROW_NAMES = ("Psi", "PsiR", "PsiZ", "Br", "BrR", "BrZ", "Bz", "BzR", "BzZ")
+"""The exact section rows, in the order the packed reduction returns them."""
 
 # Each worker holds one full target-by-quadrature lane.  Sixteen fills the
 # measured CPU allocation while keeping concurrent lane storage bounded.
@@ -3379,10 +3381,18 @@ def _packed_analytic_moments_primal(
     negative_field_scale=None,
     stable_poles=False,
     field_derivatives=False,
+    components: tuple[str, ...] | None = None,
 ):
-    """Return all nine exact section rows from one static packed reduction.
+    """Return the requested exact section rows from one static packed reduction.
 
-    Rows are ``(Psi, PsiR, PsiZ, Br, BrR, BrZ, Bz, BzR, BzZ)``.  Every
+    Rows are ``(Psi, PsiR, PsiZ, Br, BrR, BrZ, Bz, BzR, BzZ)``; ``components``
+    selects and orders the rows to return, and ``None`` returns all nine.  A
+    selected row is formed by the identical expression the nine-row result
+    uses, so a subset is bit-identical to the same rows of the full result; the
+    reduction is only how much of it is asked for.  The caller selects the rows
+    its dataset columns consume, and the rows it does not select cost nothing:
+    the companion quadratures, and the whole field contour when only the
+    conditioned flux rows are requested, are never formed.  Every
     primitive is the ordinary-fp64 branch used by the production reduction;
     ``xp`` alone places the identical expression graph on NumPy, JAX CPU, or a
     JAX accelerator.  Section and requested expansion centres are ``(2, pair)``
@@ -3401,6 +3411,20 @@ def _packed_analytic_moments_primal(
     live, present, chain, _ = _packed_topology(xp, weight)
     axis = radius == 0.0
     evaluation_radius = xp.where(axis, xp.ones_like(radius), radius)
+    request = None if components is None else tuple(components)
+    selected = (
+        {"Psi", "PsiR", "PsiZ", "Br", "BrR", "BrZ", "Bz", "BzR", "BzZ"}
+        if request is None
+        else set(request)
+    )
+    need_field_rows = bool(selected & {"Br", "BrR", "BrZ", "Bz"})
+    need_companions = bool(selected & {"BrR", "BrZ", "BzR", "BzZ"})
+    if not need_field_rows and not need_companions:
+        conditioned = _conditioned_flux_moments(
+            xp, signed, height, edge, weight, norm, section_centre, expansion_centre
+        )
+        flux_rows = dict(zip(("Psi", "PsiR", "PsiZ"), conditioned, strict=True))
+        return tuple(flux_rows[name] for name in request)
 
     def corner(index: int):
         present_here = present[index]
@@ -3465,17 +3489,21 @@ def _packed_analytic_moments_primal(
         return tuple(value.reshape(endpoint_shape) for value in values)
 
     field_terms = shaped(part.terms(vertex, paired=False))
-    flux_terms = shaped(
-        part.flux_and_moment_terms(vertex, centre_r, lane_height - centre_z)
-    )
-    line_terms = shaped(
-        part.flux_line_moments(vertex, centre_r, lane_height - centre_z)
-    )
+    if need_companions:
+        flux_terms = shaped(
+            part.flux_and_moment_terms(vertex, centre_r, lane_height - centre_z)
+        )
+        line_terms = shaped(
+            part.flux_line_moments(vertex, centre_r, lane_height - centre_z)
+        )
     corner_field = shaped(vertex.arsinh_terms())
-    corner_flux = shaped(vertex.flux_moment_residuals(centre_r, lane_height - centre_z))
-    corner_line = shaped(
-        vertex.horizontal_flux_line_moments(centre_r, lane_height - centre_z)
-    )
+    if need_companions:
+        corner_flux = shaped(
+            vertex.flux_moment_residuals(centre_r, lane_height - centre_z)
+        )
+        corner_line = shaped(
+            vertex.horizontal_flux_line_moments(centre_r, lane_height - centre_z)
+        )
     if field_derivatives:
         field_line = shaped(
             _field_line_moments(
@@ -3500,10 +3528,11 @@ def _packed_analytic_moments_primal(
     corner_level = vertex.level.reshape(endpoint_shape)[0]
 
     field_contour = [xp.zeros_like(radius) for _ in range(3)]
-    flux_contour = [xp.zeros_like(radius) for _ in range(3)]
-    boundary_vertical = [xp.zeros_like(radius) for _ in range(3)]
-    boundary_radial = [xp.zeros_like(radius) for _ in range(3)]
-    per_edge_flux = []
+    if need_companions:
+        flux_contour = [xp.zeros_like(radius) for _ in range(3)]
+        boundary_vertical = [xp.zeros_like(radius) for _ in range(3)]
+        boundary_radial = [xp.zeros_like(radius) for _ in range(3)]
+        per_edge_flux = []
     for index in range(sides):
         edge_weight = weight[index]
         if field_derivatives:
@@ -3525,6 +3554,8 @@ def _packed_analytic_moments_primal(
                 * (field_terms[component][0, index] - field_terms[component][1, index])
                 + chain[index] * corner_field[component][0, index]
             )
+            if not need_companions:
+                continue
             flux_channel = field_terms[0] if component == 0 else flux_terms[component]
             flux_difference = edge_weight * (
                 flux_channel[0, index] - flux_channel[1, index]
@@ -3552,9 +3583,28 @@ def _packed_analytic_moments_primal(
                 + plane_radius[index] * line_difference
                 - corner_level[index] * chain[index] * corner_line[component][0, index]
             )
-        per_edge_flux.append(
-            weight[index] * (field_terms[0][0, index] - field_terms[0][1, index])
+        if need_companions:
+            per_edge_flux.append(
+                weight[index] * (field_terms[0][0, index] - field_terms[0][1, index])
+            )
+
+    if not need_companions:
+        uniform_radial = norm / (4.0 * np.pi) * xp.sign(signed) * field_contour[1]
+        uniform_vertical = norm / (4.0 * np.pi) * xp.sign(signed) * field_contour[2]
+        axis_vertical = _packed_axis_vertical_field(xp, height, edge, present, norm)
+        uniform_radial = xp.where(axis, 0.0, uniform_radial)
+        uniform_vertical = xp.where(axis, axis_vertical, uniform_vertical)
+        conditioned_flux = _conditioned_flux_moments(
+            xp, signed, height, edge, weight, norm, section_centre, expansion_centre
         )
+        field_rows = {
+            "Psi": conditioned_flux[0],
+            "PsiR": conditioned_flux[1],
+            "PsiZ": conditioned_flux[2],
+            "Br": uniform_radial,
+            "Bz": uniform_vertical,
+        }
+        return tuple(field_rows[name] for name in request)
 
     edge_flux = xp.stack(per_edge_flux, axis=0)
     partner_flux = xp.take_along_axis(edge_flux, reflection_partner, axis=0)
@@ -3621,8 +3671,15 @@ def _packed_analytic_moments_primal(
             vertical_vertical_central - displacement_z * uniform_vertical,
         ),
     )
+    nine = dict(
+        zip(
+            MOMENT_ROW_NAMES,
+            rows,
+            strict=True,
+        )
+    )
     if not field_derivatives:
-        return rows
+        return rows if request is None else tuple(nine[name] for name in request)
     # Translation in height transfers the target derivative to the boundary.
     # A vertical source weight also contributes its unweighted area field.
     scale = -norm / (4.0 * np.pi)
@@ -3787,14 +3844,35 @@ def packed_analytic_moments(
     *,
     nodes: int = _NODES,
     field_derivatives: bool = False,
+    components: tuple[str, ...] | None = None,
 ):
-    """Return packed section moments with analytic corner and edge-line tangents.
+    """Return the requested packed section moments, with tangents for all nine.
 
     With ``field_derivatives=True``, append ``d_r Br`` and ``d_z Br`` triplets
     in the same uniform, radial and vertical source-moment order as the fields.
     They are ordinary boundary-reduction values, with no differentiation of
     the packed kernel. The default nine rows retain their arithmetic.
     """
+    if components is not None and tuple(components) != MOMENT_ROW_NAMES:
+        # A selected subset carries the rows themselves, which the nine-row
+        # form builds by the same expressions, without the stable-height
+        # tangent rule that the full reduction carries.
+        if field_derivatives:
+            raise ValueError("field derivatives require all nine moment rows")
+        return _packed_analytic_moments_primal(
+            xp,
+            target_r,
+            target_z,
+            edge,
+            weight,
+            norm,
+            section_centre,
+            expansion_centre,
+            reflection_axis,
+            reflection_partner,
+            nodes=nodes,
+            components=tuple(components),
+        )
     if xp is jnp and not field_derivatives:
         return _packed_moments_with_stable_height(
             target_r,

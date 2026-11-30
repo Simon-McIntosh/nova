@@ -819,3 +819,86 @@ def test_the_closed_form_is_reached_through_the_production_configuration():
     for name, one, other in zip(("psi", "br", "bz"), closed, quadrature, strict=True):
         scale = float(np.max(np.abs(other)))
         assert np.max(np.abs(one - other)) / scale <= 1e-3, name
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("offset", [0.0, 8.0])
+def test_a_requested_row_subset_returns_the_full_kernel_rows(offset):
+    """A reduced request is a selection of the nine-row result, not a new rule.
+
+    The plasma grid consumes three flux rows and a conductor lane consumes
+    ``Psi`` with the two field rows, so the packed kernel is asked for a subset
+    on both lanes. Every flux row must come back as the exact bytes the nine-row
+    reduction produces for the same tile, near a section and far from it. The
+    two field rows are built by the same expressions but in a differently shaped
+    program, so they agree to the round-off of that program rather than exactly;
+    the bound below is the measured worst case over both offsets.
+    """
+    policy = PolySectionPolicy(
+        exact_kernel="closed_form",
+        backend="jax",
+        device_eligibility="axisymmetric_ring",
+    )
+    target = Target(
+        {
+            "x": np.array([2.72, 3.0, 3.31, 4.2]) + offset,
+            "z": np.array([-0.16, 0.01, 0.22, -0.5]),
+        }
+    )
+
+    def section(components):
+        return TiledPolySection(
+            hex_mesh_source(),
+            target,
+            turns=[False, False],
+            reduce=[False, False],
+            policy=policy,
+            moment_components=components,
+        )
+
+    reference = section(None)._closed_coupling
+    plasma = section(("Psi", "PsiR", "PsiZ"))
+    conductor = section(("Psi", "Br", "Bz"))
+    for name, row in zip(("Psi", "PsiR", "PsiZ"), plasma._closed_coupling, strict=True):
+        np.testing.assert_array_equal(row, reference[MOMENT_ATTRIBUTES.index(name)])
+    psi, radial, vertical = conductor._closed_coupling
+    np.testing.assert_array_equal(psi, reference[MOMENT_ATTRIBUTES.index("Psi")])
+    np.testing.assert_allclose(
+        radial, reference[MOMENT_ATTRIBUTES.index("Br")], rtol=0.0, atol=1e-17
+    )
+    np.testing.assert_allclose(
+        vertical, reference[MOMENT_ATTRIBUTES.index("Bz")], rtol=0.0, atol=1e-17
+    )
+    np.testing.assert_array_equal(plasma.Psi, section(None).Psi)
+    np.testing.assert_allclose(conductor.Br, section(None).Br, rtol=0.0, atol=1e-17)
+    np.testing.assert_allclose(conductor.Bz, section(None).Bz, rtol=0.0, atol=1e-17)
+
+
+def test_moment_row_selection_rejects_a_name_outside_the_exact_rows():
+    """A misspelt row is refused at construction rather than surfacing as a KeyError."""
+    policy = PolySectionPolicy(backend="jax", device_eligibility="axisymmetric_ring")
+    for components in (("Psi", "Btheta"), ("Psi", "Psi")):
+        with pytest.raises(ValueError, match="unique exact-section rows"):
+            TiledPolySection(
+                hex_mesh_source(),
+                Target({"x": [3.0], "z": [0.0]}),
+                turns=False,
+                reduce=False,
+                policy=policy,
+                moment_components=components,
+            )
+
+
+def test_each_lane_asks_the_kernel_only_for_the_rows_it_reads():
+    """The plasma lane carries the companions; every other lane does not.
+
+    This is the request the packed kernel is built against, so it is asserted on
+    the derivation rather than inferred from a timing.
+    """
+    from nova.biot.solve import consumed_moment_rows
+
+    all_rows = list(MOMENT_ATTRIBUTES)
+    assert consumed_moment_rows(all_rows, "plasma") == MOMENT_ATTRIBUTES
+    assert consumed_moment_rows(all_rows, "conductor") == ("Psi", "Br", "Bz")
+    assert consumed_moment_rows(["Psi", "PsiR", "PsiZ"], "conductor") == ("Psi",)
+    assert consumed_moment_rows(["Psi", "Aphi"], "plasma") == ("Psi",)

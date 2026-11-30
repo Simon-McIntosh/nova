@@ -109,6 +109,29 @@ def test_machine_cache_store_is_shared_across_run_scoped_data_homes(
     assert tmp_path not in first.filepath.parents
 
 
+def test_the_store_helper_ignores_run_scoped_data_homes(tmp_path, monkeypatch):
+    """The helper the launch path calls opens one store whatever XDG_DATA_HOME is.
+
+    This exercises the owner's own store constructor rather than naming the
+    directory it should use, so reverting that constructor to a dirname that
+    resolves through the data home fails here.
+    """
+    case = owner.require_reference()
+    located = []
+    for name in ("first-launch", "second-launch"):
+        home = tmp_path / name
+        home.mkdir()
+        monkeypatch.setenv("XDG_DATA_HOME", str(home))
+        monkeypatch.delenv("NOVA_MACHINE_CACHE_ROOT", raising=False)
+        store, identity = owner._machine_cache_store(case, CELLS, passive=False)
+        assert home not in store.filepath.parents, store.filepath
+        assert machine_cache_root() in store.filepath.parents, store.filepath
+        located.append((store.filepath, identity))
+
+    assert located[0][0] == located[1][0], located
+    assert located[0][1] == located[1][1], "identity follows the data home"
+
+
 def test_machine_cache_root_override_moves_the_store(tmp_path, monkeypatch):
     """A launch can pin the store at a writable root of its own."""
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)

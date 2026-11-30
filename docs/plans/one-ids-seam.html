@@ -22,9 +22,9 @@
 <meta name="plan-capability-risk" content="elevated">
 <meta name="plan-tags" content="machine-description,mast,diii-d,efit">
 <meta name="plan-sprint" content="S30">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;implementable&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;]}">
-<meta name="plan-version" content="25">
+<meta name="plan-version" content="26">
 <meta name="plan-modified" content="2026-11-30">
 </head>
 <body>
@@ -87,7 +87,7 @@
 </ul>
 
 <h2 id="s4">§4 — DIII-D authoring moves to the ingest member</h2>
-<section data-reckon="section" data-id="s4" data-effort-hours="4.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links="one-ids-seam#s1"></section>
+<section data-reckon="section" data-id="s4" data-effort-hours="4.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="done" data-links="one-ids-seam#s1"></section>
 <p>The same move for DIII-D, and for the <code>machine_*</code> rows the §1 census assigns to the member. The DIII-D OCI publication path, <code>nova/scripts/diiid_machine_artifact.py</code> with its publication test, moves into the member with it. Its imas-ambix consumers move in the same landing beat, as in §3.</p>
 <p>Done when:</p>
 <ul>
@@ -175,15 +175,6 @@
       </p>
     <p class="r-dec-rat">Its open inventory moves into §3 and §4 and the plan closes as superseded, so nothing is dropped and one plan owns the move.</p>
     </div>
-<div class="r-dec" data-key="unreached-modules" data-choice="delete" data-by="Simon McIntosh" data-when="2026-11-22">
-    <p class="r-dec-q">What happens to modules nothing reaches?</p>
-    <p class="r-dec-ctx">The lead&#x27;s consolidation also ruled &quot;park, never discard&quot; for plans.</p>
-    <p class="r-dec-opts">
-      <button class="r-opt chosen" data-value="delete">Delete; git is the archive</button>
-      <button class="r-opt" data-value="park">Move to a parked directory</button>
-      </p>
-    <p class="r-dec-rat">Unreached code is deleted, and the landing names the deleting commit so it can be revived. &quot;Park, never discard&quot; governs plans, not dead code.</p>
-    </div>
 <div class="r-dec" data-key="uncertainty-absence" data-choice="robust-optional" data-by="Simon McIntosh" data-when="2026-11-30" data-sections="s8,s9">
     <p class="r-dec-q">How does the seam handle uncertainties and corrections that only some sources carry?</p>
     <p class="r-dec-ctx">The MAST analysis modules read fitted turn uncertainties and a corrected solve-input payload that no IDS carries, and most sources have neither.</p>
@@ -194,6 +185,15 @@
       <button class="r-opt" data-value="retire-parity">Retire the MAST parity machinery</button>
       </p>
     <p class="r-dec-rat">The lead: design a robust system that also works when these uncertainties are not present. §9 writes them when the source has them, and readers and the §8 modules treat them as optional.</p>
+    </div>
+<div class="r-dec" data-key="unreached-modules" data-choice="delete" data-by="Simon McIntosh" data-when="2026-11-22">
+    <p class="r-dec-q">What happens to modules nothing reaches?</p>
+    <p class="r-dec-ctx">The lead&#x27;s consolidation also ruled &quot;park, never discard&quot; for plans.</p>
+    <p class="r-dec-opts">
+      <button class="r-opt chosen" data-value="delete">Delete; git is the archive</button>
+      <button class="r-opt" data-value="park">Move to a parked directory</button>
+      </p>
+    <p class="r-dec-rat">Unreached code is deleted, and the landing names the deleting commit so it can be revived. &quot;Park, never discard&quot; governs plans, not dead code.</p>
     </div>
 </section>
 
@@ -226,6 +226,9 @@
 </div>
 <div class="r-comment" data-section="s4" data-id="c-run-r-20261130T030301170861-review-of-one-ids-seam-s4-ff91606815a0" data-who="reckon-build" data-when="2026-11-30T03:13:14.803Z">
     <div class="r-comment-body"><p>Reviewed run r-20261122T143935246475-one-ids-seam-s4 at base 1e86c41ed and head ff91606815a; the DIII-D authoring move into packages/nova-ingest is sound and the seam invariants are genuinely guarded, with scores goal_fidelity 16, evidence 13, scope_discipline 15, durability 15, fit 15, reuse 15 (total 89) and five non-blocking findings (the deferred machine_artifact row, the un-granted docs/figures edit, base-identity having no committed test, a leaf-comparison reuse gap, and the stale census record).</p></div>
+</div>
+<div class="r-comment" data-section="s4" data-id="c-20261130T035147300092" data-who="coordinator" data-when="2026-11-30">
+    <div class="r-comment-body">§4 landed by hand merge d4b536381, with the workspace registration in 9170856fb. Serial base/head runs on rigel show 0 added failures; the one failure predates §4 and depends on the CPU family. §9 is released.</div>
 </div>
 </section>
 </main>

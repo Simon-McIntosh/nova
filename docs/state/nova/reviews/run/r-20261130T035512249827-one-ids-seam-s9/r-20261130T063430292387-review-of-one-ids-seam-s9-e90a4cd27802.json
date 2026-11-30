@@ -1,0 +1,68 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "nova/scripts/mast_machine_artifact.py:46 -> publish_refined_artifact -> nova/imas/mast_geometry.py:470 write_turn_uncertainty",
+    "nova/imas/mast_solve_input_ids.py:501 fill_solve_inputs -> :249 _write_correction_quantities -> :281/:284/:291/:302 write_channel_validity/write_dispositions/write_acquisition_scales/write_sources"
+  ],
+  "completed_at": "2026-11-30T06:46:08.645Z",
+  "dispatched_at": "2026-11-30T06:35:14Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/one-ids-seam/one-ids-seam-s9.html:74",
+      "line": "74",
+      "severity": "non-blocking",
+      "text": "The evidence fragment still records 'The new module's 14 tests ... 105 passed', while logs/focused_gate.log records '107 passed, 8 warnings in 124.65s' at EXIT=0 and the fix commit e90a4cd27 added a fifteenth test. The fragment's count and test number disagree with the gate it cites and were not updated for the repair commit."
+    },
+    {
+      "file": "docs/evidence/fragments/one-ids-seam/one-ids-seam-s9.html:75",
+      "line": "75",
+      "severity": "non-blocking",
+      "text": "The fragment (and commit 66281eac4's message) says the refined artifact's pinned semantic identity 'moves with the entry', but logs/baseline_suite.log measures the base tree exported from 629496bed at sha256:f20d64db - the same value now pinned at the head. The identity did not move with this change: the pin was already stale at the base revision, so the pin update in tests/test_mast_vacuum_refinement.py is a drive-by repair of a pre-existing base failure, not a consequence of the entry carrying an interval."
+    },
+    {
+      "file": "tests/test_entry_quantities.py:174",
+      "line": "174",
+      "severity": "non-blocking",
+      "text": "The declared negative control is not demonstrated by the tests that claim it: test_a_zero_returning_reader_fails_the_absence_test (:174) and test_absence_read_as_zero_fails_an_absence_assertion (:342) define zero_reader inside the test and assert that 0.0 == 0.0 and 0.0 is not None, so both pass whatever nova/imas/entry_quantities.py does. The real absence guard is test_every_reader_reports_absence_on_an_entry_carrying_none (:176), which does fail if a reader returns 0.0; the fragment's claim that the control is 'demonstrated rather than described' overstates what those two tests show."
+    },
+    {
+      "file": "nova/imas/entry_quantities.py:91",
+      "line": "91",
+      "severity": "non-blocking",
+      "text": "EntrySource duplicates the record capability owned by SignalProvenance (nova/imas/mast_vacuum_cohort.py:295): both carry store/shot/group/group_identity and a canonical dict form (EntrySource.as_record vs SignalProvenance.as_dict), and _write_correction_quantities converts SignalProvenance rows into EntrySource field by field. It neither extends nor wraps the owner; the two schemas can drift independently."
+    },
+    {
+      "file": "nova/imas/entry_quantities.py:1",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "Six delivered files lie outside the node's declared write paths; they are what section 9's done_when requires, so the declared scope (which named only entry_quantities.py:202 among source files), not the change, is what failed to name them."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261130T063430292387-review-of-one-ids-seam-s9-e90a4cd27802",
+  "reviewed_base_sha": "629496bedb5000be9cc34880df9dc59921c68b6e",
+  "reviewed_head_sha": "e90a4cd27802ea6a9eea97d668de17856f82fc62",
+  "reviewed_run_id": "r-20261130T035512249827-one-ids-seam-s9",
+  "rubric": "",
+  "scores": {
+    "durability": 17,
+    "evidence": 13,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 14,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T06:46:19.784844+00:00",
+  "total": 95,
+  "verdicts": {
+    "call_sites": "The writers are reached from nova/scripts/mast_machine_artifact.py:46 (publish_refined_artifact) and nova/imas/mast_solve_input_ids.py:501 (fill_solve_inputs); no production caller reaches the new readers, which are exercised only by tests/test_entry_quantities.py.",
+    "diff": "Read commit by commit against 629496bed: 66281eac4 adds the module, the two call-site writers, the authored_turn_uncertainties accessor, the tests and the fragment (+907/-9); e90a4cd27 regroups read_turn_uncertainties' element intervals by value instead of id() and adds the multi-element regression test.",
+    "done_when": "The done_when requires readers equal to the payload on the MAST shot and absent on entries carrying none; tests/test_entry_quantities.py:200-280 assert both and ran in the after arm (logs/after_suite.log, 234 passed, EXIT=0).",
+    "goal": "The node goal is to carry the MAST fitted turn intervals and the corrected solve inputs into their Data Dictionary fields and read them back absent when a source measured none; nova/imas/entry_quantities.py:129-291 writes the interval into the element error bounds, the disposition into the signal validity flag and the exact records into ids_properties provenance, and every reader returns the value or None.",
+    "manifest": "Read; it records status complete, the fix commit e90a4cd27 atop 66281eac4, a baseline arm of 1 failed/218 passed at 629496be and an after arm of 234 passed at the head, a red negative_control.log showing the pre-fix ValueError, and the reviewed range had added_failure_count 0.",
+    "write_paths": "The declared source path named only nova/imas/entry_quantities.py:202 plus the evidence fragment and figure directory; six delivered files (entry_quantities.py, mast_fitted_parameters.py, mast_geometry.py, mast_solve_input_ids.py, tests/test_entry_quantities.py, tests/test_mast_vacuum_refinement.py) lie outside that declaration, though all are what section 9's done_when requires."
+  }
+}

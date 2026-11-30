@@ -86,13 +86,14 @@ need it, and the pre-repair device path was the one departing from the reference
 revision the cold arm above measured. The comparator was first run against a capture and
 itself and reports all 23 blocks identical, so a difference it reports belongs to the build
 and not to the reader.</p>
-<p><strong>Twelve of the 23 blocks are bitwise identical, and every one of the machine's own
-arrays is among them</strong> — <code>node</code>, <code>area</code>, <code>source_current</code>,
-<code>source_to_grid</code> and <code>source_to_wall</code>. The machine is therefore the same
-row for row, and the conductor-to-target coupling is unchanged to the last bit. Eleven blocks
+<p><strong>Twelve of the 23 blocks are bitwise identical, and they are every array the machine
+carries and both conductor-to-target couplings</strong> — <code>node</code>, <code>area</code>,
+<code>source_current</code>, and <code>source_to_grid</code> and <code>source_to_wall</code>.
+The machine is therefore the same row for row, and the conductor lane is unchanged to the
+last bit. Eleven blocks
 move, and none by more than <strong>2.066e-17 absolute</strong>: that is
 <code>vertical_field.0</code>, at 8.7e-12 of its own largest entry. The plasma-to-target
-couplings move by 4.4e-20 or less, and <code>source_to_sample</code> moves in 267 of
+couplings move by 4.0e-20 or less, and <code>source_to_sample</code> moves in 267 of
 1,620,000 entries. Over the whole capture, 1,066,055 of 6,318,546 entries differ (16.9&nbsp;%),
 all of them at the round-off of arrays whose entries are 1e-5.</p>
 <p>So "the same machine, row for row" is delivered and the conductor lane is delivered bit for

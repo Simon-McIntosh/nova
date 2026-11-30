@@ -1,0 +1,28 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-11-30T03:22:53.923Z",
+  "dispatched_at": "2026-11-30T03:12:31Z",
+  "figures": [
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-convergence-rate/flux-update-per-pass.svg"
+  ],
+  "findings": [],
+  "project": "nova",
+  "review_run_id": "r-20261130T031137040954-review-of-fit-iteration-convergence-rate-d1a6ce5a377e-figure",
+  "reviewed_base_sha": "9754fc2e7bc4462e5e55be67537eaadb856fa58c",
+  "reviewed_head_sha": "d1a6ce5a377e8daeac2dfd72302524ba45c18a29",
+  "reviewed_run_id": "r-20261123T172510371520-fit-iteration-convergence-rate",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes \u2014 titles and tick labels are near-black (#52514e) on white (~7.6:1); the 'tolerance' annotation is #5a5a5a (~5:1); the blue (#1f6fb4) and grey (#8a8a8a) series each clear 3:1 against the white background.",
+    "data_ink": "passes \u2014 the two data traces plus one dotted tolerance guide carry all the ink; the plot area is pure white (sampled RGB 255,255,255) with no gridlines or fills, so the lines hold the visual weight.",
+    "decoration": "passes \u2014 no gradient, background fill, shading or decorative styling; only solid data traces, the dotted tolerance guide and despined axes (top and right spines removed).",
+    "label_collision": "passes \u2014 no label is clipped or overlaps: the legend sits clear above both panels, the panel titles do not meet the traces, the 'tolerance' annotation sits above the dotted line and clear of the data in each panel, and both vertical y-axis labels fall inside the canvas.",
+    "legibility": "passes \u2014 two log-axis panels titled 'stored TCV' and \"Solov'ev known state\", each with 'pass' and 'flux update / span' axis labels and readable decade ticks; a frameless top-centre legend identifies the grey 'half-cycle step' and blue 'whole cycle once settled' arms, and each panel annotates the dotted guide as 'tolerance'. Readable at a glance.",
+    "table_form": "passes \u2014 the image plots per-pass convergence traces whose decay shape is the point; the numeric pass counts, contraction factors and wall times are carried in the fragment's HTML tables, not in the figure."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T03:24:06.404665+00:00",
+  "total": null
+}

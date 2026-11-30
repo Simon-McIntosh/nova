@@ -20,12 +20,12 @@
   <meta name="plan-owner" content="Simon McIntosh">
   <meta name="plan-tags" content="equilibrium,efit,grad-shafranov,convergence">
   <meta name="plan-after" content="converged-forward-solve">
-  <meta name="plan-section-declarations" content="{&quot;s0&quot;:&quot;done&quot;,&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;implementable&quot;,&quot;s5&quot;:&quot;done&quot;,&quot;s6&quot;:&quot;done&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;implementable&quot;,&quot;s11&quot;:&quot;implementable&quot;,&quot;s12&quot;:&quot;implementable&quot;,&quot;s13&quot;:&quot;implementable&quot;}">
+  <meta name="plan-section-declarations" content="{&quot;s0&quot;:&quot;done&quot;,&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;implementable&quot;,&quot;s11&quot;:&quot;implementable&quot;,&quot;s12&quot;:&quot;implementable&quot;,&quot;s13&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;implementable&quot;,&quot;s5&quot;:&quot;done&quot;,&quot;s6&quot;:&quot;done&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;}">
   <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[],&quot;s3&quot;:[&quot;inverse-equilibrium-baseline#s8&quot;],&quot;s4&quot;:[&quot;inverse-equilibrium-baseline#s8&quot;,&quot;forward-solve-near-stored-states#s4&quot;],&quot;s5&quot;:[&quot;inverse-equilibrium-baseline#s3&quot;],&quot;s6&quot;:[],&quot;s7&quot;:[&quot;inverse-equilibrium-baseline#s6&quot;,&quot;inverse-equilibrium-baseline#s3&quot;,&quot;inverse-equilibrium-baseline#s8&quot;],&quot;s8&quot;:[],&quot;s9&quot;:[&quot;inverse-equilibrium-baseline#s2&quot;],&quot;s10&quot;:[&quot;inverse-equilibrium-baseline#s9&quot;,&quot;inverse-equilibrium-baseline#s13&quot;],&quot;s11&quot;:[&quot;inverse-equilibrium-baseline#s9&quot;],&quot;s12&quot;:[&quot;inverse-equilibrium-baseline#s11&quot;,&quot;inverse-equilibrium-baseline#s10&quot;],&quot;s13&quot;:[&quot;inverse-equilibrium-baseline#s9&quot;]}">
   <title>Inverse Equilibrium Baseline | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="148">
+<meta name="plan-version" content="149">
 <meta name="plan-modified" content="2026-11-30">
 </head>
 <body>
@@ -579,6 +579,9 @@
 </div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261122T134819274651-fit-iteration-stored-cases" data-who="reckon-build" data-when="2026-11-22T17:52:33.761Z">
     <div class="r-comment-body"><p>fit-iteration-stored-cases lands the stored-case driver at the landed step rule (coupled walk, 96-pass budget, per-pass wall recorded) with the 1.10 control judged only where a fit converged and always explained, and records that the stored cases could not be measured at this head because the pre-fit build of the MAST-U problem ran past the node's fence</p></div>
+</div>
+<div class="r-comment" data-section="s11" data-id="c-run-r-20261130T031137040954-review-of-fit-iteration-convergence-rate-d1a6ce5a377e-figure" data-who="reckon-build" data-when="2026-11-30T03:22:53.923Z">
+    <div class="r-comment-body"><p>Figure review of the fit-iteration-convergence-rate per-pass update plot: all six rubric items pass and no findings are raised; the rendered PNG was judged directly.</p></div>
 </div>
 </section>
 </main>

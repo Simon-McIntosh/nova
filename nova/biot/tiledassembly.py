@@ -64,6 +64,7 @@ from nova.biot.polygon import _BLOCK, _held_edge, _phi_rule, pad_batch
 from nova.biot.polygonanalytic import packed_analytic_greens, packed_analytic_moments
 from nova.biot.polygonarc import packed_arc_greens
 from nova.biot.sheet import packed_sheet_end_scale, packed_sheet_field
+from nova.geometry.segment import point_to_segment_distance
 from nova.jax.config import Precision, resolve_precision
 
 COMPONENTS = ("Psi", "Br", "Bz")
@@ -2019,29 +2020,12 @@ def _segment_separation(start_a, end_a, start_b, end_b):
     pair at the order it would have had anyway.
     """
 
-    def point_to_segment(point, start, end):
-        span = end - start
-        length = np.einsum("ij,ij->i", span, span)
-        fraction = np.einsum("ij,ij->i", point - start, span) / np.where(
-            length > 0.0, length, 1.0
-        )
-        # The foot of a segment's perpendicular can fall outside it, and an
-        # unclamped foot reports zero distance for any two segments whose
-        # infinite lines meet -- including collinear neighbours lying a cell
-        # apart along a limb, and perpendicular neighbours meeting outside both
-        # spans.  Clamping keeps the four endpoint distances a bound on the
-        # segment distance and leaves zero only where an endpoint genuinely
-        # lies on the other segment.
-        fraction = np.clip(fraction, 0.0, 1.0)
-        nearest = start + fraction[:, None] * span
-        return np.linalg.norm(point - nearest, axis=1)
-
     return np.minimum.reduce(
         (
-            point_to_segment(start_a, start_b, end_b),
-            point_to_segment(end_a, end_b, start_b),
-            point_to_segment(start_b, start_a, end_a),
-            point_to_segment(end_b, end_a, start_a),
+            point_to_segment_distance(start_a, start_b, end_b),
+            point_to_segment_distance(end_a, end_b, start_b),
+            point_to_segment_distance(start_b, start_a, end_a),
+            point_to_segment_distance(end_b, end_a, start_a),
         )
     )
 

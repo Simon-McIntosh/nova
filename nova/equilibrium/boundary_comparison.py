@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from nova.equilibrium.topology import BoundaryMode
+from nova.geometry.segment import point_to_segment_distance
 
 
 __all__ = [
@@ -82,18 +83,20 @@ def _point_to_segment_distances(points: np.ndarray, polyline: np.ndarray) -> np.
     """Return each point's distance to the nearest polyline segment."""
 
     starts = polyline[:-1]
-    vectors = polyline[1:] - starts
-    squared_lengths = np.einsum("ij,ij->i", vectors, vectors)
+    ends = polyline[1:]
     result = np.empty(len(points), dtype=float)
     chunk_size = 256
     for start in range(0, len(points), chunk_size):
         chunk = points[start : start + chunk_size]
-        relative = chunk[:, None, :] - starts[None, :, :]
-        fraction = np.einsum("csi,si->cs", relative, vectors) / squared_lengths
-        fraction = np.clip(fraction, 0.0, 1.0)
-        offset = relative - fraction[:, :, None] * vectors[None, :, :]
-        squared_distance = np.einsum("csi,csi->cs", offset, offset)
-        result[start : start + len(chunk)] = np.sqrt(np.min(squared_distance, axis=1))
+        result[start : start + len(chunk)] = np.min(
+            np.reshape(
+                point_to_segment_distance(
+                    chunk[:, None, :], starts[None, :, :], ends[None, :, :]
+                ),
+                (len(chunk), len(starts)),
+            ),
+            axis=1,
+        )
     return result
 
 

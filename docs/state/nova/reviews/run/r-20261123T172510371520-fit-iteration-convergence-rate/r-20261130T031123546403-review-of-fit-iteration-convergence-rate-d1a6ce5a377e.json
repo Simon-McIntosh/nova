@@ -1,0 +1,71 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-11-30T03:25:11.299Z",
+  "dispatched_at": "2026-11-30T03:12:45Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-convergence-rate.html",
+      "line": "64",
+      "severity": "non-blocking",
+      "text": "non-blocking: \"It loses no case: every arm that converged at the default converged under it\" is stated as fact, but only the Solov'ev walk was previously converged and measured; the two other stored cases were never measured, so \"loses none\" is an inference from one case against done_when clause (2)."
+    },
+    {
+      "file": "scripts/prototypes/fit_inside_iteration/convergence_rate.py",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: a new file (with measure_case_sweeps.py) committed outside the node's declared write paths, in a directory owned by sibling sections; the harness was needed to produce the measurement and a merge reconciles it."
+    },
+    {
+      "file": "nova/equilibrium/flux_iteration.py",
+      "line": "316",
+      "severity": "non-blocking",
+      "text": "non-blocking: _mixed_step still re-implements the safeguarded Anderson mixing owned by nova/equilibrium/fixed_point.py:3144, and this node extended that duplicate with the ridge parameter rather than the owner; the brief defers the consolidation to a later section."
+    },
+    {
+      "file": "tests/test_flux_iteration.py",
+      "line": "559",
+      "severity": "non-blocking",
+      "text": "non-blocking: late_flux and late_cells are unpacked from the late walk and never used; the assertions compare the late receipt against the default walk's flux and cells."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read commit by commit 9754fc2e..d1a6ce5a; the source adds mixing_fraction, mixing_fraction_late, mixing_switch, a history_depth, mixing_ridge and on_pass_flux with defaults preserving the prior walk, plus one pass-count test, two prototype harness scripts, the evidence fragment and one SVG.",
+    "done_when": "done_when clause (1) names three known states and three stored cases, but the record measures only the Solov'ev known state and stored TCV and records stored MAST-U and stored ITER unmeasured (docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-convergence-rate.html:68-75), so two of three stored cases carry no pass count; clause (3), wall per pass before and after on one device, is met on cpu:0.",
+    "goal": "the brief asks what limits the fit's pass count and to rule each candidate by measurement, and the landed change adds measurement knobs plus an opt-in late-mixing rule to nova/equilibrium/flux_iteration.py:446-460 (defaults unchanged) so the diagnosis is delivered without altering a default walk.",
+    "manifest": "read; it records 17 commits 9754fc2e..d1a6ce5a, a baseline of 13 passed at 9754fc2e and a focused suite of 14 passed at 8e13ecbac (code unchanged through the head per git diff), and names the red negative-control log.",
+    "write_paths": "the declared paths are nova/equilibrium/flux_iteration.py, nova/equilibrium/fixed_point.py, tests/test_flux_iteration.py, the fragment and the figure directory; the diff stays inside them except for scripts/prototypes/fit_inside_iteration/convergence_rate.py and measure_case_sweeps.py, which are outside."
+  },
+  "justifications": {
+    "durability": "tests/test_flux_iteration.py:563 asserts len(late.passes)*2 < len(default.passes), and the recorded red log (1 failed, 13 passed, EXIT=1) shows it reddens when the late switch is disabled.",
+    "evidence": "the measurement JSONs under the reviewed run (solovev-default.json 79 passes, solovev-late1.0.json 31, tcv-*.json) reconcile with the fragment table, but the done_when names three stored cases and only one is measured.",
+    "fit": "the knobs extend the existing option and validation block at nova/equilibrium/flux_iteration.py:509-525 and the figure script sets plt.style.use(\"data-ink\") in plot-update-trace.py.",
+    "goal_fidelity": "nova/equilibrium/flux_iteration.py:450 adds mixing_fraction_late defaulted to None, so the identified limiter is measured and the repair is present but off by default as the brief requires.",
+    "reuse": "nova/equilibrium/flux_iteration.py:316 still duplicates fixed_point.py:3144 anderson, and this node added the ridge parameter to that duplicate rather than the owner; the brief defers the merge into a later section.",
+    "scope_discipline": "scripts/prototypes/fit_inside_iteration/convergence_rate.py and measure_case_sweeps.py are committed outside the five declared write paths, into a prototype directory owned by sibling sections."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the brief asks what limits the fit's pass count and to rule each candidate by measurement, and the landed change adds measurement knobs plus an opt-in late-mixing rule to nova/equilibrium/flux_iteration.py:446-460 (defaults unchanged) so the diagnosis is delivered without altering a default walk.\nVERDICT done_when: done_when clause (1) names three known states and three stored cases, but the record measures only the Solov'ev known state and stored TCV and records stored MAST-U and stored ITER unmeasured (docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-convergence-rate.html:68-75), so two of three stored cases carry no pass count; clause (3), wall per pass before and after on one device, is met on cpu:0.\nVERDICT write_paths: the declared paths are nova/equilibrium/flux_iteration.py, nova/equilibrium/fixed_point.py, tests/test_flux_iteration.py, the fragment and the figure directory; the diff stays inside them except for scripts/prototypes/fit_inside_iteration/convergence_rate.py and measure_case_sweeps.py, which are outside.\nVERDICT manifest: read; it records 17 commits 9754fc2e..d1a6ce5a, a baseline of 13 passed at 9754fc2e and a focused suite of 14 passed at 8e13ecbac (code unchanged through the head per git diff), and names the red negative-control log.\nVERDICT diff: read commit by commit 9754fc2e..d1a6ce5a; the source adds mixing_fraction, mixing_fraction_late, mixing_switch, a history_depth, mixing_ridge and on_pass_flux with defaults preserving the prior walk, plus one pass-count test, two prototype harness scripts, the evidence fragment and one SVG.\nCALL_SITES: none\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: nova/equilibrium/flux_iteration.py:450 adds mixing_fraction_late defaulted to None, so the identified limiter is measured and the repair is present but off by default as the brief requires.\nSCORE evidence: 11\nJUSTIFICATION evidence: the measurement JSONs under the reviewed run (solovev-default.json 79 passes, solovev-late1.0.json 31, tcv-*.json) reconcile with the fragment table, but the done_when names three stored cases and only one is measured.\nSCORE scope_discipline: 11\nJUSTIFICATION scope_discipline: scripts/prototypes/fit_inside_iteration/convergence_rate.py and measure_case_sweeps.py are committed outside the five declared write paths, into a prototype directory owned by sibling sections.\nSCORE durability: 17\nJUSTIFICATION durability: tests/test_flux_iteration.py:563 asserts len(late.passes)*2 < len(default.passes), and the recorded red log (1 failed, 13 passed, EXIT=1) shows it reddens when the late switch is disabled.\nSCORE fit: 16\nJUSTIFICATION fit: the knobs extend the existing option and validation block at nova/equilibrium/flux_iteration.py:509-525 and the figure script sets plt.style.use(\"data-ink\") in plot-update-trace.py.\nSCORE reuse: 14\nJUSTIFICATION reuse: nova/equilibrium/flux_iteration.py:316 still duplicates fixed_point.py:3144 anderson, and this node added the ridge parameter to that duplicate rather than the owner; the brief defers the merge into a later section.\nFINDING docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-convergence-rate.html:64 non-blocking: \"It loses no case: every arm that converged at the default converged under it\" is stated as fact, but only the Solov'ev walk was previously converged and measured; the two other stored cases were never measured, so \"loses none\" is an inference from one case against done_when clause (2).\nFINDING scripts/prototypes/fit_inside_iteration/convergence_rate.py:1 non-blocking: a new file (with measure_case_sweeps.py) committed outside the node's declared write paths, in a directory owned by sibling sections; the harness was needed to produce the measurement and a merge reconciles it.\nFINDING nova/equilibrium/flux_iteration.py:316 non-blocking: _mixed_step still re-implements the safeguarded Anderson mixing owned by nova/equilibrium/fixed_point.py:3144, and this node extended that duplicate with the ridge parameter rather than the owner; the brief defers the consolidation to a later section.\nFINDING tests/test_flux_iteration.py:559 non-blocking: late_flux and late_cells are unpacked from the late walk and never used; the assertions compare the late receipt against the default walk's flux and cells.",
+  "review_run_id": "r-20261130T031123546403-review-of-fit-iteration-convergence-rate-d1a6ce5a377e",
+  "reviewed_base_sha": "9754fc2e7bc4462e5e55be67537eaadb856fa58c",
+  "reviewed_head_sha": "d1a6ce5a377e8daeac2dfd72302524ba45c18a29",
+  "reviewed_run_id": "r-20261123T172510371520-fit-iteration-convergence-rate",
+  "scores": {
+    "durability": 17,
+    "evidence": 11,
+    "fit": 16,
+    "goal_fidelity": 16,
+    "reuse": 14,
+    "scope_discipline": 11
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T03:25:32.676942+00:00",
+  "total": 85
+}

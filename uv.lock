@@ -12,6 +12,7 @@ resolution-markers = [
 [manifest]
 members = [
     "nova-cocos",
+    "nova-ingest",
     "nova-stella",
 ]
 overrides = [
@@ -2091,6 +2092,33 @@ wheels = [
 [[package]]
 name = "nova-cocos"
 source = { editable = "packages/nova-cocos" }
+
+[[package]]
+name = "nova-ingest"
+source = { editable = "packages/nova-ingest" }
+dependencies = [
+    { name = "imas-data-dictionaries" },
+    { name = "imas-python" },
+    { name = "nova-stella" },
+    { name = "numpy" },
+    { name = "scipy" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "imas-data-dictionaries" },
+    { name = "imas-python", specifier = ">=2.2" },
+    { name = "nova-stella", editable = "." },
+    { name = "numpy", specifier = ">=2" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8" },
+    { name = "scipy", specifier = ">=1.14" },
+]
+provides-extras = ["test"]
 
 [[package]]
 name = "nova-stella"

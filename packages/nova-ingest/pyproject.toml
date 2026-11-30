@@ -28,6 +28,7 @@ build-backend = "hatchling.build"
 source = "vcs"
 
 [tool.hatch.version.raw-options]
+root = "../.."
 version_scheme = "post-release"
 git_describe_command = [
   "git",

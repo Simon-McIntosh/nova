@@ -70,6 +70,16 @@
       "finding": "anchors_resolve-1",
       "reason": "a historical review record of a landed run; no node follows it, and its head f0e895842237 resolves",
       "when": "2026-11-30T03:11:07.221693+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "95b2297687b21c286b5e4bf0329846a4b526b542",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "s3 now says s4 sets the toroidal term's provenance and that on MAST, where the term is the solved state's own integral, the same plateau remains on the receipt rows; still reported, not gated (commit 95b229768)",
+      "reason": "",
+      "when": "2026-11-30T03:11:28.081875+00:00"
     }
   ],
   "responses": {
@@ -90,6 +100,15 @@
       "by": "",
       "reason": "s2 has landed with the order receipt-backed at 2.03; tightening a landed test's floor is outside this round and s3 rests on the receipt value",
       "when": "2026-11-30T03:10:49.369851+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "95b2297687b21c286b5e4bf0329846a4b526b542",
+      "commit_basis": "edit",
+      "note": "s3 now says s4 sets the toroidal term's provenance and that on MAST, where the term is the solved state's own integral, the same plateau remains on the receipt rows; still reported, not gated (commit 95b229768)",
+      "reason": "",
+      "when": "2026-11-30T03:11:28.081875+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/shafranov-observed-side/r-20261129T131458360679-plan-review-of-shafranov-observed-side.json",

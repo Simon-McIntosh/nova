@@ -1,0 +1,63 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T05:35:47.174Z",
+  "dispatched_at": "2026-11-30T05:19:30Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html#s14",
+      "id": "reasoning-1",
+      "reason": "\u00a714's done-when sets the cold pre-fit build to finish \"within 30 minutes\", a ~34x cut from the ~17 h its own evidence measures, with no measured avenue to that cut; a node dispatched on the understated 2,100 s figure plans a repair the cited record shows is unreachable on the current path, so \u00a714's endpoint fails the reasoning item's \"is the endpoint reachable and checkable\" test.",
+      "text": "\u00a714 says the plasma-grid Biot-Savart solve is \"timed past 2,100 s without reaching its end\", but the cited multipoint-link-linear-build.html concludes that phase is \"60 source batches at about 1,033 s each on a CPU partition, roughly 17 hours\", so \u00a714 understates the phase by roughly 29x",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html#s13",
+      "id": "reasoning-2",
+      "reason": "two current sections give the stored-case cold build different magnitudes from records of different eras, so a worker cannot tell how much a second launch saves without re-deriving the cost; reconciling the figures changes \u00a713's and \u00a714's stated baselines.",
+      "text": "\u00a713 states the cold build is \"about four hours\" (its cited stall diagnosis's 4.0 h is the pre-sort-fix figure) while \u00a714 states the same build's dominant phase is \"roughly 17 hours\" after that sort fix landed, so a \u00a713 node plans against a cost the plan's own \u00a714 contradicts by ~4x",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "8ded042e80831a29d698852ec85efcefb8073353",
+  "plan_fingerprint": "e8db30dc59c90614769697bf4f4f1260cc4ce82aa35cf1e5bc5d90edbc6ac6cb",
+  "plan_slug": "inverse-equilibrium-baseline",
+  "plan_version": 158,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261130T051855167526-plan-review-of-inverse-equilibrium-baseline",
+  "reviewed_blob_sha": "46616d6359ea028b40b2607997f4a6256b065641",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 docs/evidence/archive/inverse-equilibrium-baseline-landed.html, the cited fragments (stored-case-build-stall-diagnosis.html, multipoint-link-linear-build.html, reduced-reconstructions-scored.html), the figure docs/figures/inverse-equilibrium-baseline/inverse-seam.svg, the directory docs/figures/inverse-equilibrium-baseline/estimator-scoreboard/, the href /nova/spine-efit-parity (resolved as docs/plans/spine-efit-parity.html, whose \"ten of twelve registered metrics\" and zero converged_fraction support \u00a71's \"10 of 12\" claim) and forward-solve-near-stored-states#s4 all resolve.",
+    "done_when": "pass \u2014 each of \u00a71\u2013\u00a714 names a negative control that can fire (row displaced 5 cm; 1.10 scaling; perturbed-copy ranking; doubled forward solves; variance ratio near four; lag-one on the white/injected sequence; imas-efit 1.10 leaving the band; Solov'ev/stored-case 1.10 shift; halved mixing step; revert returns pass counts; cached read disabled; repair reverted).",
+    "evidence_paths": "pass \u2014 each implementable section names a durable fragment under docs/evidence/fragments/inverse-equilibrium-baseline/ (stored-cases-500-passes, fit-iteration-convergence-rate, fit-iteration-fewer-passes, stored-case-built-once, cold-build-linear), \u00a710 writes oversized histories to the GPFS evidence root and names the path, and no gate log is directed at a scratchpad or node-local temp.",
+    "naming": "pass \u2014 section titles and fragment filenames are mechanism descriptions; no ticket numbers, stage names or version tags reach symbols or comments; the \"500-passes\"/\"fewer-passes\" tokens are artifact descriptors in evidence-path data, not code symbols.",
+    "reasoning": "two findings \u2014 (1) \u00a714 states the dominant build phase was \"timed past 2,100 s\", but the record it cites measures it at \"roughly 17 hours\"; (2) \u00a713 states the cold build is \"about four hours\" while \u00a714 states the same build's dominant phase is \"roughly 17 hours\", so the two current sections carry irreconcilable build costs.",
+    "single_goal": "pass \u2014 each node names one deliverable; \u00a713 (a stored case is built once) and \u00a714 (a cold build finishes in minutes) are distinct goals with distinct repairs, and the diagnosis/repair split of \u00a711/\u00a712 is followed by each on its own axis.",
+    "wiring": "pass \u2014 every depends-on in the plan-section-depends-on map (\u00a73\u2192\u00a78, \u00a74\u2192\u00a78, \u00a75\u2192\u00a73, \u00a77\u2192\u00a76/\u00a73/\u00a78, \u00a79\u2192\u00a72, \u00a710\u2192\u00a79/\u00a713/\u00a714, \u00a711\u2192\u00a79, \u00a712\u2192\u00a710/\u00a711, \u00a713\u2192\u00a79, \u00a714\u2192\u00a79) matches the Section-contract table's \"Waits on\" column, the cross-plan edge forward-solve-near-stored-states#s4 resolves to \"\u00a74 \u2014 The public solve runs under a batch\", and no declared edge points at a wrong node."
+  },
+  "section_digests": {
+    "_document": "61b9e0d8fb794f53c4406680ee30b6cc7b6bdac43980ec151ee1716972ba4081",
+    "s0": "85dec7c6064fd662ab38f75308d0396a7ae7b105e3ee44696fe8bd4d2ac8134c",
+    "s1": "e3a082598a63630e13bf545e0689016045bcbe7ed604ec272fee0957b9012a7a",
+    "s10": "dda9c66c579d736eff1898446d9c359dfc087a160782994b4ece2d527dd524b6",
+    "s11": "75c8a976379618ff3b1ab5b56ca43675b9ae9ef9274408a82863ee2581695038",
+    "s12": "8e62bba7e2b66b22d993f28bf6e0e430668529369b964199933418b03b7e1080",
+    "s13": "9e2f43c6fd7d5fc8ad356263b5121c6b4d7e38568fda433c0d92ca9bb9ee24a1",
+    "s14": "6df3bf6622124e2324f8a27c7b99181615c629cad9d6b5dd13a0b1676e5a410f",
+    "s2": "1d7c7611f002d7765b98531126cc095d6d244b387578c5d44d7284ff93c9e59c",
+    "s3": "ffe1ae40fdd119d382956b68d70b5ac439dfd6ba20fecc88ab8ca5d01fd2a8a5",
+    "s4": "95b901a9be71a11db2f0b5f656f0952915a0c3838fafa8e46f0bf5675bd54527",
+    "s5": "29c483a08413dd1159c9231c767d22b4355253776c11cd6ac1fd6286aa327477",
+    "s6": "38673123cc34cb5be04fbd26c1a149df7d18d2adc2937221123fbc79c8308d95",
+    "s7": "c50d6d7d9b2622bde98566666693a1f00c11bdb97c85430c47208486ac1ef593",
+    "s8": "5f1a44b0fc4688ef69242b46b85666aefaf1d27e32404e14f4874b566bc15a1f",
+    "s9": "6b59708e5b47c987c440323356fb9dd0f2ec4438ce599455f755a5cf0772d5bb"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T05:35:53.035472+00:00",
+  "total": null
+}

@@ -1,0 +1,105 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T04:31:19.848Z",
+  "dispatched_at": "2026-11-30T04:20:02Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:226",
+      "id": "reasoning-1",
+      "reason": "the author would bound the whole cold build's cost against rows, which is what the section title already claims, instead of a per-call exponent, so a node does not make the per-call fit linear and then fail clause (2) by more than an order of magnitude.",
+      "text": "\u00a714 concludes from the stall diagnosis that making the per-call cost linear makes the cold build cheap, but the cited record's own numbers contradict the size of that effect: the largest `sort_link` call is 4.806 s at 11,756 rows, so a per-call cost merely linear in rows (coefficient 4.1e-4 s/row) summed over the case's ~1,200 inserts is about 2 h, and about 8 h at the ~4 calls per insert the record's own 1,907 calls imply over less than half the build, neither of which reaches clause (2)'s 30 minutes; the diagnosis's 4 h itself comes from summing one largest call per insert, so the same summation at a linear per-call cost can never fall to half an hour",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:214",
+      "id": "done_when-1",
+      "reason": "the author would amend \u00a711's done-when to the cases actually measured and why the others could not be (the four-hour build \u00a714 repairs), or hold the declaration, so \u00a712 does not build on a rate measured on a single stored case.",
+      "text": "\u00a711 is declared `done` in plan-section-declarations while its done-when (1) requires the per-pass contraction on \"the Solov'ev known state and the three stored cases\", and the \u00a711 landed comment (plan.html:313) and the \u00a711 receipt (`docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-convergence-rate.html`, which records stored MAST-U and ITER as reached no fit pass) leave only the Solov'ev state and stored TCV measured, so \u00a712's one change is chosen from a mode identified on one stored case",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "54661b8d2e9559ce4e5ae7b3743ee91b75455a04",
+  "plan_fingerprint": "7f3523eeddced60a64920f35ca5991405826ca271fdf1dcf624710ead8e9651c",
+  "plan_slug": "inverse-equilibrium-baseline",
+  "plan_version": 155,
+  "project": "nova",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "1fb4d357a393fc5684f313114fcd398f3744b920",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "s14 clause (1) now fits the cumulative cold-build wall against rows over the whole build (exponent at most 1.2) and names the growing step's per-call cost before and after; the control now reads the cumulative exponent above 1.8 with the repair reverted",
+      "reason": "",
+      "when": "2026-11-30T04:40:19.739834+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "1fb4d357a393fc5684f313114fcd398f3744b920",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "s11 done-when now reads every stored case that reaches a pass, records a case that reaches none with its reason, and states the landed scope: Solovev and TCV measured, MAST-U and ITER behind the cold build s13/s14 repair; s12 tests its change on every case s10 converges",
+      "reason": "",
+      "when": "2026-11-30T04:40:37.145087+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "1fb4d357a393fc5684f313114fcd398f3744b920",
+      "commit_basis": "edit",
+      "note": "s11 done-when now reads every stored case that reaches a pass, records a case that reaches none with its reason, and states the landed scope: Solovev and TCV measured, MAST-U and ITER behind the cold build s13/s14 repair; s12 tests its change on every case s10 converges",
+      "reason": "",
+      "when": "2026-11-30T04:40:37.145087+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "1fb4d357a393fc5684f313114fcd398f3744b920",
+      "commit_basis": "edit",
+      "note": "s14 clause (1) now fits the cumulative cold-build wall against rows over the whole build (exponent at most 1.2) and names the growing step's per-call cost before and after; the control now reads the cumulative exponent above 1.8 with the repair reverted",
+      "reason": "",
+      "when": "2026-11-30T04:40:19.739834+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/nova/plan-inverse-equilibrium-baseline.v155.json",
+  "review_run_id": "r-20261130T041153102463-plan-review-of-inverse-equilibrium-baseline",
+  "reviewed_blob_sha": "d79f589a88faaff38c69fac1065caa4b2525541f",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `docs/evidence/fragments/inverse-equilibrium-baseline/stored-case-build-stall-diagnosis.html` exists and carries the 1,907 calls, the 92 % in `sort_link`, the 11,756-row largest frame and the 2.085 exponent that \u00a714 quotes; the \u00a713 heading it points at exists.",
+    "done_when": "a finding \u2014 \u00a711 is declared done while its done-when requires the per-pass contraction on \"the Solov'ev state and the three stored cases\" and \u00a711's own landed record measures only the Solov'ev state and stored TCV.",
+    "evidence_paths": "pass \u2014 the section names `docs/evidence/fragments/inverse-equilibrium-baseline/cold-build-linear.html`, a durable fragment path a later reader can open, holding the per-call and wall figures.",
+    "naming": "pass \u2014 no plan labels, ticket numbers or version tags appear in \u00a714, and no symbol or file name is introduced.",
+    "reasoning": "a finding \u2014 \u00a714's stated mechanism (make the diagnosis's per-call sort cost linear) does not reach its own 30-minute endpoint on the data it cites, because the build pays that cost once per insert over ~1,200 inserts.",
+    "single_goal": "pass \u2014 \u00a714 delivers one endpoint (a cheap cold build of the stored MAST-U case); the record path in clause (3) is evidence for that endpoint, not a second deliverable.",
+    "wiring": "pass \u2014 s14 is declared implementable and carried in plan-section-depends-on (`s14:[s9]`), s10 now waits on s13 and s14, the Section contract table lists \u00a714 at 4 h with the same waits, and every section it names (\u00a72, \u00a79, \u00a713) exists."
+  },
+  "section_digests": {
+    "_document": "61b9e0d8fb794f53c4406680ee30b6cc7b6bdac43980ec151ee1716972ba4081",
+    "s0": "c76dc14a48f67d0b387bc28c3a0cfb41f2a0929c5c21c328417eeaa7776a4631",
+    "s1": "e3a082598a63630e13bf545e0689016045bcbe7ed604ec272fee0957b9012a7a",
+    "s10": "dda9c66c579d736eff1898446d9c359dfc087a160782994b4ece2d527dd524b6",
+    "s11": "3ad4d4f9dd13506b6db05524c4cb96e7263fdcfd1c4ff204af39e4f0915edc4e",
+    "s12": "8e62bba7e2b66b22d993f28bf6e0e430668529369b964199933418b03b7e1080",
+    "s13": "9e2f43c6fd7d5fc8ad356263b5121c6b4d7e38568fda433c0d92ca9bb9ee24a1",
+    "s14": "d52145d157b8d052b5e087261c69934a114d1cb9d82830655934fa091503c0ac",
+    "s2": "1d7c7611f002d7765b98531126cc095d6d244b387578c5d44d7284ff93c9e59c",
+    "s3": "ffe1ae40fdd119d382956b68d70b5ac439dfd6ba20fecc88ab8ca5d01fd2a8a5",
+    "s4": "95b901a9be71a11db2f0b5f656f0952915a0c3838fafa8e46f0bf5675bd54527",
+    "s5": "29c483a08413dd1159c9231c767d22b4355253776c11cd6ac1fd6286aa327477",
+    "s6": "38673123cc34cb5be04fbd26c1a149df7d18d2adc2937221123fbc79c8308d95",
+    "s7": "46d0b31ae1bfd2347befe820b2b71442fafa724354e9fb3836af929192f8e4d1",
+    "s8": "5f1a44b0fc4688ef69242b46b85666aefaf1d27e32404e14f4874b566bc15a1f",
+    "s9": "6b59708e5b47c987c440323356fb9dd0f2ec4438ce599455f755a5cf0772d5bb"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T04:32:13.884578+00:00",
+  "total": null
+}

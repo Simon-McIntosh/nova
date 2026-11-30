@@ -1,0 +1,70 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-11-30T15:37:17.256Z",
+  "dispatched_at": "2026-11-30T15:09:48Z",
+  "findings": [
+    {
+      "file": "nova/equilibrium/boundary_comparison.py",
+      "line": 82,
+      "severity": "non-blocking",
+      "summary": "Commit 4b2b30745 rewrote _point_to_segment_distances to delegate to the shared helper, but neither recorded suite arm includes tests/test_boundary_comparison.py (it does not import nova.biot.tiledassembly), so the recorded gate does not show this refactor verified even though the test that would catch a regression exists.",
+      "text": "Commit 4b2b30745 rewrote _point_to_segment_distances to delegate to the shared helper, but neither recorded suite arm includes tests/test_boundary_comparison.py (it does not import nova.biot.tiledassembly), so the recorded gate does not show this refactor verified even though the test that would catch a regression exists."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-elongated-cell-volume-rule.html",
+      "line": 315,
+      "severity": "non-blocking",
+      "summary": "The fragment says 'No tolerance changed ... the 1e-9 bar is a new bound on a quantity that was previously not asserted at all', but the record-relative quantity WAS asserted at 1e-12 at 40df31ec (expected = np.array(control['operator']), assert relative <= 1e-12); the repair moved that bar from 1e-12 to 1e-9, which the manifest records honestly ('record_bar: 1e-9') while the fragment denies it.",
+      "text": "The fragment says 'No tolerance changed', but the record-relative quantity was asserted at 1e-12 before the change; the repair moved that bar to 1e-9, which the manifest states and the fragment denies."
+    },
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-elongated-cell-volume-rule/near-pair-nodes-compact-shell.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The regenerated near-pair figure (scripts/iron_linear_magnetisation/figure_bound.py rung_counts) still draws its bars on a logarithmic ordinate, so bar height encodes log(count): the 76,054 bar looks only a few times the 108 bar though the ratio is about 700x. Counts are printed above each bar so the values stay readable, but the visual proportion misrepresents the magnitudes plotted.",
+      "text": "The regenerated near-pair figure still draws its bars on a logarithmic ordinate, so bar height encodes log(count) and misrepresents the plotted magnitudes."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/test_magnetisation.py:1678 provenance assertion is demonstrated red by reinstating the ladder-off rule, which pin-oldrule-98dci4-clu-2001.log records at 1.93e-7 on both parametrisations.",
+    "evidence": "pin-oldrule-98dci4-clu-2001.log records the record assertion at 1.932362924471233e-07 against its 1e-9 bar and 2 failed, while pin-metrics-98dci4-clu-2001.log reads 2 passed with record_relative 8.481833219305758e-12.",
+    "fit": "nova/geometry/segment.py:8 names the helper by mechanism (point_to_segment_distance) with no plan or ticket label and follows the module-docstring idiom of the surrounding geometry package.",
+    "goal_fidelity": "The gained change repairs the pin at tests/test_magnetisation.py:1678 and the figure generation at scripts/iron_linear_magnetisation/figure_bound.py:1, but the bound at aspect<=10 recorded as the fragment's follow-up is unchanged.",
+    "reuse": "nova/geometry/segment.py:8 consolidates the clamped point-to-segment estimate and nova/equilibrium/boundary_comparison.py:93 delegates to it in place of its private copy, so the owner is shared rather than forked.",
+    "scope_discipline": "nova/equilibrium/boundary_comparison.py:82 and nova/geometry/segment.py:8 lie outside the five declared paths but inside the review-repair round that asked for the shared helper."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261130T150915597118-review-of-icm-elongated-cell-volume-rule-b84d0987e923",
+  "reviewed_base_sha": "40df31ec5a6aab1572c6a2f452edd74f217ae5a4",
+  "reviewed_head_sha": "b84d0987e923ec4e567a413d59e46beca5c9011f",
+  "reviewed_run_id": "r-20261123T125937117393-icm-elongated-cell-volume-rule",
+  "rubric": {
+    "call_sites": "answered",
+    "diff": "answered",
+    "done_when": "answered",
+    "goal": "answered",
+    "manifest": "answered",
+    "write_paths": "answered"
+  },
+  "scores": {
+    "durability": 18,
+    "evidence": 18,
+    "fit": 19,
+    "goal_fidelity": 16,
+    "reuse": 16,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T15:37:23.271673+00:00",
+  "total": 102,
+  "verdicts": {
+    "call_sites": "nova/biot/tiledassembly.py:2145 calls _segment_separation, which at 2025-2028 calls point_to_segment_distance; nova/equilibrium/boundary_comparison.py:93 calls point_to_segment_distance from _point_to_segment_distances, itself called at 196 and 199.",
+    "diff": "Read the five gained commits 4b2b30745, a191ffdfd, 118141b6c, b13584c14 and b84d0987e against 40df31ec: the geometry helper and its two delegating consumers, the pin's in-process reference plus a record-provenance assertion, one committed figure generator with three regenerated SVGs, and the fragment's pin and suite paragraphs corrected.",
+    "done_when": "tests/test_magnetisation.py:1678 now asserts the in-process across-tiling comparison at 1e-12 and the stored record at 1e-9; pin-metrics-98dci4-clu-2001.log reads 2 passed with record_relative 8.48e-12 and pin-oldrule-98dci4-clu-2001.log fails both parametrisations on the record at 1.93e-7, so the gate passes at head and reddens on the reverted rule.",
+    "goal": "The gained commits repair the shell pin, share the point-to-segment helper, regenerate the three figures from one committed script and correct the evidence prose; they answer the 2026-11-30 review round rather than advancing the bound-at-aspect<=10 repair, which remains the declared follow-up.",
+    "manifest": "Read; its baseline_suite and after_suite keys now hold the twelve-file arms over every importer (11 failed at a00b4897, 10 failed at 118141b6c) and its review_round records the in-process 1e-12 bar and the 1e-9 record bar against the named pin logs.",
+    "write_paths": "The reviewed node declared five paths; the gained commits also touch nova/geometry/segment.py, nova/equilibrium/boundary_comparison.py, scripts/iron_linear_magnetisation/figure_bound.py and tests/test_magnetisation.py, all authorised by the review-repair findings these commits answer, so the scope is the review round's expected scope though wider than the original declaration."
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "the reviewed run's baseline_suite (rev 7a93be400, tests/test_imas_seam_census.py, exit_status 0, completed true, failure_count 0) and after_suite (rev 0cdcfd9e4, same command, exit_status 0, completed true, failure_count 0) carry no failure ids, so the head arm adds none.",
+  "call_sites": "none",
+  "call_sites_note": "no runtime module imports any of the eleven deleted modules at the reviewed head: deleted_module_references(ROOT) is empty, an independent git grep for 'nova.imas.<deleted>' over nova/ tests/ scripts/ apps/ benchmarks/ returns 0 hits at 3f96910dd, and the only importer of scripts/imas_seam_census.py is tests/test_imas_seam_census.py:16, so the added functions have no production caller.",
+  "completed_at": "2026-11-30T04:00:52.464Z",
+  "dispatched_at": "2026-11-30T03:50:39Z",
+  "finding_dispositions": null,
+  "findings": [
+    {
+      "file": "tests/test_imas_seam_census.py",
+      "line": 155,
+      "severity": "non-blocking",
+      "text": "test_an_unreached_row_has_no_importer asserts only inside `if row.cls == 'unreached'`, while test_no_module_remains_classed_unreached forbids any unreached row, so the body never executes and the assertion cannot fail; it reads as coverage for the unused-row invariant that it never executes. It is not the guard the deletion rests on, which is tests/test_imas_seam_census.py:143 and :162."
+    },
+    {
+      "file": "docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html",
+      "line": 71,
+      "severity": "non-blocking",
+      "text": "the fragment states the census counts 'fall from 94 to 3531' rows and reduces module rows, importer rows and files as the whole delta, but the regenerated docs/research/imas-seam-census.html also reclassifies nova/imas/io_magnetics.py from generic reader to convention conversion and shifts several importer counts, which the fragment does not mention; a reader comparing the base and head records meets unexplained change."
+    },
+    {
+      "file": "docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html",
+      "line": 102,
+      "severity": "non-blocking",
+      "text": "the record calls the base and head arms 'the suite arm' but the command recorded in the manifest is tests/test_imas_seam_census.py alone; the done_when clause 'The suite adds no failures against the base revision' is supported by that one file plus a --collect-only run over tests/ (11018 collected), not by a suite run. The deleted modules have no importers, so a suite regression is unlikely, but the record names a single test file as the suite."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read commit by commit from 7a93be400 to 3f96910dd: eight modules deleted plus the check/entry-point/tests in 8079d648c, the fragment in 0a7723181, three orphaned modules plus the empty-unreached guard in 0cdcfd9e4, and count corrections in 420a02139 and 3f96910dd.",
+    "done_when": "all three clauses are measured: census unreached=[] over 83 module rows, deleted_module_references=0, both suite arms EXIT=0 with 22 and 27 passed, and the dataset control reports 35 import sites; the suite clause is carried by tests/test_imas_seam_census.py plus a collection run rather than a suite run.",
+    "goal": "\u00a72 asks that every module the \u00a71 census classes unreached be deleted; the diff deletes 11 under nova/imas (1530 lines at base, docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html:15-31) and the census record regenerated at head classes none unreached (docs/research/imas-seam-census.html:34-35).",
+    "manifest": "read; status complete, five commits, both suite arms with revision/command/log_path/completed/failure_count, both negative-control logs named, rubric lines for all six dimensions, outside_scope naming pyproject.toml's script entry; no figures: line.",
+    "write_paths": "the declared paths are the fragment, docs/figures/one-ids-seam/one-ids-seam-s2 and nova/imas/ensemble.py; 13 of the 16 changed paths lie outside that literal list but are the work \u00a72 defines. pyproject.toml was correctly left untouched and the extrapolate entry point's module kept."
+  },
+  "node": "one-ids-seam-s2",
+  "plan": "one-ids-seam",
+  "project": "nova",
+  "raw_text": "VERDICT goal: \u00a72 asks that every module the \u00a71 census classes unreached be deleted; the diff deletes 11 under nova/imas (1530 lines at base, docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html:15-31) and the census record regenerated at head classes none unreached (docs/research/imas-seam-census.html:34-35).\nVERDICT done_when: all three clauses are measured \u2014 census unreached=[] over 83 module rows (docs/research/imas-seam-census.html:34), the no-reference scan reports deleted_module_references=0 at head (scripts/imas_seam_census.py:526), both suite arms close EXIT=0 (logs/baseline-suite.log 22 passed, logs/after-suite.log 27 passed), and the dataset control reports 35 import sites (docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html:85).\nVERDICT write_paths: the declared paths are the fragment, docs/figures/one-ids-seam/one-ids-seam-s2 and nova/imas/ensemble.py; 13 of the 16 changed paths (ten further deletions, the census script, its test, the research record, the reuse-map) lie outside that literal list, though every one is work \u00a72 explicitly defines, and no figure was produced for the declared figures path.\nVERDICT manifest: read; status complete, five commits 8079d648c..3f96910dd, both suite arms recorded with revision, literal command, log_path, completed=true and failure_count 0, both negative-control logs named, but the manifest carries no figures: line.\nVERDICT diff: read commit by commit 7a93be400..3f96910dd \u2014 8079d648c deletes eight modules and adds the --check-deleted scan, the entry-point reader and tests; 0a7723181 adds the fragment; 0cdcfd9e4 deletes the three modules the first deletion orphaned and adds the empty-unreached guard; 420a02139 and 3f96910dd correct the fragment's quoted counts.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html:15-31 lists all eleven deleted modules totalling 1530 lines and no module under nova/imas is left classed unreached at head.\nSCORE evidence: 17\nJUSTIFICATION evidence: tests/test_imas_seam_census.py:143-193 holds the deletion, no-reference and empty-unreached checks, and both arms are recorded at named revisions, but the recorded arms are that single test file, not the suite the done_when names.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: every diff path is implied by \u00a72, but 13 of 16 sit outside the three declared write paths and the declared docs/figures/one-ids-seam/one-ids-seam-s2 path received nothing.\nSCORE durability: 18\nJUSTIFICATION durability: tests/test_imas_seam_census.py:143 and :162 fail if a deleted module file, row or reference returns, proven red on the pre-repair tree by logs/negative-control-unreached.log, while :155 can never fail.\nSCORE fit: 18\nJUSTIFICATION fit: scripts/imas_seam_census.py:497 follows the module's existing helper style, including the parenthesis-free except form already at :236 under requires-python >=3.14, and no added name carries a plan label.\nSCORE reuse: 19\nJUSTIFICATION reuse: scripts/imas_seam_census.py:524-530 reuses the census's own _walk_tree/_raw_imports/_resolve_base; a search found no other owner of deleted-module reference detection (vulture, import-linter and grimp are absent; benchmarks/scripts_census.py and benchmarks/optional_extra_import_census.py cover different populations).\nFINDING tests/test_imas_seam_census.py:155 non-blocking: test_an_unreached_row_has_no_importer asserts only inside `if row.cls == 'unreached'`, while test_no_module_remains_classed_unreached requires that set to be empty, so the body never executes and no condition makes the assertion fail.\nFINDING docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html:66 non-blocking: the fragment attributes the whole census delta to the deletions, but the regenerated record also reclassifies nova/imas/io_magnetics.py from generic reader to convention conversion (docs/research/imas-seam-census.html:71) and shifts several importer counts, so a reader comparing the two records meets change the fragment does not explain.\nFINDING docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html:102 non-blocking: the \"suite arm\" at base and head is tests/test_imas_seam_census.py alone, so the done_when clause \"the suite adds no failures\" rests on a --collect-only run over tests/ rather than a suite run; no imported code changed, so the risk is small, but the record calls a single test file the suite.\n",
+  "reuse_note": "searched nova/, scripts/, benchmarks/ and tests/ for an existing import-graph or unused-module scanner (vulture, import-linter/grimp, ast.Import/AST walkers) and found benchmarks/scripts_census.py (driver verdicts by git enumeration) and benchmarks/optional_extra_import_census.py (extra-provided imports), neither of which owns deleted-module reference detection; deleted_module_references extends the seam census's own _walk_tree/_raw_imports/_resolve_base/TOKEN helpers, so the capability keeps one owner.",
+  "review_run_id": "r-20261130T034900965873-review-of-one-ids-seam-s2-3f96910dd2f0",
+  "reviewed_base_sha": "7a93be4008dadfdcb5879caabdfc5388f2259b2b",
+  "reviewed_head_sha": "3f96910dd2f0f400c187c1ad19e2c2eb4c669a9e",
+  "reviewed_run_id": "r-20261122T143932212403-one-ids-seam-s2",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 19,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T04:07:04.348243+00:00",
+  "total": 107
+}

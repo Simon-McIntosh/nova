@@ -2698,12 +2698,19 @@ def _conditioned_flux_moments(
                     selected,
                 )
     else:
-        # Bounded pair chunks keep the graded rule's working set independent of tiles.
+        # Bounded pair chunks keep the graded rule's working set independent of
+        # tiles. The rule is chosen per pair on the CPU path above, so the pairs
+        # are partitioned by that choice before chunking: a chunk holds one rule
+        # only, and the cheap rule reaches the pairs it belongs to. A chunk that
+        # mixed the two would have to run the graded rule for all its members to
+        # keep one shape, which puts every chunk that holds a single nearby pair
+        # on the graded rule and leaves the far pairs paying it.
         width = min(128, radius.size)
         count = (radius.size + width - 1) // width
-        index = xp.minimum(xp.arange(count * width), radius.size - 1).reshape(
-            count, width
-        )
+        settled = xp.argsort(~near, stable=True)
+        index = xp.take(
+            settled, xp.minimum(xp.arange(count * width), radius.size - 1)
+        ).reshape(count, width)
 
         def chunk(indices):
             args = (
@@ -2724,9 +2731,10 @@ def _conditioned_flux_moments(
                 args,
             )
 
-        result = xp.moveaxis(lax.map(chunk, index), 1, 0).reshape(3, -1)[
+        settled_result = xp.moveaxis(lax.map(chunk, index), 1, 0).reshape(3, -1)[
             :, : radius.size
         ]
+        result = xp.zeros_like(settled_result).at[:, settled].set(settled_result)
     result = xp.where(radius[None] == 0.0, 0.0, result)
     return tuple(result[i].reshape(shape) for i in range(3))
 

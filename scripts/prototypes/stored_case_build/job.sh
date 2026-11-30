@@ -23,9 +23,14 @@ else
   export JAX_PLATFORMS=cpu
 fi
 
-echo "JOB_START $(date -Is) phase=${PHASE} host=$(hostname -s)"
-"${PYTHON}" -m scripts.prototypes.stored_case_build.run \
-  --phase "${PHASE}" --output "${OUTPUT}" --max-passes "${MAX_PASSES:-1}"
-status=$?
+echo "JOB_START $(date -Is) phases=${PHASES:-${PHASE}} host=$(hostname -s)"
+status=0
+for phase in ${PHASES:-${PHASE}}; do
+  "${PYTHON}" -m scripts.prototypes.stored_case_build.run \
+    --phase "${phase}" --output "${OUTPUT}" --cells "${CELLS:--300}" \
+    --max-passes "${MAX_PASSES:-1}"
+  status=$?
+  [ "${status}" -ne 0 ] && break
+done
 echo "JOB_EXIT ${status} $(date -Is)"
 exit "${status}"

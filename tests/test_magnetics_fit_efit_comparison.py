@@ -769,7 +769,8 @@ def _read_case(name):
     )
 
 
-def _problem(data, monkeypatch):
+def _problem(data, monkeypatch, cells=-300):
+    """Assemble one stored case at the requested plasma discretisation."""
     from tests import test_equilibrium_forward_reference as owner
     from nova.equilibrium.forward import ForwardProfile
 
@@ -779,7 +780,7 @@ def _problem(data, monkeypatch):
         context.setattr(owner, "RUN", "stored-magnetics")
         context.setattr(owner, "DD_VERSION", "4.1.0")
         context.setattr(owner, "TIME_SLICE", data["reference_slice"])
-        machine = owner.cached_machine(case, -300, passive=bool(case.passive))
+        machine = owner.cached_machine(case, cells, passive=bool(case.passive))
     print(owner.machine_cache_summary(data["name"], machine), flush=True)
     sample_nodes = machine.moment_geometry.sample_node_coordinates
     distance, rows = cKDTree(machine.sample_coordinates).query(sample_nodes)

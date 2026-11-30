@@ -44,7 +44,25 @@ def _receipt(machine) -> dict[str, object]:
     }
 
 
-def _stored_machine(name: str):
+def _stored_machine(name: str, cells: int):
+    """Read or build the stored case machine without assembling the fit."""
+    import pytest
+    from tests import test_magnetics_fit_efit_comparison as study
+    from tests import test_equilibrium_forward_reference as owner
+
+    data = study._read_case(name)
+    case = data["case"]
+    patch = pytest.MonkeyPatch()
+    with patch.context() as context:
+        context.setattr(owner, "PULSE", data["name"])
+        context.setattr(owner, "RUN", "stored-magnetics")
+        context.setattr(owner, "DD_VERSION", "4.1.0")
+        context.setattr(owner, "TIME_SLICE", data["reference_slice"])
+        machine = owner.cached_machine(case, cells, passive=bool(case.passive))
+    return machine
+
+
+def _stored_fit_case(name: str):
     from scripts.prototypes.fit_inside_iteration.run import _stored_case
 
     return _stored_case(name)
@@ -85,6 +103,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phase", choices=("cold", "warm", "first-fit"), required=True)
     parser.add_argument("--case", default="mastu")
+    parser.add_argument("--cells", type=int, default=-300)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-passes", type=int, default=1)
     parser.add_argument("--flux-tolerance", type=float, default=1.0e-10)
@@ -116,11 +135,20 @@ def main(argv=None) -> int:
     )
 
     phase_started = perf_counter()
-    report: dict[str, object] = {"phase": args.phase, "case": args.case}
+    report: dict[str, object] = {
+        "phase": args.phase,
+        "case": args.case,
+        "cells": args.cells,
+    }
     started = perf_counter()
-    case = _stored_machine(args.case)
+    if args.phase == "first-fit":
+        case = _stored_fit_case(args.case)
+        machine = case["data"]["machine"]
+    else:
+        case = None
+        machine = _stored_machine(args.case, args.cells)
     report["machine_seconds"] = perf_counter() - started
-    report["machine"] = _receipt(case["data"]["machine"])
+    report["machine"] = _receipt(machine)
     print(
         "MACHINE_RECEIPT " + json.dumps(report["machine"], sort_keys=True),
         flush=True,

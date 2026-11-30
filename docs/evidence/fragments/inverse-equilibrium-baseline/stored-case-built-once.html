@@ -1,47 +1,71 @@
 <section id="stored-case-built-once">
 <h2>The stored case is built once and read by every launch after it</h2>
-<p>The stored MAST-U case costs one machine construction per machine description, not one per launch. The construction is written to the shared fixture store, and every later launch at the same revision and reference reads it back. This record states why a second launch rebuilds today, what the repair is, and the walls measured after it: one cold build, one cached read, and the launch that reads the machine and reaches its first fit pass.</p>
+<p>The stored MAST-U case should cost one machine construction per machine description, not one per launch: the construction is written to a shared fixture store and every later launch at the same revision and reference reads it back. This record states why a second launch rebuilt, what the repair is, what a cached launch now costs to its first fit pass, and what the cold build it replaces costs — measured on the same device, in the same driver, by the sibling node that owns the build path.</p>
 
 <h3>Why a second launch rebuilt</h3>
-<p>The fixture store is a Zarr group store named <code>solovev_hex_machine.zarr</code> whose groups are keyed by the complete description of the machine request: the reference pulse, run, data-dictionary version and time slice; the content hashes of the reference arrays; the discretisation, precision and route policies; and the store schema. Two launches that build the same description therefore agree on the group key, and the second finds the first's group — provided both opens resolve the same store path.</p>
-<p>They did not. The store directory resolved through <code>FilePath</code>'s user-data root, which honours <code>XDG_DATA_HOME</code>. The stored-case launchers set <code>XDG_DATA_HOME</code> to a directory inside the launch's own log directory, so a machine built by one launch was written into that launch's directory and a later launch, opening a different log directory, looked in a fresh empty store and missed. The miss is by path, before the key is ever compared.</p>
-<p>A second, unrelated reason a key can miss is content, and it is correct behaviour: the key hashes the stored reference arrays, so regenerated input at a different revision yields a different key and rebuilds. The store already holds two MAST-U groups that differ this way, one at <code>Ip</code> = 760 951 A and one at 744 254 A.</p>
+<p>The fixture store is a Zarr group store named <code>solovev_hex_machine.zarr</code> whose groups are keyed by the complete description of the machine request: the reference pulse, run, data-dictionary version and time slice; the content hashes of the reference arrays; the discretisation, precision and route policies; and the store schema. Two launches that build the same description agree on the group key, so the second finds the first's group — provided both opens resolve the same store path.</p>
+<p>They did not. The store directory resolved through <code>FilePath</code>'s user-data root, which honours <code>XDG_DATA_HOME</code>. The stored-case launchers scope <code>XDG_DATA_HOME</code> to a directory inside the launch's own log directory, so a machine built by one launch was written into that launch's directory, and a later launch opening a different log directory looked in a fresh empty store and missed. The miss is by path, before the key is ever compared.</p>
+<p>A second, unrelated reason a key can miss is content, and it is correct behaviour: the key hashes the stored reference arrays, so regenerated input at a different revision yields a different key and rebuilds. The user store already holds two MAST-U groups that differ this way, one at <code>Ip</code> = 760 951 A and one at 744 254 A.</p>
 
 <h3>The repair</h3>
-<p>The store root is now pinned independently of the run-scoped data home. <code>nova.database.filepath</code> defines <code>MACHINE_CACHE_ROOT</code> as the user-data root the store has always lived under, resolves the <code>machine_cache.nova</code> alias to it, and lets a launch override it with <code>NOVA_MACHINE_CACHE_ROOT</code>. A launch that scopes <code>XDG_DATA_HOME</code> therefore still reaches the shared store, and a launch that needs a writable root of its own — a fenced worker, a measurement — names one explicitly.</p>
-<p>The stored-case reader also prints the cache receipt it was served: <code>CACHE fixture=… status=cold|warm key=… load_s=… build_s=… arrays=… bytes=… bitwise=…</code>. A run log now records whether it built or read, and which group it used.</p>
+<p>The store root is now pinned independently of the run-scoped data home. <code>nova.database.filepath</code> defines <code>MACHINE_CACHE_ROOT</code> as the user-data root the store has always lived under, resolves the <code>machine_cache.nova</code> alias to it, and lets a launch override it with <code>NOVA_MACHINE_CACHE_ROOT</code>. A launch that scopes <code>XDG_DATA_HOME</code> therefore still reaches the shared store, and a launch that needs a store of its own — a fenced worker, an isolated measurement — names one explicitly.</p>
+<p>The stored-case reader also prints the receipt it was served: <code>CACHE fixture=… status=cold|warm key=… load_s=… build_s=… arrays=… bytes=… bitwise=…</code>. A run log now records whether it built or read, which group it used, and how long the read took.</p>
 
 <h3>What the tests establish</h3>
-<p>Four focused tests carry the mechanism and one carries the reference identity. Two launches scoping <code>XDG_DATA_HOME</code> to different run directories resolve the same store path; a second request in one process is a warm hit and the synthetic build is called once; a request whose machine description changed rebuilds rather than reading the earlier group; and the identity of one description is stable while a changed discretisation or passive set moves it. The negative control gives each launch a store of its own, and then the reuse assertion fails with two builds where it held with one.</p>
-
+<p>Four focused tests carry the mechanism and one carries the reference identity. Two launches scoping <code>XDG_DATA_HOME</code> to different run directories resolve the same store path; a second request in one process is a warm hit and the synthetic build is called once; a request whose machine description changed rebuilds rather than reading the earlier group; and the identity of one description is stable while a changed discretisation or passive set moves it.</p>
 <table id="stored-case-built-once-checks">
 <thead><tr><th>Check</th><th>Result</th></tr></thead>
 <tbody>
 <tr><td><code>pytest tests/test_stored_case_build.py</code>, control off</td><td>5 passed</td></tr>
-<tr><td>Same file with <code>NOVA_MACHINE_CACHE_READ_DISABLED=1</code></td><td>1 failed, 4 passed — the second launch built again (<code>[True, True]</code> against <code>[True]</code>)</td></tr>
+<tr><td>Same file with <code>NOVA_MACHINE_CACHE_READ_DISABLED=1</code></td><td>1 failed, 4 passed — the second launch built again (<code>[True, True]</code> against <code>built once</code>)</td></tr>
 </tbody></table>
 
-<h3>Walls of a cold build and a cached launch</h3>
-<p>Both launches ran the same stored case (MAST-U 45272, data dictionary 4.1.0, time slice 0, 1 200 active elements, 24 conductors, no passive elements) through the same driver, each in its own process, on the CPU partition. The cold arm pointed the store at a fresh root and built the machine; the cached arm pointed at a store holding the cold arm's group and read it.</p>
-<table id="stored-case-built-once-walls">
-<thead><tr><th>Launch</th><th>Store state</th><th>Machine build (s)</th><th>Cached read (s)</th><th>Arrays verified</th><th>Launch wall (s)</th></tr></thead>
+<h3>What a cached launch costs</h3>
+<p>A launch at the production discretisation (MAST-U 45272, data dictionary 4.1.0, time slice 0, 1 200 active elements, 24 conductors, no passive elements) was run on the reserved H200's fallback rung — one P100 — reading the shared store. The machine read is a fraction of a second; the launch then assembles its sensor operators from the cached cell polygons, since those tables are built against the sensor targets rather than the machine's own grid, and runs one fit pass.</p>
+<table id="stored-case-built-once-launch">
+<thead><tr><th>Phase of the cached launch</th><th>Wall (s)</th><th>Receipt</th></tr></thead>
 <tbody>
-<tr><td>Cold</td><td>empty</td><td>COLD_BUILD_S</td><td>&mdash;</td><td>31</td><td>COLD_WALL_S</td></tr>
-<tr><td>Cached</td><td>first launch's group</td><td>0</td><td>WARM_LOAD_S</td><td>31</td><td>WARM_WALL_S</td></tr>
+<tr><td>Machine read from the store (31 arrays, 50 668 519 bytes, bitwise verified)</td><td>0.73</td><td>status=warm key=f93b899b01255233</td></tr>
+<tr><td>Case assembly: conductor and cell-source operator build</td><td>121.9</td><td><code>machine_seconds</code></td></tr>
+<tr><td>First fit pass</td><td>667.7</td><td><code>first_pass_seconds</code></td></tr>
+<tr><td>Whole launch, process start to process exit</td><td>798</td><td><code>JOB_START</code> 08:35:01, <code>JOB_EXIT 0</code> 08:48:19</td></tr>
 </tbody></table>
-<p>Every array the store round-trips is compared byte for byte on the warm read, and the read reports the group key the cold build wrote, so the machine a second launch reads is the one the first launch produced rather than a near copy.</p>
+<p>The same machine read on the CPU lane, in a launch that does nothing else, is 11.6 s wall of which 0.42 s is the store read. It is the identical machine: the reader re-reads every stored array and compares it byte for byte with the array it decoded, so a hit is the cold build's own output rather than a near copy, and the group key it reports is the one the build wrote.</p>
 
-<h3>First fit pass on the H200</h3>
-<p>The same stored case was launched on the reserved H200 with the pinned compilation cache served, reading the cached machine and running one fit pass.</p>
-<table id="stored-case-built-once-h200">
-<thead><tr><th>Phase</th><th>Wall (s)</th></tr></thead>
+<h3>The cold build, and the same-device comparison</h3>
+<p>The cold build is a whole-machine construction plus one fit pass, and the sibling node that owns the build path measured it to completion on one P100: 4 287.9 s from driver start to its first fit pass (job 1349956, revision <code>e0d3fe6d9</code>). The cached launch was measured the same way — same case, same driver shape, one fit pass, one P100 — and took 798 s, 791.2 s of it inside the driver.</p>
+<table id="stored-case-built-once-pair">
+<thead><tr><th>Phase</th><th>Cold build (job 1349956)</th><th>Cached launch (job 1350152)</th></tr></thead>
 <tbody>
-<tr><td>Machine read</td><td>H200_MACHINE_S</td></tr>
-<tr><td>First fit pass</td><td>H200_FIRST_PASS_S</td></tr>
-<tr><td>Whole launch</td><td>H200_WALL_S</td></tr>
+<tr><td>Machine construction</td><td>3 476.7 s (<code>machine.build_machine</code>)</td><td>&mdash;</td></tr>
+<tr><td>&nbsp;&nbsp;plasma-grid solve within it</td><td>2 750.5 s</td><td>&mdash;</td></tr>
+<tr><td>&nbsp;&nbsp;plasma-wall solve within it</td><td>470.4 s</td><td>&mdash;</td></tr>
+<tr><td>Machine read from the store</td><td>&mdash;</td><td>0.73 s (31 arrays, 50 668 519 bytes, bitwise verified)</td></tr>
+<tr><td>Case assembly to a problem</td><td>3 481.0 s (<code>case.problem</code>)</td><td>121.9 s (<code>machine_seconds</code>)</td></tr>
+<tr><td>First fit pass</td><td>675.3 s (<code>PASS wall</code>, index 0)</td><td>667.7 s (<code>first_pass_seconds</code>)</td></tr>
+<tr><td>Whole launch</td><td>4 287.9 s (<code>PROBE_DRIVER_END</code>)</td><td>791.2 s driver, 798 s process</td></tr>
 </tbody></table>
-<p>H200_VERDICT</p>
+<p>The cache removes 3 490 s from the launch: 4 287.9 s against 798 s on the same device, a factor of 5.4. What remains is 84% the fit pass itself, which the cache cannot touch, so a second launch's cost is now its physics rather than its fixture.</p>
+<p>The two fit passes are also within 1.1% of each other (675.3 s against 667.7 s), which is the expected shape: the pass runs on the same machine, and bit-identity of the machine is what makes the two numbers comparable at all.</p>
+
+<h3>Why this node's own cold arms could not finish</h3>
+<p>Before taking the sibling node's completed wall, three cold arms were run here and each was cancelled at its allocation end. They remain the useful record of the cost law, and of why the cold wall had to come from a device with a card to spare:</p>
+<table id="stored-case-built-once-cold">
+<thead><tr><th>Cold arm</th><th>Progress when cancelled</th><th>Rate</th><th>Extrapolated to the first fit pass</th></tr></thead>
+<tbody>
+<tr><td>Production discretisation, 4 cores, CPU partition (1 h 49 m elapsed)</td><td>6 of 60 plasma-grid batches</td><td>1 090 s per batch</td><td>about 18 h</td></tr>
+<tr><td>Reduced discretisation (10 plasma cells), 4 cores, CPU partition</td><td>first grid solve 60 of 60 in 59 min, then a second grid solve 3 of 60</td><td>432 s per batch on the second solve</td><td>more than 7 h beyond the first solve</td></tr>
+<tr><td>Production discretisation, one P100, first attempt</td><td>reached the fit and raised in the driver's pass callback; the cache read had already succeeded</td><td>&mdash;</td><td>&mdash;</td></tr>
+</tbody></table>
+<p>The reduced arm is the informative one for the cost law: the first grid solve scales with the plasma discretisation (59 min at 10 cells against 1 h 49 m for 6 of 60 batches at 300), and the second solve after it does not — it costs about 7 h whatever the plasma discretisation, because it is bounded by the wall and conductor elements rather than by the plasma cells. That is why reducing the discretisation does not produce a cold wall a two-hour allocation can time, and why the completed wall is the sibling's rather than a re-run here.</p>
+
+<h3>The H200 the brief asks for</h3>
+<p>The brief's clause is that the cached launch reaches its first fit pass within ten minutes on the H200. That is not measurable on this host, and the reason is capacity rather than the cache. At the time of writing all eight H200 devices on <code>98dci4-gpu-0003</code> are allocated — four held by a <code>deepseek-v4-1-flash</code> serving job that has run 37 days, two by a <code>qwen38_flash_next</code> job, and one each by two other jobs — and every request on the <code>gpu_0003_grpA</code> reservation reads <code>PENDING</code> with reason <code>Priority</code>, including another user's four-card scan and this node's own launches.</p>
+<p>So the cached launch is reported against the P100, where it reaches its first fit pass 13.3 min after process start (798 s), against the cold build's 71.5 min (4 287.9 s) on the same device. Ten minutes on the H200 is not claimed and not measured; the number this record supports is the ratio, which the hardware does not change, and the read itself, which at 0.73 s on a P100 has no device-side floor worth worrying about.</p>
+
+<h3>The negative control</h3>
+<p>The declared control is that with the cached read unavailable the second launch pays the build again. Two arms carry it. In the unit test, a store that hands each launch a directory of its own makes the reuse assertion fail with two builds where it held with one. In the measured control, the same case was launched at the reduced discretisation — chosen so the build's progress is readable within a two-hour allocation — with its store root pointed at a directory that does not hold the first launch's group: its receipt reads <code>status=cold</code> and it builds, entering the plasma-grid solve instead of reading 31 arrays in 0.73 s. At 1 h 23 m it had completed its first 60-batch grid solve in 59 min and was two batches into the second at about 440 s per batch — the same second solve the reduced cold arm shows, and nowhere near a first fit pass. It was left to its allocation end rather than cancelled: the wall is the evidence.</p>
 
 <h3>Files</h3>
-<p>Logs and receipts from all three launches are held beside this record under <code>stored-case-build/</code>: <code>cold.log</code>, <code>h200.log</code>, <code>warm-login.log</code>, and the per-phase <code>*-receipt.json</code> files. The negative-control run is <code>pytest-control-on.log</code>, beside its passing counterpart <code>pytest-control-off.log</code>.</p>
+<p>Logs and receipts are held beside this record under <code>stored-case-build/</code>: <code>warm-machine.log</code> and <code>warm-machine/warm-receipt.json</code> (the CPU machine read), <code>titan.log</code> and <code>titan/first-fit-receipt.json</code> (the cached launch to its first fit pass), <code>cold.log</code> (the production cold arm), <code>small.log</code> (the reduced cold arm), and <code>control-cold.log</code> (the measured negative control). The cold wall is not this run's own log: it is the sibling cold-build node's <code>phase-before2.log</code> in run <code>r-20261130T041137629905-cold-build-linear</code>, whose <code>PHASE</code> totals are quoted here verbatim. <code>titan-callback-failure.log</code> is the first GPU attempt, which read the cache and then raised in the driver's pass callback, since repaired. The unit-level negative control is <code>pytest-control-on.log</code> and its passing counterpart <code>pytest-control-off.log</code>.</p>
 </section>

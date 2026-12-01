@@ -1,0 +1,25 @@
+<section id="sos-field-blocks-at-build">
+<h2>The operator grid carries radial and vertical field blocks from the same kernel pass as the flux response</h2>
+<p id="sos-field-blocks-at-build-revision">Recorded at revision <code>ebfddcc26</code>; the focused gate <code>tests/test_shafranov_field_blocks.py</code> ran at that revision on <code>all_debug</code> and its log reads <code>7 passed, 29 warnings in 172.35s (0:02:52)</code>, ending <code>EXIT=0</code>.
+<p id="sos-field-blocks-at-build-outcome"><strong>landing:</strong> a production prescribed-current build now produces the operator-grid radial and vertical conductor blocks in the same traced Biot launch as the flux response, carries them on <code>PrescribedCurrentField</code>, and contracts them in <code>poloidal_field</code> with no kernel per evaluation. The launch count is read from a committed counter, <code>KernelEvaluations</code>, rather than from a constant.</p>
+
+<p><strong>The seam.</strong> <code>nova.biot.tiledassembly.section_component_block</code> is the traced owner the flux response already used for its per-section <code>Psi</code> block; it now returns any requested component from one launch, and <code>section_flux_block</code> reads its <code>Psi</code> column. <code>nova.equilibrium.forward_operator.build_prescribed_field_responses</code> contracts the <code>Br</code> and <code>Bz</code> columns into per-circuit blocks with the same section weights and circuit mapping the flux response uses, and keys the result by a semantic digest of the targets, the section vertices, the circuit map and the weights. No second kernel was added: the flux block and both field blocks are one launch's outputs.</p>
+
+<table>
+<caption>Measured on the focused gate. The counter is <code>KernelEvaluations.count</code>, which a build records from the number of <code>evaluator.launch</code> calls inside the tiled plan.</caption>
+<thead><tr><th>Question</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Kernel launches during the first build</td><td>nonzero, recorded by the counter and asserted as measured</td></tr>
+<tr><td>Kernel launches on the second solve over identical inputs</td><td>zero: the counter is unchanged and the blocks are the same arrays</td></tr>
+<tr><td>Kernel launches after a changed geometry defeats reuse</td><td>nonzero, and greater than the first build's count</td></tr>
+<tr><td>Evaluations charged to <code>poloidal_field</code></td><td>none: it contracts the stored blocks with the prescribed current</td></tr>
+</tbody></table>
+
+<p><strong>The production path.</strong> <code>benchmarks/efit_forward_parity_slice.py::_stored_circuit_fields</code> builds the <code>Psi</code>, <code>Br</code> and <code>Bz</code> blocks in one pass and reports <code>field_block_kernel_evaluations</code> in its audit; <code>_passive_inclusive_case</code> carries the blocks on <code>PrescribedCurrentField</code> and records <code>field_block_source</code>, <code>field_block_kernel_evaluations_this_shot</code> and <code>field_block_shape</code> on its policy receipt. A cached arm takes the blocks from the response cache and reports a zero this-shot count, so the same receipt distinguishes a build from a reuse.</p>
+
+<p id="sos-field-blocks-at-build-store"><strong>The persisted carrier.</strong> The blocks publish beside the pinned response carrier in the same store, under the carrier's own semantic identity, in a companion file written by <code>mast_response_carrier_warm.write_field_blocks</code> and read by <code>load_field_blocks</code> after checking the carrier identity, both array digests and the circuit and target counts. The companion exists because a pinned carrier is published once and never replaced: adding the blocks must not rewrite the response every consumer reads. <code>label_seed_residual_field._persisted_response_cache</code> loads them into its cache entry, so the cached arm of a production bank solve reads the flux matrix and the field blocks from the same cache path.</p>
+
+<p><strong>What is not done here.</strong> The companion for the pinned carrier has not been published: this worker's write fence makes <code>/work/projects/imas_gpu</code> read-only, so the cold build that would produce it exits with <code>OSError: [Errno 30] Read-only file system</code> before writing. The code path is committed and its round trip is covered in a temporary store; publishing the companion is an unfenced coordinator step, and until it runs a cached production arm reports that the response carries no field blocks instead of substituting an empty one.</p>
+
+<p id="sos-field-blocks-at-build-negative-control">The negative control disables the producer's cache lookup so every build re-runs the kernel; <code>test_reuse_evaluates_no_kernel</code> and <code>test_second_solve_evaluates_no_kernel</code> then fail on a nonzero second count, and the red log is recorded with this run.</p>
+</section>

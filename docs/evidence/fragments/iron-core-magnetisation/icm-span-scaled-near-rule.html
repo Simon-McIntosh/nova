@@ -224,7 +224,15 @@
   5&nbsp;&times;&nbsp;10<sup>&minus;10</sup> with eigen-residuals at
   1.5&nbsp;&times;&nbsp;10<sup>&minus;15</sup>. Those are the quotients of the
   150-cell octagon mesh, whose geometry is the linear spectral gate's; the
-  operator pin's own shell is a different mesh and is measured separately.</p>
+  operator pin's own shell is a different mesh, and this note does not carry its
+  quotient. The pin's 228-cell mesh was submitted for that measurement under
+  each of the three rules, and no rule completed inside a scheduler slot: the
+  single process that measured all three was stopped at 4&nbsp;h, and the two
+  single-rule processes launched alongside it were stopped at 3&nbsp;h, every
+  one of them before its first row. The receipts
+  <code>span-rule-shellpin.jsonl</code> and the job logs beside it hold the
+  headers those processes wrote and no quotient, so the pin shell's own bound
+  measurement remains outstanding and is not estimated here.</p>
   <p>The graded 16/80&nbsp;mm WEST mesh is estimated from its geometry rather
   than assembled, because its operator went with the shared evidence root on
   2026-11-19 and a later node reassembles it. The closed shell meshed at
@@ -270,8 +278,13 @@
   <code>tests/test_sheet_tile.py</code> ids on both revisions: all five stop on
   the WEST prototype file <code>west-008-table.pkl</code>, which went with the
   shared evidence root on 2026-11-19, so the delta between the arms is zero.
-  The two-file arm is the command the repair round mandates, and it carries one
-  failure on both revisions for the same reason.</p>
+  The two-file arm is the command the repair round mandates, and that command
+  does not complete inside a scheduler slot: with the slow marker left in it
+  collects both files' heavy cases, and it was stopped by its job's wall limit
+  at the base revision after 2&nbsp;h and at the repair's head after 3&nbsp;h,
+  with no summary line either time. Its log records one failure of the same id
+  on both revisions before the stop, and the thirteen-file arm above is what
+  carries the completed evidence.
   <p>The negative control is the same bound assertion run with the ladder's
   constant forced back to 2, and it fails as intended:
   <code>constant-2 rule unexpectedly holds: maximum=1.000015897770</code> at an
@@ -285,6 +298,7 @@
   <code>span-rule-sweep.jsonl</code>, <code>span-rule-sweep2.jsonl</code>,
   <code>span-rule-sweep3.jsonl</code>, <code>span-rule-sweep4.jsonl</code>,
   <code>span-rule-shell.jsonl</code> and <code>span-rule-shellpin.jsonl</code>
+  (the last holding the job headers of the pin-shell attempt and no row)
   under
   <code>~/.config/reckon/crew/runs/r-20261201T074305821285-icm-span-scaled-near-rule/sweep/</code>,
   each row written as soon as its case completes by

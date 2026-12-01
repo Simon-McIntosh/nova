@@ -79,6 +79,13 @@ def _compact_shell():
     return iron._mesh(iron.gate_shell(), field)
 
 
+def _pin_shell():
+    """The operator pin's compact shell: the 0.9-1 m shell at uniform 40 mm."""
+    from scripts.iron_linear_magnetisation.controls import shell
+
+    return iron._mesh(shell(), 0.04)
+
+
 def _graded_shell():
     """The closed shell meshed at the graded 16/80 mm cell sizes."""
     field = iron.graded_cell_size(
@@ -255,6 +262,8 @@ def main():
                     )
             elif token == "shell":
                 emit(_case("compact-40", "shell", None, _compact_shell))
+            elif token == "shellpin":
+                emit(_case("compact-pin", "shell", None, _pin_shell))
             elif family in strips and ":" in token:
                 sweep(family, (float(token.split(":", 1)[1]),))
             elif token.startswith("elongated:"):
@@ -272,6 +281,8 @@ def main():
                 spec = token.split(":", 1)[1]
                 if spec == "shell":
                     cells = _compact_shell()
+                elif spec == "shellpin":
+                    cells = _pin_shell()
                 elif spec == "graded":
                     cells = _graded_shell()
                 elif spec.startswith("four:"):

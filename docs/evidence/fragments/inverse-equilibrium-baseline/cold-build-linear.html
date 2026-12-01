@@ -142,4 +142,23 @@ bound on what the landed operator moves against the base.</p>
 no fixture-machine cache and no persistent compilation cache entry is reused between arms.
 The repaired arm's phase totals are summed from its per-batch lines because its bound cut it
 short before the summary; on the before arm, which printed both, the two agree to 0.1&nbsp;%.</p>
+
+<h3>Gate record</h3>
+<p>Each row is one log, the revision it ran at, and the result line it ends with. The two
+<code>fence-</code> arms run the launch fence's declared gate verbatim, with its two named
+files; the two <code>gate-</code> arms run the six-module list this node actually depends on,
+and the negative control runs the head tree with one expression mutated.</p>
+<table>
+<tr><th>log</th><th>revision</th><th>result</th></tr>
+<tr><td><code>gate-base.log</code></td><td><code>fa2f4c998d16640860328d431ad04846461edc28</code></td><td>3 failed, 141 passed, 17 warnings in 561.65s (0:09:21)</td></tr>
+<tr><td><code>gate-head.log</code></td><td><code>92931cec75a0f48b635970f22a6fe0be174d9d4c</code></td><td>3 failed, 147 passed, 24 warnings in 674.23s (0:11:14)</td></tr>
+<tr><td><code>fence-base.log</code></td><td><code>fa2f4c998d16640860328d431ad04846461edc28</code></td><td>no tests ran in 0.00s</td></tr>
+<tr><td><code>fence-head.log</code></td><td><code>bd72e2f20e8a56a48cb63a1bdcf7fce0400e92ea</code></td><td>4 passed in 24.82s</td></tr>
+<tr><td><code>fence-negative-control.log</code></td><td><code>bd72e2f20e8a56a48cb63a1bdcf7fce0400e92ea</code> with one expression mutated</td><td>2 failed in 25.38s</td></tr>
+</table>
+<p>The base arm of the fence gate collects nothing because neither of its two named files exists
+at that revision: both are added here, in <code>92931cec7</code> and <code>bd72e2f20</code>. The
+negative control is the head tree with each pair charged its predecessor's axis rule, the defect
+the partition removes, and both pair-order tests fail against it, so the test discriminates the
+rule choice rather than passing vacuously.</p>
 </section>

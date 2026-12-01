@@ -3,6 +3,14 @@
   "added_failure_ids": [],
   "completed_at": "2026-12-01T15:12:31.814Z",
   "dispatched_at": "2026-12-01T15:01:39Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-01T15:17:33.815303+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261123T172359816753-stored-cases-500-passes"
+    }
+  },
   "findings": [
     {
       "file": "scripts/prototypes/fit_inside_iteration/summarise_500.py",

@@ -21,6 +21,12 @@
       "recorded_at": "2026-12-01T07:16:57.972811+00:00",
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261129T130658360053-ebd-rescore-at-head"
+    },
+    "3": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-01T07:16:57.972811+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261129T130658360053-ebd-rescore-at-head"
     }
   },
   "findings": [

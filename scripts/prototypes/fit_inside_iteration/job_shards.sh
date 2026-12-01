@@ -1,0 +1,76 @@
+#!/bin/bash
+# One SLURM job, one worker process per case, each on its own card.
+#
+# The measured rows of these cases are independent: MAST-U, TCV and ITER 135013
+# are separate machines, and the Solov'ev state is a known-answer control. They
+# are therefore one measurement sharded across the job's cards rather than one
+# card walked in sequence: a single allocation, a receipt per row persisted as
+# each lands, so an expiry loses one row rather than the run.
+#
+# Launched with the shared interpreter directly: uv is never invoked on a
+# compute node. The fixture machine is read from the shared persistent store
+# (nova.database.filepath.machine_cache_root); NOVA_MACHINE_CACHE_ROOT is left
+# unset so the shared store is served rather than an isolated cold build.
+#
+# Environment (set by the submitter):
+#   REPO      worktree root the driver is imported from
+#   OUTPUT    directory for the per-case JSON and logs
+#   FIGURES   directory the painters write their panels into
+#   MAX_PASSES, FLUX_TOLERANCE  optional overrides
+set -uo pipefail
+
+export TMPDIR=/tmp
+REPO="${REPO:?REPO must name the worktree root}"
+PYTHON="${PYTHON:-/home/ITER/mcintos/Code/nova/.venv/bin/python}"
+OUTPUT="${OUTPUT:?OUTPUT must name the run output directory}"
+FIGURES="${FIGURES:?FIGURES must name the figures directory}"
+MAX_PASSES="${MAX_PASSES:-500}"
+FLUX_TOLERANCE="${FLUX_TOLERANCE:-1.0e-10}"
+
+export PYTHONPATH="${REPO}"
+unset UV_NO_SYNC UV_RUN_RECURSION_DEPTH
+
+export JAX_PLATFORMS=cuda,cpu
+export JAX_ENABLE_COMPILATION_CACHE=1
+export JAX_PERSISTENT_CACHE_ENABLE_XLA_CACHES=none
+export JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=0
+
+mkdir -p "${OUTPUT}" "${FIGURES}"
+echo "JOB_START $(date -Is) host=$(hostname -s) rev=$(git -C "${REPO}" rev-parse HEAD)"
+
+# one shard per case; iter-stored is the driver's key for the stored ITER case
+CASES=(solovev tcv mastu iter-stored)
+# SLURM exports the allocation's card ids in CUDA_VISIBLE_DEVICES', in the order
+# the cards were granted; each shard takes one element so no two share a device
+IFS=',' read -r -a CUDA_DEVICES <<< "${CUDA_VISIBLE_DEVICES:-0,1,2,3}"
+pids=()
+for shard in "${!CASES[@]}"; do
+  case_name="${CASES[$shard]}"
+  # each shard owns one card and two cores, its own compilation cache so the
+  # concurrent compiles do not serialise on one directory
+  CUDA_VISIBLE_DEVICES="${CUDA_DEVICES[$shard]:-$shard}" OMP_NUM_THREADS=2 \
+  JAX_COMPILATION_CACHE_DIR="${TMPDIR}/jax-cache-${SLURM_JOB_ID:-$$}-${shard}" \
+    "${PYTHON}" "${REPO}/scripts/prototypes/fit_inside_iteration/run.py" \
+      --cases "${case_name}" \
+      --max-passes "${MAX_PASSES}" \
+      --flux-tolerance "${FLUX_TOLERANCE}" \
+      --output "${OUTPUT}/${case_name}" \
+      --figures "${FIGURES}" \
+      > "${OUTPUT}/${case_name}.log" 2>&1 &
+  pids+=("$!")
+  echo "SHARD_START case=${case_name} card=${shard} pid=$!"
+done
+
+status=0
+for index in "${!pids[@]}"; do
+  if wait "${pids[$index]}"; then
+    echo "SHARD_DONE case=${CASES[$index]} exit=0"
+  else
+    code=$?
+    echo "SHARD_DONE case=${CASES[$index]} exit=${code}"
+    status=1
+  fi
+done
+
+echo "JOB_EXIT ${status} $(date -Is)"
+exit "${status}"

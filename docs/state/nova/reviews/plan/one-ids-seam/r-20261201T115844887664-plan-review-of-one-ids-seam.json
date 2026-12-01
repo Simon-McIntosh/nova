@@ -1,0 +1,68 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T12:10:08.784Z",
+  "dispatched_at": "2026-12-01T11:59:28Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:146",
+      "id": "wiring-1",
+      "reason": "as declared, \u00a712 is dispatchable at the wrong base and its real upstream (\u00a73's built head) is invisible to the DAG, so the paired landing the prose describes has nothing enforcing it.",
+      "text": "\u00a712 declares `data-links=\"one-ids-seam#s8\"` and `plan-section-depends-on` `s12:[s8]`, but its own text says the change is \"made in the imas-ambix repository against \u00a73's reviewed head\" and \"reviewed before \u00a73 merges\"; \u00a73 lists s1, s4 and s8 and never names s12. The queue orders only what the plan declares, so a router reading the DAG releases \u00a712 as soon as \u00a78 lands, before \u00a73's build exists, and \u00a712's first clause (\"Each site uses the member's name\") cannot pass because the member holds no MAST module yet \u2014 a dispatched node lands blocked having done nothing. s8 is also not the section \u00a712 consumes at all: s8 rewires MAST analysis readers, while \u00a712 rewires import paths to modules \u00a73 moves.",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:147",
+      "id": "done_when-1",
+      "reason": "the author would need a second control (for example an assertion that the provenance string carries the member's module path) before the \"or names\" clause can be shown to fail.",
+      "text": "\u00a712's first clause is \"No module ... imports or names a module \u00a73 moved\" and its negative control is \"run against nova at \u00a73's base, the rewired sites fail to import, naming the member module\". The site it explicitly calls out as special, `imas_ambix/spine_bench/runner.py`, names a moved module only in a dict value at line 219 (`\"table\": \"nova.imas.mast_block_scale.promoted_block_scales\"`), which imports nothing and so can never fail to import; that half of the deliverable is therefore uncontrolled, and a node could rewire every import, leave the string on the old module path, and still see its control go red as expected.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:147",
+      "id": "done_when-2",
+      "reason": "the count is framing rather than scope, because the first clause is exhaustive by scan (\"No module in imas-ambix's source, tests or packages ...\") and fails while any site remains, so a node reaching seven would still be caught.",
+      "text": "\u00a712 states its scope as \"seven sites\" and then enumerates six source files plus \"three test files\", nine in all; the tree agrees with nine (`artifact_resolution.py`, `description_artifact.py`, `artifact_geometry.py`, `machine_identity.py`, `latent/data.py`, `spine_bench/runner.py`, and `tests/gs/test_artifact_resolution.py`, `tests/gs/test_description_artifact.py`, `tests/latent/test_acquisition_scale_read.py`).",
+      "type": "done_when",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "3dbb90ced0ef70fa14f4f8aea21570b7495c2eec",
+  "plan_fingerprint": "94301483c00ec44584354337cb132fa247f583b04e45d87559cee1d57787a8b3",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 51,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T115844887664-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "621653f63509961792e247a9d4fee120c088ef61",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `nova/equilibrium/convention.py` and `nova/equilibrium/steering_frames.py` (literal `COCOS = 17` at line 160) both exist, and each of \u00a712's named imas-ambix paths resolves and does import or name a module \u00a73 moves.",
+    "done_when": "a finding \u2014 \u00a712's negative control is \"the rewired sites fail to import\", but one of the nine sites it names is a provenance string (`runner.py:219`) that imports nothing, so the \"or names\" half of its first clause has no control.",
+    "evidence_paths": "pass \u2014 no in-scope section directs a gate, log or record to a session scratchpad or a node-local temporary path.",
+    "naming": "pass \u2014 \u00a75 and \u00a712 carry no plan labels, stage names, ticket numbers or version tags; sites are named by their module paths.",
+    "reasoning": "pass \u2014 \u00a75's split between the literal statement in `convention.py` and `steering_frames.py` reading from it matches \u00a71's census finding, and \u00a712's endpoint is reachable from the shared editable checkout it describes.",
+    "single_goal": "pass \u2014 \u00a712 names one deliverable (imas-ambix follows the MAST move) and \u00a75 names one (nova holds one convention), each closed on a single verdict.",
+    "wiring": "a finding \u2014 \u00a712 declares `one-ids-seam#s8` as its only upstream while its text says it is \"made ... against \u00a73's reviewed head\", and \u00a73 declares no relationship back to \u00a712, so the one-beat landing exists only in prose."
+  },
+  "section_digests": {
+    "_document": "1bce5ef56e8c93cff4a1b4ca12a8bd7ddff7fad5f383aa7647b677a7543b3c90",
+    "s1": "6dac1832cbc140f1bd8ae0c91841ec365ba322539d7783e45c22448a19e19289",
+    "s10": "f5d47fe0595180a3b9a33bdfc4f49bc687d8e7c45694eaf32a4fd4ffbc1ad4db",
+    "s11": "a404d94497a9da7c8a3173591b36f00a56e9ce3fd7b5f147b946d28e8ebfc1e5",
+    "s12": "603cb7801a690db9fc98b6ad9ab8d78c748a69f8bbeabc2653a3dc16b04b3921",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "6e43692a34429399df8b01f777fbd03ebef20115b6244a4bb94506563b9910bd",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "926d35335e8409b88a0604a4c138a145f6dfd807b716112c21aa3c7b6186aa7c",
+    "s6": "c39d077d65f73eb7e3c8fc34f81b587e78414e5983a2942b9bc16b466d797688",
+    "s7": "0cfc65d97c9a20e5c2a42431aa6496094b79f06eddb6a7ffdb38ccbdbc934682",
+    "s8": "4ae19cb6d21832cd9c03f21cb1cad069ace33aaef1caf1ecf8c4c62b6e765569",
+    "s9": "de8fc0dbb84d65e02cc3d6c128567bc5dbae00e7990accb68ecc1f158a6c14d3"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T12:10:12.983924+00:00",
+  "total": null
+}

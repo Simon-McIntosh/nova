@@ -264,7 +264,14 @@
   files at the base revision, from <code>tests/test_biottiledassembly.py</code>
   to <code>tests/test_sheet_tile.py</code> &mdash; so a file reaching the module
   only through a backend is measured at both revisions, not just the two files
-  the bound tests themselves live in.</p>
+  the bound tests themselves live in. The thirteen-file arm reports 885 passed
+  and 5 failed at the base revision in 561.8&nbsp;s, and 885 passed and 5 failed
+  at the repair's head in 610.9&nbsp;s, and the five are the same
+  <code>tests/test_sheet_tile.py</code> ids on both revisions: all five stop on
+  the WEST prototype file <code>west-008-table.pkl</code>, which went with the
+  shared evidence root on 2026-11-19, so the delta between the arms is zero.
+  The two-file arm is the command the repair round mandates, and it carries one
+  failure on both revisions for the same reason.</p>
   <p>The negative control is the same bound assertion run with the ladder's
   constant forced back to 2, and it fails as intended:
   <code>constant-2 rule unexpectedly holds: maximum=1.000015897770</code> at an

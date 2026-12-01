@@ -2,6 +2,13 @@
   "added_failure_count": 0,
   "added_failure_ids": [],
   "completed_at": "2026-12-01T14:36:43.561Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-stored-cases-500-passes-eda003006a11",
+      "recorded_at": "2026-12-01T15:03:36.798030+00:00"
+    }
+  },
   "dispatched_at": "2026-12-01T14:27:53Z",
   "findings": [
     {

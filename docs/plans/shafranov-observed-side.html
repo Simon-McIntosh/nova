@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
 <meta name="plan-north-star" content="ns-accurate-millisecond-gs">
-<meta name="plan-version" content="31">
+<meta name="plan-version" content="32">
 <meta name="plan-modified" content="2026-12-01">
 <meta name="plan-blocks" content="">
 <meta name="plan-standalone" content="The plan it unblocked, constraint-augmented-newton-krylov, is superseded; no open plan waits on the Shafranov observed side and it waits on none.">
@@ -207,6 +207,9 @@
 </div>
 <div class="r-comment" data-section="s1" data-id="c-run-r-20261201T063949875195-review-of-sos-field-blocks-at-build-f88f2a37f56b" data-who="reckon-build" data-when="2026-12-01T06:56:28.003Z">
     <div class="r-comment-body"><p>Review of the four commits gained since 8c464acc (889a21dcc, 11721f751, 78368e803, f88f2a37f): the cached carrier path and the production build route now behave as the node claims, with the repair gate at 889a21dcc recording 8 passed EXIT=0 and the measured 405 / 0 / 405 / 0 kernel counts; six dimension scores are goal_fidelity 18, evidence 17, scope_discipline 13, durability 16, fit 18, reuse 16; four non-blocking findings are recorded — _rebuild_field_blocks duplicates the mast_response_carrier_warm.build_field_blocks rebuild-and-publish owner without its read-back check, the policy receipt reports section_kernel_evaluations_this_shot 0 on a miss that ran the section pass, the pinned carrier still refuses on its stale receipt path before the loader, and one durability assertion compares two values from the same counter.</p></div>
+</div>
+<div class="r-comment" data-section="s1" data-id="c-run-r-20261122T135225534999-sos-field-blocks-at-build" data-who="reckon-build" data-when="2026-12-01T11:03:16Z">
+    <div class="r-comment-body"><p>The operator-grid radial and vertical field blocks are built in the same traced Biot launch as the flux response through one producer, build_prescribed_field_responses, which the production build now calls instead of contracting inline; the committed KernelEvaluations counter measures 405 launches for the cold build of a production bank row on 1718 operator-grid targets by 101 circuits, 0 on the second solve, 405 again when a cached arm finds no companion beside its carrier, 405 first and 0 after that self-healing publication. A carrier without a companion no longer fails the cached arm: the loader returns the flux response with the blocks unset and carries the carrier path, and the solve rebuilds and publishes them beside that carrier, or keeps them in memory where the store refuses the write. Every change is committed at f88f2a37f with a body.</p></div>
 </div>
 </section>
 </main>

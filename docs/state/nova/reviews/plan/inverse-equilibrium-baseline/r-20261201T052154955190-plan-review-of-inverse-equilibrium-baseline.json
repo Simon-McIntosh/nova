@@ -1,0 +1,63 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T05:37:14.019Z",
+  "dispatched_at": "2026-12-01T05:22:43Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/nova/plan-review/inverse-equilibrium-baseline/r-20261201T052154955190-plan-review-of-inverse-equilibrium-baseline/plan.html:226",
+      "id": "done_when-1",
+      "reason": "naming the device the 30-minute bound applies to (the P100 the baseline was measured on, or a ratio against that baseline) is what makes the clause fail on the unfixed code; left as \"one device\" the section measures a faster device rather than a repair, and the declared negative control (\"with the repair reverted, the dominant phase's wall returns\") has no repair to revert.",
+      "text": "\u00a714 done-when (2) requires the cold pre-fit build to \"finish within 30 minutes on one device\" without naming the device, while the baseline it must cut from is a P100 measurement (3,476.7 s construction, 2,750.5 s of it the plasma-grid solve, job 1349956) and \u00a713 already names the H200 \u2014 so a node can satisfy the clause on an H200 with no repair at all, since the same H200 completes the whole cached launch in 222 s and the cold path's dominant phase is GPU-shaped",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/nova/plan-review/inverse-equilibrium-baseline/r-20261201T052154955190-plan-review-of-inverse-equilibrium-baseline/plan.html:164",
+      "id": "reasoning-1",
+      "reason": "the widths 1, 16 and 32 are fixed by the lead's ruling cited in the same clause and the ceiling in clause (2) does not depend on the parenthetical, so correcting the arithmetic clarifies the record without changing what the node measures.",
+      "text": "\u00a74 done-when (1) justifies capping the batch at 32 with \"at 1.95 GiB per member, 64 copies do not fit the device\", but 64 \u00d7 1.95 GiB is 124.8 GiB against the H200's 141 GB (about 131.3 GiB), so the copies do fit by capacity with roughly 6 GiB spare \u2014 the true constraint is the headroom left for the solve, not fitting",
+      "type": "reasoning",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "1901ee7cedb9a40c74dcd656a05866ea79692342",
+  "plan_fingerprint": "0f851942517a8baa2d6680b4a8fcac6427d9d3a4d17734f7a79e8cc71dd84d53",
+  "plan_slug": "inverse-equilibrium-baseline",
+  "plan_version": 171,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T052154955190-plan-review-of-inverse-equilibrium-baseline",
+  "reviewed_blob_sha": "61732205024de2d527cfcfbdbdded4a78da274ce",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `docs/evidence/archive/inverse-equilibrium-baseline-landed.html`, `docs/figures/inverse-equilibrium-baseline/inverse-seam.svg`, `docs/plans/{forward-solve-near-stored-states,converged-forward-solve,spine-efit-parity}.html`, `docs/figures/inverse-equilibrium-baseline/estimator-scoreboard/`, and the cited fragments `stored-case-build-stall-diagnosis.html` and `multipoint-link-linear-build.html` all exist; `/nova/spine-efit-parity` resolves once the extensionless href is read as `spine-efit-parity.html`.",
+    "done_when": "a finding \u2014 \u00a714's 30-minute target is stated \"on one device\" while its baseline is a P100 measurement, so the clause can hold on the unfixed code.",
+    "evidence_paths": "pass \u2014 every implementable section that names a record names a durable path (`docs/evidence/fragments/inverse-equilibrium-baseline/{reconstruction-cost,stored-cases-500-passes,fit-iteration-fewer-passes,stored-case-built-once,cold-build-linear}.html`), the existing fragments those sections cite all resolve, and \u00a710's oversized pass history is directed to the GPFS evidence root rather than a scratchpad.",
+    "naming": "pass \u2014 the plan text names no symbol, file or function a worker must extend, and the identifiers that do appear are section ids, decision keys and job/commit receipts, not plan labels carried into code.",
+    "reasoning": "a finding \u2014 \u00a74's parenthetical that \"64 copies do not fit the device\" is not what its own numbers show (64 \u00d7 1.95 GiB = 124.8 GiB against the H200's 141 GB \u2248 131.3 GiB), a supporting remark that is wrong while the width cap it supports rests on the lead's ruling.",
+    "single_goal": "pass \u2014 each section names one deliverable, and \u00a713/\u00a714 (build once vs build cheaply) are separately measurable and separately dispatched rather than one node carrying two verdicts.",
+    "wiring": "pass \u2014 every entry in `plan-section-depends-on` resolves to a section that exists (all `inverse-equilibrium-baseline#sN` plus `forward-solve-near-stored-states#s4`, which exists and is `implementable`, so \u00a74 correctly stores as awaiting-upstream); \u00a73\u2190\u00a78, \u00a74\u2190\u00a78+forward#s4, \u00a75\u2190\u00a73, \u00a76\u2190\u00a71, \u00a77\u2190\u00a73+\u00a76+\u00a78+\u00a79, \u00a710\u2190\u00a79+\u00a713+\u00a714, \u00a712\u2190\u00a710+\u00a711 all match the section text; the plan declares no `informs`/`gates` and no plan in `docs/plans/` uses those keys, so their absence is the house convention rather than a missing relationship."
+  },
+  "section_digests": {
+    "_document": "61b9e0d8fb794f53c4406680ee30b6cc7b6bdac43980ec151ee1716972ba4081",
+    "s0": "8862e01627c585e7e1e992acdd1e6976b7678a91a78216b87eb4ea5d0ac0fa03",
+    "s1": "e3a082598a63630e13bf545e0689016045bcbe7ed604ec272fee0957b9012a7a",
+    "s10": "dda9c66c579d736eff1898446d9c359dfc087a160782994b4ece2d527dd524b6",
+    "s11": "75c8a976379618ff3b1ab5b56ca43675b9ae9ef9274408a82863ee2581695038",
+    "s12": "96ad2fad992c60286af648c98b017e9643302ba7547b5d69e72c11fd32bfb663",
+    "s13": "7751b1d8199e68a3b96afa6f47c662bff0a81929e065c7f9c67e8d446d6768e8",
+    "s14": "f555cced7faca29c8867dc8edd030af35cb52d63ebbeda43f07826cc384ea1da",
+    "s2": "1d7c7611f002d7765b98531126cc095d6d244b387578c5d44d7284ff93c9e59c",
+    "s3": "ffe1ae40fdd119d382956b68d70b5ac439dfd6ba20fecc88ab8ca5d01fd2a8a5",
+    "s4": "beaf3795eca9d44701af0c74a9f6e375ee1a0fe025d324d5a07cf35f2ebf727b",
+    "s5": "29c483a08413dd1159c9231c767d22b4355253776c11cd6ac1fd6286aa327477",
+    "s6": "38673123cc34cb5be04fbd26c1a149df7d18d2adc2937221123fbc79c8308d95",
+    "s7": "71f5838f3faf43f19f9a27839fd60f1f96a88353c65472371e07acce5414d73d",
+    "s8": "5f1a44b0fc4688ef69242b46b85666aefaf1d27e32404e14f4874b566bc15a1f",
+    "s9": "6b59708e5b47c987c440323356fb9dd0f2ec4438ce599455f755a5cf0772d5bb"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T05:39:39.655288+00:00",
+  "total": null
+}

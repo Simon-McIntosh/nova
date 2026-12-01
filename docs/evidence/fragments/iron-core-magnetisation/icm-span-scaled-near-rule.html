@@ -187,8 +187,9 @@
       <tr><td rowspan="3">four-column, aspect 32.5</td><td rowspan="3">1&nbsp;409</td><td>single count</td><td>24 &times; 1409</td><td>0.812</td><td>0.31</td><td>312.3</td></tr>
       <tr><td>ladder (main)</td><td>24 &times; 1095, 48 &times; 130, 96 &times; 184</td><td>2.626</td><td>1.00</td><td>327.6</td></tr>
       <tr><td>span-scaled</td><td>24 &times; 997, 32 &times; 22, 48 &times; 76, 64 &times; 130, 128 &times; 184</td><td>4.319</td><td>1.64</td><td>323.2</td></tr>
-      <tr><td rowspan="2">compact shell, 40&nbsp;mm, 150 cells</td><td rowspan="2">19&nbsp;879</td><td>single count</td><td>24 &times; 19879</td><td>11.450</td><td>&mdash;</td><td>2237.5</td></tr>
-      <tr><td>span-scaled</td><td colspan="4"><!--SHELLROW--></td></tr>
+      <tr><td rowspan="3">compact shell, 40&nbsp;mm, 150 cells</td><td rowspan="3">19&nbsp;879</td><td>single count</td><td>24 &times; 19879</td><td>11.450</td><td>0.97</td><td>2237.5</td></tr>
+      <tr><td>ladder (main)</td><td>24 &times; 19841, 32 &times; 18, 48 &times; 10, 64 &times; 2, 128 &times; 4, 256 &times; 4</td><td>11.806</td><td>1.00</td><td>2255.4</td></tr>
+      <tr><td>span-scaled</td><td>24 &times; 19815, 32 &times; 6, 48 &times; 38, 96 &times; 12, 192 &times; 4, 256 &times; 4</td><td>12.027</td><td>1.02</td><td>2255.4</td></tr>
       <tr><td>graded 16/80, 115 cells, estimate</td><td>1&nbsp;619 facing</td><td>span-scaled</td><td>24&ndash;96 (ladder 24&ndash;64)</td><td>0.981</td><td>1.04</td><td>&mdash;</td></tr>
     </tbody>
   </table>
@@ -204,6 +205,19 @@
   of five in the class is a few seconds of a five-minute assembly. The ratio is
   the quantity to read here; the wall column says that neither the ladder nor
   this rule is what an assembly of this size pays for.</p>
+  <p>The compact 40&nbsp;mm shell is the case the rule is least needed for and
+  the one that shows what it costs where it does engage. Its 19&nbsp;879 near
+  pairs are compact (median cell aspect 2.41), so 19&nbsp;815 of them keep the
+  base order; 64 take a raised rung instead of the ladder's 46, the class's work
+  is 12.03&nbsp;&times;&nbsp;10<sup>6</sup> against main's
+  11.81&nbsp;&times;&nbsp;10<sup>6</sup> (1.02 times), and the assembly wall is
+  unchanged within measurement (2255.4&nbsp;s for both). The quotient is
+  0.9999999995307 under the span-scaled count, 0.9999999995307 under the ladder
+  and 0.9999999995679 under the single count, all three inside the bound by
+  5&nbsp;&times;&nbsp;10<sup>&minus;10</sup> with eigen-residuals at
+  1.5&nbsp;&times;&nbsp;10<sup>&minus;15</sup>. That is the shell's answer under
+  the pin's own closed geometry meshed at uniform 40&nbsp;mm: the change leaves
+  it where main left it.</p>
   <p>The graded 16/80&nbsp;mm WEST mesh is estimated from its geometry rather
   than assembled, because its operator went with the shared evidence root on
   2026-11-19 and a later node reassembles it. The closed shell meshed at

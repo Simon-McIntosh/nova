@@ -43,6 +43,16 @@
       "note": "Plan v42: \u00a73's identity clause allows 1e-12 relative where the read path reorders a sum, with each such array named, matching \u00a78. \u00a74 has landed with bit-identical arrays across 1804 leaves, so its text stays.",
       "reason": "",
       "when": "2026-12-01T05:20:35.698851+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "09d74e3c5c55b910582bf6d25740728466eec086",
+      "commit_basis": "edit",
+      "finding": "done_when-2",
+      "note": "Plan v42: \u00a77's second clause names its set: every test file that imports a producer or consumer the evidence record lists, run at base and head, with the file list and its selection recorded.",
+      "reason": "",
+      "when": "2026-12-01T05:20:50.309495+00:00"
     }
   ],
   "responses": {
@@ -54,6 +64,15 @@
       "note": "Plan v42: \u00a73's identity clause allows 1e-12 relative where the read path reorders a sum, with each such array named, matching \u00a78. \u00a74 has landed with bit-identical arrays across 1804 leaves, so its text stays.",
       "reason": "",
       "when": "2026-12-01T05:20:35.698851+00:00"
+    },
+    "done_when-2": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "09d74e3c5c55b910582bf6d25740728466eec086",
+      "commit_basis": "edit",
+      "note": "Plan v42: \u00a77's second clause names its set: every test file that imports a producer or consumer the evidence record lists, run at base and head, with the file list and its selection recorded.",
+      "reason": "",
+      "when": "2026-12-01T05:20:50.309495+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T050353564324-plan-review-of-one-ids-seam.json",

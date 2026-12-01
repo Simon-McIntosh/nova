@@ -50,6 +50,7 @@ assert jax.config.jax_enable_x64
 from nova.biot.greens import greens_bz_br  # noqa: E402
 
 from scripts.west_measurement_validation import (  # noqa: E402
+    contracts,
     field_attribution,
     inputs,
     measure,
@@ -632,10 +633,12 @@ def main():
     record["attribution"] = field_attribution.attribution_record(
         diagnostics, filaments, census, points, sel
     )
+    record["contracts"] = contracts.evaluate(record)
 
     text = json.dumps(record, indent=2)
     if args.output is not None:
         args.output.write_text(text + "\n")
+    contracts.require(record)
     summary = dict(
         circuits=record["coil_summary"]["curated_circuit_links"],
         supplies=record["coil_summary"]["curated_supply_count"],

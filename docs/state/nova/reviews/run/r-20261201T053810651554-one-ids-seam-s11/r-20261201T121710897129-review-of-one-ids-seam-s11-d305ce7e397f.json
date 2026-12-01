@@ -1,0 +1,92 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "The reviewed run records baseline_suite and after_suite as unarmed (its gate is the two focused test files, not the repository suite), so no suite pair exists to difference. Derived from the run's own gate logs: logs/focused_gate.log records 22 passed EXIT=0 and logs/census.log records 30 passed EXIT=0, with no failing test id in either.",
+  "assertion_analysis": [
+    {
+      "site": "tests/test_machine_quantities.py:93-104",
+      "would_fail_if": "the write path dropped, duplicated or reordered table entries; the length, the 46 count and the trailing-block relation are asserted independently of the extraction, so a write-path regression reddens them."
+    },
+    {
+      "site": "tests/test_machine_quantities.py:96",
+      "would_fail_if": "the write path changed a loop's stored value; the right side is a fresh extraction, so a defect inside _reconstruction_arrays moves both sides together and this line alone could not catch it."
+    },
+    {
+      "site": "tests/test_machine_quantities.py:110",
+      "would_fail_if": "a written coil current changed, was mis-scaled, or landed on the wrong coil; the right side is the independent store payload from read_corrected_solve_inputs."
+    },
+    {
+      "site": "tests/test_machine_quantities.py:144-150",
+      "would_fail_if": "the feed relation were absent or changed, or the entry's solenoid value stopped being the conductor current; entry and payload come from independent paths."
+    },
+    {
+      "site": "tests/test_machine_quantities.py:160",
+      "would_fail_if": "the absent set changed by a column, or a p6 column were written instead of declared absent."
+    },
+    {
+      "site": "tests/test_machine_quantities.py:205-224",
+      "would_fail_if": "the completeness check passed on an entry that genuinely states no p6_lower column; it runs the collected test in a subprocess by line and asserts a nonzero exit and the named column."
+    }
+  ],
+  "call_sites": [
+    "nova/imas/mast_solve_input_ids.py:round_trip_shot",
+    "nova/imas/mast_solve_input_ids.py:fill_solve_inputs"
+  ],
+  "completed_at": "2026-12-01T12:35:50.746Z",
+  "dispatched_at": "2026-12-01T12:17:54Z",
+  "findings": [
+    {
+      "file": "tests/test_machine_quantities.py",
+      "line": "96",
+      "severity": "non-blocking",
+      "text": "non-blocking: assert table == reconstruction_loop_table(REFERENCE_SHOT) compares the read-back table against a fresh call of the same extraction function that fed the write, so a defect in reconstruction_loop_table or _reconstruction_arrays (swapped radius/height, wrong span index) moves both sides together and the assertion stays true; the loop table's values have no independent check."
+    },
+    {
+      "file": "tests/test_machine_quantities.py",
+      "line": "171",
+      "severity": "non-blocking",
+      "text": "non-blocking: only one negative control was built (an entry omitting p6_lower from the absent map), while the plan's \u00a711 done_when names three \u2014 an entry missing one reconstruction loop, an entry whose solenoid lacks the feed relation, and an entry that writes a p6 column the source does not provide; tests at lines 88-169 would redden for the latter two but neither control was built or run, so the plan's control clause is unmet."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T053810651554-one-ids-seam-s11/logs/census.log",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the log header names revision 55e4ea7f (the base) while its body counts (files_seen=3073, module_rows=78) can only come from a tree carrying nova/imas/machine_quantities.py, which does not exist at that revision; the census scanned a working tree holding uncommitted files, so the label names HEAD at run time rather than the tree content measured."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/test_machine_quantities.py:110 would redden if a written column changed and tests/test_machine_quantities.py:155 if the p6 absence changed, but tests/test_machine_quantities.py:96 compares the read-back table with a fresh call of the same extraction that produced it, so a defect there moves both sides together.",
+    "evidence": "logs/focused_gate.log records 22 passed EXIT=0 at revision abd978ff2 and the control's red text, but the plan's \u00a711 done_when names three negative controls and the node built one (tests/test_machine_quantities.py:171), leaving the loop-missing and solenoid-feed controls unrun.",
+    "fit": "nova/imas/machine_quantities.py:39 and the write/read helpers follow the module's frozen-dataclass and provenance-encoding idiom, and a naming sweep over the five changed source and test files found no plan, stage or ticket label.",
+    "goal_fidelity": "nova/imas/machine_quantities.py:177 returns each coil column and nova/imas/machine_quantities.py:37 sets the private loop type, and logs/facts.log shows 11 of 11 columns equal, sol*2 equal to the payload over 7500 slices and unaccounted (); the new readers have no production caller yet, which \u00a78 supplies.",
+    "reuse": "The owners were searched by capability (IDS coil-current and flux-loop readers across nova/imas); the new writers extend entry_quantities.py:367's _append_reference record form and reconstruction_loop_table reuses the _reconstruction_arrays extraction lifted out of mast_solve_inputs.py:357, so no second mechanism was written.",
+    "scope_discipline": "Every changed path serves \u00a711, but six of the seven sit outside the two declared write paths; the census regeneration at docs/research/imas-seam-census.html:34 is mechanical and required for the new module to appear in the census."
+  },
+  "negative_control_log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T053810651554-one-ids-seam-s11/logs/control.log",
+  "project": "nova",
+  "raw_text": "reviewed_base_sha: 55e4ea7f5c6e1248d87b98629aee60ff1fa57f80\nreviewed_head_sha: d305ce7e397ff7b0f0038299f00b8bc6f067d2ed\nVERDICT goal: Node goal is to make today's MAST authoring carry the shot's loop table and all 13 solve-input coil columns into dictionary fields; nova/imas/mast_solve_input_ids.py:fill_solve_inputs writes both, and logs/facts.log records flux_loop 80->126 with a 46-loop table, 11 columns and unaccounted ().\nVERDICT done_when: The done_when needs 46 loops, every provided column equal to the consumed payload, the solenoid whole through a recorded feed relation, the p6 pair absent with a reason, and three named negative controls; tests/test_machine_quantities.py:88-179 asserts the first four and logs/focused_gate.log records 22 passed EXIT=0, but only one control was built (p6_lower omitted) against the plan's three.\nVERDICT write_paths: The declared paths were docs/evidence/fragments/one-ids-seam/one-ids-seam-s11.html and docs/figures/one-ids-seam/one-ids-seam-s11; the diff carries those plus the machine_quantities, entry_quantities, mast_solve_input_ids, mast_solve_inputs and test files and docs/research/imas-seam-census.html, all implied by the write-into-the-entry goal and disclosed in changed_paths.\nVERDICT manifest: manifest.md reads status complete and names four commits, seven changed paths, the focused gate (22 passed), the census suite (30 passed) and the control, each corroborated by logs/focused_gate.log, logs/census.log and logs/control.log.\nVERDICT diff: 55e4ea7f5c6e1248d87b98629aee60ff1fa57f80..d305ce7e397ff7b0f0038299f00b8bc6f067d2ed adds 794 lines across seven files commit by commit, covering the new module, the provenance write/read pairs, the fill wiring, the reader refactor, the test file, the evidence fragment and the census regeneration.\nCALL_SITES: nova/imas/mast_solve_input_ids.py:round_trip_shot, nova/imas/mast_solve_input_ids.py:fill_solve_inputs\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: nova/imas/machine_quantities.py:177 returns each coil column and nova/imas/machine_quantities.py:37 sets the private loop type, and logs/facts.log shows 11 of 11 columns equal, sol*2 equal to the payload over 7500 slices and unaccounted ().\nSCORE evidence: 14\nJUSTIFICATION evidence: logs/focused_gate.log records 22 passed EXIT=0 at revision abd978ff2, but the plan names three negative controls and tests/test_machine_quantities.py:171 built one, leaving the loop-missing and solenoid-feed controls unrun.\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: every changed path serves \u00a711, but six of the seven sit outside the two declared write paths, with docs/research/imas-seam-census.html:34 a mechanical regeneration.\nSCORE durability: 17\nJUSTIFICATION durability: tests/test_machine_quantities.py:110 and :155 would redden on a column or absence regression, but tests/test_machine_quantities.py:96 compares the read-back table with a fresh call of the same extraction that produced it.\nSCORE fit: 19\nJUSTIFICATION fit: nova/imas/machine_quantities.py:39 and the write/read helpers follow the module's frozen-dataclass and provenance idiom, and the naming sweep found no plan, stage or ticket label.\nSCORE reuse: 19\nJUSTIFICATION reuse: the new writers extend entry_quantities.py:367's _append_reference record form and reconstruction_loop_table reuses the _reconstruction_arrays extraction lifted out of mast_solve_inputs.py:357.\nFINDING tests/test_machine_quantities.py:96 non-blocking: assert table == reconstruction_loop_table(REFERENCE_SHOT) compares the read-back table against a fresh call of the same extraction that fed the write, so a defect there moves both sides together and the loop values have no independent check.\nFINDING tests/test_machine_quantities.py:171 non-blocking: only one negative control was built while the plan's done_when names three, leaving the loop-missing and solenoid-feed controls unrun.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T053810651554-one-ids-seam-s11/logs/census.log:1 non-blocking: the log header names revision 55e4ea7f while its counts can only come from a tree carrying machine_quantities.py, which does not exist at that revision.\n",
+  "review_run_id": "r-20261201T121710897129-review-of-one-ids-seam-s11-d305ce7e397f",
+  "reviewed_base_sha": "55e4ea7f5c6e1248d87b98629aee60ff1fa57f80",
+  "reviewed_head_sha": "d305ce7e397ff7b0f0038299f00b8bc6f067d2ed",
+  "reviewed_run_id": "r-20261201T053810651554-one-ids-seam-s11",
+  "rubric": "code",
+  "scores": {
+    "durability": 17,
+    "evidence": 14,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T12:38:09.656333+00:00",
+  "total": 104,
+  "verdicts": {
+    "diff": "55e4ea7f5c6e1248d87b98629aee60ff1fa57f80..d305ce7e397ff7b0f0038299f00b8bc6f067d2ed adds 794 lines across seven files commit by commit: the new machine_quantities module, two write/read pairs on top of entry_quantities provenance, the fill wiring, the reader refactor, the test file, the evidence fragment and the mechanical census regeneration.",
+    "done_when": "The done_when needs 46 loops, every provided column equal to the consumed payload, the solenoid whole through a recorded feed relation, the p6 pair absent with a reason, and three named negative controls; tests/test_machine_quantities.py:88-179 asserts the first four and logs/focused_gate.log records 22 passed EXIT=0, but only one control was built (p6_lower omitted) against the plan's three (loop missing, solenoid-feed absent, p6 written).",
+    "goal": "Node goal is to make today's MAST authoring carry the shot's loop table and all 13 solve-input coil columns into dictionary fields; nova/imas/mast_solve_input_ids.py:fill_solve_inputs writes both, and logs/facts.log records flux_loop 80->126 with a 46-loop table, 11 columns and unaccounted ().",
+    "manifest": "manifest.md reads status complete, names four commits (5c454a08b, abd978ff2, 544a2ec60, d305ce7e3) and seven changed paths, and its focused gate (22 passed), census suite (30 passed) and control are each corroborated by logs/focused_gate.log:1-3, logs/census.log and logs/control.log.",
+    "write_paths": "The declared paths were docs/evidence/fragments/one-ids-seam/one-ids-seam-s11.html and docs/figures/one-ids-seam/one-ids-seam-s11; the diff carries those plus nova/imas/machine_quantities.py, nova/imas/entry_quantities.py, nova/imas/mast_solve_input_ids.py, nova/imas/mast_solve_inputs.py, tests/test_machine_quantities.py and docs/research/imas-seam-census.html, all implied by \u00a711's write-into-the-entry goal and disclosed in the manifest's changed_paths."
+  }
+}

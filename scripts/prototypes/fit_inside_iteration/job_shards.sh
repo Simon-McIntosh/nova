@@ -65,6 +65,11 @@ for entry in "${SHARED_CACHE}"/*.zarr; do
 done
 shopt -u nullglob
 export NOVA_ANALYTIC_ORACLE_CACHE="${ORACLE}"
+# The clipped-exterior fixture names no store root of its own and resolves
+# through the user data directory, appending the same version directory the
+# mirror already holds. Naming the mirror as the user data root gives that
+# store the same warm read and the same writable lock path.
+export XDG_DATA_HOME="${CACHE}"
 export MPLCONFIGDIR="${CACHE}/matplotlib"
 mkdir -p "${MPLCONFIGDIR}"
 echo "MACHINE_CACHE_ROOT ${CACHE} groups=$(ls -1 "${CACHE}/nova/0.11.0" | wc -l)"

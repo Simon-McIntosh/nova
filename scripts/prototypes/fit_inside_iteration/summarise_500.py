@@ -18,13 +18,9 @@ import argparse
 import json
 from pathlib import Path
 
-# output directory name -> (driver case name as written into the result JSON)
-CASES = {
-    "solovev": "solovev",
-    "tcv": "tcv",
-    "mastu": "mastu",
-    "iter-stored": "iter",
-}
+# output directory name, which is also the name the driver gives the result
+# JSON and the top-level log; the case name inside the JSON can differ
+CASES = ("solovev", "tcv", "mastu", "iter-stored")
 
 
 def _pass_walls(log: Path) -> list[float]:
@@ -63,12 +59,12 @@ def _stopped_falling(updates: list[float]) -> tuple[int, bool]:
     return smallest + 1, (smallest + 1 == len(updates))
 
 
-def summarise(case_dir: Path, name: str) -> dict:
-    result_path = case_dir / f"{name}-result.json"
+def summarise(root: Path, token: str) -> dict:
+    result_path = root / token / f"{token}-result.json"
     result = json.loads(result_path.read_text()) if result_path.exists() else {}
     updates = list(result.get("pass_flux_update", []))
     misfits = list(result.get("pass_misfit", []))
-    walls = _pass_walls(case_dir / f"{name}.log")
+    walls = _pass_walls(root / f"{token}.log")
     converged = bool(result.get("converged"))
     passes = len(updates)
     tolerance_pass = passes if converged else None
@@ -89,7 +85,7 @@ def summarise(case_dir: Path, name: str) -> dict:
     if reconstructed is not None and stored:
         relative_error = abs(float(reconstructed) - float(stored)) / abs(float(stored))
     return dict(
-        case=result.get("case", name),
+        case=result.get("case", token),
         construction=result.get("construction"),
         label=result.get("label"),
         converged=converged,
@@ -120,7 +116,7 @@ def summarise(case_dir: Path, name: str) -> dict:
         pass_flux_update=updates,
         pass_misfit=misfits,
         pass_wall_seconds=walls,
-        cache_receipt=_cache_receipt(case_dir / f"{name}.log"),
+        cache_receipt=_cache_receipt(root / f"{token}.log"),
         error=result.get("error"),
     )
 
@@ -160,7 +156,7 @@ def main(argv=None) -> int:
     parser.add_argument("--html-out")
     args = parser.parse_args(argv)
     root = Path(args.output)
-    records = [summarise(root / key, name) for key, name in CASES.items()]
+    records = [summarise(root, token) for token in CASES]
     Path(args.json_out).write_text(json.dumps(records, indent=2))
     if args.html_out:
         Path(args.html_out).write_text(

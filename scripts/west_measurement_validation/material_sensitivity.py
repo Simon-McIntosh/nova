@@ -6,19 +6,26 @@ same persisted interaction operator under the shipped table and under that table
 rescaled, and scores every variant against the same probes and flux loops with
 the same air-arm calibration the measurement uses.
 
-Two rescales are run, because they answer different questions:
+Three rescales are attempted, because they answer different questions:
 
 ``linear``
-    only the rows at or below ``LINEAR_LIMIT_T`` are scaled, which moves the
-    initial and peak permeability while leaving the saturation knee where the
-    table puts it.
-``whole``
-    every row is scaled, which moves the knee instead.
+    only the permeability at or below ``LINEAR_LIMIT_T`` is scaled, which is the
+    literal reading of "rescale permeability in the linear region".  It is not
+    representable as a single-valued characteristic: at the bound the
+    permeability steps while the field does not, so the implied H falls and
+    dB/dH is non-positive.  The variant is therefore reported and not solved,
+    with the reason recorded, rather than repaired into something else.
+``permeability``
+    the permeability is scaled at every field.  The knee stays at the same
+    plateau field, so the saturated branch is unchanged and only the approach
+    to it moves.
+``field``
+    the field axis is scaled, which moves the knee itself while leaving the
+    permeability values alone.
 
-Lowering a row's permeability raises H at that field, so a rescaled table can
-cease to be single-valued.  Every table is therefore rebuilt from its implied H
-with H made non-decreasing before it is solved, and the number of rows the
-monotone repair moved is recorded.
+Each solved variant is scored against the same probes and flux loops with the
+same air-arm calibration the measurement uses, so the reported shift is in the
+fit rather than in the characteristic alone.
 
 The nominal row is solved here as well, so every variant is compared against a
 solve made in the same allocation rather than against a stored score.
@@ -48,10 +55,14 @@ import numpy as np  # noqa: E402
 from nova.biot import magnetisation as iron  # noqa: E402
 from scripts.west_measurement_validation import inputs, measure  # noqa: E402
 
-# Rows at or below this field are the table's linear region: the permeability
-# peak sits at 1.0 T and the descent through the knee starts above 1.2 T, so a
-# rescale bounded here moves the low-field response and leaves the saturated
-# branch where the table puts it.
+# The permeability peak sits at 1.0 T and the descent through the knee starts
+# above 1.2 T, so this bound separates the low-field branch from the saturated
+# one.  A rescale confined to the low-field branch is attempted and reported,
+# but it is not representable as a single-valued characteristic: at the bound
+# the permeability steps up while the field does not, so the implied H falls
+# and dB/dH would be non-positive.  The two rescales that stay representable
+# are reported instead: one scales the permeability at every field, the other
+# scales the field axis and so moves the knee.
 LINEAR_LIMIT_T = 1.2
 
 MU0 = 4e-7 * np.pi
@@ -60,8 +71,10 @@ VARIANTS = (
     dict(name="nominal", factor=1.0, region="none"),
     dict(name="linear-half", factor=0.5, region="linear"),
     dict(name="linear-one-and-half", factor=1.5, region="linear"),
-    dict(name="whole-half", factor=0.5, region="whole"),
-    dict(name="whole-one-and-half", factor=1.5, region="whole"),
+    dict(name="permeability-half", factor=0.5, region="permeability"),
+    dict(name="permeability-one-and-half", factor=1.5, region="permeability"),
+    dict(name="field-half", factor=0.5, region="field"),
+    dict(name="field-one-and-half", factor=1.5, region="field"),
 )
 
 
@@ -72,25 +85,31 @@ def save(path, record):
 
 
 def scaled_table(b_field, permeability, factor, region):
-    """Return ``(permeability, repair_count)`` under one rescale of the table."""
+    """Return ``(b_field, permeability, status)`` for one rescale of the table."""
+    field = np.array(b_field, dtype=float)
+    table = np.array(permeability, dtype=float)
     if region == "none" or factor == 1.0:
-        return np.array(permeability, dtype=float), 0
-    scaled = np.array(permeability, dtype=float)
+        return field, table, dict(representable=True, note="unchanged")
+    if region == "permeability":
+        return field, table * factor, dict(representable=True, note="")
+    if region == "field":
+        return field * factor, table, dict(representable=True, note="")
     if region == "linear":
-        scaled[b_field <= LINEAR_LIMIT_T + 1e-9] *= factor
-    elif region == "whole":
-        scaled *= factor
-    else:
-        raise ValueError(f"unknown region {region!r}")
-    # Rebuild from H so the law stays single-valued: H must not decrease with B.
-    h_field = b_field / (MU0 * scaled)
-    repaired = np.maximum.accumulate(h_field)
-    repaired = np.maximum(repaired, 0.0)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        rebuilt = np.where(repaired > 0, b_field / (MU0 * repaired), scaled)
-    rebuilt[0] = scaled[0]
-    count = int(np.sum(repaired > h_field + 1e-12))
-    return rebuilt, count
+        scaled = table.copy()
+        scaled[field <= LINEAR_LIMIT_T + 1e-9] *= factor
+        implied = field / (MU0 * scaled)
+        representable = bool(np.all(np.diff(implied) > 0))
+        return (
+            field,
+            scaled,
+            dict(
+                representable=representable,
+                note=""
+                if representable
+                else "the implied H falls at the bound, so dB/dH is non-positive",
+            ),
+        )
+    raise ValueError(f"unknown region {region!r}")
 
 
 def score_arm(prediction, target, calibration):
@@ -208,14 +227,27 @@ def main():
     for variant in VARIANTS:
         if args.only is not None and variant["name"] not in args.only:
             continue
-        table, repairs = scaled_table(
+        field_axis, table, status = scaled_table(
             b_field, permeability, variant["factor"], variant["region"]
         )
+        if not status["representable"]:
+            refused = dict(
+                name=variant["name"],
+                factor=variant["factor"],
+                region=variant["region"],
+                representable=False,
+                note=status["note"],
+                table=[float(value) for value in table],
+            )
+            record["variants"].append(refused)
+            save(args.output / "receipt.json", record)
+            print("REFUSED " + json.dumps(refused), flush=True)
+            continue
         started = perf_counter()
         solution = iron.solve_magnetisation(
             region,
             external,
-            b_field,
+            field_axis,
             table,
             cell_size=measure.MACHINES[args.mesh]["cell_size"],
             basis="linear",
@@ -233,7 +265,7 @@ def main():
             name=variant["name"],
             factor=variant["factor"],
             region=variant["region"],
-            monotone_repairs=repairs,
+            representable=True,
             table=[float(value) for value in table],
             solve_seconds=elapsed,
             converged=bool(solution.converged),
@@ -275,24 +307,34 @@ def main():
 
     record["phase"] = "complete"
     save(args.output / "receipt.json", record)
-    print(
-        "SUMMARY "
-        + json.dumps(
-            [
+    summary = []
+    for row in record["variants"]:
+        if not row.get("representable", False):
+            summary.append(
                 dict(
                     name=row["name"],
-                    probe_raw_mT=row["probe"]["raw"]["rms"] * 1e3,
-                    probe_common_mT=row["probe"]["common"]["rms"] * 1e3,
-                    probe_own_mT=row["probe"]["own"]["rms"] * 1e3,
-                    probe_own_gain=row["probe"]["own_calibration"]["gain"],
-                    loop_raw_Wb=row["loop"]["raw"]["rms"],
-                    loop_common_Wb=row["loop"]["common"]["rms"],
+                    factor=row["factor"],
+                    region=row["region"],
+                    representable=False,
+                    note=row["note"],
                 )
-                for row in record["variants"]
-            ]
-        ),
-        flush=True,
-    )
+            )
+            continue
+        summary.append(
+            dict(
+                name=row["name"],
+                factor=row["factor"],
+                region=row["region"],
+                representable=True,
+                probe_raw_mT=row["probe"]["raw"]["rms"] * 1e3,
+                probe_common_mT=row["probe"]["common"]["rms"] * 1e3,
+                probe_own_mT=row["probe"]["own"]["rms"] * 1e3,
+                probe_own_gain=row["probe"]["own_calibration"]["gain"],
+                loop_raw_Wb=row["loop"]["raw"]["rms"],
+                loop_common_Wb=row["loop"]["common"]["rms"],
+            )
+        )
+    print("SUMMARY " + json.dumps(summary), flush=True)
 
 
 if __name__ == "__main__":

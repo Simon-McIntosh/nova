@@ -34,6 +34,7 @@ from scripts.iron_operator_bound.figure import check_labels, style  # noqa: E402
 BOUND = 1.0
 SUBJECT = "#3b6ea5"
 PRIOR = "#929292"
+PRIOR_LABEL = "#666666"
 SHARE = 0.01
 
 
@@ -50,7 +51,10 @@ def bound_panel(axis, old, new):
     one part in a million above it are both legible against the same zero.  The
     operator the near-pair rule replaced is the neutral population, the
     reassembled operator takes the subject colour, and the planted control is an
-    open mark because it tests the instrument rather than the operator.
+    open mark because it tests the instrument rather than the operator.  A value
+    label takes its series colour except on the prior's grey, which recedes at
+    about 3:1 and is too light for 13 pt text, so that one label is drawn in a
+    darker neutral while its mark keeps the population grey.
     """
     rows = []
     prior = receipt(old, "bound-graded-16-80.json")
@@ -101,7 +105,7 @@ def bound_panel(axis, old, new):
             ha="center",
             va="bottom",
             fontsize=13,
-            color=colour,
+            color=PRIOR_LABEL if colour == PRIOR else colour,
         )
     axis.set_yticks(position)
     axis.set_yticklabels(names)

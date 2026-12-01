@@ -59,9 +59,28 @@
       "note": "1901ee7ce: the s7 contract-table row and body waits sentence now name s9 beside s6, s3 and s8.",
       "reason": "",
       "when": "2026-12-01T05:19:49.487636+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "1901ee7cedb9a40c74dcd656a05866ea79692342",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "1901ee7ce: s4's opening paragraph now names widths 16 and 32, matching its gate.",
+      "reason": "",
+      "when": "2026-12-01T05:20:14.714521+00:00"
     }
   ],
   "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "1901ee7cedb9a40c74dcd656a05866ea79692342",
+      "commit_basis": "edit",
+      "note": "1901ee7ce: s4's opening paragraph now names widths 16 and 32, matching its gate.",
+      "reason": "",
+      "when": "2026-12-01T05:20:14.714521+00:00"
+    },
     "wiring-1": {
       "action": "acted",
       "by": "",

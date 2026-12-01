@@ -261,7 +261,7 @@ class PlasmaGrid(BaseGrid, PlasmaLoc):
             self.subframe,
             sample_target,
             reduce=[True, False],
-            attrs=["Psi", "PsiR", "PsiZ"],
+            attrs=self.attrs,
             name=self.name,
         ).data
         for name in ("target", "sample_target"):

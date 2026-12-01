@@ -65,9 +65,22 @@
       "finding": "single_goal-1",
       "reason": "no plan change: both clauses measure one invariant; the coordinator will dispatch \u00a76 as two nodes, the static import guard and the forward and inverse round trip, chained by base",
       "when": "2026-12-01T05:41:44.490356+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "finding": "anchors_resolve-1",
+      "reason": "\u00a71 is done and the row exists under the moved path; the example records where the module moved from",
+      "when": "2026-12-01T05:42:00.023915+00:00"
     }
   ],
   "responses": {
+    "anchors_resolve-1": {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "reason": "\u00a71 is done and the row exists under the moved path; the example records where the module moved from",
+      "when": "2026-12-01T05:42:00.023915+00:00"
+    },
     "done_when-1": {
       "action": "declined",
       "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",

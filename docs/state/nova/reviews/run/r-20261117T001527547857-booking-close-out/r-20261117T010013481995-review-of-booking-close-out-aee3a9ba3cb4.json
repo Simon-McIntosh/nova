@@ -1,0 +1,88 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-11-17T01:07:28.214Z",
+  "dispatched_at": "2026-11-17T01:05:56Z",
+  "findings": [
+    {
+      "line": 85,
+      "path": "tests/test_current_book_fragments.py",
+      "severity": "non-blocking",
+      "text": "tests/test_current_book_fragments.py:85 non-blocking: the fixture fabricates fragment_selected itself (lines 85-90) instead of reading it from the production membership selector, so a regression that made nova/equilibrium/topology.py select a level test would leave both test_private_fragment_current_is_zero and test_level_membership_books_private_current green; the standing control guards book()'s handling of a supplied selection, not the selection side of the private-flux clause."
+    },
+    {
+      "line": 1,
+      "path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261117T001527547857-booking-close-out/logs/negative-control-level-membership.log",
+      "severity": "non-blocking",
+      "text": "logs/negative-control-level-membership.log:1 non-blocking: the header names revision 022636d5050045e811809d9479e7bbe8cd3d357b plus the declared mutation, but its traceback runs _assert_private_flux_current_is_zero at tests/test_current_book_fragments.py:137, a helper that exists only from b56aa18 onward, and 022636d's _split_cell takes no membership argument at all, so the red receipt cannot be reproduced at the revision it names."
+    },
+    {
+      "line": 23,
+      "path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261117T001527547857-booking-close-out/manifest.md",
+      "severity": "non-blocking",
+      "text": "manifest.md:23 non-blocking: the artifacts line attributes logs/head-gate.log's 17 passed / 6 skipped to 5ee9f8662, while that log's own header (log line 1) names revision ea9e4756; the outcome is unaffected because 5ee9f8662 and aee3a9ba change only docs, but the record names a revision the gate did not run at."
+    },
+    {
+      "line": 172,
+      "path": "tests/test_current_book_fragments.py",
+      "severity": "non-blocking",
+      "text": "tests/test_current_book_fragments.py:172 non-blocking: the pytest.raises around _assert_private_flux_current_is_zero(level) re-checks the test's own helper rather than code under test, so it can only redden if the helper is edited; the load-bearing guard against the clause regressing is the level_current assertion at line 168."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "none: the landed change is a test module and two evidence documents, no production module imports tests/test_current_book_fragments.py, and no remaining reference to NOVA_BOOK_LEVEL_MEMBERSHIP exists in any file under the tree.",
+    "diff": "Read all four commits 022636d5..aee3a9ba3; b56aa18 replaces the NOVA_BOOK_LEVEL_MEMBERSHIP environment switch with a membership argument plus test_level_membership_books_private_current, ea9e4756/5ee9f8662/aee3a9ba write only the booking fragment and the archived record, and no production module is touched.",
+    "done_when": "The done_when's measure is a level-membership test that books nonzero private current with the value printed, both named suites green at the head, and one spliced anchor with no line removed; logs/head-gate.log records 17 passed 6 skipped EXIT=0 at ea9e4756, logs/negative-control-level-membership.log records '1 failed' with PRIVATE_FLUX_CURRENT=1.6, and the archive diff is +13/-0.",
+    "goal": "Source dispatch goal is 'Close out the current booking by showing each clause of its done-when holds at the head, with a standing private-flux negative control'; docs/evidence/fragments/converged-forward-solve/booking-close-out.html:27-35 maps six clauses to test ids, and tests/test_current_book_fragments.py:150 stands the private-flux control, but the analytic-moment and net-current clauses are cited from docs/evidence/fragments/converged-forward-solve/analytic-moment-rows.html and skip on CPU.",
+    "manifest": "manifest.md records status complete, four commits b56aa18..aee3a9ba, base arm 10 passed 6 skipped and head arm 11 passed 6 skipped both EXIT=0, and a negative control at 1 failed EXIT=1; its artifacts line on line 23 attributes logs/head-gate.log to 5ee9f8662 where the log's own header names ea9e4756.",
+    "write_paths": "prompt.txt:200 declares tests/test_current_book_fragments.py, docs/evidence/archive/converged-forward-solve-landed.html, docs/evidence/fragments/converged-forward-solve/booking-close-out.html and docs/figures/converged-forward-solve/booking-close-out; the base-to-head diff touches the first three and nothing outside them, while dispatch-detail.json's node.write_paths lists only the first two."
+  },
+  "justifications": {
+    "durability": "tests/test_current_book_fragments.py:168 reddens if book() stops booking the strip a level membership selects, but the fixture fabricates fragment_selected itself at lines 85-90, so a regression in the production membership selector leaves both tests green.",
+    "evidence": "logs/head-gate.log:1-3 names both done-when files at revision ea9e4756 and ends '17 passed, 6 skipped' with a bare EXIT=0, but manifest.md:23 attributes that same log to 5ee9f8662 while the log header names ea9e4756.",
+    "fit": "tests/test_current_book_fragments.py:128-174 follows the file's existing jnp/np.testing idiom and the new names (_private_flux_current, _assert_private_flux_current_is_zero, test_level_membership_books_private_current) carry no word the repository naming rules forbid.",
+    "goal_fidelity": "docs/evidence/fragments/converged-forward-solve/booking-close-out.html:30 records the analytic-moment and net-current rows as 'GPU lane only; six skips on CPU', so two of the six clauses are carried by the 2026-10-19 analytic-moment-rows citation rather than shown passing at the head.",
+    "reuse": "a capability search over tests/ and nova/ for private-flux current attribution found only nova/equilibrium/forward_operator.py:3047 _private_flux_saddle_present, a different capability; the booking itself still comes from nova/equilibrium/current.py:459 book, which the test calls rather than re-implements.",
+    "scope_discipline": "the whole 022636d..aee3a9ba diff touches tests/test_current_book_fragments.py, docs/evidence/archive/converged-forward-solve-landed.html and docs/evidence/fragments/converged-forward-solve/booking-close-out.html, all inside prompt.txt:200's four-path grant, though dispatch-detail.json's node.write_paths names only the first two."
+  },
+  "negative_control_log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261117T001527547857-booking-close-out/logs/negative-control-level-membership.log",
+  "project": "nova",
+  "raw_text": "VERDICT goal: the source dispatch goal asks each done-when clause to hold at the head with a standing private-flux control; docs/evidence/fragments/converged-forward-solve/booking-close-out.html:27-35 maps six clauses to ids and tests/test_current_book_fragments.py:150 stands the control, but the analytic-moment and net-current rows are cited from analytic-moment-rows and skip on CPU.\nVERDICT done_when: logs/head-gate.log records 17 passed 6 skipped EXIT=0 at ea9e4756 for both named files, logs/negative-control-level-membership.log records 1 failed with PRIVATE_FLUX_CURRENT=1.6, and docs/evidence/archive/converged-forward-solve-landed.html gains a 13-line anchor with no line removed.\nVERDICT write_paths: prompt.txt:200 grants four paths; the 022636d..aee3a9ba diff touches three of them and nothing else, though dispatch-detail.json's node.write_paths names only the test file and the archived record.\nVERDICT manifest: manifest.md reports complete with arms 10/6 at base and 11/6 at head, both EXIT=0, and a 1-failed control, but manifest.md:23 attributes logs/head-gate.log to 5ee9f8662 while the log header names ea9e4756.\nVERDICT diff: four commits read 022636d..aee3a9ba: b56aa18 swaps the NOVA_BOOK_LEVEL_MEMBERSHIP switch for a membership argument and a standing test, the other three write only the booking fragment and the archived record.\nCALL_SITES: none\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/converged-forward-solve/booking-close-out.html:30 marks the analytic-moment and net-current rows GPU-lane only, so two of six clauses rest on the analytic-moment-rows citation rather than on a head measurement.\nSCORE evidence: 16\nJUSTIFICATION evidence: logs/head-gate.log:1-3 names both done-when files at ea9e4756 and ends 17 passed 6 skipped with a bare EXIT=0, while manifest.md:23 names 5ee9f8662 for the same log.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: every path in the base-to-head diff is inside prompt.txt:200's grant, though dispatch-detail.json's narrower node.write_paths does not list the booking fragment the node also wrote.\nSCORE durability: 14\nJUSTIFICATION durability: tests/test_current_book_fragments.py:168 reddens if book() stops booking the strip a level membership selects, but the fixture fabricates fragment_selected at lines 85-90 so a regression in the production selector leaves both tests green.\nSCORE fit: 19\nJUSTIFICATION fit: tests/test_current_book_fragments.py:128-174 keeps the file's jnp/np.testing idiom and adds no name the repository naming rules forbid.\nSCORE reuse: 20\nJUSTIFICATION reuse: a capability search over tests/ and nova/ for private-flux current attribution found only nova/equilibrium/forward_operator.py:3047 _private_flux_saddle_present, a different capability, and the test calls nova/equilibrium/current.py:459 book rather than re-implementing booking.\nFINDING tests/test_current_book_fragments.py:85 non-blocking: the fixture fabricates fragment_selected at lines 85-90 rather than reading production membership, so a selector regression leaves both tests green.\nFINDING logs/negative-control-level-membership.log:1 non-blocking: the header names revision 022636d, but the traceback runs a helper that exists only from b56aa18 and 022636d has no membership argument.\nFINDING manifest.md:23 non-blocking: the artifacts line attributes logs/head-gate.log to 5ee9f8662 while the log header names ea9e4756.\nFINDING tests/test_current_book_fragments.py:172 non-blocking: the pytest.raises re-checks the test's own helper and can only redden if that helper is edited.\n",
+  "review_run_id": "r-20261117T010013481995-review-of-booking-close-out-aee3a9ba3cb4",
+  "reviewed_base_sha": "022636d5050045e811809d9479e7bbe8cd3d357b",
+  "reviewed_head_sha": "aee3a9ba3cb40b01319a33f8c8e3c475a2c911cb",
+  "reviewed_run_id": "r-20261117T001527547857-booking-close-out",
+  "scores": {
+    "durability": 14,
+    "evidence": 16,
+    "fit": 19,
+    "goal_fidelity": 15,
+    "reuse": 20,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "suite_evidence": {
+    "after": {
+      "exit_status": 0,
+      "failure_ids": [],
+      "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261117T001527547857-booking-close-out/logs/after-arm.log",
+      "revision": "ea9e4756ffffe2541534454bffb3d99ba023058b",
+      "summary": "11 passed, 6 skipped in 67.79s"
+    },
+    "baseline": {
+      "exit_status": 0,
+      "failure_ids": [],
+      "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261117T001527547857-booking-close-out/logs/baseline-arm.log",
+      "revision": "022636d5050045e811809d9479e7bbe8cd3d357b",
+      "summary": "10 passed, 6 skipped in 60.75s"
+    }
+  },
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T06:37:23.113324+00:00",
+  "total": 100
+}

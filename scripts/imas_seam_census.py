@@ -9,8 +9,10 @@ from __future__ import annotations
 import argparse
 import ast
 import html
+import functools
 import json
 import re
+import subprocess
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -97,27 +99,18 @@ REFERENCE_SHOTS = (
         "shot": "d3d_shot_00000c4a7b",
         "source": (
             "docs/plans/diiid-forward-onboarding.html, "
-            "representative forward frame 102",
+            "representative forward frame 102"
         ),
     },
 )
 
 
-DELETED_MODULE_STEMS = (
-    "contour_tree",
-    "contour_tree_layout",
-    "current",
-    "decimate",
-    "ensemble",
-    "fuse",
-    "pulseprofile",
-    "pulseschedule",
-    "toroidal_field_coil",
-    "transient",
-    "waveform",
-)
+CENSUS_SOURCE = "scripts/imas_seam_census.py"
 
-DELETED_MODULES = tuple("nova.imas." + stem for stem in DELETED_MODULE_STEMS)
+# The repository that carries the census itself. The deletion guard derives the
+# modules deleted from this repository's history and scans an arbitrary root, so
+# a copy of a covered tree can be checked without its own git history.
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 @dataclass
@@ -517,9 +510,80 @@ def _entry_point_targets(root):
     return targets
 
 
-def deleted_module_references(root):
-    """Return the sites in the covered trees that still name a deleted module."""
+def _git(root, *args):
+    return subprocess.run(
+        ["git", "-C", str(root), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+
+
+def census_landing_commit(root=REPO_ROOT):
+    """The commit that first added the census, so the guard tracks deletions
+    from the moment the census existed rather than from a hand-kept list."""
+    commits = _git(
+        root, "log", "--diff-filter=A", "--format=%H", "--", CENSUS_SOURCE
+    ).split()
+    if not commits:
+        raise RuntimeError(
+            "cannot find the commit that added "
+            + CENSUS_SOURCE
+            + " in "
+            + str(root)
+            + "; the deletion guard needs repository history"
+        )
+    return commits[-1]
+
+
+def _tree_files(root, treeish):
+    listing = _git(
+        root, "ls-tree", "-r", "--name-only", treeish, "--", *TREE_DIRECTORIES
+    )
+    return {path for path in listing.splitlines() if path.endswith(".py")}
+
+
+@functools.lru_cache(maxsize=None)
+def deleted_modules_since_landing(root=REPO_ROOT):
+    """Every module the covered trees held when the census landed and no longer do.
+
+    Derived from git rather than a maintained list, so a later deletion is
+    covered without anyone remembering to add it.
+    """
     root = Path(root).resolve()
+    landing = census_landing_commit(root)
+    then = _tree_files(root, landing)
+    now = set()
+    for tree in TREE_DIRECTORIES:
+        for ref in _walk_tree(root, tree):
+            now.add(ref.rel)
+    deleted = sorted(then - now)
+    return tuple(_dotted(root / path, root) for path in deleted)
+
+
+def _deleted_prefixes(token, wanted):
+    """Yield each deleted module a dotted token names or is a member of."""
+    if token in wanted:
+        yield token
+    cut = token.find(".")
+    while cut != -1:
+        prefix = token[:cut]
+        if prefix in wanted:
+            yield prefix
+        cut = token.find(".", cut + 1)
+
+
+def deleted_module_references(root, modules=None):
+    """Return the sites in the covered trees that still name a deleted module.
+
+    ``modules`` defaults to the modules deleted since the census landed, derived
+    from the census repository's history. ``root`` is the tree scanned, so a copy
+    of a covered tree is checked against the same derived set.
+    """
+    root = Path(root).resolve()
+    if modules is None:
+        modules = deleted_modules_since_landing()
+    wanted = set(modules)
     found = defaultdict(list)
     for tree in TREE_DIRECTORIES:
         for ref in _walk_tree(root, tree):
@@ -529,17 +593,15 @@ def deleted_module_references(root):
                     base = _resolve_base(ref, module, level)
                     targets = {base} | {base + "." + name for name in names if base}
                     for target in targets:
-                        for deleted in DELETED_MODULES:
-                            if target == deleted or target.startswith(deleted + "."):
-                                found[deleted].append(ref.rel + ":" + str(line))
+                        for deleted in _deleted_prefixes(target, wanted):
+                            found[deleted].append(ref.rel + ":" + str(line))
             try:
                 text = ref.path.read_text(encoding="utf-8")
             except UnicodeDecodeError, OSError:
                 continue
             for token in set(TOKEN.findall(text)):
-                for deleted in DELETED_MODULES:
-                    if token == deleted or token.startswith(deleted + "."):
-                        found[deleted].append(ref.rel)
+                for deleted in _deleted_prefixes(token, wanted):
+                    found[deleted].append(ref.rel)
     return {module: tuple(sorted(set(sites))) for module, sites in found.items()}
 
 
@@ -919,7 +981,96 @@ FOOTER = (
 )
 
 
-def render_html(census):
+PROJECTION_TAG = "census-record-projection"
+
+# The command that regenerates the record, named in the failure when a test
+# finds the committed record stale.
+REGENERATE_COMMAND = "uv run python scripts/imas_seam_census.py"
+
+
+def record_projection(census):
+    """The rows the census derives from this repository's trees.
+
+    The rendered record may also scan the imas-ambix member; those rows stay in
+    the page but are excluded here, so a comparison against a fresh scan does
+    not depend on a sibling checkout.
+    """
+    rows = [
+        {
+            "module": row.module,
+            "path": row.path,
+            "class": row.cls,
+            "machine": row.machine,
+            "destination": row.destination,
+            "basis": row.basis,
+            # Importer lists are carried by importer_rows; keeping counts here
+            # avoids duplicating them in every module row.
+            "importer_count": len(row.importers),
+            "solver_importer_count": len(row.solver_importers),
+            "duplicates": list(row.duplicates),
+            "ambix_map": list(row.ambix_map),
+        }
+        for row in census.rows
+    ]
+    importer_rows = [
+        {
+            "module": row.module,
+            "path": row.path,
+            "imports": list(row.imports),
+            "class": row.cls,
+            "destination": row.destination,
+        }
+        for row in census.importer_rows
+    ]
+    convention_rows = [
+        {
+            "module": row.module,
+            "path": row.path,
+            "class": row.cls,
+            "destination": row.destination,
+        }
+        for row in census.convention_rows
+    ]
+    return {
+        "counts": {
+            "module_rows": len(rows),
+            "importer_rows": len(importer_rows),
+            "convention_rows": len(convention_rows),
+            "rows_total": len(rows) + len(importer_rows) + len(convention_rows),
+        },
+        "dataset_control": list(census.dataset_control),
+        "convention_control": [list(pair) for pair in census.convention_control],
+        "reference_shots": [
+            {
+                "machine": shot["machine"],
+                "shot": shot["shot"],
+                "source": shot["source"],
+            }
+            for shot in census.reference_shots
+        ],
+        "module_rows": rows,
+        "importer_rows": importer_rows,
+        "convention_rows": convention_rows,
+    }
+
+
+def _projection_block(projection):
+    # Compact: this is machine-readable data rendered into the page, and the
+    # tables above are the human view of the same rows.
+    text = json.dumps(projection, sort_keys=True, separators=(",", ":"))
+    text = text.replace("</", "<\\/")
+    return (
+        '<script type="application/json" id="'
+        + PROJECTION_TAG
+        + '">'
+        + text
+        + "</script>"
+    )
+
+
+def render_html(census, projection=None):
+    if projection is None:
+        projection = record_projection(census)
     parts = [
         "<!DOCTYPE html>",
         '<html lang="en">',
@@ -938,17 +1089,35 @@ def render_html(census):
         _controls_html(census),
         _shots_html(census),
         FOOTER,
+        _projection_block(projection),
         "</body>",
         "</html>",
     ]
     return "\n".join(parts) + "\n"
 
 
-def write_html(census, path):
+def write_html(census, path, projection=None):
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(render_html(census), encoding="utf-8")
+    target.write_text(render_html(census, projection), encoding="utf-8")
     return target
+
+
+_PROJECTION_PATTERN = re.compile(
+    r'<script type="application/json" id="'
+    + re.escape(PROJECTION_TAG)
+    + r'">(.*?)</script>',
+    re.S,
+)
+
+
+def load_record_projection(path):
+    """Read the projection a rendered record carries."""
+    text = Path(path).read_text(encoding="utf-8")
+    match = _PROJECTION_PATTERN.search(text)
+    if match is None:
+        raise ValueError("no census record projection found in " + str(path))
+    return json.loads(match.group(1).replace("<\\/", "</"))
 
 
 def census_payload(census):
@@ -1022,10 +1191,26 @@ def main(argv=None):
         action="store_true",
         help="exit nonzero when a covered tree still names a deleted module",
     )
+    parser.add_argument(
+        "--check-record",
+        action="store_true",
+        help="exit nonzero when the committed record differs from a fresh scan",
+    )
     args = parser.parse_args(argv)
 
     census = build_census(args.root, args.ambix)
-    written = write_html(census, args.html)
+    record_census = (
+        census
+        if "ambix" not in census.trees
+        else build_census(args.root, None)
+    )
+    projection = record_projection(record_census)
+    if args.check_record:
+        matches = load_record_projection(args.html) == projection
+        print("record_matches_fresh_scan=" + str(matches))
+        if not matches:
+            return 1
+    written = write_html(census, args.html, projection)
     counts = census.counts
     print(
         "files_seen="

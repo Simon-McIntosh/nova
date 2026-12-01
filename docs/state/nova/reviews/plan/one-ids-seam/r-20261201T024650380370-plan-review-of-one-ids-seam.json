@@ -49,7 +49,30 @@
   "plan_slug": "one-ids-seam",
   "plan_version": 30,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "7070c95637e1a7b554c7b2e176799c6aa06636b4",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "Plan v33: the \u00a76 guard covers all five solver packages \u00a71 names, and its negative control is planted outside nova/equilibrium.",
+      "reason": "",
+      "when": "2026-12-01T03:08:57.626383+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "7070c95637e1a7b554c7b2e176799c6aa06636b4",
+      "commit_basis": "edit",
+      "note": "Plan v33: the \u00a76 guard covers all five solver packages \u00a71 names, and its negative control is planted outside nova/equilibrium.",
+      "reason": "",
+      "when": "2026-12-01T03:08:57.626383+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T024650380370-plan-review-of-one-ids-seam.json",
   "review_run_id": "r-20261201T024650380370-plan-review-of-one-ids-seam",
   "reviewed_blob_sha": "c9010447306a5de5986e1467d21f3b57604636bb",
   "rubric": "content",

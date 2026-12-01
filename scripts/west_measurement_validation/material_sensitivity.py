@@ -16,9 +16,13 @@ Three rescales are attempted, because they answer different questions:
     dB/dH is non-positive.  The variant is therefore reported and not solved,
     with the reason recorded, rather than repaired into something else.
 ``permeability``
-    the permeability is scaled at every field.  The knee stays at the same
-    plateau field, so the saturated branch is unchanged and only the approach
-    to it moves.
+    the relative permeability is multiplied at every field.  It is not
+    representable: the saturated tail carries values near 1.5, so halving them
+    puts the characteristic below 1, which no material has.  Refused below.
+``susceptibility``
+    the susceptibility (permeability minus one) is scaled at every field, which
+    is the physically meaningful form of the same question and keeps every
+    value at or above 1.
 ``field``
     the field axis is scaled, which moves the knee itself while leaving the
     permeability values alone.
@@ -73,6 +77,8 @@ VARIANTS = (
     dict(name="linear-one-and-half", factor=1.5, region="linear"),
     dict(name="permeability-half", factor=0.5, region="permeability"),
     dict(name="permeability-one-and-half", factor=1.5, region="permeability"),
+    dict(name="susceptibility-half", factor=0.5, region="susceptibility"),
+    dict(name="susceptibility-one-and-half", factor=1.5, region="susceptibility"),
     dict(name="field-half", factor=0.5, region="field"),
     dict(name="field-one-and-half", factor=1.5, region="field"),
 )
@@ -91,7 +97,20 @@ def scaled_table(b_field, permeability, factor, region):
     if region == "none" or factor == 1.0:
         return field, table, dict(representable=True, note="unchanged")
     if region == "permeability":
-        return field, table * factor, dict(representable=True, note="")
+        scaled = table * factor
+        representable = bool(np.all(scaled >= 1.0))
+        return (
+            field,
+            scaled,
+            dict(
+                representable=representable,
+                note=""
+                if representable
+                else "relative permeability falls below 1, which no material has",
+            ),
+        )
+    if region == "susceptibility":
+        return field, 1.0 + factor * (table - 1.0), dict(representable=True, note="")
     if region == "field":
         return field * factor, table, dict(representable=True, note="")
     if region == "linear":

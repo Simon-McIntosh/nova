@@ -1958,3 +1958,124 @@ def test_reloaded_coilset_accepts_the_iron_frame(tmp_path):
     contribution = with_iron - air
     assert np.max(np.abs(contribution - direct)) <= 1e-12 * np.max(np.abs(direct))
     assert np.max(np.abs(contribution)) > 1e-6 * np.max(np.abs(air))
+
+
+def _synthetic_control_receipt(
+    tmp_path, *, device="H200", revision=None, errors=None, solid_rms=1.5, cross=0.4
+):
+    """Write a section-derived control receipt whose arms satisfy the gate."""
+    from scripts.iron_limb_production.gate import _CONTROL_REVISION
+
+    limit_errors = {"plain": 0.50, "smear": 0.60, "geometry": 0.05, "fitted": 0.055}
+    limit_errors.update(errors or {})
+    control = [
+        dict(
+            model=model,
+            mu=mu,
+            size_m=0.032,
+            converged=True,
+            device=device,
+            vessel_relative_rms=limit_errors[model],
+            cross_field_factor=cross if model == "geometry" else None,
+            iron_T=[[0.01, 0.02]] * 16,
+        )
+        for model in ("plain", "smear", "geometry", "fitted")
+        for mu in (50.0, 200.0)
+    ]
+    control += [
+        dict(
+            model="solid",
+            mu=mu,
+            size_m=0.064,
+            converged=True,
+            device=device,
+            vessel_relative_rms=solid_rms,
+            cross_field_factor=None,
+            iron_T=[[0.01, 0.02]] * 16,
+        )
+        for mu in (50.0, 200.0)
+    ]
+    receipt = dict(
+        revision=_CONTROL_REVISION if revision is None else revision,
+        device=device,
+        geometry_factor=0.4,
+        control=control,
+    )
+    path = tmp_path / "summary.json"
+    path.write_text(json.dumps(receipt))
+    return path
+
+
+def test_synthetic_control_receipt_validates_the_section_geometry(tmp_path):
+    """The gate accepts a self-consistent section receipt and reports its bounds."""
+    from scripts.iron_limb_production.gate import validate_control_receipt
+
+    path = _synthetic_control_receipt(tmp_path)
+    result = validate_control_receipt(path)
+    assert result["passed"] is True
+    assert result["source_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert [(row["mu"], row["limit"]) for row in result["acceptance"]] == [
+        (50.0, 0.10),
+        (200.0, 0.11),
+    ]
+    assert all(row["passed"] for row in result["acceptance"])
+    assert len(result["comparison"]) == 8
+    assert {row["mu"] for row in result["solid"]} == {50.0, 200.0}
+
+
+def test_synthetic_control_receipt_refuses_a_foreign_revision(tmp_path):
+    """A receipt measured at another revision is not the gate's acceptance."""
+    from scripts.iron_limb_production.gate import validate_control_receipt
+
+    path = _synthetic_control_receipt(tmp_path, revision="0" * 40)
+    with pytest.raises(AssertionError, match="the gate expects"):
+        validate_control_receipt(path)
+
+
+def test_synthetic_control_receipt_refuses_a_fine_grid_off_the_h200(tmp_path):
+    """Fine-grid acceptance is device-qualified: another card cannot carry it."""
+    from scripts.iron_limb_production.gate import validate_control_receipt
+
+    path = _synthetic_control_receipt(tmp_path, device="P100")
+    with pytest.raises(AssertionError, match="H200"):
+        validate_control_receipt(path)
+
+
+def test_synthetic_control_receipt_refuses_a_solid_arm_like_the_filled_solve(
+    tmp_path,
+):
+    """The solid-outline arm must exceed 100 % of the reference to prove contrast."""
+    from scripts.iron_limb_production.gate import validate_control_receipt
+
+    path = _synthetic_control_receipt(tmp_path, solid_rms=0.5)
+    with pytest.raises(AssertionError, match="must exceed 100 %"):
+        validate_control_receipt(path)
+
+
+def test_synthetic_control_receipt_refuses_a_geometry_arm_beyond_its_bound(tmp_path):
+    """Each permeability carries its own vessel-relative bound."""
+    from scripts.iron_limb_production.gate import validate_control_receipt
+
+    path = _synthetic_control_receipt(tmp_path, errors={"geometry": 0.2})
+    with pytest.raises(AssertionError, match="exceeds bound"):
+        validate_control_receipt(path)
+
+
+def test_synthetic_control_receipt_refuses_a_smear_ratio_above_one_third(tmp_path):
+    """The section arm must reduce the vessel-relative error by two thirds."""
+    from scripts.iron_limb_production.gate import validate_control_receipt
+
+    path = _synthetic_control_receipt(tmp_path, errors={"geometry": 0.05, "smear": 0.1})
+    with pytest.raises(AssertionError, match="smear ratio"):
+        validate_control_receipt(path)
+
+
+def test_synthetic_control_receipt_refuses_a_cross_field_factor_off_the_section(
+    tmp_path,
+):
+    """The section's 0.4 cross-field factor is part of the acceptance, not a label."""
+    from scripts.iron_limb_production.gate import validate_control_receipt
+
+    path = _synthetic_control_receipt(tmp_path, cross=0.5)
+    with pytest.raises(AssertionError):
+        validate_control_receipt(path)

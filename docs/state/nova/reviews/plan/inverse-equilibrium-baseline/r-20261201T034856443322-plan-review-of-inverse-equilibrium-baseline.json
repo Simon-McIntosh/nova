@@ -35,9 +35,28 @@
       "note": "08c1f47cb: plan-section-depends-on now gives s2, s6 and s8 the wait on inverse-equilibrium-baseline#s1 that the contract table states.",
       "reason": "",
       "when": "2026-12-01T04:43:29.831940+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "08c1f47cb776b42a2cc3028904a8c52125764c21",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "08c1f47cb: s12 records the s11 late-step rule as a wall result (stored TCV 96 to 95 passes, 1,668.9 to 632.0 s) that does not meet the pass gate, and directs the change to another from the same mode.",
+      "reason": "",
+      "when": "2026-12-01T04:43:53.794226+00:00"
     }
   ],
   "responses": {
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "08c1f47cb776b42a2cc3028904a8c52125764c21",
+      "commit_basis": "edit",
+      "note": "08c1f47cb: s12 records the s11 late-step rule as a wall result (stored TCV 96 to 95 passes, 1,668.9 to 632.0 s) that does not meet the pass gate, and directs the change to another from the same mode.",
+      "reason": "",
+      "when": "2026-12-01T04:43:53.794226+00:00"
+    },
     "wiring-1": {
       "action": "acted",
       "by": "",

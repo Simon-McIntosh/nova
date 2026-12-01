@@ -155,12 +155,12 @@ at the head the fence arm ran at and again at the final head; and the negative c
 fence's two files over a scratch copy of the final head whose array branch is reverted.</p>
 <table>
 <tr><th>log</th><th>revision</th><th>result</th></tr>
-<tr><td><code>gate-base.log</code></td><td><code>fa2f4c998d16640860328d431ad04846461edc28</code></td><td>3 failed, 141 passed in 568.39s</td></tr>
-<tr><td><code>gate-head.log</code></td><td><code>dcf0eb092d9812443a417e53de8a807a1a9c0eb1</code></td><td>3 failed, 143 passed in 634.29s</td></tr>
-<tr><td><code>gate-head-final.log</code></td><td><code>593c0f8508211a41d06160d441db1ec7a297bc40</code></td><td>3 failed, 143 passed in 688.78s</td></tr>
+<tr><td><code>gate-base.log</code></td><td><code>fa2f4c998d16640860328d431ad04846461edc28</code></td><td>3 failed, 141 passed, 15 warnings in 568.39s (0:09:28)</td></tr>
+<tr><td><code>gate-head.log</code></td><td><code>dcf0eb092d9812443a417e53de8a807a1a9c0eb1</code></td><td>3 failed, 143 passed, 19 warnings in 634.29s (0:10:34)</td></tr>
+<tr><td><code>gate-head-final.log</code></td><td><code>593c0f8508211a41d06160d441db1ec7a297bc40</code></td><td>3 failed, 143 passed, 20 warnings in 688.78s (0:11:28)</td></tr>
 <tr><td><code>fence-base.log</code></td><td><code>fa2f4c998d16640860328d431ad04846461edc28</code></td><td>no tests ran in 0.00s</td></tr>
-<tr><td><code>fence-head.log</code></td><td><code>f02a9cda1d0fa9f45c1a16af95f12e139ae15d75</code></td><td>5 passed in 105.77s</td></tr>
-<tr><td><code>fence-negative-control.log</code></td><td><code>f02a9cda1d0fa9f45c1a16af95f12e139ae15d75</code>, array branch reverted</td><td>1 failed, 2 passed in 109.91s</td></tr>
+<tr><td><code>fence-head.log</code></td><td><code>f02a9cda1d0fa9f45c1a16af95f12e139ae15d75</code></td><td>5 passed in 105.77s (0:01:45)</td></tr>
+<tr><td><code>fence-negative-control.log</code></td><td><code>f02a9cda1d0fa9f45c1a16af95f12e139ae15d75</code>, array branch reverted</td><td>1 failed, 2 passed in 109.91s (0:01:49)</td></tr>
 </table>
 <p>The base arm of the fence gate collects nothing because neither of its two named files exists
 at that revision: both are added here. The three gate failures are the same three ids at all three

@@ -69,6 +69,16 @@
       "note": "Plan v33: \u00a75 states that for nova/io/ingest.py and signalstore.py only the DD-to-COCOS derivation moves, despite the census label 'conversion moves to the ingest member'.",
       "reason": "",
       "when": "2026-12-01T03:09:09.757498+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "7070c95637e1a7b554c7b2e176799c6aa06636b4",
+      "commit_basis": "edit",
+      "finding": "reasoning-2",
+      "note": "Plan v33: \u00a75 names packages/imas-alambic/src/imas_alambic/cocos.py directly, since the census does not scan packages/imas-alambic.",
+      "reason": "",
+      "when": "2026-12-01T03:09:21.894257+00:00"
     }
   ],
   "responses": {
@@ -89,6 +99,15 @@
       "note": "Plan v33: \u00a75 states that for nova/io/ingest.py and signalstore.py only the DD-to-COCOS derivation moves, despite the census label 'conversion moves to the ingest member'.",
       "reason": "",
       "when": "2026-12-01T03:09:09.757498+00:00"
+    },
+    "reasoning-2": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "7070c95637e1a7b554c7b2e176799c6aa06636b4",
+      "commit_basis": "edit",
+      "note": "Plan v33: \u00a75 names packages/imas-alambic/src/imas_alambic/cocos.py directly, since the census does not scan packages/imas-alambic.",
+      "reason": "",
+      "when": "2026-12-01T03:09:21.894257+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T024650380370-plan-review-of-one-ids-seam.json",

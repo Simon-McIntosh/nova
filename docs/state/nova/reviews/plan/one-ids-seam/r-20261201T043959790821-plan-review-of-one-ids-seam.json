@@ -71,9 +71,22 @@
       "note": "Plan v40: \u00a77's second paragraph states the endpoint (every listed producer and consumer of p\u2032 and FF\u2032 carries the COCOS 17 sense with the current relation) and leaves the site list to the evidence record.",
       "reason": "",
       "when": "2026-12-01T05:03:24.717541+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "finding": "anchors_resolve-1",
+      "reason": "one illustrative example among three; the census classifies by scan, and the module moved to the member under \u00a74",
+      "when": "2026-12-01T05:03:39.586784+00:00"
     }
   ],
   "responses": {
+    "anchors_resolve-1": {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "reason": "one illustrative example among three; the census classifies by scan, and the module moved to the member under \u00a74",
+      "when": "2026-12-01T05:03:39.586784+00:00"
+    },
     "done_when-1": {
       "action": "acted",
       "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",

@@ -41,7 +41,30 @@
   "plan_slug": "inverse-equilibrium-baseline",
   "plan_version": 167,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "eb44cb2153d79e6ed93a70be4f795940bcfc8321",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "eb44cb215: s4 clause (1) asks for widths 1, 16 and 32, citing the forward plan's 2026-11-22 ruling and the 1.95 GiB per member that keeps 64 off the device.",
+      "reason": "",
+      "when": "2026-12-01T05:04:13.680023+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "eb44cb2153d79e6ed93a70be4f795940bcfc8321",
+      "commit_basis": "edit",
+      "note": "eb44cb215: s4 clause (1) asks for widths 1, 16 and 32, citing the forward plan's 2026-11-22 ruling and the 1.95 GiB per member that keeps 64 off the device.",
+      "reason": "",
+      "when": "2026-12-01T05:04:13.680023+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261201T044418318429-plan-review-of-inverse-equilibrium-baseline.json",
   "review_run_id": "r-20261201T044418318429-plan-review-of-inverse-equilibrium-baseline",
   "reviewed_blob_sha": "c3c075457812c06e7b9242fb51a6890d12391ee6",
   "rubric": "content",

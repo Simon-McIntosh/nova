@@ -49,10 +49,12 @@ would have had nowhere to go. The entry is clean for any DD reader: the default 
 </tbody>
 </table>
 
-<p id="one-ids-seam-s11-home-read">The reader takes the table's occurrence and validates it: a loop
-in that home carrying any other type index is refused rather than read, so passing the default
-occurrence by mistake fails loudly instead of returning the machine's sensors as a
-reconstruction. On the exported pulse the default occurrence carries
+<p id="one-ids-seam-s11-home-read">The reader takes the table's occurrence and validates it: the
+occurrence must carry the comment the writer sets, and a loop in that home carrying any other type
+index is refused rather than read. The comment is what tells the homes apart, because a sensor
+occurrence could in principle type every loop poloidal_flux; a test types the description's own 80
+sensors that way and confirms the reader still refuses them, so passing the default occurrence by
+mistake fails loudly instead of returning the machine's sensors as a reconstruction. On the exported pulse the default occurrence carries
 <strong>80</strong> loops and the generic reader
 (<code>Magnetics(ids=...)</code> then <code>reader["flux_loop"]["name"]</code>) returns exactly
 those 80; the table's occurrence carries <strong>46</strong>, every one of them a poloidal_flux
@@ -67,10 +69,10 @@ precision the store holds it). The reader returns each loop's name, radius, heig
 the result equals the store's own table value for value.</p>
 
 <p id="one-ids-seam-s11-loops-independent">The check that the table carries the source's numbers
-does not consult the table builder a second time. Two named loops, <code>fl_cc01</code> and
-<code>fl_p6l_2</code>, are compared against the zarr arrays read directly: their radius, height
-and span equal <code>silop_r</code>, <code>silop_z</code> and <code>silop_dphi</code> at that
-loop's own row, exactly.</p>
+does not consult the table builder a second time. All 46 loops are compared against the zarr
+arrays read directly: each loop's radius, height and span equal <code>silop_r</code>,
+<code>silop_z</code> and <code>silop_dphi</code> at that loop's own row index, exactly, after the
+test asserts that the table and the store name the same 46 loops.</p>
 
 <h3 id="one-ids-seam-s11-coils">The coil columns, and why the solenoid read at half</h3>
 
@@ -115,8 +117,9 @@ carries no shot states no table rather than a table of zeros.</p>
 <p id="one-ids-seam-s11-controls-run">Three controls, each built as a test that runs one collected
 test in its own process under a plugin that patches the production authoring path, so the entry
 under test is written by that path and carries a genuine defect. Each asserts a nonzero exit and
-the identity the failure must name, and each writes its captured run beside this record's other
-logs.</p>
+the identity the failure must name, and each writes its captured run inside its own temporary
+directory, so the test writes nowhere else. The logs cited below are the run's own output,
+captured by the gate command that ran the three tests.</p>
 
 <table id="one-ids-seam-s11-controls-table">
 <caption>Each control, the defect it injects, and the test it must redden</caption>

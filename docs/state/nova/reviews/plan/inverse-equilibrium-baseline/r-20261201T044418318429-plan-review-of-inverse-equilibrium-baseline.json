@@ -1,0 +1,79 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T04:58:11.438Z",
+  "dispatched_at": "2026-12-01T04:45:03Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:163",
+      "id": "done_when-1",
+      "reason": "a worker will either fail clause (1) outright or substitute a width the plan did not authorise, and the lead ruling written into the dependency plan is the one the section should carry.",
+      "text": "\u00a74 done-when (1) requires the cost at \"batch widths 1, 16 and 64\" measured \"in one H200 job\", yet the section's declared dependency forward-solve-near-stored-states \u00a74 (docs/plans/forward-solve-near-stored-states.html:108) records \"at 1.95 GiB per batch member, 64 copies cannot fit the 104.9 GiB device\" and the 2026-11-22 lead ruling fixes 32 as the largest required width, so the width-64 figure cannot be obtained on the named device",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:198",
+      "id": "wiring-1",
+      "reason": "adding inverse-equilibrium-baseline#s9 to s7's depends-on is a one-edge edit that keeps the dispatch order honest once the plan is read again beside a re-dispatched \u00a79.",
+      "text": "\u00a77's lead ruling makes \"the fit inside the equilibrium iteration of \u00a79, run on the H200\" the nova column of the drift study, but s7's plan-section-depends-on lists only s6, s3 and s8, so the DAG does not hold \u00a77 behind the \u00a79 iteration it runs, unlike the \u00a73 comparator it declares for the same kind of reuse",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:206",
+      "id": "reasoning-1",
+      "reason": "a worker who reads the claim will expect \u00a73 to score its output and find no column and no conversion, exactly the gap \u00a75 was written to close for the reduced reconstructions.",
+      "text": "\u00a79 states \"Its receipt carries the same quantities as the \u00a71 class, so \u00a73's scoreboard scores it as one more estimator with no change\", but \u00a73 accepts a third estimator only when its state is \"supplied as IMAS equilibria\" (:151) and \u00a73's own text (:144) says such an estimator \"joins as a further column\", while \u00a75 (:180) records that writing a reconstruction's output as an IMAS equilibrium is work in its own right and \u00a79's done-when never asks for it",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:163",
+      "id": "evidence_paths-1",
+      "reason": "the repository convention already fixes records under docs/evidence/fragments/inverse-equilibrium-baseline/ and \u00a74's cited siblings model it, so naming the path would tidy the text without moving where a worker writes.",
+      "text": "\u00a74's done-when says \"The record reports\u2026\" and names no fragment, while every sibling still-implementable section (\u00a710, \u00a712, \u00a714) names its docs/evidence/fragments/inverse-equilibrium-baseline/ record and its \u00a713 dependency names its own",
+      "type": "evidence_paths",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "08c1f47cb776b42a2cc3028904a8c52125764c21",
+  "plan_fingerprint": "40b92a9dbcbc6190c68e2fe22439018a8ffe04d788306d0cbb809285b8979bd1",
+  "plan_slug": "inverse-equilibrium-baseline",
+  "plan_version": 167,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T044418318429-plan-review-of-inverse-equilibrium-baseline",
+  "reviewed_blob_sha": "c3c075457812c06e7b9242fb51a6890d12391ee6",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 /nova/figures/inverse-equilibrium-baseline/inverse-seam.svg, docs/evidence/archive/inverse-equilibrium-baseline-landed.html, every committed docs/evidence/fragments/inverse-equilibrium-baseline/*.html cited in \u00a713/\u00a714, the estimator-scoreboard receipt directory, /nova/spine-efit-parity (as docs/plans/spine-efit-parity.html) and forward-solve-near-stored-states#s4 all resolve; the fragments \u00a710/\u00a712/\u00a714 name are declared outputs of their own sections, not pre-existing anchors.",
+    "done_when": "a finding \u2014 \u00a74 done-when clause (1) demands a batch-64 cost measurement on the H200 that the section's own declared dependency records as physically infeasible on that device.",
+    "evidence_paths": "a finding \u2014 \u00a74, the only implementable section that names no evidence fragment, leaves its record path unstated.",
+    "naming": "pass \u2014 the plan's records and figures are named by mechanism, not by sprint or section label, and no symbol or comment carries a ticket or version tag.",
+    "reasoning": "a finding \u2014 \u00a79 asserts that \u00a73's scoreboard scores its state \"with no change\", but \u00a73 accepts only states supplied as IMAS equilibria and no section owns producing \u00a79's state in that form.",
+    "single_goal": "pass \u2014 each of \u00a71\u2013\u00a714 names one deliverable, and \u00a77's four measures are columns of one drift comparison rather than separate goals.",
+    "wiring": "a finding \u2014 \u00a77 names the \u00a79 fit-inside-the-iteration as its nova column but declares no `depends-on` on `inverse-equilibrium-baseline#s9`, while it does declare \u00a73 for the comparator it reuses the module of."
+  },
+  "section_digests": {
+    "_document": "61b9e0d8fb794f53c4406680ee30b6cc7b6bdac43980ec151ee1716972ba4081",
+    "s0": "85dec7c6064fd662ab38f75308d0396a7ae7b105e3ee44696fe8bd4d2ac8134c",
+    "s1": "e3a082598a63630e13bf545e0689016045bcbe7ed604ec272fee0957b9012a7a",
+    "s10": "dda9c66c579d736eff1898446d9c359dfc087a160782994b4ece2d527dd524b6",
+    "s11": "75c8a976379618ff3b1ab5b56ca43675b9ae9ef9274408a82863ee2581695038",
+    "s12": "ccb37b847cdf878840bce3ecac1629a8a746f64733ecb5f139b0314e6f86f086",
+    "s13": "7751b1d8199e68a3b96afa6f47c662bff0a81929e065c7f9c67e8d446d6768e8",
+    "s14": "f555cced7faca29c8867dc8edd030af35cb52d63ebbeda43f07826cc384ea1da",
+    "s2": "1d7c7611f002d7765b98531126cc095d6d244b387578c5d44d7284ff93c9e59c",
+    "s3": "ffe1ae40fdd119d382956b68d70b5ac439dfd6ba20fecc88ab8ca5d01fd2a8a5",
+    "s4": "95b901a9be71a11db2f0b5f656f0952915a0c3838fafa8e46f0bf5675bd54527",
+    "s5": "29c483a08413dd1159c9231c767d22b4355253776c11cd6ac1fd6286aa327477",
+    "s6": "38673123cc34cb5be04fbd26c1a149df7d18d2adc2937221123fbc79c8308d95",
+    "s7": "ce6350d4719929aeb11a3fa3625bdbbbfda57f877efe0e5b5436c0d10938a5f0",
+    "s8": "5f1a44b0fc4688ef69242b46b85666aefaf1d27e32404e14f4874b566bc15a1f",
+    "s9": "6b59708e5b47c987c440323356fb9dd0f2ec4438ce599455f755a5cf0772d5bb"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T05:00:09.809000+00:00",
+  "total": null
+}

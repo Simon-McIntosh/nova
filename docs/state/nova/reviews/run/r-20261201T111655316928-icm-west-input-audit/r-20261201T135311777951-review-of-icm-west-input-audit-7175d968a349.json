@@ -1,0 +1,92 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "none",
+  "completed_at": "2026-12-01T14:12:05.214Z",
+  "dispatched_at": "2026-12-01T13:54:54Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit.html",
+      "line": 64,
+      "severity": "blocking",
+      "text": "the single-coil sign-flip study (sixteen of seventeen flips between gain 0.52 and 0.71, nine worse, seven better by up to 0.36 mT, central solenoid flipped to -0.36) and the restored-extent fit (9.0646 to 10.1373 mT at line 138) are stated as measurements, but no committed script computes them and no committed receipt carries them; the landing repeats both, so a reader cannot reproduce load-bearing numbers in the deliverable."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit.html",
+      "line": 153,
+      "severity": "non-blocking",
+      "text": "the central-solenoid share (53 of 55 probes, 23 to 71 mT), the lower-versus-upper-half residual split (15.17 against 10.94 mT) and the divertor probe values are not stored in input-audit.json, which holds only 13 mirror pairs and the per-band gains, so they cannot be checked from the committed record."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit/material-rescale-linear-branch.json",
+      "line": 7,
+      "severity": "non-blocking",
+      "text": "the receipt records phase 'reading', not 'complete', because the run that produced it exited on the refused permeability rescale, yet the manifest cites it as the source of the nominal and linear-branch rows, so its provenance reads as an unfinished run."
+    },
+    {
+      "file": "scripts/west_measurement_validation/input_audit.py",
+      "line": 233,
+      "severity": "non-blocking",
+      "text": "free_fit re-implements the offset-and-gain least-squares fit the repository already owns at scripts/west_measurement_validation/measure.py:239 (affine) together with its rms at measure.py:126 (residual); the single-column uses at lines 393, 473, 515 and 520 are exactly affine plus residual."
+    },
+    {
+      "file": "scripts/west_measurement_validation/material_sensitivity.py",
+      "line": 87,
+      "severity": "non-blocking",
+      "text": "save() duplicates scripts/west_measurement_validation/measure.py:63, which already writes a receipt atomically, rather than importing or extending it."
+    },
+    {
+      "file": "scripts/west_measurement_validation/probe_figure.py",
+      "line": 148,
+      "severity": "non-blocking",
+      "text": "the despine-and-no-grid loop re-implements nova/media/ink.py:171 trace_axes and the figure never imports nova.media, so it forgoes the repository's figure-style owner that the plotting rules name."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit/input-audit.json",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "the three receipt JSONs are written under docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit/, outside the declared write paths, which name the fragment .html file and not its companion directory."
+    },
+    {
+      "file": "scripts/west_measurement_validation/input_audit.py",
+      "line": 48,
+      "severity": "non-blocking",
+      "text": "the only assertion in the audit is the jax x64 check, so nothing reddens if the coil-turn, current-difference or loop-ratio comparisons regress; the gate prints numbers but asserts no contract over them."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "no production module imports the new drivers; a repository search finds no importer of input_audit, material_sensitivity or probe_figure.",
+    "diff": "read commit by commit from b0aefe67e934ad0822d9e6d0ffe951d250c9cecf to 7175d968a349e8fc9b2ec33f6f18b91bf008a5b3; seven commits add four scripts, the fragment, three receipts and the SVG, all under scripts/west_measurement_validation and the fragment and figure directories.",
+    "done_when": "the done_when asks the excess be traced to a named coil, circuit or curation step or shown not to come from them, the iron geometry and B-H table each be compared or declared uncheckable, and the arms re-scored on a corrected source; input-audit.json carries the coil, magnetics, iron and material measurements and gate-rerun.log records EXIT=0.",
+    "goal": "the goal is to audit the three WEST 57410 inputs behind the 1.5 to 1.7 source excess; scripts/west_measurement_validation/input_audit.py:277-573 measures coils, magnetics, the iron outline and the B-H table and material_sensitivity.py:245-325 measures the material sensitivity, and the fragment gives a verdict per input.",
+    "manifest": "the reviewed manifest reports status complete, seven commits with bodies, the gate command and gate-rerun.log EXIT=0, and states no suite arms because no product code changed.",
+    "write_paths": "the declared paths are scripts/west_measurement_validation, the icm-west-input-audit.html fragment and the icm-west-input-audit figure directory; eight of the nine changed files are inside them and the three receipt JSONs under docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit/ are outside them."
+  },
+  "justifications": {
+    "durability": "the diff adds no test and input_audit.py:48 carries only the jax x64 assert, so a regression in the turns, current-difference or loop-sign comparison would leave every artifact green.",
+    "evidence": "gate-rerun.log carries EXIT=0 at 7175d968 and its numbers reconcile with input-audit.json, but the fragment's sign-flip results at docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit.html:64-70 and its restored-extent fit at :135-138, cited again in the landing, are produced by no committed script and stored in no committed receipt.",
+    "fit": "the modules follow the argparse/numpy idiom of scripts/west_measurement_validation/measure.py:356 and carry no banned plan or version names, though probe_figure.py:148 bypasses the repository figure-style owner nova/media/ink.py:171.",
+    "goal_fidelity": "scripts/west_measurement_validation/input_audit.py:277-573 reads and compares the curated pulse against the DD 3.42.0 archive for coils, magnetics, iron and material, and material_sensitivity.py:245-325 measures the B-H sensitivity the goal asks for.",
+    "reuse": "input_audit.py:233 free_fit, material_sensitivity.py:87 save and probe_figure.py:148 all re-implement capabilities the repository already owns at measure.py:239, measure.py:63 and nova/media/ink.py:171.",
+    "scope_discipline": "eight of the nine changed files lie inside the three declared paths, and docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit/input-audit.json, material-rescale-linear-branch.json and material-rescale-representable.json sit outside the declared list."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the goal is to audit the three WEST 57410 inputs behind the 1.5 to 1.7 source excess; scripts/west_measurement_validation/input_audit.py:277-573 measures coils, magnetics, the iron outline and the B-H table and material_sensitivity.py:245-325 measures the material sensitivity, and the fragment gives a verdict per input.\nVERDICT done_when: the done_when asks the excess be traced to a named coil, circuit or curation step or shown not to come from them, the iron geometry and B-H table each be compared or declared uncheckable, and the arms re-scored on a corrected source; input-audit.json carries the coil, magnetics, iron and material measurements and gate-rerun.log records EXIT=0.\nVERDICT write_paths: the declared paths are scripts/west_measurement_validation, the icm-west-input-audit.html fragment and the icm-west-input-audit figure directory; eight of the nine changed files are inside them and the three receipt JSONs under docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit/ are outside them.\nVERDICT manifest: the manifest reports status complete, seven commits with bodies, the gate command PYTHONPATH=. /home/ITER/mcintos/Code/nova/.venv/bin/python -u -m scripts.west_measurement_validation.input_audit --output .audit/audit/audit.json, and gate-rerun.log EXIT=0, and states no suite arms because no product code changed.\nVERDICT diff: read commit by commit from b0aefe67e934ad0822d9e6d0ffe951d250c9cecf to 7175d968a349e8fc9b2ec33f6f18b91bf008a5b3; seven commits add four scripts, the fragment, three receipts and the SVG, all under scripts/west_measurement_validation and the fragment and figure directories.\nCALL_SITES: none\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: scripts/west_measurement_validation/input_audit.py:277-573 reads and compares the curated pulse against the DD 3.42.0 archive for coils, magnetics, iron and material, and material_sensitivity.py:245-325 measures the B-H sensitivity the goal asks for.\nSCORE evidence: 10\nJUSTIFICATION evidence: gate-rerun.log carries EXIT=0 at 7175d968 and reconciles with input-audit.json, but the fragment's sign-flip results at docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit.html:64-70 and its restored-extent fit at :135-138 are produced by no committed script and stored in no committed receipt.\nSCORE scope_discipline: 14\nJUSTIFICATION scope_discipline: eight of the nine changed files lie inside the three declared paths, and the three receipt JSONs under docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit/ sit outside the declared list.\nSCORE durability: 4\nJUSTIFICATION durability: the diff adds no test and scripts/west_measurement_validation/input_audit.py:48 carries only the jax x64 assert, so a regression in the turns or loop-sign comparison would leave every artifact green.\nSCORE fit: 14\nJUSTIFICATION fit: the modules follow the argparse/numpy idiom of scripts/west_measurement_validation/measure.py:356 and carry no banned names, though probe_figure.py:148 bypasses the figure-style owner nova/media/ink.py:171.\nSCORE reuse: 5\nJUSTIFICATION reuse: input_audit.py:233 free_fit, material_sensitivity.py:87 save and probe_figure.py:148 all re-implement capabilities the repository already owns at measure.py:239, measure.py:63 and nova/media/ink.py:171.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit.html:64 blocking: the single-coil sign-flip study and the restored-extent fit at :135-138 are stated as measurements but no committed script computes them and no committed receipt carries them, so load-bearing numbers in the deliverable cannot be reproduced.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit.html:153 non-blocking: the central-solenoid share, the half-by-half residual split and the divertor probe values are not stored in input-audit.json and cannot be checked from the committed record.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit/material-rescale-linear-branch.json:7 non-blocking: the receipt records phase 'reading' because its run exited on a refused rescale, yet it is cited as the source of the nominal and linear-branch rows.\nFINDING scripts/west_measurement_validation/input_audit.py:233 non-blocking: free_fit re-implements the offset-and-gain fit owned at scripts/west_measurement_validation/measure.py:239 and its rms at measure.py:126.\nFINDING scripts/west_measurement_validation/material_sensitivity.py:87 non-blocking: save() duplicates scripts/west_measurement_validation/measure.py:63 rather than importing or extending it.\nFINDING scripts/west_measurement_validation/probe_figure.py:148 non-blocking: the despine-and-no-grid loop re-implements nova/media/ink.py:171 trace_axes and bypasses the repository figure-style owner.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit/input-audit.json:1 non-blocking: the three receipt JSONs are written outside the declared write paths, which name only the fragment .html file.\nFINDING scripts/west_measurement_validation/input_audit.py:48 non-blocking: the only assertion is the jax x64 check, so nothing reddens if the coil-turn, current-difference or loop-ratio comparisons regress.",
+  "review_run_id": "r-20261201T135311777951-review-of-icm-west-input-audit-7175d968a349",
+  "reviewed_base_sha": "b0aefe67e934ad0822d9e6d0ffe951d250c9cecf",
+  "reviewed_head_sha": "7175d968a349e8fc9b2ec33f6f18b91bf008a5b3",
+  "reviewed_run_id": "r-20261201T111655316928-icm-west-input-audit",
+  "rubric": "review",
+  "scores": {
+    "durability": 4,
+    "evidence": 10,
+    "fit": 14,
+    "goal_fidelity": 17,
+    "reuse": 5,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T14:12:25.598200+00:00",
+  "total": 64
+}

@@ -53,6 +53,16 @@
       "note": "Plan v53: \u00a712 adds a second negative control, a test that the spine-bench runner's provenance string names the member's module path, which fails on the string at base.",
       "reason": "",
       "when": "2026-12-01T12:20:18.246573+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "e9e85632f7df780c728bed0de2e9aa3511bb957f",
+      "commit_basis": "edit",
+      "finding": "done_when-2",
+      "note": "Plan v53: \u00a712 states nine sites, six in source and three in tests.",
+      "reason": "",
+      "when": "2026-12-01T12:20:39.555888+00:00"
     }
   ],
   "responses": {
@@ -64,6 +74,15 @@
       "note": "Plan v53: \u00a712 adds a second negative control, a test that the spine-bench runner's provenance string names the member's module path, which fails on the string at base.",
       "reason": "",
       "when": "2026-12-01T12:20:18.246573+00:00"
+    },
+    "done_when-2": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "e9e85632f7df780c728bed0de2e9aa3511bb957f",
+      "commit_basis": "edit",
+      "note": "Plan v53: \u00a712 states nine sites, six in source and three in tests.",
+      "reason": "",
+      "when": "2026-12-01T12:20:39.555888+00:00"
     },
     "wiring-1": {
       "action": "acted",

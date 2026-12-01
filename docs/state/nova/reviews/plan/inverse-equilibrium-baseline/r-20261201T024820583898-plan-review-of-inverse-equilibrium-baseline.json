@@ -25,7 +25,30 @@
   "plan_slug": "inverse-equilibrium-baseline",
   "plan_version": 161,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "fc3653b4a09065f7655201a312eb9924c1f94570",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "fc3653b4a: s7 clause (2) now tests the generator (injected lag-one above 0.5) and states each quantity's lag-one beside the injected one with the ratio; a ratio below one half is traced to a lost correlation (repaired) or the estimator's damping (stated with its measurement). The reference reading, axis 0.432 against injected 0.6076, is quoted.",
+      "reason": "",
+      "when": "2026-12-01T03:15:07.635200+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "fc3653b4a09065f7655201a312eb9924c1f94570",
+      "commit_basis": "edit",
+      "note": "fc3653b4a: s7 clause (2) now tests the generator (injected lag-one above 0.5) and states each quantity's lag-one beside the injected one with the ratio; a ratio below one half is traced to a lost correlation (repaired) or the estimator's damping (stated with its measurement). The reference reading, axis 0.432 against injected 0.6076, is quoted.",
+      "reason": "",
+      "when": "2026-12-01T03:15:07.635200+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261201T024820583898-plan-review-of-inverse-equilibrium-baseline.json",
   "review_run_id": "r-20261201T024820583898-plan-review-of-inverse-equilibrium-baseline",
   "reviewed_blob_sha": "be8873b482fbedf7d4dd02700dbd3891243cdfa9",
   "rubric": "content",

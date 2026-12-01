@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="docs-project" content="nova">
+  <meta name="reckon-type" content="evidence">
+  <meta name="plan-slug" content="icm-graded-reassembly-bound">
+  <meta name="plan-evidence-for" content="iron-core-magnetisation">
+  <meta name="plan-verifies" content="iron-core-magnetisation#s11">
+  <title>The graded WEST operator reassembled under the near-pair rule | nova</title>
+</head>
+<body>
+<main class="plan-doc">
+  <h2 id="icm-graded-reassembly-bound-result">The graded WEST operator reassembled under the near-pair rule</h2>
+  <!-- measured-result -->
+  <p>The graded 16/80&nbsp;mm WEST operator was rebuilt at the elongated-cell
+  near-pair rule and measured against the demagnetisation energy bound
+  <code>0 &le; x<sup>T</sup>QGx &le; &mu;<sub>0</sub> x<sup>T</sup>Qx</code>
+  in the same allocation that re-read the operator it replaces. The rule cuts
+  the excess by three orders of magnitude, from
+  <strong>+2.55&eacute;&minus;2</strong> to <strong>+2.69&eacute;&minus;5</strong>,
+  and the operator is still above the bound.</p>
+  <table>
+    <thead><tr><th>graded 16/80 operator</th><th>largest quotient</th>
+    <th>excess over the bound</th><th>eigen-residual</th><th>eigen seconds</th></tr></thead>
+    <tbody>
+      <tr><td>before the near-pair rule (persisted)</td>
+      <td><strong>1.0255064121948245</strong></td><td>+2.55&eacute;&minus;2</td><td>2.9&eacute;&minus;10</td><td>141.1</td></tr>
+      <tr><td>after the near-pair rule (reassembled)</td>
+      <td><strong>1.000026863249445</strong></td><td>+2.69&eacute;&minus;5</td><td>1.3&eacute;&minus;10</td><td>1224.9</td></tr>
+    </tbody>
+  </table>
+  <p>Both readings are Lanczos quotients of the standard symmetric reduction
+  <code>S = Q<sup>&minus;1/2</sup> sym(QG) Q<sup>&minus;1/2</sup></code>, at
+  tolerance 1e&minus;10, and the metric quadratic of each returned witness is
+  1.0000000000000004 and 0.9999999999999822, so the quotient is the largest
+  metric-weighted value of the operator and not an artefact of a witness norm.</p>
+  <p>The reassembly rebuilt the same mesh: 5&thinsp;864 cells and 35&thinsp;184
+  unknowns, 9&thinsp;903&thinsp;310&thinsp;848&nbsp;bytes, with geometry digest
+  <code>13fcda09e91b7a1e07ed334b2bdb3bc0443ad2b0ca522e9ccb6bf4a4bb124910</code>
+  on both sidecars. That digest is the mesh and geometry the operator was built
+  on, not the operator file: the two operators are the same size on the same
+  mesh, and they are not the same matrix. The files first differ at byte
+  36&thinsp;451&thinsp;809 counting from one (zero-based offset
+  36&thinsp;451&thinsp;808), and they measure different quotients &mdash; the
+  operator the rule replaced returns 1.0255&hellip; and the reassembled one
+  1.00003&hellip;. The
+  reassembly ran at revision <code>93c492a8b</code> on an H200 NVL in
+  6&thinsp;053&nbsp;s, peaking at <strong>32.14&nbsp;GB</strong>
+  (29.93&nbsp;GiB) of host memory, with its largest kernel planned at a
+  39.6&nbsp;GB live device footprint, and was written under a new name so the
+  persisted operator was only ever read. Its receipt carries
+  <code>completed: false</code> because the stock driver sets that flag only on
+  its full-drive path; an assembly-only receipt never sets it.</p>
+  <p>Both operators and every reading below are persisted. The reassembled
+  operator is
+  <code>/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/linear-magnetisation/west-h200/graded-16-80-elongated-rule-operator.npy</code>,
+  sha256
+  <code>e5f795c507748697987de55d46177a395941318157e5107f9057dd6eae5823eb</code>,
+  with its two sidecars beside it. The bound, control, localise and digest
+  receipts and their logs are under
+  <code>/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/operator-bound-graded/reassembly-elongated-rule/</code>,
+  in <code>reassembled/new/</code>, <code>reassembled/old/</code>,
+  <code>reassembled/probe/</code>, <code>reassembled/digest-match.json</code>
+  and <code>logs/</code>. The operator the rule replaced is
+  <code>/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/linear-magnetisation/west-h200/graded-16-80-operator.npy</code>,
+  opened read-only by every reading here and not modified. Each number quoted
+  below is the <code>maximum</code> or <code>lift</code> field of the named
+  receipt, or a field of the named log.</p>
+  <p>The instrument was re-calibrated in the same job before either operator
+  was read: the gate shell reproduces its dense answer to
+  1.51&eacute;&minus;14 (the probe receipt&rsquo;s
+  <code>relative_difference</code> 1.5099&eacute;&minus;14), its Newton
+  identity to 3.0&eacute;&minus;16 and its seed relation to
+  1.3&eacute;&minus;14. The planted control was then run
+  on the reassembled operator: a rank-one term of 0.05 along the top direction
+  moved the quotient from 1.000026863249445 to
+  <strong>1.050026863249471</strong>, a lift of 0.050000000000026 against the
+  0.05 planted, with residual 1.2&eacute;&minus;12. The instrument still finds
+  a violation of that size on this operator, so the +2.69&eacute;&minus;5 it
+  reports is inside its resolution rather than below it.</p>
+
+  <h3 id="icm-graded-reassembly-bound-witness">Where the excess sits</h3>
+  <p>The witness was split with the owner's localisation routine, which reads
+  <code>x<sub>i</sub><sup>T</sup>(QG)<sub>ij</sub>x<sub>j</sub></code> from the
+  materialised energy matrix <code>QG</code> and normalises by
+  <code>w<sup>T</sup>QGw</code>, so the reported shares are of the energy the
+  quotient is the maximum of. The same routine was run on both operators, and the
+  split is the whole of the localisation for this operator: the region read did
+  not run. The second allocation ended after the reassembled operator&rsquo;s
+  localise step, so no <code>region-graded-16-80.json</code> exists for it, and
+  no statement in this record rests on one. These two readings ran in that
+  second allocation on a compute node at the CPU backend, because the allocation
+  that assembled the operator stopped at the first of them on a defect in this
+  module&rsquo;s numerator read; the defect is repaired, and the bound and
+  control receipts above come from the H200 allocation that assembled the
+  operator.</p>
+  <p>On the operator the rule replaced, the eight cells it enumerates carry
+  75&nbsp;% of the numerator's magnitude and share one geometry exactly: sides
+  76.15&nbsp;mm and 2.75&nbsp;mm, aspect <strong>27.67</strong>, area
+  2.10&eacute;&minus;4&nbsp;m<sup>2</sup>, with centroids stepping 76.15&nbsp;mm
+  along the strip so the chain runs lengthwise. Each carrier holds between 64
+  and 116 near atom pairs, of which six are raised above the base order of 24
+  by the elongation ladder &mdash; to rung 64 &mdash; and the rest stay at 24.
+  None reaches the ladder's spacing ceiling of 128. The facing span over separation of those pairs is
+  76.15&nbsp;mm over 2.75&nbsp;mm, <strong>27.67</strong>, which is the cell
+  aspect itself.</p>
+  <p>On the reassembled operator the witness has moved. Its eight carriers are
+  a different chain &mdash; cells 5823 to 5830 against 3861 to 3868 &mdash;
+  with sides 80.0&nbsp;mm and 7.09&nbsp;mm, aspect
+  <strong>11.28</strong>, and they carry 21&nbsp;% of the numerator between
+  them where the old carriers carried 75&nbsp;%, so the surviving energy is
+  spread over a wider region rather than concentrated on one strip. Their
+  facing span over separation is 80.0&nbsp;mm over 7.09&nbsp;mm,
+  <strong>11.28</strong>, and that ratio asks for 22.6 nodes at the rule's two
+  nodes per separation &mdash; below the base order of 24. Every near pair in
+  every carrier, 62 or 66 of them, therefore stays at the base order; none is
+  raised, and none reaches the ceiling.</p>
+  <p>The reading the shares rest on is guarded. The localisation's weight is
+  <code>QG</code>, the operator acted on by the cell metric; weighting the
+  operator's columns instead reads <code>GQ</code> and moves the energy onto
+  other cells, which is the defect the allocation that assembled the operator
+  stopped on. <code>scripts/iron_operator_bound/test_persisted.py</code>
+  recomputes the weighted operator, the per-cell energy and the cell view from
+  an independent reference, and rejects each failure separately: dropping the
+  cell gather fails two of its assertions and weighting the columns fails two
+  more, so neither can return green. It also caught a real defect in the cell
+  view while it was being written &mdash; the inverse of the state ordering
+  applied the inverse permutation, which round-trips only while a position
+  happens to be its own inverse.</p>
+  <figure>
+    <img
+      src="/nova/figures/iron-core-magnetisation/icm-graded-reassembly-bound/operator-bound.svg"
+      alt="Left: the largest metric-weighted quotient of each operator as an excess over the bound of one, on a symmetric-log axis, with the operator the rule replaced in grey at 2.55e-2, the reassembled operator in blue at 2.69e-5 and a planted control lift of 0.05 as an open square. Right: the WEST iron cross-section at the graded mesh with the eight cells carrying the reassembled witness in blue on the outboard limb."
+    />
+    <figcaption>
+      Left: each assembly&rsquo;s largest metric-weighted quotient of the
+      demagnetisation operator, drawn as its excess over the bound of one on a
+      symmetric-log axis, so a reading 2.6&nbsp;% above the bound and one
+      0.0027&nbsp;% above it are legible against the same zero. The operator the rule replaced is the grey population, the
+      reassembled operator takes the subject colour, and the planted control is
+      an open mark because it tests the instrument rather than the operator.
+      Right: the WEST iron cross-section at the graded 16/80 mesh, in grey,
+      with the eight cells carrying the reassembled operator&rsquo;s witness in
+      blue. The chain sits on the outboard limb and is made of the grading&rsquo;s
+      coarse cells, 80&nbsp;mm long by 7.1&nbsp;mm thick, not the 16&nbsp;mm
+      strips the near-pair rule was built for.
+    </figcaption>
+  </figure>
+
+  <h3 id="icm-graded-reassembly-bound-implication">What this implies for a span-scaled rule</h3>
+  <p>A rule that scales the node count by span over separation would leave the
+  residual exactly where it is, and the localisation says why: every pair that
+  carries the surviving excess has a span over separation of 11.28, so the
+  demand at two nodes per separation is 22.6 nodes, below the base order of 24
+  that all of them already take. The rule's trigger cannot fire on the pairs
+  that hold the excess, and the ceiling is nowhere near them either &mdash;
+  none of the old carriers reached it and none of the new ones comes within a
+  factor of eleven of it.</p>
+  <p>What the measurement does say is where the next attempt has to look. The
+  carriers are the grading's coarse cells, 80.0&nbsp;mm by 7.09&nbsp;mm, not
+  the 16&nbsp;mm strips the rule was built for, and they are the coarse side of
+  the 16/80 grading. A span-scaled rule that does not reach them will not close
+  this excess; closing it needs either a resolution floor above two nodes per
+  separation, so that a ratio near eleven is raised, or a
+  treatment that is not the quadrature of the coarse pair at all. Which of
+  those it needs is a measurement this evidence does not make.</p>
+</main>
+</body>
+</html>

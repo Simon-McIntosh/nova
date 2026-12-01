@@ -188,3 +188,6 @@ docs/.reckon/locks/
 !docs/figures/**/*.svg
 !docs/figures/**/parts/
 !docs/figures/**/parts/*.json
+
+# Operator reassembly and its receipts: a job writes these into the checkout.
+.reassembly/

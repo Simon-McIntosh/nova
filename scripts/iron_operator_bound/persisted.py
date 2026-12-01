@@ -126,10 +126,12 @@ def layout(count):
 
 
 def to_cells(vector, position):
-    """Return a component-major vector as (cell, 6)."""
-    cell = np.empty(len(vector))
-    cell[position] = vector
-    return cell.reshape(-1, 6)
+    """Return a component-major vector as (cell, 6).
+
+    The inverse of ``to_components``: each cell-major slot takes the entry the
+    position sends it to, so the pair of them round-trips for any cell count.
+    """
+    return np.asarray(vector)[position].reshape(-1, 6)
 
 
 def to_components(cells, position):
@@ -173,10 +175,17 @@ def cellwise(blocks, vector):
     return acted.reshape(-1, 2, 3).transpose(1, 0, 2).reshape(-1)
 
 
-def load(label, inputs):
-    """Return the persisted interaction, its mesh and its linear geometry."""
+def load(label, inputs, operator=None):
+    """Return the persisted interaction, its mesh and its linear geometry.
+
+    ``operator`` names the file to read when a mesh has more than one persisted
+    assembly, so a reassembled operator is measured beside the one it replaces
+    through the same loader and the same digest check.
+    """
     began = time.monotonic()
-    path = OPERATORS / f"{label}-operator.npy"
+    path = (
+        Path(operator) if operator is not None else OPERATORS / f"{label}-operator.npy"
+    )
     size = cell_size(label, inputs)
     interaction = iron.load_magnetisation_interaction(
         path, region=inputs["region"], cell_size=size, basis="linear"
@@ -585,9 +594,28 @@ def signed_root(blocks):
     return root, float(np.min(eigenvalues))
 
 
-def numerator_matrix(source):
-    """Return ``Q G`` materialised, the energy a witness is weighted by."""
-    return cellwise(source["metric_blocks"], source["operator"])
+def numerator_matrix(source, chunk=64):
+    """Return ``Q G`` materialised, the energy a witness is weighted by.
+
+    The metric acts on the cell's six entries, so it multiplies rows of the
+    operator and never columns: each block of six component-major rows is
+    gathered through the cell-major position and multiplied by its cell's
+    six-by-six, which keeps the result in the state's own ordering.  The rows
+    are taken a few cells at a time because the gathered block is
+    ``cells x 6 x dimension`` and the whole operator is already 9.9 GB here.
+    """
+    metric = np.asarray(source["metric_blocks"], dtype=np.float64)
+    matrix = np.asarray(source["operator"], dtype=np.float64)
+    position = np.asarray(source["position"])
+    count, width = metric.shape[0], matrix.shape[1]
+    acted = np.empty_like(matrix)
+    for begin in range(0, count, chunk):
+        stop = min(begin + chunk, count)
+        rows = position[6 * begin : 6 * stop]
+        block = np.ascontiguousarray(matrix[rows]).reshape(stop - begin, 6, width)
+        product = np.einsum("cij,cjl->cil", metric[begin:stop], block, optimize=True)
+        acted[rows] = product.reshape(-1, width)
+    return acted
 
 
 def localise(source, vector, *, share=CELL_SHARE, pairs=PAIR_COUNT, rows=PAIR_ROWS):
@@ -891,9 +919,9 @@ def write(path, row):
     print(json.dumps(scalars), flush=True)
 
 
-def record_bound(label, inputs, output, *, tolerance=1e-10):
+def record_bound(label, inputs, output, *, tolerance=1e-10, operator=None):
     """Measure one persisted operator's bound and write its receipt."""
-    source = stage(load(label, inputs))
+    source = stage(load(label, inputs, operator))
     peak = bound(source, tolerance=tolerance)
     np.save(output / f"bound-{label}-witness.npy", peak["witness"])
     row = dict(source["row"])
@@ -910,9 +938,9 @@ def record_bound(label, inputs, output, *, tolerance=1e-10):
     return source, peak
 
 
-def record_witness(label, inputs, output):
+def record_witness(label, inputs, output, operator=None):
     """Measure one operator's bound and the refusal's most negative direction."""
-    source = stage(load(label, inputs))
+    source = stage(load(label, inputs, operator))
     peak = bound(source)
     row, direction, shares = witness(source, inputs, peak)
     np.save(output / f"bound-{label}-witness.npy", peak["witness"])
@@ -922,7 +950,7 @@ def record_witness(label, inputs, output):
     return row
 
 
-def record_control(label, inputs, output, *, tolerance=1e-4):
+def record_control(label, inputs, output, *, tolerance=1e-4, operator=None):
     """Measure the bound on a deliberately perturbed copy of an operator.
 
     The perturbation is planted along the top direction the unperturbed solve
@@ -931,7 +959,7 @@ def record_control(label, inputs, output, *, tolerance=1e-4):
     would pass for any rise of the right sign, and the lift is what says the
     planted term was read at its true size.
     """
-    source = load(label, inputs)
+    source = load(label, inputs, operator)
     baseline = bound(stage(source))
     direction = np.asarray(baseline["witness"], dtype=np.float64)
     matrix = np.asarray(source["interaction"].matrix)
@@ -959,6 +987,138 @@ def record_control(label, inputs, output, *, tolerance=1e-4):
         raise SystemExit(
             f"the planted term lifted the quotient by {lift:.9f}, not {PLANT}"
         )
+    return row
+
+
+def cell_aspects(cells, selected):
+    """Return each selected cell's side lengths, aspect and area.
+
+    A cell in the thin limbs is a quadrilateral whose sides alternate across and
+    along the wall, so the longest boundary side over the shortest is the aspect
+    the near-pair rule's span/separation is read against.
+    """
+    rows = []
+    for index in selected:
+        vertices = np.asarray(cells.polygons[index], dtype=np.float64)
+        ring = np.concatenate([vertices, vertices[:1]])
+        sides = np.linalg.norm(np.diff(ring, axis=0), axis=1)
+        sides = sides[sides > 0.0]
+        body = shapely.Polygon(vertices)
+        rows.append(
+            dict(
+                cell=int(index),
+                sides_m=[float(value) for value in sides],
+                shortest_side_m=float(sides.min()),
+                longest_side_m=float(sides.max()),
+                aspect=float(sides.max() / sides.min()),
+                area_m2=float(body.area),
+                centroid_m=[float(value) for value in body.centroid.coords[0]],
+                compactness=float(4 * np.pi * body.area / body.length**2),
+            )
+        )
+    return rows
+
+
+def _cell_atoms(edge, count, cell):
+    """Return the atom columns the assembly gives one cell."""
+    rows = np.flatnonzero((np.arange(6 * count) // 3) % count == cell)
+    columns = np.unique(np.concatenate([edge[rows].indices]))
+    return columns // 2
+
+
+def edge_atom_report(source, cells, order=24):
+    """Report the near atom pairs incident to each witness-carrying cell.
+
+    The near-pair rule draws a pair's node count from the longer atom's span and
+    the segment separation between the atoms, so those are what this reads: the
+    ratio the ladder sees and the rung it selects, for every regular near pair
+    the carrying cells take part in. A pair whose ratio exceeds the ladder's top
+    rung keeps 256 nodes, which is the rule's stated limit rather than a defect
+    of this report.
+    """
+    from nova.biot import tiledassembly as tiled
+
+    geometry = source["geometry"]
+    atoms = np.asarray(geometry["atoms"], dtype=np.float64)
+    edge = geometry["edge_coefficient"].tocsr()
+    count = source["count"]
+    lengths = np.linalg.norm(atoms[:, 1] - atoms[:, 0], axis=1)
+    centres = atoms.mean(axis=1)
+    ladder_top = float(max(tiled._EDGE_ATOM_NODE_LADDER))
+    rows = []
+    for entry in cells:
+        chosen = _cell_atoms(edge, count, entry["cell"])
+        reach = np.arange(len(atoms))
+        first = np.repeat(chosen, len(reach))
+        second = np.tile(reach, len(chosen))
+        keep = first < second
+        first, second = first[keep], second[keep]
+        if not len(first):
+            continue
+        shared = (
+            np.all(atoms[first, 0] == atoms[second, 0], axis=1)
+            | np.all(atoms[first, 0] == atoms[second, 1], axis=1)
+            | np.all(atoms[first, 1] == atoms[second, 0], axis=1)
+            | np.all(atoms[first, 1] == atoms[second, 1], axis=1)
+        )
+        near = np.linalg.norm(centres[first] - centres[second], axis=1) < 3 * (
+            lengths[first] + lengths[second]
+        )
+        regular = near & ~shared
+        first, second = first[regular], second[regular]
+        separation = tiled._segment_separation(
+            atoms[first, 0], atoms[first, 1], atoms[second, 0], atoms[second, 1]
+        )
+        span = np.maximum(lengths[first], lengths[second])
+        positive = separation > 0.0
+        ratio = np.full(len(first), np.inf)
+        ratio[positive] = span[positive] / separation[positive]
+        rung = tiled._near_edge_nodes(order, span, separation)
+        top = int(np.argmax(np.where(np.isfinite(ratio), ratio, np.inf)))
+        values, tallies = np.unique(rung, return_counts=True)
+        rows.append(
+            dict(
+                cell=int(entry["cell"]),
+                near_pairs=int(len(first)),
+                coincident_pairs=int(np.count_nonzero(~positive)),
+                max_ratio=float(ratio[top])
+                if np.isfinite(ratio).any()
+                else float("inf"),
+                max_ratio_span_m=float(span[top]),
+                max_ratio_separation_m=float(separation[top]),
+                max_ratio_rung=int(rung[top]),
+                rung_counts={
+                    int(v): int(c) for v, c in zip(values, tallies, strict=True)
+                },
+                raised_pairs=int(np.count_nonzero(rung > order)),
+                ceiling_pairs=int(np.count_nonzero(rung >= ladder_top)),
+                spacing_ceiling_ratio=float(ladder_top / tiled._EDGE_ATOM_RESOLUTION),
+            )
+        )
+    return dict(order=order, ladder_top_nodes=ladder_top, cells=rows)
+
+
+def record_localise(label, inputs, output, *, tolerance=1e-10, operator=None):
+    """Localise the bound witness and report the near pairs it sits on."""
+    source = stage(load(label, inputs, operator))
+    peak = bound(source, tolerance=tolerance)
+    split = localise(source, peak["witness"])
+    carrying = [entry["cell"] for entry in split["cells"]]
+    row = dict(source["row"])
+    row.update(
+        method="lanczos-standard-symmetric",
+        maximum=peak["quotient"],
+        rayleigh=peak["rayleigh"],
+        eigen_residual=peak["residual"],
+        eigen_seconds=peak["seconds"],
+        metric_quadratic=peak["metric_quadratic"],
+        eigen_tolerance=tolerance,
+        localisation=split,
+        carrying=cell_aspects(source["cells"], carrying),
+        pairs=edge_atom_report(source, split["cells"]),
+    )
+    np.save(output / f"localise-{label}-witness.npy", peak["witness"])
+    write(output / f"localise-{label}.json", row)
     return row
 
 
@@ -1098,13 +1258,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--mode",
-        choices=("bound", "witness", "control", "check", "region", "provenance"),
+        choices=(
+            "bound",
+            "witness",
+            "control",
+            "check",
+            "region",
+            "localise",
+            "provenance",
+        ),
         required=True,
     )
     parser.add_argument("--label", choices=tuple(LABELS))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--tolerance", type=float, default=1e-10)
     parser.add_argument("--mutate", choices=tuple(CHECK_TOLERANCE))
+    parser.add_argument(
+        "--operator",
+        type=Path,
+        help="persisted operator to read instead of the label's nominal file",
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     if args.mode == "check":
@@ -1128,16 +1301,30 @@ def main():
 
     inputs = west_inputs()
     if args.mode == "bound":
-        record_bound(args.label, inputs, args.output, tolerance=args.tolerance)
+        record_bound(
+            args.label,
+            inputs,
+            args.output,
+            tolerance=args.tolerance,
+            operator=args.operator,
+        )
     elif args.mode == "witness":
-        record_witness(args.label, inputs, args.output)
+        record_witness(args.label, inputs, args.output, operator=args.operator)
+    elif args.mode == "localise":
+        record_localise(
+            args.label,
+            inputs,
+            args.output,
+            tolerance=args.tolerance,
+            operator=args.operator,
+        )
     elif args.mode == "region":
         write(
             args.output / f"region-{args.label}.json",
             region_record(args.label, inputs, args.output),
         )
     else:
-        record_control(args.label, inputs, args.output)
+        record_control(args.label, inputs, args.output, operator=args.operator)
 
 
 if __name__ == "__main__":

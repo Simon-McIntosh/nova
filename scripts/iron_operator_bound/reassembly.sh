@@ -1,0 +1,117 @@
+#!/bin/bash
+# Reassemble the graded WEST interaction at the near-pair rule and measure the
+# demagnetisation bound on it beside the operator it replaces, in one job.
+#
+# usage: sbatch scripts/iron_operator_bound/reassembly.sh <checkout> <revision> <blob>
+#   <checkout>  the worktree to run from; it must already hold <revision>
+#   <revision>  the revision the run is stamped with
+#   <blob>      the git blob of scripts/west_iron_linear/measure.py at it
+#
+# The task re-enters the worker fence, so the operator and every receipt land
+# inside the checkout under .reassembly/. Shared evidence storage is read-only
+# under the fence; the checkout is writable and on the same filesystem, and the
+# operator is published from here to the evidence root afterwards. The operator
+# the reassembly is compared with is only ever read.
+set -u
+tree=$1
+revision=$2
+blob=$3
+python=/home/ITER/mcintos/Code/nova/.venv/bin/python
+evidence=/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation
+prior=$evidence/linear-magnetisation/west-h200
+root=$tree/.reassembly
+new=$root/operator
+out=$root/reassembled
+logs=$root/logs
+
+mkdir -p "$new" "$out/old" "$out/new" "$out/probe" "$logs" || exit 3
+probe=$root/writable-probe
+: > "$probe" || { echo "# $root is not writable"; exit 3; }
+rm -f "$probe"
+
+export TMPDIR=/tmp PYTHONPATH="$tree"
+unset UV_NO_SYNC UV_RUN_RECURSION_DEPTH
+export JAX_PLATFORMS=cuda XLA_PYTHON_CLIENT_PREALLOCATE=false
+export XLA_FLAGS=--xla_gpu_autotune_level=0 OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4
+# Home is read-only under the worker fence, so every cache a library would keep
+# there is redirected into the checkout.
+export NOVA_COMPILATION_CACHE_ROOT=$root/jax-cache
+export MPLCONFIGDIR=$root/matplotlib
+mkdir -p "$NOVA_COMPILATION_CACHE_ROOT" "$MPLCONFIGDIR"
+
+cd "$tree" || exit 4
+echo "# tree $tree"
+echo "# revision $(git rev-parse HEAD)"
+echo "# cwd $(pwd -P)"
+echo "# prior $prior"
+echo "# new $new"
+echo "# out $out"
+echo "# python $("$python" -V 2>&1)"
+"$python" -c 'import nova.biot.magnetisation as m; print("# imported", m.__file__)'
+
+step() {
+    name=$1
+    shift
+    "$python" "$@" > "$logs/$name.log" 2>&1
+    code=$?
+    echo "$name EXIT=$code"
+    if [ "$code" -ne 0 ]; then
+        tail -n 40 "$logs/$name.log"
+        exit "$code"
+    fi
+}
+
+# The instrument reproduces the owner's dense answer on the gate shell before
+# any operator is read, so a broken instrument fails here rather than later.
+step check scripts/iron_operator_bound/persisted.py \
+    --mode check --output "$out/probe"
+
+# The reassembly: same mesh, same geometry digest, the near-pair rule at main.
+step assemble scripts/west_iron_linear/measure.py --mesh graded-16-80 \
+    --assemble-only --revision "$revision" --blob "$blob" --output "$new"
+
+"$python" - "$new" "$prior" "$out" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+new, prior, out = (Path(argument) for argument in sys.argv[1:])
+side = json.loads((new / "graded-16-80-operator.json").read_text())
+old = json.loads((prior / "graded-16-80-operator.json").read_text())
+row = {
+    "reassembled": str(new / "graded-16-80-operator.npy"),
+    "prior": str(prior / "graded-16-80-operator.npy"),
+    "reassembled_bytes": (new / "graded-16-80-operator.npy").stat().st_size,
+    "prior_bytes": (prior / "graded-16-80-operator.npy").stat().st_size,
+    "reassembled_digest": side["geometry_digest"],
+    "prior_digest": old["geometry_digest"],
+    "digest_match": side["geometry_digest"] == old["geometry_digest"],
+}
+(out / "digest-match.json").write_text(json.dumps(row, indent=1) + "\n")
+print(json.dumps(row))
+assert row["digest_match"], "the reassembly rebuilt a different mesh"
+PY
+digest_code=$?
+echo "digest EXIT=$digest_code"
+[ "$digest_code" -eq 0 ] || exit 1
+
+graded=$new/graded-16-80-operator.npy
+# The old operator is re-read in this job so both readings share one device and
+# one instrument: a moved number is the rule's, not the machine's.
+step bound-old scripts/iron_operator_bound/persisted.py \
+    --mode bound --label graded-16-80 --output "$out/old"
+step bound-new scripts/iron_operator_bound/persisted.py \
+    --mode bound --label graded-16-80 --operator "$graded" --output "$out/new"
+step control-new scripts/iron_operator_bound/persisted.py \
+    --mode control --label graded-16-80 --operator "$graded" --output "$out/new"
+step localise-old scripts/iron_operator_bound/persisted.py \
+    --mode localise --label graded-16-80 --output "$out/old"
+step localise-new scripts/iron_operator_bound/persisted.py \
+    --mode localise --label graded-16-80 --operator "$graded" --output "$out/new"
+step witness-new scripts/iron_operator_bound/persisted.py \
+    --mode witness --label graded-16-80 --operator "$graded" --output "$out/new"
+step region-new scripts/iron_operator_bound/persisted.py \
+    --mode region --operator "$graded" --label graded-16-80 --output "$out/new"
+
+printf '# commands\n' > "$logs/commands.txt"
+echo "EXIT=0"

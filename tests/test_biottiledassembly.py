@@ -176,9 +176,11 @@ _STRIP_LENGTH = 0.6096
 # measured and is outside what this test asserts.
 # The sweeps are numerical measurements (each case costs a solve pair of 19 to
 # 120 s), so every case carries the slow marker except the four-column
-# aspect-12 one.  That case runs in the default lane and fails on the
-# constant-2 rule, which asks for the base order at that elongation, so the
-# default lane guards the span-scaled count rather than only the ladder.
+# aspect-12 one.  That case uses a two-row strip, which keeps the cell aspect
+# and the breach at a third of the eight-row assembly cost, and it runs in the
+# default lane: it fails on the constant-2 rule, which asks for the base order
+# at that elongation, so the default lane guards the span-scaled count rather
+# than only the ladder.
 _SINGLE_COLUMN_ALONG = (
     pytest.param(8, marks=pytest.mark.slow),
     pytest.param(4, marks=pytest.mark.slow),
@@ -208,18 +210,20 @@ def elongated_strip(along=8):
     return _mesh(region, field)
 
 
-def four_column_strip(aspect):
-    """Return the wide strip family, four cells across by eight along.
+def four_column_strip(aspect, rows=8):
+    """Return the wide strip family, four cells across by ``rows`` along.
 
     Each cell is one strip width across and ``aspect`` widths tall, so the
     measured cell aspect is the argument.  This is the family on which the
-    ladder's quotient reaches the bound from above as the aspect grows.
+    ladder's quotient reaches the bound from above as the aspect grows.  A
+    shorter strip keeps the cell aspect and the breach while assembling faster
+    than the eight-row family, which is what the default lane needs.
     """
     shapely = pytest.importorskip("shapely")
     from nova.biot.magnetisation import CellSizeField, _mesh
 
     dz = _STRIP_WIDTH * aspect
-    region = shapely.box(4.9, 0.0, 4.9 + 4 * _STRIP_WIDTH, 8 * dz)
+    region = shapely.box(4.9, 0.0, 4.9 + 4 * _STRIP_WIDTH, rows * dz)
     field = CellSizeField(lambda radial: _STRIP_WIDTH, lambda vertical: dz)
     return _mesh(region, field)
 
@@ -314,18 +318,19 @@ def test_the_span_rule_holds_the_bound_at_four_column_aspect_12(monkeypatch):
     A four-column strip whose cells are twelve separations long asks the
     constant-2 rule for twenty-four nodes, the base order, so no near pair is
     raised and the operator reads above the demagnetisation bound.  The
-    span-scaled count asks for more than thirty-two and reads the converged
-    margin below the bound.  This case carries no slow marker because it is the
-    one that fails on the constant-2 rule alone.
+    span-scaled count asks for 38 nodes, taking the 48-node rung, and reads the
+    converged margin below the bound.  Two rows keep the cell aspect and the breach at a third
+    of the eight-row assembly cost, and the case carries no slow marker because
+    it is the one that fails on the constant-2 rule alone.
     """
     import shapely
 
     from nova.biot import tiledassembly
 
     aspect = 12.0
-    cells = four_column_strip(aspect)
+    cells = four_column_strip(aspect, rows=2)
     bodies = [shapely.Polygon(polygon) for polygon in cells.polygons]
-    assert len(bodies) >= 32
+    assert len(bodies) >= 8
     measured = [
         max(body.bounds[2] - body.bounds[0], body.bounds[3] - body.bounds[1])
         / min(body.bounds[2] - body.bounds[0], body.bounds[3] - body.bounds[1])

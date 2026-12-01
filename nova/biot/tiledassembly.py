@@ -1612,22 +1612,23 @@ def _write_tile(bounds):
 SECTION_BLOCK_TILE = 64
 
 
-def section_flux_block(
+def section_component_block(
     target_r: np.ndarray,
     target_z: np.ndarray,
     sections: list[np.ndarray],
     *,
+    components: tuple[str, ...] = COMPONENTS,
     tile_target: int = SECTION_BLOCK_TILE,
     tile_source: int = SECTION_BLOCK_TILE,
     precision: Precision | str = Precision.DOUBLE,
-) -> np.ndarray:
-    """Return per-ampere flux for every (target, section) pair, in memory.
+) -> tuple[dict[str, np.ndarray], int]:
+    """Return per-ampere field blocks for every (target, section) pair.
 
     :func:`assemble` streams a whole operator to a store, which is the right
     shape for a build too large to hold. A response matrix over a few thousand
     targets and a few hundred sections is not, and the caller wants the block
-    itself: this returns ``(target, section)`` flux [Wb/A] through the same
-    traced kernel, one compile for the build.
+    itself: this returns one ``(target, section)`` matrix per requested
+    component through the same traced kernel, one compile for the build.
 
     It exists so a response build stops calling
     :func:`nova.biot.polygon.polygon_greens` once per section. That host kernel
@@ -1636,11 +1637,19 @@ def section_flux_block(
     sections and 1126 targets, this path is 369 times the host kernel on the
     steady launch and 221 times once its single compile is paid, agreeing to
     1.7e-16 absolute against a peak element of 1.0e-05.
+
+    A single launch returns every component, so asking for the radial and
+    vertical blocks beside the flux costs one kernel evaluation rather than
+    three; ``kernel_evaluations`` counts the launches actually made.
     """
     import jax
 
     from nova.biot.polygon import pad_batch
 
+    requested = tuple(components)
+    unknown = [name for name in requested if name not in COMPONENTS]
+    if unknown:
+        raise ValueError(f"unknown field components {unknown}, not in {COMPONENTS}")
     edge, weight, norm = pad_batch(sections)
     n_target = int(np.size(target_r))
     n_source = len(sections)
@@ -1662,8 +1671,11 @@ def section_flux_block(
     )
     radial = np.ascontiguousarray(np.asarray(target_r, dtype=np.float64).reshape(-1))
     vertical = np.ascontiguousarray(np.asarray(target_z, dtype=np.float64).reshape(-1))
-    block = np.empty((n_target, n_source), dtype=np.float64)
+    blocks = {
+        name: np.empty((n_target, n_source), dtype=np.float64) for name in requested
+    }
     executable = None
+    kernel_evaluations = 0
     for target_slice, source_slice in plan.tiles(n_target, n_source):
         prepared = evaluator.prepare(
             radial[target_slice],
@@ -1675,13 +1687,40 @@ def section_flux_block(
         if executable is None:
             executable = evaluator.compile(prepared)
         rows = evaluator.launch(prepared, executable)
+        kernel_evaluations += 1
         jax.block_until_ready(rows)
-        block[target_slice, source_slice] = evaluator.materialize(
+        materialized = evaluator.materialize(
             rows,
             target_slice.stop - target_slice.start,
             source_slice.stop - source_slice.start,
-        )[0]
-    return block
+        )
+        for name in requested:
+            blocks[name][target_slice, source_slice] = materialized[
+                COMPONENTS.index(name)
+            ]
+    return blocks, kernel_evaluations
+
+
+def section_flux_block(
+    target_r: np.ndarray,
+    target_z: np.ndarray,
+    sections: list[np.ndarray],
+    *,
+    tile_target: int = SECTION_BLOCK_TILE,
+    tile_source: int = SECTION_BLOCK_TILE,
+    precision: Precision | str = Precision.DOUBLE,
+) -> np.ndarray:
+    """Return per-ampere flux for every (target, section) pair, in memory."""
+    blocks, _evaluations = section_component_block(
+        target_r,
+        target_z,
+        sections,
+        components=("Psi",),
+        tile_target=tile_target,
+        tile_source=tile_source,
+        precision=precision,
+    )
+    return blocks["Psi"]
 
 
 def assemble(

@@ -69,6 +69,16 @@
       "note": "1901ee7ce: s4's opening paragraph now names widths 16 and 32, matching its gate.",
       "reason": "",
       "when": "2026-12-01T05:20:14.714521+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "1901ee7cedb9a40c74dcd656a05866ea79692342",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "1901ee7ce: s12's change may now come from what s10's per-pass update and misfit histories show limits the stored cases, s11's mode or another; the factor-of-two pass gate is kept.",
+      "reason": "",
+      "when": "2026-12-01T05:20:39.875279+00:00"
     }
   ],
   "responses": {
@@ -80,6 +90,15 @@
       "note": "1901ee7ce: s4's opening paragraph now names widths 16 and 32, matching its gate.",
       "reason": "",
       "when": "2026-12-01T05:20:14.714521+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "1901ee7cedb9a40c74dcd656a05866ea79692342",
+      "commit_basis": "edit",
+      "note": "1901ee7ce: s12's change may now come from what s10's per-pass update and misfit histories show limits the stored cases, s11's mode or another; the factor-of-two pass gate is kept.",
+      "reason": "",
+      "when": "2026-12-01T05:20:39.875279+00:00"
     },
     "wiring-1": {
       "action": "acted",

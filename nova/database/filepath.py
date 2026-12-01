@@ -58,6 +58,17 @@ def operand_cache_root() -> Path:
     return _env_root("NOVA_OPERAND_CACHE", OPERAND_CACHE_ROOT)
 
 
+def machine_cache_root() -> Path:
+    """Return the shared root of the fixture machine-cache store.
+
+    A launch reads it through ``dirname="machine_cache.nova"``, whose resolved
+    path is ``<root>/nova/<version>``. Setting ``NOVA_MACHINE_CACHE_ROOT``
+    moves the store for an isolated cold build; it is the only supported way to
+    move it, so an unrelated ``XDG_DATA_HOME`` cannot silently hide the store.
+    """
+    return _env_root("NOVA_MACHINE_CACHE_ROOT", MACHINE_CACHE_ROOT)
+
+
 MAST_DATA_ROOT = Path("/work/projects/imas_gpu/mast")
 """Default shared root of the MAST IMAS stores.
 
@@ -77,6 +88,17 @@ DERIVED_CACHE_ROOT = Path.home() / ".cache" / "nova-mast"
 """Default root of nova's derived MAST caches (misfit hunt, vacuum signatures).
 
 ``NOVA_CACHE_ROOT`` overrides the root.
+"""
+
+MACHINE_CACHE_ROOT = Path.home() / ".local" / "share"
+"""Default parent of the shared fixture machine-cache store.
+
+The fixture machine is built once and read by every later launch, so the store
+must sit at one stable path. It is pinned here rather than resolved through
+``XDG_DATA_HOME`` because a launch that scopes that variable to its own run
+directory relocates the whole store and misses every group a previous launch
+wrote. ``NOVA_MACHINE_CACHE_ROOT`` overrides the root, so an isolated cold build
+or a unit test can point at its own store without moving the shared one.
 """
 
 LABELLER_SESSION_ROOT = Path("/work/projects/imas_gpu/nova/labeller_sessions/76906a29")
@@ -565,6 +587,8 @@ class FilePath:
                 return get_appdir(path)
             case ["site", "config" | "data"]:
                 return get_appdir(path)
+            case ["machine", "cache"]:
+                return str(machine_cache_root())
             case _:
                 raise ValueError(f"unable to resolve absolute path {path}")
 

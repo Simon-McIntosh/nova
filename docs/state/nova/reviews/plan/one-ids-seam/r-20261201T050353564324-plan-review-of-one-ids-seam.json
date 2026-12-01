@@ -1,0 +1,66 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T05:16:33.408Z",
+  "dispatched_at": "2026-12-01T05:04:39Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/one-ids-seam.html:85",
+      "id": "done_when-1",
+      "reason": "the tolerance is the node's gate, so leaving it at exact bits where the plan's own sibling section admits a reorder either blocks the node or pushes it to weaken the check without authority.",
+      "text": "\u00a73 requires \"every array the forward solve consumes is bit-identical to the array the base revision builds\", and \u00a74:95 repeats it for DIII-D, while \u00a78:131 concedes that the generic read path may reorder a sum and therefore allows 1e-12 relative for the same class of comparison; a node meeting \u00a73 through the generic readers cannot satisfy both, and the clause gives no fallback",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:125",
+      "id": "done_when-2",
+      "reason": "a node cannot show an unnamed set kept its magnitudes, so the clause is either skipped or satisfied on whatever rows the node happens to run, and the sign flip it exists to catch goes unchecked.",
+      "text": "\u00a77's second clause measures \"the certified forward-solve rows and the analytic oracles\" without naming where that set lives, how many rows it holds, or a command that enumerates it; \"certified\" is a property of a sub-solve in nova/equilibrium/drive_continuation.py:87, not a committed artifact of rows",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:26",
+      "id": "wiring-1",
+      "reason": "\u00a74 has landed, the extra edge costs at most one re-run of the record regeneration, and no node is sent down a path it cannot complete.",
+      "text": "s10 declares only one-ids-seam#s2, yet its premise (\"After \u00a72 and \u00a74 it still lists nova/imas/magnetics.py and six moved DIII-D modules\", :139) and its record regeneration are both read from \u00a74's landed tree, so a \u00a710 node released on \u00a72 alone regenerates a record that \u00a74's state is not in",
+      "type": "wiring",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "8f52c0e5c390a71278c7cf40aff98d9157a55708",
+  "plan_fingerprint": "cfe16d69f32870a51557b34bd21afeef0e6a7d92bdff290be9e9afaf2212cbfc",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 40,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T050353564324-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "c63c950bcfbf3ef2a65fddea44a7a1d47f9b15a0",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 every cited path was opened and resolves: scripts/imas_seam_census.py, tests/test_imas_seam_census.py, tests/test_flux_function_sign.py (with the strict xfail at :142 and the named test at :156), nova/equilibrium/convention.py, nova/io/ingest.py, nova/io/signalstore.py, nova/io/sourcemap.py, nova/imas/dataset.py, docs/research/imas-seam-census.html, docs/evidence/contour-tree-topology-authority/reuse-map.md, the five solver packages, packages/nova-cocos, packages/nova-ingest, and both evidence fragments (extensionless hrefs resolve as .html); the imas-alambic site resolves in the imas-ambix checkout as the plan states.",
+    "done_when": "a finding \u2014 every implementable section names a failing negative control (s2 scratch-module import, s3/s4/s8 perturbed coil turn, s5 unconverted DD3 entry refusal, s6 planted non-generic import and negated \u03c8, s7 producer on the old sign, s9 reader returning zero for an absent uncertainty, s10 planted nova.imas.magnetics import), but two clauses are not measurable as written: \u00a73/\u00a74 require bit-identical arrays from a read path \u00a78 itself concedes may reorder a sum, and \u00a77 clause 2 measures unnamed \"certified forward-solve rows\".",
+    "evidence_paths": "pass \u2014 the records land on durable repository paths (docs/research/imas-seam-census.html, docs/evidence/fragments/one-ids-seam/, docs/evidence/fragments/dd-cocos-ingest/) and no section names a scratchpad or node-local temporary path.",
+    "naming": "pass \u2014 no plan label, stage name, ticket number or version tag reaches a code symbol or comment; the identifiers the plan names (imas_seam_census, test_flux_function_sign, toroidal_current_density) are named by what they do, and the one version-shaped token (cocos_17) names the convention, not a plan.",
+    "reasoning": "pass \u2014 the root causes match the cited evidence. convention.py:88 computes -2\u03c0(R p\u2032 + FF\u2032/(\u03bc0 R)) with p\u2032 documented as \u2212dp/d\u03a6 and SIGMA_BP bound to CONVENTION at :81, map_extraction.py:283 publishes -coefficients[0]/TOTAL_FLUX_FACTOR, and the cited record flux-function-sign states the same anti-parallel finding; \u00a710's five claims each reproduce (DIII-D source is a one-element tuple at scripts/imas_seam_census.py:94-98, both destination assertions compare against CLASS_DESTINATION at tests/test_imas_seam_census.py:62 and :75, the record still carries rows for nova/imas/magnetics.py at :77 and :301 while the file is deleted, and DELETED_MODULE_STEMS omits \"magnetics\"); \u00a75's counts check out (11 nova modules, 13 test files, 5 benchmarks, plus the census scanner = the 30 import sites found, sample.py:22 defaults to 3.39.0, and both io modules derive COCOS through sourcemap); the DINA 105014/1 and 105013/1 refusal \u00a75 carries as existing behaviour is real (tests/test_plasma_source.py:148), and the inverse solve \u00a76 names exists (nova/equilibrium/shape_inverse.py:1201). No section prescribes a code path, step sequence, formula or function to implement.",
+    "single_goal": "pass \u2014 each section names one deliverable (s3 the MAST move, s4 the DIII-D move, s5 one convention on DDv4, s6 the solver-side seam, s7 the flux-function sign at its owner, s8 the four analysis modules, s9 optional quantities, s10 the census record and its guard), and \u00a73 states explicitly that it may be split along the census's groups rather than carrying them as one node.",
+    "wiring": "a finding \u2014 s3's and s9's edges, s8's both clauses (s1 and the quantities s9 writes), s6's on s5 and s7, and s10's on s2 all resolve and match the text; the one missing edge is s10 on s4, whose landed DIII-D moves its premise and record regeneration read."
+  },
+  "section_digests": {
+    "_document": "101021aa122751828c18fa088fbbb6e3b11f0c0b3633ba15242626c00d96bd6c",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s10": "91db4db09de52b45517b88ba44e5d3c09a4ec9c641e20d9b2b3f23a24cc7da73",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "00905fa1fb02dba8f9c83a6b37931e56d516bdd3107dc5c83382e2b4ed4c0aa4",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "986ca69d74383873e3402841b500831467f301fad587865585f317161507ce91",
+    "s6": "c39d077d65f73eb7e3c8fc34f81b587e78414e5983a2942b9bc16b466d797688",
+    "s7": "6a8c77fd0d15f2e2d71cf84a3793edd39534c483999e75048a280a4309f367c8",
+    "s8": "4f7e6e56c3f8b4d102529bf1b3e9dec57c64293b766e0760bcc4312757a04b1b",
+    "s9": "de8fc0dbb84d65e02cc3d6c128567bc5dbae00e7990accb68ecc1f158a6c14d3"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T05:18:47.213025+00:00",
+  "total": null
+}

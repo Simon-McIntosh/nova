@@ -25,7 +25,30 @@
   "plan_slug": "inverse-equilibrium-baseline",
   "plan_version": 171,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "6943e6a450bb51e0534ad17776382ad1988d1246",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "6943e6a45: s4's parenthetical now states the limit as the 104.9 GiB the forward plan measured the device leaving the batched solve, not raw capacity.",
+      "reason": "",
+      "when": "2026-12-01T05:41:24.410683+00:00"
+    }
+  ],
+  "responses": {
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "6943e6a450bb51e0534ad17776382ad1988d1246",
+      "commit_basis": "edit",
+      "note": "6943e6a45: s4's parenthetical now states the limit as the 104.9 GiB the forward plan measured the device leaving the batched solve, not raw capacity.",
+      "reason": "",
+      "when": "2026-12-01T05:41:24.410683+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261201T052154955190-plan-review-of-inverse-equilibrium-baseline.json",
   "review_run_id": "r-20261201T052154955190-plan-review-of-inverse-equilibrium-baseline",
   "reviewed_blob_sha": "61732205024de2d527cfcfbdbdded4a78da274ce",
   "rubric": "content",

@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "nova/imas/mast_geometry.py:_author_fitted_turns -> nova/imas/entry_quantities.py:156 write_turn_uncertainty, reached from author_refined_ids and nova/scripts/mast_machine_artifact.py publish_refined_artifact",
+    "nova/imas/mast_solve_input_ids.py:fill_solve_inputs -> _write_correction_quantities -> entry_quantities.py write_channel_validity, write_dispositions, write_acquisition_scales, write_sources"
+  ],
+  "completed_at": "2026-12-01T04:10:23.940Z",
+  "dispatched_at": "2026-12-01T03:42:17Z",
+  "findings": [
+    {
+      "file": "nova/imas/entry_quantities.py",
+      "line": "88",
+      "severity": "non-blocking",
+      "text": "EntrySource re-implements the provenance-record capability owned by SignalProvenance (nova/imas/mast_vacuum_cohort.py:295): both carry store, shot, group and group_identity and a canonical dict form (as_record vs as_dict), and _write_correction_quantities builds an EntrySource field by field from SignalProvenance rows instead of extending or wrapping that owner, so the two schemas can drift."
+    },
+    {
+      "file": "tests/test_entry_quantities.py",
+      "line": "289",
+      "severity": "non-blocking",
+      "text": "The reference-shot corrections test asserts 'set(recorded) <= set(payload)', a subset, while its docstring claims 'Every corrected channel reaches the entry'; a writer that dropped channels would still pass as long as it wrote some and each recorded word matched, so the claim of no lost channel is not asserted (measure.json records 99 of 99, but the test does not require it)."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T031722120775-review-of-one-ids-seam-s9-062932c0c815",
+  "reviewed_base_sha": "629496bedb5000be9cc34880df9dc59921c68b6e",
+  "reviewed_head_sha": "062932c0c8155e0c17fd7c1b7b8df75839410dd0",
+  "reviewed_run_id": "r-20261130T035512249827-one-ids-seam-s9",
+  "rubric": "",
+  "scores": {
+    "durability": 17,
+    "evidence": 18,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T04:12:24.044008+00:00",
+  "total": 94,
+  "verdicts": {
+    "call_sites": "The only production callers are the two write paths named above; no production consumer reads the new readers yet, so they are exercised by tests/test_entry_quantities.py alone.",
+    "diff": "Read commit by commit against 629496bed: 66281eac4 adds entry_quantities.py (374 lines), the two authoring writers, authored_turn_uncertainties, tests/test_entry_quantities.py and the fragment; e90a4cd27 regroups read_turn_uncertainties' intervals by value instead of id() and adds the multi-element regression test; 062932c0c replaces the self-contained zero reader with a genuine control on the production reader and corrects the fragment.",
+    "done_when": "The done_when's measures are asserted by tests/test_entry_quantities.py:237-246 (MAST intervals equal to the payload), :281-300 (reference-shot corrections equal to the payload), :349-364 (DIII-D and a bare entry report each quantity absent) and :371 (the zero-returning-reader control runs the real absence test in its own process and requires its nonzero exit); logs/after_suite.log records 234 passed at the head and logs/focused_gate.log 108 passed with EXIT=0.",
+    "goal": "The node goal is to carry the MAST fitted turn intervals and the corrected solve-input payload into their Data Dictionary fields and read them back, absent when a source measured none; nova/imas/entry_quantities.py:156-212 writes the interval into the element error bounds, nova/imas/mast_solve_input_ids.py:252-306 writes dispositions into the validity flags and the exact records into ids_properties provenance, and every reader returns the payload value or None.",
+    "manifest": "Read; it records status complete, commits 66281eac4/e90a4cd27/062932c0c, a baseline arm of 1 failed/218 passed at 629496bed with the single failure attributed to a stale pin already stale at base, an after arm of 234 passed/EXIT=0, and a negative_control.log showing '1 failed' with 'assert {p1_lower: 0.0} is None' plus EXIT=0 on the restored run.",
+    "write_paths": "The dispatch record's node write_paths is empty and the declared source path named only nova/imas/entry_quantities.py, yet the diff touches mast_geometry.py, mast_solve_input_ids.py, mast_fitted_parameters.py and two test files; every one of them is what section 9's done_when requires, and the only file the goal does not imply is tests/test_mast_vacuum_refinement.py:72, a disclosed update of a pin that was already stale at the base revision."
+  }
+}

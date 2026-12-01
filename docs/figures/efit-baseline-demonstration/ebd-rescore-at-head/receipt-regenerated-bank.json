@@ -1,0 +1,848 @@
+{
+  "artifact": "fixed-cohort EFIT baseline demonstration score",
+  "contract": "banked-inclusive-three-gate-contract",
+  "diiid": {
+    "declared_row_count": 5,
+    "rows": [
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.008932295297471016,
+        "comparison_failures": [],
+        "converged": false,
+        "finite": true,
+        "identity": {
+          "frame": 179,
+          "shot": "d3d_shot_00000c4a7b.parquet"
+        },
+        "saddle_distance_m": 0.013890953627546337,
+        "terminal_residual": 0.00015265370036428796
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": true,
+        "finite": true,
+        "identity": {
+          "frame": 44,
+          "shot": "d3d_shot_0003ff34e7.parquet"
+        },
+        "saddle_distance_m": 0.4643909881018086,
+        "terminal_residual": 8.465386334067015e-11
+      },
+      {
+        "class_agreement": null,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "solve_exception_before_geometry"
+        ],
+        "converged": false,
+        "finite": false,
+        "identity": {
+          "frame": 144,
+          "shot": "d3d_shot_001554e054.parquet"
+        },
+        "saddle_distance_m": null,
+        "terminal_residual": null
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.008643875295477771,
+        "comparison_failures": [],
+        "converged": false,
+        "finite": true,
+        "identity": {
+          "frame": 146,
+          "shot": "d3d_shot_002495e835.parquet"
+        },
+        "saddle_distance_m": 0.02461960705692207,
+        "terminal_residual": 0.0002471010342651418
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": false,
+        "finite": true,
+        "identity": {
+          "frame": 137,
+          "shot": "d3d_shot_0040ca9bdc.parquet"
+        },
+        "saddle_distance_m": 0.01900922443223472,
+        "terminal_residual": 0.0004298867763992886
+      }
+    ]
+  },
+  "gates": {
+    "closed_boundary_symmetric_rms": {
+      "contributing_rows": [
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "eligible_converged_class_agreement",
+          "value": 0.03530509821798309
+        }
+      ],
+      "excluded_rows": [
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "non_converged;comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "non_converged;comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "non_converged;comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "frame": 179,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_00000c4a7b.parquet"
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "frame": 44,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_0003ff34e7.parquet"
+          },
+          "reason": "comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "frame": 144,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_001554e054.parquet"
+          },
+          "reason": "class_agreement_unavailable;non_converged;non_finite_receipt;comparison_operand_failure:solve_exception_before_geometry;closed_boundary_rms_unavailable",
+          "value": null
+        },
+        {
+          "identity": {
+            "frame": 146,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_002495e835.parquet"
+          },
+          "reason": "non_converged",
+          "value": null
+        },
+        {
+          "identity": {
+            "frame": 137,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_0040ca9bdc.parquet"
+          },
+          "reason": "non_converged;comparison_operand_failure:missing_predicted_closed_boundary;closed_boundary_rms_unavailable",
+          "value": null
+        }
+      ],
+      "measured": {
+        "declared_denominator": 17,
+        "eligible_row_count": 1,
+        "worst_closed_boundary_symmetric_rms_m": 0.03530509821798309
+      },
+      "passes": false,
+      "threshold": {
+        "maximum_inclusive_m": 0.55
+      }
+    },
+    "declared_row_saddle_distance": {
+      "contributing_rows": [
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.027382388009121305
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.025652621664522493
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.03411579100469764
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.03371945737973678
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.026103378830730745
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.02516041189110895
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.022293490951682912
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.030514157723792963
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.02478985414858261
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.023963428599717403
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.018857993158006542
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.018857993287956742
+        },
+        {
+          "identity": {
+            "frame": 179,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_00000c4a7b.parquet"
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.013890953627546337
+        },
+        {
+          "identity": {
+            "frame": 44,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_0003ff34e7.parquet"
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.4643909881018086
+        },
+        {
+          "identity": {
+            "frame": 146,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_002495e835.parquet"
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.02461960705692207
+        },
+        {
+          "identity": {
+            "frame": 137,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_0040ca9bdc.parquet"
+          },
+          "reason": "finite_saddle_distance",
+          "value": 0.01900922443223472
+        }
+      ],
+      "excluded_rows": [
+        {
+          "identity": {
+            "frame": 144,
+            "machine": "DIII-D",
+            "shot": "d3d_shot_001554e054.parquet"
+          },
+          "reason": "saddle_distance_unavailable",
+          "value": null
+        }
+      ],
+      "measured": {
+        "declared_denominator": 17,
+        "worst_saddle_distance_m": 0.4643909881018086
+      },
+      "passes": false,
+      "threshold": {
+        "maximum_inclusive_m": 0.04
+      }
+    },
+    "mast_class_agreement": {
+      "contributing_rows": [
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21978,
+            "slice_index": 35
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21983,
+            "slice_index": 35
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21985,
+            "slice_index": 51
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21986,
+            "slice_index": 46
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 21989,
+            "slice_index": 55
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "pure",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "class_agreement",
+          "value": true
+        },
+        {
+          "identity": {
+            "arm": "mixed",
+            "machine": "MAST",
+            "shot": 22086,
+            "slice_index": 43
+          },
+          "reason": "class_agreement",
+          "value": true
+        }
+      ],
+      "excluded_rows": [],
+      "measured": {
+        "agreement_count": 12,
+        "declared_denominator": 12
+      },
+      "passes": true,
+      "threshold": {
+        "declared_denominator": 12,
+        "minimum_inclusive": 7
+      }
+    }
+  },
+  "inputs": {
+    "diiid": {
+      "declared_identities": [
+        {
+          "frame": 179,
+          "shot": "d3d_shot_00000c4a7b.parquet"
+        },
+        {
+          "frame": 44,
+          "shot": "d3d_shot_0003ff34e7.parquet"
+        },
+        {
+          "frame": 144,
+          "shot": "d3d_shot_001554e054.parquet"
+        },
+        {
+          "frame": 146,
+          "shot": "d3d_shot_002495e835.parquet"
+        },
+        {
+          "frame": 137,
+          "shot": "d3d_shot_0040ca9bdc.parquet"
+        }
+      ],
+      "path": "docs/figures/diiid-forward-onboarding/forward-gs-2026-11/forward_gs_receipt.json",
+      "sha256": "6d0647ea271e9b4f73eb21733e78006f2a009efdf2accb44917746b1b2767572"
+    },
+    "mast": {
+      "declared_identities": [
+        {
+          "arm": "pure",
+          "shot": 21978,
+          "slice_index": 35
+        },
+        {
+          "arm": "mixed",
+          "shot": 21978,
+          "slice_index": 35
+        },
+        {
+          "arm": "pure",
+          "shot": 21983,
+          "slice_index": 35
+        },
+        {
+          "arm": "mixed",
+          "shot": 21983,
+          "slice_index": 35
+        },
+        {
+          "arm": "pure",
+          "shot": 21985,
+          "slice_index": 51
+        },
+        {
+          "arm": "mixed",
+          "shot": 21985,
+          "slice_index": 51
+        },
+        {
+          "arm": "pure",
+          "shot": 21986,
+          "slice_index": 46
+        },
+        {
+          "arm": "mixed",
+          "shot": 21986,
+          "slice_index": 46
+        },
+        {
+          "arm": "pure",
+          "shot": 21989,
+          "slice_index": 55
+        },
+        {
+          "arm": "mixed",
+          "shot": 21989,
+          "slice_index": 55
+        },
+        {
+          "arm": "pure",
+          "shot": 22086,
+          "slice_index": 43
+        },
+        {
+          "arm": "mixed",
+          "shot": 22086,
+          "slice_index": 43
+        }
+      ],
+      "path": "docs/figures/efit-baseline-demonstration/ebd-rescore-at-head/mast-topology-bank.json",
+      "sha256": "870ec90d499135f30dddcfb67f815991521f6e18a81b78a296dd1ef08f4a6c75"
+    }
+  },
+  "mast": {
+    "declared_row_count": 12,
+    "rows": [
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": false,
+        "identity": {
+          "arm": "pure",
+          "shot": 21978,
+          "slice_index": 35
+        },
+        "saddle_distance_m": 0.027382388009121305,
+        "terminal_residual": 0.00034318810764533706
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.03530509821798309,
+        "comparison_failures": [],
+        "converged": true,
+        "identity": {
+          "arm": "mixed",
+          "shot": 21978,
+          "slice_index": 35
+        },
+        "saddle_distance_m": 0.025652621664522493,
+        "terminal_residual": 1.6241269733282973e-14
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": false,
+        "identity": {
+          "arm": "pure",
+          "shot": 21983,
+          "slice_index": 35
+        },
+        "saddle_distance_m": 0.03411579100469764,
+        "terminal_residual": 0.0002443124995934047
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": false,
+        "identity": {
+          "arm": "mixed",
+          "shot": 21983,
+          "slice_index": 35
+        },
+        "saddle_distance_m": 0.03371945737973678,
+        "terminal_residual": 0.00024364199721093178
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.03929019865639167,
+        "comparison_failures": [],
+        "converged": false,
+        "identity": {
+          "arm": "pure",
+          "shot": 21985,
+          "slice_index": 51
+        },
+        "saddle_distance_m": 0.026103378830730745,
+        "terminal_residual": 0.0006634483329901135
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.0380546309292184,
+        "comparison_failures": [],
+        "converged": false,
+        "identity": {
+          "arm": "mixed",
+          "shot": 21985,
+          "slice_index": 51
+        },
+        "saddle_distance_m": 0.02516041189110895,
+        "terminal_residual": 0.0006932658863730647
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.023911884566463208,
+        "comparison_failures": [],
+        "converged": false,
+        "identity": {
+          "arm": "pure",
+          "shot": 21986,
+          "slice_index": 46
+        },
+        "saddle_distance_m": 0.022293490951682912,
+        "terminal_residual": 0.005952044402836295
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.03380445770508111,
+        "comparison_failures": [],
+        "converged": false,
+        "identity": {
+          "arm": "mixed",
+          "shot": 21986,
+          "slice_index": 46
+        },
+        "saddle_distance_m": 0.030514157723792963,
+        "terminal_residual": 0.001324722406119538
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.03409716883363274,
+        "comparison_failures": [],
+        "converged": false,
+        "identity": {
+          "arm": "pure",
+          "shot": 21989,
+          "slice_index": 55
+        },
+        "saddle_distance_m": 0.02478985414858261,
+        "terminal_residual": 0.0028551574865394117
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": 0.03384608435670605,
+        "comparison_failures": [],
+        "converged": false,
+        "identity": {
+          "arm": "mixed",
+          "shot": 21989,
+          "slice_index": 55
+        },
+        "saddle_distance_m": 0.023963428599717403,
+        "terminal_residual": 0.0007262737241330978
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": true,
+        "identity": {
+          "arm": "pure",
+          "shot": 22086,
+          "slice_index": 43
+        },
+        "saddle_distance_m": 0.018857993158006542,
+        "terminal_residual": 3.192596146088225e-11
+      },
+      {
+        "class_agreement": true,
+        "closed_boundary_symmetric_rms_m": null,
+        "comparison_failures": [
+          "missing_predicted_closed_boundary"
+        ],
+        "converged": true,
+        "identity": {
+          "arm": "mixed",
+          "shot": 22086,
+          "slice_index": 43
+        },
+        "saddle_distance_m": 0.018857993287956742,
+        "terminal_residual": 1.4866326580499517e-13
+      }
+    ]
+  },
+  "thresholds": {
+    "closed_boundary_symmetric_rms_maximum_inclusive_m": 0.55,
+    "declared_row_saddle_distance_denominator": 17,
+    "declared_row_saddle_distance_maximum_inclusive_m": 0.04,
+    "mast_class_agreement_denominator": 12,
+    "mast_class_agreement_minimum_inclusive": 7
+  },
+  "verdict": "FAIL"
+}

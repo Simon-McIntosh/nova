@@ -26,6 +26,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from nova.equilibrium.fixed_point import newton_krylov
+from nova.equilibrium.boundary_comparison import closed_boundary_separation_m
 from nova.equilibrium.measurement import SliceMeasurement
 from nova.imas.mast_solve_inputs import (
     CorrectedSolveInputs,
@@ -510,21 +511,19 @@ def _profile_reproduction_residuals(
 
 
 def _lcfs_distance(seed: Any, solved_lcfs: np.ndarray) -> float:
-    """Return symmetric nearest-point distance between seed and solved boundaries."""
+    """Return the shared closed-boundary separation between seed and solved LCFS."""
 
     seed_ring = getattr(seed, "ring", None)
     if seed_ring is None:
         return float("nan")
     first = np.asarray(seed_ring, dtype=float)
     second = np.asarray(solved_lcfs, dtype=float)
+    if first.ndim != 2 or second.ndim != 2:
+        return float("nan")
     first = first[np.all(np.isfinite(first), axis=1)]
     second = second[np.all(np.isfinite(second), axis=1)]
-    if not first.size or not second.size:
-        return float("nan")
-    separation = np.linalg.norm(first[:, None, :] - second[None, :, :], axis=2)
-    forward = np.mean(np.min(separation, axis=0))
-    reverse = np.mean(np.min(separation, axis=1))
-    return float(0.5 * (forward + reverse))
+    separation = closed_boundary_separation_m(first, second)
+    return float("nan") if separation is None else float(separation)
 
 
 def _convergence_fraction(trace: np.ndarray, final: np.ndarray) -> np.ndarray:

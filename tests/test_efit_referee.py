@@ -10,9 +10,11 @@ import numpy as np
 import pytest
 
 import nova.imas.mast_efit_referee as referee_module
+from nova.equilibrium.boundary_comparison import compare_closed_boundaries
 from nova.imas.mast_efit_referee import (
     FROZEN_SHOTS,
     EfitReferee,
+    _boundary_distance,
     read_efit_referee,
     run_refereed_parity_chain,
     score_with_efit_referee,
@@ -26,6 +28,7 @@ from nova.imas.mast_parity_chain import (
     SolveHealthScores,
     TemporalScores,
     TopologyLabels,
+    _lcfs_distance,
 )
 from nova.imas.parity_tolerances import SCORECARD_FIELDS, ScorecardField
 
@@ -140,7 +143,9 @@ def test_reference_geometry_replaces_every_nan_scorecard_field():
 
     assert scored.usable_reference_slices == 3
     assert metrics[ScorecardField.MAGNETIC_AXIS_DISTANCE_M] == pytest.approx(0.002)
-    assert metrics[ScorecardField.LCFS_DISTANCE_M] == pytest.approx(0.002)
+    assert metrics[ScorecardField.LCFS_DISTANCE_M] == pytest.approx(
+        0.001413081738612457
+    )
     assert metrics[ScorecardField.X_POINT_DISTANCE_M] == pytest.approx(0.004)
     assert metrics[ScorecardField.TOPOLOGY_CLASS_AGREEMENT_FRACTION] == pytest.approx(
         1.0
@@ -292,3 +297,59 @@ def test_frozen_shot_catalogues_supply_read_only_reference_geometry(shot):
         reference.usable,
     ):
         assert not values.flags.writeable
+
+
+def test_referee_lcfs_distance_is_the_shared_closed_boundary_comparison():
+    """The referee boundary distance is the comparator's own symmetric RMS."""
+
+    reference, solved = _stored_boundary_pair()
+    comparison = compare_closed_boundaries(
+        solved,
+        reference,
+        class_margin=None,
+        reference_mode=None,
+        predicted_saddle_rz_m=None,
+        reference_x_points_rz_m=None,
+    )
+
+    assert comparison.symmetric_rms_distance_m is not None
+    assert _boundary_distance(solved, reference) == pytest.approx(
+        comparison.symmetric_rms_distance_m, rel=1e-12, abs=1e-15
+    )
+
+
+def test_parity_chain_lcfs_distance_is_the_shared_closed_boundary_comparison():
+    """The seed-to-solved LCFS distance reuses the comparator, not a copy."""
+
+    reference, solved = _stored_boundary_pair()
+    comparison = compare_closed_boundaries(
+        solved,
+        reference,
+        class_margin=None,
+        reference_mode=None,
+        predicted_saddle_rz_m=None,
+        reference_x_points_rz_m=None,
+    )
+
+    class _Seed:
+        ring = reference
+
+    assert comparison.symmetric_rms_distance_m is not None
+    assert _lcfs_distance(_Seed(), solved) == pytest.approx(
+        comparison.symmetric_rms_distance_m, rel=1e-12, abs=1e-15
+    )
+
+
+def _stored_boundary_pair() -> tuple[np.ndarray, np.ndarray]:
+    """Return one stored EFIT LCFS and a translated solve of it."""
+
+    shot = FROZEN_SHOTS[0]
+    if not (SHOT_STORE / f"{shot}.zarr").exists():
+        pytest.skip("MAST level-one catalogue is not mounted")
+    reference = read_efit_referee(shot, store=SHOT_STORE)
+    stored_lcfs = np.asarray(
+        reference.lcfs_m[int(np.flatnonzero(reference.usable)[0])], dtype=float
+    )
+    stored_lcfs = stored_lcfs[np.isfinite(stored_lcfs).all(axis=1)]
+    solved = stored_lcfs + np.array([0.003, 0.0])
+    return stored_lcfs, solved

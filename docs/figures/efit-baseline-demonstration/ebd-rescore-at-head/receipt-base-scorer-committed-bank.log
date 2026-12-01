@@ -1,0 +1,4 @@
+# base scorer: git show d10fff46d5ce71a8c5f573115852e334eed084b6:benchmarks/demonstration_threshold_score.py
+# PYTHONPATH=. JAX_PLATFORMS=cpu python base_scorer_d10fff46.py --mast-bank ... --diiid-bank ... --output receipt-base-scorer-committed-bank.json
+{"verdict": "FAIL", "output": "docs/figures/efit-baseline-demonstration/ebd-rescore-at-head/receipt-base-scorer-committed-bank.json"}
+EXIT=1

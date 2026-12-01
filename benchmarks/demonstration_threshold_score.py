@@ -10,12 +10,17 @@ import math
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
+from nova.imas.mast_efit_referee import EfitReferee, compare_reference_geometry
+from nova.imas.mast_parity_chain import TopologyLabels
+
 
 MAST_BANK = Path(
     "docs/figures/primary-xpoint-evidence/efit-topology-corroboration.json"
 )
 DIIID_BANK = Path(
-    "docs/figures/diiid-forward-onboarding/forward-gs/forward_gs_receipt.json"
+    "docs/figures/diiid-forward-onboarding/forward-gs-2026-11/forward_gs_receipt.json"
 )
 DEFAULT_OUTPUT = Path(
     "docs/figures/efit-baseline-demonstration/demonstration-score/receipt.json"
@@ -135,6 +140,104 @@ def _diiid_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
     return [ordered[identity] for identity in EXPECTED_DIIID_ROWS]
 
 
+def _finite_point_array(value: Any) -> np.ndarray | None:
+    """Return the finite rows of a stored point list as an (n, 2) array."""
+
+    if value is None:
+        return None
+    try:
+        points = np.asarray(value, dtype=float)
+    except TypeError, ValueError:
+        return None
+    if points.ndim != 2 or points.shape[1] != 2:
+        return None
+    points = points[np.isfinite(points).all(1)]
+    return points if len(points) else None
+
+
+def _single_point(value: Any) -> np.ndarray:
+    """Return one stored point as a (2,) array, NaN-filled when unavailable."""
+
+    if value is None:
+        return np.full(2, np.nan)
+    try:
+        point = np.asarray(value, dtype=float)
+    except TypeError, ValueError:
+        return np.full(2, np.nan)
+    if point.shape == (2,) and np.isfinite(point).all():
+        return point
+    points = _finite_point_array(value)
+    if points is None or len(points) != 1:
+        return np.full(2, np.nan)
+    return points[0]
+
+
+def _finite_or_none(value: float) -> float | None:
+    """Return a finite float or None so a missing metric cannot enter a gate."""
+
+    result = float(value)
+    return result if math.isfinite(result) else None
+
+
+def _reference_geometry_reading(
+    row: dict[str, Any],
+) -> tuple[float | None, float | None, list[str]]:
+    """Read one stored row's boundary and saddle distances through the referee.
+
+    The stored closed branch, solved saddle, and EFIT geometry are compared
+    with :func:`compare_reference_geometry`, so the demonstration gate and the
+    referee share one EFIT-geometry distance definition.
+    """
+
+    closed = _finite_point_array(row.get("nova_closed_boundary_m"))
+    reference_lcfs = _finite_point_array(row.get("efit_lcfs_m"))
+    failures: list[str] = []
+    if closed is None or len(closed) < 3:
+        failures.append("missing_predicted_closed_boundary")
+    if reference_lcfs is None or len(reference_lcfs) < 3:
+        failures.append("missing_reference_closed_boundary")
+        return None, None, failures
+
+    reference_x_points = _finite_point_array(row.get("efit_x_points_m"))
+    if reference_x_points is None:
+        reference_x_points = np.full((0, 2), np.nan)
+    reference_x_points = reference_x_points[:2]
+    if len(reference_x_points) < 2:
+        padding = np.full((2 - len(reference_x_points), 2), np.nan)
+        reference_x_points = np.vstack((reference_x_points, padding))
+
+    time_s = float(row.get("time_s") or 0.0)
+    closed_lcfs = (
+        closed[None, :, :] if closed is not None else np.full((1, 1, 2), np.nan)
+    )
+    topology = TopologyLabels(
+        magnetic_axis_m=_single_point(row.get("nova_axis_m"))[None, :],
+        x_point_m=_single_point(row.get("nova_selected_saddle_m"))[None, :],
+        lcfs_m=closed_lcfs,
+        diverted=np.array([row.get("nova_achieved_class") == "diverted"]),
+        core_mask=np.zeros((1, 0), dtype=bool),
+        common_scrape_off_mask=np.zeros((1, 0), dtype=bool),
+        private_flux_mask=np.zeros((1, 0), dtype=bool),
+        excluded_material_mask=np.zeros((1, 0), dtype=bool),
+    )
+    reference = EfitReferee(
+        shot=int(row.get("shot") or 0),
+        time_s=np.array([time_s]),
+        magnetic_axis_m=_single_point(row.get("efit_axis_m"))[None, :],
+        lcfs_m=reference_lcfs[None, :, :],
+        x_points_m=reference_x_points[None, :, :],
+        diverted=np.array([row.get("efit_label") == "diverted"]),
+        usable=np.array([True]),
+    )
+    scores = compare_reference_geometry(np.array([time_s]), topology, reference)
+    rms_distance = _finite_or_none(scores.lcfs_distance_m[0])
+    saddle_distance = _finite_or_none(scores.x_point_distance_m[0])
+    cause = str(scores.x_point_distance_failure_cause[0])
+    if cause:
+        failures.append(cause)
+    return rms_distance, saddle_distance, failures
+
+
 def _mast_score(rows: list[dict[str, Any]]) -> dict[str, Any]:
     row_receipts = []
     for identity, row in zip(EXPECTED_MAST_ARMS, rows, strict=True):
@@ -144,31 +247,27 @@ def _mast_score(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 f"MAST row {identity!r} substituted its declared identity field"
             )
         converged = _explicit_boolean(row.get("converged"))
-        reference_class = row.get("efit_label")
-        achieved_class = row.get("nova_achieved_class")
         agrees = _explicit_boolean(row.get("label_agreement"))
-        computed_agreement = None
-        if reference_class in {"limited", "diverted"} and achieved_class in {
-            "limited",
-            "diverted",
-        }:
-            computed_agreement = achieved_class == reference_class
-        if computed_agreement is None or agrees is not computed_agreement:
-            agrees = None
-        failures = row.get("comparison_failures")
-        comparison_failures = failures if isinstance(failures, list) else None
+        rms_distance, saddle_distance, referee_failures = _reference_geometry_reading(
+            row
+        )
+        declared_failures = row.get("comparison_failures")
+        failures: list[str] = []
+        if isinstance(declared_failures, list):
+            failures.extend(str(failure) for failure in declared_failures)
+        else:
+            failures.append("comparison_failures_unavailable")
+        failures.extend(referee_failures)
+        comparison_failures = list(dict.fromkeys(failures))
         row_receipts.append(
             {
                 "identity": _identity_record(identity, ("shot", "slice_index", "arm")),
                 "converged": converged,
+                "terminal_residual": _finite_number(row.get("terminal_residual")),
                 "class_agreement": agrees,
                 "comparison_failures": comparison_failures,
-                "closed_boundary_symmetric_rms_m": _finite_number(
-                    row.get("binding_to_efit_lcfs_rms_m")
-                ),
-                "saddle_distance_m": _finite_number(
-                    row.get("selected_saddle_to_efit_x_point_m")
-                ),
+                "closed_boundary_symmetric_rms_m": rms_distance,
+                "saddle_distance_m": saddle_distance,
             }
         )
     return {
@@ -188,6 +287,9 @@ def _diiid_score(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 "identity": _identity_record(identity, ("shot", "frame")),
                 "finite": _explicit_boolean(row.get("finite")),
                 "converged": _explicit_boolean(row.get("converged")),
+                "terminal_residual": _finite_number(
+                    row.get("fixed_point_relative_residual")
+                ),
                 "class_agreement": _explicit_boolean(
                     metrics.get("topology_class_agreement")
                 ),

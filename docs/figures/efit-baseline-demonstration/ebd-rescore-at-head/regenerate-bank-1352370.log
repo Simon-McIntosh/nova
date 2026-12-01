@@ -1,0 +1,88 @@
+fence: temp directory /tmp/reckon-crew-scratch/r-20261129T130658360053-ebd-rescore-at-head is absent on 98dci4-gpu-0003.iter.org; the task's own empty temp directory stands in for it
+regenerate_bank_job: job=1352370 node=98dci4-gpu-0003 partition=betelgeuse
+regenerate_bank_job: repo=<repository root> cwd=<repository root> (paths relativized on commit)
+regenerate_bank_job: revision=8c721c3ab310474ae70b665f6c8593d274cb4a26
+regenerate_bank_job: driver=docs/figures/primary-xpoint-evidence/efit_topology_corroboration.py
+regenerate_bank_job: output=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130658360053-ebd-rescore-at-head/bank-rescore cache=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130658360053-ebd-rescore-at-head/operand-cache-rescore/mast-bank.npz
+regenerate_bank_job: JAX_PLATFORMS=<default>
+regenerate_bank_job: NOVA_COMPILATION_CACHE_ROOT=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130658360053-ebd-rescore-at-head/jax-cache-h200
+solving MAST 21978/35
+E1201 04:47:06.410060      87 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1201 04:48:14.813174      12 slow_operation_alarm.cc:140] The operation took 3m8.403232424s
+
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+completed MAST 21978/35 in 1234.901 s; released compilation caches
+checkpointed 2 of 12 arms to /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130658360053-ebd-rescore-at-head/operand-cache-rescore/mast-bank.npz
+solving MAST 21983/35
+E1201 05:18:17.387682      87 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1201 05:19:26.627870      12 slow_operation_alarm.cc:140] The operation took 3m9.24037148s
+
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+completed MAST 21983/35 in 1215.498 s; released compilation caches
+checkpointed 4 of 12 arms to /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130658360053-ebd-rescore-at-head/operand-cache-rescore/mast-bank.npz
+solving MAST 21985/51
+E1201 05:39:03.607505      87 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1201 05:40:19.016259      12 slow_operation_alarm.cc:140] The operation took 3m15.408858081s
+
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+completed MAST 21985/51 in 1242.583 s; released compilation caches
+checkpointed 6 of 12 arms to /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130658360053-ebd-rescore-at-head/operand-cache-rescore/mast-bank.npz
+solving MAST 21986/46
+E1201 05:49:45.493939      87 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1201 05:50:59.385391      12 slow_operation_alarm.cc:140] The operation took 3m13.891626686s
+
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1201 05:59:58.294541      87 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1201 06:01:13.041586      12 slow_operation_alarm.cc:140] The operation took 3m14.747207914s
+
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+completed MAST 21986/46 in 1257.397 s; released compilation caches
+checkpointed 8 of 12 arms to /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130658360053-ebd-rescore-at-head/operand-cache-rescore/mast-bank.npz
+solving MAST 21989/55
+E1201 06:21:01.384382      87 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1201 06:22:12.612264      12 slow_operation_alarm.cc:140] The operation took 3m11.227977088s
+
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+completed MAST 21989/55 in 1261.761 s; released compilation caches
+checkpointed 10 of 12 arms to /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T130658360053-ebd-rescore-at-head/operand-cache-rescore/mast-bank.npz
+solving MAST 22086/43
+E1201 06:31:27.149231      87 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1201 06:32:37.294037      12 slow_operation_alarm.cc:140] The operation took 3m10.144899536s
+
+********************************
+[Compiling module jit_scan for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+slurmstepd: error: *** JOB 1352370 ON 98dci4-gpu-0003 CANCELLED AT 2026-12-01T06:39:45 DUE TO TIME LIMIT ***

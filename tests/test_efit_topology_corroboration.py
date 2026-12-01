@@ -546,7 +546,7 @@ def test_identity_operands_supply_carrier_identity_to_state_request(monkeypatch)
     selected_row = {"shot": 21978, "slice_index": 35}
     carrier_evidence = {"carrier": {"semantic_response_identity": "synthetic-carrier"}}
 
-    with pytest.raises(RuntimeError, match="no observable branch portfolio"):
+    with pytest.raises(RuntimeError, match="no pure arm"):
         adapter._build_identity_operands(
             reachability,
             "responses",

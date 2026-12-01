@@ -1,0 +1,127 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T04:36:13.241Z",
+  "dispatched_at": "2026-12-01T04:16:23Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/one-ids-seam.html:138",
+      "id": "wiring-1",
+      "reason": "without a clause on the later sections (or a stated order that \u00a710 lands last) a node meets the freshness test as unexplained breakage and may disable it.",
+      "text": "\u00a710 installs a committed test that fails whenever the census record differs from a fresh render, but its only instruction to other nodes (\"Until this lands, a node in \u00a73\u2013\u00a76 reads its census rows by running the scan at its own base\") expires at its own landing; \u00a73 moves MAST modules and \u00a75\u2013\u00a79 move more, and none of them mentions regenerating docs/research/imas-seam-census.html, so the first later landing meets a red suite it was never told about and has no stated remedy",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:139",
+      "id": "done_when-1",
+      "reason": "a gate that fails for reasons the node cannot fix is not a measure, and \u00a710 must say how the comparison treats the optional sibling tree (pin it, exclude its rows, or compare only the in-repo trees).",
+      "text": "\u00a710's first clause compares a committed record against a render of \"the tree\", but the census composes that render from an absolute sibling checkout (scripts/imas_seam_census.py:998 AMBIX_DEFAULT, tests/test_imas_seam_census.py:19-24 build with AMBIX only when it is a directory) and the committed record counts ambix files among its 3520; the test therefore reds on any machine without the sibling tree and drifts whenever that tree's own working copy changes, which is outside this repository's control",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:138",
+      "id": "reasoning-1",
+      "reason": "the mechanism \u00a710 asks for is unaffected; the count should be stated approximately, since an exact number is stale at its own base.",
+      "text": "\u00a710 states the record \"counts 3520 files where a fresh scan finds 3041\", but a fresh scan run at this review's base (947305bbf) reports files_seen=3043, so the figure the staleness argument rests on does not reproduce and moves with the tree",
+      "type": "reasoning",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "0d1731ba94e2f48be7819c37f6837037b0077995",
+  "plan_fingerprint": "142097e9992b34091c3a0a9f35197b378e6e50b942017d1f7ea56e0532aef715",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 35,
+  "project": "nova",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "a525c9c39f6370d32884fba347a33320024fb5a7",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "Plan v39: \u00a710 says every later section that moves or deletes a scanned module regenerates the record in its own commit, and the test's failure message names the regeneration command.",
+      "reason": "",
+      "when": "2026-12-01T04:35:22.269142+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "a525c9c39f6370d32884fba347a33320024fb5a7",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "Plan v39: \u00a710's freshness comparison covers only rows derived from this repository's trees; imas-ambix importer rows still render but are excluded, so the test does not depend on a sibling checkout.",
+      "reason": "",
+      "when": "2026-12-01T04:35:31.152295+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "a525c9c39f6370d32884fba347a33320024fb5a7",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "Plan v39: \u00a710 states the counts approximately (about 3500 against about 3040), since exact counts move with the tree.",
+      "reason": "",
+      "when": "2026-12-01T04:35:40.369017+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "a525c9c39f6370d32884fba347a33320024fb5a7",
+      "commit_basis": "edit",
+      "note": "Plan v39: \u00a710's freshness comparison covers only rows derived from this repository's trees; imas-ambix importer rows still render but are excluded, so the test does not depend on a sibling checkout.",
+      "reason": "",
+      "when": "2026-12-01T04:35:31.152295+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "a525c9c39f6370d32884fba347a33320024fb5a7",
+      "commit_basis": "edit",
+      "note": "Plan v39: \u00a710 states the counts approximately (about 3500 against about 3040), since exact counts move with the tree.",
+      "reason": "",
+      "when": "2026-12-01T04:35:40.369017+00:00"
+    },
+    "wiring-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "a525c9c39f6370d32884fba347a33320024fb5a7",
+      "commit_basis": "edit",
+      "note": "Plan v39: \u00a710 says every later section that moves or deletes a scanned module regenerates the record in its own commit, and the test's failure message names the regeneration command.",
+      "reason": "",
+      "when": "2026-12-01T04:35:22.269142+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/nova/plan-one-ids-seam.v35.json",
+  "review_run_id": "r-20261201T041528592407-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "861e971b6d6509a4b6b8ae80c28a4f2f6d411fa6",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a710's link one-ids-seam#s2 resolves; nova/imas/magnetics.py is absent from the tree as the section states, and d3d_shot_00000c4a7b is the shot pinned at scripts/imas_seam_census.py:97.",
+    "done_when": "a finding \u2014 \u00a710's record-equality test is defined against the sibling imas-ambix checkout at an absolute path, so it reds on any machine where that tree is absent or older.",
+    "evidence_paths": "pass \u2014 every artefact \u00a710 names is committed (the test and docs/research/imas-seam-census.html); no scratch or node-local path is named.",
+    "naming": "pass \u2014 no plan labels, stage names or ticket numbers reach a symbol, file name or comment.",
+    "reasoning": "a finding \u2014 the \"3520 versus 3041\" comparison in \u00a710's premise does not reproduce at this base, where the fresh scan reads 3043.",
+    "single_goal": "pass \u2014 \u00a710 carries three done-when clauses, all serving one deliverable: the census record and its deletion guard are trustworthy.",
+    "wiring": "a finding \u2014 \u00a710 lands a whole-tree freshness invariant while no later section is told to regenerate the record."
+  },
+  "section_digests": {
+    "_document": "101021aa122751828c18fa088fbbb6e3b11f0c0b3633ba15242626c00d96bd6c",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s10": "7ab7e0a2ec20add8b47b80d368c1b59a89680559a72e4b278b4a52820b285d7c",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "00905fa1fb02dba8f9c83a6b37931e56d516bdd3107dc5c83382e2b4ed4c0aa4",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "5b4d2be10d641ffdd88dc46fa63d75df4667216ce451a804eca612520f282086",
+    "s6": "c39d077d65f73eb7e3c8fc34f81b587e78414e5983a2942b9bc16b466d797688",
+    "s7": "953227931f58fcac68dba80d7a089238e98ad7483629eed3a39e52c94effb2fa",
+    "s8": "4f7e6e56c3f8b4d102529bf1b3e9dec57c64293b766e0760bcc4312757a04b1b",
+    "s9": "de8fc0dbb84d65e02cc3d6c128567bc5dbae00e7990accb68ecc1f158a6c14d3"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T04:32:14.447166+00:00",
+  "total": null
+}

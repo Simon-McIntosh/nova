@@ -1,0 +1,104 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 3,
+  "call_sites": [
+    "nova/equilibrium/forward.py:2471 _solve_eliminated_request",
+    "nova/equilibrium/forward.py:2646 _solve_imposed_request",
+    "nova/equilibrium/solve_request.py:552 ColdSeedPortfolio.resolve"
+  ],
+  "completed_at": "2026-11-17T08:22:04.980Z",
+  "dispatched_at": "2026-11-17T08:21:53Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "exempted",
+      "reason": "sharing one traced-value predicate across four modules is a cross-module cleanup outside this node's write paths",
+      "recorded_at": "2026-11-17T08:36:35.335201+00:00"
+    },
+    "1": {
+      "kind": "exempted",
+      "reason": "the traced limiter-extent kernel is a deliberate traced variant held to the host owner by the parity test; unifying the two owners is recorded as a kept limit on the section's closing comment",
+      "recorded_at": "2026-11-17T08:36:36.687215+00:00"
+    },
+    "2": {
+      "kind": "exempted",
+      "reason": "the traced uniform-disc kernel is a deliberate traced variant held to the host owner by the parity test; unifying the two owners is recorded as a kept limit on the section's closing comment",
+      "recorded_at": "2026-11-17T08:36:38.187980+00:00"
+    },
+    "3": {
+      "kind": "exempted",
+      "reason": "non-blocking and recorded as a kept limit on the section's closing comment for the lead to assign: no host caller refuses a batched too-small disc",
+      "recorded_at": "2026-11-17T08:36:39.504854+00:00"
+    },
+    "4": {
+      "kind": "exempted",
+      "reason": "non-blocking; the refusal's coverage gap goes with the missing host boundary recorded on the section's closing comment",
+      "recorded_at": "2026-11-17T08:36:41.499570+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "nova/equilibrium/cold_seed.py",
+      "line": "58",
+      "severity": "non-blocking",
+      "text": "non-blocking: `is_traced` duplicates the predicate `_is_traced` at nova/transport/evolved_state.py:52 (and the same inline isinstance test already appears at nova/equilibrium/topology.py:243, nova/equilibrium/contour_tree.py:177, nova/equilibrium/forward.py:2057), so the repository now carries a public copy of a capability it owns privately; a shared predicate would be the owner to extend."
+    },
+    {
+      "file": "nova/equilibrium/cold_seed.py",
+      "line": "103",
+      "severity": "non-blocking",
+      "text": "non-blocking: `limiter_radial_extent` re-implements the capability owned by nova/equilibrium/moment.py:377 as a traced variant instead of extending it; the two must be kept in lockstep by tests/test_cold_seed_kernel.py:80 alone, and a change to the owner's fallback or crossing rule would leave two answers."
+    },
+    {
+      "file": "nova/equilibrium/cold_seed.py",
+      "line": "139",
+      "severity": "non-blocking",
+      "text": "non-blocking: `uniform_disc_current` duplicates the disc-support and current-spreading capability of ReconstructMoment.uniform_disc at nova/equilibrium/moment.py:785, including a second copy of the UnsupportedSlice refusal at :93 that duplicates moment.py:798-806; only the min-cell check moved out, so the support predicate now has two owners."
+    },
+    {
+      "file": "nova/equilibrium/cold_seed.py",
+      "line": "84",
+      "severity": "non-blocking",
+      "text": "non-blocking: the docstring states a traced construction is refused by \"the host caller\" after the trace, but no production caller inspects the returned supported_cells (grep over nova/ finds only the receipt broadcast at forward.py:850 and no refusal on it), so a vmapped construction whose disc supports fewer than config.min_cells proceeds with a zero-current seed where the concrete path raises UnsupportedSlice."
+    },
+    {
+      "file": "nova/equilibrium/cold_seed.py",
+      "line": "93",
+      "severity": "non-blocking",
+      "text": "non-blocking: the added UnsupportedSlice branch -- the only new refusal path in the change -- is covered only at the host owner (tests/test_equilibrium_moment.py:208) and no test drives a concrete too-small disc through cold_seed.require_supported_disc, so the duplicate can drift from moment.py:798 unnoticed."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read commit by commit against 18ee03d18e21b22ed52fc517a821a00497197640; e7c863048 adds the kernel module and routes forward.py through it, e5729d2a2 repairs the request seam, restores the geometry-free first-moment refusal and replaces the argument-ignoring request test.",
+    "done_when": "tests/test_cold_seed_kernel.py:219 jits vmap over three slices with a callback-primitive check, :189 compares both branches against the independent NumPy oracle, :206 proves the comparator refuses a 1e-9 perturbation, and :266 jits the request seam; logs/after-suite-cold-seed-kernel.log records 7 passed/EXIT=0, baseline 1 failed 6 passed/EXIT=1 at base forward.py:768, request-suite 8 passed/EXIT=0, negative control 6 failed/EXIT=1.",
+    "goal": "the node goal is the traced cold seed behind the seed entry point the solve request calls today, and nova/equilibrium/forward.py:789-820 builds both branches through nova/equilibrium/cold_seed.py:192 current_centroid_seed and :222 saddle_geometry_seed, with solve_request.py:539 resolve forwarding per-call traced inputs.",
+    "manifest": "read; it names commits e7c863048 and e5729d2a2, the after arm (7 passed, EXIT=0), the baseline arm (1 failed, 6 passed, EXIT=1), the request arm (8 passed, EXIT=0), the negative control (6 failed, EXIT=1) and every named log exists with the stated summary and a bare EXIT= line.",
+    "write_paths": "the dispatch granted four paths and `git diff --name-status 18ee03d18 e5729d2a2` lists exactly nova/equilibrium/cold_seed.py, nova/equilibrium/forward.py, nova/equilibrium/solve_request.py and tests/test_cold_seed_kernel.py."
+  },
+  "justifications": {
+    "durability": "tests/test_cold_seed_kernel.py:190 and :266 compare against the independent NumPy oracle and the request test is red at base forward.py:768, but the duplicated refusal at nova/equilibrium/cold_seed.py:93 and the traced-count deferral at :84 are exercised by no test and no production caller.",
+    "evidence": "logs/after-suite-cold-seed-kernel.log records 7 passed and EXIT=0 at e5729d2a2 under the manifest's gate command, the baseline arm records 1 failed 6 passed EXIT=1 at base forward.py:768, and logs/negative-control-perturbed-host-seed.log records 6 failed EXIT=1.",
+    "fit": "nova/equilibrium/cold_seed.py follows the module idiom of nova/equilibrium/forward.py (NamedTuple receipt at :50, module __all__ at :36, docstrings stating why the host island existed), with an untyped `condition` at :68 and a wildcard Sphinx target `_clip_*` at :17.",
+    "goal_fidelity": "nova/equilibrium/forward.py:789-820 routes both branches through cold_seed.current_centroid_seed/saddle_geometry_seed and solve_request.py:552 lets a batched caller hand the construction traced per-slice values, though the exact clip mode at forward.py:989 and the separate moment_seed entry point at forward.py:885 remain host-only construction.",
+    "reuse": "nova/equilibrium/cold_seed.py:103 duplicates nova/equilibrium/moment.py:377 limiter_radial_extent, :139 duplicates moment.py:785 uniform_disc (refusal block :93 duplicates moment.py:798-806), and :58 duplicates the tracer predicate owned at nova/transport/evolved_state.py:52, none of which extends that owner.",
+    "scope_discipline": "`git diff --name-status 18ee03d18 e5729d2a2` lists only the four declared write paths and no fifth file."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is the traced cold seed behind the seed entry point the solve request calls today, and nova/equilibrium/forward.py:789-820 now builds both branches through nova/equilibrium/cold_seed.py:192 current_centroid_seed and :222 saddle_geometry_seed, with nova/equilibrium/solve_request.py:539 resolve forwarding per-call traced inputs.\nVERDICT done_when: the done_when asks jit(vmap(...)) over three slices, 1e-12 parity against a host seed that fails when perturbed, and the request's seed through the traced kernel with tests/test_forward_solve_request.py unchanged; tests/test_cold_seed_kernel.py:219 runs jax.jit(jax.vmap(build)) over three distinct slices with a jaxpr callback-primitive check, :189 compares both branches against the independent NumPy oracle at :80/:106/:120, :206 proves the comparator refuses a 1e-9 perturbed oracle, and :266 jits the request seam over three slices; logs/after-suite-cold-seed-kernel.log records 7 passed/EXIT=0 at e5729d2a2, logs/baseline-suite-cold-seed-kernel.log 1 failed 6 passed/EXIT=1 with TracerArrayConversionError at base forward.py:768, logs/request-suite.log 8 passed/EXIT=0, and logs/negative-control-perturbed-host-seed.log 6 failed/EXIT=1.\nVERDICT write_paths: the dispatch granted four paths -- nova/equilibrium/forward.py, nova/equilibrium/solve_request.py, nova/equilibrium/cold_seed.py and tests/test_cold_seed_kernel.py -- and `git diff --name-status 18ee03d18 e5729d2a2` lists exactly those four and nothing else.\nVERDICT manifest: read in full; it names commits e7c863048 and e5729d2a2, the after arm (7 passed, EXIT=0), the baseline arm (1 failed, 6 passed, EXIT=1 at forward.py:768), the request arm (8 passed, EXIT=0), the negative control (6 failed, EXIT=1), the scratch-tree baseline module path, and every log it names exists with the stated summary line and a bare EXIT= line.\nVERDICT diff: read commit by commit against 18ee03d18e21b22ed52fc517a821a00497197640; e7c863048 adds nova/equilibrium/cold_seed.py and routes forward.py's host seed block through it, and e5729d2a2 repairs the request seam (solve_request.py:539 resolve gains per-call plasma_current/centroid), restores the geometry-free first-moment refusal at cold_seed.py:180-189, and replaces the argument-ignoring request test with a jit(vmap) over traced per-slice inputs.\nCALL_SITES: nova/equilibrium/forward.py:2471 _solve_eliminated_request, nova/equilibrium/forward.py:2646 _solve_imposed_request, nova/equilibrium/solve_request.py:552 ColdSeedPortfolio.resolve\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: nova/equilibrium/forward.py:789-820 routes both branches through cold_seed.current_centroid_seed/saddle_geometry_seed and solve_request.py:552 lets a batched caller hand the construction traced per-slice values, though the exact clip mode at forward.py:989 and the separate moment_seed entry point at forward.py:885 remain host-only construction.\nSCORE evidence: 18\nJUSTIFICATION evidence: logs/after-suite-cold-seed-kernel.log records 7 passed and EXIT=0 at e5729d2a2 against the gate command named in the manifest, the baseline arm records 1 failed 6 passed EXIT=1 at base forward.py:768, and the perturbed-oracle control records 6 failed EXIT=1.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: `git diff --name-status 18ee03d18 e5729d2a2` lists only nova/equilibrium/cold_seed.py, nova/equilibrium/forward.py, nova/equilibrium/solve_request.py and tests/test_cold_seed_kernel.py, all inside the declared grant.\nSCORE durability: 15\nJUSTIFICATION durability: tests/test_cold_seed_kernel.py:190 and :266 compare against the independent NumPy oracle and the request test is red at base forward.py:768, but the duplicated refusal at nova/equilibrium/cold_seed.py:93 and the traced-count deferral at :84 are exercised by no test and no production caller.\nSCORE fit: 16\nJUSTIFICATION fit: nova/equilibrium/cold_seed.py follows the module idiom of nova/equilibrium/forward.py (NamedTuple receipt at :50, module __all__ at :36, docstrings stating why the host island existed), with an untyped `condition` at :68 and a wildcard Sphinx target `_clip_*` at :17.\nSCORE reuse: 5\nJUSTIFICATION reuse: nova/equilibrium/cold_seed.py:103 duplicates nova/equilibrium/moment.py:377 limiter_radial_extent, :139 duplicates moment.py:785 uniform_disc (refusal block :93 duplicates moment.py:798-806), and :58 duplicates the tracer predicate owned at nova/transport/evolved_state.py:52, none of which extends that owner.\nFINDING nova/equilibrium/cold_seed.py:58 non-blocking: `is_traced` duplicates the predicate `_is_traced` at nova/transport/evolved_state.py:52 (and the same inline isinstance test already appears at nova/equilibrium/topology.py:243, nova/equilibrium/contour_tree.py:177, nova/equilibrium/forward.py:2057, exactly), so the repository now carries a public copy of a capability it owns privately; a shared predicate would be the owner to extend.\nFINDING nova/equilibrium/cold_seed.py:103 non-blocking: `limiter_radial_extent` re-implements the capability owned by nova/equilibrium/moment.py:377 as a traced variant instead of extending it; the two must be kept in lockstep by tests/test_cold_seed_kernel.py:80 alone, and a change to the owner's fallback or crossing rule would leave two answers.\nFINDING nova/equilibrium/cold_seed.py:139 non-blocking: `uniform_disc_current` duplicates the disc-support and current-spreading capability of ReconstructMoment.uniform_disc at nova/equilibrium/moment.py:785, including a second copy of the UnsupportedSlice refusal at :93 that duplicates moment.py:798-806; only the min-cell check moved out, so the support predicate now has two owners.\nFINDING nova/equilibrium/cold_seed.py:84 non-blocking: the docstring states a traced construction is refused by \"the host caller\" after the trace, but no production caller inspects the returned supported_cells (grep over nova/ finds only the receipt broadcast at forward.py:850 and no refusal on it), so a vmapped construction whose disc supports fewer than config.min_cells proceeds with a zero-current seed where the concrete path raises UnsupportedSlice.\nFINDING nova/equilibrium/cold_seed.py:93 non-blocking: the added UnsupportedSlice branch -- the only new refusal path in the change -- is covered only at the host owner (tests/test_equilibrium_moment.py:208) and no test drives a concrete too-small disc through cold_seed.require_supported_disc, so the duplicate can drift from moment.py:798 unnoticed.\n",
+  "review_run_id": "r-20261117T082106391714-review-of-traced-cold-seed-e5729d2a2f8c",
+  "reviewed_base_sha": "18ee03d18e21b22ed52fc517a821a00497197640",
+  "reviewed_head_sha": "e5729d2a2f8c71c7f46b2933515702880722ec91",
+  "reviewed_run_id": "r-20261116T231506613229-traced-cold-seed",
+  "scores": {
+    "durability": 15,
+    "evidence": 18,
+    "fit": 16,
+    "goal_fidelity": 17,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-17T09:00:00+00:00",
+  "total": 91
+}

@@ -105,25 +105,6 @@ def iron_problem(outline):
     return region, b_field, permeability, limb
 
 
-def fill_fraction(outline, region):
-    """Return the toroidal iron fraction of each solved cell.
-
-    The stored outline smears six discrete limbs and two pairs of arms into
-    axisymmetric rings; ``outline.fill`` restores each region's own toroidal
-    area fraction at the cell centroid, which is the material's fill. Without
-    it the solved limbs carry a full torus of iron at the limb section, seven
-    times the machine's, and over-shield by that factor.
-    """
-    def fill(centroids):
-        centroids = np.asarray(centroids, dtype=float)
-        values = outline.fill(centroids)
-        if not np.all(np.isfinite(values)):
-            raise ValueError("the fill fraction is not finite")
-        return values
-
-    return fill
-
-
 def probe_points(diagnostics):
     return np.array(
         [
@@ -382,10 +363,7 @@ def main():
     parser.add_argument("--brick", type=float, default=0.10)
     parser.add_argument("--permutations", type=int, default=200)
     parser.add_argument("--air-only", action="store_true")
-    parser.add_argument(
-        "--order",
-        type=int,
-        default=24)
+    parser.add_argument("--order", type=int, default=24)
     args = parser.parse_args()
     if not jax.config.jax_enable_x64:
         raise SystemExit("the material solve requires float64")
@@ -502,9 +480,7 @@ def main():
         limb_coefficients = coefficients.copy()
         limb_coefficients[:, ~limbs_mask, :] = 0.0
         limb_currents = full.set_currents(limb_coefficients.reshape(-1))
-        limb_probe = project(
-            limb_currents.field(points, order=args.order), diagnostics
-        )
+        limb_probe = project(limb_currents.field(points, order=args.order), diagnostics)
         limb_loop = limb_currents.psi(loops, order=args.order)
 
         limb_model = LimbModel(solution, limb, outline.limb_width, args.brick)
@@ -546,6 +522,7 @@ def main():
         save(args.output / "receipt.json", record)
 
     score(record, args.permutations)
+    record["phase"] = "complete"
     save(args.output / "receipt.json", record)
     print("SUMMARY " + json.dumps(record["scores"]["comparison"]), flush=True)
 

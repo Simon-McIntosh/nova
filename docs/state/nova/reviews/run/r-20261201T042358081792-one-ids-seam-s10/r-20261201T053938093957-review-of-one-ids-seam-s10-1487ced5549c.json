@@ -9,6 +9,14 @@
   ],
   "completed_at": "2026-12-01T05:57:37.705Z",
   "dispatched_at": "2026-12-01T05:43:17Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-01T06:13:32.458732+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261201T042358081792-one-ids-seam-s10"
+    }
+  },
   "findings": [
     {
       "file": "tests/test_imas_seam_census.py",

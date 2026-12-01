@@ -141,11 +141,12 @@ columns named absent.</p>
 <code>logs/</code> in the run directory
 <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T053810651554-one-ids-seam-s11</code>.</p>
 
-<p id="one-ids-seam-s11-tests-gate">The focused gate ran the new module beside §9's reader suite
-and §9's generic magnetics tests on the compute partition; the log is
-<code>logs/focused_gate.log</code>. §9's absence and provenance tests pass unchanged on the same
-entry, so the optional quantities and the tables coexist on one entry. The three controls are part
-of the same run.</p>
+<p id="one-ids-seam-s11-tests-gate">The gate runs the new module beside §9's reader suite, §9's
+generic magnetics tests and the solve-input authoring tests, each as one scheduler job on the
+compute partition: <code>logs/gate_r2.log</code> holds the last run, 84 passed. §9's absence and
+provenance tests pass unchanged on the same entry, so the optional quantities and the tables
+coexist on one entry. The three controls run as their own job; the log is
+<code>logs/control_r2.log</code>.</p>
 
 <p id="one-ids-seam-s11-tests-census">The IMAS seam census record was regenerated from a clean
 worktree at the commit this change landed on, so the scan and the record describe the same tree
@@ -156,8 +157,10 @@ reference); the log is <code>logs/census.log</code> and it names the commit it s
 compute partition; the log is <code>logs/facts.log</code>.</p>
 
 <p id="one-ids-seam-s11-tests-arms">The suite arms ran each as one scheduler job at its own
-revision: <code>logs/baseline_suite.log</code> at the base and
-<code>logs/after_suite.log</code> at this head.</p>
+revision: <code>logs/baseline_suite.log</code> at the base, 249 passed, 2 failed, 2 errors,
+4 skipped; and <code>logs/after_suite_r2.log</code> at this change's head, 262 passed, the same
+2 failed and 2 errors, 4 skipped. The two revisions fail and error on exactly the same four
+tests, so the change adds no failure and thirteen passes.</p>
 </main>
 </body>
 </html>

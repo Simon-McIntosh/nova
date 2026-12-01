@@ -32,7 +32,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 
@@ -52,7 +52,8 @@ from nova.imas.machine_artifact import (
     resolve_machine_artifact,
 )
 from nova.imas.machine_quantities import (
-    RECONSTRUCTION_LOOP_TYPE,
+    RECONSTRUCTION_OCCURRENCE,
+    new_reconstruction_magnetics,
     write_reconstruction_loop_table,
 )
 from nova.imas.mast_solve_inputs import (
@@ -214,13 +215,26 @@ def _column(dataset: Any, signal: SourceSignal) -> np.ndarray:
     )
 
 
+@dataclass(frozen=True)
+class ShotFill:
+    """What one shot's fill wrote into the description.
+
+    ``reconstruction`` is the magnetics occurrence carrying the reconstruction's own
+    loop table.  It is written to the entry beside the description's magnetics
+    rather than into it, so it is returned beside the written signals.
+    """
+
+    written: tuple[SourceSignal, ...]
+    reconstruction: Any | None
+
+
 def fill_solve_inputs(
     ids: Mapping[str, Any],
     signals: ShotSignals,
     source_map: SourceSignalMap,
     *,
     store: Path | str | None = None,
-) -> tuple[SourceSignal, ...]:
+) -> ShotFill:
     """Write one shot's converted samples into the description's dynamic fields.
 
     Each signal carries the clock it was measured on rather than being resampled
@@ -240,7 +254,7 @@ def fill_solve_inputs(
     written = preferred_signals(source_map)
     magnetics = ids["magnetics"]
     pf_active = ids["pf_active"]
-    _write_reconstruction_loops(magnetics, signals.shot, store=store)
+    reconstruction = _write_reconstruction_loops(magnetics, signals.shot, store=store)
     plasma_rows = [row for row in written if row.standard_name == PLASMA_CURRENT_NAME]
     if plasma_rows:
         magnetics.ip.resize(len(plasma_rows))
@@ -269,7 +283,7 @@ def fill_solve_inputs(
     _write_coil_columns(pf_active, written, source_map)
     for name in DYNAMIC_IDS:
         ids[name].validate()
-    return written
+    return ShotFill(written=written, reconstruction=reconstruction)
 
 
 def _write_reconstruction_loops(
@@ -277,16 +291,24 @@ def _write_reconstruction_loops(
     shot: int,
     *,
     store: Path | str | None,
-) -> None:
-    """Write the reconstruction's own loop table beside the described loops."""
+) -> Any | None:
+    """Build the magnetics occurrence that carries the reconstruction loop table.
+
+    The table gets an occurrence of its own because the description's default
+    magnetics occurrence is the sensor set every generic magnetics reader reads,
+    and a reconstruction loop is not one of the machine's described sensors.
+    """
 
     table = reconstruction_loop_table(
         int(shot),
         store=SHOT_STORE if store is None else store,
     )
     if table is None:
-        return
-    write_reconstruction_loop_table(magnetics, table)
+        return None
+    occurrence = new_reconstruction_magnetics(str(magnetics._dd_version))
+    write_reconstruction_loop_table(occurrence, table)
+    occurrence.validate()
+    return occurrence
 
 
 _COIL_TARGET = re.compile(r"^pf_active/coil\(([^)]+)\)/current/data$")
@@ -395,19 +417,30 @@ def write_and_reopen(
     path: Path | str,
     *,
     dd_version: str,
-) -> dict[str, Any]:
-    """Write the served description to a pulse and read it back at the same pin."""
+    extra_occurrences: Sequence[tuple[str, int, Any]] = (),
+) -> dict[Any, Any]:
+    """Write the served description to a pulse and read it back at the same pin.
+
+    ``extra_occurrences`` carries the IDS nodes written beside the ``DYNAMIC_IDS``
+    at an occurrence of their own, as ``(name, occurrence, node)``.  Each is read
+    back under its ``(name, occurrence)`` key, so a caller reads the default
+    occurrence and the dedicated one without reopening the pulse.
+    """
 
     uri = f"imas:hdf5?path={Path(path)}"
     entry = open_db_entry(uri, "x", dd_version=dd_version)
     try:
         for name in DYNAMIC_IDS:
             entry.put(ids[name])
+        for name, occurrence, node in extra_occurrences:
+            entry.put(node, occurrence)
     finally:
         entry.close()
     reopened = open_db_entry(uri, "r", dd_version=dd_version)
     try:
         result = {name: reopened.get(name) for name in DYNAMIC_IDS}
+        for name, occurrence, _ in extra_occurrences:
+            result[(name, occurrence)] = reopened.get(name, occurrence)
     finally:
         reopened.close()
     for name, served in result.items():
@@ -482,7 +515,6 @@ def description_fingerprint(ids: Mapping[str, Any]) -> dict[str, Any]:
         "loop_positions": [
             [float(point.r), float(point.z), float(point.phi)]
             for loop in magnetics.flux_loop
-            if int(loop.type.index) != RECONSTRUCTION_LOOP_TYPE
             for point in loop.position
         ],
     }
@@ -575,11 +607,15 @@ def round_trip_shot(
     selected = signals.source_map
     dataset_residuals = round_trip_residual(selected, signals.dataset, signals.samples)
     before = description_fingerprint(description.ids)
-    written = fill_solve_inputs(description.ids, signals, selected, store=root)
+    fill = fill_solve_inputs(description.ids, signals, selected, store=root)
+    written = fill.written
     reopened = write_and_reopen(
         description.ids,
         Path(work_directory) / f"solve_inputs_{shot}",
         dd_version=description.dd_version,
+        extra_occurrences=()
+        if fill.reconstruction is None
+        else (("magnetics", RECONSTRUCTION_OCCURRENCE, fill.reconstruction),),
     )
     after = description_fingerprint(description.ids)
     residuals = read_back_residuals(reopened, signals, written)

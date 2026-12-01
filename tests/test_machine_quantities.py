@@ -3,8 +3,9 @@
 The reconstruction's loop table and the solve-input coil columns have no
 dedicated structure, so the entry carries them in the nearest field the
 dictionary offers and states in provenance what the fields alone do not say.
-These tests hold the readers to the payload the analysis consumes today, and
-they fail when a column the entry does not state is passed over silently.
+These tests hold the readers to the payload the analysis consumes today, hold
+the reconstruction table out of the sensor set a generic magnetics reader reads,
+and they fail when a column the entry does not state is passed over silently.
 """
 
 from __future__ import annotations
@@ -19,8 +20,10 @@ import pytest
 
 from nova.catalog.mast_geometry import MachineGeometryRegistry
 from nova.imas.entry_quantities import read_coil_feed_relation
+from nova.imas.io_magnetics import Magnetics
 from nova.imas.machine_quantities import (
     RECONSTRUCTION_LOOP_TYPE,
+    RECONSTRUCTION_OCCURRENCE,
     read_reconstruction_loop_table,
     read_solve_input_coil_columns,
 )
@@ -41,6 +44,15 @@ from nova.imas.mast_solve_inputs import (
 
 REFERENCE_SHOT = 21978
 
+RUN_DIRECTORY = Path(
+    os.environ.get(
+        "S11_RUN_DIRECTORY",
+        "/home/ITER/mcintos/.config/reckon/crew/runs"
+        "/r-20261201T053810651554-one-ids-seam-s11",
+    )
+)
+"""Where the negative controls write the run they captured."""
+
 _needs_store = pytest.mark.skipif(
     not Path(SHOT_STORE).is_dir(), reason=f"no MAST store at {SHOT_STORE}"
 )
@@ -55,16 +67,26 @@ def served_shot(tmp_path_factory):
     selection = MachineGeometryRegistry.default().select(REPRESENTATIVE_SHOT)
     families = selection.configuration.geometry["magnetics"]["poloidal_probes"]
     source_map = build_solve_input_map(description, families, shot=REFERENCE_SHOT)
-    described_loops = len(description.ids["magnetics"].flux_loop)
+    described_names = [
+        str(loop.name) for loop in description.ids["magnetics"].flux_loop
+    ]
     signals = read_solve_inputs(source_map, REFERENCE_SHOT)
-    fill_solve_inputs(description.ids, signals, signals.source_map)
+    fill = fill_solve_inputs(description.ids, signals, signals.source_map)
+    assert fill.reconstruction is not None
     reopened = write_and_reopen(
         description.ids,
         tmp_path_factory.mktemp("served") / "solve_inputs",
         dd_version=description.dd_version,
+        extra_occurrences=(
+            ("magnetics", RECONSTRUCTION_OCCURRENCE, fill.reconstruction),
+        ),
     )
     payload = read_corrected_solve_inputs(REFERENCE_SHOT)
-    return reopened, payload, described_loops
+    return reopened, payload, described_names
+
+
+def _reconstruction(reopened):
+    return reopened[("magnetics", RECONSTRUCTION_OCCURRENCE)]
 
 
 def _assert_every_described_coil_states_its_column(columns):
@@ -86,22 +108,65 @@ def _payload_column(payload, name):
 
 @_needs_store
 def test_the_entry_carries_the_reconstruction_loop_table(served_shot):
-    """Every measured loop is present, with its position and toroidal span."""
+    """The table reads back whole from the occurrence of its own."""
 
-    reopened, _, described_loops = served_shot
-    magnetics = reopened["magnetics"]
-    table = read_reconstruction_loop_table(magnetics)
+    reopened, _, _ = served_shot
+    table = read_reconstruction_loop_table(_reconstruction(reopened))
     assert table is not None
     assert len(table) == RECONSTRUCTION_LOOP_COUNT == 46
     assert table == reconstruction_loop_table(REFERENCE_SHOT)
 
-    described = [
-        loop
-        for loop in magnetics.flux_loop
-        if int(loop.type.index) != RECONSTRUCTION_LOOP_TYPE
-    ]
-    assert len(described) == described_loops
-    assert len(described) + len(table) == len(magnetics.flux_loop)
+
+@_needs_store
+def test_the_table_carries_only_dictionary_loop_types(served_shot):
+    """Every loop in the table's home is a poloidal-flux loop, not a private index."""
+
+    reopened, _, _ = served_shot
+    magnetics = _reconstruction(reopened)
+    assert len(magnetics.flux_loop) == RECONSTRUCTION_LOOP_COUNT
+    assert {int(loop.type.index) for loop in magnetics.flux_loop} == {
+        RECONSTRUCTION_LOOP_TYPE
+    }
+    assert all(str(loop.type.name) == "poloidal_flux" for loop in magnetics.flux_loop)
+
+
+@_needs_store
+def test_the_generic_magnetics_reader_sees_only_the_described_loops(served_shot):
+    """A reader that filters on nothing returns the machine's sensors alone."""
+
+    reopened, _, described_names = served_shot
+    reader = Magnetics(ids=reopened["magnetics"])
+    names = reader["flux_loop"]["name"].tolist()
+    assert len(described_names) == 80
+    assert names == described_names
+    assert len(reader.ids.flux_loop) == 80
+
+
+@_needs_store
+def test_two_reconstruction_loops_carry_the_source_arrays_own_positions(served_shot):
+    """Read the store's arrays directly, so the table cannot agree with itself."""
+
+    import zarr
+
+    from nova.imas.mast_solve_inputs import reconstruction_loop_rows
+
+    reopened, _, _ = served_shot
+    table = {
+        row.name: row
+        for row in read_reconstruction_loop_table(_reconstruction(reopened)) or ()
+    }
+    group = zarr.open_group(f"{Path(SHOT_STORE)}/{REFERENCE_SHOT}.zarr", mode="r")
+    reconstruction = group["efm"]
+    radius = np.asarray(reconstruction["silop_r"][...], dtype=float)
+    height = np.asarray(reconstruction["silop_z"][...], dtype=float)
+    span = np.asarray(reconstruction["silop_dphi"][...], dtype=float)
+    rows = reconstruction_loop_rows()
+    for name in ("fl_cc01", "fl_p6l_2"):
+        index = rows[name]
+        row = table[name]
+        assert row.radius == float(radius[index])
+        assert row.height == float(height[index])
+        assert row.toroidal_span == float(span[index])
 
 
 @_needs_store
@@ -110,9 +175,9 @@ def test_a_description_with_no_shot_carries_no_shot_quantities(tmp_path):
 
     artifact = publish_refined_artifact(tmp_path / "refinement")
     description = open_verified_description(artifact)
-    magnetics = description.ids["magnetics"]
+    with pytest.raises(ValueError, match="not the table's occurrence"):
+        read_reconstruction_loop_table(description.ids["magnetics"])
     pf_active = description.ids["pf_active"]
-    assert read_reconstruction_loop_table(magnetics) is None
     assert read_solve_input_coil_columns(pf_active) is None
     assert read_coil_feed_relation(pf_active) is None
 
@@ -167,41 +232,16 @@ def test_every_described_coil_states_its_column(served_shot):
     _assert_every_described_coil_states_its_column(columns)
 
 
-@_needs_store
-def test_an_entry_written_without_p6_lower_fails_naming_that_column(tmp_path):
-    """The completeness test, run in a subprocess on an entry that drops p6_lower.
+def _run_under_plugin(tmp_path, plugin_source, node_id, log_name):
+    """Run one collected test under a plugin and return its completed process.
 
-    The patch removes p6_lower from the map the authoring path names its absent
-    columns from, so the entry is written by the production path and genuinely
-    states nothing for that coil.  The collected test runs unmodified; its
-    nonzero exit and the named column are the control that the check is not
-    vacuous.
+    The plugin patches the production authoring path, so the entry is written by
+    that path and carries a genuine defect rather than a fabricated one.  The run
+    is captured under ``logs/`` so a reader can see what the control did.
     """
 
-    plugin = tmp_path / "drop_p6_lower_plugin.py"
-    plugin.write_text(
-        "import dataclasses\n"
-        "\n"
-        "import nova.imas.mast_solve_input_ids as authoring\n"
-        "\n"
-        "\n"
-        "def pytest_configure(config):\n"
-        "    original = authoring._write_coil_columns\n"
-        "\n"
-        "    def without_p6_lower(pf_active, written, source_map):\n"
-        "        filtered = dataclasses.replace(\n"
-        "            source_map,\n"
-        "            blocked=tuple(\n"
-        "                row\n"
-        "                for row in source_map.blocked\n"
-        "                if 'p6_lower' not in row.target_path\n"
-        "            ),\n"
-        "        )\n"
-        "        original(pf_active, written, filtered)\n"
-        "\n"
-        "    authoring._write_coil_columns = without_p6_lower\n",
-        encoding="utf-8",
-    )
+    plugin = tmp_path / f"{log_name}_plugin.py"
+    plugin.write_text(plugin_source, encoding="utf-8")
     root = Path(__file__).resolve().parents[1]
     environment = dict(
         os.environ,
@@ -216,16 +256,119 @@ def test_an_entry_written_without_p6_lower_fails_naming_that_column(tmp_path):
             "-p",
             "no:cacheprovider",
             "-p",
-            "drop_p6_lower_plugin",
+            plugin.stem,
             "-q",
-            "tests/test_machine_quantities.py"
-            "::test_every_described_coil_states_its_column",
+            node_id,
         ],
         cwd=root,
         env=environment,
         capture_output=True,
         text=True,
-        timeout=1800,
+        timeout=2400,
+    )
+    logs = RUN_DIRECTORY / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    (logs / f"{log_name}.log").write_text(
+        f"$ pytest -p {plugin.stem} -q {node_id}\n"
+        f"EXIT={completed.returncode}\n\n" + completed.stdout + completed.stderr,
+        encoding="utf-8",
+    )
+    return completed
+
+
+_AUTHORING_PREAMBLE = (
+    "import dataclasses\n"
+    "\n"
+    "import numpy as np\n"
+    "\n"
+    "import nova.imas.mast_solve_input_ids as authoring\n"
+    "\n"
+    "def pytest_configure(config):\n"
+)
+
+
+@_needs_store
+def test_an_entry_missing_a_reconstruction_loop_fails_the_table_test(tmp_path):
+    """Drop the last loop on the way to the occurrence; the table test names it."""
+
+    completed = _run_under_plugin(
+        tmp_path,
+        _AUTHORING_PREAMBLE
+        + "    original = authoring.write_reconstruction_loop_table\n"
+        "\n"
+        "    def without_last(magnetics, loops):\n"
+        "        original(magnetics, tuple(loops)[:-1])\n"
+        "\n"
+        "    authoring.write_reconstruction_loop_table = without_last\n",
+        "tests/test_machine_quantities.py"
+        "::test_the_entry_carries_the_reconstruction_loop_table",
+        "control_missing_reconstruction_loop",
+    )
+    output = completed.stdout + completed.stderr
+    assert completed.returncode != 0
+    assert "46" in output
+
+
+@_needs_store
+def test_a_solenoid_without_the_feed_relation_fails_the_solenoid_test(tmp_path):
+    """Write the conductor current with no relation recorded; the test names sol."""
+
+    completed = _run_under_plugin(
+        tmp_path,
+        _AUTHORING_PREAMBLE + "    original = authoring.write_coil_feed_relation\n"
+        "\n"
+        "    def no_relation(ids, *, path, factors):\n"
+        "        return None\n"
+        "\n"
+        "    authoring.write_coil_feed_relation = no_relation\n",
+        "tests/test_machine_quantities.py"
+        "::test_the_solenoid_column_is_whole_through_its_recorded_feed_relation",
+        "control_solenoid_without_feed_relation",
+    )
+    output = completed.stdout + completed.stderr
+    assert completed.returncode != 0
+    assert "sol" in output
+
+
+@_needs_store
+def test_an_entry_that_fabricates_a_p6_column_fails_the_absence_test(tmp_path):
+    """Write a p6_lower the source cannot provide; the absence test names it."""
+
+    completed = _run_under_plugin(
+        tmp_path,
+        _AUTHORING_PREAMBLE + "    original = authoring._write_coil_columns\n"
+        "\n"
+        "    def with_fabricated_p6_lower(pf_active, written, source_map):\n"
+        "        filtered = dataclasses.replace(\n"
+        "            source_map,\n"
+        "            blocked=tuple(\n"
+        "                row\n"
+        "                for row in source_map.blocked\n"
+        "                if 'p6_lower' not in row.target_path\n"
+        "            ),\n"
+        "        )\n"
+        "        original(pf_active, written, filtered)\n"
+        "        template = next(\n"
+        "            (\n"
+        "                coil\n"
+        "                for coil in pf_active.coil\n"
+        "                if np.size(coil.current.data)\n"
+        "            ),\n"
+        "            None,\n"
+        "        )\n"
+        "        for coil in pf_active.coil:\n"
+        "            if str(coil.name) == 'p6_lower' and template is not None:\n"
+        "                coil.current.data = (\n"
+        "                    np.asarray(template.current.data, dtype=float) * 0.0\n"
+        "                )\n"
+        "                coil.current.time = np.asarray(\n"
+        "                    template.current.time, dtype=float\n"
+        "                )\n"
+        "\n"
+        "    authoring._write_coil_columns = with_fabricated_p6_lower\n",
+        "tests/test_machine_quantities.py"
+        "::test_the_entry_names_the_columns_its_source_cannot_provide",
+        "control_fabricated_p6_column",
     )
     output = completed.stdout + completed.stderr
     assert completed.returncode != 0

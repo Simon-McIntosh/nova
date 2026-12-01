@@ -5,11 +5,13 @@ geometry -- and, once a shot fills it, the values those sensors measured.  Two o
 the per-slice quantities a solve consumes are tables rather than single signals,
 and neither has a Data Dictionary structure of its own.
 
-- The reconstruction's own loop table.  A loop's geometry lives in
-  ``magnetics/flux_loop``, so the table is carried there as further entries under a
-  private type index; the dictionary reserves negative indices for a source's own
-  values.  The described loops keep their own type indices, so a reader of the
-  description sees the same loops it saw before the table was written.
+- The reconstruction's own loop table.  A loop's position lives in
+  ``magnetics/flux_loop``, so the table is carried in a magnetics occurrence of its
+  own rather than among the described sensors: a machine description already uses
+  the occurrence index for the diagnostic sets it carries, and the default
+  occurrence is the sensor set every generic magnetics reader reads.  The table's
+  loops carry the dictionary's own ``poloidal_flux`` type, so nothing about the
+  occurrence is private.
 - The solve-input coil columns.  The dictionary's home for a coil current is
   ``pf_active/coil(i)/current``.  The statements a reader needs to recover the
   source's own column from that value -- the feed relation of a winding split into
@@ -29,6 +31,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
+import imas
 import numpy as np
 
 from nova.imas.entry_quantities import (
@@ -36,16 +39,45 @@ from nova.imas.entry_quantities import (
     read_coil_feed_relation,
 )
 
-RECONSTRUCTION_LOOP_TYPE = -1
-"""Dictionary loop-type index the reconstruction's own loop table is written under.
+RECONSTRUCTION_OCCURRENCE = 1
+"""Magnetics occurrence the reconstruction's loop table is written to.
 
-The dictionary reserves negative indices for values a source defines, and the
-described loops occupy the positive indices, so this value cannot collide with a
-loop the child description authored.
+The default occurrence carries the machine description's sensors, and a generic
+magnetics reader reads every ``flux_loop`` it finds there with no type filter, so
+the table cannot share it without entering the sensor set.  The dictionary gives a
+magnetics IDS an occurrence dimension for exactly this: separate diagnostic sets
+of one machine.
 """
 
-RECONSTRUCTION_LOOP_TYPE_NAME = "reconstruction"
-"""The label carrying the same distinction for a reader that reads names."""
+RECONSTRUCTION_LOOP_TYPE = 1
+"""Dictionary flux-loop type the table's loops carry, ``poloidal_flux``.
+
+The values of ``magnetics_flux_loop_type_identifier`` are 1 to 6, and a loop that
+measures poloidal flux is the dictionary's own description of what the
+reconstruction's loops are.  A private negative index would carry the same
+meaning to no reader but this module.
+"""
+
+RECONSTRUCTION_LOOP_TYPE_NAME = "poloidal_flux"
+"""The dictionary's name for :data:`RECONSTRUCTION_LOOP_TYPE`."""
+
+RECONSTRUCTION_COMMENT = (
+    "The reconstruction's own loop table, written on a magnetics occurrence of "
+    "its own so the default occurrence carries only the described sensors."
+)
+"""What the dedicated occurrence says about itself."""
+
+
+RECONSTRUCTION_TIME_MODE = 2
+"""``IDS_TIME_MODE_INDEPENDENT``: the table is static geometry with no time base."""
+
+
+def new_reconstruction_magnetics(version: str) -> Any:
+    """Return an empty magnetics IDS ready to carry the table on its own occurrence."""
+
+    magnetics = imas.IDSFactory(version=version).magnetics()
+    magnetics.ids_properties.homogeneous_time = RECONSTRUCTION_TIME_MODE
+    return magnetics
 
 
 @dataclass(frozen=True)
@@ -68,21 +100,15 @@ class ReconstructionLoop:
         }
 
 
-def _is_reconstruction(loop: Any) -> bool:
-    """Return whether one flux-loop entry belongs to the reconstruction table."""
-
-    return int(loop.type.index) == RECONSTRUCTION_LOOP_TYPE
-
-
 def write_reconstruction_loop_table(
     magnetics: Any,
     loops: Sequence[ReconstructionLoop],
 ) -> None:
-    """Write a reconstruction loop table as further flux-loop entries.
+    """Write a reconstruction loop table into a magnetics occurrence of its own.
 
-    The table is kept as one trailing block so a second write replaces it rather
-    than appending a duplicate, and the described loops are never touched: only
-    entries already carrying the private type index are rewritten.
+    The occurrence carries the table and nothing else, so the write replaces its
+    ``flux_loop`` array rather than appending to it, and a second write states the
+    same table size.
     """
 
     rows = tuple(loops)
@@ -98,18 +124,11 @@ def write_reconstruction_loop_table(
                 f"reconstruction loop {row.name!r} carries a non-finite value"
             )
 
+    magnetics.ids_properties.comment = RECONSTRUCTION_COMMENT
     flux_loop = magnetics.flux_loop
-    held = [index for index, loop in enumerate(flux_loop) if _is_reconstruction(loop)]
-    start = len(flux_loop) - len(held) if held else len(flux_loop)
-    if held and held != list(range(start, len(flux_loop))):
-        raise ValueError(
-            "the reconstruction loop entries are not the trailing block of "
-            "magnetics/flux_loop, so rewriting them would move a described loop"
-        )
-    if len(flux_loop) != start + len(rows):
-        flux_loop.resize(start + len(rows))
-    for offset, row in enumerate(rows):
-        entry = flux_loop[start + offset]
+    if len(flux_loop) != len(rows):
+        flux_loop.resize(len(rows))
+    for entry, row in zip(flux_loop, rows, strict=True):
         entry.name = row.name
         entry.type.index = RECONSTRUCTION_LOOP_TYPE
         entry.type.name = RECONSTRUCTION_LOOP_TYPE_NAME
@@ -125,12 +144,20 @@ def write_reconstruction_loop_table(
 def read_reconstruction_loop_table(
     magnetics: Any,
 ) -> tuple[ReconstructionLoop, ...] | None:
-    """Return the reconstruction loop table one entry carries, or ``None``."""
+    """Return the reconstruction loop table one occurrence carries, or ``None``.
+
+    The occurrence is the dedicated one; a default occurrence of described sensors
+    is refused rather than read, because its saddle loops are not this table.
+    """
 
     rows: list[ReconstructionLoop] = []
     for loop in magnetics.flux_loop:
-        if not _is_reconstruction(loop):
-            continue
+        if int(loop.type.index) != RECONSTRUCTION_LOOP_TYPE:
+            raise ValueError(
+                f"flux loop {str(loop.name)!r} carries type index "
+                f"{int(loop.type.index)} where the reconstruction table carries "
+                f"{RECONSTRUCTION_LOOP_TYPE}, so this is not the table's occurrence"
+            )
         if len(loop.position) == 0:
             raise ValueError(
                 f"reconstruction loop {str(loop.name)!r} carries no position, so it "
@@ -202,7 +229,7 @@ def read_solve_input_coil_columns(pf_active: Any) -> CoilColumns | None:
     if contradictory:
         raise ValueError(
             f"coil columns {contradictory} are both written and declared absent on "
-            "the same entry, so it does not state one answer for them"
+            "the same entry, so it does not state one answer for each of them"
         )
     accounted = {*currents, *declared}
     names = tuple(str(coil.name) for coil in pf_active.coil)

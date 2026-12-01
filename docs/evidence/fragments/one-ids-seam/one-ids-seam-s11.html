@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>one-ids-seam-s11 — the MAST entry carries the tables the analysis reads</title>
+</head>
+<body>
+<main>
+<h2 id="one-ids-seam-s11-head">§11 — The MAST entry carries everything the analysis reads</h2>
+
+<p id="one-ids-seam-s11-outcome">The reference shot's entry now carries both per-slice tables
+into Data Dictionary fields, and nova's generic readers return every one of them equal to the
+value the analysis consumes today. The reconstruction's 46 loop positions are carried on
+<code>magnetics/flux_loop</code> under a private type index, beside the 80 described loops and
+displacing none of them. The 11 coil columns the source can convert read back bit for bit; the
+solenoid's column is recovered through the feed relation recorded in provenance, and the two p6
+columns are recorded absent with the reason the source cannot supply them.</p>
+
+<h3 id="one-ids-seam-s11-fields">Where each quantity lives</h3>
+
+<table id="one-ids-seam-s11-quantities">
+<caption>The quantity, its Data Dictionary home, and how its absence reads</caption>
+<thead><tr><th>quantity</th><th>field</th><th>encoding</th><th>absent as</th></tr></thead>
+<tbody>
+<tr><td>reconstruction loop table (46 loops)</td><td><code>magnetics/flux_loop(i)</code> under private <code>type/index = -1</code></td><td>name, and two position points <code>[r, z, 0]</code> and <code>[r, z, 2π]</code></td><td><code>None</code>; described loops are untouched</td></tr>
+<tr><td>coil currents (11 columns)</td><td><code>pf_active/coil(i)/current/data</code></td><td>the current in one conductor, as the dictionary defines the field</td><td>not written for a declared-absent column</td></tr>
+<tr><td>solenoid feed relation</td><td><code>ids_properties/provenance/node(i)/reference(j)/name</code></td><td><code>nova:entry-quantity:coil-feed:&lt;json&gt;</code></td><td><code>None</code>; the two are equal</td></tr>
+<tr><td>columns the source cannot provide</td><td>same provenance row, next reference</td><td><code>nova:entry-quantity:absent-coil-columns:&lt;json&gt;</code></td><td><code>None</code>; nothing is absent</td></tr>
+</tbody>
+</table>
+
+<h3 id="one-ids-seam-s11-loops">The loop table</h3>
+
+<p id="one-ids-seam-s11-loops-detail">The store's <code>efm</code> group carries 46 reconstruction
+loops: radius and height from <code>silop_r</code> and <code>silop_z</code>, and a toroidal span
+from <code>silop_dphi</code>, which this shot measures at 6.283185482025 rad (2π to the precision
+the store holds it). No Data Dictionary structure carries a loop table with positions, so the
+table rides in <code>magnetics/flux_loop</code>, the one structure that does carry loop positions,
+under <code>type/index = -1</code> — the negative values the dictionary reserves for a source's
+own definitions.</p>
+
+<p id="one-ids-seam-s11-loops-block">The table is written as one trailing block. The described
+loops keep their own indices, so the reopened entry carries 126 flux-loop entries: the 80
+described loops (types 1 and 2, unchanged) and the 46 reconstruction loops; the 81st through
+126th entries are the table. A second write replaces that trailing block rather than appending a
+duplicate, and a table whose entries are not the trailing block is refused rather than written
+over a described loop.</p>
+
+<p id="one-ids-seam-s11-loops-read">The reader returns each loop's name, radius, height and span,
+and the result equals the store's own table value for value. The description fingerprint that
+<a href="#one-ids-seam-s9-head">§9</a>'s round trip compares excludes the private index, so
+appending the table does not read as a change to the description.</p>
+
+<h3 id="one-ids-seam-s11-coils">The coil columns, and why the solenoid read at half</h3>
+
+<p id="one-ids-seam-s11-coils-half">The dictionary defines <code>pf_active/coil(i)/current</code>
+as the current in one conductor. The store publishes the solenoid's excitation on a channel whose
+ratio to the conductor current is one half: its column is the feed current of the solenoid's two
+parallel conductor paths, and each conductor carries exactly half of it. Written as the
+dictionary defines it, the entry therefore reads at half the consumed column — measured on the
+reference shot as <code>entry * 2 == column</code> for all 7,500 slices, with a maximum difference
+of zero.</p>
+
+<p id="one-ids-seam-s11-coils-whole">What makes it whole is the statement of that relation, not a
+correction hidden in the value. The authoring path derives the factor from the channel's own
+conversion (<code>1 / channel_factor</code> is 2.0 for the solenoid and 1.0 for the other ten
+written coils, which are therefore not recorded), writes it as
+<code>nova:entry-quantity:coil-feed:{"factors":{"sol":2.0}}</code>, and the reader applies it.
+The recovered column equals the store's for all 7,500 slices, bit for bit, and the entry's own
+value stays the conductor current the dictionary defines. A reader that ignores the record gets
+the half-value honestly rather than a silently corrected one.</p>
+
+<p id="one-ids-seam-s11-coils-absent">The p6 pair is different in kind. The store publishes
+<code>p6l_current</code> and <code>p6u_current</code> as ampere-turn products, and the description
+leaves their turn counts unset, so the conductor current the channel implies is a known numerator
+over an unknown denominator. Both columns are recorded absent with that reason:
+<code>{"p6_lower": "…the description leaves p6_lower's turn count unset…", "p6_upper": …}</code>.
+The reader returns them as absent rather than as zero, and reports any coil that is neither
+written nor named as unaccounted for, which is what separates a column the source cannot supply
+from one an authoring path silently dropped.</p>
+
+<h3 id="one-ids-seam-s11-shot">The reference shot, 21978</h3>
+
+<p id="one-ids-seam-s11-shot-counts">The consumed payload carries 13 coil columns. Eleven are
+written and read back equal to the payload for every slice; the solenoid is the 12th and is
+recovered through the feed relation; the two p6 columns are the 13th pair and read absent, so
+<code>unaccounted</code> is empty. Reading the same readers on the published description — before
+any shot fills it — returns <code>None</code> for the loop table and for the coil columns, and the
+feed relation is absent, so a description that carries no shot states no table rather than a
+table of zeros.</p>
+
+<h3 id="one-ids-seam-s11-control">Negative control</h3>
+
+<p id="one-ids-seam-s11-control-run">An entry written without <code>p6_lower</code> fails the
+control's completeness test, naming that column. The control acts on the production authoring
+path: a plugin removes the <code>p6_lower</code> blocked row from the map the path names its
+absent columns from, so the entry is written by the production path and genuinely states nothing
+for that coil. The collected completeness test then fails in its own process with
+<code>the entry states no solve-input column for ['p6_lower']</code>, and the control asserts the
+nonzero exit and the named column. The same entry written by a standalone driver reports
+<code>CONTROL=detected absent=['p6_upper']</code> — the entry states the other p6 column and not
+this one — followed by the same assertion text; the log is <code>~/.cache/nova-one-ids-seam/s11-control-20261201T130729.log</code>. The
+check is not vacuous: on the real entry the same test passes with an empty unaccounted set.</p>
+
+<h3 id="one-ids-seam-s11-tests">Tests</h3>
+
+<p id="one-ids-seam-s11-tests-gate">The focused gate ran the new module beside §9's reader suite
+and 22 tests passed with <code>EXIT=0</code>; the log is
+<code>~/.cache/nova-one-ids-seam/s11-gate-20261201T130713.log</code>. §9's absence and
+provenance tests pass unchanged on the served entry, so the optional quantities and the tables
+coexist on one entry.</p>
+
+<p id="one-ids-seam-s11-tests-census">The IMAS seam census record was regenerated for the new
+module (<code>files_seen=3073 module_rows=78 rows_total=434 unrowed=0</code>) and its suite
+passed 30 tests with <code>EXIT=0</code>; the log is
+<code>~/.cache/nova-one-ids-seam/s11-census-20261201T125206.log</code>.</p>
+
+<p id="one-ids-seam-s11-tests-facts">The counts quoted above were read from the served entry on
+the compute partition; the log is
+<code>~/.cache/nova-one-ids-seam/s11-facts-20261201T125956.log</code>.</p>
+</main>
+</body>
+</html>

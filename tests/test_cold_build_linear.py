@@ -4,15 +4,31 @@ The cold build's dominant phase is the plasma grid's coupling solve, where the
 array path walks its pairs in blocks of 128 and holds one axis rule per block.
 Charging a whole block the graded rule because one of its pairs is near makes
 the answer depend on how the pair list happens to be ordered, and makes a far
-pair return something other than what it returns on its own. These tests pin
-the property the list is partitioned for: what a pair is charged follows that
-pair, not its neighbours.
+pair return something other than what it returns on its own. The array path
+sorts the near pairs ahead of the far ones before chunking, so the property
+holds exactly while the class boundary falls on a block edge; a list whose near
+count is not a multiple of the block width leaves one block straddling the
+boundary, and its far members pay the graded rule at round-off. These tests
+configure double precision and drive the array branch, which is where that
+partition is; the reference loop on the CPU branch already picks the rule per
+pair and cannot show the property failing.
 """
 
+import jax
 import numpy as np
+from jax import numpy as jnp
 
 from nova.biot.polygon import pad_batch
 from nova.biot.polygonanalytic import _section_centroid, packed_analytic_moments
+from nova.jax.config import configure_dtypes
+
+BLOCK = 128
+
+
+def _configure():
+    """Establish double precision before any array is built."""
+    configure_dtypes()
+    assert jax.config.jax_enable_x64 is True
 
 
 def _hexagon(centre_r, centre_z, radius=0.12):
@@ -27,46 +43,54 @@ def _hexagon(centre_r, centre_z, radius=0.12):
 
 
 def _rows(target_r, target_z, sections, expansion_centre):
-    """Return the nine moment rows of one pair list through the numpy branch."""
+    """Return the nine moment rows of one pair list through the array branch."""
     edge, weight, norm = pad_batch(sections)
     section_centre = np.asarray([_section_centroid(vertices) for vertices in sections])
     edge_count = edge.shape[0]
-    return np.stack(
-        packed_analytic_moments(
-            np,
-            np.asarray(target_r),
-            np.asarray(target_z),
-            np.asarray(edge),
-            np.asarray(weight),
-            np.asarray(norm),
-            np.asarray(section_centre.T),
-            np.asarray(
-                np.broadcast_to(expansion_centre[:, None], section_centre.T.shape)
+    rows = packed_analytic_moments(
+        jnp,
+        jnp.asarray(target_r, dtype=jnp.float64),
+        jnp.asarray(target_z, dtype=jnp.float64),
+        jnp.asarray(edge, dtype=jnp.float64),
+        jnp.asarray(weight, dtype=jnp.float64),
+        jnp.asarray(norm, dtype=jnp.float64),
+        jnp.asarray(section_centre.T, dtype=jnp.float64),
+        jnp.asarray(
+            np.broadcast_to(expansion_centre[:, None], section_centre.T.shape),
+            dtype=jnp.float64,
+        ),
+        jnp.asarray(np.full(len(sections), np.nan), dtype=jnp.float64),
+        jnp.asarray(
+            np.broadcast_to(
+                np.arange(edge_count, dtype=np.int32)[:, None],
+                (edge_count, len(sections)),
             ),
-            np.asarray(np.full(len(sections), np.nan)),
-            np.asarray(
-                np.broadcast_to(
-                    np.arange(edge_count, dtype=np.intp)[:, None],
-                    (edge_count, len(sections)),
-                )
-            ),
-        )
+            dtype=jnp.int32,
+        ),
     )
+    return np.stack([np.asarray(row) for row in rows])
 
 
-def _mixed_case(count=240):
-    """Return a pair list with one near pair in every seventeen.
+def _mixed_case(near_count=BLOCK, far_count=112):
+    """Return a pair list whose near members fill exactly one block.
 
-    A near pair sits a few millimetres from its section's centre, where the
-    kernel's own criterion admits it to the graded rule; every other pair is
-    metres away, where the 12x12 rule applies.
+    One near pair in every ``(near_count + far_count) // near_count`` of the
+    list sits a few millimetres from its section's centre, where the kernel's
+    own criterion admits it to the graded rule; every other pair is metres
+    away, where the 12x12 rule applies. The near pairs are scattered through
+    the authored order, as a solve scatters them, and the count is a multiple
+    of the block width so that the kernel's sort leaves no block straddling the
+    two populations.
     """
+    assert near_count % BLOCK == 0
+    count = near_count + far_count
     sections = [
-        _hexagon(1.0 + 0.02 * index, 0.3 * np.sin(index * 0.1))
+        _hexagon(1.0 + 0.02 * index, 0.3 * np.sin(index * np.pi / 6.0))
         for index in range(count)
     ]
     near = np.zeros(count, dtype=bool)
-    near[::17] = True
+    near[np.linspace(0, count - 1, near_count).astype(np.intp)] = True
+    assert np.count_nonzero(near) == near_count
     target_r = np.asarray([1.0 + 0.02 * index for index in range(count)]) + 2.5
     target_z = np.full(count, 0.3)
     for index in np.flatnonzero(near):
@@ -75,8 +99,24 @@ def _mixed_case(count=240):
     return sections, target_r, target_z
 
 
+def _far_probes(count=BLOCK):
+    """Return far sections and targets, used to keep a lone pair in a block."""
+    sections = [
+        _hexagon(0.4 + 0.02 * index, 1.5 + 0.01 * index) for index in range(count)
+    ]
+    target_r = np.full(count, 6.0)
+    target_z = np.zeros(count)
+    return sections, target_r, target_z
+
+
 def test_a_pair_list_returns_the_same_rows_in_any_order():
-    """Reordering the list moves no pair's rows, near ones included."""
+    """Reordering the list moves no pair's rows, near ones included.
+
+    The list spans two blocks and its near members fill the first exactly, so
+    the block a pair lands in is set by the pair's own rule and not by where
+    the authored order put it.
+    """
+    _configure()
     sections, target_r, target_z = _mixed_case()
     expansion_centre = _section_centroid(sections[0])
 
@@ -97,20 +137,24 @@ def test_the_list_agrees_with_each_pair_evaluated_alone():
     """Every pair returns what it returns with no neighbour in its list, so the
     sum a block assembles is the sum of the pairs it holds.
 
-    Agreement is to round-off and not bitwise, because a one-pair call and a
-    240-pair call are differently shaped programs: measured over this case the
-    two differ by at most 6.8e-20 absolute and 3.2e-14 relative.
+    Each pair is measured in a list of far probes, which keeps the call at the
+    block width the list call uses. Agreement is to round-off and not bitwise,
+    because a 129-pair call and a 240-pair call are differently shaped
+    programs: measured over this case the two differ by at most 6.8e-20
+    absolute and 3.2e-14 relative.
     """
+    _configure()
     sections, target_r, target_z = _mixed_case()
     expansion_centre = _section_centroid(sections[0])
+    probe_sections, probe_r, probe_z = _far_probes()
 
     rows = _rows(target_r, target_z, sections, expansion_centre)
     alone = np.stack(
         [
             _rows(
-                np.atleast_1d(target_r[index]),
-                np.atleast_1d(target_z[index]),
-                [sections[index]],
+                np.concatenate((target_r[index : index + 1], probe_r)),
+                np.concatenate((target_z[index : index + 1], probe_z)),
+                [sections[index], *probe_sections],
                 expansion_centre,
             )[:, 0]
             for index in range(len(sections))

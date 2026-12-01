@@ -1,0 +1,56 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "attachments": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T144119732641-review-of-icm-west-input-audit-9c0673f4db66-figure/image-0.png"
+  ],
+  "caption_check": "The fragment's figcaption (docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit.html) describes what the picture shows: left panel measured against modelled at 55 poloidal probes, right panel residual against probe height, air arm filled and iron arm open, common air-arm calibration, scale in millitesla. It states content rather than repeating a title, and the figure carries no in-canvas title for it to repeat, so it is not a finding.",
+  "completed_at": "2026-12-01T14:58:40.076Z",
+  "dispatched_at": "2026-12-01T14:41:44Z",
+  "figure_paths": [
+    "docs/figures/iron-core-magnetisation/icm-west-input-audit/probe-fit.svg"
+  ],
+  "figures": {
+    "docs/figures/iron-core-magnetisation/icm-west-input-audit/probe-fit.svg": {
+      "attachment": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T144119732641-review-of-icm-west-input-audit-9c0673f4db66-figure/image-0.png",
+      "contrast": "pass: text renders in near-black on white with strong separation; the grey markers sit at #929292 and the green rings at #2e8b57 against a white field, both well above the 3:1 threshold for non-text marks, and no annotation sits on a coloured background.",
+      "data_ink": "pass: the ink is two point clouds, one legend, axis furniture and two reference marks; the single figure-level legend carries three entries and no other graphic sits in either panel area.",
+      "decoration": "pass: no background fill, gradient, shading band, gridline or box; the top and right spines are absent on both panels, leaving only the left and bottom axes, and the only non-data strokes are the dashed identity diagonal and the dotted zero line, both carrying meaning.",
+      "label_collision": "pass: no text is clipped at the canvas edge (the outermost 3 px ring of the canvas is free of ink and the rightmost tick label ends about 7 px inside the boundary); the rotated right-panel y-axis title sits in the inter-panel gap about 40 px clear of the nearest left-panel marker and well left of its own tick labels; the legend band is separated from the topmost plotted ink; no label overlaps another label or the data.",
+      "legibility": "pass: the rendered PNG is 1400x720 with two side-by-side panels that read at a glance; axis titles 'measured field [mT]', 'modelled field [mT]', 'measured minus modelled [mT]' and 'probe height [m]' render in full at roughly 16 pt, tick labels at roughly 14 pt; filled grey markers measure about 9-10 px across and open green rings about 9-11 px, and the filled-versus-open distinction is clear without magnification.",
+      "table_form": "pass: the content is a two-panel scatter whose measured-versus-modelled relationship and height-dependent residual are the point; 55 probes across four quantities would be unreadable as a table, and the plotted quantities are naturally continuous relationships rather than tabular rows."
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/probe_figure.py",
+      "line": 150,
+      "severity": "non-blocking",
+      "summary": "The committed figure is not the output of the drawing code delivered at this head: probe-fit.svg is byte-identical (blob 4d983a8b) at 7175d968 and at the reviewed head 9c0673f4, while this script changed in the intermediate commit (blob 7da1362 to f28a53e) to call trace_axes(axis), which applies DEFAULT_INK.label_fontsize = 8.0 and sets spine linewidth 0.8. The served render still carries the style sheet's sizing, not the helper's (tick labels about 14 pt, e.g. the '\u22120.75' label spans roughly 55 px, and spine coverage of about 1.7 px consistent with 1.2 pt), so it was produced before that change. The picture passes every rubric item as rendered, but regenerating from the reviewed head would shrink tick labels from 14 pt to 8 pt and thin the spines, so the served artifact and the delivered code disagree. This does not hold the node."
+    }
+  ],
+  "notes": [
+    "Read-only review: no file under the reviewed tree was edited, created, moved, deleted, redrawn, relabelled or reformatted.",
+    "The verdict was formed only from the named attachment image-0.png; no SVG was opened, read, listed, searched, rendered or git-shown. Blob identifiers cited in the finding were read with git rev-parse on paths, which returns object names rather than markup."
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T144119732641-review-of-icm-west-input-audit-9c0673f4db66-figure",
+  "reviewed_base_sha": "b0aefe67e934ad0822d9e6d0ffe951d250c9cecf",
+  "reviewed_head_sha": "9c0673f4db6602d513f29773c3ab27331dac5e47",
+  "reviewed_png": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T144119732641-review-of-icm-west-input-audit-9c0673f4db66-figure/image-0.png",
+  "reviewed_run_id": "r-20261201T111655316928-icm-west-input-audit",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass: text renders in near-black on white with strong separation; the grey markers sit at #929292 and the green rings at #2e8b57 against a white field, both well above the 3:1 threshold for non-text marks, and no annotation sits on a coloured background.",
+    "data_ink": "pass: the ink is two point clouds, one legend, axis furniture and two reference marks; the single figure-level legend carries three entries and no other graphic sits in either panel area.",
+    "decoration": "pass: no background fill, gradient, shading band, gridline or box; the top and right spines are absent on both panels, leaving only the left and bottom axes, and the only non-data strokes are the dashed identity diagonal and the dotted zero line, both carrying meaning.",
+    "label_collision": "pass: no text is clipped at the canvas edge (the outermost 3 px ring of the canvas is free of ink and the rightmost tick label ends about 7 px inside the boundary); the rotated right-panel y-axis title sits in the inter-panel gap about 40 px clear of the nearest left-panel marker and well left of its own tick labels; the legend band is separated from the topmost plotted ink; no label overlaps another label or the data.",
+    "legibility": "pass: the rendered PNG is 1400x720 with two side-by-side panels that read at a glance; axis titles 'measured field [mT]', 'modelled field [mT]', 'measured minus modelled [mT]' and 'probe height [m]' render in full at roughly 16 pt, tick labels at roughly 14 pt; filled grey markers measure about 9-10 px across and open green rings about 9-11 px, and the filled-versus-open distinction is clear without magnification.",
+    "table_form": "pass: the content is a two-panel scatter whose measured-versus-modelled relationship and height-dependent residual are the point; 55 probes across four quantities would be unreadable as a table, and the plotted quantities are naturally continuous relationships rather than tabular rows."
+  },
+  "status": "parsed",
+  "summary": "One figure attached (probe-fit.svg rendered to the 1400x720 image-0.png). Judged only from the rendered PNG: two despined, gridline-free panels, one frameless three-entry figure-level legend, filled grey and open green markers distinguishable, two named reference marks, no clipped or overlapping text, and the rotated right-panel y-axis title clear of the left-panel data. All six rubric items pass. One non-blocking finding is recorded: the committed SVG is byte-identical across the two heads while its drawing script changed at the reviewed head, and the served render carries the pre-change tick and spine sizing, so regenerating the figure from the delivered code would alter it.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T15:00:53.727311+00:00",
+  "total": null
+}

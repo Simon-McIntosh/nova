@@ -3,6 +3,13 @@
   "added_failure_ids": [],
   "added_failure_source": "the reviewed run armed no suite (its manifest records 'tests: none armed', its scope holds no test file and its fence declared none), so no baseline_suite or after_suite gate log exists; zero failures over an empty pair.",
   "completed_at": "2026-12-01T07:54:54.747Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-icm-graded-reassembly-bound-bb52789210d6",
+      "recorded_at": "2026-12-01T08:48:19.429069+00:00"
+    }
+  },
   "dispatched_at": "2026-12-01T07:39:55Z",
   "findings": [
     {

@@ -1,0 +1,59 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T05:51:20.424Z",
+  "dispatched_at": "2026-12-01T05:43:19Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/one-ids-seam.html:144",
+      "id": "reasoning-1",
+      "reason": "\u00a78 depends on these quantities being present in the entry after \u00a711, so a node left to choose between writing a field the DD may not have and reading the column absent will either fabricate a denominator or deliver an entry \u00a78 cannot rewire against.",
+      "text": "\u00a711's clauses disagree on whether the sol and p6 columns are representable at all: clause 1 requires all thirteen columns written and read back equal to the consumed values, clause 2 permits any quantity to have no Data Dictionary home and be returned as absent, and clause 3's control presumes an entry that carries `p6_lower`; the cited evidence records sol as conductor current against a feed current \"by design of the landed sections\" and both `p6` turn counts unset (NaN at `nova/imas/mast_fitted_parameters.py:358`), so a node cannot tell whether the endpoint can be reached",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:144",
+      "id": "done_when-1",
+      "reason": "a completeness check catches an absent column but not a present-and-wrong one, so the sol halving \u2014 the sharper of the three defects \u2014 could ship with every stated check green.",
+      "text": "\u00a711's only negative control perturbs one column, so the loop-table repair (46 reconstruction loops beside 44 described loops) and the sol factor-of-two have no control that demonstrates their check can fail, and the \"column-completeness test\" the control leans on is not declared among the section's measures",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "e0d8f67130d988050d2fb211fea6ebbe58fae0aa",
+  "plan_fingerprint": "489052a93071d06082dfce28b5a3cedb835f7d121f51c0679ca3bac517f957d6",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 44,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T054237450792-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "10122a31b5a961b65aee8019cd30b9d2aed79e27",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the \u00a711 href `/nova/evidence/fragments/one-ids-seam/one-ids-seam-s8` resolves to `one-ids-seam-s8.html`, the cited base `10f13657c` is a commit in the tree, and the named quantities (`efm/silop_r`, `p6_lower`, `p6_upper`) resolve in `nova/`.",
+    "done_when": "a finding \u2014 \u00a711's third clause gives one negative control, for `p6_lower` alone, so two of the three repairs the section exists to make (the 46-versus-44 loop table and the solenoid half-value) have no control that shows it fires.",
+    "evidence_paths": "pass \u2014 \u00a711 cites the durable fragment under `docs/evidence/fragments/one-ids-seam/`, which exists, and names no scratchpad or node-local path.",
+    "naming": "pass \u2014 \u00a711 carries existing machine quantities and DD concepts only, with no plan labels, ticket numbers or version tags.",
+    "reasoning": "a finding \u2014 \u00a711's first clause requires the generic readers to return the solenoid column at the `-22.476 A` feed value and the `p6` pair at their consumed values, while its own cited evidence says the entry states the `-11.238 A` conductor current \"because that is what a description can receive\" and the `p6` turn counts are unset, and clause 2 then concedes the quantities may be returned absent.",
+    "single_goal": "pass \u2014 \u00a711 names one deliverable, that the MAST entry carries every quantity the four analysis modules read.",
+    "wiring": "pass \u2014 \u00a711 is declared implementable and its depends-on `one-ids-seam#s9` resolves, and \u00a78 now declares `one-ids-seam#s11`, so the new section precedes the reader rewire it feeds and the revived `mast-entry-gaps` decision names both."
+  },
+  "section_digests": {
+    "_document": "85b9f2e921af745c2799dce329ba9c83b88e4b99affc62ec5b21f5e272e88893",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s10": "f5d47fe0595180a3b9a33bdfc4f49bc687d8e7c45694eaf32a4fd4ffbc1ad4db",
+    "s11": "ab3bad1964affe29203156544464c6e1f051a50919c9aca2edd1c276d338328e",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "0631a6ae046d4e7d6f45e66cf8c7982e87533eb8bdc69d2695113b8299e25cae",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "986ca69d74383873e3402841b500831467f301fad587865585f317161507ce91",
+    "s6": "c39d077d65f73eb7e3c8fc34f81b587e78414e5983a2942b9bc16b466d797688",
+    "s7": "0cfc65d97c9a20e5c2a42431aa6496094b79f06eddb6a7ffdb38ccbdbc934682",
+    "s8": "4f7e6e56c3f8b4d102529bf1b3e9dec57c64293b766e0760bcc4312757a04b1b",
+    "s9": "de8fc0dbb84d65e02cc3d6c128567bc5dbae00e7990accb68ecc1f158a6c14d3"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T05:51:25.643185+00:00",
+  "total": null
+}

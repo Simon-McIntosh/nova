@@ -111,7 +111,7 @@ def _quotient(cells):
     return spectrum["maximum"], residual
 
 
-def _near_work(cells):
+def _near_work(cells, name):
     """Return the near-pair node-count population and its quadrature work.
 
     The regular-near atom pairs are the only class the near rule moves, and the
@@ -144,7 +144,8 @@ def _near_work(cells):
         work = sum(count * value * value for value, count in totals.items())
         rows.append(
             dict(
-                case="work",
+                case=f"work:{name}",
+                work_case=name,
                 rule=rule,
                 resolution=resolution,
                 cells=len(cells.polygons),
@@ -268,7 +269,7 @@ def main():
                     cells = _single_strip(float(spec.split(":", 1)[1]))
                 else:
                     raise SystemExit(f"unknown work spec: {spec}")
-                emit(_near_work(cells))
+                emit(_near_work(cells, spec))
             else:
                 raise SystemExit(f"unknown select token: {token}")
 

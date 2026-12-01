@@ -60,7 +60,13 @@ ASPECT_TICKS = (4, 8, 16, 32, 64, 128, 256)
 
 
 def read(receipts):
-    """Return {family: {rule: {aspect: (maximum, residual)}}}."""
+    """Return {(family, geometry): {rule: {aspect: (maximum, residual)}}}.
+
+    The single-column family is measured on two geometries: a strip eight cells
+    along at every aspect (``rows``) and the fixed-length 609.6 mm strip meshed
+    into eight, four, two and one cell (``fixed``).  Both are one cell across, so
+    they share a panel and are separated by marker shape.
+    """
     series = {}
     for path in receipts:
         for line in Path(path).read_text().splitlines():
@@ -68,9 +74,12 @@ def read(receipts):
             if not line.startswith('{"case"'):
                 continue
             row = json.loads(line)
-            if row["case"] == "work":
+            if row["case"].startswith("work"):
                 continue
-            bucket = series.setdefault(row["family"], {}).setdefault(row["rule"], {})
+            geometry = "fixed" if row["case"].startswith("elongated") else "rows"
+            bucket = series.setdefault((row["family"], geometry), {}).setdefault(
+                row["rule"], {}
+            )
             bucket[round(row["median_aspect"], 6)] = (
                 row["maximum"],
                 row["residual"],
@@ -78,61 +87,66 @@ def read(receipts):
     return series
 
 
+MARKERS = {"rows": "o", "fixed": "s"}
+
+
 def draw(series, path):
     figure, axes = plt.subplots(
         2, len(PANELS), figsize=(WIDTH_INCHES, HEIGHT_INCHES), sharex="col"
     )
-    ceilings = [0.0, 0.0]
+    ceilings = [1.01, 1.01]
     for column, family in enumerate(PANELS):
         upper, lower = axes[0, column], axes[1, column]
-        rules = series.get(family, {})
-        for key, _, colour, style, width in SERIES:
-            points = sorted(rules.get(key, {}).items())
-            if not points:
-                continue
-            aspect = np.array([point[0] for point in points])
-            maximum = np.array([point[1][0] for point in points])
-            above = maximum > 1.0
-            ceilings[column] = max(ceilings[column], float(maximum.max()))
-            upper.plot(
-                aspect,
-                maximum,
-                color=colour,
-                linestyle=style,
-                linewidth=width,
-                marker="o",
-                markersize=4.5,
-                zorder=6 if key == "span" else 4,
-            )
-            lower.plot(
-                aspect,
-                np.abs(1.0 - maximum),
-                color=colour,
-                linestyle=style,
-                linewidth=width,
-                marker="o",
-                markersize=6.0,
-                markerfacecolor="white",
-                markeredgecolor=colour,
-                markeredgewidth=1.8,
-                zorder=6 if key == "span" else 4,
-            )
-            if above.any():
-                lower.plot(
-                    aspect[above],
-                    np.abs(1.0 - maximum[above]),
-                    linestyle="none",
-                    marker="o",
-                    markersize=6.0,
-                    markerfacecolor=BREACH,
-                    markeredgecolor=BREACH,
-                    markeredgewidth=1.8,
-                    zorder=7,
+        for geometry in ("rows", "fixed"):
+            rules = series.get((family, geometry), {})
+            marker = MARKERS[geometry]
+            for key, _, colour, style, width in SERIES:
+                points = sorted(rules.get(key, {}).items())
+                if not points:
+                    continue
+                aspect = np.array([point[0] for point in points])
+                maximum = np.array([point[1][0] for point in points])
+                above = maximum > 1.0
+                ceilings[column] = max(ceilings[column], float(maximum.max()))
+                upper.plot(
+                    aspect,
+                    maximum,
+                    color=colour,
+                    linestyle=style,
+                    linewidth=width,
+                    marker=marker,
+                    markersize=5.0,
+                    zorder=6 if key == "span" else 4,
                 )
+                lower.plot(
+                    aspect,
+                    np.abs(1.0 - maximum),
+                    color=colour,
+                    linestyle=style,
+                    linewidth=width,
+                    marker=marker,
+                    markersize=7.0,
+                    markerfacecolor="white",
+                    markeredgecolor=colour,
+                    markeredgewidth=1.8,
+                    zorder=6 if key == "span" else 4,
+                )
+                if above.any():
+                    lower.plot(
+                        aspect[above],
+                        np.abs(1.0 - maximum[above]),
+                        linestyle="none",
+                        marker=marker,
+                        markersize=7.0,
+                        markerfacecolor=BREACH,
+                        markeredgecolor=BREACH,
+                        markeredgewidth=1.8,
+                        zorder=7,
+                    )
         upper.axhline(
             1.0, color="#666666", linewidth=1.2, linestyle=(0, (1, 2)), zorder=2
         )
-        upper.set_yscale("linear")
+        upper.set_yscale("log")
         upper.set_title(family.replace("-", " "), fontsize=15, color="#333333")
         upper.set_ylabel("quotient $q_{\\max}$ [1]" if column == 0 else "")
         upper.tick_params(labelbottom=False)
@@ -148,7 +162,14 @@ def draw(series, path):
             axis.minorticks_off()
             axis.spines["top"].set_visible(False)
             axis.spines["right"].set_visible(False)
-        upper.set_ylim(0.9999, ceilings[column] * 1.15 if ceilings[column] else 1.1)
+        ticks = [
+            value
+            for value in (1.0, 1.5, 2.0, 5.0, 10.0, 20.0)
+            if value < ceilings[column] * 1.6
+        ]
+        upper.set_yticks(ticks)
+        upper.set_yticklabels([f"{value:g}" for value in ticks], fontsize=12)
+        upper.set_ylim(0.995, ceilings[column] * 1.6)
         lower.set_ylim(1e-9, 1e-1)
 
     handles = [
@@ -169,6 +190,17 @@ def draw(series, path):
             [],
             [],
             linestyle="none",
+            marker="s",
+            markersize=6.0,
+            color="#333333",
+            label="fixed-length strip",
+        )
+    )
+    handles.append(
+        Line2D(
+            [],
+            [],
+            linestyle="none",
             marker="o",
             markersize=6.0,
             markerfacecolor=BREACH,
@@ -181,7 +213,7 @@ def draw(series, path):
         frameon=False,
         fontsize=14,
         loc="lower center",
-        ncol=4,
+        ncol=5,
         bbox_to_anchor=(0.5, 0.0),
     )
     figure.tight_layout(rect=(0.0, 0.075, 1.0, 1.0))
@@ -203,11 +235,11 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     path = draw(series, OUT / args.name)
     print(path)
-    for family, rules in sorted(series.items()):
+    for (family, geometry), rules in sorted(series.items()):
         for rule, rows in sorted(rules.items()):
             for aspect, (maximum, residual) in sorted(rows.items()):
                 print(
-                    f"{family:14s} {rule:10s} {aspect:9.3f} "
+                    f"{family:14s} {geometry:6s} {rule:10s} {aspect:9.3f} "
                     f"{maximum:.10f} {residual:.1e}"
                 )
 

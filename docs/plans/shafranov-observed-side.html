@@ -19,12 +19,12 @@
   <meta name="plan-sprint" content="S29">
   <meta name="plan-owner" content="Simon McIntosh">
   <meta name="plan-tags" content="equilibrium,mast,active-set,grad-shafranov,efit">
-  <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;}">
+  <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;}">
   <title>Shafranov observed side | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
 <meta name="plan-north-star" content="ns-accurate-millisecond-gs">
-<meta name="plan-version" content="32">
+<meta name="plan-version" content="33">
 <meta name="plan-modified" content="2026-12-01">
 <meta name="plan-blocks" content="">
 <meta name="plan-standalone" content="The plan it unblocked, constraint-augmented-newton-krylov, is superseded; no open plan waits on the Shafranov observed side and it waits on none.">
@@ -175,6 +175,15 @@
 <div class="r-comment" data-section="_top" data-id="c-run-r-20260919T115006363350-review-of-sos-grid-route-order" data-who="reckon-ship" data-when="2026-09-19T12:11:14.180Z">
     <div class="r-comment-body"><p>Review stored: 89/100; the receipt errors converge to a 22 percent plateau, so the order is of departure from it</p></div>
 </div>
+<div class="r-comment" data-section="s1" data-id="c-run-r-20261201T050340528543-review-of-sos-field-blocks-at-build-8c464acc65d2" data-who="reckon-build" data-when="2026-12-01T05:19:16.352Z">
+    <div class="r-comment-body"><p>Reviewed run r-20261122T135225534999-sos-field-blocks-at-build at base 4b97c01a04ee head 8c464acc65d296e07a5d942cdf852543fb96c439 scores goal_fidelity 17, evidence 13, scope_discipline 8, durability 15, fit 18, reuse 11, added_failure_count 0, four non-blocking findings (unpublished pinned carrier companion, the persisted-carrier arm tested only over an in-memory dict, an exported producer with no production caller duplicating the benchmark's inline contraction, and counter prints that pytest captures so no log records the launch count).</p></div>
+</div>
+<div class="r-comment" data-section="s1" data-id="c-run-r-20261201T063949875195-review-of-sos-field-blocks-at-build-f88f2a37f56b" data-who="reckon-build" data-when="2026-12-01T06:56:28.003Z">
+    <div class="r-comment-body"><p>Review of the four commits gained since 8c464acc (889a21dcc, 11721f751, 78368e803, f88f2a37f): the cached carrier path and the production build route now behave as the node claims, with the repair gate at 889a21dcc recording 8 passed EXIT=0 and the measured 405 / 0 / 405 / 0 kernel counts; six dimension scores are goal_fidelity 18, evidence 17, scope_discipline 13, durability 16, fit 18, reuse 16; four non-blocking findings are recorded — _rebuild_field_blocks duplicates the mast_response_carrier_warm.build_field_blocks rebuild-and-publish owner without its read-back check, the policy receipt reports section_kernel_evaluations_this_shot 0 on a miss that ran the section pass, the pinned carrier still refuses on its stale receipt path before the loader, and one durability assertion compares two values from the same counter.</p></div>
+</div>
+<div class="r-comment" data-section="s1" data-id="c-run-r-20261122T135225534999-sos-field-blocks-at-build" data-who="reckon-build" data-when="2026-12-01T11:03:16Z">
+    <div class="r-comment-body"><p>The operator-grid radial and vertical field blocks are built in the same traced Biot launch as the flux response through one producer, build_prescribed_field_responses, which the production build now calls instead of contracting inline; the committed KernelEvaluations counter measures 405 launches for the cold build of a production bank row on 1718 operator-grid targets by 101 circuits, 0 on the second solve, 405 again when a cached arm finds no companion beside its carrier, 405 first and 0 after that self-healing publication. A carrier without a companion no longer fails the cached arm: the loader returns the flux response with the blocks unset and carries the carrier path, and the solve rebuilds and publishes them beside that carrier, or keeps them in memory where the store refuses the write. Every change is committed at f88f2a37f with a body.</p></div>
+</div>
 <div class="r-comment" data-section="s2" data-id="c-run-r-20260919T111700847506-sos-grid-route-order" data-who="reckon-ship" data-when="2026-09-19T11:47:43.637Z">
     <div class="r-comment-body"><p>Contour quadrature made second order (fitted 2.064) and the grid route order persisted; the fix exposes three volume-side identity tests hidden by a 5e-4 bound whose sources are named for the next node; review 89/100</p></div>
 </div>
@@ -201,15 +210,6 @@
 </div>
 <div class="r-comment" data-section="s4" data-id="c-run-r-20261122T135238314086-sos-diamagnetic-source" data-who="reckon-build" data-when="2026-11-23T14:11:08Z">
     <div class="r-comment-body"><p>The magnetics reader publishes a diamagnetic loop with its archive path, weber units, COCOS convention and applied calibration on the toroidal volume term row, verifies each stored channel b0_like sense against the toroidal field and refuses a reversed one; the MAST level1 store carries the loop raw signals with no calibration to weber and its archived EFIT constraint value is zero or absent, so no MAST row is written and no solved-state value is substituted.</p></div>
-</div>
-<div class="r-comment" data-section="s1" data-id="c-run-r-20261201T050340528543-review-of-sos-field-blocks-at-build-8c464acc65d2" data-who="reckon-build" data-when="2026-12-01T05:19:16.352Z">
-    <div class="r-comment-body"><p>Reviewed run r-20261122T135225534999-sos-field-blocks-at-build at base 4b97c01a04ee head 8c464acc65d296e07a5d942cdf852543fb96c439 scores goal_fidelity 17, evidence 13, scope_discipline 8, durability 15, fit 18, reuse 11, added_failure_count 0, four non-blocking findings (unpublished pinned carrier companion, the persisted-carrier arm tested only over an in-memory dict, an exported producer with no production caller duplicating the benchmark's inline contraction, and counter prints that pytest captures so no log records the launch count).</p></div>
-</div>
-<div class="r-comment" data-section="s1" data-id="c-run-r-20261201T063949875195-review-of-sos-field-blocks-at-build-f88f2a37f56b" data-who="reckon-build" data-when="2026-12-01T06:56:28.003Z">
-    <div class="r-comment-body"><p>Review of the four commits gained since 8c464acc (889a21dcc, 11721f751, 78368e803, f88f2a37f): the cached carrier path and the production build route now behave as the node claims, with the repair gate at 889a21dcc recording 8 passed EXIT=0 and the measured 405 / 0 / 405 / 0 kernel counts; six dimension scores are goal_fidelity 18, evidence 17, scope_discipline 13, durability 16, fit 18, reuse 16; four non-blocking findings are recorded — _rebuild_field_blocks duplicates the mast_response_carrier_warm.build_field_blocks rebuild-and-publish owner without its read-back check, the policy receipt reports section_kernel_evaluations_this_shot 0 on a miss that ran the section pass, the pinned carrier still refuses on its stale receipt path before the loader, and one durability assertion compares two values from the same counter.</p></div>
-</div>
-<div class="r-comment" data-section="s1" data-id="c-run-r-20261122T135225534999-sos-field-blocks-at-build" data-who="reckon-build" data-when="2026-12-01T11:03:16Z">
-    <div class="r-comment-body"><p>The operator-grid radial and vertical field blocks are built in the same traced Biot launch as the flux response through one producer, build_prescribed_field_responses, which the production build now calls instead of contracting inline; the committed KernelEvaluations counter measures 405 launches for the cold build of a production bank row on 1718 operator-grid targets by 101 circuits, 0 on the second solve, 405 again when a cached arm finds no companion beside its carrier, 405 first and 0 after that self-healing publication. A carrier without a companion no longer fails the cached arm: the loader returns the flux response with the blocks unset and carries the carrier path, and the solve rebuilds and publishes them beside that carrier, or keeps them in memory where the store refuses the write. Every change is committed at f88f2a37f with a body.</p></div>
 </div>
 </section>
 </main>

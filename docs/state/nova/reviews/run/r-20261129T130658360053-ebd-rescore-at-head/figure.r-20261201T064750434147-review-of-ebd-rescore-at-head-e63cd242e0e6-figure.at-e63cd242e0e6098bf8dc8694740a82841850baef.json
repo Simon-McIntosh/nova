@@ -1,0 +1,74 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T07:05:08.179Z",
+  "dispatched_at": "2026-12-01T06:48:36Z",
+  "figures": {
+    "docs/figures/efit-baseline-demonstration/ebd-rescore-at-head/gate-distances.svg": {
+      "contrast": "The grey population marker reads about 3:1 on white and recedes; the two over-bound markers in red and all text in black clear the background.",
+      "data_ink": "Ten and sixteen grey markers with one dotted bound line per panel, and only the two markers past their bound in red; nothing else is drawn.",
+      "decoration": "No grid, no shading, no fill; the dotted lines are the thresholds the gate applies, which is data rather than furniture.",
+      "label_collision": "Both direct labels sit in clear space above-left of their markers; no label is clipped, overlaps another, or covers a point.",
+      "legibility": "Judged from the attached image-1.png rendering. Two panels, one scatter each, 16 pt axis labels and 14 pt ticks; the two over-bound rows are named beside their points, so a reader reads the result without a legend.",
+      "table_form": "Position of each row against its bound, which a table of seventeen numbers would not show at a glance."
+    },
+    "docs/figures/efit-baseline-demonstration/ebd-rescore-at-head/mast-topology-bank.png": {
+      "contrast": "Black text on white clears the background; the vessel reads as mid-grey reference, lighter than the data in every panel.",
+      "data_ink": "The line contours, vessel and null markers carry the weight; the non-data ink is the axis furniture (spines, ticks, 10 pt R [m]/Z [m] etc).",
+      "decoration": "No gradient, background fill or shading; the only fill is a translucent white backdrop behind each metric block, which is a legibility device.",
+      "label_collision": "No text is clipped or overlapping; each metric block sits below the contours and the panel titles clear the panel and canvas edges.",
+      "legibility": "Readable at its native 1596 px width, but panel titles are 8.3 pt and the per-panel metric block 6.8 pt against 10 pt axis labels, so the numbers the gate thresholds are read against are the smallest text on the page.",
+      "table_form": "Twelve poloidal panels of solved geometry; no table could carry the shape comparison."
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/figures/primary-xpoint-evidence/efit_topology_corroboration.py",
+      "line": 1432,
+      "severity": "non-blocking",
+      "summary": "The legend advertises 'Nova limiter point (amber diamond) but the committed bank sets nova_limiter_point_m to null on all twelve rows, so no amber diamond is drawn in any panel; the figcaption beside the figure also says the limiter is marked. A reader is sent looking for a mark that is not there, and the two line series are split one to each legend row by ncol=3, so the eye jumps between rows to pair them."
+    },
+    {
+      "file": "docs/figures/primary-xpoint-evidence/efit_topology_corroboration.py",
+      "line": 1005,
+      "severity": "non-blocking",
+      "summary": "Five of twelve panels (A, C, D, K, L) draw no Nova boundary and print 'comparison unavailable: missing_predicted_closed_boundary' in 6.8 pt, yet each headline ends 'Nova diverted \u00b7 AGREE'. The AGREE reports class agreement from the bank, not a geometry comparison the panel shows, so a reader scanning the titles reads twelve agreement verdicts and only seven panels carry the Nova state the 0.55 m and 0.04 m bounds are measured on."
+    },
+    {
+      "file": "docs/figures/primary-xpoint-evidence/efit_topology_corroboration.py",
+      "line": 1033,
+      "severity": "non-blocking",
+      "summary": "Every drawn panel keeps the left and bottom spines, tick labels and axis labels 'R [m]' and 'Z [m]' at the 10 pt default, contrary to the project's poloidal rule (nova.media.ink.poloidal_axes sets the axis off because the machine drawn in the panel is the scale). The axis labels are the largest text on a panel and outrank the 8.3 pt title, so the eye lands on furniture before it reads which arm the panel is."
+    },
+    {
+      "file": "docs/figures/primary-xpoint-evidence/efit_topology_corroboration.py",
+      "line": 1026,
+      "severity": "non-blocking",
+      "summary": "Panel titles are 8.3 pt and the metric block (LCFS sup, RMS, X nearest) 6.8 pt on a 10.2 in canvas, below the 16/14 pt page scale; the numbers the gate thresholds are read against are the smallest text in the figure and render near 5 pt if the 1596 px PNG is placed in a 900 px column."
+    },
+    {
+      "file": "docs/figures/primary-xpoint-evidence/efit_topology_corroboration.py",
+      "line": 1440,
+      "severity": "non-blocking",
+      "summary": "The figure is saved unconditionally: this script runs no mechanical text check, while the run's other two renderers (render_state_panel.py, render_gate_distances.py) refuse to write when a text artist leaves the canvas, overlaps another, or sits on plotted data. The rendered PNG shows no clipped or overlapping text, but a future clip would be written silently."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T064750434147-review-of-ebd-rescore-at-head-e63cd242e0e6-figure",
+  "reviewed_base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+  "reviewed_head_sha": "e63cd242e0e6098bf8dc8694740a82841850baef",
+  "reviewed_run_id": "r-20261129T130658360053-ebd-rescore-at-head",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "both figures: text clears its background; pass.",
+    "data_ink": "both figures: data carry the weight; the bank panel's axis furniture is the one non-data element.",
+    "decoration": "both figures: no gradient, fill or decorative styling; pass.",
+    "label_collision": "both figures: no clipped or overlapping text; pass.",
+    "legibility": "both figures judged: the bank panels are readable at native size with small metric type; the gate-distance panels pass.",
+    "table_form": "both figures: plotted relationships, not tables; pass."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T07:05:17.347673+00:00",
+  "total": null
+}

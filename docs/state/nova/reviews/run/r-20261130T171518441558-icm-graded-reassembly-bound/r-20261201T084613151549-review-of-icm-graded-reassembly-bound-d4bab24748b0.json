@@ -5,6 +5,14 @@
   "completed_at": "2026-12-01T08:55:10.711Z",
   "dimension_dispositions": {},
   "dispatched_at": "2026-12-01T08:46:55Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-01T09:47:09.295103+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261130T171518441558-icm-graded-reassembly-bound"
+    }
+  },
   "findings": [
     {
       "file": ".gitignore",

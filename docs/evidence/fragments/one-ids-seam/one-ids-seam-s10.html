@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>one-ids-seam-s10 — the census record and its deletion guard stay current</title>
+</head>
+<body>
+<main>
+<h2 id="one-ids-seam-s10-head">§10 — The census record and its deletion guard stay current</h2>
+
+<p id="one-ids-seam-s10-what">The census record is regenerated from the tree at this node's base
+(<code>203e49a161d1eebc4eb19c5b31be7fb554a30251</code>). It had drifted to 3520 files read and 83
+module rows, still listing <code>nova/imas/magnetics.py</code> and six moved DIII-D modules. A fresh
+scan reads <strong>3045</strong> files and emits <strong>77</strong> module, <strong>315</strong>
+importer and <strong>36</strong> convention rows (428 total, 0 censused files unrowed). The record
+now carries a machine-readable projection of the rows the scan derives from this repository's own
+trees; the imas-ambix importer rows still render but sit outside that projection, so the guard does
+not depend on a sibling checkout.</p>
+
+<table id="one-ids-seam-s10-counts">
+<caption>Committed record, before and after regeneration</caption>
+<thead><tr><th>measure</th><th>before</th><th>after</th></tr></thead>
+<tbody>
+<tr><td>files read</td><td>3520</td><td><strong>3045</strong></td></tr>
+<tr><td>module rows</td><td>83</td><td><strong>77</strong></td></tr>
+<tr><td>nova/imas/magnetics.py listed</td><td>yes</td><td>no</td></tr>
+<tr><td>rows in the compared projection</td><td>absent</td><td>77 + 306 + 33 = 416</td></tr>
+</tbody>
+</table>
+
+<p id="one-ids-seam-s10-guard">The deletion guard no longer reads a hand-kept list. It derives the
+guard set from git: every <code>.py</code> module the covered trees held when the census landed
+(commit <code>2961e79ad</code>, the commit that added the scanner) and no longer does. That is
+<strong>512</strong> modules at this base, <code>nova/imas/magnetics.py</code> among them, and a scan
+of the covered trees finds <strong>0</strong> sites still naming any of them.</p>
+
+<table id="one-ids-seam-s10-controls">
+<caption>Negative controls — each guard made to fire</caption>
+<thead><tr><th>guard</th><th>mutation</th><th>result</th></tr></thead>
+<tbody>
+<tr><td>deletion guard</td><td>planted import of the deleted <code>magnetics</code> module in <code>nova/imas/</code></td><td><code>test_no_covered_tree_names_a_deleted_module</code> FAILED, exit 1</td></tr>
+<tr><td>record freshness</td><td>one module row dropped from the committed projection</td><td><code>test_the_committed_record_matches_a_fresh_scan</code> FAILED, names the missing row and the regeneration command, exit 1</td></tr>
+</tbody>
+</table>
+
+<p id="one-ids-seam-s10-defects">The three review defects are closed: the DIII-D reference-shot source
+is a plain string that renders as text, and the test pins the shot to
+<code>d3d_shot_00000c4a7b</code>; the destination assertions compare against a literal
+class-to-destination table written out in the test rather than the assigning map; and the DIII-D
+reference shot is pinned.</p>
+
+<p id="one-ids-seam-s10-gate">The gate is <code>tests/test_imas_seam_census.py</code> at the node
+head: <strong>30 passed</strong> in 112 s.</p>
+</main>
+</body>
+</html>

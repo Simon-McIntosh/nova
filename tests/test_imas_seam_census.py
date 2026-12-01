@@ -18,6 +18,22 @@ from scripts import imas_seam_census as census_module
 ROOT = Path(__file__).resolve().parents[1]
 AMBIX = Path("/home/ITER/mcintos/Code/imas-ambix")
 
+# Assembled rather than written out, so this file carries no literal reference
+# to the deleted module and cannot trip the guard it tests.
+MAGNETICS_MODULE = ".".join(("nova", "imas", "magnetics"))
+
+# Written out here rather than read from the assigning map, so a wrong
+# destination in the map cannot satisfy its own check.
+DESTINATION_BY_CLASS = {
+    "generic reader": "stays",
+    "generic writer": "stays",
+    "machine authoring or publication": "moves to the ingest member",
+    "machine analysis": "generalised when its machine's authoring moves",
+    "convention conversion": "conversion moves to the ingest member",
+    "convention statement": "rewired to the literal COCOS 17 values",
+    "unreached": "deleted",
+}
+
 
 @pytest.fixture(scope="module")
 def census():
@@ -59,7 +75,8 @@ def test_the_row_count_states_the_files_it_covers(census):
 
 def test_each_destination_follows_its_class(census):
     for row in census.rows:
-        assert row.destination == census_module.CLASS_DESTINATION[row.cls]
+        assert row.cls in DESTINATION_BY_CLASS, row.cls
+        assert row.destination == DESTINATION_BY_CLASS[row.cls], row.path
 
 
 def test_the_classes_cover_every_row(census):
@@ -72,7 +89,7 @@ def test_the_importer_rows_name_a_censused_module(census):
     assert census.importer_rows
     for row in census.importer_rows:
         assert set(row.imports) & censused
-        assert row.destination == census_module.CLASS_DESTINATION[row.cls]
+        assert row.destination == DESTINATION_BY_CLASS[row.cls], row.path
 
 
 def test_the_dataset_control_reports_known_importers(census):
@@ -107,7 +124,7 @@ def test_duplicate_capabilities_name_both_implementations(census):
 
 
 def test_destinations_name_the_outcome(census):
-    destinations = set(census_module.CLASS_DESTINATION.values())
+    destinations = set(DESTINATION_BY_CLASS.values())
     destinations |= {row.destination for row in census.convention_rows}
     assert destinations
     assert not [value for value in destinations if "\u00a7" in value]
@@ -142,11 +159,21 @@ def test_a_converter_that_translates_dd_versions_moves(census):
     assert row.destination == census_module.CONVENTION_MOVES
 
 
+def test_the_deletion_guard_derives_its_modules_from_git():
+    deleted = census_module.deleted_modules_since_landing()
+    assert deleted
+    # magnetics was deleted by a merge after the census landed and the old
+    # hand-kept list never named it; deriving from history covers it.
+    assert MAGNETICS_MODULE in deleted
+
+
 def test_a_deleted_module_leaves_no_file_and_no_row(census):
     modules = {row.module for row in census.rows}
-    for stem in census_module.DELETED_MODULE_STEMS:
-        assert not (ROOT / "nova" / "imas" / (stem + ".py")).exists(), stem
-        assert ("nova.imas." + stem) not in modules, stem
+    for module in census_module.deleted_modules_since_landing():
+        parts = module.split(".")
+        assert not (ROOT / Path(*parts).with_suffix(".py")).exists(), module
+        assert not (ROOT / Path(*parts) / "__init__.py").exists(), module
+        assert module not in modules, module
 
 
 def test_no_module_remains_classed_unreached(census):
@@ -166,20 +193,18 @@ def test_no_covered_tree_names_a_deleted_module():
 
 
 def test_a_planted_import_of_a_deleted_module_is_named(tmp_path):
-    stem = census_module.DELETED_MODULE_STEMS[0]
     planted = tmp_path / "nova" / "imas" / "holder.py"
     planted.parent.mkdir(parents=True)
-    planted.write_text("from nova.imas import " + stem + "\n", encoding="utf-8")
+    planted.write_text("from nova.imas import magnetics\n", encoding="utf-8")
     found = census_module.deleted_module_references(tmp_path)
-    assert "nova.imas." + stem in found
-    assert found["nova.imas." + stem] == ("nova/imas/holder.py:1",)
+    assert MAGNETICS_MODULE in found
+    assert found[MAGNETICS_MODULE] == ("nova/imas/holder.py:1",)
 
 
-def test_check_deleted_exits_nonzero_on_a_planted_import(tmp_path):
-    stem = census_module.DELETED_MODULE_STEMS[1]
+def test_check_deleted_exits_nonzero_on_a_planted_magnetics_import(tmp_path):
     planted = tmp_path / "nova" / "imas" / "holder.py"
     planted.parent.mkdir(parents=True)
-    planted.write_text("import nova.imas." + stem + "\n", encoding="utf-8")
+    planted.write_text("from nova.imas import magnetics\n", encoding="utf-8")
     status = census_module.main(
         [
             "--root",
@@ -197,7 +222,20 @@ def test_check_deleted_exits_nonzero_on_a_planted_import(tmp_path):
 def test_the_reference_shots_name_a_shot_per_machine(census):
     machines = {shot["machine"]: shot["shot"] for shot in census.reference_shots}
     assert machines["MAST"] == "21978"
-    assert machines["DIII-D"]
+    assert machines["DIII-D"] == "d3d_shot_00000c4a7b"
+
+
+def test_the_diiid_reference_shot_renders_as_text(census):
+    shots = {shot["machine"]: shot for shot in census.reference_shots}
+    source = shots["DIII-D"]["source"]
+    assert isinstance(source, str)
+    assert "diiid-forward-onboarding" in source
+    page = census_module.render_html(census)
+    assert (
+        "<td>docs/plans/diiid-forward-onboarding.html, "
+        "representative forward frame 102</td>"
+    ) in page
+    assert "('docs/plans" not in page
 
 
 def test_the_machine_rows_name_their_upstream_map(census):
@@ -220,6 +258,54 @@ def test_the_record_renders_the_rows(census):
     assert str(census.counts["module_rows"]) in page
     assert "nova/imas/mast_geometry.py" in page
     assert page.startswith("<!DOCTYPE html>")
+
+
+RECORD_PATH = ROOT / "docs" / "research" / "imas-seam-census.html"
+
+
+def _projection_difference(committed, expected):
+    lines = []
+
+    def signature(collection, row):
+        if collection == "module_rows":
+            return (row["path"], row["class"], row["destination"], row["basis"])
+        return (row["path"], row["class"], row["destination"])
+
+    for collection in ("module_rows", "importer_rows", "convention_rows"):
+        have = {signature(collection, row) for row in committed.get(collection, [])}
+        want = {signature(collection, row) for row in expected[collection]}
+        for missing in sorted(want - have):
+            lines.append(
+                "  missing from the record: " + collection + " " + str(missing)
+            )
+        for extra in sorted(have - want):
+            lines.append("  only in the record: " + collection + " " + str(extra))
+    for key in ("reference_shots", "counts", "dataset_control", "convention_control"):
+        if committed.get(key) != expected[key]:
+            lines.append(
+                "  "
+                + key
+                + " differs: record="
+                + repr(committed.get(key))
+                + " | fresh="
+                + repr(expected[key])
+            )
+    return "\n".join(lines or ["  the projections differ outside the row collections"])
+
+
+def test_the_committed_record_matches_a_fresh_scan():
+    fresh = census_module.record_projection(census_module.build_census(ROOT, None))
+    committed = census_module.load_record_projection(RECORD_PATH)
+    if committed == fresh:
+        return
+    pytest.fail(
+        "the committed IMAS seam census record is stale: the rows this "
+        "repository's trees yield now differ from the record.\n"
+        + _projection_difference(committed, fresh)
+        + "\n\nRegenerate the record with:\n\n  "
+        + census_module.REGENERATE_COMMAND
+        + "\n"
+    )
 
 
 def test_check_exits_under_the_covering_scan(tmp_path):

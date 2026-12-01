@@ -33,7 +33,24 @@
   "plan_slug": "inverse-equilibrium-baseline",
   "plan_version": 162,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "reasoning-1",
+      "reason": "Measured, and the section is landed: on the H200 the cached launch reached its first fit pass at 222 s (job 1350576; machine read 0.28 s, case assembly 60.7 s, first pass 160.4 s), inside 600 s. The 811 s the finding infers is the P100 figure; the remaining pre-fit work is the case assembly and the first pass's compile, both measured in the record stored-case-built-once.html.",
+      "when": "2026-12-01T03:47:48.623609+00:00"
+    }
+  ],
+  "responses": {
+    "reasoning-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "Measured, and the section is landed: on the H200 the cached launch reached its first fit pass at 222 s (job 1350576; machine read 0.28 s, case assembly 60.7 s, first pass 160.4 s), inside 600 s. The 811 s the finding infers is the P100 figure; the remaining pre-fit work is the case assembly and the first pass's compile, both measured in the record stored-case-built-once.html.",
+      "when": "2026-12-01T03:47:48.623609+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261201T031555388649-plan-review-of-inverse-equilibrium-baseline.json",
   "review_run_id": "r-20261201T031555388649-plan-review-of-inverse-equilibrium-baseline",
   "reviewed_blob_sha": "34c192912c6080f3f20a89b1575aa47441947063",
   "rubric": "content",

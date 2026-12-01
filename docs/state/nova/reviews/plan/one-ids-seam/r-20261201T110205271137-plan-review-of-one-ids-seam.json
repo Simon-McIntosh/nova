@@ -61,9 +61,22 @@
       "note": "Plan v51: \u00a73 is the nova-side move alone; the seven imas-ambix sites are a new \u00a712, reviewed before \u00a73 merges and landed with it in one beat, because ambix resolves nova through the shared editable.",
       "reason": "",
       "when": "2026-12-01T11:57:40.906819+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "finding": "anchors_resolve-1",
+      "reason": "past-tense prose about the move \u00a74 already performed; no later node acts on the path",
+      "when": "2026-12-01T11:58:00.401467+00:00"
     }
   ],
   "responses": {
+    "anchors_resolve-1": {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "reason": "past-tense prose about the move \u00a74 already performed; no later node acts on the path",
+      "when": "2026-12-01T11:58:00.401467+00:00"
+    },
     "done_when-1": {
       "action": "acted",
       "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",

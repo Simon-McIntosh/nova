@@ -44,6 +44,11 @@
     <p>Run <code>r-20261201T042358081792-one-ids-seam-s10</code> landed after the landing pass measured its suite at base and head.</p>
   </section>
 
+  <section id="s10-census-current" data-evidence-origin="append">
+    <h2>§10 — The census record and its deletion guard stay current</h2>
+    <p>Run <code>r-20261201T042358081792-one-ids-seam-s10</code> landed through reckon's lander, merging reviewed head <code>1487ced55</code>.</p><ul><li>The census record is regenerated from the tree: 3045 files, with 77 module, 315 importer and 36 convention rows. <code>nova/imas/magnetics.py</code> and the six moved DIII-D modules are gone from it.</li><li>The freshness test compares only the rows this repository's trees yield, building the census without the imas-ambix checkout. On failure it prints the command that regenerates the record.</li><li>A guard derived from git history covers all 512 modules deleted since the census landed, so there is no hand-kept list to drift. A planted <code>nova.imas.magnetics</code> import fails it, and a row dropped from the record fails the freshness test.</li><li>The DIII-D reference-shot source is a single string, no longer a one-element tuple. The DIII-D shot is pinned to <code>d3d_shot_00000c4a7b</code>, and the destination assertions are written out in the test instead of read from the assigning map.</li><li>The gate passes 30 tests. The independent review scores 15–19 of 20 with 0 added failures. Three non-blocking points stay open: the two <code>exists()</code> assertions over the derived set cannot fail by construction; nothing would catch a hand-kept list that names <code>magnetics</code>; and nothing asserts that the imas-ambix rows still render in the record.</li></ul>
+  </section>
+
 </main>
 </body>
 </html>

@@ -16,6 +16,7 @@
 #   REPO      worktree root the driver is imported from
 #   OUTPUT    directory for the per-case JSON and logs
 #   FIGURES   directory the painters write their panels into
+#   FIT_DRIVER Python driver in the fit_inside_iteration directory
 #   MAX_PASSES, FLUX_TOLERANCE  optional overrides
 set -uo pipefail
 
@@ -26,6 +27,7 @@ OUTPUT="${OUTPUT:?OUTPUT must name the run output directory}"
 FIGURES="${FIGURES:?FIGURES must name the figures directory}"
 MAX_PASSES="${MAX_PASSES:-500}"
 FLUX_TOLERANCE="${FLUX_TOLERANCE:-1.0e-10}"
+FIT_DRIVER="${FIT_DRIVER:-run.py}"
 
 export PYTHONPATH="${REPO}"
 unset UV_NO_SYNC UV_RUN_RECURSION_DEPTH
@@ -94,7 +96,7 @@ for shard in "${!CASES[@]}"; do
   # concurrent compiles do not serialise on one directory
   CUDA_VISIBLE_DEVICES="${CUDA_DEVICES[$shard]:-$shard}" OMP_NUM_THREADS=2 \
   JAX_COMPILATION_CACHE_DIR="${CACHE}/jax-cache-${shard}" \
-    "${PYTHON}" "${REPO}/scripts/prototypes/fit_inside_iteration/run.py" \
+    "${PYTHON}" "${REPO}/scripts/prototypes/fit_inside_iteration/${FIT_DRIVER}" \
       --cases "${case_name}" \
       --max-passes "${MAX_PASSES}" \
       --flux-tolerance "${FLUX_TOLERANCE}" \

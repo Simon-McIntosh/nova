@@ -64,17 +64,21 @@
       "note": "Section 4 now names nova/imas/io_magnetics.py and its four diamagnetic flux-loop channels as the source of the store row, never a parallel reader; the followup body is unchanged because text-mode edits refuse followups, and the section 4 node brief carries the same instruction",
       "reason": "",
       "when": "2026-11-22T13:51:23.588087+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "reuse_search-1",
+      "reason": "The producer exists: the operator grid's Biot-Savart solve computes the field with the flux by default (nova/biot/solve.py:64 attrs Aphi, Psi, Br, Bz; nova/biot/plasmagrid.py:69 carries Br), and those arrays are cached with the machine, so the cached radial and vertical field tuples section 1 names are the Br and Bz arrays of the same solve that produces the flux response. Section 1 is a wiring node into PrescribedCurrentField (forward_operator.py:1695-1768), and its brief names that reuse; no new subsystem is needed.",
+      "when": "2026-12-01T02:50:23.861837+00:00"
     }
   ],
   "responses": {
     "reuse_search-1": {
-      "action": "acted",
-      "by": "d05cb1ec-4ff4-4522-a11b-c1ba0f43b533",
-      "commit": "3a7d3057155f104c13a55e73a0fb380f55635a18",
-      "commit_basis": "edit",
-      "note": "Section 2 now carries a dated note at 3a7d30571: a5d8a4da1 replaced the midpoint rule with a fourth-order contour metric (_segment_mean is gone), and the open scope is restated as re-measuring the order and identity rungs at that rule and replacing the order-above-0.5 assertion with the predicted order",
-      "reason": "",
-      "when": "2026-11-22T13:51:09.063398+00:00"
+      "action": "declined",
+      "by": "",
+      "reason": "The producer exists: the operator grid's Biot-Savart solve computes the field with the flux by default (nova/biot/solve.py:64 attrs Aphi, Psi, Br, Bz; nova/biot/plasmagrid.py:69 carries Br), and those arrays are cached with the machine, so the cached radial and vertical field tuples section 1 names are the Br and Bz arrays of the same solve that produces the flux response. Section 1 is a wiring node into PrescribedCurrentField (forward_operator.py:1695-1768), and its brief names that reuse; no new subsystem is needed.",
+      "when": "2026-12-01T02:50:23.861837+00:00"
     },
     "reuse_search-2": {
       "action": "acted",

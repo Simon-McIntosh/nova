@@ -1,0 +1,63 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T03:09:04.410Z",
+  "dispatched_at": "2026-12-01T02:49:30Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:198",
+      "id": "done_when-1",
+      "reason": "the control must be stated against the injected lag-one (or restricted to the boundary-flux and q95 streams that pass), otherwise a \u00a77 node either \"repairs\" a healthy generator or parks the section indefinitely on an unattainable threshold.",
+      "text": "\u00a77 clause (2) asks \"the lag-one correlation of every reported quantity\" on the 1/f sequence to \"exceed 0.5\", but the plan's own comment thread (r-20261120T223011590851) and docs/evidence/fragments/inverse-equilibrium-baseline/drift-spectrum-sweep.html:33 record the axis lag-one at 0.432 at the reference spectrum while the injected per-sensor lag-one is 0.6076, and the record attributes the shortfall to the estimator's own fixed-point damping of the axis rather than to a lost correlation \u2014 so the clause fails on a pipeline that is demonstrably working and \u00a77 cannot close on it",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:226",
+      "id": "reasoning-1",
+      "reason": "a fresh \u00a714 dispatch would repeat a repair already measured to reach 1.09x, and \u00a710 is gated on a section whose stated endpoint the lead has already ruled closed as measured, so the plan must record that outcome and restate or close the endpoint before \u00a710 can be released.",
+      "text": "\u00a714 declares \"That phase is repaired so the cold pre-fit build finishes within 30 minutes on one device\", but the plan's own answer record for finding reasoning-1 (docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261130T051855167526-plan-review-of-inverse-equilibrium-baseline.json:35) states the endpoint was attempted and recorded unmet on the lead's close-as-measured ruling, with the repair reaching only 1.09x on the dominant phase against the 3,477 s build the section quotes; the section records no outcome paragraph and \u00a710 still declares depends-on \u00a714",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "ae06c737fcea409211e17483a959eddd05c04443",
+  "plan_fingerprint": "e55cddb8fadc4593b637410c6f5fbcb75f4924f827a714355e3ea978bcccf74a",
+  "plan_slug": "inverse-equilibrium-baseline",
+  "plan_version": 161,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T024820583898-plan-review-of-inverse-equilibrium-baseline",
+  "reviewed_blob_sha": "be8873b482fbedf7d4dd02700dbd3891243cdfa9",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 a reckon doccheck.audit_links run over the plan with project=nova returns no dangling link; the fragments, docs/evidence/archive/inverse-equilibrium-baseline-landed.html, docs/figures/inverse-equilibrium-baseline/inverse-seam.svg, the estimator-scoreboard directory, the spine-efit-parity plan slug (served through resolve_route's slug lookup) and the cited merge commits 814f91c4b, e0d0b17b8 and 82dd19f68 all resolve.",
+    "done_when": "a finding \u2014 \u00a77 done-when (2) requires the reconstructed axis lag-one on the 1/f sequence to exceed 0.5, a floor the section's own landed records measure at 0.432 for a healthy pipeline.",
+    "evidence_paths": "pass \u2014 each implementable section names a fragment under docs/evidence/fragments/inverse-equilibrium-baseline/ (stored-cases-500-passes, fit-iteration-convergence-rate, fit-iteration-fewer-passes, stored-case-built-once, cold-build-linear), \u00a710 routes oversized histories to the GPFS evidence root with its path named, and no gate log is sent to a scratchpad or node-local temporary path.",
+    "naming": "pass \u2014 section and fragment names are mechanism descriptions, and no plan label, stage name, ticket number or version tag is carried into a symbol or a filename the plan asks for.",
+    "reasoning": "a finding \u2014 \u00a714's named endpoint (cold pre-fit build within 30 minutes) has been measured unmet and closed as measured on the lead's ruling, but the section still carries the 30-minute requirement and records no outcome, and \u00a710 declares a dependency on it.",
+    "single_goal": "pass \u2014 each of \u00a71\u2013\u00a714 names one deliverable, and \u00a711 (diagnose) and \u00a712 (repair) are correctly split rather than bundled.",
+    "wiring": "pass \u2014 every depends-on in plan-section-depends-on (\u00a73\u2192\u00a78, \u00a74\u2192\u00a78 and forward-solve-near-stored-states#s4, \u00a75\u2192\u00a73, \u00a77\u2192\u00a76/\u00a73/\u00a78, \u00a79\u2192\u00a72, \u00a710\u2192\u00a79/\u00a713/\u00a714, \u00a711\u2192\u00a79, \u00a712\u2192\u00a710/\u00a711, \u00a713\u2192\u00a79, \u00a714\u2192\u00a79) matches the Section-contract \"Waits on\" column, and the cross-plan target forward-solve-near-stored-states#s4 resolves to \"\u00a74 \u2014 The public solve runs under a batch\"."
+  },
+  "section_digests": {
+    "_document": "61b9e0d8fb794f53c4406680ee30b6cc7b6bdac43980ec151ee1716972ba4081",
+    "s0": "85dec7c6064fd662ab38f75308d0396a7ae7b105e3ee44696fe8bd4d2ac8134c",
+    "s1": "e3a082598a63630e13bf545e0689016045bcbe7ed604ec272fee0957b9012a7a",
+    "s10": "dda9c66c579d736eff1898446d9c359dfc087a160782994b4ece2d527dd524b6",
+    "s11": "75c8a976379618ff3b1ab5b56ca43675b9ae9ef9274408a82863ee2581695038",
+    "s12": "8e62bba7e2b66b22d993f28bf6e0e430668529369b964199933418b03b7e1080",
+    "s13": "7751b1d8199e68a3b96afa6f47c662bff0a81929e065c7f9c67e8d446d6768e8",
+    "s14": "f555cced7faca29c8867dc8edd030af35cb52d63ebbeda43f07826cc384ea1da",
+    "s2": "1d7c7611f002d7765b98531126cc095d6d244b387578c5d44d7284ff93c9e59c",
+    "s3": "ffe1ae40fdd119d382956b68d70b5ac439dfd6ba20fecc88ab8ca5d01fd2a8a5",
+    "s4": "95b901a9be71a11db2f0b5f656f0952915a0c3838fafa8e46f0bf5675bd54527",
+    "s5": "29c483a08413dd1159c9231c767d22b4355253776c11cd6ac1fd6286aa327477",
+    "s6": "38673123cc34cb5be04fbd26c1a149df7d18d2adc2937221123fbc79c8308d95",
+    "s7": "c50d6d7d9b2622bde98566666693a1f00c11bdb97c85430c47208486ac1ef593",
+    "s8": "5f1a44b0fc4688ef69242b46b85666aefaf1d27e32404e14f4874b566bc15a1f",
+    "s9": "6b59708e5b47c987c440323356fb9dd0f2ec4438ce599455f755a5cf0772d5bb"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T03:09:21.811716+00:00",
+  "total": null
+}

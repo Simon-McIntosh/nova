@@ -1034,6 +1034,25 @@
     "reason": "corrective-run:resume",
     "verdict": "exempt"
   },
+  "integrated_gate_check": {
+    "base_verdict": "passed",
+    "exit_status": 0,
+    "failure_ids": [],
+    "finding": null,
+    "gate_command": "env -u SLURM_JOB_ID -u SLURM_JOBID sbatch --partition=all_debug --cpus-per-task=4 --mem=32G --time=00:40:00 --job-name=stored-cases-tests --wrap 'export TMPDIR=/tmp JAX_PLATFORMS=cpu; /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q tests/test_flux_iteration.py tests/test_equilibrium_magnetics_fit.py::test_scaled_control_requires_a_stationary_fit tests/test_equilibrium_magnetics_fit.py::test_scaled_control_requires_a_qualified_forward; echo EXIT=$?'",
+    "integrated_revision": "fcd016f9f7aad6a18a03981ab5f0e6701b222143",
+    "integrated_verdict": "passed",
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/archive/runs/r-20261123T172359816753-stored-cases-500-passes/review-landing/gate-fcd016f9f7aad6a18a03981ab5f0e6701b222143.log",
+    "measure_partition": "all_debug",
+    "ok": true,
+    "ran": true,
+    "reason": "",
+    "replayed_command": "sh -c 'env -u SLURM_JOB_ID -u SLURM_JOBID sbatch --partition=all_debug --cpus-per-task=4 --mem=32G --time=00:40:00 --job-name=stored-cases-tests --wrap '\"'\"'export TMPDIR=/tmp JAX_PLATFORMS=cpu; ./.venv/bin/python -m pytest -p no:cacheprovider -q tests/test_flux_iteration.py tests/test_equilibrium_magnetics_fit.py::test_scaled_control_requires_a_stationary_fit tests/test_equilibrium_magnetics_fit.py::test_scaled_control_requires_a_qualified_forward; echo EXIT=$?'\"'\"''",
+    "timed_out": false,
+    "worktree_roots_rewritten": [
+      "/home/ITER/mcintos/Code/nova"
+    ]
+  },
   "lane": "clive",
   "lane_advisory": {
     "backend": "clive",

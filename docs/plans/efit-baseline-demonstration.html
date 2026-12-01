@@ -20,7 +20,7 @@
   <meta name="plan-owner" content="Simon McIntosh">
   <meta name="plan-tags" content="equilibrium,topology,efit,mast,diii-d">
   <meta name="plan-depends-on" content="separatrix-spline-extraction#s1,separatrix-spline-extraction#s2,separatrix-spline-extraction#s3,separatrix-spline-extraction#s4,separatrix-spline-extraction#s5,separatrix-spline-extraction#s6,separatrix-spline-extraction#s7,separatrix-spline-extraction#s8,separatrix-spline-extraction#s9">
-  <meta name="plan-version" content="71">
+  <meta name="plan-version" content="72">
 <meta name="plan-modified" content="2026-12-01">
 <title>EFIT Baseline Demonstration | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
@@ -432,6 +432,9 @@
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261201T064750434147-review-of-ebd-rescore-at-head-e63cd242e0e6-figure" data-who="reckon-build" data-when="2026-12-01T07:05:08.179Z">
     <div class="r-comment-body"><p>Figure review for r-20261129T130658360053-ebd-rescore-at-head filed at e63cd242e0e6098bf8dc8694740a82841850baef: parsed, 0 blocking and 5 non-blocking findings, all six rubric items answered per figure.</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-run-r-20261201T064713862663-review-of-ebd-rescore-at-head-e63cd242e0e6" data-who="reckon-build" data-when="2026-12-01T07:08:43.551Z">
+    <div class="r-comment-body"><p>The review of r-20261129T130658360053-ebd-rescore-at-head is stored as a parsed record at both declared write paths; the refactor genuinely unifies EFIT-geometry reading (verified: base and head scorer receipts agree on every shared field), and the four findings are non-blocking (a duplicated finite-row helper, a production file edited outside declared scope, a discarded live class-agreement read, and a two-submission regeneration against a one-job done_when).</p></div>
 </div>
 </section>
 </main>

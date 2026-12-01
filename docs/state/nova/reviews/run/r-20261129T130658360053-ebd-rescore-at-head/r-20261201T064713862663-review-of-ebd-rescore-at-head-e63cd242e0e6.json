@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T07:08:43.551Z",
+  "dispatched_at": "2026-12-01T06:48:01Z",
+  "findings": [
+    {
+      "file": "nova/equilibrium/boundary_comparison.py",
+      "line": 225,
+      "severity": "non-blocking",
+      "text": "_finite_polyline re-implements the finite-row filtering that _finite_point_set at line 126 already owns in the same module, differing only in its length floor, so two helpers now carry one capability."
+    },
+    {
+      "file": "nova/equilibrium/boundary_comparison.py",
+      "line": 240,
+      "severity": "non-blocking",
+      "text": "a production module is edited outside the declared write paths and is not named in the declared scope_note, so the node's own scope account omits a file a promotion audit will flag."
+    },
+    {
+      "file": "benchmarks/demonstration_threshold_score.py",
+      "line": 232,
+      "severity": "non-blocking",
+      "text": "the live topology_class_agreement compare_reference_geometry computes for the MAST row is discarded and class agreement is taken from the stored bank flag, leaving two agreement values for one row."
+    },
+    {
+      "file": "docs/evidence/fragments/efit-baseline-demonstration/ebd-rescore-at-head.html",
+      "line": 125,
+      "severity": "non-blocking",
+      "text": "the twelve-arm regeneration spans two H200 submissions (1352370 partial, 1352499 resume) where the done_when names one GPU job."
+    }
+  ],
+  "project": "nova",
+  "raw_text": "VERDICT goal: the goal is a re-score of the demonstration gate at HEAD on one EFIT-geometry definition; benchmarks/demonstration_threshold_score.py:232 now reads a MAST row through compare_reference_geometry and nova/equilibrium/boundary_comparison.py:240 retires the duplicate boundary separation, and docs/evidence/fragments/efit-baseline-demonstration/ebd-rescore-at-head.html records the measured FAIL on both banks.\nVERDICT done_when: clause (1) is pinned by tests at tests/test_efit_referee.py:300 and tests/test_demonstration_threshold_score.py:144; clause (2) is met by the regenerated bank docs/figures/efit-baseline-demonstration/ebd-rescore-at-head/mast-topology-bank.json (job 1352499) and the reused DIII-D receipt; clause (3) is met by receipt-committed-bank.json and receipt-regenerated-bank.json, each carrying every gate and row as measured.\nVERDICT write_paths: the manifest declares twelve paths; the diff keeps to the scorer, referee, parity chain and evidence, but nova/equilibrium/boundary_comparison.py and the new scripts/ and tests/ files lie outside the declared set and only three out-of-scope files are declared in scope_note.\nVERDICT manifest: read; status complete, baseline arm 14 passed at d10fff46, after arm 19 passed at 1b401e214, focused gate 44 passed, and a negative control whose displaced arm fails at EXIT=1 with assert 0.07397 <= 0.04.\nVERDICT diff: read revision by revision d10fff46..e63cd242e across 29 paths; the substance is the one comparator refactor (376634900), the receipt-seam repair (8c721c3ab), additive terminal-residual and negative-control tests, and generated evidence and figure scripts.\nCALL_SITES: nova/imas/mast_efit_referee.py:_boundary_distance, nova/imas/mast_parity_chain.py:_lcfs_distance, nova/imas/mast_parity_gate.py:compare_reference_geometry, benchmarks/demonstration_threshold_score.py:run, docs/figures/primary-xpoint-evidence/efit_topology_corroboration.py:_build_identity_operands\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: benchmarks/demonstration_threshold_score.py:232 routes both distances through compare_reference_geometry and nova/imas/mast_parity_chain.py:525 retires the parity-chain copy, so the single-owner objective is met.\nSCORE evidence: 17\nJUSTIFICATION evidence: receipt-committed-bank.json and receipt-base-scorer-committed-bank.json differ only in the newly added terminal_residual field, which verifies the fragment's zero-delta claim for every shared field.\nSCORE scope_discipline: 13\nJUSTIFICATION scope_discipline: nova/equilibrium/boundary_comparison.py:240 is a production edit outside the declared write paths and absent from the manifest scope_note.\nSCORE durability: 17\nJUSTIFICATION durability: tests/test_efit_referee.py:300 and tests/test_efit_referee.py:320 fail if the mean-nearest separation is reinstated, and the negative control is measured discriminating at both arms.\nSCORE fit: 17\nJUSTIFICATION fit: the added symbols closed_boundary_separation_m and _reference_geometry_reading name their mechanism and carry no plan or node labels, matching nova/equilibrium/boundary_comparison.py:14.\nSCORE reuse: 15\nJUSTIFICATION reuse: closed_boundary_separation_m extends the comparator owner, but nova/equilibrium/boundary_comparison.py:225 adds _finite_polyline that duplicates _finite_point_set at line 126.\nFINDING nova/equilibrium/boundary_comparison.py:225 non-blocking: _finite_polyline re-implements the finite-row filtering that _finite_point_set at line 126 already owns in the same module, differing only in its length floor, so two helpers now carry one capability.\nFINDING nova/equilibrium/boundary_comparison.py:240 non-blocking: a production module is edited outside the declared write paths and is not named in the declared scope_note, so the node's own scope account omits a file a promotion audit will flag.\nFINDING benchmarks/demonstration_threshold_score.py:232 non-blocking: the live topology_class_agreement compare_reference_geometry computes for the MAST row is discarded and class agreement is taken from the stored bank flag, leaving two agreement values for one row.\nFINDING docs/evidence/fragments/efit-baseline-demonstration/ebd-rescore-at-head.html:125 non-blocking: the twelve-arm regeneration spans two H200 submissions (1352370 partial, 1352499 resume) where the done_when names one GPU job.\n",
+  "review_run_id": "r-20261201T064713862663-review-of-ebd-rescore-at-head-e63cd242e0e6",
+  "reviewed_base_sha": "d10fff46d5ce71a8c5f573115852e334eed084b6",
+  "reviewed_head_sha": "e63cd242e0e6098bf8dc8694740a82841850baef",
+  "reviewed_run_id": "r-20261129T130658360053-ebd-rescore-at-head",
+  "scores": {
+    "durability": 17,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 17,
+    "reuse": 15,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T07:09:13.527982+00:00",
+  "total": 96
+}

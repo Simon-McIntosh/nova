@@ -25,7 +25,30 @@
   "plan_slug": "one-ids-seam",
   "plan_version": 33,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "d175395626d256da268bb749228751f44f324898",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "Plan v34: new \u00a710 regenerates the census record and adds a test that fails when the committed record differs from a fresh render. Until it lands, \u00a73\u2013\u00a76 nodes read census rows by running the scan at their own base, not from the committed file.",
+      "reason": "",
+      "when": "2026-12-01T03:44:51.829980+00:00"
+    }
+  ],
+  "responses": {
+    "reasoning-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "d175395626d256da268bb749228751f44f324898",
+      "commit_basis": "edit",
+      "note": "Plan v34: new \u00a710 regenerates the census record and adds a test that fails when the committed record differs from a fresh render. Until it lands, \u00a73\u2013\u00a76 nodes read census rows by running the scan at their own base, not from the committed file.",
+      "reason": "",
+      "when": "2026-12-01T03:44:51.829980+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T031000090248-plan-review-of-one-ids-seam.json",
   "review_run_id": "r-20261201T031000090248-plan-review-of-one-ids-seam",
   "reviewed_blob_sha": "7deaa62dd77876644095170cf85a9ead75970426",
   "rubric": "content",

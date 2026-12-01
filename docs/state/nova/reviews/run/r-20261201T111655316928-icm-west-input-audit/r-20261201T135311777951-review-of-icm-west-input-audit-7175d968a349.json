@@ -4,6 +4,13 @@
   "call_sites": "none",
   "completed_at": "2026-12-01T14:12:05.214Z",
   "dispatched_at": "2026-12-01T13:54:54Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-icm-west-input-audit-7175d968a349",
+      "recorded_at": "2026-12-01T14:40:27.474215+00:00"
+    }
+  },
   "findings": [
     {
       "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit.html",

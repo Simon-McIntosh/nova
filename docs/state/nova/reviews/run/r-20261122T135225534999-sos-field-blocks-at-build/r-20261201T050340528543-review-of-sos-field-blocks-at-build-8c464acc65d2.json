@@ -1,0 +1,65 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T05:19:16.352Z",
+  "dispatched_at": "2026-12-01T05:04:22Z",
+  "findings": [
+    {
+      "file": "benchmarks/label_seed_residual_field.py",
+      "line": 75,
+      "severity": "non-blocking",
+      "text": "The persisted-cache loader now calls load_field_blocks unconditionally, and the pinned carrier under /work/projects/imas_gpu/nova/mast_frozen_six_response_carriers has no field-block companion, so every cached production arm raises MissingResponseCarrier until the coordinator runs `python benchmarks/mast_response_carrier_warm.py field-blocks`; the fragment discloses this and the fence made the publish impossible in this node, so it folds to that coordinator step."
+    },
+    {
+      "file": "tests/test_shafranov_field_blocks.py",
+      "line": 250,
+      "severity": "non-blocking",
+      "text": "The second arm asserts field_block_source == 'persisted response carrier' while the cache it is handed at line 230 is a dict the test built from the cold-build policy, not a persisted carrier; no test exercises label_seed_residual_field._persisted_response_cache or load_field_blocks through the production cache path, so a broken loader would not redden this gate."
+    },
+    {
+      "file": "nova/equilibrium/forward_operator.py",
+      "line": 1969,
+      "severity": "non-blocking",
+      "text": "build_prescribed_field_responses is exported in __all__ but has no production caller: the production build re-implements the same weighted per-circuit contraction inline at benchmarks/efit_forward_parity_slice.py:2838-2839, so the producer's semantic-digest cache is exercised only by unit tests and the two implementations can drift."
+    },
+    {
+      "file": "tests/test_shafranov_field_blocks.py",
+      "line": 219,
+      "severity": "non-blocking",
+      "text": "Commit ebfddcc26 adds FIELD_BLOCK_BUILD/SECOND_SOLVE prints so the gate log would carry the measured launch count, but the gate command passes no -s or -rP, so pytest captures them: scoped-gate-1796100945934306101.log contains no counter number and the brief's 76 on the MAST row is nowhere recorded."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/test_shafranov_field_blocks.py:109 fails if the producer's cache lookup is removed, which the negative control at fieldblocks-negative-control.log demonstrates with 2 failed; changed-geometry at line 122 fails if the identity ignores the targets, and the two-solve reuse at line 135 fails if the second build misses, during the build or in poloidal_field, a nonzero launch count.",
+    "evidence": "tests/test_shafranov_field_blocks.py:193 asserts the two-solve production receipt and line 219 prints the count, but the gate log at scoped-gate-1796100945934306101.log carries no FIELD_BLOCK line because pytest captured it, so the counter's measured value is unrecorded.",
+    "fit": "nova/biot/tiledassembly.py:1615 keeps section_flux_block as a thin wrapper and the new code follows the existing digest helper at nova/equilibrium/forward_operator.py:1948, with no plan or version label in any added name.",
+    "goal_fidelity": "nova/equilibrium/forward_operator.py:1842 contracts the stored radial and vertical responses in poloidal_field with no kernel, and benchmarks/efit_forward_parity_slice.py:2816 builds them in the production pass, though the exported producer at forward_operator.py:1969 is not used by that production path.",
+    "reuse": "nova/biot/tiledassembly.py:1615 extends the existing Biot owner rather than adding a second kernel, but nova/equilibrium/forward_operator.py:2016-2028 duplicates the per-circuit Br/Bz contraction that benchmarks/efit_forward_parity_slice.py:2838-2839 implements inline.",
+    "scope_discipline": "Four of the seven changed paths lie outside the declared write paths, including nova/biot/tiledassembly.py:1615 and the three benchmarks, even though each is implied by the goal."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261201T050340528543-review-of-sos-field-blocks-at-build-8c464acc65d2",
+  "reviewed_base_sha": "4b97c01a04ee3e980464a23c8543caf7077d857d",
+  "reviewed_head_sha": "8c464acc65d296e07a5d942cdf852543fb96c439",
+  "reviewed_run_id": "r-20261122T135225534999-sos-field-blocks-at-build",
+  "scores": {
+    "durability": 15,
+    "evidence": 13,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 11,
+    "scope_discipline": 8
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T05:22:16.939173+00:00",
+  "total": 82,
+  "verdicts": {
+    "call_sites": "benchmarks/efit_forward_parity_slice.py::_stored_circuit_fields, benchmarks/efit_forward_parity_slice.py::_passive_inclusive_case, benchmarks/mast_response_carrier_warm.py::_cold_response/build/build_field_blocks/main, benchmarks/label_seed_residual_field.py::_persisted_response_cache, nova/biot/tiledassembly.py::section_flux_block",
+    "diff": "Read commit by commit from 4b97c01a to 8c464acc: 36cb8b855 adds the two-component Biot block, the KernelEvaluations counter, the producer, the benchmark plumbing and the tests; ebfddcc26 adds the counter prints; 290070422, e44bbf566 and 8c464acc add the evidence fragment.",
+    "done_when": "The done_when needs a production MAST bank row carrying the blocks under the flux response's cache path, a live counter nonzero at build / zero on the second solve / nonzero on changed geometry, and receipt numbers from that counter; tests/test_shafranov_field_blocks.py:193 runs the MAST row for both arms and the counter assertions, but the measured count is printed only (line 220) and pytest captures stdout, so no log records it.",
+    "goal": "The node goal is to construct the operator-grid radial and vertical field blocks inside the production operator build and count kernel evaluations across two solves; benchmarks/efit_forward_parity_slice.py:2816 builds Psi, Br and Bz in one section_component_block pass and _passive_inclusive_case carries them on PrescribedCurrentField.",
+    "manifest": "The manifest records 7 passed EXIT=0 at 290070422 on all_debug, the base arm with 14 scaffolding collection errors, a negative control of 2 failed, and names the unpublished pinned carrier companion as outside-scope; its stated results match the four logs I read.",
+    "write_paths": "Declared write paths were nova/equilibrium/forward_operator.py, tests/test_shafranov_field_blocks.py and the evidence fragment; the diff also changes benchmarks/efit_forward_parity_slice.py, benchmarks/label_seed_residual_field.py, benchmarks/mast_response_carrier_warm.py and nova/biot/tiledassembly.py, four paths the node was not fenced to write."
+  }
+}

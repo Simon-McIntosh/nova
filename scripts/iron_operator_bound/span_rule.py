@@ -42,6 +42,9 @@ _MU0 = iron._MU0
 # is the rule main carries; ``span`` is the candidate this node measures.
 RULES = (("delivered", 0.0), ("ladder", 2.0), ("span", float(np.pi)))
 
+# The rules this process measures; main() narrows it when ``--rule`` is given.
+ACTIVE = RULES
+
 
 def _single_strip(aspect, rows=8):
     """One column of cells, each ``aspect`` strip-widths tall."""
@@ -128,7 +131,7 @@ def _near_work(cells, name):
         return nodes
 
     rows = []
-    for rule, resolution in RULES:
+    for rule, resolution in ACTIVE:
         totals.clear()
         tiledassembly._EDGE_ATOM_RESOLUTION = resolution
         tiledassembly._near_edge_nodes = record
@@ -162,7 +165,7 @@ def _case(name, family, nominal, builder, *args):
     cells = builder(*args)
     aspects = _aspects(cells)
     rows = []
-    for rule, resolution in RULES:
+    for rule, resolution in ACTIVE:
         tiledassembly._EDGE_ATOM_RESOLUTION = resolution
         clock = time.perf_counter()
         maximum, residual = _quotient(cells)
@@ -194,7 +197,15 @@ def main():
         default=["four", "single", "elongated", "shell"],
         help="four, single, elongated, shell, or <family>:<aspect> for one case",
     )
+    parser.add_argument(
+        "--rule",
+        nargs="*",
+        default=[name for name, _ in RULES],
+        help="restrict the sweep to these rules, one process per rule",
+    )
     args = parser.parse_args()
+    global ACTIVE
+    ACTIVE = tuple(rule for rule in RULES if rule[0] in args.rule)
     args.output.mkdir(parents=True, exist_ok=True)
     print(
         json.dumps(

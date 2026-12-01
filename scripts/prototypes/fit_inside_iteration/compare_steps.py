@@ -160,6 +160,8 @@ def main():
             else study._stored_case(study.STORED[name])
         )
         for label in os.environ.get("FIT_ARMS", "default,reverted").split(","):
+            if name == "iter-stored" and label == "reverted":
+                continue
             cls = (
                 FluxIterationFit
                 if label == "default"

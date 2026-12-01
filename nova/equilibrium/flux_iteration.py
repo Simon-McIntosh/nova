@@ -29,6 +29,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
+from nova.equilibrium.fixed_point import anderson_step
 from nova.equilibrium.magnetics_fit import CoefficientBasis
 from nova.equilibrium.measurement import (
     Magnetics,
@@ -292,16 +293,16 @@ class FluxIterationFit:
         depth: int = 3,
         relaxation: float = 0.5,
         ridge: float = 1.0e-10,
+        step_floor: float = 0.0,
     ) -> np.ndarray:
         """Return the next map of a fixed-point walk from the steps it has taken.
 
         A plain damped step is what the walk takes until it has two steps to
         compare; after that the mixing coefficients are the least-squares
         combination of the recent steps whose images cancel the residual, which
-        is Anderson mixing. The step is capped at twice the damped step and
-        falls back to that step whenever the Gram solve is singular or the
-        mixture is not finite, so an ill-conditioned history cannot throw the
-        walk away.
+        is Anderson mixing. The shared mixer caps the step at twice the damped
+        step or the absolute ``step_floor`` allowance, whichever is larger,
+        and falls back to the damped step on a singular or non-finite mixture.
         """
         relaxed = state + relaxation * change
         if len(history) < 2:
@@ -312,26 +313,16 @@ class FluxIterationFit:
         difference_map = np.column_stack(
             [history[i + 1][1] - history[i][1] for i in range(len(history) - 1)]
         )
-        gram = difference_map.T @ difference_map
-        gram = gram + ridge * (np.trace(gram) / depth + 1.0e-30) * np.eye(
-            gram.shape[0]
+        return anderson_step(
+            state,
+            change,
+            difference_state,
+            difference_map,
+            relaxation=relaxation,
+            ridge=ridge,
+            ridge_depth=depth,
+            step_floor=step_floor,
         )
-        try:
-            mixing = np.linalg.solve(gram, difference_map.T @ change)
-        except np.linalg.LinAlgError:
-            return relaxed
-        mixed = (
-            state
-            + relaxation * change
-            - (difference_state + relaxation * difference_map) @ mixing
-        )
-        if not np.all(np.isfinite(mixed)):
-            return relaxed
-        cap = 2.0 * float(np.max(np.abs(relaxed - state)))
-        moved = float(np.max(np.abs(mixed - state)))
-        if moved > cap:
-            mixed = state + (mixed - state) * (cap / moved)
-        return mixed
 
     def _fit_rows(
         self,
@@ -451,10 +442,10 @@ class FluxIterationFit:
         mixing_switch: float | None = None,
         history_depth: int | None = None,
         mixing_ridge: float = 1.0e-10,
+        mixing_step_floor: float = 0.05,
         on_pass: Callable[[int, float, float], None] | None = None,
-        on_pass_flux: Callable[
-            [int, np.ndarray, np.ndarray, np.ndarray, int], None
-        ] | None = None,
+        on_pass_flux: Callable[[int, np.ndarray, np.ndarray, np.ndarray, int], None]
+        | None = None,
     ) -> FluxIterationReceipt:
         """Return one reconstruction from the held-map least-squares passes.
 
@@ -484,14 +475,13 @@ class FluxIterationFit:
         row misfit that map caused to the coefficients and moves a profile the
         data never asked for.
 
-        The coupled walk contracts by about three quarters a pass on the known
-        state that starts farthest from its answer, so ``max_passes`` has to
-        cover the decades between the start's residual and ``flux_tolerance``.
-
         ``mixing_fraction`` is the largest fraction of one cycle the mixed step
         is built from, ``history_depth`` the number of precedent steps the
         mixture reads, and ``mixing_ridge`` the relative ridge on the Gram
-        solve; their defaults are the walk the coupled rule always took.
+        solve. ``mixing_step_floor`` allows the mixed step to travel up to this
+        fraction of the starting flux span even when twice the damped residual
+        is smaller. This preserves secant extrapolation of slow modes near the
+        fixed point. Zero selects a purely residual-relative cap.
         ``on_pass_flux`` receives each coupled pass's held map, the step it laid
         down and the map it left, which is what a linearisation of the walk is
         built from.
@@ -510,6 +500,8 @@ class FluxIterationFit:
             or max_backtracks < 0
             or not 0.0 <= rcond < 1.0
             or not 0.0 < mixing_fraction <= 1.0
+            or not np.isfinite(mixing_step_floor)
+            or mixing_step_floor < 0.0
             or (
                 mixing_fraction_late is not None
                 and not 0.0 < mixing_fraction_late <= 1.0
@@ -642,13 +634,9 @@ class FluxIterationFit:
                 depth = max_backtracks if history_depth is None else history_depth
                 if len(history) > depth + 2:
                     history.pop(0)
-                # the mixture extrapolates past the step it is given, and that
-                # extrapolation is capped at twice the step, so the step itself
-                # is taken at no more than half a cycle: a whole cycle plus a
-                # doubling of it is two spans of travel, a branch change the
-                # pass would have to reject. A measured walk at a whole cycle
-                # swings between 0.13 and 0.90 of the span and is rejected; at
-                # half it contracts every pass.
+                # The half cycle bounds travel during the transient. Near the
+                # fixed point an absolute allowance keeps the residual-relative
+                # cap from suppressing the secant correction of a slow mode.
                 base_fraction = mixing_fraction
                 if (
                     mixing_fraction_late is not None
@@ -665,6 +653,7 @@ class FluxIterationFit:
                     depth=depth,
                     relaxation=base,
                     ridge=mixing_ridge,
+                    step_floor=mixing_step_floor * span,
                 )
                 travel = float(np.max(np.abs(candidate - flux)) / span)
                 if passes and travel > max_update:
@@ -689,7 +678,9 @@ class FluxIterationFit:
                 if on_pass is not None:
                     on_pass(index, misfit, update)
                 if on_pass_flux is not None:
-                    on_pass_flux(index, before, flux - before, flux.copy(), len(history))
+                    on_pass_flux(
+                        index, before, flux - before, flux.copy(), len(history)
+                    )
                 if update <= flux_tolerance:
                     converged = True
                     break

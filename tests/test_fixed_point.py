@@ -952,6 +952,44 @@ def test_anderson_accelerates_relaxed_picard_at_a_shared_budget():
     assert error < np.abs(np.asarray(plain.state) - fixed_point).max()
 
 
+def test_anderson_absolute_allowance_accelerates_a_slow_mode():
+    def map_fn(state):
+        return 0.975 * state + 0.025
+
+    def solve(allowance):
+        return anderson(
+            map_fn,
+            jnp.zeros(1),
+            evaluations=30,
+            warmup=0,
+            step_floor=allowance,
+        )
+
+    bounded = jax.jit(solve)(0.05)
+    relative = solve(0.0)
+    np.testing.assert_allclose(bounded.state, 1.0, atol=1e-9)
+    assert float(relative.residual) > 1e-3
+
+
+def test_anderson_step_shares_the_host_and_traced_cap_and_fallback():
+    from nova.equilibrium.fixed_point import anderson_step
+
+    def step(state, residual, dx, df):
+        return anderson_step(state, residual, dx, df, step_floor=0.05)
+
+    for array, call in ((np.asarray, step), (jnp.asarray, jax.jit(step))):
+        state = array([0.1])
+        residual = array([0.0225])
+        dx = array([[0.1]])
+        df = array([[-0.0025]])
+        result = call(state, residual, dx, df)
+        np.testing.assert_allclose(result, 0.15, atol=1e-14)
+        refused = call(state, residual, array([[np.nan]]), df)
+        np.testing.assert_allclose(refused, state + 0.5 * residual, atol=1e-14)
+        stationary = call(state, array([0.0]), dx, df)
+        np.testing.assert_array_equal(stationary, state)
+
+
 def test_all_schemes_share_one_nonlinear_fixed_point():
     matrix, offset, _fixed_point = _contraction(seed=11, radius=0.4)
 

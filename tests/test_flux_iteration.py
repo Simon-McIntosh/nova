@@ -541,6 +541,7 @@ def test_a_settled_walk_takes_the_whole_cycle_and_cuts_the_pass_count():
     below 0.05 of the span; both walks recover the amplitudes and the flux, so
     the change is a rate change and not a branch change.
     """
+
     def walk(**knob):
         fitter, measurement, flux, cells = _instrument(
             initial=TRUTH * 1.3, flux_weight=2.0
@@ -555,15 +556,52 @@ def test_a_settled_walk_takes_the_whole_cycle_and_cuts_the_pass_count():
         )
         return receipt, flux, cells
 
-    default, flux, cells = walk()
+    default, flux, cells = walk(mixing_step_floor=0.0)
     late, late_flux, late_cells = walk(
-        mixing_fraction_late=1.0, mixing_switch=0.05
+        mixing_fraction_late=1.0, mixing_switch=0.05, mixing_step_floor=0.0
     )
     assert default.converged and late.converged
     assert len(late.passes) * 2 < len(default.passes)
     np.testing.assert_allclose(late.coefficients, TRUTH, atol=1.0e-8)
     np.testing.assert_allclose(late.terminal_state.flux, flux, atol=1.0e-9)
     np.testing.assert_allclose(late.terminal_state.cell_current, cells, rtol=1e-8)
+
+
+def test_default_mixing_releases_a_near_marginal_flux_mode():
+    """The secant correction must survive a shrinking cycle residual."""
+
+    def walk(**knobs):
+        fitter, measurement, truth, _ = _instrument(initial=TRUTH * 1.05)
+        fitter._cycle = lambda coefficients, flux: flux + 0.025 * (truth - flux)
+        receipt = fitter.fit(
+            measurement,
+            np.zeros(CELLS),
+            plasma_current_scale=1.0,
+            max_passes=1000,
+            **knobs,
+        )
+        return receipt, truth
+
+    bounded, truth = walk()
+    relative, _ = walk(mixing_step_floor=0.0)
+    assert bounded.converged and relative.converged
+    assert len(bounded.passes) * 2 <= len(relative.passes)
+    np.testing.assert_allclose(bounded.terminal_state.flux, truth, atol=1e-8)
+    np.testing.assert_allclose(bounded.coefficients, TRUTH, atol=1e-8)
+
+
+def test_absolute_mixing_allowance_keeps_the_flux_travel_refusal():
+    fitter, measurement, truth, _ = _instrument(initial=TRUTH * 1.05)
+    fitter._cycle = lambda coefficients, flux: flux + 0.025 * (truth - flux)
+    receipt = fitter.fit(
+        measurement,
+        np.zeros(CELLS),
+        plasma_current_scale=1.0,
+        max_update=1e-3,
+    )
+    assert receipt.rejected_pass == 1
+    assert not receipt.converged
+    assert "exceeded" in receipt.rejected_message
 
 
 def test_a_scaled_input_leaves_the_plasma_current_band():

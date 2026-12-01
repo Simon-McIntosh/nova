@@ -146,10 +146,18 @@ def read_reconstruction_loop_table(
 ) -> tuple[ReconstructionLoop, ...] | None:
     """Return the reconstruction loop table one occurrence carries, or ``None``.
 
-    The occurrence is the dedicated one; a default occurrence of described sensors
-    is refused rather than read, because its saddle loops are not this table.
+    The occurrence is the dedicated one, and it states so in its own comment.  A
+    default occurrence of described sensors is refused rather than read even when
+    every one of its loops carries the table's type, because its loops are the
+    machine's sensors, not the reconstruction's.
     """
 
+    if str(magnetics.ids_properties.comment) != RECONSTRUCTION_COMMENT:
+        raise ValueError(
+            f"magnetics occurrence states {str(magnetics.ids_properties.comment)!r} "
+            "where the reconstruction table states "
+            f"{RECONSTRUCTION_COMMENT!r}, so this is not the table's occurrence"
+        )
     rows: list[ReconstructionLoop] = []
     for loop in magnetics.flux_loop:
         if int(loop.type.index) != RECONSTRUCTION_LOOP_TYPE:

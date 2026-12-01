@@ -44,15 +44,6 @@ from nova.imas.mast_solve_inputs import (
 
 REFERENCE_SHOT = 21978
 
-RUN_DIRECTORY = Path(
-    os.environ.get(
-        "S11_RUN_DIRECTORY",
-        "/home/ITER/mcintos/.config/reckon/crew/runs"
-        "/r-20261201T053810651554-one-ids-seam-s11",
-    )
-)
-"""Where the negative controls write the run they captured."""
-
 _needs_store = pytest.mark.skipif(
     not Path(SHOT_STORE).is_dir(), reason=f"no MAST store at {SHOT_STORE}"
 )
@@ -143,7 +134,7 @@ def test_the_generic_magnetics_reader_sees_only_the_described_loops(served_shot)
 
 
 @_needs_store
-def test_two_reconstruction_loops_carry_the_source_arrays_own_positions(served_shot):
+def test_every_reconstruction_loop_carries_the_source_arrays_own_position(served_shot):
     """Read the store's arrays directly, so the table cannot agree with itself."""
 
     import zarr
@@ -161,12 +152,27 @@ def test_two_reconstruction_loops_carry_the_source_arrays_own_positions(served_s
     height = np.asarray(reconstruction["silop_z"][...], dtype=float)
     span = np.asarray(reconstruction["silop_dphi"][...], dtype=float)
     rows = reconstruction_loop_rows()
-    for name in ("fl_cc01", "fl_p6l_2"):
-        index = rows[name]
+    assert len(table) == RECONSTRUCTION_LOOP_COUNT == len(rows) == len(radius)
+    assert set(table) == set(rows)
+    for name, index in rows.items():
         row = table[name]
-        assert row.radius == float(radius[index])
-        assert row.height == float(height[index])
-        assert row.toroidal_span == float(span[index])
+        assert row.radius == float(radius[index]), name
+        assert row.height == float(height[index]), name
+        assert row.toroidal_span == float(span[index]), name
+
+
+@_needs_store
+def test_a_sensor_set_of_the_tables_own_type_is_still_refused(tmp_path):
+    """The occurrence's own marker decides; a matching loop type is not enough."""
+
+    artifact = publish_refined_artifact(tmp_path / "refinement")
+    description = open_verified_description(artifact)
+    sensors = description.ids["magnetics"]
+    for loop in sensors.flux_loop:
+        loop.type.index = RECONSTRUCTION_LOOP_TYPE
+        loop.type.name = "poloidal_flux"
+    with pytest.raises(ValueError, match="not the table's occurrence"):
+        read_reconstruction_loop_table(sensors)
 
 
 @_needs_store
@@ -233,11 +239,12 @@ def test_every_described_coil_states_its_column(served_shot):
 
 
 def _run_under_plugin(tmp_path, plugin_source, node_id, log_name):
-    """Run one collected test under a plugin and return its completed process.
+    """Run one collected test under a plugin; return the process and its log.
 
     The plugin patches the production authoring path, so the entry is written by
     that path and carries a genuine defect rather than a fabricated one.  The run
-    is captured under ``logs/`` so a reader can see what the control did.
+    is captured under this test's own temporary directory, which is the only
+    place a test writes.
     """
 
     plugin = tmp_path / f"{log_name}_plugin.py"
@@ -266,14 +273,24 @@ def _run_under_plugin(tmp_path, plugin_source, node_id, log_name):
         text=True,
         timeout=2400,
     )
-    logs = RUN_DIRECTORY / "logs"
+    logs = tmp_path / "control_logs"
     logs.mkdir(parents=True, exist_ok=True)
-    (logs / f"{log_name}.log").write_text(
+    log = logs / f"{log_name}.log"
+    log.write_text(
         f"$ pytest -p {plugin.stem} -q {node_id}\n"
         f"EXIT={completed.returncode}\n\n" + completed.stdout + completed.stderr,
         encoding="utf-8",
     )
-    return completed
+    return completed, log
+
+
+def _assert_control_reddens(completed, log, needle):
+    """The control failed, and the log it wrote says so with the named identity."""
+
+    text = log.read_text(encoding="utf-8")
+    assert completed.returncode != 0
+    assert f"EXIT={completed.returncode}" in text
+    assert needle in text
 
 
 _AUTHORING_PREAMBLE = (
@@ -291,7 +308,7 @@ _AUTHORING_PREAMBLE = (
 def test_an_entry_missing_a_reconstruction_loop_fails_the_table_test(tmp_path):
     """Drop the last loop on the way to the occurrence; the table test names it."""
 
-    completed = _run_under_plugin(
+    completed, log = _run_under_plugin(
         tmp_path,
         _AUTHORING_PREAMBLE
         + "    original = authoring.write_reconstruction_loop_table\n"
@@ -304,16 +321,14 @@ def test_an_entry_missing_a_reconstruction_loop_fails_the_table_test(tmp_path):
         "::test_the_entry_carries_the_reconstruction_loop_table",
         "control_missing_reconstruction_loop",
     )
-    output = completed.stdout + completed.stderr
-    assert completed.returncode != 0
-    assert "46" in output
+    _assert_control_reddens(completed, log, "46")
 
 
 @_needs_store
 def test_a_solenoid_without_the_feed_relation_fails_the_solenoid_test(tmp_path):
     """Write the conductor current with no relation recorded; the test names sol."""
 
-    completed = _run_under_plugin(
+    completed, log = _run_under_plugin(
         tmp_path,
         _AUTHORING_PREAMBLE + "    original = authoring.write_coil_feed_relation\n"
         "\n"
@@ -325,16 +340,14 @@ def test_a_solenoid_without_the_feed_relation_fails_the_solenoid_test(tmp_path):
         "::test_the_solenoid_column_is_whole_through_its_recorded_feed_relation",
         "control_solenoid_without_feed_relation",
     )
-    output = completed.stdout + completed.stderr
-    assert completed.returncode != 0
-    assert "sol" in output
+    _assert_control_reddens(completed, log, "sol")
 
 
 @_needs_store
 def test_an_entry_that_fabricates_a_p6_column_fails_the_absence_test(tmp_path):
     """Write a p6_lower the source cannot provide; the absence test names it."""
 
-    completed = _run_under_plugin(
+    completed, log = _run_under_plugin(
         tmp_path,
         _AUTHORING_PREAMBLE + "    original = authoring._write_coil_columns\n"
         "\n"
@@ -370,6 +383,4 @@ def test_an_entry_that_fabricates_a_p6_column_fails_the_absence_test(tmp_path):
         "::test_the_entry_names_the_columns_its_source_cannot_provide",
         "control_fabricated_p6_column",
     )
-    output = completed.stdout + completed.stderr
-    assert completed.returncode != 0
-    assert "p6_lower" in output
+    _assert_control_reddens(completed, log, "p6_lower")

@@ -79,9 +79,22 @@
       "note": "Plan v33: \u00a75 names packages/imas-alambic/src/imas_alambic/cocos.py directly, since the census does not scan packages/imas-alambic.",
       "reason": "",
       "when": "2026-12-01T03:09:21.894257+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "finding": "anchors_resolve-1",
+      "reason": "\u00a74 has landed; the path records where the module moved from, and the module is in the member under its new name",
+      "when": "2026-12-01T03:09:33.710242+00:00"
     }
   ],
   "responses": {
+    "anchors_resolve-1": {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "reason": "\u00a74 has landed; the path records where the module moved from, and the module is in the member under its new name",
+      "when": "2026-12-01T03:09:33.710242+00:00"
+    },
     "done_when-1": {
       "action": "acted",
       "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",

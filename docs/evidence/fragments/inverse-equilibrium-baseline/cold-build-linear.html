@@ -70,6 +70,28 @@ remaining 91&nbsp;% of the dominant phase is pairs the kernel's own criterion ad
 and they are entitled to the graded rule. Cutting them would mean changing the rule's node
 count, which is an accuracy decision and not this measurement's to make.</p>
 
+<h3>What landed, and what was withdrawn</h3>
+<p>The repaired arm ran at <code>abb2f6ee7</code>, which carried a second change besides the rule
+repair: each lane asked the packed kernel only for the moment rows its dataset columns consume,
+which is why the conductor lane stopped paying for six companion rows. That change is
+withdrawn. A lane asking for three rows compiles a different program from one asking for nine,
+so the rows both requests share stop landing bit for bit, and the assembly's own contract test
+fails at 2.4e-20 absolute. A landing may add no failure, so both call sites were restored to
+the nine-row request and <strong>the landed cold wall lies between the two arms measured
+here</strong> — no better than the repaired arm's 42.2&nbsp;min and no worse than the before
+arm's 45.8&nbsp;min — while the axis-rule repair itself is untouched and still runs.</p>
+
+<h3>Ruling</h3>
+<p>The 30-minute clause is recorded as <strong>not met</strong>, with the measurement that says
+why: 91&nbsp;% of the dominant phase is pairs the kernel's own near criterion admits, and the
+graded rule those pairs are entitled to is what they are charged. Cutting further means
+coarsening the graded rule's node count, which is an accuracy decision this measurement does
+not take. The lead ruled on 2026-12-01 that the clause is closed as measured and that the
+round-off movement between the two captures — eleven of 23 blocks, at most 2.066e-17 absolute,
+16.9&nbsp;% of entries — is accepted with its magnitude stated.</p>
+<p>The lead also records that the cold build is a once-per-description cost, because the
+persistent compilation cache makes every later build of the same description warm.</p>
+
 <h3>What the repair changes in the operator</h3>
 <p>A far pair that shared a block with a near one moves from the graded rule to the 12×12
 rule, and the two rules agree only to their own truncation. Over 16,384 pairs with 140 near,
@@ -101,6 +123,9 @@ bit; "identical entry for entry" is not, for the plasma lane. A narrowed request
 block's rule change each compile a different program, and a different program rounds
 differently in its last bits. The displacement is eleven or twelve orders below the entries
 themselves, but it is not zero, and it is reported rather than rounded away.</p>
+<p>The pair of captures differs by both changes made at that revision, the rule repair and the
+row narrowing; the narrowing was withdrawn after this comparison, so this movement is an upper
+bound on what the landed operator moves against the base.</p>
 
 <h3>Arms</h3>
 <table>
@@ -108,7 +133,7 @@ themselves, but it is not zero, and it is reported rather than rounded away.</p>
 <tr><td>phase split, before repair</td><td>P100 ×1</td><td><code>fe0cbc002</code></td><td><code>phase-before2.log</code></td><td>build 3476.7 s, grid 2750.5 s, wall 470.4 s, first fit pass at 675.3 s</td></tr>
 <tr><td>axis-rule cost, both kernels</td><td>P100 ×1</td><td><code>1045f946d</code></td><td><code>near-rule-device.log</code></td><td>16.57 → 2.01 µs per pair (4,000); 15.28 → 1.33 (16,384)</td></tr>
 <tr><td>corner-count scaling</td><td>P100 ×1</td><td><code>1045f946d</code></td><td><code>edge-scaling.log</code></td><td>75.3 → 2,217.8 µs per pair, 6 → 200 corners</td></tr>
-<tr><td>cold build, repaired</td><td>P100 ×1</td><td><code>abb2f6ee7</code></td><td><code>phase-after3.log</code></td><td>grid 2533.4 s (conductor 2192.6, plasma 340.8), wall 499.5 s; cut short by its own 3,600 s bound inside the fit pass</td></tr>
+<tr><td>cold build, repaired</td><td>P100 ×1</td><td><code>abb2f6ee7</code></td><td><code>phase-after3.log</code></td><td>grid 2533.4 s (conductor 2192.6, plasma 340.8), wall 499.5 s; cut short by its own 3,600 s bound inside the fit pass. This arm carried the row narrowing that was later withdrawn, so its wall is a lower bound on what landed</td></tr>
 <tr><td>machine and operator, base</td><td>P100 ×1</td><td><code>e0d3fe6d9</code></td><td><code>capture-before.log</code></td><td>23 blocks captured, one <code>.npz</code></td></tr>
 <tr><td>machine and operator, repaired</td><td>P100 ×1</td><td><code>abb2f6ee7</code></td><td><code>capture-after3.log</code></td><td>23 blocks captured; against the base, 12 bitwise identical, largest displacement 2.066e-17</td></tr>
 </table>

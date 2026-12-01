@@ -821,117 +821,9 @@ def test_the_closed_form_is_reached_through_the_production_configuration():
         assert np.max(np.abs(one - other)) / scale <= 1e-3, name
 
 
-@pytest.mark.slow
-@pytest.mark.parametrize("offset", [0.0, 8.0])
-def test_a_requested_row_subset_returns_the_full_kernel_rows(offset):
-    """A reduced request is a selection of the nine-row result, not a new rule.
-
-    The plasma grid consumes three flux rows and a conductor lane consumes
-    ``Psi`` with the two field rows, so the packed kernel is asked for a subset
-    on both lanes. Every flux row must come back as the exact bytes the nine-row
-    reduction produces for the same tile, near a section and far from it. The
-    two field rows are built by the same expressions but in a differently shaped
-    program, so they agree to the round-off of that program rather than exactly;
-    the bound below is the measured worst case over both offsets.
-    """
-    policy = PolySectionPolicy(
-        exact_kernel="closed_form",
-        backend="jax",
-        device_eligibility="axisymmetric_ring",
-    )
-    target = Target(
-        {
-            "x": np.array([2.72, 3.0, 3.31, 4.2]) + offset,
-            "z": np.array([-0.16, 0.01, 0.22, -0.5]),
-        }
-    )
-
-    def section(components):
-        return TiledPolySection(
-            hex_mesh_source(),
-            target,
-            turns=[False, False],
-            reduce=[False, False],
-            policy=policy,
-            moment_components=components,
-        )
-
-    reference = section(None)._closed_coupling
-    plasma = section(("Psi", "PsiR", "PsiZ"))
-    conductor = section(("Psi", "Br", "Bz"))
-    for name, row in zip(("Psi", "PsiR", "PsiZ"), plasma._closed_coupling, strict=True):
-        np.testing.assert_array_equal(row, reference[MOMENT_ATTRIBUTES.index(name)])
-    psi, radial, vertical = conductor._closed_coupling
-    np.testing.assert_array_equal(psi, reference[MOMENT_ATTRIBUTES.index("Psi")])
-    np.testing.assert_allclose(
-        radial, reference[MOMENT_ATTRIBUTES.index("Br")], rtol=0.0, atol=1e-17
-    )
-    np.testing.assert_allclose(
-        vertical, reference[MOMENT_ATTRIBUTES.index("Bz")], rtol=0.0, atol=1e-17
-    )
-    np.testing.assert_array_equal(plasma.Psi, section(None).Psi)
-    np.testing.assert_allclose(conductor.Br, section(None).Br, rtol=0.0, atol=1e-17)
-    np.testing.assert_allclose(conductor.Bz, section(None).Bz, rtol=0.0, atol=1e-17)
-
-
-@pytest.mark.slow
-def test_a_flux_only_request_serves_its_companions_without_the_field_rows():
-    """A lane that reads three flux rows never asks the kernel for a field row.
-
-    The pre-clip sample solve consumes Psi with its two companions. Reading a
-    companion must resolve that one row from the request, not expand the request
-    to the six companion rows the full nine-row result carries, or a flux-only
-    lane fails on a row it never reads.
-    """
-    policy = PolySectionPolicy(
-        exact_kernel="closed_form",
-        backend="jax",
-        device_eligibility="axisymmetric_ring",
-    )
-    section = TiledPolySection(
-        hex_mesh_source(),
-        Target({"x": [2.72, 3.0, 3.31, 4.2], "z": [-0.16, 0.01, 0.22, -0.5]}),
-        turns=[False, False],
-        reduce=[False, False],
-        policy=policy,
-        moment_components=("Psi", "PsiR", "PsiZ"),
-    )
-    reference = TiledPolySection(
-        hex_mesh_source(),
-        Target({"x": [2.72, 3.0, 3.31, 4.2], "z": [-0.16, 0.01, 0.22, -0.5]}),
-        turns=[False, False],
-        reduce=[False, False],
-        policy=policy,
-        moment_components=None,
-    )
-    for name in ("Psi", "PsiR", "PsiZ"):
-        np.testing.assert_array_equal(getattr(section, name), getattr(reference, name))
-    with pytest.raises(ValueError, match="outside this tile's request"):
-        section.BrR
-
-
-def test_moment_row_selection_rejects_a_name_outside_the_exact_rows():
-    """A misspelt row is refused at construction rather than surfacing as a KeyError."""
-    policy = PolySectionPolicy(backend="jax", device_eligibility="axisymmetric_ring")
-    for components in (("Psi", "Btheta"), ("Psi", "Psi")):
-        with pytest.raises(ValueError, match="unique exact-section rows"):
-            TiledPolySection(
-                hex_mesh_source(),
-                Target({"x": [3.0], "z": [0.0]}),
-                turns=False,
-                reduce=False,
-                policy=policy,
-                moment_components=components,
-            )
-
-
-def test_every_lane_asks_the_kernel_for_all_nine_rows():
-    """A subset request compiles a different program, so no lane makes one.
-
-    The rows two different requests share must land bit for bit, which a subset
-    cannot deliver: the shared expression is built in a differently shaped
-    program. The kernel still accepts a subset; no solve asks for one.
-    """
+def test_the_tile_serves_all_nine_rows_and_takes_no_subset():
+    """A tile carries one row request, the full nine-row reduction, so the
+    rows any two lanes share come from one program and land bit for bit."""
     policy = PolySectionPolicy(backend="jax", device_eligibility="axisymmetric_ring")
     section = TiledPolySection(
         hex_mesh_source(),
@@ -940,5 +832,5 @@ def test_every_lane_asks_the_kernel_for_all_nine_rows():
         reduce=False,
         policy=policy,
     )
-    assert section.moment_components is None
+    assert not hasattr(type(section), "moment_components")
     assert len(section._closed_coupling) == len(MOMENT_ATTRIBUTES)

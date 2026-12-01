@@ -1183,7 +1183,6 @@ def tile_evaluator(
     edge_count: int | None = None,
     flux_only: bool = False,
     pairwise: bool = False,
-    components: tuple[str, ...] | None = None,
 ) -> TileEvaluator:
     """Return a compiled evaluator for the tiles of one plan.
 
@@ -1239,14 +1238,6 @@ def tile_evaluator(
     Both choices are part of the warm evaluator identity and support the uniform
     ring kernels on one device.
 
-    ``components`` selects which exact-section rows a ``"moments"`` tile
-    returns, in the order given; ``None`` returns all nine. A caller names the
-    rows its dataset columns consume, and the rows it omits cost nothing
-    because the packed reduction never forms them. Each returned row is the
-    expression the nine-row result uses, so a subset agrees with that result to
-    the round-off of a differently shaped program: the flux rows bit for bit,
-    the field rows to a few units in the last place of their magnitude.
-
     ``edge_count`` is part of the executable identity because the edge loop is a
     static traced bound. Product and assembly adapters always supply it; direct
     diagnostic callers may omit it when they intentionally allow shape-driven JAX
@@ -1271,13 +1262,6 @@ def tile_evaluator(
         raise ValueError("multiple devices require batched block evaluation")
     if edge_count is not None and edge_count < 1:
         raise ValueError("packed edge count must be positive")
-    if components is not None:
-        if kernel != "moments":
-            raise ValueError("component selection requires the moments kernel")
-        if not components or len(set(components)) != len(components):
-            raise ValueError("moment components must be a non-empty set of names")
-        if not set(components) <= set(MOMENT_COMPONENTS):
-            raise ValueError(f"unknown moment components {components!r}")
     resolved = resolve_precision(precision, Precision.DOUBLE)
     if geometry == "arc":
         return _warm_arc_evaluator(
@@ -1293,7 +1277,6 @@ def tile_evaluator(
         compilation,
         flux_only,
         pairwise,
-        components,
     )
 
 
@@ -1321,7 +1304,6 @@ def _warm_evaluator(
     compilation: CompilationCacheConfiguration,
     flux_only: bool = False,
     pairwise: bool = False,
-    components: tuple[str, ...] | None = None,
 ) -> TileEvaluator:
     """Trace and compile one tile kernel; see :func:`tile_evaluator`."""
     import jax
@@ -1403,7 +1385,6 @@ def _warm_evaluator(
                 jnp.take(expansion_centre, columns, axis=1),
                 jnp.take(reflection_axis, columns),
                 jnp.take(reflection_partner, columns, axis=1),
-                components=components,
             )
         )
 
@@ -1460,7 +1441,7 @@ def _warm_evaluator(
         devices=devices,
         precision=precision,
         edge_count=edge_count,
-        components=(components if components is not None else MOMENT_COMPONENTS)
+        components=MOMENT_COMPONENTS
         if kernel == "moments"
         else (("Psi",) if flux_only else COMPONENTS),
         compilation=compilation,

@@ -340,19 +340,6 @@ class TiledPolySection(PolySection):
 
     _tile_side: ClassVar[int] = 40
 
-    moment_components: tuple[str, ...] | None = None
-    """Rows the solve consumes; ``None`` returns all nine exact-section rows."""
-
-    @property
-    def _moment_rows(self) -> dict[str, int]:
-        """Return each requested moment row's index in the packed tile result."""
-        rows = (
-            MOMENT_ROW_NAMES
-            if self.moment_components is None
-            else self.moment_components
-        )
-        return {name: index for index, name in enumerate(rows)}
-
     def __post_init__(self):
         """Require the explicit accelerator route before allocating an evaluator."""
         super().__post_init__()
@@ -361,17 +348,6 @@ class TiledPolySection(PolySection):
             or self.policy.device_eligibility != "axisymmetric_ring"
         ):
             raise ValueError("tiled polygon sections require the JAX ring policy")
-        if self.moment_components is not None:
-            unknown = [
-                name for name in self.moment_components if name not in MOMENT_ROW_NAMES
-            ]
-            if unknown or len(set(self.moment_components)) != len(
-                self.moment_components
-            ):
-                raise ValueError(
-                    f"moment components must be unique exact-section rows, got "
-                    f"{self.moment_components!r}"
-                )
 
     def build_transform(self):
         """Avoid the unused target-by-source Cartesian transform allocation."""
@@ -407,9 +383,8 @@ class TiledPolySection(PolySection):
         )
         target_z = np.asarray(self.target.z, dtype=np.float64)
         sections, owner, fraction = self._packed_sections
-        components = self.moment_components or MOMENT_ROW_NAMES
         outputs = np.zeros(
-            (len(components), target_r.size, len(self.source)), dtype=np.float64
+            (len(MOMENT_ROW_NAMES), target_r.size, len(self.source)), dtype=np.float64
         )
         if target_r.size == 0 or not sections:
             return tuple(outputs)
@@ -455,7 +430,6 @@ class TiledPolySection(PolySection):
             kernel="moments",
             precision=self.policy.precision,
             edge_count=edge.shape[0],
-            components=components,
         )
         for rows, columns in plan.tiles(target_r.size, len(sections)):
             tile = evaluate(
@@ -483,78 +457,67 @@ class TiledPolySection(PolySection):
                 result[rows] += reduced
         return tuple(outputs)
 
-    def _selected_row(self, name: str) -> np.ndarray:
-        """Return one requested row, refusing a row this request did not ask for."""
-        try:
-            index = self._moment_rows[name]
-        except KeyError:
-            raise ValueError(
-                f"moment row {name!r} is outside this tile's request "
-                f"{self.moment_components!r}"
-            ) from None
-        return self._closed_coupling[index]
-
     @cached_property
     def Psi(self):
-        """Return the poloidal flux row of the requested exact-section rows."""
+        """Return the poloidal flux row of the exact-section tile kernel."""
         if self.policy.exact_kernel == "closed_form":
-            return self._selected_row("Psi")
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("Psi")]
         return super().Psi
 
     @cached_property
     def Br(self):
-        """Return the radial field row of the requested exact-section rows."""
+        """Return the radial field row of the exact-section tile kernel."""
         if self.policy.exact_kernel == "closed_form":
-            return self._selected_row("Br")
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("Br")]
         return super().Br
 
     @cached_property
     def Bz(self):
-        """Return the vertical field row of the requested exact-section rows."""
+        """Return the vertical field row of the exact-section tile kernel."""
         if self.policy.exact_kernel == "closed_form":
-            return self._selected_row("Bz")
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("Bz")]
         return super().Bz
 
     @cached_property
     def PsiR(self):
-        """Return the radial flux companion of the requested exact rows."""
+        """Return the radial flux companion of the exact-section tile kernel."""
         if self.policy.exact_kernel == "closed_form":
-            return self._selected_row("PsiR")
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("PsiR")]
         return super().PsiR
 
     @cached_property
     def PsiZ(self):
-        """Return the vertical flux companion of the requested exact rows."""
+        """Return the vertical flux companion of the exact-section tile kernel."""
         if self.policy.exact_kernel == "closed_form":
-            return self._selected_row("PsiZ")
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("PsiZ")]
         return super().PsiZ
 
     @cached_property
     def BrR(self):
-        """Return the radial field's radial companion of the requested rows."""
+        """Return the radial field's radial companion row."""
         if self.policy.exact_kernel == "closed_form":
-            return self._selected_row("BrR")
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("BrR")]
         return super().BrR
 
     @cached_property
     def BrZ(self):
-        """Return the radial field's vertical companion of the requested rows."""
+        """Return the radial field's vertical companion row."""
         if self.policy.exact_kernel == "closed_form":
-            return self._selected_row("BrZ")
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("BrZ")]
         return super().BrZ
 
     @cached_property
     def BzR(self):
-        """Return the vertical field's radial companion of the requested rows."""
+        """Return the vertical field's radial companion row."""
         if self.policy.exact_kernel == "closed_form":
-            return self._selected_row("BzR")
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("BzR")]
         return super().BzR
 
     @cached_property
     def BzZ(self):
-        """Return the vertical field's vertical companion of the requested rows."""
+        """Return the vertical field's vertical companion row."""
         if self.policy.exact_kernel == "closed_form":
-            return self._selected_row("BzZ")
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("BzZ")]
         return super().BzZ
 
     @cached_property
@@ -642,7 +605,7 @@ class TiledPolySection(PolySection):
         """Return traced companions, retaining the host quadrature reference."""
         if self.policy.exact_kernel == "closed_form":
             return tuple(
-                self._selected_row(name)
+                self._closed_coupling[MOMENT_ROW_NAMES.index(name)]
                 for name in ("PsiR", "PsiZ", "BrR", "BrZ", "BzR", "BzZ")
             )
         return super()._moment_coupling

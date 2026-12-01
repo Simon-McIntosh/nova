@@ -25,6 +25,7 @@ from nova.biot.greens import section_centroid
 from nova.biot.matrix import Matrix
 from nova.biot.polygon import _N_NODES, _N_PANELS, polygon_greens
 from nova.biot.polygonanalytic import (
+    MOMENT_ROW_NAMES,
     _horizontal_reflection,
     _section_centroid,
     polygon_analytic_field_moments,
@@ -382,7 +383,9 @@ class TiledPolySection(PolySection):
         )
         target_z = np.asarray(self.target.z, dtype=np.float64)
         sections, owner, fraction = self._packed_sections
-        outputs = np.zeros((9, target_r.size, len(self.source)), dtype=np.float64)
+        outputs = np.zeros(
+            (len(MOMENT_ROW_NAMES), target_r.size, len(self.source)), dtype=np.float64
+        )
         if target_r.size == 0 or not sections:
             return tuple(outputs)
 
@@ -455,10 +458,73 @@ class TiledPolySection(PolySection):
         return tuple(outputs)
 
     @cached_property
+    def Psi(self):
+        """Return the poloidal flux row of the exact-section tile kernel."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("Psi")]
+        return super().Psi
+
+    @cached_property
+    def Br(self):
+        """Return the radial field row of the exact-section tile kernel."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("Br")]
+        return super().Br
+
+    @cached_property
+    def Bz(self):
+        """Return the vertical field row of the exact-section tile kernel."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("Bz")]
+        return super().Bz
+
+    @cached_property
+    def PsiR(self):
+        """Return the radial flux companion of the exact-section tile kernel."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("PsiR")]
+        return super().PsiR
+
+    @cached_property
+    def PsiZ(self):
+        """Return the vertical flux companion of the exact-section tile kernel."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("PsiZ")]
+        return super().PsiZ
+
+    @cached_property
+    def BrR(self):
+        """Return the radial field's radial companion row."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("BrR")]
+        return super().BrR
+
+    @cached_property
+    def BrZ(self):
+        """Return the radial field's vertical companion row."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("BrZ")]
+        return super().BrZ
+
+    @cached_property
+    def BzR(self):
+        """Return the vertical field's radial companion row."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("BzR")]
+        return super().BzR
+
+    @cached_property
+    def BzZ(self):
+        """Return the vertical field's vertical companion row."""
+        if self.policy.exact_kernel == "closed_form":
+            return self._closed_coupling[MOMENT_ROW_NAMES.index("BzZ")]
+        return super().BzZ
+
+    @cached_property
     def _coupling(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Return packed tile results accumulated onto authored source columns."""
         if self.policy.exact_kernel == "closed_form":
-            return tuple(self._closed_coupling[index] for index in (0, 3, 6))
+            return (self.Psi, self.Br, self.Bz)
         from nova.biot.polygon import pad_batch
         from nova.biot.polygonanalytic import polygon_analytic_greens
         from nova.biot.tiledassembly import TilePlan, tile_evaluator
@@ -538,7 +604,10 @@ class TiledPolySection(PolySection):
     def _moment_coupling(self) -> tuple[np.ndarray, ...]:
         """Return traced companions, retaining the host quadrature reference."""
         if self.policy.exact_kernel == "closed_form":
-            return tuple(self._closed_coupling[index] for index in (1, 2, 4, 5, 7, 8))
+            return tuple(
+                self._closed_coupling[MOMENT_ROW_NAMES.index(name)]
+                for name in ("PsiR", "PsiZ", "BrR", "BrZ", "BzR", "BzZ")
+            )
         return super()._moment_coupling
 
     @cached_property

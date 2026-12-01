@@ -33,7 +33,30 @@
   "plan_slug": "one-ids-seam",
   "plan_version": 51,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "e9e85632f7df780c728bed0de2e9aa3511bb957f",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "Plan v53: \u00a712 is declared deferred; its prose states that its upstream is \u00a73's reviewed head, which the queue cannot wait on, and that the coordinator dispatches it when \u00a73 delivers with that head as its nova base.",
+      "reason": "",
+      "when": "2026-12-01T12:19:58.703093+00:00"
+    }
+  ],
+  "responses": {
+    "wiring-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "e9e85632f7df780c728bed0de2e9aa3511bb957f",
+      "commit_basis": "edit",
+      "note": "Plan v53: \u00a712 is declared deferred; its prose states that its upstream is \u00a73's reviewed head, which the queue cannot wait on, and that the coordinator dispatches it when \u00a73 delivers with that head as its nova base.",
+      "reason": "",
+      "when": "2026-12-01T12:19:58.703093+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T115844887664-plan-review-of-one-ids-seam.json",
   "review_run_id": "r-20261201T115844887664-plan-review-of-one-ids-seam",
   "reviewed_blob_sha": "621653f63509961792e247a9d4fee120c088ef61",
   "rubric": "content",

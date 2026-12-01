@@ -1,0 +1,63 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T17:09:02.901Z",
+  "dispatched_at": "2026-12-01T16:55:16Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-scaled-near-rule.html",
+      "line": 19,
+      "severity": "non-blocking",
+      "summary": "The measured-result paragraph says the constant-2 ladder 'asks for the base order on every pair and never raises' on the four-column aspect-12 strip, but the run's own work receipt sweep/span-rule-sweep.jsonl work:four:12 ladder row records 24:1317 and 32:92, i.e. 92 of 1409 near pairs raised, and the fragment's own readings differ under the two rules (1.0000033 delivered against 1.0000159 ladder) precisely because those pairs were raised. The same claim is repeated in the test docstring at tests/test_biottiledassembly.py:321-322. The mechanism story for the case the change exists for should say the ladder raises a subset and moves the quotient away from the bound, which is the non-monotonicity argument the fragment makes elsewhere; the measurements and the rule are unaffected."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-scaled-near-rule.html",
+      "line": 197,
+      "severity": "non-blocking",
+      "summary": "The octagon-shell ladder row quotes an assembly wall of 2255.4 s and the prose at line 221 repeats '2255.4 s for both', but sweep/span-rule-shell.jsonl records the compact-40 ladder case wall as 2257.19 s (delivered 2237.49, span 2255.39). The quoted ladder value is the span-scaled value repeated, so one table cell and one prose figure reconcile to no receipt row; the conclusion that the wall is unchanged within measurement still holds at 0.08 percent."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-scaled-near-rule.html",
+      "line": 300,
+      "severity": "non-blocking",
+      "summary": "The receipts paragraph says every number above is in the listed receipts and names span-rule-sweep4.jsonl, which is a zero-byte file, and the graded 16/80 estimate's numbers (115 cells, 1619 facing pairs, median 1.333, p90 6.667, 29 above 7.64, 19 above 12, work 0.933/0.944/0.981 million) have no stored output anywhere in the run directory, only the script. I reproduced them independently: graded_geometry2.py prints the ratio row exactly, and summing nodes squared over those 1619 pairs with tiledassembly._near_edge_nodes gives 932544, 944128 and 980608, which round to the quoted 0.933, 0.944 and 0.981 million. The numbers are right; the record that would let a later reader check them without rebuilding the mesh is missing."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T074305821285-icm-span-scaled-near-rule/manifest.md",
+      "line": 16,
+      "severity": "non-blocking",
+      "summary": "baseline_suite and after_suite name the two-file arm over tests/test_biottiledassembly.py and tests/test_magnetisation.py, at exit 0 with no failures, while the earlier review's blocking finding and the brief asked for every test file importing nova.biot.tiledassembly. Those thirteen-file arms were run and are recorded in test_logs and in the fragment (885 passed and the same five pre-existing test_sheet_tile ids at both revisions, zero delta), so the evidence exists, but the two fields a promotion check reads still point at the form the earlier review rejected."
+    },
+    {
+      "file": "scripts/iron_operator_bound/span_rule.py",
+      "line": 49,
+      "severity": "non-blocking",
+      "summary": "_single_strip, _four_column_strip and _elongated_strip re-implement the strip builders that tests/test_biottiledassembly.py:193 and :213 owns and that the run's own negative control imports from there (negative/test_negative_control.py line 14); the four-column builder in particular was changed in this same landing to take a rows argument, which is exactly the kind of change the script's private copy will not follow, so the sweep can come to measure a different family from the one the tests assert."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "nova/biot/tiledassembly.py:2179 _near_edge_nodes, called from _linear_edge_mutual (line 2131) inside linear_galerkin_cell_interaction (line 2498), which is the operator assembly nova/biot/magnetisation.py:260 (_galerkin_interaction, whose line 263 dispatches basis='linear') and the tests reach.",
+    "diff": "Read the six-path diff against cff92eef and the five-commit delta since the previous review at bee6d9d04: the code change is the constant plus its derivation comment, the rest is one extended test file, two measurement tools, the evidence fragment and one SVG.",
+    "done_when": "The done_when asks for the bound within eigen-residual on the single-column strip 16.3-130, the four-column strip 4-12, the compact 40 mm shell, four-column 32.5 and up reported as measured, a default-lane test that fails on the ladder alone, and suite arms with no added failure; sweep receipts carry every quotient with residuals at or below 4e-14, the fragment reports the 130 breach at 1.0002004 as measured, negative/default-lane.log shows the aspect-12 case passing in 61.79 s, negative/negative-control.slurm.log shows the constant-2 rule failing at 1.000015897770, and the thirteen-file arms read 885 passed and the same 5 pre-existing test_sheet_tile ids at both revisions.",
+    "goal": "The node goal is a near-pair node count monotone in span over separation so the bound holds at span ratio 10 to 12; nova/biot/tiledassembly.py:2100 sets _EDGE_ATOM_RESOLUTION to float(np.pi) and line 2125 takes the smallest rung at or above pi*span/separation, so the rule engages above 7.64 and the four-column aspect-12 strip moves from 1.0000159 (ladder) to 0.9999999653.",
+    "manifest": "Read manifest.md: it records status complete, 16 commits, both suite arms with exit status and log paths, the negative control path, the two withheld measurements (the slow-marker two-file arm stopped at its wall limit, the pin-shell quotient never started), and self-check lines for all six dimensions.",
+    "write_paths": "Every changed path is inside the declared set: nova/biot/tiledassembly.py, tests/test_biottiledassembly.py, scripts/iron_operator_bound/span_rule.py and figure_span_rule.py, the evidence fragment, and the figure directory; tests/test_magnetisation.py is declared and unchanged, and no path outside the set appears in the six-path diff."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261201T165337640617-review-of-icm-span-scaled-near-rule-9817afc6db36",
+  "reviewed_base_sha": "cff92eef5455e760fecf30adaba6aa9a0b0e3d85",
+  "reviewed_head_sha": "9817afc6db365a9505622bb0875afbc24288be14",
+  "reviewed_run_id": "r-20261201T074305821285-icm-span-scaled-near-rule",
+  "scores": {
+    "durability": 18,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 15,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T17:09:10.973931+00:00",
+  "total": 104
+}

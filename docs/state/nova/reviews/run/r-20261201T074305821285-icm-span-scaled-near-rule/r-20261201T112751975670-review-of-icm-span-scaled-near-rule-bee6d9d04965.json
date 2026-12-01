@@ -1,0 +1,63 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T12:03:41.424Z",
+  "dispatched_at": "2026-12-01T11:28:49Z",
+  "findings": [
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T074305821285-icm-span-scaled-near-rule/manifest.md",
+      "line": 14,
+      "severity": "blocking",
+      "summary": "The baseline_suite and after_suite arms name only tests/test_biottiledassembly.py and tests/test_magnetisation.py (two files), while the brief required every test file importing nova.biot.tiledassembly (grep -l returns thirteen at the base revision) and the done_when names twelve-file suite arms. The recorded evidence therefore does not establish the done_when suite clause; files such as tests/test_biottiledbackend.py and tests/test_sheet_tile.py import tiledassembly and were not run in either arm."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-scaled-near-rule.html",
+      "line": 219,
+      "severity": "blocking",
+      "summary": "The fragment states the 150-cell shell quotient (0.9999999995307) is the shell's answer under the pin's own closed geometry meshed at uniform 40 mm, but the measured compact-40 sweep row in sweep/span-rule-shell.jsonl carries cells 150 and is iron.gate_shell() (the 0.4 m octagon), while the operator pin is controls.shell() (the 0.9-1 m spherical shell), which meshes to 228 cells (confirmed by building it). The sweep/span-rule-shellpin.jsonl receipt is empty (zero lines), so the pin shell was never swept; the fragment's own tests section (line 255) correctly says the 228-cell pin does not move, contradicting this paragraph."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-scaled-near-rule.html",
+      "line": 211,
+      "severity": "non-blocking",
+      "summary": "The fragment says 64 pairs take a raised rung instead of the ladder's 46; the ladder work row in sweep/span-rule-shell.jsonl records 24:19841, 32:18, 48:10, 64:2, 128:4, 256:4 over 19879 pairs, which is 38 raised pairs, not 46. The span-scaled 64 and the 1.02x work ratio are correct; only the ladder count is wrong."
+    },
+    {
+      "file": "scripts/iron_operator_bound/span_rule.py",
+      "line": 143,
+      "severity": "non-blocking",
+      "summary": "_near_work sets tiledassembly._EDGE_ATOM_RESOLUTION = resolution in a loop and never restores the module constant, unlike the _near_edge_nodes monkeypatch it does restore on line 152; the leak is benign only because each rule is run in its own process."
+    },
+    {
+      "file": "scripts/iron_operator_bound/figure_span_rule.py",
+      "line": 213,
+      "severity": "non-blocking",
+      "summary": "The producer writes its verification PNG to the hardcoded path /tmp/icm-span-rule-check.png and hardcodes the colour literals NEUTRAL, MAIN, SUBJECT and BREACH instead of a style owner's roles; the plot defects in the drawn axes and legend are recorded separately by the figure review of this run."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "Production path from nova/biot/magnetisation.py:263 (_galerkin_interaction, basis linear) to nova/biot/tiledassembly.py:2498 (linear_galerkin_cell_interaction) to line 2131 (_linear_edge_mutual) to line 2179 (_near_edge_nodes).",
+    "diff": "Read commit by commit against cff92eef (eleven commits, six paths); the code change is the constant plus its derivation comment, the rest is tests, two measurement tools, an evidence fragment and one SVG, all inside the declared scope.",
+    "done_when": "The bound holds within eigen-residual on the single-column strip at 16.256 to 130.048, the four-column strip at 4 to 12, and the four-column values from 16.3 up are reported as measured (32.5 and 65 hold; 130 reads 1.0002004, capped); the default-lane test asserts the constant-2 breach; the twelve-file suite-arm clause is NOT met because the recorded arms cover two files.",
+    "goal": "The goal is a near-pair node count scaleable from the quadrature error and monotone in span over separation; nova/biot/tiledassembly.py:2100 sets _EDGE_ATOM_RESOLUTION to pi with the Gauss-Legendre ridge derivation in the comment, and _near_edge_nodes (line 2125) takes the smallest rung at or above pi*span/separation, engaging above 7.64.",
+    "manifest": "Read; it records the scoped gate as 119 passed and the baseline/after arms as exit 0 with no failures, but its arms name only tests/test_biottiledassembly.py and tests/test_magnetisation.py rather than every importer.",
+    "write_paths": "Every changed path is inside the declared set: nova/biot/tiledassembly.py, tests/test_biottiledassembly.py, scripts/iron_operator_bound (span_rule.py and figure_span_rule.py), and the declared evidence fragment and figure directory; tests/test_magnetisation.py is declared but unchanged."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261201T112751975670-review-of-icm-span-scaled-near-rule-bee6d9d04965",
+  "reviewed_base_sha": "cff92eef5455e760fecf30adaba6aa9a0b0e3d85",
+  "reviewed_head_sha": "bee6d9d049655e7cd62e91544344b1799da3fa05",
+  "reviewed_run_id": "r-20261201T074305821285-icm-span-scaled-near-rule",
+  "scores": {
+    "durability": 18,
+    "evidence": 12,
+    "fit": 17,
+    "goal_fidelity": 19,
+    "reuse": 16,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T12:08:15.998159+00:00",
+  "total": 101
+}

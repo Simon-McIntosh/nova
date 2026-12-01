@@ -23,8 +23,9 @@
   <code>n / &pi; &asymp; 7.6</code>, so the same strip raises to the 48-node rung
   and reads <strong>0.999999965</strong> &mdash; inside the bound by the margin
   the converged 48-node rule leaves (0.9999999997). The rule holds the bound on
-  both strip families at every aspect the ladder held, on the compact
-  40&nbsp;mm shell, and at four-column aspect 12, where the ladder does not.</p>
+  both strip families at every aspect the ladder held, on a compact
+  0.4&nbsp;m octagon shell meshed at 40&nbsp;mm, and at four-column aspect 12,
+  where the ladder does not.</p>
 
   <h3 id="icm-span-scaled-near-rule-mechanism">Why the constant is &pi;</h3>
   <p>The mutual flux of a near atom pair is not a smooth function of position
@@ -164,7 +165,11 @@
     both axes logarithmic. Lower row: the same points as their distance from the
     bound, |1 &minus; q|; filled markers are quotients above the bound and
     hollow markers quotients below it. Circles are the eight-row strips and
-    squares the fixed-length 609.6&nbsp;mm strip. The single-count and ladder
+    open squares the fixed-length 609.6&nbsp;mm strip. Both upper panels share
+    one quotient range, so a decade spans the same height in each. The dashed
+    grey line marked <code>q = 1</code> is the bound; the upward triangle marks
+    where the single count leaves the lower row's clipped range of
+    |1 &minus; q|. The single-count and ladder
     curves coincide below aspect 12, where neither repair engages, and the
     span-scaled curve is the lowest of the three everywhere they differ. The
     span-scaled point at four-column aspect 130 is above the bound because the
@@ -176,8 +181,9 @@
   evaluates <code>nodes&sup2;</code> entries per pair, so the class's quadrature
   work is <code>&Sigma; nodes&sup2;</code> over the pairs the rule selects. The
   table reports that sum, the number of pairs and the assembly wall of the
-  linear interaction for the three rules on the strip reproducer and the
-  compact 40&nbsp;mm shell. Main is the ladder column.</p>
+  linear interaction for the three rules on the strip reproducer and on each of
+  the two compact shells: the 0.4&nbsp;m octagon the gate measures and the
+  0.9&ndash;1&nbsp;m shell the operator pin uses. Main is the ladder column.</p>
   <table>
     <thead><tr><th>mesh</th><th>near pairs</th><th>rule</th><th>node counts</th><th>work [10<sup>6</sup>]</th><th>vs main</th><th>assembly wall [s]</th></tr></thead>
     <tbody>
@@ -187,7 +193,7 @@
       <tr><td rowspan="3">four-column, aspect 32.5</td><td rowspan="3">1&nbsp;409</td><td>single count</td><td>24 &times; 1409</td><td>0.812</td><td>0.31</td><td>312.3</td></tr>
       <tr><td>ladder (main)</td><td>24 &times; 1095, 48 &times; 130, 96 &times; 184</td><td>2.626</td><td>1.00</td><td>327.6</td></tr>
       <tr><td>span-scaled</td><td>24 &times; 997, 32 &times; 22, 48 &times; 76, 64 &times; 130, 128 &times; 184</td><td>4.319</td><td>1.64</td><td>323.2</td></tr>
-      <tr><td rowspan="3">compact shell, 40&nbsp;mm, 150 cells</td><td rowspan="3">19&nbsp;879</td><td>single count</td><td>24 &times; 19879</td><td>11.450</td><td>0.97</td><td>2237.5</td></tr>
+      <tr><td rowspan="3">octagon shell (<code>gate_shell</code>), 0.4&nbsp;m, 40&nbsp;mm, 150 cells</td><td rowspan="3">19&nbsp;879</td><td>single count</td><td>24 &times; 19879</td><td>11.450</td><td>0.97</td><td>2237.5</td></tr>
       <tr><td>ladder (main)</td><td>24 &times; 19841, 32 &times; 18, 48 &times; 10, 64 &times; 2, 128 &times; 4, 256 &times; 4</td><td>11.806</td><td>1.00</td><td>2255.4</td></tr>
       <tr><td>span-scaled</td><td>24 &times; 19815, 32 &times; 6, 48 &times; 38, 96 &times; 12, 192 &times; 4, 256 &times; 4</td><td>12.027</td><td>1.02</td><td>2255.4</td></tr>
       <tr><td>graded 16/80, 115 cells, estimate</td><td>1&nbsp;619 facing</td><td>span-scaled</td><td>24&ndash;96 (ladder 24&ndash;64)</td><td>0.981</td><td>1.04</td><td>&mdash;</td></tr>
@@ -205,19 +211,20 @@
   of five in the class is a few seconds of a five-minute assembly. The ratio is
   the quantity to read here; the wall column says that neither the ladder nor
   this rule is what an assembly of this size pays for.</p>
-  <p>The compact 40&nbsp;mm shell is the case the rule is least needed for and
-  the one that shows what it costs where it does engage. Its 19&nbsp;879 near
+  <p>The compact octagon shell (<code>iron.gate_shell()</code>, 0.4&nbsp;m, the
+  geometry of the linear spectral gate) is the case the rule is least needed
+  for and the one that shows what it costs where it does engage. Its 19&nbsp;879 near
   pairs are compact (median cell aspect 2.41), so 19&nbsp;815 of them keep the
-  base order; 64 take a raised rung instead of the ladder's 46, the class's work
+  base order; 64 take a raised rung instead of the ladder's 38, the class's work
   is 12.03&nbsp;&times;&nbsp;10<sup>6</sup> against main's
   11.81&nbsp;&times;&nbsp;10<sup>6</sup> (1.02 times), and the assembly wall is
   unchanged within measurement (2255.4&nbsp;s for both). The quotient is
   0.9999999995307 under the span-scaled count, 0.9999999995307 under the ladder
   and 0.9999999995679 under the single count, all three inside the bound by
   5&nbsp;&times;&nbsp;10<sup>&minus;10</sup> with eigen-residuals at
-  1.5&nbsp;&times;&nbsp;10<sup>&minus;15</sup>. That is the shell's answer under
-  the pin's own closed geometry meshed at uniform 40&nbsp;mm: the change leaves
-  it where main left it.</p>
+  1.5&nbsp;&times;&nbsp;10<sup>&minus;15</sup>. Those are the quotients of the
+  150-cell octagon mesh, whose geometry is the linear spectral gate's; the
+  operator pin's own shell is a different mesh and is measured separately.</p>
   <p>The graded 16/80&nbsp;mm WEST mesh is estimated from its geometry rather
   than assembled, because its operator went with the shared evidence root on
   2026-11-19 and a later node reassembles it. The closed shell meshed at
@@ -252,7 +259,12 @@
   along &mdash; carry the slow marker. The compact shell operator pin stays in the fast lane
   and passes in the suite arms at both revisions at its <code>1e-12</code>
   in-process bar and its <code>1e-9</code> check of the stored operator record,
-  so the 228-cell pin mesh's operator does not move.</p>
+  so the 228-cell pin mesh's operator does not move. Both suite arms run every
+  test file that imports <code>nova.biot.tiledassembly</code> &mdash; thirteen
+  files at the base revision, from <code>tests/test_biottiledassembly.py</code>
+  to <code>tests/test_sheet_tile.py</code> &mdash; so a file reaching the module
+  only through a backend is measured at both revisions, not just the two files
+  the bound tests themselves live in.</p>
   <p>The negative control is the same bound assertion run with the ladder's
   constant forced back to 2, and it fails as intended:
   <code>constant-2 rule unexpectedly holds: maximum=1.000015897770</code> at an

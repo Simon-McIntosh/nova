@@ -36,6 +36,25 @@ export JAX_PERSISTENT_CACHE_ENABLE_XLA_CACHES=none
 export JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=0
 
 mkdir -p "${OUTPUT}" "${FIGURES}"
+
+# The shared machine-cache store sits under the read-only home a fenced job
+# sees, and opening it creates a lock file beside each zarr. Its load path is
+# read-only, so a writable root holding symlinks to the shared groups reads
+# them warm while its lock files land locally. The store is served, not rebuilt:
+# NOVA_MACHINE_CACHE_ROOT points at this mirror, not at an empty directory.
+SHARED_CACHE="${HOME}/.local/share/nova/0.11.0"
+CACHE="${TMPDIR}/nova-machine-cache-${SLURM_JOB_ID:-$$}"
+mkdir -p "${CACHE}/nova/0.11.0"
+shopt -s nullglob
+for entry in "${SHARED_CACHE}"/*.zarr; do
+  ln -sfn "${entry}" "${CACHE}/nova/0.11.0/$(basename "${entry}")"
+done
+shopt -u nullglob
+export NOVA_MACHINE_CACHE_ROOT="${CACHE}"
+export MPLCONFIGDIR="${CACHE}/matplotlib"
+mkdir -p "${MPLCONFIGDIR}"
+echo "MACHINE_CACHE_ROOT ${CACHE} groups=$(ls -1 "${CACHE}/nova/0.11.0" | wc -l)"
+
 echo "JOB_START $(date -Is) host=$(hostname -s) rev=$(git -C "${REPO}" rev-parse HEAD)"
 
 # one shard per case; iter-stored is the driver's key for the stored ITER case

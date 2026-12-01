@@ -2150,6 +2150,85 @@
   "plan_link": null,
   "promoted_by": null,
   "promoted_revision": "062932c0c8155e0c17fd7c1b7b8df75839410dd0",
+  "release": {
+    "arms_kept": [],
+    "arms_logs_copied": [],
+    "arms_removed_paths": [],
+    "arms_withheld": "",
+    "process_signalled": false,
+    "process_withheld": "no terminal manifest was delivered",
+    "scratch_absent": true,
+    "scratch_bytes": null,
+    "scratch_host": "98dci4-clu-3026.iter.org",
+    "scratch_path": "/tmp/reckon-crew-scratch/r-20261130T035512249827-one-ids-seam-s9",
+    "scratch_removed": false,
+    "scratch_removed_paths": [],
+    "scratch_withheld": "scratch directory is no longer present",
+    "worktree_audit": {
+      "counts": {
+        "dirty": 0,
+        "disposable": 0,
+        "integrated": 0,
+        "live-referenced": 0,
+        "retained-for-resume": 1,
+        "unintegrated": 0
+      },
+      "worktrees": [
+        {
+          "artifact_classification": "dirty",
+          "available": true,
+          "claimed_by_live_runs": [],
+          "classification": "retained-for-resume",
+          "commits_unmeasured_reason": "release_residue is false: this caller did not ask for the commits beyond the integration head to be measured",
+          "dirty": [
+            " M nova/imas/entry_quantities.py",
+            " M nova/imas/mast_solve_input_ids.py",
+            " M tests/test_entry_quantities.py"
+          ],
+          "head": "062932c0c8155e0c17fd7c1b7b8df75839410dd0",
+          "integrated_into": "HEAD",
+          "non_equivalent_commits": null,
+          "patch_equivalent_commits": null,
+          "path": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s9",
+          "reclaimable": false,
+          "retention": {
+            "classification": "retained-for-resume",
+            "retained_at": "2026-12-01T04:28:51Z",
+            "session_id": "181cbb4b-b21f-4e8d-975c-d9897290572c",
+            "session_source": "pointer",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s9"
+          },
+          "shadow_patch": "",
+          "shadow_run_id": "",
+          "status_digest": "sha256:268782344c22d681fa8a2fbf8f7a4ec603115bc93bd5b36402676e793898e281",
+          "status_entries": [
+            {
+              "code": " M",
+              "path": "nova/imas/entry_quantities.py"
+            },
+            {
+              "code": " M",
+              "path": "nova/imas/mast_solve_input_ids.py"
+            },
+            {
+              "code": " M",
+              "path": "tests/test_entry_quantities.py"
+            }
+          ],
+          "withheld": "this worktree is the working directory of recoverable session 181cbb4b-b21f-4e8d-975c-d9897290572c"
+        }
+      ]
+    },
+    "worktree_released": false,
+    "worktree_retention": {
+      "classification": "retained-for-resume",
+      "retained_at": "2026-12-01T04:28:51Z",
+      "session_id": "181cbb4b-b21f-4e8d-975c-d9897290572c",
+      "session_source": "pointer",
+      "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s9"
+    },
+    "worktree_withheld": "retained as the working directory of recoverable session 181cbb4b-b21f-4e8d-975c-d9897290572c"
+  },
   "resume_waiver": null,
   "review": {
     "absent": [],

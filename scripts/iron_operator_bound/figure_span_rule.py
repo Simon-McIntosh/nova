@@ -28,6 +28,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from nova.media.ink import DEFAULT_INK as INK  # noqa: E402
 from scripts.edge_sheet.figure import (  # noqa: E402
     HEIGHT_INCHES,
     WIDTH_INCHES,
@@ -41,10 +42,16 @@ try:
 except OSError:
     pass
 
-NEUTRAL = "#929292"
-MAIN = "#e08214"
-SUBJECT = "#1f6f8b"
-BREACH = "#b02a37"
+# The house style's roles decide the colours: the population is its probe grey,
+# main's ladder its secondary thomson hue, the span-scaled count is the subject
+# and takes the flux blue, and a quotient above the bound is the separatrix red.
+NEUTRAL = INK.probe_color
+MAIN = INK.thomson_secondary_color
+SUBJECT = INK.flux_color
+BREACH = INK.separatrix_color
+BOUND = INK.flux_loop_color
+BOUND_STYLE = (0, (6, 1.4, 1.4, 1.4))
+CLIP = 1e-1
 
 # (rule key, label, colour, linestyle, width).  The delivered single count is
 # the population the two repair rules are set against, so it is drawn grey; the
@@ -90,11 +97,18 @@ def read(receipts):
 MARKERS = {"rows": "o", "fixed": "s"}
 
 
-def draw(series, path):
+def draw(series, path, check_png):
     figure, axes = plt.subplots(
         2, len(PANELS), figsize=(WIDTH_INCHES, HEIGHT_INCHES), sharex="col"
     )
-    ceilings = [1.01, 1.01]
+    ceiling = 1.01
+    for family in PANELS:
+        for geometry in ("rows", "fixed"):
+            for key, _, _, _, _ in SERIES:
+                for maximum, _ in (
+                    series.get((family, geometry), {}).get(key, {}).values()
+                ):
+                    ceiling = max(ceiling, maximum)
     for column, family in enumerate(PANELS):
         upper, lower = axes[0, column], axes[1, column]
         for geometry in ("rows", "fixed"):
@@ -107,7 +121,6 @@ def draw(series, path):
                 aspect = np.array([point[0] for point in points])
                 maximum = np.array([point[1][0] for point in points])
                 above = maximum > 1.0
-                ceilings[column] = max(ceilings[column], float(maximum.max()))
                 upper.plot(
                     aspect,
                     maximum,
@@ -143,9 +156,7 @@ def draw(series, path):
                         markeredgewidth=1.8,
                         zorder=7,
                     )
-        upper.axhline(
-            1.0, color="#666666", linewidth=1.2, linestyle=(0, (1, 2)), zorder=2
-        )
+        upper.axhline(1.0, color=BOUND, linewidth=1.2, linestyle=BOUND_STYLE, zorder=2)
         upper.set_yscale("log")
         upper.set_title(family.replace("-", " "), fontsize=15, color="#333333")
         upper.set_ylabel("quotient $q_{\\max}$ [1]" if column == 0 else "")
@@ -163,14 +174,36 @@ def draw(series, path):
             axis.spines["top"].set_visible(False)
             axis.spines["right"].set_visible(False)
         ticks = [
-            value
-            for value in (1.0, 1.5, 2.0, 5.0, 10.0, 20.0)
-            if value < ceilings[column] * 1.6
+            value for value in (1.0, 1.5, 2.0, 5.0, 10.0, 20.0) if value < ceiling * 1.6
         ]
         upper.set_yticks(ticks)
         upper.set_yticklabels([f"{value:g}" for value in ticks], fontsize=12)
-        upper.set_ylim(0.995, ceilings[column] * 1.6)
-        lower.set_ylim(1e-9, 1e-1)
+        upper.set_ylim(0.995, ceiling * 1.6)
+        lower.set_ylim(1e-9, CLIP)
+        clipped = [
+            point[0]
+            for point in sorted(
+                series.get((family, "rows"), {}).get("delivered", {}).items()
+            )
+            if abs(1.0 - point[1][0]) > CLIP
+        ] + [
+            point[0]
+            for point in sorted(
+                series.get((family, "fixed"), {}).get("delivered", {}).items()
+            )
+            if abs(1.0 - point[1][0]) > CLIP
+        ]
+        if clipped:
+            lower.plot(
+                [min(clipped)],
+                [CLIP],
+                marker="^",
+                markersize=9.0,
+                color=NEUTRAL,
+                markeredgecolor=NEUTRAL,
+                clip_on=False,
+                zorder=8,
+            )
 
     handles = [
         Line2D(
@@ -192,7 +225,9 @@ def draw(series, path):
             linestyle="none",
             marker="s",
             markersize=6.0,
-            color="#333333",
+            markerfacecolor="white",
+            markeredgecolor=NEUTRAL,
+            markeredgewidth=1.6,
             label="fixed-length strip",
         )
     )
@@ -208,20 +243,37 @@ def draw(series, path):
             label="above bound",
         )
     )
+    handles.append(
+        Line2D(
+            [],
+            [],
+            color=BOUND,
+            linewidth=1.2,
+            linestyle=BOUND_STYLE,
+            label="$q=1$ (bound)",
+        )
+    )
+    handles.append(
+        Line2D(
+            [],
+            [],
+            linestyle="none",
+            marker="^",
+            markersize=8.0,
+            color=NEUTRAL,
+            label="single count clipped",
+        )
+    )
     figure.legend(
         handles=handles,
         frameon=False,
         fontsize=14,
         loc="lower center",
-        ncol=5,
+        ncol=4,
         bbox_to_anchor=(0.5, 0.0),
     )
-    figure.tight_layout(rect=(0.0, 0.075, 1.0, 1.0))
-    return save_checked(
-        figure,
-        str(path),
-        "/tmp/icm-span-rule-check.png",
-    )
+    figure.tight_layout(rect=(0.0, 0.135, 1.0, 1.0))
+    return save_checked(figure, str(path), check_png)
 
 
 def main():
@@ -230,10 +282,17 @@ def main():
     parser.add_argument(
         "--name", default="quotient-against-cell-aspect.svg", help="output file name"
     )
+    parser.add_argument(
+        "--check-png",
+        type=Path,
+        default=None,
+        help="PNG the drawn figure is written to for inspection",
+    )
     args = parser.parse_args()
     series = read(args.receipt)
     OUT.mkdir(parents=True, exist_ok=True)
-    path = draw(series, OUT / args.name)
+    check_png = args.check_png or Path(args.receipt[0]).parent / "figure-check.png"
+    path = draw(series, OUT / args.name, check_png)
     print(path)
     for (family, geometry), rules in sorted(series.items()):
         for rule, rows in sorted(rules.items()):

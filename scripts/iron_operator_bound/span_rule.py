@@ -138,6 +138,7 @@ def _near_work(cells, name):
         return nodes
 
     rows = []
+    configured = tiledassembly._EDGE_ATOM_RESOLUTION
     for rule, resolution in ACTIVE:
         totals.clear()
         tiledassembly._EDGE_ATOM_RESOLUTION = resolution
@@ -150,6 +151,7 @@ def _near_work(cells, name):
             del operator, blocks
         finally:
             tiledassembly._near_edge_nodes = original
+            tiledassembly._EDGE_ATOM_RESOLUTION = configured
         wall = time.perf_counter() - clock
         work = sum(count * value * value for value, count in totals.items())
         rows.append(

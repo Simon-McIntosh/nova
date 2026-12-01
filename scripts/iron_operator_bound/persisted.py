@@ -592,9 +592,28 @@ def signed_root(blocks):
     return root, float(np.min(eigenvalues))
 
 
-def numerator_matrix(source):
-    """Return ``Q G`` materialised, the energy a witness is weighted by."""
-    return cellwise(source["metric_blocks"], source["operator"])
+def numerator_matrix(source, chunk=64):
+    """Return ``Q G`` materialised, the energy a witness is weighted by.
+
+    The metric acts on the cell's six entries, so it multiplies rows of the
+    operator and never columns: each block of six component-major rows is
+    gathered through the cell-major position and multiplied by its cell's
+    six-by-six, which keeps the result in the state's own ordering.  The rows
+    are taken a few cells at a time because the gathered block is
+    ``cells x 6 x dimension`` and the whole operator is already 9.9 GB here.
+    """
+    metric = np.asarray(source["metric_blocks"], dtype=np.float64)
+    matrix = np.asarray(source["operator"], dtype=np.float64)
+    position = np.asarray(source["position"])
+    count, width = metric.shape[0], matrix.shape[1]
+    acted = np.empty_like(matrix)
+    for begin in range(0, count, chunk):
+        stop = min(begin + chunk, count)
+        rows = position[6 * begin : 6 * stop]
+        block = np.ascontiguousarray(matrix[rows]).reshape(stop - begin, 6, width)
+        product = np.einsum("cij,cjl->cil", metric[begin:stop], block, optimize=True)
+        acted[rows] = product.reshape(-1, width)
+    return acted
 
 
 def localise(source, vector, *, share=CELL_SHARE, pairs=PAIR_COUNT, rows=PAIR_ROWS):

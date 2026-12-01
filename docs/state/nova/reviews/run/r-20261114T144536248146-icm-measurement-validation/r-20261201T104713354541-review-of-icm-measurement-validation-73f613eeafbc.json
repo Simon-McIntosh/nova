@@ -1,0 +1,92 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 9,
+  "call_sites": [
+    "scripts/iron_discrete_limbs/measure.py:275",
+    "scripts/iron_discrete_limbs/measure.py:283",
+    "scripts/iron_discrete_limbs/measure.py:306",
+    "scripts/west_measurement_validation/limbs.py:46",
+    "scripts/west_measurement_validation/limbs.py:49",
+    "scripts/west_measurement_validation/limbs.py:83",
+    "scripts/west_measurement_validation/analyse.py:24",
+    "scripts/west_measurement_validation/measure.py:525",
+    "scripts/west_measurement_validation/run.sbatch"
+  ],
+  "completed_at": "2026-12-01T10:48:17.422Z",
+  "dispatched_at": "2026-12-01T10:47:58Z",
+  "findings": [
+    {
+      "file": "tests/test_west_measurement_validation.py",
+      "line": "119",
+      "severity": "non-blocking",
+      "summary": "non-blocking: the assertion cannot guard the reuse it is named for, because the test field 1+0",
+      "text": "non-blocking: the assertion cannot guard the reuse it is named for, because the test field 1+0.4cos(2 phi) has zero second-harmonic mean over 16 equally spaced azimuths, so both the previous local ring average and average_toroidal_field return exactly 1.0 and reverting limbs.py:83 leaves the test green."
+    },
+    {
+      "file": "tests/test_west_measurement_validation.py",
+      "line": "76",
+      "severity": "non-blocking",
+      "summary": "non-blocking: the calibration assertion compares receipt[\"calibration\"][\"probe\"] against measure",
+      "text": "non-blocking: the calibration assertion compares receipt[\"calibration\"][\"probe\"] against measure.affine on the same air and measured vectors that score uses, and score computes that calibration by calling affine, so the two sides move together and an error inside affine survives the guard."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html",
+      "line": "95",
+      "severity": "non-blocking",
+      "summary": "non-blocking: the stated 0",
+      "text": "non-blocking: the stated 0.0147 % mesh movement is the limbs arm's figure; recomputing from evidence/uniform-0.04/receipt.json and evidence/true-80mm/receipt.json gives 0.0139 % for the iron arm it is attributed to and 0.0147 % for limbs."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html",
+      "line": "213",
+      "severity": "non-blocking",
+      "summary": "non-blocking: the 40 mm solve is said to be at head, but evidence/uniform-0",
+      "text": "non-blocking: the 40 mm solve is said to be at head, but evidence/uniform-0.04/receipt.json records revision 8092708fff25742f41c96f6894117effb878a0e3 and a command from that worktree, while the landed head is 73f613eea and the shared-code equivalence is only asserted in the manifest with no log."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261114T144536248146-icm-measurement-validation/manifest.md",
+      "line": "71",
+      "severity": "non-blocking",
+      "summary": "non-blocking: the suite arms carry passed/failed/errors/exit_code rather than the brief's revision, exit_status, completed, failure_count and failure_ids, and l",
+      "text": "non-blocking: the suite arms carry passed/failed/errors/exit_code rather than the brief's revision, exit_status, completed, failure_count and failure_ids, and logs/baseline-arm.log and logs/after-arm.log carry no revision header and no EXIT= line, so added_failure_count 0 rests on their pytest summary lines alone."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 9 production call site(s)",
+    "diff": "read commit by commit from 8092708fff25742f41c96f6894117effb878a0e3 to 73f613eeafbceb677fdf96e0cd528c3f595a464e (fd4b564e1, eeee6cccd, dbad8c706, 73f613eea): 7 files, +309/-175, moving the brick sector to scripts/iron_discrete_limbs/bricks.py:12-61, redirecting the toroidal average at scripts/west_measurement_validation/limbs.py:83, adding the receipt gate at scripts/west_measurement_validation/analyse.py:24-39 and phase at scripts/west_measurement_validation/measure.py:525, and adding five tests.",
+    "done_when": "clause 1 is answered at fragment:100-160, clause 2's preference and null at fragment:119-143, and clause 3 is declared unexercised at fragment:237-245; the recorded gate is logs/analyse-uniform-0.04.log and logs/analyse-true-80mm.log, which re-score evidence/uniform-0.04/receipt.json and evidence/true-80mm/receipt.json to the job's own SUMMARY, and the suite arms in the manifest read 8 passed at base and 13 passed at head.",
+    "goal": "plan section 9 asks for the 57410 vacuum probe and flux-loop residuals under air, axisymmetric iron and the limb-corrected iron with a permutation control; docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:100-160 and :211-235 now report the 40 mm arm, the preference and the 200-draw null, so the goal is delivered.",
+    "manifest": "read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261114T144536248146-icm-measurement-validation/manifest.md; status complete, four commits fd4b564e1..73f613eea, suite arms 8 passed base and 13 passed head with log paths, and the prior blocking finding is recorded as repaired.",
+    "write_paths": "the declared paths are the fragment and docs/figures/iron-core-magnetisation/icm-measurement-validation; the diff since 8092708ff changes the fragment and adds tests/test_west_measurement_validation.py plus edits under scripts/iron_discrete_limbs and scripts/west_measurement_validation, which lie outside the two declared paths although they are the harness the goal and the folded review findings imply."
+  },
+  "justifications": {
+    "durability": "tests/test_west_measurement_validation.py:119 cannot redden if scripts/west_measurement_validation/limbs.py:83 reverts to the local ring average, because the test field 1+0.4cos(2 phi) averages to 1.0 under either implementation, and the calibration assertion at :76 compares score against the same affine it calls.",
+    "evidence": "logs/analyse-uniform-0.04.log re-scores the 40 mm receipt to the same SCORES line the job wrote, and its control mean 1.645886e-3, std 1.184020e-3 and range -9.798e-4..4.828e-3 match fragment:124-142, though fragment:95 attributes the 0.0147 % movement to the iron arm where the receipts give 0.0139 %.",
+    "fit": "the modules follow the script idiom and docstrings of scripts/iron_discrete_limbs/measure.py, and the only compatibility seam is the F401 re-export at scripts/iron_discrete_limbs/measure.py:51 that tests/test_iron_discrete_limbs.py:34 still imports.",
+    "goal_fidelity": "docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:211-235 reports the 40 mm arm as the reported mesh and fragment:119-143 quotes the 200-draw control that evidence/uniform-0.04/receipt.json records.",
+    "reuse": "scripts/iron_discrete_limbs/bricks.py:12 and :33 now hold the one sector and sampling implementation imported at scripts/iron_discrete_limbs/measure.py:51 and scripts/west_measurement_validation/limbs.py:14, and limbs.py:83 uses the owner nova/biot/toroidalaverage.py:64 average_toroidal_field instead of a private azimuth ring.",
+    "scope_discipline": "the diff touches only the fragment and the node's own harness under scripts/west_measurement_validation and scripts/iron_discrete_limbs, but those script edits and tests/test_west_measurement_validation.py lie outside the two declared write paths."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: plan section 9 asks for the 57410 vacuum probe and flux-loop residuals under air, axisymmetric iron and the limb-corrected iron with a permutation control; docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:100-160 and :211-235 now report the 40 mm arm, the preference and the 200-draw null, so the goal is delivered.\nVERDICT done_when: clause 1 is answered at fragment:100-160, clause 2's preference and null at fragment:119-143, and clause 3 is declared unexercised at fragment:237-245; the recorded gate is logs/analyse-uniform-0.04.log and logs/analyse-true-80mm.log, which re-score evidence/uniform-0.04/receipt.json and evidence/true-80mm/receipt.json to the job's own SUMMARY, and the suite arms in the manifest read 8 passed at base and 13 passed at head.\nVERDICT write_paths: the declared paths are the fragment and docs/figures/iron-core-magnetisation/icm-measurement-validation; the diff since 8092708ff changes the fragment and adds tests/test_west_measurement_validation.py plus edits under scripts/iron_discrete_limbs and scripts/west_measurement_validation, which lie outside the two declared paths although they are the harness the goal and the folded review findings imply.\nVERDICT manifest: read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261114T144536248146-icm-measurement-validation/manifest.md; status complete, four commits fd4b564e1..73f613eea, suite arms 8 passed base and 13 passed head with log paths, and the prior blocking finding is recorded as repaired.\nVERDICT diff: read commit by commit from 8092708fff25742f41c96f6894117effb878a0e3 to 73f613eeafbceb677fdf96e0cd528c3f595a464e (fd4b564e1, eeee6cccd, dbad8c706, 73f613eea): 7 files, +309/-175, moving the brick sector to scripts/iron_discrete_limbs/bricks.py:12-61, redirecting the toroidal average at scripts/west_measurement_validation/limbs.py:83, adding the receipt gate at scripts/west_measurement_validation/analyse.py:24-39 and phase at scripts/west_measurement_validation/measure.py:525, and adding five tests.\nCALL_SITES: scripts/iron_discrete_limbs/measure.py:275, scripts/iron_discrete_limbs/measure.py:283, scripts/iron_discrete_limbs/measure.py:306, scripts/west_measurement_validation/limbs.py:46, scripts/west_measurement_validation/limbs.py:49, scripts/west_measurement_validation/limbs.py:83, scripts/west_measurement_validation/analyse.py:24, scripts/west_measurement_validation/measure.py:525, scripts/west_measurement_validation/run.sbatch\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:211-235 reports the 40 mm arm as the reported mesh and fragment:119-143 quotes the 200-draw control that evidence/uniform-0.04/receipt.json records.\nSCORE evidence: 17\nJUSTIFICATION evidence: logs/analyse-uniform-0.04.log re-scores the 40 mm receipt to the same SCORES line the job wrote, and its control mean 1.645886e-3, std 1.184020e-3 and range -9.798e-4..4.828e-3 match fragment:124-142, though fragment:95 attributes the 0.0147 % movement to the iron arm where the receipts give 0.0139 %.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: the diff touches only the fragment and the node's own harness under scripts/west_measurement_validation and scripts/iron_discrete_limbs, but those script edits and tests/test_west_measurement_validation.py lie outside the two declared write paths.\nSCORE durability: 12\nJUSTIFICATION durability: tests/test_west_measurement_validation.py:119 cannot redden if scripts/west_measurement_validation/limbs.py:83 reverts to the local ring average, because the test field 1+0.4cos(2 phi) averages to 1.0 under either implementation, and the calibration assertion at :76 compares score against the same affine it calls.\nSCORE fit: 16\nJUSTIFICATION fit: the modules follow the script idiom and docstrings of scripts/iron_discrete_limbs/measure.py, and the only compatibility seam is the F401 re-export at scripts/iron_discrete_limbs/measure.py:51 that tests/test_iron_discrete_limbs.py:34 still imports.\nSCORE reuse: 19\nJUSTIFICATION reuse: scripts/iron_discrete_limbs/bricks.py:12 and :33 now hold the one sector and sampling implementation imported at scripts/iron_discrete_limbs/measure.py:51 and scripts/west_measurement_validation/limbs.py:14, and limbs.py:83 uses the owner nova/biot/toroidalaverage.py:64 average_toroidal_field instead of a private azimuth ring.\nFINDING tests/test_west_measurement_validation.py:119 non-blocking: the assertion cannot guard the reuse it is named for, because the test field 1+0.4cos(2 phi) has zero second-harmonic mean over 16 equally spaced azimuths, so both the previous local ring average and average_toroidal_field return exactly 1.0 and reverting limbs.py:83 leaves the test green.\nFINDING tests/test_west_measurement_validation.py:76 non-blocking: the calibration assertion compares receipt[\"calibration\"][\"probe\"] against measure.affine on the same air and measured vectors that score uses, and score computes that calibration by calling affine, so the two sides move together and an error inside affine survives the guard.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:95 non-blocking: the stated 0.0147 % mesh movement is the limbs arm's figure; recomputing from evidence/uniform-0.04/receipt.json and evidence/true-80mm/receipt.json gives 0.0139 % for the iron arm it is attributed to and 0.0147 % for limbs.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html:213 non-blocking: the 40 mm solve is said to be at head, but evidence/uniform-0.04/receipt.json records revision 8092708fff25742f41c96f6894117effb878a0e3 and a command from that worktree, while the landed head is 73f613eea and the shared-code equivalence is only asserted in the manifest with no log.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261114T144536248146-icm-measurement-validation/manifest.md:71 non-blocking: the suite arms carry passed/failed/errors/exit_code rather than the brief's revision, exit_status, completed, failure_count and failure_ids, and logs/baseline-arm.log and logs/after-arm.log carry no revision header and no EXIT= line, so added_failure_count 0 rests on their pytest summary lines alone.\n",
+  "review_run_id": "r-20261201T104713354541-review-of-icm-measurement-validation-73f613eeafbc",
+  "reviewed_base_sha": "20030622f9e1fc06a127220f5500b8eab3647e29",
+  "reviewed_head_sha": "73f613eeafbceb677fdf96e0cd528c3f595a464e",
+  "reviewed_run_id": "r-20261114T144536248146-icm-measurement-validation",
+  "scores": {
+    "durability": 12,
+    "evidence": 17,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T10:57:09.493942+00:00",
+  "total": 97
+}

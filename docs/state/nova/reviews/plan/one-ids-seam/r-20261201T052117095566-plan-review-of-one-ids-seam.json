@@ -58,6 +58,13 @@
       "finding": "done_when-1",
       "reason": "\u00a71 has landed; its guard is exercised by test_every_censused_file_carries_a_row, and \u00a72 added a planted-import negative control for the deletion check, so no build changes",
       "when": "2026-12-01T05:41:28.819035+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "finding": "single_goal-1",
+      "reason": "no plan change: both clauses measure one invariant; the coordinator will dispatch \u00a76 as two nodes, the static import guard and the forward and inverse round trip, chained by base",
+      "when": "2026-12-01T05:41:44.490356+00:00"
     }
   ],
   "responses": {
@@ -75,6 +82,12 @@
       "note": "Plan v44: \u00a710's rule now requires every later section that alters any census row (module, importer or convention row moved, deleted or reclassified, including \u00a75 removing algebra imports) to regenerate the record in its own commit.",
       "reason": "",
       "when": "2026-12-01T05:41:14.559695+00:00"
+    },
+    "single_goal-1": {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "reason": "no plan change: both clauses measure one invariant; the coordinator will dispatch \u00a76 as two nodes, the static import guard and the forward and inverse round trip, chained by base",
+      "when": "2026-12-01T05:41:44.490356+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T052117095566-plan-review-of-one-ids-seam.json",

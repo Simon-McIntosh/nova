@@ -442,7 +442,7 @@ class FluxIterationFit:
         mixing_switch: float | None = None,
         history_depth: int | None = None,
         mixing_ridge: float = 1.0e-10,
-        mixing_step_floor: float = 0.05,
+        mixing_step_floor: float = 0.005,
         on_pass: Callable[[int, float, float], None] | None = None,
         on_pass_flux: Callable[[int, np.ndarray, np.ndarray, np.ndarray, int], None]
         | None = None,

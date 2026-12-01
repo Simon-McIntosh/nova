@@ -1,0 +1,43 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T14:53:37.811Z",
+  "dispatched_at": "2026-12-01T14:42:34Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/field_attribution.py",
+      "line": 165,
+      "severity": "non-blocking",
+      "summary": "The flip row's `worse` flag and the receipt's `better_count`/`worse_count` are computed on the raw `as_built` residual (`row[\"as_built\"] > nominal[\"as_built\"]`), giving 7 better / 10 worse, while the fragment (icm-west-input-audit.html:67-68) states 'six flips improve the residual ... the other eleven make it worse', which is the after_gain (fitted) count. A reader comparing the prose to the committed field-attribution.json sees 6/11 against 7/10; one of the six after_gain improvers (Fb) is also not a divertor coil as the prose claims."
+    },
+    {
+      "file": "scripts/west_measurement_validation/input_audit.py",
+      "line": 192,
+      "severity": "non-blocking",
+      "summary": "`coil_extents` is a verbatim duplicate of `inputs.coil_extents` (inputs.py:129), differing only in calling the local `open_db` wrapper; the module already imports `inputs` and calls its own copy at line 349, while field_attribution.py:175 uses the shared one. Two definitions of one capability were added in the same change."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-input-audit.html",
+      "line": 247,
+      "severity": "non-blocking",
+      "summary": "The 'linear branch x 0.5 -> not representable' row is not backed by a stored variant in either material receipt: material-rescale-linear-branch.json holds only `nominal` and `linear-one-and-half`, and material-rescale-representable.json holds the permeability/susceptibility/field variants. The -50% refusal is derivable from `scaled_table` but no run recorded it."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T144057697173-review-of-icm-west-input-audit-9c0673f4db66",
+  "reviewed_base_sha": "b0aefe67e934ad0822d9e6d0ffe951d250c9cecf",
+  "reviewed_head_sha": "9c0673f4db6602d513f29773c3ab27331dac5e47",
+  "reviewed_run_id": "r-20261201T111655316928-icm-west-input-audit",
+  "scores": {
+    "durability": 17,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 10,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T14:53:46.738542+00:00",
+  "total": 93
+}

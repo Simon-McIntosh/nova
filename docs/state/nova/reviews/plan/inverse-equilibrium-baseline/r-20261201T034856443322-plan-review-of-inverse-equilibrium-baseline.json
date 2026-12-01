@@ -1,0 +1,63 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T04:33:32.251Z",
+  "dispatched_at": "2026-12-01T04:11:55Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:24",
+      "id": "wiring-1",
+      "reason": "the depends-on map is the ordering record a queue or replay reads, and a section reopened on \u00a71 would not wait for it as the table says it must.",
+      "text": "the `plan-section-depends-on` map gives `s2`, `s6` and `s8` empty lists while each section's row in the section-contract table names \u00a71 (\"\u00a71 (landed)\"), and the map does record landed dependencies elsewhere (`s3:[s8]`, `s5:[s3]`, `s13:[s9]`), so the plan states two different DAGs for the same sections",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:218",
+      "id": "reasoning-1",
+      "reason": "a candidate the plan's own record shows cannot meet the gate steers a node at a known-insufficient change and spends an arm before it looks for one that can, and recording what the rule actually buys (passes 96 \u2192 95, wall 1668.9 \u2192 632.0 s) keeps it as a wall result rather than a pass-count candidate.",
+      "text": "\u00a712 clause (1) requires at least half the passes on every case that took more than one, and the section requires at least one stored case that converged in \u00a710, but one of the two changes \u00a712 offers (\"that rule made the default\") is the \u00a711 late-whole-cycle rule, which \u00a711's record measures at 96 passes damped \u2192 95 passes whole on stored TCV \u2014 a factor of 1.01 in passes (the 2.64\u00d7 gain there is wall, 1668.9 s \u2192 632.0 s, not passes); on the stored case \u00a712 is most likely to have, the offered candidate is the one whose gate clause (1) would reject",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "cc1bd414628eaa79c4fd6912ccfc4630c63fef63",
+  "plan_fingerprint": "6a953c321b59d134691ec6ef6f95de76e1acc69f40cec4e3a09ac0b8d803985a",
+  "plan_slug": "inverse-equilibrium-baseline",
+  "plan_version": 165,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T034856443322-plan-review-of-inverse-equilibrium-baseline",
+  "reviewed_blob_sha": "5b4dc1b726aef5aa2e537be8ea8e07de1d5d6f06",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 section ids s0\u2013s14 are all present; `/nova/spine-efit-parity` resolves as `spine-efit-parity.html`, `forward-solve-near-stored-states#s4` exists with that id (and is still `implementable`, which is what \u00a74's wait states), the six landed-archive anchors in the comments each resolve, `inverse-seam.svg` exists, and the fragments \u00a713 and \u00a714 cite (`stored-case-build-stall-diagnosis.html`, `stored-case-built-once.html`, `multipoint-link-linear-build.html`) all exist; the only non-existent names (`stored-cases-500-passes.html`, `fit-iteration-fewer-passes.html`, `cold-build-linear.html`) are the sections' own declared future records.",
+    "done_when": "pass \u2014 every section's done-when carries a measure that can fail and a declared control that can fail with it; \u00a72 and \u00a710 each state a control that still fires when no stored case converges, and \u00a711's control is a pre-registered direction check.",
+    "evidence_paths": "pass \u2014 every path the plan names is durable (`docs/evidence/archive/inverse-equilibrium-baseline-landed.html`-style archive, `docs/evidence/fragments/inverse-equilibrium-baseline/`, `docs/figures/inverse-equilibrium-baseline/`, and the GPFS evidence root \u00a710 names for an oversized history), and no section directs a record or gate log to a scratchpad or node-local temporary directory.",
+    "naming": "pass \u2014 no plan label, stage name, ticket number or changelog prose is carried into a symbol, filename or comment; the only stage token (S29) sits in plan metadata and one decision rationale, where plan state belongs.",
+    "reasoning": "a finding \u2014 \u00a712 offers as one candidate \"that rule made the default\", and \u00a711's own landed record measures that rule at 96 \u2192 95 passes on stored TCV, short of \u00a712's factor-of-two gate on the stored case it requires.",
+    "single_goal": "pass \u2014 each section names one deliverable (a recovery, a comparison, a scoreboard, a cost, a noise study, a run, an iteration, a diagnosis, a repair) and one gate.",
+    "wiring": "a finding \u2014 `plan-section-depends-on` records an empty dependency list for \u00a72, \u00a76 and \u00a78, though each section's own row in the section-contract table names \u00a71 as what it waits on."
+  },
+  "section_digests": {
+    "_document": "61b9e0d8fb794f53c4406680ee30b6cc7b6bdac43980ec151ee1716972ba4081",
+    "s0": "85dec7c6064fd662ab38f75308d0396a7ae7b105e3ee44696fe8bd4d2ac8134c",
+    "s1": "e3a082598a63630e13bf545e0689016045bcbe7ed604ec272fee0957b9012a7a",
+    "s10": "dda9c66c579d736eff1898446d9c359dfc087a160782994b4ece2d527dd524b6",
+    "s11": "75c8a976379618ff3b1ab5b56ca43675b9ae9ef9274408a82863ee2581695038",
+    "s12": "e0f277b01fae1630cf8e0318c50f929ada217ce31511811b52e17d85896ce08f",
+    "s13": "7751b1d8199e68a3b96afa6f47c662bff0a81929e065c7f9c67e8d446d6768e8",
+    "s14": "f555cced7faca29c8867dc8edd030af35cb52d63ebbeda43f07826cc384ea1da",
+    "s2": "1d7c7611f002d7765b98531126cc095d6d244b387578c5d44d7284ff93c9e59c",
+    "s3": "ffe1ae40fdd119d382956b68d70b5ac439dfd6ba20fecc88ab8ca5d01fd2a8a5",
+    "s4": "95b901a9be71a11db2f0b5f656f0952915a0c3838fafa8e46f0bf5675bd54527",
+    "s5": "29c483a08413dd1159c9231c767d22b4355253776c11cd6ac1fd6286aa327477",
+    "s6": "38673123cc34cb5be04fbd26c1a149df7d18d2adc2937221123fbc79c8308d95",
+    "s7": "ce6350d4719929aeb11a3fa3625bdbbbfda57f877efe0e5b5436c0d10938a5f0",
+    "s8": "5f1a44b0fc4688ef69242b46b85666aefaf1d27e32404e14f4874b566bc15a1f",
+    "s9": "6b59708e5b47c987c440323356fb9dd0f2ec4438ce599455f755a5cf0772d5bb"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T04:34:37.670745+00:00",
+  "total": null
+}

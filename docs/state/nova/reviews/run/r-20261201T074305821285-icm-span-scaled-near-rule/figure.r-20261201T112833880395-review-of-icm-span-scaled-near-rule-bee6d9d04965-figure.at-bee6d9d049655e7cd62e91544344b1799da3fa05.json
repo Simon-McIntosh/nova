@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T11:50:53.257Z",
+  "dispatched_at": "2026-12-01T11:29:37Z",
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/figure_span_rule.py",
+      "line": 172,
+      "severity": "non-blocking",
+      "summary": "The upper row gives each column its own ceiling (`upper.set_ylim(0.995, ceilings[column] * 1.6)`): the four-column panel maps 0.995 to 22.2 onto the box and the single-column panel 0.995 to 47.4, while both draw the identical tick set 1, 1.5, 2, 5, 10, 20. Measured from the rendered PNG, the tick pitch is about 199 px per decade in the left panel and 156 px per decade in the right, so the same quotient sits about 20 per cent higher up in one panel than in the other and the two strip families cannot be compared by eye, which is the comparison the figure exists to make. The differing headroom is visible as extra space above the '20' tick on the right, but the shared tick labels do not announce it. The lower row fixes both panels at 1e-9..1e-1, so the inconsistency is confined to the upper row."
+    },
+    {
+      "file": "scripts/iron_operator_bound/figure_span_rule.py",
+      "line": 173,
+      "severity": "non-blocking",
+      "summary": "The lower row is pinned to a fixed 1e-9..1e-1 range while the single-count quotients reach |1-q| = 12.9 on the four-column strip at aspect 130 and 28.6 on the single-column strip at aspect 260. In the rendered PNG the grey single-count line therefore leaves the top of both lower panels (about aspect 28 on the left, about aspect 33 on the right) with no marker or break to say it continues off-scale, and two above-bound marks are cut by the axes edge: the red square at single-column aspect 32.6 (|1-q| = 0.105) is clipped at the 1e-1 ceiling, only rows 338-342 of the square surviving against an axes top at 337, and the red circle at four-column aspect 8.1 (|1-q| = 1.2e-9) is flushed against the 1e-9 floor where its lower half is cut. The same quotients are visible in the upper row, so no reading is lost outright, but the lower row alone does not show how far the single count goes, and the ceiling mark reads as a value at 1e-1 when it is above it."
+    },
+    {
+      "file": "scripts/iron_operator_bound/figure_span_rule.py",
+      "line": 147,
+      "severity": "non-blocking",
+      "summary": "The q=1 reference line in the upper row is drawn in the same visual grammar as the 'single count' series: a grey dotted rule (#666666 at 1.2 pt) against the series' grey dotted line (#929292 at 2.4 pt), and the reference line carries no legend entry. Where the single count sits at the bound (both strips through aspect 12) the two grey dotted lines overlap and a reader cannot tell the population from the bound marker; the two greys differ in lightness but not in colour or dash style."
+    },
+    {
+      "file": "scripts/iron_operator_bound/figure_span_rule.py",
+      "line": 195,
+      "severity": "non-blocking",
+      "summary": "The legend draws the 'fixed-length strip' swatch as a black square (`color=\"#333333\"`), but every square actually plotted is drawn in its series colour, grey, orange or teal. The swatch colour names no series that appears in the panels, so a reader has to match the fixed-length points by shape alone and may first look for black squares that do not exist."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T112833880395-review-of-icm-span-scaled-near-rule-bee6d9d04965-figure",
+  "reviewed_base_sha": "cff92eef5455e760fecf30adaba6aa9a0b0e3d85",
+  "reviewed_head_sha": "bee6d9d049655e7cd62e91544344b1799da3fa05",
+  "reviewed_run_id": "r-20261201T074305821285-icm-span-scaled-near-rule",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass: panel titles, axis labels and tick labels are #333333 or near-black on white, and the grey #929292 series reads at about 3:1 against white with its 2.4 pt dotted line and 1.8 pt marker edges still visible.",
+    "data_ink": "Pass: the data carry the visual weight. Three thin series, hollow markers below the bound and filled marks above it, one reference line at q=1, no fills, no extra ink.",
+    "decoration": "Pass: no gradient, background fill, shading, gridline or themed styling. Top and right spines are removed and a single frameless legend sits below the panels.",
+    "label_collision": "Pass: no label is clipped or overlapping. Panel titles, axis labels, tick labels and the five legend entries all sit inside the canvas with clear space, and no annotation is drawn over the data.",
+    "legibility": "Readable at a glance: the panel titles name the strip family, both axis labels carry units, and the legend matches the marks. Two reading defects remain. The upper row's two panels carry identical tick labels but different y-limits (0.995 to 22.2 left, 0.995 to 47.4 right, about 199 px per decade against 156), so the same quotient sits at a different height in each. The lower row's fixed 1e-9..1e-1 range cuts the single-count series off the top of both panels, and two above-bound marks are clipped at the axes edges.",
+    "table_form": "Pass: the image plots two continuous relationships (quotient and distance from the bound against cell aspect) whose shape is the point; the exact readings live in the three tables beside it."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T11:51:06.175272+00:00",
+  "total": null
+}

@@ -3,8 +3,13 @@
 Two panels share the pass axis: the applied flux update relative to the
 axis-to-boundary span on a logarithmic scale, and the row misfit. The update
 panel marks the convergence tolerance as a dotted neutral line, so a walk that
-reached it is read directly. A case is one colour in both panels, and the
-colour keeps its meaning wherever the case appears in the record.
+reached it is read directly.
+
+Every visual constant comes from :data:`nova.media.DEFAULT_INK`, the one place
+Nova states its house style: the sizes, widths and neutrals are the style's own
+fields, and each case takes an existing role colour from it rather than a hue
+this script invents. The case-to-role mapping is the study's own vocabulary and
+is declared once, below.
 """
 
 from __future__ import annotations
@@ -18,15 +23,18 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-STYLE_PATH = Path.home() / ".config" / "matplotlib" / "stylelib" / "data-ink.mplstyle"
-# the style resolves by name only through the matplotlib config directory, which
-# is not writable under the fence; naming the file keeps the same sheet reachable
-STYLE = str(STYLE_PATH) if STYLE_PATH.exists() else "data-ink"
-COLOURS = {
-    "mastu": "#2f6fb0",
-    "tcv": "#2e8b57",
-    "iter-stored": "#7a4fa3",
-    "solovev": "#b8327e",
+from nova.media import DEFAULT_INK, trace_axes
+
+# A case is drawn in an existing role of the house style: a measured case in
+# the confined-flux colour, its sibling in the secondary trace colour, the
+# third in the plasma-cell edge colour and the known-answer control in the
+# neutral contour grey, which is the style's colour for what a measurement is
+# set against.
+CASE_ROLES = {
+    "mastu": "flux_color",
+    "tcv": "thomson_secondary_color",
+    "iter-stored": "flux_loop_color",
+    "solovev": "contour_color",
 }
 LABELS = {
     "mastu": "MAST-U 45272",
@@ -35,6 +43,10 @@ LABELS = {
     "solovev": "Solov'ev known state",
 }
 TOLERANCE = 1.0e-10
+
+
+def _colour(case):
+    return getattr(DEFAULT_INK, CASE_ROLES.get(case, "contour_color"))
 
 
 def _save(figure, output):
@@ -97,10 +109,9 @@ def _load(root, case):
 
 
 def draw(root, output, cases, title):
-    plt.style.use(STYLE)
-    plt.rcParams["svg.hashsalt"] = "fit-inside-iteration-convergence"
+    style = DEFAULT_INK
     figure, (update_axis, misfit_axis) = plt.subplots(
-        1, 2, figsize=(14, 7.2), dpi=100
+        1, 2, figsize=(14, 7.2), dpi=style.figure_dpi
     )
     drawn = []
     ends = []
@@ -112,52 +123,57 @@ def draw(root, output, cases, title):
         misfits = row.get("pass_misfit") or []
         if not updates:
             continue
-        colour = COLOURS.get(case, "#444444")
+        colour = _colour(case)
         label = LABELS.get(case, case)
         passes = list(range(1, len(updates) + 1))
         (line,) = update_axis.semilogy(
-            passes, updates, color=colour, linewidth=3.0, label=label
+            passes, updates, color=colour, linewidth=style.trace_linewidth, label=label
         )
         misfit_axis.plot(
             passes[: len(misfits)],
             misfits,
             color=colour,
-            linewidth=3.0,
+            linewidth=style.trace_linewidth,
             label=label,
         )
         drawn.append(line)
         ends.append((colour, label))
-    update_axis.axhline(TOLERANCE, color="#7a7a7a", linestyle=":", linewidth=1.2)
+    update_axis.axhline(
+        TOLERANCE,
+        color=style.contour_color,
+        linestyle=":",
+        linewidth=style.contour_linewidth,
+    )
     update_axis.annotate(
         "tolerance 1e-10",
         xy=(0.01, TOLERANCE),
         xycoords=update_axis.get_yaxis_transform(),
         xytext=(0, 7),
         textcoords="offset points",
-        color="#7a7a7a",
-        fontsize=14,
+        color=style.contour_color,
+        fontsize=style.label_fontsize,
     )
     update_axis.set_xlabel("pass")
     update_axis.set_ylabel("flux update / span")
     misfit_axis.set_xlabel("pass")
     misfit_axis.set_ylabel("row misfit")
     for axis in (update_axis, misfit_axis):
-        axis.spines["top"].set_visible(False)
-        axis.spines["right"].set_visible(False)
+        trace_axes(axis, style)
         axis.set_xlim(left=0, right=axis.get_xlim()[1] * 1.02)
         _prune_ticks(axis)
-        labels = axis.get_xticklabels() + axis.get_yticklabels()
-        for tick in labels:
-            tick.set_fontsize(14)
-        axis.xaxis.label.set_size(16)
-        axis.yaxis.label.set_size(16)
+        for tick in axis.get_xticklabels():
+            tick.set_fontsize(style.label_fontsize)
+        for tick in axis.get_yticklabels():
+            tick.set_fontsize(style.label_fontsize)
+        axis.xaxis.label.set_size(style.label_fontsize)
+        axis.yaxis.label.set_size(style.label_fontsize)
     if len(drawn) > 1:
         figure.legend(
             handles=drawn,
             loc="upper center",
             ncol=len(drawn),
             frameon=False,
-            fontsize=14,
+            fontsize=style.label_fontsize,
         )
     elif ends:
         # one series: name it at the line's own end rather than in a legend
@@ -169,7 +185,7 @@ def draw(root, output, cases, title):
                 xycoords="axes fraction",
                 ha="right",
                 color=colour,
-                fontsize=14,
+                fontsize=style.label_fontsize,
             )
     _save(figure, output)
     print("WROTE %s title=%s" % (output, title))
@@ -193,7 +209,7 @@ def main(argv=None):
         root,
         figures / "solovev-convergence.svg",
         ["solovev"],
-        "Solovev known state",
+        "Solov'ev known state",
     )
     return 0
 

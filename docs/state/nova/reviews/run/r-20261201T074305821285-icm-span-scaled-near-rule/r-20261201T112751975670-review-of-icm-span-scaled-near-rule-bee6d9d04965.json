@@ -3,6 +3,13 @@
   "added_failure_ids": [],
   "completed_at": "2026-12-01T12:03:41.424Z",
   "dispatched_at": "2026-12-01T11:28:49Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-icm-span-scaled-near-rule-bee6d9d04965",
+      "recorded_at": "2026-12-01T16:53:17.933407+00:00"
+    }
+  },
   "findings": [
     {
       "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T074305821285-icm-span-scaled-near-rule/manifest.md",

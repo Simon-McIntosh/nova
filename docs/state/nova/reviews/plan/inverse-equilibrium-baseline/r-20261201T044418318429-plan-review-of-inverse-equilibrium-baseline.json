@@ -61,6 +61,16 @@
       "note": "eb44cb215: s4 clause (1) names docs/evidence/fragments/inverse-equilibrium-baseline/reconstruction-cost.html as its record.",
       "reason": "",
       "when": "2026-12-01T05:04:38.027146+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "eb44cb2153d79e6ed93a70be4f795940bcfc8321",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "eb44cb215: s7's plan-section-depends-on adds inverse-equilibrium-baseline#s9 beside s6, s3 and s8.",
+      "reason": "",
+      "when": "2026-12-01T05:05:04.005111+00:00"
     }
   ],
   "responses": {
@@ -81,6 +91,15 @@
       "note": "eb44cb215: s4 clause (1) names docs/evidence/fragments/inverse-equilibrium-baseline/reconstruction-cost.html as its record.",
       "reason": "",
       "when": "2026-12-01T05:04:38.027146+00:00"
+    },
+    "wiring-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "eb44cb2153d79e6ed93a70be4f795940bcfc8321",
+      "commit_basis": "edit",
+      "note": "eb44cb215: s7's plan-section-depends-on adds inverse-equilibrium-baseline#s9 beside s6, s3 and s8.",
+      "reason": "",
+      "when": "2026-12-01T05:05:04.005111+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261201T044418318429-plan-review-of-inverse-equilibrium-baseline.json",

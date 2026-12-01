@@ -1,0 +1,266 @@
+<section id="icm-measurement-validation-source">
+<h3>The WEST 57410 pre-magnetisation sample is a vacuum field measurement of the coil set alone</h3>
+<p>WEST pulse 57410 at 32.000663 s is the case the plan names: the central
+  solenoid carries 29 231.75 A per turn through 195 turns (5.700 MA-turns on coil
+  <code>A</code>) and the measured plasma current at that sample is
+  <code>ip = 0.0 A</code>, so every measured poloidal field is the vacuum
+  response of the coils plus the iron. The remaining PF circuits carry below
+  1.1 kA each. No plasma current, no current drive and no equilibrium
+  contributes.</p>
+<p>The dataset is imas-efit's curated copy of the WEST archive pulse, read at DD
+  4.1.0. Two of its components are synthesised rather than archived for this
+  pulse, and the record names them because the comparison is against them.</p>
+<table>
+  <thead><tr><th>record</th><th>content</th></tr></thead>
+  <tbody>
+    <tr><td>dataset</td><td><code>tests/data/imas/WEST/57410</code>, DD 4.1.0</td></tr>
+    <tr><td>upstream, DD 3.42.0</td><td><code>/home/ITER/tauleil/Public/imasdb/WEST/57410/0</code></td></tr>
+    <tr><td>iron core</td><td>WEST 63159 run 4 (J. Morales, DD 3.42.2); the 57410 archive carries no native iron core</td></tr>
+    <tr><td>B-H table</td><td>CEA FEEQS.M <code>CEDRES_28points.txt</code>, the 25 knots at B &lt;= 6.05 T (the 100 T row dropped); the curation record does not state that this table is measured</td></tr>
+    <tr><td>curation steps</td><td><code>synthesised_iron_core</code>, <code>synthesised_circuits</code>, <code>densify_bh</code></td></tr>
+  </tbody>
+</table>
+<p>The simulated iron section is the one the <code>limb-geometry</code> decision
+  derives from the stored section per radian: six contiguous arms of 0.800 m
+  toroidal width and 1.200 m radial depth spanning R 4.7965 to 5.9965 m and Z
+  &minus;2.4003 to 2.4003 m, toroidally contiguous at the inboard join and of
+  constant section, the true outline that reproduces the stored section per
+  radian region by construction.</p>
+
+<h4>Which channels are poloidal probes, measured rather than named</h4>
+<p>The <code>magnetics</code> IDS carries 110 <code>b_field_pol_probe</code>
+  channels in two families. Fifty-five are <code>WEST_BPOL</code>: R 1.735 to
+  3.379 m, Z &minus;0.827 to 0.898 m, every one read at toroidal angle 0, so a
+  two-dimensional model needs no azimuthal interpolation for them. The other
+  fifty-five are <code>WEST_BTNG</code>, and they are not poloidal probes at
+  this slice: a two-parameter fit of all 55 of their readings onto the modelled
+  (B<sub>R</sub>, B<sub>Z</sub>) at their positions leaves R<sup>2</sup> = 0.008,
+  so including them would add 55 numbers that carry no poloidal field
+  information and would dominate the residual. They are excluded, and the
+  receipt carries the count.</p>
+<p>Seventeen <code>WEST_FLOOP</code> channels enter. Each is a toroidal ring
+  whose stored position is a single (R, Z) point and whose reading is the
+  poloidal flux through that ring, <code>psi = 2 pi R A_phi</code> at that
+  point.</p>
+</section>
+
+<section id="icm-measurement-validation-method">
+<h3>Three arms share one source field, mesh and solver; each differs only in the iron</h3>
+<p>Every arm evaluates the coils with the production external-field quadrature:
+  each PF section is resolved into a 6 x 6 filament grid carrying its current
+  times turns, and the graded Bessel <code>greens_bz_br</code> and
+  <code>greens_psi</code> evaluate the set. The arms differ only in the iron
+  contribution.</p>
+<table>
+  <thead><tr><th>arm</th><th>iron contribution</th></tr></thead>
+  <tbody>
+    <tr><td><code>air</code></td><td>none</td></tr>
+    <tr><td><code>iron</code></td><td>the solved axisymmetric iron, through its bound-current seam</td></tr>
+    <tr><td><code>limbs</code></td><td>that solved state with the smeared return-limb term removed and re-added as the six-image brick sector</td></tr>
+  </tbody>
+</table>
+<p>The <code>limbs</code> arm is built by subtraction on one solved state,
+  <code>air + iron - limb_axisymmetric + limb_discrete</code>. The axisymmetric
+  limb term is the bound-current field of exactly the cells the limb region
+  covers, carrying a zero state elsewhere, so no cell outside the limbs
+  changes. The discrete term samples the solved within-iron magnetisation into
+  the brick sector by overlap-weighted cell average, which reproduces each
+  cell's volume moment, and images that one 60-degree sector through the six
+  rotations. No scale factor is applied anywhere; the record carries the
+  ratio of the sector field to the smeared limb field as the identity check,
+  which equal iron puts near 1.2 at the probes (the nearest image dominates the
+  toroidal average).</p>
+
+<h4>The material is the machine, not the mesh</h4>
+<p>The stored outline smears six discrete limbs and two arm pairs into
+  axisymmetric rings, so the solve supplies the outline's own toroidal fill
+  fraction at every cell centroid and the limb section's demagnetising factor
+  N = w / (w + d) = 0.4 as the cross-field factor. Omitting either makes the limb a full torus of iron at
+  the limb section, seven times the machine's, and the arm then over-shields.
+  This node measured that omission before correcting it: without the fill the
+  brick sector reproduced 0.169 of the smeared limb field where equal iron
+  demands about 1.2, the reciprocal of the fill fraction 0.1415, and the
+  axisymmetric arm read 1.53 times the air field at the probes with a sign
+  reversal that the data do not support.</p>
+
+<h4>Operators and the solve</h4>
+<p>The iron is solved with the persisted piecewise-linear operator the
+  <code>icm-west-linear-h200</code> node measured, not rebuilt. The uniform
+  80 mm operator carries 827 MB, 1695 cells and 10 170 unknowns at 1.910e-4
+  above the demagnetisation bound; the uniform 40 mm operator carries 12.7 GB,
+  6632 cells and 39 792 unknowns at 1.510e-5. The reported arms are the 40 mm
+  mesh, solved on the H200 reservation (job 1351274, 16.3 s to load the
+  operator and 210.6 s to converge in 18 corrections), with the 80 mm mesh
+  beside it as the sensitivity check: the air arm is identical on both meshes
+  by construction, and the iron arm's common-calibrated probe residual moves
+  0.0147 % between them.</p>
+</section>
+
+<section id="icm-measurement-validation-residuals">
+<h3>On this pulse the vacuum probes prefer the coils alone, and the iron arms read 64 % worse</h3>
+<p>Fifty-five poloidal probes, one sample, three arms. Each arm is scored three
+  ways: raw, after one offset and gain fitted on the <code>air</code> arm and
+  applied unchanged to every arm, and after the arm's own offset and gain. The
+  common calibration is the headline because it removes the source model's
+  amplitude error once, for all arms, without letting an iron arm tune its own
+  scale. RMS residuals in mT:</p>
+<table>
+  <thead><tr><th>arm</th><th>raw</th><th>common (air-fitted)</th><th>own</th><th>own gain</th></tr></thead>
+  <tbody>
+    <tr><td><code>air</code></td><td>13.2646</td><td>9.06458</td><td>9.06458</td><td>0.68466</td></tr>
+    <tr><td><code>iron</code></td><td>18.1088</td><td>14.9853</td><td>14.8029</td><td>0.58561</td></tr>
+    <tr><td><code>limbs</code></td><td>17.9421</td><td>14.9052</td><td>14.7509</td><td>0.59322</td></tr>
+  </tbody>
+</table>
+<p>The common calibration is offset &minus;3.67969e-3 T, gain 0.684657. The
+  measured field has an RMS of 20.0 mT, so the air arm's 9.06 mT is 45 % of the
+  signal and the iron arms' 14.9 mT is 74 % of it. The preference is
+  <code>air</code> over <code>limbs</code> by 5.841 mT (a factor 1.64) and over
+  <code>iron</code> by 5.921 mT. The limb correction itself moves the
+  axisymmetric arm 0.08 mT toward the data in common RMS (0.54 %) and 0.17 mT
+  raw, so the limbs move in the right direction and are far smaller than the
+  air-to-iron gap.</p>
+
+<h4>The preference vanishes when the probe positions are permuted</h4>
+<p>Two hundred derangements of the pairing between model position and measured
+  value give the null for the difference in RMS between two arms, and this is the
+  count the receipt records (<code>"permutations": 200</code> at the 40 mm arm;
+  the earlier 80 mm run drew twenty). For <code>air</code> minus
+  <code>limbs</code> the null reads +1.646e-3 mT with standard deviation
+  1.184e-3, minimum &minus;0.980e-3 and maximum +4.828e-3; the observed
+  difference, &minus;5.841 mT, lies outside the whole null. For
+  <code>air</code> minus <code>iron</code>, observed &minus;5.921 mT against a
+  null of +1.564e-3 &plusmn; 1.199e-3 (range &minus;1.084e-3 to +4.782e-3). For
+  <code>limbs</code> minus <code>iron</code> the observed +0.0801e-3 mT sits
+  inside its null (0.0820e-3 &plusmn; 0.0177e-3), so the limb correction's
+  advantage over the axisymmetric arm is not resolvable at this sample. The
+  plan's control is therefore satisfied: with the pairing broken the preference
+  collapses to the null's near-zero value, so the advantage the real positions
+  carry comes from the probes' geometry and not from the number of channels or
+  their spread. The twenty-draw 80 mm run gave the same verdict with a wider
+  null (+1.276e-3 &plusmn; 1.109e-3, maximum +3.568e-3), which is why the
+  200-draw arm is the one quoted.</p>
+
+<h4>The flux loops cannot arbitrate: their level is arbitrary and their
+  radial trend opposes the model</h4>
+<p>RMS residuals per loop, in Wb:</p>
+<table>
+  <thead><tr><th>arm</th><th>raw</th><th>common (air-fitted)</th><th>own</th><th>own gain</th><th>one constant only</th></tr></thead>
+  <tbody>
+    <tr><td><code>air</code></td><td>5.71734</td><td>0.105599</td><td>0.105599</td><td>&minus;0.23772</td><td>0.360332</td></tr>
+    <tr><td><code>iron</code></td><td>1.22066</td><td>1.08514</td><td>0.082318</td><td>&minus;0.32113</td><td>0.393599</td></tr>
+    <tr><td><code>limbs</code></td><td>1.21558</td><td>1.08625</td><td>0.083166</td><td>&minus;0.32104</td><td>0.390836</td></tr>
+  </tbody>
+</table>
+<p>Three facts say the loop set does not discriminate. The air arm's raw 5.72 Wb
+  collapses to 0.360 Wb with one constant and to 0.106 Wb with one gain, so the
+  reading carries an arbitrary integrator level of about 6 Wb, larger than the
+  iron's whole effect on these channels. The gain that fits the loops is
+  negative (&minus;0.238): the loops' measured radial trend is opposite to the
+  model's, so a fitted sign reversal is needed before the pattern lines up. And
+  with each arm's own gain the iron arms are only 0.023 Wb better than air,
+  again smaller than the level arbitrariness. The loop set is reported for
+  completeness and is not used for the verdict.</p>
+
+<h4>Why the iron arms lose: the contribution is the right size, the wrong
+  sign</h4>
+<p>At the probes the solved iron's own field has an RMS of 17.5 mT against the
+  identity of the coils' 26.4 mT, so it is a large part of the field, not a
+  small correction. Both ways of assembling it were scored. Adding it, the
+  modelled arm (<code>air + iron</code>), fits with gain 0.586 at 14.80 mT and
+  correlates 0.671 with the measurement. Subtracting it fits with gain 0.429 at
+  11.54 mT and correlates 0.816. Subtracting is not an arm this node reports as
+  a model; it is the diagnostic, and it says the solved iron's contribution
+  points against what the measurement needs, with fitted gains 0.685 for the
+  air arm and 0.586 for the iron arm both demanding a large downward scale. Two causes can
+  produce this and this node cannot separate them: the synthesised iron core
+  and B-H table are not the machine's archived values, and the source model
+  itself is 1.5 to 1.7 times too strong, which the fitted gains state directly.
+  A stray source error of that size is the same order as the iron's own field,
+  so the two cannot be unscrambled from one pulse and one channel set.</p>
+</section>
+
+<section id="icm-measurement-validation-identity">
+<h3>The discrete limb sector reproduces the solved iron it replaces</h3>
+<p>The negative control for the brick construction is the ratio of the sector
+  field to the smeared limb field it replaces. Equal iron, imaged through the
+  six rotations, must land just above one at a probe, because the nearest image
+  dominates the toroidal average. With the outline's toroidal fill and
+  cross-field factor supplied:</p>
+<table>
+  <thead><tr><th>quantity</th><th>value</th></tr></thead>
+  <tbody>
+    <tr><td>sector-to-smeared ratio at the 55 probes</td><td>1.0768 (1.0768 at 80 mm)</td></tr>
+    <tr><td>sector-to-smeared ratio at the 17 loops (toroidal average of B<sub>Z</sub> integrated to the loop radius)</td><td>1.0519 (1.052 at 80 mm)</td></tr>
+    <tr><td>bricks in the sector</td><td>4608 (12 x 8 x 48 at 0.10 m)</td></tr>
+    <tr><td>limb cells the sector replaces</td><td>720 (180 at 80 mm)</td></tr>
+    <tr><td>largest discrete-limb probe field</td><td>5.51965 mT</td></tr>
+    <tr><td>largest smeared-limb probe field</td><td>5.09182 mT</td></tr>
+  </tbody>
+</table>
+<p>The same ratio caught the fill omission. Without the fill the ratio read
+  0.1686 at the probes and 0.1645 at the loops, within 20 per cent of the limb
+  fill fraction 0.14147 rather than the 1.2 that equal iron gives, so the
+  ratio's own value said the sector was carrying a seventh of the iron it
+  replaced. The material fix is recorded above and the
+  arm reported here carries it.</p>
+</section>
+
+<section id="icm-measurement-validation-40mm">
+<h3>The 40 mm arm is the reported one, and the 80 mm arm confirms it</h3>
+<p>The 40 mm operator is the mesh the basis decision accepted (1.510e-5 above the
+  demagnetisation bound against 1.910e-4 at 80 mm) and it carries 12.7 GB. It
+  solved on the H200 reservation, job 1351274, at head: 6632 cells and 39 792
+  unknowns, 18 corrections, <code>EXIT=0</code>, 16.3 s to load the operator and
+  210.6 s to solve. The air arm reads 9.06458 mT common-calibrated on both
+  meshes because it carries no iron, and that is the one column the two arms
+  must share.</p>
+<table>
+  <thead><tr><th>arm</th><th>probe, 40 mm</th><th>probe, 80 mm</th><th>loop, 40 mm</th><th>loop, 80 mm</th></tr></thead>
+  <tbody>
+    <tr><td><code>air</code></td><td>9.06458</td><td>9.06458</td><td>0.105599</td><td>0.105599</td></tr>
+    <tr><td><code>iron</code></td><td>14.9853</td><td>14.9832</td><td>1.08514</td><td>1.08504</td></tr>
+    <tr><td><code>limbs</code></td><td>14.9052</td><td>14.9031</td><td>1.08625</td><td>1.08615</td></tr>
+  </tbody>
+</table>
+<p>The two meshes agree to 0.0147 % on the probe comparison, so the ranking below
+  is a property of the model and the measurement, not of the mesh. The 80 mm arm
+  is kept because it was the first to converge and it is the sensitivity check
+  the plan's clause 1 asks for.</p>
+<p>Two routes to the 40 mm state did not serve it and are recorded so the
+  allocation is not mistaken for an easy one. The CPU route, job 1351332 on
+  <code>all_debug</code> with 8 cores and 110 GB, timed out at 00:59:00 before
+  the material solve returned. titan was never attempted: the 40 mm dense
+  factor's 50.7 GB live peak cannot fit 16 GB of device memory. The H200 job
+  also spent its first two hours PENDING on <code>Priority</code> while the
+  node's <code>AllocTRES</code> read <code>gres/gpu = 8</code> of 8 held by other
+  jobs; it started when a card freed.</p>
+</section>
+
+<section id="icm-measurement-validation-limits">
+<h3>What this record does not establish</h3>
+<p>No external stray-field measurement is used, so the plan's clause 3 is not
+  exercised and the open question <code>stray-field-measurement</code> stays
+  open; the only measurement in this record is the pulse's own
+  <code>magnetics</code> IDS, cited by dataset and curation step above.</p>
+<p>The iron geometry and law under test are the dataset's synthesised iron core
+  and the CEA B-H table, not measured WEST values, so a failure here cannot
+  distinguish the machine description from the iron model's formulation. The
+  record states that limit rather than attributing the residual to either.</p>
+<p>This node changes no production solver, law or machine description. Its one
+  correction to the physics path is in the measurement harness, which had solved
+  the iron without the outline's toroidal fill and demagnetising factor; the
+  reciprocal ratio of the brick sector is what caught it, and the harness now
+  supplies both. The harness was also brought onto the owners it had copied: the
+  brick sector and its overlap-weighted sampling are one implementation in
+  <code>scripts/iron_discrete_limbs/bricks.py</code>, shared with the
+  discrete-limb measurement, and the toroidal average is
+  <code>nova.biot.toroidalaverage.average_toroidal_field</code>.</p>
+<p>Both receipts are re-scoreable offline through
+  <code>python -m scripts.west_measurement_validation.analyse --receipt
+  &lt;path&gt;</code>, which judges a receipt by the model values it carries
+  rather than by its phase label: the 40 mm receipt's <code>phase</code> field
+  reads <em>reading</em> because the job that wrote it scored after its last
+  phase update, and a re-score of it reproduces the table above exactly, line
+  for line with the job's own <code>SCORES</code> output.</p>
+</section>

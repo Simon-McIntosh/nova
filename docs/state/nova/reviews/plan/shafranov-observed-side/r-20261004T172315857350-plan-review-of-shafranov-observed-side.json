@@ -71,14 +71,21 @@
       "finding": "reuse_search-1",
       "reason": "The producer exists: the operator grid's Biot-Savart solve computes the field with the flux by default (nova/biot/solve.py:64 attrs Aphi, Psi, Br, Bz; nova/biot/plasmagrid.py:69 carries Br), and those arrays are cached with the machine, so the cached radial and vertical field tuples section 1 names are the Br and Bz arrays of the same solve that produces the flux response. Section 1 is a wiring node into PrescribedCurrentField (forward_operator.py:1695-1768), and its brief names that reuse; no new subsystem is needed.",
       "when": "2026-12-01T02:50:23.861837+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "reuse_search-1",
+      "reason": "The producer exists: the operator grid's Biot-Savart solve computes the field with the flux by default (nova/biot/solve.py:64 attrs Aphi Psi Br Bz; nova/biot/plasmagrid.py:69 carries Br), cached with the machine, so the cached radial and vertical field tuples section 1 names are the Br and Bz arrays of the solve that produces the flux response. Section 1 is a wiring node into PrescribedCurrentField (forward_operator.py:1695-1768).",
+      "when": "2026-12-01T02:50:40.540858+00:00"
     }
   ],
   "responses": {
     "reuse_search-1": {
       "action": "declined",
       "by": "",
-      "reason": "The producer exists: the operator grid's Biot-Savart solve computes the field with the flux by default (nova/biot/solve.py:64 attrs Aphi, Psi, Br, Bz; nova/biot/plasmagrid.py:69 carries Br), and those arrays are cached with the machine, so the cached radial and vertical field tuples section 1 names are the Br and Bz arrays of the same solve that produces the flux response. Section 1 is a wiring node into PrescribedCurrentField (forward_operator.py:1695-1768), and its brief names that reuse; no new subsystem is needed.",
-      "when": "2026-12-01T02:50:23.861837+00:00"
+      "reason": "The producer exists: the operator grid's Biot-Savart solve computes the field with the flux by default (nova/biot/solve.py:64 attrs Aphi Psi Br Bz; nova/biot/plasmagrid.py:69 carries Br), cached with the machine, so the cached radial and vertical field tuples section 1 names are the Br and Bz arrays of the solve that produces the flux response. Section 1 is a wiring node into PrescribedCurrentField (forward_operator.py:1695-1768).",
+      "when": "2026-12-01T02:50:40.540858+00:00"
     },
     "reuse_search-2": {
       "action": "acted",

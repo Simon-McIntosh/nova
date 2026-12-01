@@ -51,6 +51,16 @@
       "note": "eb44cb215: s4 clause (1) asks for widths 1, 16 and 32, citing the forward plan's 2026-11-22 ruling and the 1.95 GiB per member that keeps 64 off the device.",
       "reason": "",
       "when": "2026-12-01T05:04:13.680023+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "eb44cb2153d79e6ed93a70be4f795940bcfc8321",
+      "commit_basis": "edit",
+      "finding": "evidence_paths-1",
+      "note": "eb44cb215: s4 clause (1) names docs/evidence/fragments/inverse-equilibrium-baseline/reconstruction-cost.html as its record.",
+      "reason": "",
+      "when": "2026-12-01T05:04:38.027146+00:00"
     }
   ],
   "responses": {
@@ -62,6 +72,15 @@
       "note": "eb44cb215: s4 clause (1) asks for widths 1, 16 and 32, citing the forward plan's 2026-11-22 ruling and the 1.95 GiB per member that keeps 64 off the device.",
       "reason": "",
       "when": "2026-12-01T05:04:13.680023+00:00"
+    },
+    "evidence_paths-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "eb44cb2153d79e6ed93a70be4f795940bcfc8321",
+      "commit_basis": "edit",
+      "note": "eb44cb215: s4 clause (1) names docs/evidence/fragments/inverse-equilibrium-baseline/reconstruction-cost.html as its record.",
+      "reason": "",
+      "when": "2026-12-01T05:04:38.027146+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261201T044418318429-plan-review-of-inverse-equilibrium-baseline.json",

@@ -24,7 +24,7 @@
 <meta name="plan-sprint" content="S30">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;]}">
-<meta name="plan-version" content="37">
+<meta name="plan-version" content="38">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -252,6 +252,9 @@
 </div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261130T035512249827-one-ids-seam-s9" data-who="reckon-build" data-when="2026-12-01T04:28:51Z">
     <div class="r-comment-body"><p>local</p></div>
+</div>
+<div class="r-comment" data-section="s8" data-id="c-20261201T043355970727" data-who="coordinator" data-when="2026-12-01">
+    <div class="r-comment-body">§9 landed. Two non-blocking points from its review belong to this node, which reads the same quantities. First, EntrySource duplicates SignalProvenance (nova/imas/mast_vacuum_cohort.py); reuse the existing record. Second, the reference-shot corrections test asserts a subset where it claims completeness; make it assert equality.</div>
 </div>
 </section>
 </main>

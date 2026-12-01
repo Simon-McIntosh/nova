@@ -24,7 +24,7 @@
 <meta name="plan-sprint" content="S30">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;implementable&quot;,&quot;s12&quot;:&quot;deferred&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;,&quot;one-ids-seam#s11&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;,&quot;one-ids-seam#s4&quot;],&quot;s11&quot;:[&quot;one-ids-seam#s9&quot;],&quot;s12&quot;:[&quot;one-ids-seam#s8&quot;]}">
-<meta name="plan-version" content="55">
+<meta name="plan-version" content="56">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -288,6 +288,9 @@
 </div>
 <div class="r-comment" data-section="s11" data-id="c-run-r-20261201T165834750961-review-of-one-ids-seam-s11-f2b80879ac8b" data-who="reckon-build" data-when="2026-12-01T17:11:06.384Z">
     <div class="r-comment-body"><p>Reviewed r-20261201T053810651554-one-ids-seam-s11 at f2b80879ac8b against base 55e4ea7f5: goal 19, evidence 18, scope_discipline 15, durability 18, fit 16, reuse 20; zero added failures against the identical four ids in both suite arms; three non-blocking findings (a plan-label run-directory symbol with a hardcoded operator path, one self-referential table assertion, and a type-based rather than occurrence-based table guard).</p></div>
+</div>
+<div class="r-comment" data-section="s11" data-id="c-run-r-20261201T180327765775-review-of-one-ids-seam-s11-ee6520bc1b8d" data-who="reckon-build" data-when="2026-12-01T18:14:52.331Z">
+    <div class="r-comment-body"><p>Delta review of r-20261201T053810651554-one-ids-seam-s11 at ee6520bc1b8d against base f2b80879ac8b (commits 1454d08d1, a709f1d63, ee6520bc1): goal_fidelity 19, evidence 17, scope_discipline 19, durability 17, fit 18, reuse 19; zero added failures against the identical four ids in both suite arms; the three earlier non-blocking findings are repaired (occurrence marker, tmp_path capture, all-46 comparison); two new non-blocking findings (a tautological EXIT assertion at tests/test_machine_quantities.py:292 and the fragment&#x27;s provenance sentence for the control logs at docs/evidence/fragments/one-ids-seam/one-ids-seam-s11.html:121).</p></div>
 </div>
 </section>
 </main>

@@ -1,0 +1,74 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "55e4ea7f5c6e1248d87b98629aee60ff1fa57f80",
+  "call_site_count": 3,
+  "call_sites": [
+    "nova/imas/mast_solve_input_ids.py:257 fill_solve_inputs -> _write_reconstruction_loops",
+    "nova/imas/mast_solve_input_ids.py:309 write_reconstruction_loop_table (sets the comment the reader now requires)",
+    "nova/imas/mast_solve_input_ids.py:616 round_trip_shot -> write_and_reopen extra_occurrences"
+  ],
+  "completed_at": "2026-12-01T18:14:52.331Z",
+  "delta_note": "Delta review of the commits this run gained since it was reviewed at f2b80879ac8b: 1454d08d1 (the occurrence marker, the tmp_path control capture and the all-46 comparison), a709f1d63 and ee6520bc1 (the evidence fragment). The run's own base is 55e4ea7f5c6e1248d87b98629aee60ff1fa57f80; its 55e4ea7f..f2b80879a diff was reviewed in review-records/r-20261201T053810651554-one-ids-seam-s11.at-f2b80879ac8bdbbd77b6dbce73f9a786e31b0c8e.json.",
+  "delta_review": true,
+  "dispatched_at": "2026-12-01T18:05:18Z",
+  "findings": [
+    {
+      "file": "tests/test_machine_quantities.py",
+      "line": "292",
+      "severity": "non-blocking",
+      "text": "non-blocking: `assert f\"EXIT={completed.returncode}\" in text` compares the log against the same variable line 281 wrote into it, so it holds whatever the subprocess did and adds nothing beyond the returncode check on line 291; drop it or assert a value the log does not derive from that variable."
+    },
+    {
+      "file": "docs/evidence/fragments/one-ids-seam/one-ids-seam-s11.html",
+      "line": "121",
+      "severity": "non-blocking",
+      "text": "non-blocking: the record says the cited control logs were \"captured by the gate command that ran the three tests\", but at this head the controls write under tmp_path and the gate's own log (logs/control_r2.log) records only that they pass; the three cited red logs are the previous round's captures, as the run manifest states, so the sentence should say so rather than describing a capture this head no longer produces."
+    }
+  ],
+  "head_log_revision": "1454d08d1ef7b8d7a09d89cefc630b4c44e5a47b",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "The writer path is reachable from fill_solve_inputs and round_trip_shot in nova/imas/mast_solve_input_ids.py; read_reconstruction_loop_table has no production consumer at this head, which is \u00a711's sequencing because \u00a78 rewires the modules.",
+    "diff": "Read the three gained commits: 1454d08d1 adds the comment guard, the tmp_path capture and the all-46 comparison plus the retype-refusal test, while a709f1d63 and ee6520bc1 change the evidence fragment only, so the gate revision is source-identical to the head.",
+    "done_when": "\u00a711's done_when requires a committed test of the table's length and members, each column against the payload, the exact absent set, and three named negative controls; logs/gate_r2.log records 84 passed, EXIT=0, at revision 1454d08d1 over tests/test_machine_quantities.py tests/test_io_magnetics.py tests/test_entry_quantities.py tests/test_mast_solve_inputs.py, and logs/control_r2.log records all three control tests passing.",
+    "goal": "The reviewed node's goal is \u00a711's deliverable: the 46-loop reconstruction table and all 13 solve-input coil columns written into Data Dictionary fields and read back equal to the consumed payload; the delta at f2b80879a..ee6520bc1 fixes the table occurrence's identification at nova/imas/machine_quantities.py:155, moves the controls' capture under tmp_path at tests/test_machine_quantities.py:275-282, and extends the independent comparison to all 46 loops at tests/test_machine_quantities.py:155-168.",
+    "manifest": "Read; status complete at ee6520bc1, baseline_suite 55e4ea7f5 \"249 passed, 2 failed, 4 skipped, 2 errors, EXIT=1\" and after_suite 1454d08d1 \"262 passed, 2 failed, 4 skipped, 2 errors, EXIT=1\", both reconciling with the logs I opened, and the three control logs each read EXIT=1.",
+    "write_paths": "The node declared docs/evidence/fragments/one-ids-seam/one-ids-seam-s11.html and docs/figures/one-ids-seam/one-ids-seam-s11; the delta's three paths are the fragment plus nova/imas/machine_quantities.py and tests/test_machine_quantities.py, which the review scope named and which \u00a711's done_when requires though they lie outside the original declaration; no figure was produced."
+  },
+  "justifications": {
+    "durability": "tests/test_machine_quantities.py:171-175 types all 80 described sensors poloidal_flux and asserts the reader raises, so removing the comment guard at machine_quantities.py:155 reddens the test.",
+    "evidence": "logs/gate_r2.log records 84 passed, EXIT=0 at revision 1454d08d1 over the four named files, and logs/baseline_suite.log and logs/after_suite_r2.log list the same four failing ids, so the change adds no failure.",
+    "fit": "the guard follows the module's own refuse-otherwise idiom at machine_quantities.py:162-178, and the plan-label constant and hardcoded operator path are gone from the test module.",
+    "goal_fidelity": "nova/imas/machine_quantities.py:155 now refuses an occurrence whose comment is not the writer's own marker, so the table's home is identified by what the writer stated rather than by the sensor loop mix.",
+    "reuse": "the marker is magnetics/ids_properties/comment, a dictionary field the writer at machine_quantities.py:127 already sets, and no second conversion or provenance mechanism is introduced.",
+    "scope_discipline": "the three gained commits touch only nova/imas/machine_quantities.py, tests/test_machine_quantities.py and docs/evidence/fragments/one-ids-seam/one-ids-seam-s11.html, the three paths this review's scope named."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: The reviewed node's goal is \u00a711's deliverable: the 46-loop reconstruction table and all 13 solve-input coil columns written into Data Dictionary fields and read back equal to the consumed payload; the delta at f2b80879a..ee6520bc1 fixes the table occurrence's identification at nova/imas/machine_quantities.py:155, moves the controls' capture under tmp_path at tests/test_machine_quantities.py:275-282, and extends the independent comparison to all 46 loops.\nVERDICT done_when: \u00a711's done_when requires a committed test of the table's length and members, each column against the payload, the exact absent set, and three named negative controls; logs/gate_r2.log records 84 passed, EXIT=0, at revision 1454d08d1 over tests/test_machine_quantities.py tests/test_io_magnetics.py tests/test_entry_quantities.py tests/test_mast_solve_inputs.py, and logs/control_r2.log records all three control tests passing.\nVERDICT write_paths: The node declared docs/evidence/fragments/one-ids-seam/one-ids-seam-s11.html and docs/figures/one-ids-seam/one-ids-seam-s11; the delta's three paths are the fragment plus nova/imas/machine_quantities.py and tests/test_machine_quantities.py, which the review scope named and which \u00a711's done_when requires though they lie outside the original declaration; no figure was produced.\nVERDICT manifest: Read; status complete at ee6520bc1, baseline_suite 55e4ea7f5 \"249 passed, 2 failed, 4 skipped, 2 errors, EXIT=1\" and after_suite 1454d08d1 \"262 passed, 2 failed, 4 skipped, 2 errors, EXIT=1\", both reconciling with the logs I opened, and the three control logs each read EXIT=1.\nVERDICT diff: Read the three gained commits: 1454d08d1 adds the comment guard, the tmp_path capture and the all-46 comparison plus the retype-refusal test, while a709f1d63 and ee6520bc1 change the evidence fragment only, so the gate revision is source-identical to the head.\nCALL_SITES: nova/imas/mast_solve_input_ids.py:257 (fill_solve_inputs -> _write_reconstruction_loops), nova/imas/mast_solve_input_ids.py:309 (write_reconstruction_loop_table), nova/imas/mast_solve_input_ids.py:616 (round_trip_shot -> write_and_reopen extra_occurrences)\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: nova/imas/machine_quantities.py:155 now refuses an occurrence whose comment is not the writer's own marker, so the table's home is identified by what the writer stated rather than by the sensor loop mix.\nSCORE evidence: 17\nJUSTIFICATION evidence: logs/gate_r2.log records 84 passed, EXIT=0 at revision 1454d08d1 over the four named files, and logs/baseline_suite.log and logs/after_suite_r2.log list the same four failing ids, so the change adds no failure.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: the three gained commits touch only nova/imas/machine_quantities.py, tests/test_machine_quantities.py and docs/evidence/fragments/one-ids-seam/one-ids-seam-s11.html, the three paths this review's scope named.\nSCORE durability: 17\nJUSTIFICATION durability: tests/test_machine_quantities.py:171-175 types all 80 described sensors poloidal_flux and asserts the reader raises, so removing the comment guard at machine_quantities.py:155 reddens the test.\nSCORE fit: 18\nJUSTIFICATION fit: the guard follows the module's own refuse-otherwise idiom at machine_quantities.py:162-178, and the plan-label constant and hardcoded operator path are gone from the test module.\nSCORE reuse: 19\nJUSTIFICATION reuse: the marker is magnetics/ids_properties/comment, a dictionary field the writer at machine_quantities.py:127 already sets, and no second conversion or provenance mechanism is introduced.\nFINDING tests/test_machine_quantities.py:292 non-blocking: `assert f\"EXIT={completed.returncode}\" in text` compares the log against the same variable line 281 wrote into it, so it holds whatever the subprocess did and adds nothing beyond the returncode check on line 291; drop it or assert a value the log does not derive from that variable.\nFINDING docs/evidence/fragments/one-ids-seam/one-ids-seam-s11.html:121 non-blocking: the record says the cited control logs were \"captured by the gate command that ran the three tests\", but at this head the controls write under tmp_path and the gate's own log (logs/control_r2.log) records only that they pass; the three cited red logs are the previous round's captures, as the run manifest states, so the sentence should say so rather than describing a capture this head no longer produces.",
+  "review_run_id": "r-20261201T180327765775-review-of-one-ids-seam-s11-ee6520bc1b8d",
+  "reviewed_base_sha": "f2b80879ac8bdbbd77b6dbce73f9a786e31b0c8e",
+  "reviewed_head_sha": "ee6520bc1b8df2546e17820ddc01f14e9f719a49",
+  "reviewed_run_id": "r-20261201T053810651554-one-ids-seam-s11",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261201T180327765775-review-of-one-ids-seam-s11-ee6520bc1b8d"
+  },
+  "reviewer_run_id": "r-20261201T180327765775-review-of-one-ids-seam-s11-ee6520bc1b8d",
+  "scores": {
+    "durability": 17,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 19,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T18:15:00.935836+00:00",
+  "total": 109
+}

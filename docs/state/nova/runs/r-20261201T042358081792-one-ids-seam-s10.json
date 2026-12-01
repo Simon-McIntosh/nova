@@ -273,6 +273,26 @@
     "plan": "one-ids-seam",
     "verdict": "moved"
   },
+  "integrated_gate_check": {
+    "base_verdict": "passed",
+    "exit_status": 0,
+    "failure_ids": [],
+    "finding": null,
+    "gate_command": "PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s10 /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest tests/test_imas_seam_census.py -q -p no:cacheprovider",
+    "integrated_revision": "9fa6afb7f95bad48be82507a4c1984b9e714215d",
+    "integrated_verdict": "passed",
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/archive/runs/r-20261201T042358081792-one-ids-seam-s10/review-landing/gate-9fa6afb7f95bad48be82507a4c1984b9e714215d.log",
+    "measure_partition": "all_debug",
+    "ok": true,
+    "ran": true,
+    "reason": "",
+    "replayed_command": "sh -c 'PYTHONPATH=. ./.venv/bin/python -m pytest tests/test_imas_seam_census.py -q -p no:cacheprovider'",
+    "timed_out": false,
+    "worktree_roots_rewritten": [
+      "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/one-ids-seam-s10",
+      "/home/ITER/mcintos/Code/nova"
+    ]
+  },
   "lane": "clive",
   "lane_advisory": {
     "backend": "clive",

@@ -129,7 +129,7 @@ def test_the_store_helper_ignores_run_scoped_data_homes(tmp_path, monkeypatch):
         located.append((store.filepath, identity))
 
     assert located[0][0] == located[1][0], located
-    assert located[0][1] == located[1][1], "identity follows the data home"
+    assert located[0][1] == located[1][1], "the identity must not follow the data home"
 
 
 def test_machine_cache_root_override_moves_the_store(tmp_path, monkeypatch):

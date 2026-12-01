@@ -1,0 +1,63 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_source": "the reviewed run armed no suite (its manifest records 'tests: none armed', its scope holds no test file and its fence declared none), so no baseline_suite or after_suite gate log exists; zero failures over an empty pair.",
+  "completed_at": "2026-12-01T07:54:54.747Z",
+  "dispatched_at": "2026-12-01T07:39:55Z",
+  "findings": [
+    {
+      "file": ".gitignore",
+      "line": 193,
+      "severity": "non-blocking",
+      "summary": "The .reassembly/ ignore rule is outside the node's declared write paths; it is additive and mergeable, and it keeps the reassembly scratch out of the checkout, but the declared scope named three paths and this is a fourth."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html",
+      "line": 57,
+      "severity": "non-blocking",
+      "summary": "The fragment quotes the gate-shell dense-answer agreement as 2.1e-14 while .reassembly/probe/check.json and its log record relative_difference 1.5099048871719517e-14, a factor of 1.4 a reader cannot reconcile from the cited source."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html",
+      "line": 43,
+      "severity": "non-blocking",
+      "summary": "The fragment states the assembly peaked at 32.4 GB host memory while the assembly receipt records assembly_peak_host_rss_bytes 32138092544, which is 32.14 GB or 29.93 GiB; the written number is high and names no unit."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html",
+      "line": 72,
+      "severity": "non-blocking",
+      "summary": "brief.md item 3 asks for the localise split and the region read, but only localise ran (job 1352493 ended after localise-new; no region-graded-16-80.json exists) and the fragment does not say the region read is missing."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html",
+      "line": 48,
+      "severity": "non-blocking",
+      "summary": "The sentence 'the operator itself is complete and digest-identical to the one it is compared with' overstates the check: the digest is the mesh geometry digest, and the two operators differ (first differing byte 36451809) and measure different quotients."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html",
+      "line": 49,
+      "severity": "non-blocking",
+      "summary": "Every bound, control and localise receipt the fragment quotes lives only in the reviewed run's gitignored .reassembly/ worktree scratch, which promotion removes; only the operator was published to the evidence root, so the numbers have no persisted receipt."
+    }
+  ],
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node's goal is the question stated in brief.md:1 \u2014 does the graded 16/80 WEST operator keep the energy bound under the elongated-cell near-pair rule \u2014 and the landed measurement answers it, 1.0255064121948245 before the rule and 1.000026863249445 after it, with the implication for a span-scaled rule stated at docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html:104.\nVERDICT done_when: node.json's done_when asks for the operator reassembled and persisted under a new name, both quotients from one job with eigen-residuals and the negative control, and the witness localised with carrying-cell aspect and span over separation; the fragment records all four and the receipts under .reassembly/reassembled/reproduce them, but the operator was left in the worktree's gitignored .reassembly/ scratch and only published to the evidence root later as graded-16-80-elongated-rule-operator.npy.\nVERDICT write_paths: the declared paths are scripts/iron_operator_bound, docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html and docs/figures/iron-core-magnetisation/icm-graded-reassembly-bound/operator-bound.svg; every diff path is inside the declared scope except .gitignore.\nVERDICT manifest: read; it reports status complete, names all seven commits and the three reservation-cancelled attempts and the first H200 job that stopped at localise-old, records tests: none armed, and states plainly that the reassembled operator sat in ignored scratch and that publishing it was left to a coordinator.\nVERDICT diff: read all seven commits against base 1cd8dfa8eb: persisted.py gains an --operator path through bound/witness/control/localise, a repaired row-metric numerator_matrix, cell_aspects and edge_atom_report; two launcher scripts and a figure script are added; the evidence fragment is 137 lines; the figure is a 36,700-line SVG; .gitignore gains the .reassembly/ rule.\nCALL_SITES: scripts/iron_operator_bound/reassembly.sh, scripts/iron_operator_bound/reassembly_localise.sh, scripts/iron_operator_bound/reassembly_figure.py:114, scripts/iron_operator_bound/figure.py:158\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: the answer and its span-scaled-rule implication are stated in docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html:104, though brief.md item 3's region read was never run.\nSCORE evidence: 14\nJUSTIFICATION evidence: the numbers reconcile with .reassembly/reassembled/{old,new}/bound-graded-16-80.json and new/control-graded-16-80.json, but two quoted figures do not reconcile with their logs and the receipts themselves are not persisted.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: the diff stays inside the declared paths except .gitignore:193, an additive rule the reassembly needs to leave the checkout clean.\nSCORE durability: 7\nJUSTIFICATION durability: the only added guard is the digest assertion at scripts/iron_operator_bound/reassembly.sh:92; no test or committed check exercises the repaired numerator_matrix at scripts/iron_operator_bound/persisted.py:595 or the new localise path, so a regression is caught only by re-running the H200 job.\nSCORE fit: 16\nJUSTIFICATION fit: the launchers and figure follow the idioms of scripts/iron_operator_bound/west.sh:1 and scripts/iron_operator_bound/figure.py:52 and the names describe their mechanism, with minor residue (a dead commands.txt at reassembly.sh:116, a hardcoded figure label at reassembly_figure.py:152).\nSCORE reuse: 19\nJUSTIFICATION reuse: edge_atom_report at scripts/iron_operator_bound/persisted.py:1027 delegates to the rule owner's nova/biot/tiledassembly.py:_near_edge_nodes and _segment_separation, the figure reuses figure.style/check_labels at scripts/iron_operator_bound/reassembly_figure.py:203, and a search of scripts/iron_operator_bound, scripts/iron_graded_refinement and nova/biot found no existing side-length aspect helper (nearfield.py:49 computes a bounding-box ratio for another purpose).\nFINDING .gitignore:193 non-blocking: the .reassembly/ ignore rule is outside the node's declared write paths; it is additive and mergeable, and it is what keeps the reassembly scratch out of the checkout, but the scope line named three paths and this is a fourth.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html:57 non-blocking: the fragment quotes the gate-shell dense-answer agreement as 2.1e-14 while the check receipt and its log (.reassembly/probe) record relative_difference 1.5099048871719517e-14, a factor of 1.4 that a reader cannot reconcile from the cited source.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html:43 non-blocking: the fragment states the assembly peaked at 32.4 GB host memory while the assembly receipt records assembly_peak_host_rss_bytes 32138092544, which is 32.14 GB or 29.93 GiB; the number as written is 0.8 percent high and in no stated unit.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html:72 non-blocking: brief.md item 3 asks for the witness localised with the localise split and the region read, but only localise ran \u2014 the second job ended after localise-new with no region-graded-16-80.json \u2014 and the fragment describes the second allocation without saying the region read is missing, so a reader takes the localisation for the whole of item 3.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html:48 non-blocking: the sentence ends 'the operator itself is complete and digest-identical to the one it is compared with', but the digest checked is the mesh's geometry digest; the two operators are not identical (they first differ at byte 36451809 and differ in their measured quotients), so the wording overstates what the digest attests.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html:49 non-blocking: every bound, control and localise receipt quoted by the fragment lives only under the reviewed run's gitignored .reassembly/ scratch in a worktree that promotion removes, and only the operator itself was published to the evidence root, so the fragment's numbers will have no persisted receipt a later reader can open.\n",
+  "review_run_id": "r-20261201T073920255016-review-of-icm-graded-reassembly-bound-bb52789210d6",
+  "reviewed_base_sha": "1cd8dfa8ebde4ab12636c04dc4aaddc1d97afdd1",
+  "reviewed_head_sha": "bb52789210d65c4bd47b1a2048500f314ebf8a3d",
+  "reviewed_run_id": "r-20261130T171518441558-icm-graded-reassembly-bound",
+  "scores": {
+    "durability": 7,
+    "evidence": 14,
+    "fit": 16,
+    "goal_fidelity": 17,
+    "reuse": 19,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T07:55:24.336981+00:00",
+  "total": 89
+}

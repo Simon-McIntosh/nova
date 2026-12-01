@@ -1,0 +1,49 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T06:55:50.082Z",
+  "dispatched_at": "2026-12-01T06:44:10Z",
+  "findings": [
+    {
+      "file": "manifest.md",
+      "line": 32,
+      "severity": "non-blocking",
+      "summary": "The run's own after_suite is incomplete: job 1352471 ran the required unfiltered command at the head and was cut by its 1:40:00 SLURM limit at 2026-12-01T06:39:15Z with no summary line and no EXIT=, so the exact-command head arm records no result. The substituted evidence is after_suite_marked (job 1352472, 1 failed 88 passed) run with -m 'not slow', which is a different command from the one the round names. The marked arm is a fair substitute for a test-only change whose base arm cost 3:25:52 unfiltered, and the run discloses the shortfall honestly rather than claiming the arm completed; recording it as a non-blocking shortfall keeps the evidence dimension below full marks without holding a landed test-only change whose comparable pair (baseline-suite-retire.log 6 failed, after-suite-retire.log 1 failed, the pin in both) shows zero added failures."
+    },
+    {
+      "file": "manifest.md",
+      "line": 17,
+      "severity": "non-blocking",
+      "summary": "negative_control_log names negative-control-repair.log, which does contain the refusal (the mutated gate fails test_synthetic_control_receipt_refuses_a_solid_arm_like_the_filled_solve at the head, and the reverted arm collects zero synthetic tests), but the driver writes EXIT=0 as the log's last line because both arms ran to completion. The promotion negative-control admission asks for a non-zero capture line beside the failing id; the failing id is there and the exit is not, so a mechanical reader scanning the final EXIT= line would see a passing control. The driver should propagate the mutant arm's non-zero status, or the mutant arm's own log should be cited, so the red result is the recorded one."
+    },
+    {
+      "file": "tests/test_magnetisation.py",
+      "line": 1963,
+      "severity": "non-blocking",
+      "summary": "_synthetic_control_receipt inlines solid-outline rows into the receipt it builds, so gate.solid_rows (scripts/iron_limb_production/gate.py:50-61) takes its early return and never runs its source_receipt / source_sha256 branch. That branch is the production path: the refinement receipt the gate validates carries only the four comparison arms and names a source receipt for the solid rows, and the retired test_control_receipt_refuses_a_solid_arm_resembling_the_filled_solve was its only coverage. The repair restores bound, smear-ratio, revision, device, solid-threshold and cross-field coverage but leaves the source-receipt resolution and its digest check unexercised; one more synthetic case that omits the solid rows and names a tmp_path origin would cover it."
+    },
+    {
+      "file": "tests/test_magnetisation.py",
+      "line": 2080,
+      "severity": "non-blocking",
+      "summary": "test_synthetic_control_receipt_refuses_a_cross_field_factor_off_the_section raises a bare pytest.raises(AssertionError) with no match string, so it proves only that some assertion in validate_control_receipt fires on a 0.5 cross-field factor. The other five refusal tests each pin the contract with a message match; without one this test cannot distinguish the cross-field check being removed from another contract firing first, which weakens its diagnostic value against a compound regression even though it does fail if the cross-field assert alone is deleted."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T064156185783-review-of-ilf-control-receipt-rebuild-f3e31c619002",
+  "reviewed_base_sha": "b62734cdf482fa9bf8963412ef0bd5505f84b668",
+  "reviewed_head_sha": "f3e31c619002a4b250e89f00f53277d2c69ce0ce",
+  "reviewed_run_id": "r-20261122T133524741778-ilf-control-receipt-rebuild",
+  "scores": {
+    "durability": 16,
+    "evidence": 14,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T06:56:09.397062+00:00",
+  "total": 104
+}

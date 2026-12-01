@@ -41,7 +41,43 @@
   "plan_slug": "one-ids-seam",
   "plan_version": 42,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "e0d8f67130d988050d2fb211fea6ebbe58fae0aa",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "Plan v44: \u00a710's rule now requires every later section that alters any census row (module, importer or convention row moved, deleted or reclassified, including \u00a75 removing algebra imports) to regenerate the record in its own commit.",
+      "reason": "",
+      "when": "2026-12-01T05:41:14.559695+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "finding": "done_when-1",
+      "reason": "\u00a71 has landed; its guard is exercised by test_every_censused_file_carries_a_row, and \u00a72 added a planted-import negative control for the deletion check, so no build changes",
+      "when": "2026-12-01T05:41:28.819035+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "declined",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "reason": "\u00a71 has landed; its guard is exercised by test_every_censused_file_carries_a_row, and \u00a72 added a planted-import negative control for the deletion check, so no build changes",
+      "when": "2026-12-01T05:41:28.819035+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "e0d8f67130d988050d2fb211fea6ebbe58fae0aa",
+      "commit_basis": "edit",
+      "note": "Plan v44: \u00a710's rule now requires every later section that alters any census row (module, importer or convention row moved, deleted or reclassified, including \u00a75 removing algebra imports) to regenerate the record in its own commit.",
+      "reason": "",
+      "when": "2026-12-01T05:41:14.559695+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T052117095566-plan-review-of-one-ids-seam.json",
   "review_run_id": "r-20261201T052117095566-plan-review-of-one-ids-seam",
   "reviewed_blob_sha": "a079e649e362e31aa1b3f51f92245ab6e0ed76e4",
   "rubric": "content",

@@ -357,3 +357,66 @@ def test_reactor_scale_off_axis_packed_moments_match_scalar_closed_form():
         scalar = np.asarray((*flux, *radial, *vertical))
         packed = _packed_moment_rows(target, vertices, expansion_centre)
         np.testing.assert_allclose(packed, scalar, rtol=4.0e-10, atol=3.0e-18)
+
+
+def _packed_rows_in(xp, target_r, target_z, sections, expansion_centre):
+    """Return every moment row of a pair list through one namespace."""
+    edge, weight, norm = pad_batch(sections)
+    section_centre = np.asarray([_section_centroid(vertices) for vertices in sections])
+    return xp.stack(
+        packed_analytic_moments(
+            xp,
+            xp.asarray(target_r),
+            xp.asarray(target_z),
+            xp.asarray(edge),
+            xp.asarray(weight),
+            xp.asarray(norm),
+            xp.asarray(section_centre.T),
+            xp.asarray(
+                np.broadcast_to(expansion_centre[:, None], section_centre.T.shape)
+            ),
+            xp.asarray(np.full(len(sections), np.nan)),
+            xp.asarray(
+                np.broadcast_to(
+                    np.arange(edge.shape[0], dtype=np.intp)[:, None],
+                    (edge.shape[0], len(sections)),
+                )
+            ),
+        )
+    )
+
+
+def test_a_far_pair_keeps_its_rule_inside_a_pair_list_holding_a_near_one():
+    """A shared block cannot move a far pair onto the graded axis rule.
+
+    The reference pair loop picks the axis rule once per pair. The array path
+    holds one rule per block of pairs, so a block must not mix the two: a far
+    pair evaluated beside a nearby one returns what it returns on its own.
+    """
+    import jax.numpy as jnp
+
+    angle = np.pi / 6.0 + np.arange(6) * np.pi / 3.0
+    radius = 0.006
+    count = 400
+    sections = [
+        np.column_stack(
+            (3.0 + 0.05 * index + radius * np.cos(angle), radius * np.sin(angle))
+        )
+        for index in range(count)
+    ]
+    expansion_centre = _section_centroid(sections[0])
+    target_r = np.asarray([3.0 + 0.05 * index + 2.0 for index in range(count)])
+    target_z = np.full(count, 0.3)
+    far = _packed_rows_in(jnp, target_r, target_z, sections, expansion_centre)
+
+    mixed_r = target_r.copy()
+    mixed_z = target_z.copy()
+    for index in range(0, count, 40):
+        mixed_r[index] = sections[index][:, 0].mean() + 0.004
+        mixed_z[index] = sections[index][:, 1].mean() + 0.003
+    mixed = _packed_rows_in(jnp, mixed_r, mixed_z, sections, expansion_centre)
+
+    # The pairs sharing a block with a nearby one still pay the graded rule;
+    # every block past those returns the far rule it uses on its own.
+    kept = [index for index in range(200, count) if index % 40]
+    np.testing.assert_array_equal(np.asarray(mixed)[:, kept], np.asarray(far)[:, kept])

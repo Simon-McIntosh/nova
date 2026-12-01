@@ -61,24 +61,18 @@ import zarr
 
 
 from nova.biot.polygon import _BLOCK, _held_edge, _phi_rule, pad_batch
-from nova.biot.polygonanalytic import packed_analytic_greens, packed_analytic_moments
+from nova.biot.polygonanalytic import (
+    MOMENT_ROW_NAMES,
+    packed_analytic_greens,
+    packed_analytic_moments,
+)
 from nova.biot.polygonarc import packed_arc_greens
 from nova.biot.sheet import packed_sheet_end_scale, packed_sheet_field
 from nova.geometry.segment import point_to_segment_distance
 from nova.jax.config import Precision, resolve_precision
 
 COMPONENTS = ("Psi", "Br", "Bz")
-MOMENT_COMPONENTS = (
-    "Psi",
-    "PsiR",
-    "PsiZ",
-    "Br",
-    "BrR",
-    "BrZ",
-    "Bz",
-    "BzR",
-    "BzZ",
-)
+MOMENT_COMPONENTS = MOMENT_ROW_NAMES
 ARC_COMPONENTS = ("Ar", "Aphi", "Br", "Bphi", "Bz")
 SHEET_COMPONENTS = ("Br", "Bz")
 

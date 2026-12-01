@@ -1,0 +1,178 @@
+<section id="cold-build-linear-record">
+<h2>The cold pre-fit build spends 79 % of its wall in the plasma-grid solve, and the rule repair reaches 9 % of it</h2>
+<p>The stored MAST-U case's cold pre-fit build builds the conductors and the 367-cell plasma
+mesh, couples every target to every source through the exact polygonal-section kernel, and
+assembles the forward operator. <strong>On one P100 the build takes 57.9&nbsp;min and the
+plasma-grid solve is 45.8&nbsp;min of it, 79&nbsp;% of the whole build.</strong> Within that
+solve <strong>the conductor lane carries 2,405&nbsp;s of the 2,747&nbsp;s and the plasma lane
+is <em>not</em> the cost</strong> — 118 batches against 2. The pairing of the two quadrature
+rules is a real defect and it is repaired here, but on this build it reaches 9&nbsp;% of the
+dominant phase, so the two solve phases still land at 50.6&nbsp;min rather than the
+30&nbsp;min target.</p>
+
+<h3>Phase split on one device</h3>
+<table>
+<tr><th>phase</th><th>calls</th><th>wall</th><th>share of the build</th><th>what it is</th></tr>
+<tr><td><code>plasmagrid.solve</code></td><td>1</td><td>2750.5 s</td><td>79.1 %</td><td>exact polygonal-section coupling of the 29,559 sources onto the 367 cell centres and the 1,350 pre-clip cell vertices</td></tr>
+<tr><td>&nbsp;&nbsp;— conductor lane</td><td>118</td><td>2404.9 s</td><td>69.2 %</td><td>500 sources per batch, 367 targets, 130 tiles per batch</td></tr>
+<tr><td>&nbsp;&nbsp;— plasma lane</td><td>2</td><td>342.3 s</td><td>9.8 %</td><td>grid onto itself (367×367) and onto the vertices (1,350 targets)</td></tr>
+<tr><td><code>plasmawall.solve</code></td><td>1</td><td>470.4 s</td><td>13.5 %</td><td>the same sources onto the 294 first-wall nodes</td></tr>
+<tr><td>insertion</td><td>2,524</td><td>45.1 s</td><td>1.3 %</td><td><code>FrameLink.insert</code>; the multipoint sort is already linear</td></tr>
+<tr><td>operator assembly</td><td>1</td><td>1.4 s</td><td>&lt; 0.1 %</td><td><code>forward_operator</code> consumes the solved arrays and performs no second solve</td></tr>
+<tr><td colspan="2"><code>machine.build_machine</code></td><td>3476.7 s</td><td>100 %</td><td>the build</td></tr>
+</table>
+<p>Compilation is inside those phases, not beside them: 2,615 JIT events account for
+496.8&nbsp;s. A cold arm pays it in-process, because the persistent compilation cache root is
+read-only inside the worker fence.</p>
+<p>The <code>point</code> (447.5&nbsp;s over 10 calls), <code>probe</code> (160.8&nbsp;s over 5)
+and <code>poloidal_flux_loop</code> (47.2&nbsp;s over 5) batches are <em>not</em> build phases.
+They run in the fit pass that follows the build, which takes 675.3&nbsp;s to reach its
+<code>PASS</code> line; the driver's total is 4,287.9&nbsp;s.</p>
+
+<h3>The rule a block of pairs is evaluated with</h3>
+<p>The exact-section kernel integrates each pair's flux moments over the section's signed
+edge fan under one of two tensor rules: a graded 64×128 rule (8,192 nodes) for a pair whose
+target lies near the section centre, and a 12×12 rule (144 nodes) otherwise. The reference
+pair loop picks the rule once per pair. The array path, which is what a device runs, walks
+its pairs in blocks of 128 and holds one rule per block so that every block keeps one
+compiled shape: it takes the graded rule whenever <em>any</em> pair in the block is near.</p>
+<p>So a block that mixes the two populations charges every one of its pairs the graded rule.
+A lane whose blocks are uniformly far pays the cheap rule already; a lane whose blocks are
+uniformly near pays the graded rule and is entitled to it. The waste is the mixed block, and
+that is what the repair below removes.</p>
+
+<h3>The repair</h3>
+<p>Partition the pairs by their own rule before chunking, then index into that order and
+scatter back. Every block but one then holds a single rule: the block that spans the
+boundary between the near and the far populations straddles it, and that block's far
+members — at most 127 pairs, none when the boundary lands on a block edge — are charged the
+graded rule along with their neighbours, since one block runs one program for all of its
+members. The cheap rule reaches every other far pair, and a far pair returns exactly what
+it returns when evaluated alone. Measured on one
+P100 at six corners with a near minority scattered through the list, as a solve's ordering
+scatters it: <strong>16.57&nbsp;→&nbsp;2.01&nbsp;µs per pair over 4,000 pairs, and
+15.28&nbsp;→&nbsp;1.33&nbsp;µs per pair over 16,384.</strong> The companion test asserts the
+property directly: a far pair's rows in a list that also holds nearby pairs are bitwise
+equal to the same rows evaluated alone, which the unpartitioned block cannot deliver.</p>
+
+<h3>What the repair reaches on the real build</h3>
+<figure>
+<img src="/nova/figures/inverse-equilibrium-baseline/cold-build-linear/cold-build-phases.svg"
+ alt="Left: the plasma-grid solve falls from 45.8 to 42.2 minutes and the wall solve is
+ unchanged at 7.8 against 8.3; right: one pair costs 16.6 against 2.0 microseconds at 4,000
+ pairs and 15.3 against 1.3 at 16,384.">
+<figcaption>Left: the two solve phases of the same cold arm on one P100, before and after the
+rule-pairing repair; the after arm also carried the row narrowing later withdrawn, so its
+bars are a lower bound on what landed. Right: per-pair cost of the packed kernel on a list
+with a scattered near minority, which is the population a mixed block wastes.</figcaption>
+</figure>
+<p><strong>The plasma-grid solve falls from 45.8 to 42.2&nbsp;min, a factor of 1.09, and the
+wall solve is unchanged (7.8 against 8.3&nbsp;min).</strong> The reason the kernel's factor
+of eight does not become a build factor of eight is measured, not inferred: the plasma lane
+is only 342&nbsp;s of the dominant phase and was already uniformly near, so it gains nothing
+(342.3 → 340.8&nbsp;s), while the conductor lane gains 9&nbsp;% (2404.9 → 2192.6&nbsp;s). The
+remaining 91&nbsp;% of the dominant phase is pairs the kernel's own criterion admits as near,
+and they are entitled to the graded rule. Cutting them would mean changing the rule's node
+count, which is an accuracy decision and not this measurement's to make.</p>
+
+<h3>What landed, and what was withdrawn</h3>
+<p>The repaired arm ran at <code>abb2f6ee7</code>, which carried a second change besides the rule
+repair: each lane asked the packed kernel only for the moment rows its dataset columns consume,
+which is why the conductor lane stopped paying for six companion rows. That change is
+withdrawn. A lane asking for three rows compiles a different program from one asking for nine,
+so the rows both requests share stop landing bit for bit, and the assembly's own contract test
+fails at 2.4e-20 absolute. A landing may add no failure, so both call sites were restored to
+the nine-row request and <strong>the landed cold wall lies between the two arms measured
+here</strong> — no better than the repaired arm's 42.2&nbsp;min and no worse than the before
+arm's 45.8&nbsp;min — while the axis-rule repair itself is untouched and still runs.</p>
+
+<h3>Ruling</h3>
+<p>The 30-minute clause is recorded as <strong>not met</strong>, with the measurement that says
+why: 91&nbsp;% of the dominant phase is pairs the kernel's own near criterion admits, and the
+graded rule those pairs are entitled to is what they are charged. Cutting further means
+coarsening the graded rule's node count, which is an accuracy decision this measurement does
+not take. The lead ruled on 2026-12-01 that the clause is closed as measured and that the
+round-off movement between the two captures — eleven of 23 blocks, at most 2.066e-17 absolute,
+16.9&nbsp;% of entries — is accepted with its magnitude stated.</p>
+<p>The lead also records that the cold build is a once-per-description cost, because the
+persistent compilation cache makes every later build of the same description warm.</p>
+
+<h3>What the repair changes in the operator</h3>
+<p>A far pair that shared a block with a near one moves from the graded rule to the 12×12
+rule, and the two rules agree only to their own truncation. Over 16,384 pairs with 140 near,
+the two kernels' rows differ by at most <strong>2.328e-09 absolute</strong>, with
+<strong>38,038 of 49,152 entries</strong> moving at all and a largest relative change of
+3.448e-02 confined to entries whose own magnitude is near zero. The reference pair loop
+evaluates a far pair with the 12×12 rule, so the repaired device path is the one that agrees
+with the reference; the difference is the graded rule's over-resolution of pairs that do not
+need it, and the pre-repair device path was the one departing from the reference.</p>
+
+<h3>Entry by entry on the real build</h3>
+<p>A whole machine and operator were captured twice, cold, on one P100: at
+<code>e0d3fe6d9</code> (job 1350289) and at the repaired <code>abb2f6ee7</code> (job 1350848), the
+revision the cold arm above measured. The comparator was first run against a capture and
+itself and reports all 23 blocks identical, so a difference it reports belongs to the build
+and not to the reader.</p>
+<p><strong>Twelve of the 23 blocks are bitwise identical, and they are every array the machine
+carries and both conductor-to-target couplings</strong> — <code>node</code>, <code>area</code>,
+<code>source_current</code>, and <code>source_to_grid</code> and <code>source_to_wall</code>.
+The machine is therefore the same row for row, and the conductor lane is unchanged to the
+last bit. Eleven blocks
+move, and none by more than <strong>2.066e-17 absolute</strong>: that is
+<code>vertical_field.0</code>, at 8.7e-12 of its own largest entry. The plasma-to-target
+couplings move by 4.0e-20 or less, and <code>source_to_sample</code> moves in 267 of
+1,620,000 entries. Over the whole capture, 1,066,055 of 6,318,546 entries differ (16.9&nbsp;%),
+all of them at the round-off of arrays whose entries are 1e-5.</p>
+<p>So "the same machine, row for row" is delivered and the conductor lane is delivered bit for
+bit; "identical entry for entry" is not, for the plasma lane. A narrowed request and a mixed
+block's rule change each compile a different program, and a different program rounds
+differently in its last bits. The displacement is eleven or twelve orders below the entries
+themselves, but it is not zero, and it is reported rather than rounded away.</p>
+<p>The pair of captures differs by both changes made at that revision, the rule repair and the
+row narrowing; the narrowing was withdrawn after this comparison, so this movement is an upper
+bound on what the landed operator moves against the base.</p>
+
+<h3>Arms</h3>
+<table>
+<tr><th>arm</th><th>device</th><th>revision</th><th>log</th><th>result</th></tr>
+<tr><td>phase split, before repair</td><td>P100 ×1</td><td><code>fe0cbc002</code></td><td><code>phase-before2.log</code></td><td>build 3476.7 s, grid 2750.5 s, wall 470.4 s, first fit pass at 675.3 s</td></tr>
+<tr><td>axis-rule cost, both kernels</td><td>P100 ×1</td><td><code>1045f946d</code></td><td><code>near-rule-device.log</code></td><td>16.57 → 2.01 µs per pair (4,000); 15.28 → 1.33 (16,384)</td></tr>
+<tr><td>corner-count scaling</td><td>P100 ×1</td><td><code>1045f946d</code></td><td><code>edge-scaling.log</code></td><td>75.3 → 2,217.8 µs per pair, 6 → 200 corners</td></tr>
+<tr><td>cold build, repaired</td><td>P100 ×1</td><td><code>abb2f6ee7</code></td><td><code>phase-after3.log</code></td><td>grid 2533.4 s (conductor 2192.6, plasma 340.8), wall 499.5 s; cut short by its own 3,600 s bound inside the fit pass. This arm carried the row narrowing that was later withdrawn, so its wall is a lower bound on what landed</td></tr>
+<tr><td>machine and operator, base</td><td>P100 ×1</td><td><code>e0d3fe6d9</code></td><td><code>capture-before.log</code></td><td>23 blocks captured, one <code>.npz</code></td></tr>
+<tr><td>machine and operator, repaired</td><td>P100 ×1</td><td><code>abb2f6ee7</code></td><td><code>capture-after3.log</code></td><td>23 blocks captured; against the base, 12 bitwise identical, largest displacement 2.066e-17</td></tr>
+</table>
+<p>Every arm ran cold: a private <code>TMPDIR</code> and <code>XDG_DATA_HOME</code> per job, so
+no fixture-machine cache and no persistent compilation cache entry is reused between arms.
+The repaired arm's phase totals are summed from its per-batch lines because its bound cut it
+short before the summary; on the before arm, which printed both, the two agree to 0.1&nbsp;%.</p>
+
+<h3>Gate record</h3>
+<p>Each row is one log, the revision it ran at, and the result line it ends with. The two
+<code>fence-</code> arms run the launch fence's declared gate verbatim, with its two named
+files; the <code>gate-</code> arms run the six-module list this node actually depends on, once
+at the head the fence arm ran at and again at the final head; and the negative control runs the
+fence's two files over a scratch copy of the final head whose array branch is reverted.</p>
+<table>
+<tr><th>log</th><th>revision</th><th>result</th></tr>
+<tr><td><code>gate-base.log</code></td><td><code>fa2f4c998d16640860328d431ad04846461edc28</code></td><td>3 failed, 141 passed, 15 warnings in 568.39s (0:09:28)</td></tr>
+<tr><td><code>gate-head.log</code></td><td><code>dcf0eb092d9812443a417e53de8a807a1a9c0eb1</code></td><td>3 failed, 143 passed, 19 warnings in 634.29s (0:10:34)</td></tr>
+<tr><td><code>gate-head-final.log</code></td><td><code>593c0f8508211a41d06160d441db1ec7a297bc40</code></td><td>3 failed, 143 passed, 20 warnings in 688.78s (0:11:28)</td></tr>
+<tr><td><code>fence-base.log</code></td><td><code>fa2f4c998d16640860328d431ad04846461edc28</code></td><td>no tests ran in 0.00s</td></tr>
+<tr><td><code>fence-head.log</code></td><td><code>f02a9cda1d0fa9f45c1a16af95f12e139ae15d75</code></td><td>5 passed in 105.77s (0:01:45)</td></tr>
+<tr><td><code>fence-negative-control.log</code></td><td><code>f02a9cda1d0fa9f45c1a16af95f12e139ae15d75</code>, array branch reverted</td><td>1 failed, 2 passed in 109.91s (0:01:49)</td></tr>
+</table>
+<p>The base arm of the fence gate collects nothing because neither of its two named files exists
+at that revision: both are added here. The three gate failures are the same three ids at all three
+revisions — a translation identity, the pooled-build comparison and the batched-roundoff
+comparison, all in modules this node did not change — so the head adds no failure to the base's
+three. The six-module arm ran at <code>593c0f850</code> and the fence's own arms at
+<code>f02a9cda1</code>; every commit after them changes only this fragment, which no gate module
+imports.</p>
+<p>The negative control is what makes the fence gate mean something. It restores the array branch
+to its pre-partition form, where a block takes the graded rule when any of its pairs is near and
+the pair list's order therefore decides what a far pair is charged. The far-pair test fails there: 336 of its 1,008 compared entries move, by at most 1.4e-19
+absolute and 6.2e-14 relative, which is the difference between a far pair charged the graded
+rule and the same pair charged the cheap one. The unmodified final head passes all five, so the
+fence files separate the two rules rather than passing vacuously.</p>
+</section>

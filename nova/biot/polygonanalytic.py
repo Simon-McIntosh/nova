@@ -248,6 +248,8 @@ _HARMONICS = 9
 # section deviation is 2.3e-10 at 64 and saturates at 6e-12 from 128 on, the gap
 # being the most slender section's near-contour targets.
 _NODES = 128
+MOMENT_ROW_NAMES = ("Psi", "PsiR", "PsiZ", "Br", "BrR", "BrZ", "Bz", "BzR", "BzZ")
+"""The exact section rows, in the order the packed reduction returns them."""
 
 # Each worker holds one full target-by-quadrature lane.  Sixteen fills the
 # measured CPU allocation while keeping concurrent lane storage bounded.
@@ -2696,12 +2698,19 @@ def _conditioned_flux_moments(
                     selected,
                 )
     else:
-        # Bounded pair chunks keep the graded rule's working set independent of tiles.
+        # Bounded pair chunks keep the graded rule's working set independent of
+        # tiles. Near pairs sort ahead of far pairs, so chunking that order puts
+        # one rule in every chunk but one: the chunk that spans the boundary
+        # between the two classes straddles it, and its far members -- at most
+        # width - 1 pairs, none when the boundary falls on a chunk edge -- are
+        # charged the graded rule, because one chunk runs one program for all of
+        # its members. Every other chunk holds a single rule.
         width = min(128, radius.size)
         count = (radius.size + width - 1) // width
-        index = xp.minimum(xp.arange(count * width), radius.size - 1).reshape(
-            count, width
-        )
+        settled = xp.argsort(~near, stable=True)
+        index = xp.take(
+            settled, xp.minimum(xp.arange(count * width), radius.size - 1)
+        ).reshape(count, width)
 
         def chunk(indices):
             args = (
@@ -2722,9 +2731,10 @@ def _conditioned_flux_moments(
                 args,
             )
 
-        result = xp.moveaxis(lax.map(chunk, index), 1, 0).reshape(3, -1)[
+        settled_result = xp.moveaxis(lax.map(chunk, index), 1, 0).reshape(3, -1)[
             :, : radius.size
         ]
+        result = xp.zeros_like(settled_result).at[:, settled].set(settled_result)
     result = xp.where(radius[None] == 0.0, 0.0, result)
     return tuple(result[i].reshape(shape) for i in range(3))
 
@@ -3380,9 +3390,9 @@ def _packed_analytic_moments_primal(
     stable_poles=False,
     field_derivatives=False,
 ):
-    """Return all nine exact section rows from one static packed reduction.
+    """Return the nine exact section rows from one static packed reduction.
 
-    Rows are ``(Psi, PsiR, PsiZ, Br, BrR, BrZ, Bz, BzR, BzZ)``.  Every
+    Rows are ``(Psi, PsiR, PsiZ, Br, BrR, BrZ, Bz, BzR, BzZ)``. Every
     primitive is the ordinary-fp64 branch used by the production reduction;
     ``xp`` alone places the identical expression graph on NumPy, JAX CPU, or a
     JAX accelerator.  Section and requested expansion centres are ``(2, pair)``
@@ -3788,7 +3798,7 @@ def packed_analytic_moments(
     nodes: int = _NODES,
     field_derivatives: bool = False,
 ):
-    """Return packed section moments with analytic corner and edge-line tangents.
+    """Return the nine packed section moments, with tangents for all nine.
 
     With ``field_derivatives=True``, append ``d_r Br`` and ``d_z Br`` triplets
     in the same uniform, radial and vertical source-moment order as the fields.

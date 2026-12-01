@@ -819,3 +819,18 @@ def test_the_closed_form_is_reached_through_the_production_configuration():
     for name, one, other in zip(("psi", "br", "bz"), closed, quadrature, strict=True):
         scale = float(np.max(np.abs(other)))
         assert np.max(np.abs(one - other)) / scale <= 1e-3, name
+
+
+def test_the_tile_serves_all_nine_rows_and_takes_no_subset():
+    """A tile carries one row request, the full nine-row reduction, so the
+    rows any two lanes share come from one program and land bit for bit."""
+    policy = PolySectionPolicy(backend="jax", device_eligibility="axisymmetric_ring")
+    section = TiledPolySection(
+        hex_mesh_source(),
+        Target({"x": [3.0], "z": [0.0]}),
+        turns=False,
+        reduce=False,
+        policy=policy,
+    )
+    assert not hasattr(type(section), "moment_components")
+    assert len(section._closed_coupling) == len(MOMENT_ATTRIBUTES)

@@ -105,12 +105,16 @@ def test_the_entry_carries_the_reconstruction_loop_table(served_shot):
 
 
 @_needs_store
-def test_a_description_with_no_shot_carries_no_reconstruction_table(tmp_path):
-    """The table belongs to the shot; the description alone states none."""
+def test_a_description_with_no_shot_carries_no_shot_quantities(tmp_path):
+    """The tables belong to the shot; the description alone states none of them."""
 
-    artifact = publish_refined_artifact(tmp_path / "refined")
+    artifact = publish_refined_artifact(tmp_path / "refinement")
     description = open_verified_description(artifact)
-    assert read_reconstruction_loop_table(description.ids["magnetics"]) is None
+    magnetics = description.ids["magnetics"]
+    pf_active = description.ids["pf_active"]
+    assert read_reconstruction_loop_table(magnetics) is None
+    assert read_solve_input_coil_columns(pf_active) is None
+    assert read_coil_feed_relation(pf_active) is None
 
 
 @_needs_store

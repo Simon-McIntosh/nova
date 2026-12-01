@@ -3,6 +3,14 @@
   "added_failure_ids": [],
   "completed_at": "2026-12-01T06:55:50.082Z",
   "dispatched_at": "2026-12-01T06:44:10Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-01T07:24:22.208329+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261122T133524741778-ilf-control-receipt-rebuild"
+    }
+  },
   "findings": [
     {
       "file": "manifest.md",

@@ -22,9 +22,9 @@
 <meta name="plan-capability-risk" content="elevated">
 <meta name="plan-tags" content="machine-description,mast,diii-d,efit">
 <meta name="plan-sprint" content="S30">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;done&quot;}">
-<meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;,&quot;one-ids-seam#s4&quot;]}">
-<meta name="plan-version" content="42">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;,&quot;one-ids-seam#s11&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;,&quot;one-ids-seam#s4&quot;],&quot;s11&quot;:[&quot;one-ids-seam#s9&quot;]}">
+<meta name="plan-version" content="43">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -127,7 +127,7 @@
 </ul>
 
 <h2 id="s8">§8 — MAST analysis reads through the generic readers</h2>
-<section data-reckon="section" data-id="s8" data-effort-hours="4.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links="one-ids-seam#s1,one-ids-seam#s9"></section>
+<section data-reckon="section" data-id="s8" data-effort-hours="4.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links="one-ids-seam#s1,one-ids-seam#s9,one-ids-seam#s11"></section>
 <p>The first §3 node measured the MAST move at base <code>1e86c41ed</code>. 147 files import the MAST authoring modules it moves first, and four of them are machine analysis that calls MAST authoring functions directly rather than reading an IDS: <code>nova/imas/mast_channel_drive.py</code>, <code>mast_flux_loop_adjudication.py</code>, <code>mast_parity_chain.py</code> and <code>mast_parity_gate.py</code> (evidence <a href="/nova/evidence/fragments/one-ids-seam/one-ids-seam-s3">one-ids-seam-s3</a>). By §1's class rule, machine analysis stays on the solver side, reads through the generic readers and carries no machine name. This section does that before the authoring moves, so that §3 is a move and a rename, with no rewrite inside it.</p><p>The first §8 node measured the four at 4117 lines. They read the fitted turn uncertainties and the corrected solve inputs, which §9 now writes into the IDS when the source has them. Each module reads those quantities as optional. With them present it reproduces today's result. Without them it still runs, and it states which quantities it lacked rather than failing or inventing them. When this section lands, nothing the four depend on reads a machine source directly, so §3 moves only authoring. How the reading code is separated from the authoring code is the node's choice. This section lands before §3 starts.</p><p>Done when:</p><ul><li>Each of the four reads its machine description and solve inputs only through nova's generic IMAS readers, from an IDS entry that today's MAST authoring writes for the §1 reference shot (21978). Each is named by what it does, with no machine name, and none imports a module the census sends to the member.</li><li>On the shot-21978 entry that carries the quantities §9 places, each module's outputs that depend only on those quantities equal the base revision's, bit for bit or within 1e-12 relative where the read path reorders a sum. Its returned result lists exactly the quantities §9 names as having no field, and the test asserts that list. On the same entry with none of the optional quantities, each module completes, and its returned list holds every optional quantity. The nova suite adds no failures against base.</li><li>Negative control: a coil turn count perturbed in the written entry changes the outputs and fails that comparison.</li></ul>
 
 <h2 id="s9">§9 — Uncertainties and corrections ride in the IDS when the source has them</h2>
@@ -137,6 +137,10 @@
 <h2 id="s10">§10 — The census record and its deletion guard stay current</h2>
 <section data-reckon="section" data-id="s10" data-effort-hours="1.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="low" data-status="implementable" data-links="one-ids-seam#s2,one-ids-seam#s4"></section>
 <p>The §1 census is recomputed from the tree, but the record it renders is committed by hand, so landings leave it stale. After §2 and §4 it still lists <code>nova/imas/magnetics.py</code> and six moved DIII-D modules, and it counts about 3500 files where a fresh scan finds about 3040. The deletion guard checks a hand-kept list of deleted modules, and that list omits <code>magnetics</code>, which §2's merge deleted. The census review also left three smaller defects:</p><ul><li>the DIII-D reference-shot source renders as a one-element tuple;</li><li>two destination assertions compare against the same map that assigns the destination;</li><li>the DIII-D reference shot is not pinned in the test.</li></ul><p>Until this lands, a node in §3–§6 reads its census rows by running the scan at its own base, not from the committed record. Once it lands, every later section whose change moves or deletes a scanned module regenerates the record in its own commit, with the command the test names. The test fails otherwise, and that failure is the reminder.</p><p>Done when:</p><ul><li>A committed test fails when the rows the census derives from this repository's trees differ from the committed record, and the record is regenerated so that the test passes. The imas-ambix importer rows still render in the record, but they are left out of the comparison, so the test does not depend on a sibling checkout. The test's failure message gives the command that regenerates the record.</li><li>The deletion guard covers every module deleted from the census's scanned trees since the census landed, <code>magnetics</code> included, without a hand-kept list that a later deletion can miss. Negative control: one planted import of <code>nova.imas.magnetics</code> fails it.</li><li>The DIII-D reference shot's source column renders as a sentence rather than a Python tuple representation, the shot itself is pinned in the test to <code>d3d_shot_00000c4a7b</code>, and the destination assertions are checked against values written out in the test, not against the assigning map.</li></ul>
+
+<h2 id="s11">§11 — The MAST entry carries everything the analysis reads</h2>
+<section data-reckon="section" data-id="s11" data-effort-hours="4.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links="one-ids-seam#s9"></section>
+<p>The second §8 node inventoried the four MAST analysis modules quantity by quantity against the entry today's authoring writes for shot 21978, at base <code>10f13657c</code> (evidence <a href="/nova/evidence/fragments/one-ids-seam/one-ids-seam-s8">one-ids-seam-s8</a>). Two quantities they read reach no IDS:</p><ul><li>the reconstruction's own loop table: 46 loops, found only in the shot store's EFIT group, against 44 described loops;</li><li>three of the thirteen solve-input coil columns. <code>p6_lower</code> and <code>p6_upper</code> are absent by name, and the solenoid column comes back at exactly half the value the analysis consumes.</li></ul><p>§9's rule already says the authoring writes each quantity its source provides. This section applies that rule to these two before §8 rewires the modules, so §8 rewires readers only. The authoring stays where it is, and §3 moves it whole.</p><p>Done when:</p><ul><li>For shot 21978, today's MAST authoring writes the reconstruction loop table and all thirteen solve-input coil columns into their Data Dictionary fields. nova's generic readers return each one equal to the values the four modules consume today, and the record states why the solenoid column read at half and what makes it whole.</li><li>Each quantity has a Data Dictionary home, or the record names it and the reader returns it absent, following §9's rule. The tests of §9's readers keep passing on the entries with and without the optional quantities.</li><li>Negative control: an entry written without <code>p6_lower</code> fails the column-completeness test, naming that column.</li></ul>
 
 <section data-reckon="decisions" id="decisions" class="r-decisions">
 <h2><span class="sec">§</span> Decisions</h2>
@@ -199,6 +203,16 @@
       </p>
     <p class="r-dec-rat">Unreached code is deleted, and the landing names the deleting commit so it can be revived. &quot;Park, never discard&quot; governs plans, not dead code.</p>
     </div>
+<div class="r-dec" data-key="mast-entry-gaps" data-choice="own-section" data-by="coordinator" data-when="2026-12-01" data-sections="s8,s11">
+    <p class="r-dec-q">Where do the two MAST quantities that reach no IDS get written?</p>
+    <p class="r-dec-ctx">The second §8 node found the reconstruction loop table and three solve-input coil columns missing from the entry the analysis must read. It offered three routes: extend the authoring inside §8, reopen §9, or cut a separate node.</p>
+    <p class="r-dec-opts">
+      <button class="r-opt chosen" data-value="own-section">A new section before §8</button>
+      <button class="r-opt" data-value="inside-s8">Extend the authoring inside §8</button>
+      <button class="r-opt" data-value="reopen-s9">Reopen §9</button>
+      </p>
+    <p class="r-dec-rat">Sequencing is the coordinator&#x27;s call under the lead&#x27;s robust-optional ruling. A separate section keeps §8 a reader rewire, keeps §9 landed, and keeps one MAST author, which §3 then moves whole.</p>
+    </div>
 </section>
 
 <section data-reckon="followups" id="followups" class="r-followups">
@@ -241,6 +255,9 @@
 <div class="r-comment" data-section="s4" data-id="c-20261130T035147300092" data-who="coordinator" data-when="2026-11-30">
     <div class="r-comment-body">§4 landed by hand merge d4b536381, with the workspace registration in 9170856fb. Serial base/head runs on rigel show 0 added failures; the one failure predates §4 and depends on the CPU family. §9 is released.</div>
 </div>
+<div class="r-comment" data-section="s8" data-id="c-20261201T043355970727" data-who="coordinator" data-when="2026-12-01">
+    <div class="r-comment-body">§9 landed. Two non-blocking points from its review belong to this node, which reads the same quantities. First, EntrySource duplicates SignalProvenance (nova/imas/mast_vacuum_cohort.py); reuse the existing record. Second, the reference-shot corrections test asserts a subset where it claims completeness; make it assert equality.</div>
+</div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261130T052020433412-review-of-one-ids-seam-s9-66281eac4124" data-who="reckon-build" data-when="2026-11-30T05:36:47.272Z">
     <div class="r-comment-body"><p>review record filed for r-20261130T035512249827-one-ids-seam-s9 at head 66281eac4124c434240516d619589458e1bc2508, scores goal_fidelity 17, evidence 14, scope_discipline 11, durability 13, fit 18, reuse 17, total 90, one blocking finding on nova/imas/entry_quantities.py:202</p></div>
 </div>
@@ -252,9 +269,6 @@
 </div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261130T035512249827-one-ids-seam-s9" data-who="reckon-build" data-when="2026-12-01T04:28:51Z">
     <div class="r-comment-body"><p>local</p></div>
-</div>
-<div class="r-comment" data-section="s8" data-id="c-20261201T043355970727" data-who="coordinator" data-when="2026-12-01">
-    <div class="r-comment-body">§9 landed. Two non-blocking points from its review belong to this node, which reads the same quantities. First, EntrySource duplicates SignalProvenance (nova/imas/mast_vacuum_cohort.py); reuse the existing record. Second, the reference-shot corrections test asserts a subset where it claims completeness; make it assert equality.</div>
 </div>
 </section>
 </main>

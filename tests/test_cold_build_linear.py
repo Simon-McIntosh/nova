@@ -74,13 +74,12 @@ def _rows(target_r, target_z, sections, expansion_centre):
 def _mixed_case(near_count=BLOCK, far_count=112):
     """Return a pair list whose near members fill exactly one block.
 
-    One near pair in every ``(near_count + far_count) // near_count`` of the
-    list sits a few millimetres from its section's centre, where the kernel's
-    own criterion admits it to the graded rule; every other pair is metres
-    away, where the 12x12 rule applies. The near pairs are scattered through
-    the authored order, as a solve scatters them, and the count is a multiple
-    of the block width so that the kernel's sort leaves no block straddling the
-    two populations.
+    A near pair sits a few millimetres from its section's centre, where the
+    kernel's own criterion admits it to the graded rule; every other pair is
+    metres away, where the 12x12 rule applies. The near pairs are scattered
+    through the authored order, as a solve scatters them, and their count is a
+    multiple of the block width so that the kernel's sort leaves no block
+    straddling the two populations.
     """
     assert near_count % BLOCK == 0
     count = near_count + far_count
@@ -96,7 +95,17 @@ def _mixed_case(near_count=BLOCK, far_count=112):
     for index in np.flatnonzero(near):
         target_r[index] = sections[index][:, 0].mean() + 0.004
         target_z[index] = sections[index][:, 1].mean() + 0.003
-    return sections, target_r, target_z
+    return sections, target_r, target_z, near
+
+
+def _without_near(target_r, target_z, sections, near):
+    """Move every near target far from its section, keeping the far ones."""
+    moved_r = np.array(target_r, dtype=np.float64, copy=True)
+    moved_z = np.array(target_z, dtype=np.float64, copy=True)
+    for index in np.flatnonzero(near):
+        moved_r[index] = sections[index][:, 0].mean() + 5.0
+        moved_z[index] = sections[index][:, 1].mean() + 5.0
+    return moved_r, moved_z
 
 
 def _far_probes(count=BLOCK):
@@ -117,7 +126,7 @@ def test_a_pair_list_returns_the_same_rows_in_any_order():
     the authored order put it.
     """
     _configure()
-    sections, target_r, target_z = _mixed_case()
+    sections, target_r, target_z, near = _mixed_case()
     expansion_centre = _section_centroid(sections[0])
 
     rows = _rows(target_r, target_z, sections, expansion_centre)
@@ -133,19 +142,36 @@ def test_a_pair_list_returns_the_same_rows_in_any_order():
     np.testing.assert_array_equal(restored, rows)
 
 
-def test_the_list_agrees_with_each_pair_evaluated_alone():
-    """Every pair returns what it returns with no neighbour in its list, so the
-    sum a block assembles is the sum of the pairs it holds.
+def test_a_far_pair_returns_the_same_rows_whatever_shares_its_list():
+    """A far pair's rows are bitwise those of a list with no near pair in it.
 
-    Every eighth pair is measured, near and far alike, because each carries
-    its own device call. Each is measured in a list of far probes, which keeps
-    the call at the block width the list call uses. Agreement is to round-off
-    and not bitwise, because a 129-pair call and a 240-pair call are differently
-    shaped programs: measured over this case the two differ by at most 6.8e-20
-    absolute and 3.2e-14 relative.
+    Both lists hold the same 240 sections in the same shape, so this compares
+    one program with itself: only which rule the far pairs are charged can move
+    the result, and the sort must leave them on the cheap one. A block that
+    mixes the populations charges every member the graded rule, which moves far
+    rows at round-off rather than bitwise.
     """
     _configure()
-    sections, target_r, target_z = _mixed_case()
+    sections, target_r, target_z, near = _mixed_case()
+    expansion_centre = _section_centroid(sections[0])
+    far_r, far_z = _without_near(target_r, target_z, sections, near)
+
+    mixed = _rows(target_r, target_z, sections, expansion_centre)
+    without = _rows(far_r, far_z, sections, expansion_centre)
+    np.testing.assert_array_equal(mixed[:, ~near], without[:, ~near])
+
+
+def test_a_pair_agrees_with_itself_evaluated_with_no_neighbour():
+    """Every eighth pair returns what it returns with no neighbour in its list,
+    so the sum a block assembles is the sum of the pairs it holds.
+
+    Each is measured in a list of far probes, which keeps the call at the block
+    width the list call uses. Agreement is to round-off and not bitwise,
+    because a 129-pair call and a 240-pair call are differently shaped
+    programs.
+    """
+    _configure()
+    sections, target_r, target_z, _ = _mixed_case()
     expansion_centre = _section_centroid(sections[0])
     probe_sections, probe_r, probe_z = _far_probes()
 

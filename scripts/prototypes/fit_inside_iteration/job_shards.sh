@@ -51,11 +51,20 @@ for entry in "${SHARED_CACHE}"/*.zarr; do
 done
 shopt -u nullglob
 export NOVA_MACHINE_CACHE_ROOT="${CACHE}"
-# The Solov'ev certificate resolves its grouped oracle store through
-# XDG user data, not through the machine-cache root, and its lock file is
-# created beside the zarr. Naming the mirror here gives it the same warm
-# read and a lock path under the job's own writable directory.
-export NOVA_ANALYTIC_ORACLE_CACHE="${CACHE}/nova/0.11.0"
+# The Solov'ev certificate resolves its grouped oracle store through XDG user
+# data rather than through the machine-cache root, and creates its lock file
+# beside the zarr. The store reader reads a dot in a declared directory as a
+# path component, so this mirror sits at a dot-free path of its own, holding
+# symlinks to the shared groups: the lock lands under the job's writable
+# directory and the read follows the link to a warm group.
+ORACLE="${CACHE}/oracle"
+mkdir -p "${ORACLE}"
+shopt -s nullglob
+for entry in "${SHARED_CACHE}"/*.zarr; do
+  ln -sfn "${entry}" "${ORACLE}/$(basename "${entry}")"
+done
+shopt -u nullglob
+export NOVA_ANALYTIC_ORACLE_CACHE="${ORACLE}"
 export MPLCONFIGDIR="${CACHE}/matplotlib"
 mkdir -p "${MPLCONFIGDIR}"
 echo "MACHINE_CACHE_ROOT ${CACHE} groups=$(ls -1 "${CACHE}/nova/0.11.0" | wc -l)"

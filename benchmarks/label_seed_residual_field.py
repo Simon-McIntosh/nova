@@ -72,6 +72,12 @@ def _persisted_response_cache(
         text=True,
     )
     response, metadata = response_carrier.load_carrier(carrier)
+    field_radial, field_vertical, field_block_metadata = (
+        response_carrier.load_field_blocks(
+            carrier,
+            response_shape=tuple(metadata["response_shape"]),
+        )
+    )
     with np.load(carrier, allow_pickle=False) as archive:
         input_digests = json.loads(_archive_scalar(archive, "input_digests_json"))
         audit = json.loads(_archive_scalar(archive, "audit_json"))
@@ -101,6 +107,7 @@ def _persisted_response_cache(
 
     cache = {
         "response": response,
+        "field_blocks": (field_radial, field_vertical),
         "input_digests": input_digests,
         "audit": {
             "stored_circuit_count": metadata["stored_circuit_count"],
@@ -110,6 +117,7 @@ def _persisted_response_cache(
     evidence = {
         "loaded_from_persisted_carrier": True,
         "carrier": metadata,
+        "field_blocks": field_block_metadata,
         "named_cache_only_check": {
             "command": command,
             "stdout": checked_stdout,

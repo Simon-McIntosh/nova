@@ -49,7 +49,7 @@ from nova.equilibrium import fixed_point
 from nova.biot.greens import hybrid_greens
 from nova.biot.null import Null1D, Null2D
 from nova.biot.target import FluxTarget
-from nova.biot.tiledassembly import section_flux_block
+from nova.biot.tiledassembly import section_component_block
 from nova.catalog.mast_geometry import (
     MachineGeometryRegistry,
     shaped_section_vertices,
@@ -2754,8 +2754,16 @@ def _stored_circuit_fields(
     targets: np.ndarray,
     geometry: dict[str, Any],
     active_mapping: list[dict[str, Any]],
-) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Compose every fitted EFIT circuit directly from its stored sections."""
+    *,
+    with_field_blocks: bool = False,
+    counter=None,
+):
+    """Compose every fitted EFIT circuit directly from its stored sections.
+
+    With ``with_field_blocks`` the same kernel pass also returns the radial and
+    vertical conductor blocks on the operator grid, and ``counter`` records the
+    Biot launches the pass made.
+    """
     circuit_for_element = np.asarray(group["fcoil_circ"], dtype=int)
     current = np.asarray(group["fcoil_c"][row], dtype=np.float64)
     indices = np.asarray(group["fcoil_n"], dtype=int)
@@ -2805,7 +2813,14 @@ def _stored_circuit_fields(
         )
         for index in range(circuit_for_element.size)
     ]
-    section_flux = section_flux_block(target_r, target_z, section_vertices)
+    section_blocks, launched = section_component_block(
+        target_r, target_z, section_vertices
+    )
+    if counter is not None:
+        counter.record(launched)
+    section_flux = section_blocks["Psi"]
+    radial_block = np.zeros((targets.shape[0], current.size), dtype=np.float64)
+    vertical_block = np.zeros((targets.shape[0], current.size), dtype=np.float64)
     kernel_evaluations = 0
     for circuit in range(1, current.size + 1):
         selected = np.flatnonzero(circuit_for_element == circuit)
@@ -2816,16 +2831,12 @@ def _stored_circuit_fields(
         polygons = []
         for index in selected:
             polygons.append(shapely.Polygon(section_vertices[index]))
+            weight = element["fcoil_turns"][index] * element["fcoil_xmult"][index]
             response = section_flux[:, index]
-            response_per_ampere += (
-                element["fcoil_turns"][index] * element["fcoil_xmult"][index] * response
-            )
-            field += (
-                current[circuit - 1]
-                * element["fcoil_turns"][index]
-                * element["fcoil_xmult"][index]
-                * response
-            )
+            response_per_ampere += weight * response
+            field += current[circuit - 1] * weight * response
+            radial_block[:, circuit - 1] += weight * section_blocks["Br"][:, index]
+            vertical_block[:, circuit - 1] += weight * section_blocks["Bz"][:, index]
             kernel_evaluations += 1
         if circuit in active_name:
             family = active_name[circuit]
@@ -2867,11 +2878,12 @@ def _stored_circuit_fields(
             }
         )
     passive = [record for record in records if record["kind"] == "passive_or_vessel"]
-    return records, {
+    audit = {
         "stored_circuit_count": len(records),
         "active_circuit_count": len(active_name),
         "passive_or_vessel_circuit_count": len(passive),
         "section_kernel_evaluations": kernel_evaluations,
+        "field_block_kernel_evaluations": int(launched),
         "passive_registry_minimum_overlap_fraction": float(
             min(record["registry_overlap_fraction"] for record in passive)
         ),
@@ -2879,14 +2891,26 @@ def _stored_circuit_fields(
             max(record["registry_separation_m"] for record in passive)
         ),
     }
+    if with_field_blocks:
+        return records, audit, (radial_block, vertical_block)
+    return records, audit
 
 
 def _passive_inclusive_case(
     case: dict[str, Any],
     context: dict[str, Any],
     response_cache: dict[str, Any] | None = None,
+    *,
+    field_counter=None,
 ) -> tuple[dict[str, Any], ForwardProfile, dict[str, Any]]:
-    """Carry all fitted circuit currents through one explicit field policy."""
+    """Carry all fitted circuit currents through one explicit field policy.
+
+    The operator-grid radial and vertical conductor blocks ride the same
+    response build as the flux matrix: built in the cold arm through the traced
+    Biot owner, loaded from the persisted carrier in a cached arm, and carried
+    on the preset current field. ``field_counter`` records cold-arm kernel
+    launches.
+    """
     group = context["group"]
     row = context["row"]
     profile = context["profile"]
@@ -2901,8 +2925,14 @@ def _passive_inclusive_case(
         group, row, geometry, "fcoil_c"
     )
     if response_cache is None:
-        circuits, audit = _stored_circuit_fields(
-            group, row, targets, geometry, active_mapping
+        circuits, audit, field_blocks = _stored_circuit_fields(
+            group,
+            row,
+            targets,
+            geometry,
+            active_mapping,
+            with_field_blocks=True,
+            counter=field_counter,
         )
         response = np.column_stack(
             [circuit["response_wb_per_a"] for circuit in circuits]
@@ -2918,13 +2948,22 @@ def _passive_inclusive_case(
             raise RuntimeError("the cached prescribed response inputs changed")
         response = response_cache["response"]
         audit = response_cache["audit"]
+        field_blocks = response_cache.get("field_blocks")
         indices = np.asarray(group["fcoil_n"], dtype=int)
         current = np.asarray(group["fcoil_c"][row], dtype=np.float64)
         if not np.array_equal(indices, np.arange(current.size)):
             raise RuntimeError("the cached circuit order changed")
         fitted_field = response @ current
+    if field_blocks is None:
+        raise RuntimeError(
+            "the prescribed response carries no operator-grid field blocks; "
+            "rebuild the response carrier"
+        )
     policy = PrescribedCurrentField(
-        response=jnp.asarray(response), current=jnp.asarray(current)
+        response=jnp.asarray(response),
+        current=jnp.asarray(current),
+        radial_response=jnp.asarray(field_blocks[0]),
+        vertical_response=jnp.asarray(field_blocks[1]),
     )
     closure = np.asarray(policy.flux(), dtype=np.float64) - fitted_field
     operator = replace(
@@ -2955,6 +2994,20 @@ def _passive_inclusive_case(
         "section_kernel_evaluations_this_shot": (
             audit["section_kernel_evaluations"] if response_cache is None else 0
         ),
+        "field_block_kernel_evaluations": int(
+            audit.get("field_block_kernel_evaluations", 0)
+        ),
+        "field_block_kernel_evaluations_this_shot": (
+            int(audit.get("field_block_kernel_evaluations", 0))
+            if response_cache is None
+            else 0
+        ),
+        "field_block_source": (
+            "cold build through the traced Biot owner"
+            if response_cache is None
+            else "persisted response carrier"
+        ),
+        "field_block_shape": list(np.shape(field_blocks[0])),
         "passive_registry_minimum_overlap_fraction": audit[
             "passive_registry_minimum_overlap_fraction"
         ],

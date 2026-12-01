@@ -94,9 +94,11 @@ from nova.linalg.split_spline import fit_split_spline
 
 __all__ = [
     "axis_cell_seed",
+    "build_prescribed_field_responses",
     "ForwardOperatorBatch",
     "ForwardFluxOperator",
     "ForwardTopologyState",
+    "KernelEvaluations",
     "PrescribedCurrentField",
     "stack_forward_operators",
 ]
@@ -1910,6 +1912,116 @@ class PrescribedCurrentField:
         object.__setattr__(instance, "plasma_radial_response", radial_plasma)
         object.__setattr__(instance, "plasma_vertical_response", vertical_plasma)
         return instance
+
+
+class KernelEvaluations:
+    """Count the Biot kernel launches of one operator-grid field-block build.
+
+    A launch returns every field component of one target/source tile, so this
+    counts launches rather than sections, ``KernelEvaluations.count`` is zero
+    until a build happens, stays put when the built blocks are reused, and
+    rises again whenever a changed geometry defeats that reuse -- which is what
+    distinguishes a live instrument from a constant.
+    """
+
+    __slots__ = ("_count",)
+
+    def __init__(self) -> None:
+        self._count = 0
+
+    @property
+    def count(self) -> int:
+        """Return the kernel evaluations recorded since the last reset."""
+        return self._count
+
+    def record(self, evaluations: int) -> None:
+        """Add the launches of one field-block build."""
+        if evaluations < 0:
+            raise ValueError("kernel evaluations cannot be negative")
+        self._count += int(evaluations)
+
+    def reset(self) -> None:
+        """Return the counter to zero before a measured build."""
+        self._count = 0
+
+
+def _field_block_identity(targets, sections, circuit_of_section, section_weight) -> str:
+    """Return a semantic identity for one operator-grid field-block build."""
+    digest = hashlib.sha256()
+    _digest_array(digest, "targets", np.asarray(targets, dtype=np.float64))
+    _digest_array(
+        digest,
+        "circuit",
+        np.asarray(circuit_of_section, dtype=np.int64),
+    )
+    _digest_array(
+        digest,
+        "weight",
+        np.asarray(section_weight, dtype=np.float64),
+    )
+    for index, vertices in enumerate(sections):
+        _digest_array(
+            digest, f"section_{index}", np.asarray(vertices, dtype=np.float64)
+        )
+    return digest.hexdigest()
+
+
+def build_prescribed_field_responses(
+    targets,
+    sections,
+    circuit_of_section,
+    section_weight,
+    *,
+    cache: dict[str, tuple[np.ndarray, np.ndarray]] | None = None,
+    counter: KernelEvaluations | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Build the radial and vertical operator-grid conductor blocks [T/A].
+
+    ``sections`` are the machine's winding-pack outlines, ``circuit_of_section``
+    the zero-based circuit each section belongs to and ``section_weight`` the
+    turns-times-multiplier factor the flux block carries for that section, so
+    one section contributes to exactly one column of each block.  The kernels
+    are the traced Biot owner in :mod:`nova.biot.tiledassembly`, evaluated once
+    per tile for both components together.
+
+    ``cache`` maps a semantic identity of the build inputs to the pair of
+    blocks.  A cache hit performs no kernel evaluation, which is how an operator
+    rebuilt on the same geometry reuses the machine's field tuples; a changed
+    target, section outline, circuit map or weight is a different identity and
+    is rebuilt.  ``counter`` records the launches made on a miss.
+    """
+    from nova.biot.tiledassembly import section_component_block
+
+    points = np.asarray(targets, dtype=np.float64)
+    if points.ndim != 2 or points.shape[1] != 2:
+        raise ValueError("field-response targets must be an (N, 2) R, Z array")
+    circuit = np.asarray(circuit_of_section, dtype=np.int64).reshape(-1)
+    weight = np.asarray(section_weight, dtype=np.float64).reshape(-1)
+    if circuit.size != len(sections) or weight.size != len(sections):
+        raise ValueError("every section needs one circuit index and one weight")
+    if circuit.size and int(circuit.min()) < 0:
+        raise ValueError("section circuit indices must be zero-based")
+    key = _field_block_identity(points, sections, circuit, weight)
+    if cache is not None and key in cache:
+        return cache[key]
+    blocks, evaluations = section_component_block(
+        points[:, 0].copy(),
+        points[:, 1].copy(),
+        list(sections),
+        components=("Br", "Bz"),
+    )
+    if counter is not None:
+        counter.record(evaluations)
+    circuit_count = 0 if circuit.size == 0 else int(circuit.max()) + 1
+    radial = np.zeros((points.shape[0], circuit_count), dtype=np.float64)
+    vertical = np.zeros((points.shape[0], circuit_count), dtype=np.float64)
+    for index, column in enumerate(circuit):
+        radial[:, column] += weight[index] * blocks["Br"][:, index]
+        vertical[:, column] += weight[index] * blocks["Bz"][:, index]
+    result = (radial, vertical)
+    if cache is not None:
+        cache[key] = result
+    return result
 
 
 def _host_array(value, *, dtype=None) -> np.ndarray:

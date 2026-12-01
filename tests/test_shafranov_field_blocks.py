@@ -1,0 +1,249 @@
+"""Operator-grid radial and vertical field blocks and their build counter.
+
+The production operator carries a flux response matrix and, alongside it, the
+radial and vertical conductor blocks that image a prescribed current onto the
+operator grid. Both come from one pass of the traced Biot kernel, are cached
+under the same identity, and are contracted at evaluation time. These tests
+hold that contract: one kernel pass produces both, a reuse evaluates nothing,
+a changed geometry evaluates again, and the counter is the instrument that
+says which happened.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from nova.biot.tiledassembly import section_component_block, section_flux_block
+from nova.equilibrium.forward_operator import (
+    KernelEvaluations,
+    PrescribedCurrentField,
+    build_prescribed_field_responses,
+)
+from nova.jax.config import configure_dtypes
+
+
+@pytest.fixture(autouse=True)
+def _double_precision():
+    """Resolve working precision before any array is built."""
+    configure_dtypes()
+    import jax
+
+    assert jax.config.jax_enable_x64 is True
+
+
+def _sections() -> list[np.ndarray]:
+    """Return three small current-carrying rectangles in the poloidal plane."""
+    sections = []
+    for centre_r, half_r, centre_z, half_z in (
+        (1.05, 0.02, 0.00, 0.06),
+        (1.20, 0.02, -0.10, 0.05),
+        (0.85, 0.02, 0.12, 0.04),
+    ):
+        section = np.asarray(
+            [
+                [centre_r - half_r, centre_z - half_z],
+                [centre_r + half_r, centre_z - half_z],
+                [centre_r + half_r, centre_z + half_z],
+                [centre_r - half_r, centre_z + half_z],
+            ],
+            dtype=np.float64,
+        )
+        sections.append(section)
+    return sections
+
+
+def _targets() -> np.ndarray:
+    """Return the operator grid the blocks are built on."""
+    radial, vertical = np.meshgrid(
+        np.linspace(0.80, 1.30, 6), np.linspace(-0.30, 0.30, 5)
+    )
+    return np.column_stack((radial.reshape(-1), vertical.reshape(-1)))
+
+
+def _build(cache=None, counter=None):
+    """Build the blocks for the fixed test geometry."""
+    return build_prescribed_field_responses(
+        _targets(),
+        _sections(),
+        [0, 1, 1],
+        [2.0, 1.0, 3.0],
+        cache=cache,
+        counter=counter,
+    )
+
+
+def _contract(blocks, circuit_of_section, weight, circuit_count):
+    """Accumulate per-section blocks into per-circuit columns."""
+    radial = np.zeros((blocks["Br"].shape[0], circuit_count))
+    vertical = np.zeros((blocks["Bz"].shape[0], circuit_count))
+    for index, column in enumerate(circuit_of_section):
+        radial[:, column] += weight[index] * blocks["Br"][:, index]
+        vertical[:, column] += weight[index] * blocks["Bz"][:, index]
+    return radial, vertical
+
+
+def test_one_kernel_pass_produces_both_field_blocks() -> None:
+    """The blocks are the same launch's Br and Bz, not a second kernel."""
+    blocks, _evaluations = section_component_block(
+        _targets()[:, 0], _targets()[:, 1], _sections(), components=("Psi", "Br", "Bz")
+    )
+    radial, vertical = _build()
+    expected_radial, expected_vertical = _contract(
+        blocks, [0, 1, 1], [2.0, 1.0, 3.0], 2
+    )
+    np.testing.assert_array_equal(radial, expected_radial)
+    np.testing.assert_array_equal(vertical, expected_vertical)
+    assert radial.shape == (_targets().shape[0], 2)
+
+
+def test_flux_block_is_the_psi_column() -> None:
+    """The flux helper reads the same launch's Psi component."""
+    blocks, _evaluations = section_component_block(
+        _targets()[:, 0], _targets()[:, 1], _sections(), components=("Psi", "Br", "Bz")
+    )
+    flux = section_flux_block(_targets()[:, 0], _targets()[:, 1], _sections())
+    np.testing.assert_array_equal(flux, blocks["Psi"])
+
+
+def test_reuse_evaluates_no_kernel() -> None:
+    """A second build over identical inputs records no kernel launch."""
+    cache: dict = {}
+    counter = KernelEvaluations()
+    first = _build(cache=cache, counter=counter)
+    built_count = counter.count
+    assert built_count > 0
+    second = _build(cache=cache, counter=counter)
+    assert counter.count == built_count
+    np.testing.assert_array_equal(second[0], first[0])
+    np.testing.assert_array_equal(second[1], first[1])
+
+
+def test_changed_geometry_evaluates_again() -> None:
+    """A changed grid defeats reuse and records more kernel launches."""
+    cache: dict = {}
+    counter = KernelEvaluations()
+    _build(cache=cache, counter=counter)
+    built_count = counter.count
+    moved = _targets() * np.asarray([1.01, 1.00])
+    build_prescribed_field_responses(
+        moved, _sections(), [0, 1, 1], [2.0, 1.0, 3.0], cache=cache, counter=counter
+    )
+    assert counter.count > built_count
+
+
+def test_second_solve_evaluates_no_kernel() -> None:
+    """A second solve reuses the blocks and records no kernel launch."""
+    cache: dict = {}
+    counter = KernelEvaluations()
+    radial, vertical = _build(cache=cache, counter=counter)
+    built_count = counter.count
+    assert built_count > 0
+    circuit_count = radial.shape[1]
+    first_policy = PrescribedCurrentField(
+        response=np.zeros((radial.shape[0], circuit_count)),
+        current=np.asarray([1.5, -0.5]),
+        radial_response=radial,
+        vertical_response=vertical,
+    )
+    first = first_policy.poloidal_field()
+
+    second_radial, second_vertical = _build(cache=cache, counter=counter)
+    assert counter.count == built_count
+    second_policy = PrescribedCurrentField(
+        response=np.zeros((radial.shape[0], circuit_count)),
+        current=np.asarray([1.5, -0.5]),
+        radial_response=second_radial,
+        vertical_response=second_vertical,
+    )
+    second = second_policy.poloidal_field()
+    assert counter.count == built_count
+    np.testing.assert_array_equal(np.asarray(second.radial), np.asarray(first.radial))
+    np.testing.assert_array_equal(
+        np.asarray(second.vertical), np.asarray(first.vertical)
+    )
+    np.testing.assert_array_equal(np.asarray(first.radial), radial @ first_policy.current)
+
+
+def test_field_blocks_round_trip_through_the_carrier_store(tmp_path) -> None:
+    """The blocks publish beside a carrier and read back under its identity."""
+    from benchmarks.mast_response_carrier_warm import (
+        field_block_path,
+        load_field_blocks,
+        write_field_blocks,
+    )
+
+    carrier = tmp_path / "semantic-identity.npz"
+    carrier.write_bytes(b"")
+    radial, vertical = _build()
+    path = write_field_blocks(carrier, radial, vertical)
+    assert path == field_block_path(carrier)
+    assert path.exists()
+    read_radial, read_vertical, metadata = load_field_blocks(
+        carrier, response_shape=radial.shape
+    )
+    np.testing.assert_array_equal(read_radial, radial)
+    np.testing.assert_array_equal(read_vertical, vertical)
+    assert metadata["shape"] == radial.shape
+
+
+@pytest.mark.slow
+def test_production_row_carries_field_blocks_through_two_solves() -> None:
+    """A MAST bank row builds the blocks once and reuses them on the second solve."""
+    from benchmarks.efit_forward_parity_slice import (
+        DECOMPOSITION_BANK,
+        _mast_case_from_selection,
+        _passive_inclusive_case,
+        select_slices_by_shot,
+    )
+    from nova.imas.mast_solve_inputs import SHOT_STORE
+    from nova.jax.config import configure_dtypes
+
+    configure_dtypes()
+    row, qualification = select_slices_by_shot(DECOMPOSITION_BANK)[0]
+    case, context = _mast_case_from_selection(
+        SHOT_STORE, row, qualification, grid_points=41
+    )
+    counter = KernelEvaluations()
+    _case, profile, policy = _passive_inclusive_case(
+        case, context, None, field_counter=counter
+    )
+    built_count = counter.count
+    assert built_count > 0
+    assert policy["field_block_source"] == "cold build through the traced Biot owner"
+    assert policy["field_block_kernel_evaluations"] > 0
+    assert policy["field_block_kernel_evaluations_this_shot"] == built_count
+    assert policy["field_block_shape"][1] == 101
+    prescribed = profile.operator.prescribed_current_field
+    assert prescribed.has_field_response
+    first = prescribed.poloidal_field()
+
+    cache = {
+        "response": np.asarray(prescribed.response),
+        "field_blocks": (
+            np.asarray(prescribed.radial_response),
+            np.asarray(prescribed.vertical_response),
+        ),
+        "input_digests": policy["response_input_digests"],
+        "audit": {
+            "stored_circuit_count": policy["stored_circuit_count"],
+            "section_kernel_evaluations": policy["section_kernel_evaluations"],
+            "field_block_kernel_evaluations": policy["field_block_kernel_evaluations"],
+            "passive_registry_minimum_overlap_fraction": policy[
+                "passive_registry_minimum_overlap_fraction"
+            ],
+            "passive_registry_maximum_separation_m": policy[
+                "passive_registry_maximum_separation_m"
+            ],
+        },
+    }
+    _case, second_profile, second_policy = _passive_inclusive_case(
+        case, context, cache
+    )
+    assert second_policy["field_block_source"] == "persisted response carrier"
+    assert second_policy["field_block_kernel_evaluations_this_shot"] == 0
+    assert counter.count == built_count
+    second = second_profile.operator.prescribed_current_field.poloidal_field()
+    np.testing.assert_array_equal(
+        np.asarray(second.radial), np.asarray(first.radial)
+    )

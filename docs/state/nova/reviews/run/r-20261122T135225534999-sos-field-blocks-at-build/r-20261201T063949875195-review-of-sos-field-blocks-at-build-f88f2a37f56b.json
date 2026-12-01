@@ -1,0 +1,66 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "benchmarks/efit_forward_parity_slice.py::_passive_inclusive_case, benchmarks/efit_*forward_parity_slice.py::_stored_circuit_fields, benchmarks/label_seed_residual_field.py::_persisted_response_cache, benchmarks/axis_seed_census.py::run, benchmarks/constraint_centroid_receipt.py::run, nova/equilibrium/forward_operator.py::build_prescribed_field_responses, nova/equilibrium/forward_operator.py::PrescribedCurrentField.poloidal_field",
+  "completed_at": "2026-12-01T06:56:28.003Z",
+  "dispatched_at": "2026-12-01T06:40:32Z",
+  "findings": [
+    {
+      "file": "benchmarks/efit_forward_parity_slice.py",
+      "line": 2904,
+      "severity": "non-blocking",
+      "text": "_rebuild_field_blocks re-implements the rebuild-and-publish orchestration that benchmarks/mast_response_carrier_warm.py:650 build_field_blocks already owns, and unlike that owner it neither verifies the read-back nor checks the rebuilt blocks cover the carrier's stored target rows, so the two paths can drift."
+    },
+    {
+      "file": "benchmarks/efit_forward_parity_slice.py",
+      "line": 3084,
+      "severity": "non-blocking",
+      "text": "On the cache-miss rebuild the policy receipt reports section_kernel_evaluations_this_shot 0 while the same solve runs the full section pass (405 launches recorded as field_block_kernel_evaluations), so a reader of that field concludes no section kernel ran when one did."
+    },
+    {
+      "file": "benchmarks/label_seed_residual_field.py",
+      "line": 68,
+      "severity": "non-blocking",
+      "text": "The cache-only check subprocess still refuses the pinned carrier/receipt pair before the loader is reached, because docs/figures/plateau-input-attribution/mast-response-carrier.json records the pre-incident sophelio store path, so the new absent-companion tolerance is exercised only with a receipt the test synthesises; the manifest discloses this and folds the store repair to a coordinator step."
+    },
+    {
+      "file": "tests/test_shafranov_field_blocks.py",
+      "line": 357,
+      "severity": "non-blocking",
+      "text": "The assertion rebuild_counter.count == rebuilt_count compares two values both derived from the rebuild's own KernelEvaluations.count (audit sets field_block_kernel_evaluations from local.count and counter.record adds the same count), so it holds while the code is unchanged; the guards that would catch a real regression on this path are :343 the source string, :358 the published flag and :359 the companion file's existence."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/test_shafranov_field_blocks.py:236 fails if _persisted_response_cache raises on an absent companion instead of returning None, and :358-359 fail if the miss arm stops publishing; :357 compares two values derived from one KernelEvaluations.count, so it is the weaker half of that pair.",
+    "evidence": "Repair-gate.log records 8 passed EXIT=0 at 889a21dcc with -rP and its captured stdout carries the 405 / 0 / 405 / 0 counts the fragment quotes, but the after_suite arm ran at 889a21dcc rather than the reviewed head f88f2a37f (docs-only commits, so no code difference was left unmeasured).",
+    "fit": "benchmarks/efit_forward_parity_slice.py:2932 uses the repo-wide unparenthesised except form the project's Python >=3.14 requirement permits (nova/catalog/mast_geometry.py:551 is an existing instance) and no added name carries a plan or version label.",
+    "goal_fidelity": "benchmarks/efit_forward_parity_slice.py:2904 rebuilds the blocks through the same traced owner on a miss and benchmarks/efit_forward_parity_slice.py:2821 now takes them from build_prescribed_field_responses, so the gained commits close the cached-arm failure the prior review recorded.",
+    "reuse": "benchmarks/mast_response_carrier_warm.py:650 build_field_blocks already owns rebuild-and-publish beside a carrier, and _rebuild_field_blocks re-implements that orchestration instead of extending it, though it does reuse write_field_blocks and load_field_blocks as the owners of the store format.",
+    "scope_discipline": "The gained diff edits benchmarks/efit_forward_parity_slice.py and benchmarks/label_seed_residual_field.py, outside the node's four declared write paths, though the prior review folded those paths' scope defect to this node and the fix cannot exist without them."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261201T063949875195-review-of-sos-field-blocks-at-build-f88f2a37f56b",
+  "review_scope": "the four commits gained since the review recorded at 8c464acc: 889a21dcc, 11721f751, 78368e803, f88f2a37f56b6e1f0b3cf5ac4ded63c6c02b0b9c; the earlier review's record at 8c464acc is left in place",
+  "reviewed_base_sha": "8c464acc65d296e07a5d942cdf852543fb96c439",
+  "reviewed_head_sha": "f88f2a37f56b6e1f0b3cf5ac4ded63c6c02b0b9c",
+  "reviewed_run_id": "r-20261122T135225534999-sos-field-blocks-at-build",
+  "scores": {
+    "durability": 16,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 16,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T06:56:51.146524+00:00",
+  "total": 98,
+  "verdicts": {
+    "diff": "Read commit by commit from 8c464acc..f88f2a37f: 889a21dcc adds the miss-rebuild and publish path, the loader tolerance, the producer call in _stored_circuit_fields and 132 lines of tests; 11721f751, 78368e803 and f88f2a37f edit only docs/evidence/fragments/shafranov-observed-side/sos-field-blocks-at-build.html, and the fragment's quoted gate, base and head arm numbers match repair-gate.log, baseline-arm-repair.log and head-arm.log.",
+    "done_when": "The done_when needs a production MAST bank row carrying the blocks under the flux response's cache path, a nonzero build count, a zero second-solve count, and a nonzero count on a changed geometry; tests/test_shafranov_field_blocks.py:344-385 asserts all three on the gained paths and the gate log repair-gate.log records 8 passed, FIELD_BLOCK_BUILD kernel_evaluations=405, FIELD_BLOCK_SECOND_SOLVE this_shot=0 and FIELD_BLOCK_CACHE_HIT counter=0.",
+    "goal": "The node goal is to build the operator-grid radial and vertical field blocks inside the production operator build and measure kernel launches across two solves; the gained commits add benchmarks/efit_forward_parity_slice.py:2904 _rebuild_field_blocks and route the cached arm through it, and benchmarks/label_seed_residual_field.py:82 now tolerates a carrier with no companion, so a cached production arm solves instead of raising.",
+    "manifest": "Read; it records the focused gate at 889a21dcc with -rP and 8 passed EXIT=0, both suite arms over trees extracted at their own revision with identical 7 failure ids and EXIT=2, the 2-failed negative control, and the unpublished pinned carrier companion as disclosed outside scope; each stated result matches the log I read.",
+    "write_paths": "The reviewed node declared nova/equilibrium/forward_operator.py, tests/test_shafranov_field_blocks.py, the evidence fragment and a figures directory; the gained diff also touches benchmarks/efit_forward_parity_slice.py and benchmarks/label_seed_residual_field.py, two benchmark paths outside the declaration that the prior review already folded to this node and that carry the fix's only runtime code."
+  }
+}

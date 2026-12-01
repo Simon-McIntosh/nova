@@ -1,0 +1,57 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T03:33:36.359Z",
+  "dispatched_at": "2026-12-01T03:17:23Z",
+  "findings": [
+    {
+      "anchor": "docs/research/imas-seam-census.html:77",
+      "id": "reasoning-1",
+      "reason": "\u00a73\u2013\u00a76 remain implementable and read this record as their row set, so a node would pursue rows for a module that no longer exists (and 7 phantom module rows) while the census test cannot see it, since the suite scans the live tree and never compares the committed record to a fresh render.",
+      "text": "the record committed with \u00a72's landing carries a module row for nova/imas/magnetics.py classed \"generic reader / stays\" and an importer row naming nova/datachain/magnetic_signals.py, though merge 3c4723ddc deleted both; a regeneration at head differs by 150 lines and reports 3041 files / 76 module rows / 425 rows against the record's 3520 / 83 / 499, so the record \u00a71 says \u00a72\u2013\u00a74 read no longer describes the tree",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "scripts/imas_seam_census.py:106",
+      "id": "done_when-1",
+      "reason": "\u00a72's done-when says the scan over those trees returns no reference to *any* deleted module name, and this landing added a deleted name the scan cannot name, so \u00a72's measure is narrower than the clause it is declared to satisfy.",
+      "text": "`DELETED_MODULE_STEMS` omits `magnetics`, although \u00a72's landing (merge 3c4723ddc) deleted nova/imas/magnetics.py, so neither `--check-deleted` nor `test_a_deleted_module_leaves_no_file_and_no_row` covers it; a surviving `nova.imas.magnetics` reference anywhere in nova/, tests/, scripts/, apps/ or benchmarks/ would pass both the no-reference check and the planted-import negative control",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "7070c95637e1a7b554c7b2e176799c6aa06636b4",
+  "plan_fingerprint": "62bf2675b0b982920b2433ba98b58c82c79592127afca6b25ad76a2a37cba959",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 33,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T031000090248-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "7deaa62dd77876644095170cf85a9ead75970426",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the plan's cited paths resolve at head (`docs/evidence/fragments/one-ids-seam/one-ids-seam-s3.html`, `docs/evidence/fragments/dd-cocos-ingest/flux-function-sign.html` resolving as `.html`), and commit 3c4723ddc exists with the subject the \u00a72 comment claims. (The record's stale row is raised under reasoning, because the anchor itself resolves.)",
+    "done_when": "a finding \u2014 the deletion guard that carries \u00a72's negative control omits one of the modules \u00a72's own landing deleted, so the guard cannot fire for it (scripts/imas_seam_census.py:106).",
+    "evidence_paths": "pass \u2014 the census record, the \u00a72 evidence fragment and its gate logs sit under docs/research/ and docs/evidence/fragments/one-ids-seam/, committed and readable, not on a scratch path.",
+    "naming": "pass \u2014 the added \u00a72 comment and the s2 declaration carry no ticket numbers, plan labels or changelog prose.",
+    "reasoning": "a finding \u2014 \u00a71's declared endpoint is a census record recomputed from the tree, and at the head where \u00a72 is declared done the committed record is not what a regeneration produces: it states 3520 files / 83 module rows / 499 rows where a fresh scan yields 3041 / 76 / 425, and it classes `nova/imas/magnetics.py`, deleted by the very merge that landed \u00a72, as \"generic reader / stays\" (docs/research/imas-seam-census.html:34,77).",
+    "single_goal": "pass \u2014 \u00a72 still carries the single deliverable of deleting the unreached modules, and moving it to done closes a single verdict.",
+    "wiring": "pass \u2014 \u00a72's section record links one-ids-seam#s1 and `plan-section-depends-on` carries s2:[one-ids-seam#s1], so the declared wait on the census is visible in both places; declaring s2 done is consistent with s1 done."
+  },
+  "section_digests": {
+    "_document": "0c524630b677316d833279ad27e39a6846deb62bba9bed020f2128b884a220ea",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "00905fa1fb02dba8f9c83a6b37931e56d516bdd3107dc5c83382e2b4ed4c0aa4",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "5b4d2be10d641ffdd88dc46fa63d75df4667216ce451a804eca612520f282086",
+    "s6": "c39d077d65f73eb7e3c8fc34f81b587e78414e5983a2942b9bc16b466d797688",
+    "s7": "953227931f58fcac68dba80d7a089238e98ad7483629eed3a39e52c94effb2fa",
+    "s8": "4f7e6e56c3f8b4d102529bf1b3e9dec57c64293b766e0760bcc4312757a04b1b",
+    "s9": "de8fc0dbb84d65e02cc3d6c128567bc5dbae00e7990accb68ecc1f158a6c14d3"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T03:33:48.198081+00:00",
+  "total": null
+}

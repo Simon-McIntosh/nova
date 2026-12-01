@@ -1,0 +1,292 @@
+<section id="icm-west-input-audit-source">
+<h3>Where the WEST 57410 source field comes from, and where it does not</h3>
+<p>The measurement comparison scores a modelled probe field against 55 measured
+  poloidal probe readings at 32.000663 s, the vacuum sample of pulse 57410. The
+  modelled field is below the measurement by a free-gain factor of 0.685 in the
+  air arm and 0.586 in the iron arm, which has been read as a modelled source
+  field 1.5 to 1.7 times too strong. This node checks the three inputs that could carry
+  such a factor: the synthesised coil circuits, the grafted iron geometry and
+  the iron B-H table. It changes no curated file, no machine description, no
+  tolerance and no solver; every correction examined here is a scratch arm.</p>
+<table>
+  <thead><tr><th>input</th><th>finding</th><th>effect on the probe fit</th></tr></thead>
+  <tbody>
+    <tr><td>coil circuits</td><td>absent from the pulse; the field is built from coil current times turns, and every turns, current, sign and rectangle agrees with an independent copy</td><td>none: no circuit grouping can scale the field</td></tr>
+    <tr><td>coil geometry census</td><td>each coil's filament census spans 5/6 of the declared rectangle in both dimensions</td><td>restoring the declared extents worsens the fit</td></tr>
+    <tr><td>passive plate currents</td><td>three loops, 0.67 to 2.28 kA, in the pulse and upstream</td><td>1.03 mT rms (3.9 % of the model); 2.8 % of the residual</td></tr>
+    <tr><td>magnetics</td><td>all 110 probes are bit-identical to the archive; all 17 flux loops are multiplied by exactly &minus;1</td><td>score-invariant under an offset-and-gain fit</td></tr>
+    <tr><td>iron geometry</td><td>six descriptions in the workspace, one outline, no independent source</td><td>uncheckable</td></tr>
+    <tr><td>B-H table</td><td>WEST yoke characteristic from CEA FEEQS.M; measurement status unrecorded</td><td>measured at &plusmn;50 % below</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section id="icm-west-input-audit-circuits">
+<h3>The synthesised circuits never reach the field: the pulse carries no circuit at all</h3>
+<p>The usual way a source field goes wrong by a factor of one-and-a-half is
+  wiring: two coils treated as series when the machine drives them in parallel,
+  so each carries twice the current it should. That is checked directly. In
+  pulse 57410's <code>pf_active</code> at DD 4.1.0 there are <strong>zero
+  circuit entries and zero supplies</strong>; the upstream DD 3.42.0 archive has
+  the same zero. The 11-circuit topology that
+  <code>west-topology.yaml</code> describes &mdash; nine independently supplied
+  main PF coils and the two divertor pairs each wired as four coils in series on one
+  supply &mdash; exists only in the machine description
+  <code>tests/data/imas/WEST/machine/dd4-1-0</code>, as 11 circuits and 11
+  supplies. It is never read by the measurement.</p>
+<p>The measurement builds its field from <code>coil.current</code> times
+  <code>element.turns_with_sign</code> and nothing else: each PF section becomes
+  a 6 &times; 6 filament grid carrying current times turns, and the current in
+  each filament is current times turns divided by the 36 grid cells. No circuit
+  identity, no supply, no series or parallel grouping and no passive structure
+  enters the model. So no mistake in the circuit synthesis can multiply a coil
+  current, whatever the circuit file says.</p>
+<p>The remaining inputs inside that path are checked against an independent
+  copy and agree exactly:</p>
+<table>
+  <thead><tr><th>check</th><th>result</th></tr></thead>
+  <tbody>
+    <tr><td>turns per coil against the filament census that generated the operator</td><td>no mismatches (17 of 17)</td></tr>
+    <tr><td>largest coil current difference, curated 4.1.0 against upstream 3.42.0</td><td>0.0 A</td></tr>
+    <tr><td>rectangle centre and extent, pulse against machine description and against the 62751 descriptor</td><td>identical for all 17 coils</td></tr>
+  </tbody>
+</table>
+<p>The central solenoid carries 29 231.75 A per turn through 195 turns, so the
+  unit is amperes per turn and the model multiplies by turns exactly once;
+  reading the stored current as ampere-turns would multiply it by 195, not by
+  1.5. The plasma current at the sample is 0.0 A, so no plasma term, no sign
+  convention on a plasma contribution and no plasma COCOS can carry the factor.
+  A coil-sign error is excluded by the same check that excludes a strength
+  error: the probes and the model agree in sign at 47 of 55 probes with a
+  positive correlation of 0.891, and no single-coil flip produces a gain near 1
+  with a small misfit: the fitted gain stays between 0.52 and 0.71 for sixteen
+  of the seventeen flips, and flipping the central solenoid inverts it
+  (&minus;0.36) while making the fit worse. Nine of the seventeen single-coil
+  flips make the fit worse; as built the residual is 9.0646 mT and flipping the
+  central solenoid takes it to 11.98 mT.
+  The seven that improve it do so by at most 0.36 mT (9.0646 to 8.708 mT) and
+  they are the divertor coils, which matches the divertor-localised residual
+  structure rather than a wiring error: a gain near 1 with a small misfit is
+  never reached by any sign assignment tried.</p>
+</section>
+
+<section id="icm-west-input-audit-magnetics">
+<h3>One hard curation defect, and it does not move the score</h3>
+<p>The curated <code>magnetics</code> IDS is internally inconsistent. At the
+  matched sample its 110 probes are <strong>bit-identical</strong> to the
+  upstream archive (largest absolute difference exactly 0.0 T), while all 17
+  flux loops are the upstream values multiplied by <strong>exactly &minus;1</strong>
+  (largest absolute difference 17.34 Wb). The probe family therefore carries the
+  upstream sign and the loop family the opposite one.</p>
+<table>
+  <thead><tr><th>quantity</th><th>value</th></tr></thead>
+  <tbody>
+    <tr><td>probe correlation with the modelled field</td><td>+0.891</td></tr>
+    <tr><td>loop correlation with the modelled flux, as curated (curated sign)</td><td>&minus;0.531</td></tr>
+    <tr><td>loop correlation with the modelled flux, at the archive sign</td><td>+0.531</td></tr>
+    <tr><td>loop fitted gain, as curated</td><td>&minus;0.2377</td></tr>
+    <tr><td>loop fitted gain, at the archive sign</td><td>+0.2375</td></tr>
+  </tbody>
+</table>
+<p>The flip changes the plausible COCOS reading of the flux loops and nothing
+  else: because every arm is scored with a fitted offset and gain, multiplying
+  the measured loops by &minus;1 is absorbed by the fitted gain (its sign flips
+  and its magnitude moves by 1e-3), and the loop residual RMS is unchanged. It
+  cannot produce the probe misfit. The defect is named, not repaired: the repair
+  is a separate node in imas-efit, <code>icm-west-magnetics-cocos</code>, which
+  must re-derive the loop sign in the DD 3.42.0 to 4.1.0 conversion and republish
+  the curated pulse.</p>
+</section>
+
+<section id="icm-west-input-audit-passive">
+<h3>The stabilising plate currents are in the data and are too small to carry the misfit</h3>
+<p>The pulse does carry <code>pf_passive</code> currents, and unlike the circuits
+  they are not absent: three loops, matched exactly by the upstream archive, at
+  the sample.</p>
+<table>
+  <thead><tr><th>loop</th><th>position (R, Z) [m]</th><th>current [A]</th></tr></thead>
+  <tbody>
+    <tr><td>Upper stabilizing plate</td><td>2.3485, +0.8711</td><td>2277.86</td></tr>
+    <tr><td>Lower stabilizing plate in</td><td>2.5483, &minus;0.7034</td><td>682.36</td></tr>
+    <tr><td>Lower stabilizing plate out</td><td>2.6468, &minus;0.7034</td><td>673.28</td></tr>
+  </tbody>
+</table>
+<p>One filament per loop is the most the stored geometry supports:
+  <code>geometry_type</code> is &minus;999999999 and the outline collapses to a
+  single point, so there is no plate section to distribute the current over.
+  Treated as three line currents at those positions their field at the probes is
+  1.029 mT rms, 3.9 % of the modelled field rms, and a free-gain joint fit puts the
+  passive gain at &minus;0.297 with a residual RMS that moves from 9.0646 to 9.0598 mT
+  &mdash; a change of 0.005 mT. Projected onto the air residual the passive field
+  explains 2.8 % of its variance. The plates are excluded as the source, and the
+  single-point geometry means their true effect is bounded, not measured: a
+  distributed plate current would be larger, but the stored geometry does not say
+  by how much.</p>
+</section>
+
+<section id="icm-west-input-audit-census">
+<h3>The census is 5/6 of the declared coil section, and undoing it makes the fit worse</h3>
+<p>Every coil's filament census spans exactly 5/6 of the rectangle its coil
+  declares, in both width and depth, at 17 of 17 coils (ratio 1.2000). The
+  census is a centroid grid subdivided in six, so its outer centroids sit one
+  half-cell inside the rectangle on each side. This is a uniform 1/6 shortfall in
+  each dimension, not a change of shape or position: the census coil centres
+  coincide with the declared centres to 0.000000 m.</p>
+<p>Restoring the declared extents &mdash; spreading the filaments over the full
+  rectangle &mdash; is the obvious candidate for a field that is 1.5 times too
+  strong, and it does the opposite. Spreading each coil's current over the larger
+  section moves the probe residual RMS from 9.0646 to <strong>10.1373 mT</strong>
+  and the correlation from 0.891 to 0.861. The census as built fits the
+  measurement better than the declared rectangle does, so the 5/6 is not the
+  source of the excess and correcting it would make the attribution worse.</p>
+</section>
+
+<section id="icm-west-input-audit-shape">
+<h3>The excess is not one coefficient: it is a shape the model gets wrong</h3>
+<p>The reported 1.5 to 1.7 factor is the reciprocal of the fitted gains
+  (1/0.6847 = 1.460 and 1/0.5856 = 1.708), and a single free gain is not a
+  description of this misfit. Holding the model as built the residual RMS is
+  13.26 mT; a free offset alone leaves 19.96 mT, which is the measurement's own
+  RMS, so the model explains the large-scale structure well; a free gain takes it
+  to 9.06 mT. What remains is structured by position:</p>
+<ul>
+  <li>the central solenoid contributes most of the modelled field at 53 of 55
+    probes, between 23 and 71 mT;</li>
+  <li>the fit is worse below the midplane than above it: residual RMS 15.17 mT
+    for the lower probes against 10.94 mT for the upper ones;</li>
+  <li>the bottom divertor probes (33&ndash;40) are modelled at about +30 mT where
+    the measurement is about &minus;7.3 mT, and the top divertor probes
+    (14&ndash;21) show the reverse gradient;</li>
+  <li>fitted per radial band, the gains are 0.756 (inner, R &lt; 2.0 m), 0.421
+    (mid, 2.0 to 2.6 m) and 0.929 (outer, R &gt;= 2.6 m);</li>
+  <li>a free gain per coil requires coefficients from &minus;26 to +86 to reach a
+    2.2 mT residual, which is overfitting 17 numbers to 55 readings, not a
+    diagnosis.</li>
+</ul>
+<p>So no single coil, circuit, turn count or unit factor is the source: a
+  one-parameter correction leaves a residual whose sign structure follows the
+  divertor geometry rather than the currents. The iron arm makes it worse rather
+  than better (below), which is the opposite of what a stronger iron
+  magnetisation would do to a purely under-modelled source.</p>
+<figure>
+  <img src="/nova/figures/iron-core-magnetisation/icm-west-input-audit/probe-fit.svg"
+       alt="Modelled against measured probe field for the air and iron arms, and residual against probe height">
+  <figcaption>The measured field against the modelled field at the 55 poloidal
+    probes (left) and each probe's residual against its height (right), for the
+    air arm (filled) and the iron arm (open). The air arm scatters about the
+    identity line with a slope near 0.685; the iron arm moves the lower probes
+    further from the measurement while some upper probes move slightly toward it.
+    Common calibration from the air arm; scale is millitesla.</figcaption>
+</figure>
+</section>
+
+<section id="icm-west-input-audit-iron-geometry">
+<h3>The iron geometry has one outline in this workspace and no independent source to compare it with</h3>
+<p>The 57410 comparison uses the iron core of the WEST 63159 run 4 machine
+  description, grafted into the curated pulse. Six iron descriptions are present
+  and every pair of them is identical, not merely similar:</p>
+<table>
+  <thead><tr><th>description</th><th>segments</th><th>poloidal area [m&sup2;]</th><th>largest outline difference against the curated 57410 core [m]</th></tr></thead>
+  <tbody>
+    <tr><td>57410 curated</td><td>6</td><td>10.0967</td><td>0.0</td></tr>
+    <tr><td>57410 source copy (DD 3.42.0)</td><td>6</td><td>10.0967</td><td>0.0</td></tr>
+    <tr><td>63159 curated</td><td>6</td><td>10.0967</td><td>0.0</td></tr>
+    <tr><td>63159 source copy (DD 3.42.0)</td><td>6</td><td>10.0967</td><td>0.0</td></tr>
+    <tr><td>62751 curated</td><td>6</td><td>10.0967</td><td>0.0</td></tr>
+    <tr><td>62751 source copy (DD 3.42.0)</td><td>6</td><td>10.0967</td><td>0.0</td></tr>
+  </tbody>
+</table>
+<p>The six sections and their spans are the central column (R 0.05&ndash;0.664 m,
+  Z &plusmn;0.874 m), two inner arms (R 0.05&ndash;1.03 m, Z 0.877&ndash;2.400 m
+  and its mirror), two outer yokes (R 0.05&ndash;4.984 m, Z 2.402&ndash;3.602 m
+  and its mirror) and the return limb (R 4.7965&ndash;4.984 m, Z
+  &plusmn;2.4003 m). No independent WEST iron description &mdash; a CAD
+  section, a FEEQS.M or CREATE-NL model, or a measured outline &mdash; is
+  present in this workspace or in the curated data. The geometry is therefore
+  <strong>uncheckable against an independent source here</strong>: the graft
+  does not change the outline relative to its own source, and the only
+  comparison available is between copies that already agree. Naming that as a
+  gap is the honest result; it is not evidence that the outline is right.</p>
+</section>
+
+<section id="icm-west-input-audit-material">
+<h3>The B-H table is the WEST yoke characteristic from CEA FEEQS.M, and the fit is insensitive to it</h3>
+<p><code>CEDRES_28points.txt</code> is the WEST iron yoke magnetisation
+  characteristic supplied with CEA's FEEQS.M equilibrium code. The curated table
+  carries 25 rows from 0 to 6.0 T: relative permeability 215.1 at zero field,
+  rising to a peak of 1692.4 at 1.0 T, then falling through 1522.0 at 1.2 T,
+  489.1 at 1.52 T and 1.52 at 6.0 T, with H strictly increasing. The source
+  curve has 28 points; the curated copy drops the top row (100 T, relative
+  permeability 1.02), which the modelled field never approaches. The curation
+  record does not state that the curve is measured, and no measurement
+  provenance is recorded with it.</p>
+<p>The sensitivity arm rescales the characteristic and re-solves the same iron
+  region, on the same persisted interaction operator, with the same probes,
+  loops and air-arm calibration. The nominal row reproduces the iron arm of the
+  measurement comparison (17.510 mT iron contribution, 18.108 mT raw, 14.983 mT
+  under the common calibration, own gain 0.5856) in 18 iterations on titan.</p>
+<p>The literal ask &mdash; rescale the permeability in the linear region by
+  &plusmn;50 % &mdash; splits into two answers, because only one of the two signs
+  describes a possible material. Lowering the low-field permeability by half
+  while the field stays continuous at the 1.2 T bound steps the implied H
+  downward there and makes dB/dH negative, so the characteristic is not
+  single-valued and the magnetisation law refuses it; raising it by half is
+  representable and solves, and moves the probe fit by 0.0001 mT because the
+  iron's operating point sits above the rescaled branch. Reaching &plusmn;50 %
+  in the form that does describe a material &mdash; scaling the susceptibility,
+  or the field axis that places the knee &mdash; moves the fit by up to
+  4.43 mT.</p>
+<table>
+  <thead><tr><th>rescale</th><th>solvable</th><th>iron contribution RMS [mT]</th><th>raw probe RMS [mT]</th><th>common-calibrated probe RMS [mT]</th><th>own gain</th></tr></thead>
+  <tbody>
+    <tr><td>nominal table</td><td>yes</td><td>17.510</td><td>18.108</td><td>14.983</td><td>0.5856</td></tr>
+    <tr><td>linear branch &times; 0.5</td><td>no: implied H falls at 1.2 T</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+    <tr><td>linear branch &times; 1.5</td><td>yes</td><td>17.510</td><td>18.107</td><td>14.983</td><td>0.5857</td></tr>
+    <tr><td>relative permeability &times; 0.5</td><td>no: falls below 1 at 6 T</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+    <tr><td>relative permeability &times; 1.5</td><td>yes</td><td>19.927</td><td>23.093</td><td>16.137</td><td>0.4420</td></tr>
+    <tr><td>susceptibility &times; 0.5</td><td>yes</td><td>17.407</td><td>16.525</td><td>15.007</td><td>0.7063</td></tr>
+    <tr><td>susceptibility &times; 1.5</td><td>yes</td><td>18.444</td><td>20.169</td><td>15.413</td><td>0.5081</td></tr>
+    <tr><td>field axis &times; 0.5</td><td>yes</td><td>8.183</td><td>12.445</td><td>10.551</td><td>0.7602</td></tr>
+    <tr><td>field axis &times; 1.5</td><td>yes</td><td>23.989</td><td>23.917</td><td>18.704</td><td>0.3938</td></tr>
+  </tbody>
+</table>
+<p>The probe fit is therefore insensitive to the shape of the low-field branch
+  and strongly sensitive to where the knee sits: moving the field axis by half
+  cuts the iron's contribution from 17.51 to 8.18 mT and improves the
+  common-calibrated probe RMS from 14.98 to 10.55 mT, still short of the air
+  arm's 9.06 mT. That is the one table change that materially improves the iron
+  arm, and it does not reverse the air preference. Taken with the shape finding
+  above, the iron arm's excess is more plausibly a weaker iron response than a
+  stronger one &mdash; but the table as curated is the one the machine
+  description ships, so this is a sensitivity, not a correction, and the fix to
+  it would belong to a CEA-sourced table change, not to this node.</p>
+</section>
+
+<section id="icm-west-input-audit-rescore">
+<h3>Re-score: the air preference survives every correction examined</h3>
+<p>No input examined here corrects the source field in either arm, so there is
+  no corrected source to re-score against in the sense of a changed model. What
+  can be reported is that each candidate correction was run as a scratch arm or
+  bounded, and none closes the gap between the arms:</p>
+<table>
+  <thead><tr><th>arm</th><th>probe residual RMS [mT]</th><th>calibration</th></tr></thead>
+  <tbody>
+    <tr><td>air, free gain</td><td>9.0646</td><td>gain 0.6847, offset &minus;3.680 mT</td></tr>
+    <tr><td>air, with the plate currents as a free second term</td><td>9.0598</td><td>air gain 0.6824, plate gain &minus;0.2969</td></tr>
+    <tr><td>air, with the declared coil extents restored</td><td>9.0646 becomes 10.1373</td><td>free gain</td></tr>
+    <tr><td>axisymmetric iron arm, common calibration</td><td>14.9832</td><td>air-arm calibration, iron own gain 0.5856</td></tr>
+    <tr><td>limb-corrected iron arm, common calibration</td><td>14.91</td><td>as measured by the comparison node</td></tr>
+    <tr><td>iron arm with the B-H field axis halved, common calibration</td><td>10.551</td><td>the most favourable table rescale tried, gain 0.7602</td></tr>
+  </tbody>
+</table>
+<p>The air arm is better than the iron arm by 5.9 mT of probe RMS under the
+  common calibration, and neither the plate currents (0.005 mT), the coil
+  section (worse by 1.07 mT) nor any B-H rescale tried reverses that ordering.
+  The best iron arm available from the material alone is the halved field axis
+  at 10.55 mT, still 1.49 mT behind air; the plausibly softer iron that this
+  implies is the single largest lever found in the iron arm, and it is a
+  sensitivity rather than a correction because no source says the table's
+  field axis is wrong. The air preference stands on this evidence, and the
+  misfit in both arms is a spatial 1.5 to 1.7 strength deficit in the coil
+  field that no input defect found here supplies.</p>
+</section>

@@ -88,11 +88,12 @@
   <code>icm-west-linear-h200</code> node measured, not rebuilt. The uniform
   80 mm operator carries 827 MB, 1695 cells and 10 170 unknowns at 1.910e-4
   above the demagnetisation bound; the uniform 40 mm operator carries 12.7 GB,
-  6632 cells and 39 792 unknowns at 1.510e-5. The solve is CPU: the 40 mm
-  operator's dense factor did not converge inside either available route in
-  this node's window (see the <em>40 mm arm</em> section), so the reported arms
-  are the 80 mm mesh, whose field sensitivity against 40 mm is the 1.17 % at
-  +4 m that <code>icm-west-linear-h200</code> measured.</p>
+  6632 cells and 39 792 unknowns at 1.510e-5. The reported arms are the 40 mm
+  mesh, solved on the H200 reservation (job 1351274, 16.3 s to load the
+  operator and 210.6 s to converge in 18 corrections), with the 80 mm mesh
+  beside it as the sensitivity check: the air arm is identical on both meshes
+  by construction, and the iron arm's common-calibrated probe residual moves
+  0.0147 % between them.</p>
 </section>
 
 <section id="icm-measurement-validation-residuals">
@@ -107,34 +108,38 @@
   <thead><tr><th>arm</th><th>raw</th><th>common (air-fitted)</th><th>own</th><th>own gain</th></tr></thead>
   <tbody>
     <tr><td><code>air</code></td><td>13.2646</td><td>9.06458</td><td>9.06458</td><td>0.68466</td></tr>
-    <tr><td><code>iron</code></td><td>18.1080</td><td>14.9832</td><td>14.8008</td><td>0.58564</td></tr>
-    <tr><td><code>limbs</code></td><td>17.9410</td><td>14.9031</td><td>14.7488</td><td>0.59326</td></tr>
+    <tr><td><code>iron</code></td><td>18.1088</td><td>14.9853</td><td>14.8029</td><td>0.58561</td></tr>
+    <tr><td><code>limbs</code></td><td>17.9421</td><td>14.9052</td><td>14.7509</td><td>0.59322</td></tr>
   </tbody>
 </table>
 <p>The common calibration is offset &minus;3.67969e-3 T, gain 0.684657. The
   measured field has an RMS of 20.0 mT, so the air arm's 9.06 mT is 45 % of the
   signal and the iron arms' 14.9 mT is 74 % of it. The preference is
-  <code>air</code> over <code>limbs</code> by 5.84 mT (a factor 1.64) and over
-  <code>iron</code> by 5.92 mT. The limb correction itself moves the
+  <code>air</code> over <code>limbs</code> by 5.841 mT (a factor 1.64) and over
+  <code>iron</code> by 5.921 mT. The limb correction itself moves the
   axisymmetric arm 0.08 mT toward the data in common RMS (0.54 %) and 0.17 mT
   raw, so the limbs move in the right direction and are far smaller than the
   air-to-iron gap.</p>
 
 <h4>The preference vanishes when the probe positions are permuted</h4>
 <p>Two hundred derangements of the pairing between model position and measured
-  value give the null for the difference in RMS between two arms. For
-  <code>air</code> minus <code>limbs</code> the null reads +1.276e-3 mT with
-  standard deviation 1.109e-3, minimum &minus;0.821e-3 and maximum
-  +3.568e-3; the observed difference, &minus;5.838 mT, lies outside the whole
-  null. For <code>air</code> minus <code>iron</code>, observed &minus;5.919 mT
-  against a null of +1.190e-3 &plusmn; 1.125e-3 (range &minus;0.928 to
-  +3.521e-3). For <code>limbs</code> minus <code>iron</code> the observed
-  +0.0802e-3 mT sits inside its null (0.08595e-3 &plusmn; 1.877e-5), so the
-  limb correction's advantage over the axisymmetric arm is not resolvable at
-  this sample. The plan's control is therefore satisfied: with the pairing
-  broken the preference collapses to the null's near-zero value, so the
-  advantage the real positions carry comes from the probes' geometry and not
-  from the number of channels or their spread.</p>
+  value give the null for the difference in RMS between two arms, and this is the
+  count the receipt records (<code>"permutations": 200</code> at the 40 mm arm;
+  the earlier 80 mm run drew twenty). For <code>air</code> minus
+  <code>limbs</code> the null reads +1.646e-3 mT with standard deviation
+  1.184e-3, minimum &minus;0.980e-3 and maximum +4.828e-3; the observed
+  difference, &minus;5.841 mT, lies outside the whole null. For
+  <code>air</code> minus <code>iron</code>, observed &minus;5.921 mT against a
+  null of +1.564e-3 &plusmn; 1.199e-3 (range &minus;1.084e-3 to +4.782e-3). For
+  <code>limbs</code> minus <code>iron</code> the observed +0.0801e-3 mT sits
+  inside its null (0.0820e-3 &plusmn; 0.0177e-3), so the limb correction's
+  advantage over the axisymmetric arm is not resolvable at this sample. The
+  plan's control is therefore satisfied: with the pairing broken the preference
+  collapses to the null's near-zero value, so the advantage the real positions
+  carry comes from the probes' geometry and not from the number of channels or
+  their spread. The twenty-draw 80 mm run gave the same verdict with a wider
+  null (+1.276e-3 &plusmn; 1.109e-3, maximum +3.568e-3), which is why the
+  200-draw arm is the one quoted.</p>
 
 <h4>The flux loops cannot arbitrate: their level is arbitrary and their
   radial trend opposes the model</h4>
@@ -143,8 +148,8 @@
   <thead><tr><th>arm</th><th>raw</th><th>common (air-fitted)</th><th>own</th><th>own gain</th><th>one constant only</th></tr></thead>
   <tbody>
     <tr><td><code>air</code></td><td>5.71734</td><td>0.105599</td><td>0.105599</td><td>&minus;0.23772</td><td>0.360332</td></tr>
-    <tr><td><code>iron</code></td><td>1.22108</td><td>1.08504</td><td>0.082326</td><td>&minus;0.32106</td><td>0.393638</td></tr>
-    <tr><td><code>limbs</code></td><td>1.21599</td><td>1.08615</td><td>0.083174</td><td>&minus;0.32096</td><td>0.390872</td></tr>
+    <tr><td><code>iron</code></td><td>1.22066</td><td>1.08514</td><td>0.082318</td><td>&minus;0.32113</td><td>0.393599</td></tr>
+    <tr><td><code>limbs</code></td><td>1.21558</td><td>1.08625</td><td>0.083166</td><td>&minus;0.32104</td><td>0.390836</td></tr>
   </tbody>
 </table>
 <p>Three facts say the loop set does not discriminate. The air arm's raw 5.72 Wb
@@ -185,12 +190,12 @@
 <table>
   <thead><tr><th>quantity</th><th>value</th></tr></thead>
   <tbody>
-    <tr><td>sector-to-smeared ratio at the 55 probes</td><td>1.0768</td></tr>
-    <tr><td>sector-to-smeared ratio at the 17 loops (toroidal average of B<sub>Z</sub> integrated to the loop radius)</td><td>1.052</td></tr>
+    <tr><td>sector-to-smeared ratio at the 55 probes</td><td>1.0768 (1.0768 at 80 mm)</td></tr>
+    <tr><td>sector-to-smeared ratio at the 17 loops (toroidal average of B<sub>Z</sub> integrated to the loop radius)</td><td>1.0519 (1.052 at 80 mm)</td></tr>
     <tr><td>bricks in the sector</td><td>4608 (12 x 8 x 48 at 0.10 m)</td></tr>
-    <tr><td>limb cells the sector replaces</td><td>180</td></tr>
-    <tr><td>largest discrete-limb probe field</td><td>5.51981 mT</td></tr>
-    <tr><td>largest smeared-limb probe field</td><td>5.09143 mT</td></tr>
+    <tr><td>limb cells the sector replaces</td><td>720 (180 at 80 mm)</td></tr>
+    <tr><td>largest discrete-limb probe field</td><td>5.51965 mT</td></tr>
+    <tr><td>largest smeared-limb probe field</td><td>5.09182 mT</td></tr>
   </tbody>
 </table>
 <p>The same ratio caught the fill omission. Without the fill the ratio read
@@ -202,22 +207,34 @@
 </section>
 
 <section id="icm-measurement-validation-40mm">
-<h3>The 40 mm arm never reached a solve</h3>
-<p>The 40 mm operator is the mesh the basis decision accepted (1.510e-5 above
-  the demagnetisation bound against 1.910e-4 at 80 mm), and the reported arms
-  are 80 mm because every 40 mm route failed inside this node's window:</p>
+<h3>The 40 mm arm is the reported one, and the 80 mm arm confirms it</h3>
+<p>The 40 mm operator is the mesh the basis decision accepted (1.510e-5 above the
+  demagnetisation bound against 1.910e-4 at 80 mm) and it carries 12.7 GB. It
+  solved on the H200 reservation, job 1351274, at head: 6632 cells and 39 792
+  unknowns, 18 corrections, <code>EXIT=0</code>, 16.3 s to load the operator and
+  210.6 s to solve. The air arm reads 9.06458 mT common-calibrated on both
+  meshes because it carries no iron, and that is the one column the two arms
+  must share.</p>
 <table>
-  <thead><tr><th>route</th><th>job</th><th>outcome</th></tr></thead>
+  <thead><tr><th>arm</th><th>probe, 40 mm</th><th>probe, 80 mm</th><th>loop, 40 mm</th><th>loop, 80 mm</th></tr></thead>
   <tbody>
-    <tr><td>H200, betelgeuse reservation</td><td>1351274</td><td>submitted 15:48; PENDING on Priority for the whole window, with the node's AllocTRES reading gres/gpu = 8 of 8 held by other jobs</td></tr>
-    <tr><td>CPU, all_debug, 8 cores, 110 GB</td><td>1351332</td><td>TIMEOUT at 00:59:00 before the material solve returned, so no 39 792-unknown state exists to post-process</td></tr>
-    <tr><td>titan (P100, 16 GB)</td><td>none</td><td>not attempted: the 40 mm dense factor's 50.7 GB live peak cannot fit 16 GB of device memory</td></tr>
+    <tr><td><code>air</code></td><td>9.06458</td><td>9.06458</td><td>0.105599</td><td>0.105599</td></tr>
+    <tr><td><code>iron</code></td><td>14.9853</td><td>14.9832</td><td>1.08514</td><td>1.08504</td></tr>
+    <tr><td><code>limbs</code></td><td>14.9052</td><td>14.9031</td><td>1.08625</td><td>1.08615</td></tr>
   </tbody>
 </table>
-<p>No number here is a 40 mm number. The mesh sensitivity of the reported arms is
-  the 1.17 % at +4 m that <code>icm-west-linear-h200</code> measured between
-  uniform 80 mm and uniform 40 mm, which is smaller than the air-to-iron gap it
-  would adjudicate.</p>
+<p>The two meshes agree to 0.0147 % on the probe comparison, so the ranking below
+  is a property of the model and the measurement, not of the mesh. The 80 mm arm
+  is kept because it was the first to converge and it is the sensitivity check
+  the plan's clause 1 asks for.</p>
+<p>Two routes to the 40 mm state did not serve it and are recorded so the
+  allocation is not mistaken for an easy one. The CPU route, job 1351332 on
+  <code>all_debug</code> with 8 cores and 110 GB, timed out at 00:59:00 before
+  the material solve returned. titan was never attempted: the 40 mm dense
+  factor's 50.7 GB live peak cannot fit 16 GB of device memory. The H200 job
+  also spent its first two hours PENDING on <code>Priority</code> while the
+  node's <code>AllocTRES</code> read <code>gres/gpu = 8</code> of 8 held by other
+  jobs; it started when a card freed.</p>
 </section>
 
 <section id="icm-measurement-validation-limits">
@@ -231,7 +248,19 @@
   distinguish the machine description from the iron model's formulation. The
   record states that limit rather than attributing the residual to either.</p>
 <p>This node changes no production solver, law or machine description. Its one
-  correction is to the measurement harness, which had solved the iron without
-  the outline's toroidal fill and demagnetising factor; the reciprocal ratio of
-  the brick sector is what caught it, and the harness now supplies both.</p>
+  correction to the physics path is in the measurement harness, which had solved
+  the iron without the outline's toroidal fill and demagnetising factor; the
+  reciprocal ratio of the brick sector is what caught it, and the harness now
+  supplies both. The harness was also brought onto the owners it had copied: the
+  brick sector and its overlap-weighted sampling are one implementation in
+  <code>scripts/iron_discrete_limbs/bricks.py</code>, shared with the
+  discrete-limb measurement, and the toroidal average is
+  <code>nova.biot.toroidalaverage.average_toroidal_field</code>.</p>
+<p>Both receipts are re-scoreable offline through
+  <code>python -m scripts.west_measurement_validation.analyse --receipt
+  &lt;path&gt;</code>, which judges a receipt by the model values it carries
+  rather than by its phase label: the 40 mm receipt's <code>phase</code> field
+  reads <em>reading</em> because the job that wrote it scored after its last
+  phase update, and a re-score of it reproduces the table above exactly, line
+  for line with the job's own <code>SCORES</code> output.</p>
 </section>

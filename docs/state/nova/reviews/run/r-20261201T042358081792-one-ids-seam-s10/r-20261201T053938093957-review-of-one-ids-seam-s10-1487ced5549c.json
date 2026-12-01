@@ -21,6 +21,12 @@
       "recorded_at": "2026-12-01T06:13:32.458732+00:00",
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261201T042358081792-one-ids-seam-s10"
+    },
+    "2": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-01T06:13:32.458732+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261201T042358081792-one-ids-seam-s10"
     }
   },
   "findings": [

@@ -25,7 +25,30 @@
   "plan_slug": "one-ids-seam",
   "plan_version": 44,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "a99c664960597f61e53eea47d13c40dd162e0938",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "Plan v49: \u00a711 resolves the contradiction from its evidence. The solenoid is written as the DD coil current with the feed relation in provenance, so it reads equal under that relation. The p6 columns, whose turn counts are unset in the source, read as absent under \u00a79's rule, and the record names why.",
+      "reason": "",
+      "when": "2026-12-01T11:00:17.009525+00:00"
+    }
+  ],
+  "responses": {
+    "reasoning-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "a99c664960597f61e53eea47d13c40dd162e0938",
+      "commit_basis": "edit",
+      "note": "Plan v49: \u00a711 resolves the contradiction from its evidence. The solenoid is written as the DD coil current with the feed relation in provenance, so it reads equal under that relation. The p6 columns, whose turn counts are unset in the source, read as absent under \u00a79's rule, and the record names why.",
+      "reason": "",
+      "when": "2026-12-01T11:00:17.009525+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T054237450792-plan-review-of-one-ids-seam.json",
   "review_run_id": "r-20261201T054237450792-plan-review-of-one-ids-seam",
   "reviewed_blob_sha": "10122a31b5a961b65aee8019cd30b9d2aed79e27",
   "rubric": "content",

@@ -162,7 +162,9 @@ def test_second_solve_evaluates_no_kernel() -> None:
     np.testing.assert_array_equal(
         np.asarray(second.vertical), np.asarray(first.vertical)
     )
-    np.testing.assert_array_equal(np.asarray(first.radial), radial @ first_policy.current)
+    np.testing.assert_array_equal(
+        np.asarray(first.radial), radial @ first_policy.current
+    )
 
 
 def test_field_blocks_round_trip_through_the_carrier_store(tmp_path) -> None:
@@ -180,7 +182,7 @@ def test_field_blocks_round_trip_through_the_carrier_store(tmp_path) -> None:
     assert path == field_block_path(carrier)
     assert path.exists()
     read_radial, read_vertical, metadata = load_field_blocks(
-        carrier, response_shape=radial.shape
+        carrier, response_shape=radial.shape, circuit_count=radial.shape[1]
     )
     np.testing.assert_array_equal(read_radial, radial)
     np.testing.assert_array_equal(read_vertical, vertical)
@@ -214,6 +216,13 @@ def test_production_row_carries_field_blocks_through_two_solves() -> None:
     assert policy["field_block_kernel_evaluations"] > 0
     assert policy["field_block_kernel_evaluations_this_shot"] == built_count
     assert policy["field_block_shape"][1] == 101
+    print(
+        "FIELD_BLOCK_BUILD"
+        f" kernel_evaluations={policy['field_block_kernel_evaluations']}"
+        f" this_shot={policy['field_block_kernel_evaluations_this_shot']}"
+        f" shape={policy['field_block_shape']}"
+        f" counter={counter.count}"
+    )
     prescribed = profile.operator.prescribed_current_field
     assert prescribed.has_field_response
     first = prescribed.poloidal_field()
@@ -237,13 +246,15 @@ def test_production_row_carries_field_blocks_through_two_solves() -> None:
             ],
         },
     }
-    _case, second_profile, second_policy = _passive_inclusive_case(
-        case, context, cache
-    )
+    _case, second_profile, second_policy = _passive_inclusive_case(case, context, cache)
     assert second_policy["field_block_source"] == "persisted response carrier"
     assert second_policy["field_block_kernel_evaluations_this_shot"] == 0
     assert counter.count == built_count
-    second = second_profile.operator.prescribed_current_field.poloidal_field()
-    np.testing.assert_array_equal(
-        np.asarray(second.radial), np.asarray(first.radial)
+    print(
+        "FIELD_BLOCK_SECOND_SOLVE"
+        f" this_shot={second_policy['field_block_kernel_evaluations_this_shot']}"
+        f" source={second_policy['field_block_source']}"
+        f" counter={counter.count}"
     )
+    second = second_profile.operator.prescribed_current_field.poloidal_field()
+    np.testing.assert_array_equal(np.asarray(second.radial), np.asarray(first.radial))

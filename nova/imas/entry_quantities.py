@@ -53,6 +53,8 @@ REFERENCE_PREFIX = "nova:entry-quantity:"
 KIND_DISPOSITIONS = "dispositions"
 KIND_ACQUISITION_SCALES = "acquisition-scales"
 KIND_SOURCE = "source"
+KIND_COIL_FEED = "coil-feed"
+KIND_ABSENT_COLUMNS = "absent-coil-columns"
 
 VALIDITY_VALID = 0
 """The Data Dictionary's code for valid data from automated processing."""
@@ -360,6 +362,68 @@ def read_source_provenance(ids: Any) -> tuple[EntrySource, ...] | None:
         EntrySource.from_record(record) for record in _records_of_kind(ids, KIND_SOURCE)
     )
     return sources or None
+
+
+def write_coil_feed_relation(
+    ids: Any,
+    *,
+    path: str,
+    factors: Mapping[str, float],
+) -> None:
+    """Record how far each conductor's current sits from the source's column.
+
+    The dictionary's coil current is the current in one conductor.  A winding fed
+    as several parallel circuits carries a fraction of the feed in each, so the
+    source's published column is the conductor current scaled by the number of
+    circuits.  Recording that factor beside the values is what lets a reader
+    recover the source's own column without re-deriving the split, and an entry
+    that carries no relation states the two are equal.
+    """
+
+    if not factors:
+        return
+    _append_reference(
+        ids,
+        path,
+        KIND_COIL_FEED,
+        {"factors": {str(k): float(v) for k, v in sorted(factors.items())}},
+    )
+
+
+def read_coil_feed_relation(ids: Any) -> dict[str, float] | None:
+    """Return every recorded feed factor, or ``None`` when the entry carries none."""
+
+    merged: dict[str, float] = {}
+    for record in _records_of_kind(ids, KIND_COIL_FEED):
+        merged.update({str(k): float(v) for k, v in record["factors"].items()})
+    return merged or None
+
+
+def write_absent_coil_columns(
+    ids: Any,
+    *,
+    path: str,
+    columns: Mapping[str, str],
+) -> None:
+    """Record every coil column the source could not provide, with its reason."""
+
+    if not columns:
+        return
+    _append_reference(
+        ids,
+        path,
+        KIND_ABSENT_COLUMNS,
+        {"columns": {str(k): str(v) for k, v in sorted(columns.items())}},
+    )
+
+
+def read_absent_coil_columns(ids: Any) -> dict[str, str] | None:
+    """Return every coil column recorded as absent, or ``None`` when none is."""
+
+    merged: dict[str, str] = {}
+    for record in _records_of_kind(ids, KIND_ABSENT_COLUMNS):
+        merged.update({str(k): str(v) for k, v in record["columns"].items()})
+    return merged or None
 
 
 def read_candidate_settings(ids: Any) -> None:

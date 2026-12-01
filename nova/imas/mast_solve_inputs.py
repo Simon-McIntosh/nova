@@ -73,6 +73,7 @@ import xarray
 
 from nova.imas.machine_drive import DriveMap
 from nova.imas.machine_evidence import FieldEvidence
+from nova.imas.machine_quantities import ReconstructionLoop
 from nova.imas.mast_block_scale import (
     ScaleCorrection,
     ScaleReader,
@@ -342,15 +343,66 @@ def reconstruction_loop_positions(
 ) -> np.ndarray:
     """Return the reconstruction's own measured loop positions for one shot."""
 
-    import zarr
-
-    group = zarr.open_group(f"{Path(store)}/{shot}.zarr", mode="r")
-    if RECONSTRUCTION_GROUP not in group:
+    arrays = _reconstruction_arrays(shot, store=store)
+    if arrays is None:
         raise SolveInputError(
             f"shot {shot} carries no {RECONSTRUCTION_GROUP!r} group, so the loop "
             "channels have no measured position to reach a described loop through"
         )
+    radius, height, _ = arrays
+    return np.column_stack([radius, height])
+
+
+def reconstruction_loop_table(
+    shot: int,
+    *,
+    store: Path | str = SHOT_STORE,
+) -> tuple[ReconstructionLoop, ...] | None:
+    """Return the reconstruction's own loop table, or ``None`` when it carries none.
+
+    The table is the reconstruction's, not the description's: its members are the
+    channels the reconstruction solved for, so the positions are measured rather
+    than authored.  A shot whose store carries no reconstruction group has no table
+    to write, which is a quantity absent from its source rather than an error.
+    """
+
+    arrays = _reconstruction_arrays(shot, store=store)
+    if arrays is None:
+        return None
+    radius, height, span = arrays
+    names = [
+        channel
+        for channel, _ in sorted(
+            reconstruction_loop_rows().items(), key=lambda row: row[1]
+        )
+    ]
+    return tuple(
+        ReconstructionLoop(
+            name=name,
+            radius=float(radius[index]),
+            height=float(height[index]),
+            toroidal_span=float(span[index]),
+        )
+        for index, name in enumerate(names)
+    )
+
+
+def _reconstruction_arrays(
+    shot: int,
+    *,
+    store: Path | str,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+    """Return the reconstruction's loop radius, height and span, or ``None``."""
+
+    import zarr
+
+    group = zarr.open_group(f"{Path(store)}/{shot}.zarr", mode="r")
+    if RECONSTRUCTION_GROUP not in group:
+        return None
     reconstruction = group[RECONSTRUCTION_GROUP]
+    keys = set(reconstruction.keys())
+    if not {"silop_r", "silop_z"} <= keys:
+        return None
     radius = np.asarray(reconstruction["silop_r"][...], dtype=float)
     height = np.asarray(reconstruction["silop_z"][...], dtype=float)
     if radius.size != RECONSTRUCTION_LOOP_COUNT:
@@ -358,7 +410,12 @@ def reconstruction_loop_positions(
             f"shot {shot} carries {radius.size} reconstruction loops against the "
             f"{RECONSTRUCTION_LOOP_COUNT} the channel blocks account for"
         )
-    return np.column_stack([radius, height])
+    span = (
+        np.asarray(reconstruction["silop_dphi"][...], dtype=float)
+        if "silop_dphi" in keys
+        else np.full(radius.shape, 2.0 * np.pi)
+    )
+    return radius, height, span
 
 
 def reconstruction_probe_poses(

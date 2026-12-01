@@ -1,0 +1,74 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T05:37:33.417Z",
+  "dispatched_at": "2026-12-01T05:22:00Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:139",
+      "id": "reasoning-1",
+      "reason": "\u00a710 depends only on `s2` and `s4`, both landed, so it can land before \u00a75, and then \u00a75's done-when (\"the nova suite adds no failures against base\") is unsatisfiable under \u00a710's own rule and its node blocks on a red test it was never told to regenerate.",
+      "text": "\u00a710 says \"every later section whose change moves or deletes a scanned module regenerates the record in its own commit\", but \u00a75's own text removes the DD-to-COCOS derivation from `nova/io/ingest.py` and `nova/io/signalstore.py` and rewires eleven modules off the algebra, which deletes their census convention rows while moving and deleting no module; \u00a710's comparison test then fails on \u00a75 and \u00a710's stated rule does not require \u00a75's node to regenerate the record",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:66",
+      "id": "done_when-1",
+      "reason": "\u00a71 has landed with its tests in `tests/test_imas_seam_census.py` and the guard is exercised by `test_every_censused_file_carries_a_row`; a planted no-row module would strengthen the record but nothing in the build changes.",
+      "text": "\u00a71's done-when states only positive controls; the same scan over `nova.imas.dataset` and the convention scan over known sites both prove the instrument sees what is present, and neither is a declared negative control that shows the no-row guard refusing",
+      "type": "done_when",
+      "would_change": false
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:114",
+      "id": "single_goal-1",
+      "reason": "both clauses measure the same invariant (only the generic layer carries machine data), so the split is a dispatch decision the coordinator makes from this review rather than a change to what the plan declares.",
+      "text": "\u00a76's first done-when is a committed static test over five packages and its second and third require a forward MAST solve, a forward DIII-D solve and an inverse solve written to DDv4 and read back by an external imas-efit checkout within 1e-12; one node would have to land a lint guard and a cross-repository numerical round-trip on one verdict",
+      "type": "single_goal",
+      "would_change": false
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/one-ids-seam.html:64",
+      "id": "anchors_resolve-1",
+      "reason": "\u00a71 is done and the row it describes still exists under the new path, so the stale example misleads a reader but changes no section's work.",
+      "text": "\u00a71 lists `nova/scripts/diiid_machine_artifact.py` among the modules the scan emits a row for, and \u00a74's landing (commit `590429f30`) moved that file to `packages/nova-ingest/nova_ingest/diiid_machine_artifact.py`, so the citation names a path that no longer resolves",
+      "type": "anchors_resolve",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "09d74e3c5c55b910582bf6d25740728466eec086",
+  "plan_fingerprint": "3b67ce64120632706cd338a3cf26f84b4cb0dee0120bda6f003d1cb0c0e442a4",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 42,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T052117095566-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "a079e649e362e31aa1b3f51f92245ab6e0ed76e4",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 \u00a71 names `nova/scripts/diiid_machine_artifact.py` as an example module the scan emits, and that path was moved into `packages/nova-ingest/nova_ingest/diiid_machine_artifact.py` when \u00a74 landed, so the example names a deleted file.",
+    "done_when": "a finding \u2014 \u00a71's done-when names two positive controls (\"the same importer scan over `nova.imas.dataset` reports its known importers\u2026 so a zero elsewhere means absent rather than missed\") but no negative control showing the no-row guard fires.",
+    "evidence_paths": "pass \u2014 the sections cite committed records (`docs/research/imas-seam-census.html`, `docs/evidence/fragments/\u2026`), \u00a710 requires the census record committed in-place, and no section names a scratch or node-local path.",
+    "naming": "pass \u2014 the sections name no symbol, file or function to implement, and the only identifiers cited (`f-ddc-006`, section numbers) are plan-record references, not code names.",
+    "reasoning": "a finding \u2014 \u00a710 bounds its regeneration obligation to sections that \"move or delete a scanned module\", but \u00a75 alters scanned rows without moving or deleting any module (the convention rows for `nova/io/ingest.py`, `nova/io/signalstore.py` and every other module that only imports the algebra drop out once the derivation goes; the obligation needs to cover a section that changes a scanned row's class or set, not only one that moves or deletes a module.",
+    "single_goal": "a finding \u2014 \u00a76 carries a static import-lint guard and a numerical imas-efit round-trip in one node, two deliverables with different failure modes.",
+    "wiring": "pass \u2014 every `plan-section-depends-on` entry resolves to a section that exists (`s2\u2192s1`, `s3\u2192s1,s4,s8`, `s4\u2192s1`, `s5\u2192s3,s4`, `s6\u2192s5,s7`, `s7\u2192s5`, `s8\u2192s1,s9`, `s9\u2192s4`, `s10\u2192s2,s4`), each section's `data-links` matches its declared waits, and \u00a78's \"lands before \u00a73\" is carried by `s3\u2192s8`."
+  },
+  "section_digests": {
+    "_document": "08fb90dc4f504473d4b5f7627657fbbe10f84b5f495b44489c3969a428af1baa",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s10": "91db4db09de52b45517b88ba44e5d3c09a4ec9c641e20d9b2b3f23a24cc7da73",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "0631a6ae046d4e7d6f45e66cf8c7982e87533eb8bdc69d2695113b8299e25cae",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "986ca69d74383873e3402841b500831467f301fad587865585f317161507ce91",
+    "s6": "c39d077d65f73eb7e3c8fc34f81b587e78414e5983a2942b9bc16b466d797688",
+    "s7": "0cfc65d97c9a20e5c2a42431aa6496094b79f06eddb6a7ffdb38ccbdbc934682",
+    "s8": "4f7e6e56c3f8b4d102529bf1b3e9dec57c64293b766e0760bcc4312757a04b1b",
+    "s9": "de8fc0dbb84d65e02cc3d6c128567bc5dbae00e7990accb68ecc1f158a6c14d3"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T05:37:00.968131+00:00",
+  "total": null
+}

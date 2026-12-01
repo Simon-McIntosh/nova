@@ -1,0 +1,55 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T04:36:20.042Z",
+  "dispatched_at": "2026-12-01T04:11:55Z",
+  "findings": [
+    {
+      "file": "tests/test_magnetisation.py",
+      "line": 1157,
+      "severity": "non-blocking",
+      "summary": "After this deletion no test anywhere exercises validate_control_receipt (scripts/iron_limb_production/gate.py:40, its production caller at :204): the four removed tests were its only coverage, including its bound, smear-ratio, revision and solid-arm refusals, and tests/test_iron_discrete_limbs.py measures the discrete limb field, not this validator. A synthetic-receipt fixture would restore that coverage in a follow-up node, since the removed tests already wrote mutated JSON to tmp_path."
+    },
+    {
+      "file": "tests/test_magnetisation.py",
+      "line": 1153,
+      "severity": "non-blocking",
+      "summary": "The diff adds no assertion while deleting 116 lines of them, so nothing fails if the retirement regresses; the change's durability rests on the recorded collection counts and arms rather than on a guard."
+    },
+    {
+      "file": "manifest.md",
+      "line": 17,
+      "severity": "non-blocking",
+      "summary": "negative_control_log names arms-retire-collect.log, which only collects tests and ends COLLECT_EXIT=0 with no failing test id, so it shows no refusal; baseline-suite-retire.log is the log that ends EXIT=1 carrying the five retired ids the head arm no longer fails."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-limb-fill-fraction/ilf-control-receipt-rebuild.html",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "The fragment and the commit bodies cite \"the lead's 2026-12-01 ruling\" but name no location for it; the text is in the run's own resume-2-advice.txt, and a reader of the fragment alone cannot reach it."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-limb-fill-fraction/ilf-control-receipt-rebuild.html",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "The fragment opens with a bare <p> and ends without a newline, where sibling fragments carry an <article id=...> anchor (ilf-material-fill-fraction.html:1, ilf-west-outline-figures-and-control.html:1); the evidence renderer has no id to anchor this fragment on."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T034510529637-review-of-ilf-control-receipt-rebuild-5047936de1f4",
+  "reviewed_base_sha": "b62734cdf482fa9bf8963412ef0bd5505f84b668",
+  "reviewed_head_sha": "5047936de1f454e7ef11d23d464ec89a7d1737ae",
+  "reviewed_run_id": "r-20261122T133524741778-ilf-control-receipt-rebuild",
+  "scores": {
+    "durability": 5,
+    "evidence": 9,
+    "fit": 16,
+    "goal_fidelity": 8,
+    "reuse": 20,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T04:38:24.027032+00:00",
+  "total": 77
+}

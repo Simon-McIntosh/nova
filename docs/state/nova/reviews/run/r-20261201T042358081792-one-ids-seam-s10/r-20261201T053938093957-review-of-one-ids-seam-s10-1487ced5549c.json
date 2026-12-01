@@ -1,0 +1,65 @@
+{
+  "absent": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed run's suite was unarmed (its manifest records baseline_suite: null and after_suite: null); its own gate log census-gate.log shows 30 passed, 0 failed at 6ff6babc6, so no added failure is attributable.",
+  "call_site_count": 1,
+  "call_sites": [
+    "scripts/imas_seam_census.py:main"
+  ],
+  "completed_at": "2026-12-01T05:57:37.705Z",
+  "dispatched_at": "2026-12-01T05:43:17Z",
+  "findings": [
+    {
+      "file": "tests/test_imas_seam_census.py",
+      "line": "174",
+      "severity": "non-blocking",
+      "text": "the two exists() assertions iterate the git-derived deleted set, so by construction every path in it names a file the current tree lacks; they cannot fail, and the only assertion in that test with a reachable failure is :176."
+    },
+    {
+      "file": "tests/test_imas_seam_census.py",
+      "line": "162",
+      "severity": "non-blocking",
+      "text": "the test asserts only that the derived set is non-empty and contains magnetics, so restoring a hand-kept constant list that names magnetics leaves the suite green; the done_when's no-hand-kept-list clause is guarded by code, not by a failing-capable assertion."
+    },
+    {
+      "file": "tests/test_imas_seam_census.py",
+      "line": "296",
+      "severity": "non-blocking",
+      "text": "the freshness test compares only the embedded projection, which excludes imas-ambix rows, so the done_when clause that imas-ambix importer rows still render in the record has no assertion behind it."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read 6ff6babc6, e335511a7 and 1487ced55 against base 203e49a; four files, the script gains the git-derived deletion set and embedded projection with --check-record, the tests gain the freshness and guard tests, and the record is regenerated.",
+    "done_when": "read done_when against tests/test_imas_seam_census.py:296 and :162-216 \u2014 the gate asserts record freshness with a regeneration-command message, derives deletions from git, and pins the DIII-D shot and the literal destination table; census-gate.log carries 30 passed, EXIT=0.",
+    "goal": "read the node goal and scripts/imas_seam_census.py:1013 record_projection and :568 deleted_modules_since_landing \u2014 the record carries a machine-readable projection of the scan-derived rows and the deletion guard derives its modules from git history, which is what the goal asks.",
+    "manifest": "read manifest.md; it states the gate command, names census-gate.log and negative-control.log, records 30 passed in 118.95s, 512 derived deleted modules and both negative controls with their exit codes.",
+    "write_paths": "read the manifest's declared paths (fragment and figures dir) and the delivered diff; the three source/test paths and the regenerated record lie outside the declared fragment, and the manifest states why the done_when requires them."
+  },
+  "justifications": {
+    "durability": "tests/test_imas_seam_census.py:296 fails on a stale record (shown by the record mutation control), but :164-167 does not fail if the derivation regresses to a constant list naming magnetics.",
+    "evidence": "census-gate.log records rev 6ff6babc6, 30 passed, EXIT=0 and the two negative-control logs show each guard failing with its own assertion output.",
+    "fit": "scripts/imas_seam_census.py:340 keeps the module's existing helper and dataclass idiom and introduces no plan label or banned suffix.",
+    "goal_fidelity": "scripts/imas_seam_census.py:1013 record_projection and :568 deleted_modules_since_landing deliver every element the goal names.",
+    "reuse": "the search over scripts/ and tests/ found the record-check owner scripts/prototypes/point_program_attribution/check.py and the record readers scripts/west_iron_inputs/committed.py, neither of which owns a scan-projection or git-derived deletion capability, so nothing is forked.",
+    "scope_discipline": "scripts/imas_seam_census.py:568 and tests/test_imas_seam_census.py:162 lie outside the fragment write path, but every change serves the stated done_when and nothing unrelated was edited."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: read the node goal and scripts/imas_seam_census.py:1000-1015,1040-1060 \u2014 the committed record now carries a machine-readable projection of the scan-derived rows and the deletion guard derives its modules from git history, which is what the goal asks.\nVERDICT done_when: read done_when against tests/test_imas_seam_census.py:296-309 and :162-216 \u2014 the gate asserts record freshness with a regeneration-command message, derives deletions from git, and pins the DIII-D shot and the literal destination table; the manifest records the run and census-gate.log carries 30 passed, EXIT=0.\nVERDICT write_paths: read the manifest's declared paths (fragment and figures dir) and the delivered diff; all four changed paths lie outside the fragment the declared scope named but are the script, its test and the generated record the done_when requires, as the manifest states.\nVERDICT manifest: read manifest.md; it states the gate command, names census-gate.log and negative-control.log, records 30 passed in 118.95s, 512 derived deleted modules and the two negative controls with their exit codes.\nVERDICT diff: read 6ff6babc6, e335511a7 and 1487ced55 against base 203e49a; three commits, four files, script adds git-derived deletion set plus embedded record projection and --check-record, tests add the freshness and guard tests, the record is regenerated (files 3520->3045, module rows 83->77).\nCALL_SITES: scripts/imas_seam_census.py:main\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: scripts/imas_seam_census.py:1013 record_projection and :568 deleted_modules_since_landing deliver every element the goal names.\nSCORE evidence: 19\nJUSTIFICATION evidence: census-gate.log records rev 6ff6babc6, 30 passed, EXIT=0 and the two negative-control logs show each guard failing with its own assertion output.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: scripts/imas_seam_census.py:568 and tests/test_imas_seam_census.py:162 lie outside the fragment write path, but every change serves the stated done_when and nothing unrelated was edited.\nSCORE durability: 15\nJUSTIFICATION durability: tests/test_imas_seam_census.py:296 fails on a stale record (shown by the record mutation control), but :164-167 does not fail if the derivation regresses to a constant list naming magnetics.\nSCORE fit: 18\nJUSTIFICATION fit: scripts/imas_seam_census.py:340 keeps the module's existing helper and dataclass idiom and introduces no plan label or banned suffix.\nSCORE reuse: 17\nJUSTIFICATION reuse: the search over scripts/ and tests/ found the record-check owner scripts/prototypes/point_program_attribution/check.py and the record readers scripts/west_iron_inputs/committed.py, neither of which owns a scan-projection or git-derived deletion capability, so nothing is forked.\nFINDING tests/test_imas_seam_census.py:174 non-blocking: the two exists() assertions iterate the git-derived deleted set, so by construction every path in it names a file the current tree lacks; they cannot fail, and the only assertion in that test with a reachable failure is :176.\nFINDING tests/test_imas_seam_census.py:162 non-blocking: the test asserts only that the derived set is non-empty and contains magnetics, so restoring a hand-kept constant list that names magnetics leaves the suite green; the done_when's no-hand-kept-list clause is guarded by code, not by a failing-capable assertion.\nFINDING tests/test_imas_seam_census.py:296 non-blocking: the freshness test compares only the embedded projection, which excludes imas-ambix rows, so the done_when clause that imas-ambix importer rows still render in the record has no assertion behind it.\n",
+  "review_run_id": "r-20261201T053938093957-review-of-one-ids-seam-s10-1487ced5549c",
+  "reviewed_base_sha": "203e49a161d1eebc4eb19c5b31be7fb554a30251",
+  "reviewed_head_sha": "1487ced5549c1c8a0eb4da82ffe81cf707d5a37a",
+  "reviewed_run_id": "r-20261201T042358081792-one-ids-seam-s10",
+  "scores": {
+    "durability": 15,
+    "evidence": 19,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 17,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T05:59:50.772617+00:00",
+  "total": 104
+}

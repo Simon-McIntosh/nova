@@ -1,0 +1,74 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T04:59:02.959Z",
+  "dispatched_at": "2026-12-01T04:40:41Z",
+  "findings": [
+    {
+      "anchor": "plan.html:104",
+      "id": "done_when-1",
+      "reason": "the node must widen its inventory and gate to `benchmarks/` and `scripts/` or it deletes a package while leaving imports of it in the tree the plan's own \u00a71 census scans.",
+      "text": "\u00a75 claims the algebra's nova-side consumers are \"eleven nova modules and thirteen test files\" and its gate covers \"the nova package or nova's tests\", but `benchmarks/` (cocos_ip_like_adjudication, diiid_corpus_conventions, diiid_forward_gs_match, diiid_ids_machine_description, diiid_root_convention_sweep) and the root `scripts/imas_seam_census.py` also import `nova_cocos`, so removing `packages/nova-cocos` breaks six unlisted sites and the census scanner \u00a710's regeneration and deletion guard depend on, and the stated gate would stay green",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "plan.html:139",
+      "id": "done_when-2",
+      "reason": "a node can satisfy clause 3 without touching the tuple, so the one defect \u00a710 exists to repair in the source column goes unmeasured and the record keeps its repr.",
+      "text": "\u00a710's prose names the defect correctly (\"the DIII-D reference-shot source renders as a one-element tuple\") but its done-when says \"The DIII-D reference shot renders as text and is pinned in the test to `d3d_shot_00000c4a7b`\", and the committed record already renders that shot as text (`docs/research/imas-seam-census.html` row 579) while the tuple repr sits in the adjacent source column (`scripts/imas_seam_census.py:98-101`), so the clause as written is already satisfied and cannot fail for the defect it names",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "plan.html:121",
+      "id": "reasoning-1",
+      "reason": "a site list copied from plan text into a brief is exactly the stale-reuse-map hazard the endpoint rule exists to remove, and the list already carries the \u00a73/\u00a74 hedge \"or whatever \u00a73 and \u00a74 left of them\" because its own author cannot resolve it against the tree.",
+      "text": "\u00a77's second paragraph enumerates the implementation to perform (\"the convention module's docstring, current density and two flux-function integrators; the edge-consistency, DIII-D EFIT, MAST EFIT media and operate readers; the internal producers (source, continuation, analytic single-null, the profile bases, and the scripts that call the owner)\"), which is the reuse map \u00a77 itself defers to the evidence record and which the node brief, not the plan, is supposed to compose; the endpoint it should state is that every producer of p\u2032 and FF\u2032 publishes the COCOS 17 sense together with the current relation, shown by the owner test with its xfail removed and by the certified rows keeping their published magnitudes against base",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "plan.html:64",
+      "id": "anchors_resolve-1",
+      "reason": "it is one \"for example\" among three and the census classifies by scan rather than by the example list, so the stale name costs a reader a lookup and no node a wrong destination.",
+      "text": "\u00a71's example list for the modules the census must row names `nova/scripts/diiid_machine_artifact.py`, which \u00a74's landed move relocated into the ingest member, so the example points at a path that no longer exists in the tree a fresh census scans",
+      "type": "anchors_resolve",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "a525c9c39f6370d32884fba347a33320024fb5a7",
+  "plan_fingerprint": "a49f8d8879b10cc416248dbaf9be03ebbb8e2840887bce6427bb30de81f5707a",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 39,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T043959790821-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "8deaa33b130229dd5319139c84fef05bd648b6f5",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 \u00a71's illustrative census list names `nova/scripts/diiid_machine_artifact.py`, which \u00a74's landed move has already taken out of the nova tree.",
+    "done_when": "a finding \u2014 \u00a75's done-when guards only \"the nova package or nova's tests\", and its prose enumeration (\"Eleven nova modules and thirteen test files\") omits six live import sites of the algebra it deletes.",
+    "evidence_paths": "pass \u2014 every gate names a committed test or a committed evidence fragment under `docs/evidence/fragments/`, and the one scratch tree \u00a72 names is a negative control rather than a durable record.",
+    "naming": "pass \u2014 no plan label, stage name, ticket number or version tag reaches a symbol, file or comment the plan names; `f-ddc-006` appears only as plan prose, which the tracker is allowed to own.",
+    "reasoning": "a finding \u2014 \u00a77's second paragraph prescribes the implementation site by site rather than stating the endpoint.",
+    "single_goal": "pass \u2014 each section names one deliverable, and \u00a73's stated licence to split along the census groups keeps it closable on one verdict.",
+    "wiring": "pass \u2014 every declared depends-on resolves to a live section, and the two ordering claims the prose makes beyond the DAG (\u00a78 lands before \u00a73; \u00a73 builds on the member \u00a74 creates) are both declared as \u00a73's dependencies."
+  },
+  "section_digests": {
+    "_document": "101021aa122751828c18fa088fbbb6e3b11f0c0b3633ba15242626c00d96bd6c",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s10": "9d616fece885c8219effe4763f6a777e8d9296cc20c5ae65357a01f0db2cea54",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "00905fa1fb02dba8f9c83a6b37931e56d516bdd3107dc5c83382e2b4ed4c0aa4",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "5b4d2be10d641ffdd88dc46fa63d75df4667216ce451a804eca612520f282086",
+    "s6": "c39d077d65f73eb7e3c8fc34f81b587e78414e5983a2942b9bc16b466d797688",
+    "s7": "953227931f58fcac68dba80d7a089238e98ad7483629eed3a39e52c94effb2fa",
+    "s8": "4f7e6e56c3f8b4d102529bf1b3e9dec57c64293b766e0760bcc4312757a04b1b",
+    "s9": "de8fc0dbb84d65e02cc3d6c128567bc5dbae00e7990accb68ecc1f158a6c14d3"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T05:00:21.960106+00:00",
+  "total": null
+}

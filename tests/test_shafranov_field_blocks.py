@@ -189,8 +189,84 @@ def test_field_blocks_round_trip_through_the_carrier_store(tmp_path) -> None:
     assert metadata["shape"] == radial.shape
 
 
+@pytest.mark.timeout(900)
 @pytest.mark.slow
-def test_production_row_carries_field_blocks_through_two_solves() -> None:
+def test_persisted_cache_reads_blocks_from_a_temporary_carrier_root(tmp_path) -> None:
+    """The production loader survives a carrier without blocks and reads them back.
+
+    A pinned carrier published before the blocks existed carries no companion.
+    The loader must return the flux response with the blocks absent rather than
+    raise, and must carry the carrier path so a miss can be rebuilt and
+    published beside that carrier; the next load through the same path must
+    then read the companion. This runs on a carrier copied to a temporary root
+    so the store itself is untouched.
+    """
+    import json
+    import shutil
+
+    from benchmarks import mast_response_carrier_warm as response_carrier
+    from benchmarks.label_seed_residual_field import _persisted_response_cache
+
+    carrier = response_carrier.DEFAULT_CARRIER
+    if not carrier.exists():
+        pytest.skip("the pinned response carrier is not present in the store")
+    copied = tmp_path / carrier.name
+    shutil.copyfile(carrier, copied)
+    _response, warm = response_carrier.load_carrier(copied)
+    receipt = {
+        "carrier": {
+            key: warm[key]
+            for key in (
+                "path",
+                "semantic_response_identity",
+                "resolved_target_digest",
+                "response_sha256",
+                "response_shape",
+                "stored_circuit_count",
+                "file_sha256",
+                "size_bytes",
+            )
+        },
+        "verdict": {"passes": True},
+    }
+    temporary_receipt = tmp_path / "carrier-rebuilt-receipt.json"
+    temporary_receipt.write_text(json.dumps(receipt), encoding="utf-8")
+
+    cache, _evidence = _persisted_response_cache(copied, temporary_receipt)
+    assert cache["field_blocks"] is None
+    assert cache["carrier_path"] == str(copied)
+    with pytest.raises(response_carrier.MissingResponseCarrier):
+        response_carrier.load_field_blocks(
+            copied, response_shape=cache["response"].shape
+        )
+
+    rows, circuits = cache["response"].shape
+    radial = np.full((rows, circuits), 1.5, dtype=np.float64)
+    vertical = np.full((rows, circuits), -0.25, dtype=np.float64)
+    response_carrier.write_field_blocks(copied, radial, vertical)
+    read_radial, read_vertical, metadata = response_carrier.load_field_blocks(
+        copied,
+        response_shape=cache["response"].shape,
+        circuit_count=circuits,
+    )
+    np.testing.assert_array_equal(read_radial, radial)
+    np.testing.assert_array_equal(read_vertical, vertical)
+    assert metadata["shape"] == radial.shape
+
+    published_cache, _evidence = _persisted_response_cache(copied, temporary_receipt)
+    assert published_cache["field_blocks"] is not None
+    np.testing.assert_array_equal(published_cache["field_blocks"][0], radial)
+    np.testing.assert_array_equal(published_cache["field_blocks"][1], vertical)
+    print(
+        "FIELD_BLOCK_PERSISTED_CACHE"
+        f" rows={rows} circuits={circuits}"
+        f" loaded={published_cache['field_blocks'][0].shape}"
+    )
+
+
+@pytest.mark.timeout(1800)
+@pytest.mark.slow
+def test_production_row_carries_field_blocks_through_two_solves(tmp_path) -> None:
     """A MAST bank row builds the blocks once and reuses them on the second solve."""
     from benchmarks.efit_forward_parity_slice import (
         DECOMPOSITION_BANK,
@@ -218,6 +294,7 @@ def test_production_row_carries_field_blocks_through_two_solves() -> None:
     assert policy["field_block_shape"][1] == 101
     print(
         "FIELD_BLOCK_BUILD"
+        f" rows={policy['field_block_shape'][0]}"
         f" kernel_evaluations={policy['field_block_kernel_evaluations']}"
         f" this_shot={policy['field_block_kernel_evaluations_this_shot']}"
         f" shape={policy['field_block_shape']}"
@@ -258,3 +335,56 @@ def test_production_row_carries_field_blocks_through_two_solves() -> None:
     )
     second = second_profile.operator.prescribed_current_field.poloidal_field()
     np.testing.assert_array_equal(np.asarray(second.radial), np.asarray(first.radial))
+
+    carrier = tmp_path / "grid-41-carrier.npz"
+    carrier.write_bytes(b"")
+    cold_cache = {
+        "response": cache["response"],
+        "input_digests": cache["input_digests"],
+        "audit": dict(cache["audit"]),
+        "carrier_path": str(carrier),
+    }
+    rebuild_counter = KernelEvaluations()
+    _case, rebuilt_profile, rebuilt_policy = _passive_inclusive_case(
+        case, context, cold_cache, field_counter=rebuild_counter
+    )
+    assert (
+        rebuilt_policy["field_block_source"]
+        == "rebuilt on a cache miss through the traced Biot owner"
+    )
+    rebuilt_count = rebuilt_policy["field_block_kernel_evaluations_this_shot"]
+    assert rebuilt_count > 0
+    assert rebuild_counter.count == rebuilt_count
+    assert rebuilt_policy["field_block_published_this_shot"] is True
+    assert (tmp_path / "grid-41-carrier.field-blocks.npz").exists()
+    print(
+        "FIELD_BLOCK_CACHE_MISS"
+        f" rows={rebuilt_policy['field_block_shape'][0]}"
+        f" kernel_evaluations={rebuilt_count}"
+        f" published={rebuilt_policy['field_block_published_this_shot']}"
+    )
+
+    hit_cache = {
+        "response": cache["response"],
+        "input_digests": cache["input_digests"],
+        "audit": dict(cache["audit"]),
+        "carrier_path": str(carrier),
+    }
+    hit_counter = KernelEvaluations()
+    _case, hit_profile, hit_policy = _passive_inclusive_case(
+        case, context, hit_cache, field_counter=hit_counter
+    )
+    assert (
+        hit_policy["field_block_source"]
+        == "persisted companion beside the response carrier"
+    )
+    assert hit_policy["field_block_kernel_evaluations_this_shot"] == 0
+    assert hit_counter.count == 0
+    hit = hit_profile.operator.prescribed_current_field.poloidal_field()
+    np.testing.assert_array_equal(np.asarray(hit.radial), np.asarray(first.radial))
+    print(
+        "FIELD_BLOCK_CACHE_HIT"
+        f" this_shot={hit_policy['field_block_kernel_evaluations_this_shot']}"
+        f" source={hit_policy['field_block_source']}"
+        f" counter={hit_counter.count}"
+    )

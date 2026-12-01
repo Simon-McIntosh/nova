@@ -72,12 +72,16 @@ def _persisted_response_cache(
         text=True,
     )
     response, metadata = response_carrier.load_carrier(carrier)
-    field_radial, field_vertical, field_block_metadata = (
-        response_carrier.load_field_blocks(
-            carrier,
-            response_shape=tuple(metadata["response_shape"]),
+    try:
+        field_radial, field_vertical, field_block_metadata = (
+            response_carrier.load_field_blocks(
+                carrier,
+                response_shape=tuple(metadata["response_shape"]),
+            )
         )
-    )
+    except response_carrier.MissingResponseCarrier as error:
+        field_radial, field_vertical = None, None
+        field_block_metadata = {"present": False, "reason": str(error)}
     with np.load(carrier, allow_pickle=False) as archive:
         input_digests = json.loads(_archive_scalar(archive, "input_digests_json"))
         audit = json.loads(_archive_scalar(archive, "audit_json"))
@@ -107,7 +111,10 @@ def _persisted_response_cache(
 
     cache = {
         "response": response,
-        "field_blocks": (field_radial, field_vertical),
+        "field_blocks": (
+            None if field_radial is None else (field_radial, field_vertical)
+        ),
+        "carrier_path": str(carrier),
         "input_digests": input_digests,
         "audit": {
             "stored_circuit_count": metadata["stored_circuit_count"],

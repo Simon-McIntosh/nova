@@ -1974,6 +1974,7 @@ def build_prescribed_field_responses(
     *,
     cache: dict[str, tuple[np.ndarray, np.ndarray]] | None = None,
     counter: KernelEvaluations | None = None,
+    section_blocks: dict[str, np.ndarray] | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Build the radial and vertical operator-grid conductor blocks [T/A].
 
@@ -1989,6 +1990,11 @@ def build_prescribed_field_responses(
     rebuilt on the same geometry reuses the machine's field tuples; a changed
     target, section outline, circuit map or weight is a different identity and
     is rebuilt.  ``counter`` records the launches made on a miss.
+
+    ``section_blocks`` accepts per-section ``Br`` and ``Bz`` matrices a caller
+    already materialised in a wider pass (the production build asks one launch
+    for ``Psi``, ``Br`` and ``Bz`` together), so the contraction happens here
+    without a second kernel.
     """
     from nova.biot.tiledassembly import section_component_block
 
@@ -2004,14 +2010,25 @@ def build_prescribed_field_responses(
     key = _field_block_identity(points, sections, circuit, weight)
     if cache is not None and key in cache:
         return cache[key]
-    blocks, evaluations = section_component_block(
-        points[:, 0].copy(),
-        points[:, 1].copy(),
-        list(sections),
-        components=("Br", "Bz"),
-    )
-    if counter is not None:
-        counter.record(evaluations)
+    if section_blocks is None:
+        blocks, evaluations = section_component_block(
+            points[:, 0].copy(),
+            points[:, 1].copy(),
+            list(sections),
+            components=("Br", "Bz"),
+        )
+        if counter is not None:
+            counter.record(evaluations)
+    else:
+        blocks = section_blocks
+        expected = (points.shape[0], len(sections))
+        for name in ("Br", "Bz"):
+            matrix = np.asarray(blocks[name], dtype=np.float64)
+            if matrix.shape != expected:
+                raise ValueError(
+                    f"section {name} block has shape {matrix.shape}, "
+                    f"expected {expected}"
+                )
     circuit_count = 0 if circuit.size == 0 else int(circuit.max()) + 1
     radial = np.zeros((points.shape[0], circuit_count), dtype=np.float64)
     vertical = np.zeros((points.shape[0], circuit_count), dtype=np.float64)

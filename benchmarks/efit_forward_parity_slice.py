@@ -59,7 +59,9 @@ from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
 from nova.equilibrium.forward import ForwardProfile
 from nova.equilibrium.forward_operator import (
     ForwardFluxOperator,
+    KernelEvaluations,
     PrescribedCurrentField,
+    build_prescribed_field_responses,
 )
 from nova.equilibrium.solve_request import ExplicitSolveSeed, ForwardSolveRequest
 from nova.equilibrium.source import DomainProfile, ForwardSource
@@ -2819,8 +2821,13 @@ def _stored_circuit_fields(
     if counter is not None:
         counter.record(launched)
     section_flux = section_blocks["Psi"]
-    radial_block = np.zeros((targets.shape[0], current.size), dtype=np.float64)
-    vertical_block = np.zeros((targets.shape[0], current.size), dtype=np.float64)
+    radial_block, vertical_block = build_prescribed_field_responses(
+        targets,
+        section_vertices,
+        circuit_for_element - 1,
+        element["fcoil_turns"] * element["fcoil_xmult"],
+        section_blocks=section_blocks,
+    )
     kernel_evaluations = 0
     for circuit in range(1, current.size + 1):
         selected = np.flatnonzero(circuit_for_element == circuit)
@@ -2835,8 +2842,6 @@ def _stored_circuit_fields(
             response = section_flux[:, index]
             response_per_ampere += weight * response
             field += current[circuit - 1] * weight * response
-            radial_block[:, circuit - 1] += weight * section_blocks["Br"][:, index]
-            vertical_block[:, circuit - 1] += weight * section_blocks["Bz"][:, index]
             kernel_evaluations += 1
         if circuit in active_name:
             family = active_name[circuit]
@@ -2896,6 +2901,77 @@ def _stored_circuit_fields(
     return records, audit
 
 
+def _rebuild_field_blocks(
+    group,
+    row,
+    targets,
+    geometry,
+    active_mapping,
+    cache,
+    counter=None,
+):
+    """Build the blocks on a cache miss and publish them beside the carrier.
+
+    A pinned carrier may predate the field blocks: the cached arm rebuilds them
+    through the same traced owner the cold arm uses and writes them to the
+    carrier's companion path where that store is writable, so the next solve
+    finds them instead of rebuilding. A read-only store leaves the blocks in
+    this cache entry and records why they were not published.
+    """
+    carrier_path = cache.get("carrier_path")
+    circuit_count = int(np.shape(cache["response"])[1])
+    if carrier_path is not None:
+        from benchmarks.mast_response_carrier_warm import load_field_blocks
+
+        try:
+            radial, vertical, _metadata = load_field_blocks(
+                Path(carrier_path),
+                response_shape=(targets.shape[0], circuit_count),
+                circuit_count=circuit_count,
+            )
+        except OSError, RuntimeError:
+            pass
+        else:
+            cache["field_blocks"] = (radial, vertical)
+            cache["audit"] = {**cache["audit"], "field_block_kernel_evaluations": 0}
+            cache["field_block_source"] = (
+                "persisted companion beside the response carrier"
+            )
+            return cache["field_blocks"]
+    local = KernelEvaluations()
+    _records, _audit, blocks = _stored_circuit_fields(
+        group,
+        row,
+        targets,
+        geometry,
+        active_mapping,
+        with_field_blocks=True,
+        counter=local,
+    )
+    cache["audit"] = {
+        **cache["audit"],
+        "field_block_kernel_evaluations": int(local.count),
+    }
+    cache["field_blocks"] = blocks
+    cache["field_block_rebuilt"] = True
+    cache["field_block_source"] = (
+        "rebuilt on a cache miss through the traced Biot owner"
+    )
+    carrier_path = cache.get("carrier_path")
+    if carrier_path is not None:
+        from benchmarks.mast_response_carrier_warm import write_field_blocks
+
+        try:
+            write_field_blocks(Path(carrier_path), blocks[0], blocks[1])
+            cache["field_block_published"] = True
+        except OSError as error:
+            cache["field_block_published"] = False
+            cache["field_block_publish_error"] = str(error)
+    if counter is not None:
+        counter.record(local.count)
+    return blocks
+
+
 def _passive_inclusive_case(
     case: dict[str, Any],
     context: dict[str, Any],
@@ -2949,6 +3025,20 @@ def _passive_inclusive_case(
         response = response_cache["response"]
         audit = response_cache["audit"]
         field_blocks = response_cache.get("field_blocks")
+        if field_blocks is None:
+            field_blocks = _rebuild_field_blocks(
+                group,
+                row,
+                targets,
+                geometry,
+                active_mapping,
+                response_cache,
+                field_counter,
+            )
+            audit = dict(audit)
+            audit["field_block_kernel_evaluations"] = int(
+                response_cache["audit"]["field_block_kernel_evaluations"]
+            )
         indices = np.asarray(group["fcoil_n"], dtype=int)
         current = np.asarray(group["fcoil_c"][row], dtype=np.float64)
         if not np.array_equal(indices, np.arange(current.size)):
@@ -2999,13 +3089,18 @@ def _passive_inclusive_case(
         ),
         "field_block_kernel_evaluations_this_shot": (
             int(audit.get("field_block_kernel_evaluations", 0))
-            if response_cache is None
+            if response_cache is None or response_cache.get("field_block_rebuilt")
             else 0
         ),
         "field_block_source": (
             "cold build through the traced Biot owner"
             if response_cache is None
-            else "persisted response carrier"
+            else response_cache.get("field_block_source", "persisted response carrier")
+        ),
+        "field_block_published_this_shot": bool(
+            response_cache.get("field_block_published", False)
+            if response_cache is not None
+            else False
         ),
         "field_block_shape": list(np.shape(field_blocks[0])),
         "passive_registry_minimum_overlap_fraction": audit[

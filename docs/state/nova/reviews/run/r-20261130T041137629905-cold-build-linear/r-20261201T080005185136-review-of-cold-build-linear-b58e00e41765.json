@@ -1,0 +1,78 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 5,
+  "call_sites": [
+    "nova/biot/tiledassembly.py:1377 packed_analytic_moments via tile_evaluator",
+    "nova/biot/polysection.py:427 TiledPolySection tile_evaluator call",
+    "nova/biot/polysection.py:573 TiledPolySection tile_evaluator call",
+    "nova/equilibrium/fixed_points.py:327 _source_jets packed moments",
+    "nova/equilibrium/topology.py:2513 _source_jets packed moments"
+  ],
+  "completed_at": "2026-12-01T08:14:55.507Z",
+  "dispatched_at": "2026-12-01T08:02:09Z",
+  "findings": [
+    {
+      "file": "tests/test_cold_build_linear.py",
+      "line": "74",
+      "severity": "non-blocking",
+      "text": "non-blocking: _mixed_case sets near_count = BLOCK so the sorted list leaves no chunk straddling the near/far boundary, so the straddle behaviour the comment at nova/biot/polygonanalytic.py:2702 documents \u2014 at most width-1 far members charged the graded rule \u2014 is exercised by no test; a regression that re-mixed the one straddling chunk would leave every added assertion green."
+    }
+  ],
+  "item_aggregate": {
+    "call_sites": "pass",
+    "diff": "pass",
+    "done_when": "partial",
+    "goal": "pass",
+    "manifest": "pass",
+    "write_paths": "partial"
+  },
+  "item_verdicts": {
+    "call_sites": "nova/biot/tiledassembly.py:1377 packed_analytic_moments via tile_evaluator, nova/biot/polysection.py:427 TiledPolySection tile_evaluator call, nova/biot/polysection.py:573 TiledPolySection tile_evaluator call, nova/equilibrium/fixed_points.py:327 _source_jets packed moments, nova/equilibrium/topology.py:2513 _source_jets packed moments",
+    "diff": "read commit by commit from 028ffbb657 to b58e00e4, nine commits: e1511e2ee removes the dead moment_components/_selected_row surface from nova/biot/polygonanalytic.py, nova/biot/polysection.py and nova/biot/tiledassembly.py, 130ea07ed and c7f085b4d correct the straddle comment and the fragment, e94dfcc74, dcf0eb092 and 593c0f850 move the pair-order tests onto the jnp array branch and add the far-pair and solo-agreement tests, and f02a9cda1, b0a890c67 and b58e00e41 change only the fragment.",
+    "done_when": "the reviewed node's three-clause done_when is measured as before \u2014 the fragment's gate table matches fence-base.log, fence-head.log, gate-base.log, gate-head.log and gate-head-final.log line for line; clause (1)'s phase split and clause (3)'s record stand; clause (2)'s 30-minute measure is still measured and missed, and no log reverts the repair to show the dominant phase wall returning to its clause (1) value.",
+    "goal": "the retargeted \u00a714 goal is that the cold stored-MAST-U pre-fit build be timed phase-by-phase and the dominant phase repaired so the build finishes within 30 minutes; the delta reviewed here (028ffbb657..b58e00e4) is a review response that removes dead selection surface, corrects the straddle claim and hardens the standalone test, and docs/evidence/fragments/inverse-equilibrium-baseline/cold-build-linear.html records clause (2) still unmet at 50.6 min as ruled by the lead.",
+    "manifest": "read; status complete, names commits through b58e00e41, changed_paths and test_logs, with baseline_suite at fa2f4c998 (exit 4, collected nothing, failure_ids []) and after_suite at f02a9cda1 (exit 0, 5 passed, failure_ids []); it states the clause (2) miss and the withdrawal of the row narrowing rather than hiding them.",
+    "write_paths": "the node declared nova/frame/, tests/test_frame_multipoint.py, tests/test_cold_build_linear.py, scripts/prototypes/cold_build_linear/, the evidence fragment and the figures directory; this delta writes nova/biot/polygonanalytic.py, nova/biot/polysection.py, nova/biot/tiledassembly.py and tests/test_biotpolysection.py outside them, disclosed in the manifest as a widen blocked by a repair-fence lock and implied by the coordinator's retarget of the repair to nova/biot."
+  },
+  "justifications": {
+    "durability": "tests/test_cold_build_linear.py:145 fails when the partition at nova/biot/polygonanalytic.py:2710 is reverted (recorded 336-of-1,008 entry movement) and tests/test_biotpolysection.py:835 fails if the removed surface returns, though tests/test_cold_build_linear.py:121 passes under the revert because both reverted chunks become graded.",
+    "evidence": "fence-negative-control.log runs the final head with the array branch reverted and test_a_far_pair_returns_the_same_rows_whatever_shares_its_list fails (1 failed, 2 passed, EXIT=1), while fence-head.log passes 5 at f02a9cda1, so the guard is recorded and discriminating rather than claimed.",
+    "fit": "nova/biot/polygonanalytic.py:2702-2707 now states the one-straddling-chunk mechanism with its width-1 bound, the changed files pass ruff check clean at b58e00e4, and neither the comment nor the tests introduce a plan, stage or ticket identifier.",
+    "goal_fidelity": "docs/evidence/fragments/inverse-equilibrium-baseline/cold-build-linear.html records the 30-minute clause at 50.6 min as not met, so the delta improves the landed revision's honesty without reaching the goal's quantitative measure.",
+    "reuse": "e1511e2ee deletes a forked row-selection path rather than adding one, and nova/biot/polysection.py:464 reuses the existing MOMENT_ROW_NAMES vocabulary from nova/biot/polygonanalytic.py:251.",
+    "scope_discipline": "every changed hunk sits in the review-requested repair (the comment and dead-surface removal in nova/biot/polygonanalytic.py, the signature removal in nova/biot/polysection.py and nova/biot/tiledassembly.py, the two tests and the fragment), but nova/biot and tests/test_biotpolysection.py remain outside the declared write paths."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the retargeted \u00a714 goal is that the cold stored-MAST-U pre-fit build be timed phase-by-phase and the dominant phase repaired so the build finishes within 30 minutes; the delta reviewed here (028ffbb657..b58e00e4) is a review response that removes dead selection surface, corrects the straddle claim and hardens the standalone test, and docs/evidence/fragments/inverse-equilibrium-baseline/cold-build-linear.html records clause (2) still unmet at 50.6 min as ruled by the lead.\nVERDICT done_when: the reviewed node's three-clause done_when is measured as before \u2014 the fragment's gate table matches fence-base.log, fence-head.log, gate-base.log, gate-head.log and gate-head-final.log line for line; clause (1)'s phase split and clause (3)'s record stand; clause (2)'s 30-minute measure is still measured and missed, and no log reverts the repair to show the dominant phase wall returning to its clause (1) value.\nVERDICT write_paths: the node declared nova/frame/, tests/test_frame_multipoint.py, tests/test_cold_build_linear.py, scripts/prototypes/cold_build_linear/, the evidence fragment and the figures directory; this delta writes nova/biot/polygonanalytic.py, nova/biot/polysection.py, nova/biot/tiledassembly.py and tests/test_biotpolysection.py outside them, disclosed in the manifest as a widen blocked by a repair-fence lock and implied by the coordinator's retarget of the repair to nova/biot.\nVERDICT manifest: read; status complete, names commits through b58e00e41, changed_paths and test_logs, with baseline_suite at fa2f4c998 (exit 4, collected nothing, failure_ids []) and after_suite at f02a9cda1 (exit 0, 5 passed, failure_ids []); it states the clause (2) miss and the withdrawal of the row narrowing rather than hiding them.\nVERDICT diff: read commit by commit from 028ffbb657 to b58e00e4, nine commits: e1511e2ee removes the dead moment_components/_selected_row surface from nova/biot/polygonanalytic.py, nova/biot/polysection.py and nova/biot/tiledassembly.py, 130ea07ed and c7f085b4d correct the straddle comment and the fragment, e94dfcc74, dcf0eb092 and 593c0f850 move the pair-order tests onto the jnp array branch and add the far-pair and solo-agreement tests, and f02a9cda1, b0a890c67 and b58e00e41 change only the fragment.\nCALL_SITES: nova/biot/tiledassembly.py:1377 packed_analytic_moments via tile_evaluator, nova/biot/polysection.py:427 TiledPolySection tile_evaluator call, nova/biot/polysection.py:573 TiledPolySection tile_evaluator call, nova/equilibrium/fixed_points.py:327 _source_jets packed moments, nova/equilibrium/topology.py:2513 _source_jets packed moments\nSCORE goal_fidelity: 13\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/inverse-equilibrium-baseline/cold-build-linear.html records the 30-minute clause at 50.6 min as not met, so the delta improves the landed revision's honesty without reaching the goal's quantitative measure.\nSCORE evidence: 17\nJUSTIFICATION evidence: fence-negative-control.log runs the final head with the array branch reverted and test_a_far_pair_returns_the_same_rows_whatever_shares_its_list fails (1 failed, 2 passed, EXIT=1), while fence-head.log passes 5 at f02a9cda1, so the guard is recorded and discriminating rather than claimed.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: every changed hunk sits in the review-requested repair (the comment and dead-surface removal in nova/biot/polygonanalytic.py, the signature removal in nova/biot/polysection.py and nova/biot/tiledassembly.py, the two tests and the fragment), but nova/biot and tests/test_biotpolysection.py remain outside the declared write paths.\nSCORE durability: 18\nJUSTIFICATION durability: tests/test_cold_build_linear.py:145 fails when the partition at nova/biot/polygonanalytic.py:2710 is reverted (recorded 336-of-1,008 entry movement) and tests/test_biotpolysection.py:835 fails if the removed surface returns, though tests/test_cold_build_linear.py:121 passes under the revert because both reverted chunks become graded.\nSCORE fit: 18\nJUSTIFICATION fit: nova/biot/polygonanalytic.py:2702-2707 now states the one-straddling-chunk mechanism with its width-1 bound, the changed files pass ruff check clean at b58e00e4, and neither the comment nor the tests introduce a plan, stage or ticket identifier.\nSCORE reuse: 20\nJUSTIFICATION reuse: e1511e2ee deletes a forked row-selection path rather than adding one, and nova/biot/polysection.py:464 reuses the existing MOMENT_ROW_NAMES vocabulary from nova/biot/polygonanalytic.py:251.\nFINDING tests/test_cold_build_linear.py:74 non-blocking: _mixed_case sets near_count = BLOCK so the sorted list leaves no chunk straddling the near/far boundary, so the straddle behaviour the comment at nova/biot/polygonanalytic.py:2702 documents \u2014 at most width-1 far members charged the graded rule \u2014 is exercised by no test; a regression that re-mixed the one straddling chunk would leave every added assertion green.\n",
+  "review_run_id": "r-20261201T080005185136-review-of-cold-build-linear-b58e00e41765",
+  "reviewed_base_sha": "028ffbb6575beba79108471ba92e5e3c7c7c9b80",
+  "reviewed_commits": [
+    "e1511e2ee",
+    "130ea07ed",
+    "c7f085b4d",
+    "e94dfcc74",
+    "dcf0eb092",
+    "593c0f850",
+    "f02a9cda1",
+    "b0a890c67",
+    "b58e00e41"
+  ],
+  "reviewed_head_sha": "b58e00e41765eac2f68c803c99ad84717920c60c",
+  "reviewed_run_id": "r-20261130T041137629905-cold-build-linear",
+  "reviewer_run_id": "r-20261201T080005185136-review-of-cold-build-linear-b58e00e41765",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 13,
+    "reuse": 20,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T08:14:00Z",
+  "total": 101
+}

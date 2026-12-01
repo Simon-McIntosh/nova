@@ -1,0 +1,191 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "attachment_binding": {
+    "basis": "The six attachments are listed in the same order as the delivered diff's SVG paths, which are alphabetical. Content checks agree: only image-0 carries the two-entry 'generating'/'recovered' legend that the known-states caption describes, only image-1 is a single labelled 'Solov'ev known state' walk against image-2's three named cases, and the four panel legends name imas-efit/nova as the three stored-case captions do.",
+    "image-0.png": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/known-states/solovev.svg",
+    "image-1.png": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/solovev-convergence.svg",
+    "image-2.png": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases-convergence.svg",
+    "image-3.png": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/iter.svg",
+    "image-4.png": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/mastu.svg",
+    "image-5.png": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/tcv.svg"
+  },
+  "completed_at": "2026-12-01T14:44:33.067Z",
+  "dispatched_at": "2026-12-01T14:29:44Z",
+  "figures": {
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/known-states/solovev.svg": {
+      "contrast": "pass - black legend text on white; both the grey generating stroke (3.11:1) and the blue recovered stroke (5.22:1) stand clear of the white page.",
+      "data_ink": "pass - 6.39 per cent of the canvas is inked, all of it contours, the wall, the two axis triangles and the two-entry legend.",
+      "decoration": "pass - no axes, frame or gridlines; 93.3 per cent of the canvas is pure white.",
+      "label_collision": "pass - the only text is 'generating' and 'recovered' in one frameless legend centred above the panel; neither is clipped nor overlaps the data.",
+      "legibility": "pass - the elliptical known state reads at a glance: about seventeen nested blue recovered contours with the grey generating set showing as a fringe on each line, the axis triangle at the centre and the black wall enclosing the set. Framed small: 352 of 1399 px wide (25.2 per cent) and 653 of 720 px tall, recorded non-blocking below.",
+      "table_form": "pass - the image carries contour coincidence in the poloidal plane, a spatial comparison a table cannot express."
+    },
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/solovev-convergence.svg": {
+      "contrast": "pass - black ticks and axis labels at 21:1, magenta direct label at 5.53:1, grey tolerance annotation at 4.29:1.",
+      "data_ink": "pass - 2.39 per cent ink, all of it the two traces, ticks, axis labels, the tolerance line and its annotation.",
+      "decoration": "pass - despined, no grid, no fill; 97.6 per cent of the canvas is pure white.",
+      "label_collision": "pass - 'Solov'ev known state' is placed in clear upper-right space in each panel, above and right of the trace, and nothing is clipped at the canvas edge.",
+      "legibility": "pass - the update falls ten decades over 79 passes on the left and the misfit from 0.589 to the plot floor on the right, both readable at a glance; the dotted tolerance line and its grey label sit clear of the trace.",
+      "table_form": "pass - a per-pass convergence walk is a shape; a table of 79 rows would not show the stall between passes 30 and 38."
+    },
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases-convergence.svg": {
+      "contrast": "pass - black text at 21:1; the blue (5.22:1), green (4.25:1) and purple (6.04:1) traces all clear the page.",
+      "data_ink": "pass - 3.54 per cent ink, all of it the three traces, ticks, axis labels, the tolerance line and its annotation; the four legend entries sit above the panels.",
+      "decoration": "pass - despined, no grid, no fill; 96.4 per cent of the canvas is pure white.",
+      "label_collision": "pass - one frameless legend above both panels; no text overlaps a trace and nothing is clipped.",
+      "legibility": "pass - the two panels are readable and the three cases are distinguished by colour in both; the TCV walk's oscillatory opening (approximately passes 5 to 95) reads as a dense zigzag band at native size, recorded non-blocking below.",
+      "table_form": "pass - the two walks are shapes; the right panel's plateaus and the left panel's decade slopes are the reading, not the row values."
+    },
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/iter.svg": {
+      "contrast": "pass - black legend text on white; blue and grey contours both clear the page.",
+      "data_ink": "pass - 4.99 per cent ink, all of it contours, wall, markers and the two-entry legend.",
+      "decoration": "pass - no axes, frame or gridlines; 94.8 per cent of the canvas is pure white.",
+      "label_collision": "pass - 'imas-efit' and 'nova' in one frameless legend above the panel; no text over data and nothing clipped.",
+      "legibility": "pass - the elongated plasma and its blue recovered contours over the grey reference set read at a glance, with the wall and the null site at the lower vessel visible. Framed small: 283 of 1399 px wide (20.2 per cent); recorded non-blocking below.",
+      "table_form": "pass - a poloidal contour comparison is a spatial relationship, not a table."
+    },
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/mastu.svg": {
+      "contrast": "pass - black legend text on white; blue and grey contours both clear the page.",
+      "data_ink": "pass - 2.76 per cent ink, all of it contours, wall, markers and the legend.",
+      "decoration": "pass - no axes, frame or gridlines; 97.1 per cent of the canvas is pure white.",
+      "label_collision": "pass - one frameless legend above the panel; no text over data and nothing clipped.",
+      "legibility": "pass - the tight-aspect-ratio vessel, its divertor structure, the blue recovered contours over the grey reference and both saddle sites are visible; the grey reference reads as a fringe on the blue. Framed small: 280 of 1399 px wide (20.0 per cent); recorded non-blocking below.",
+      "table_form": "pass - a poloidal contour comparison is a spatial relationship, not a table."
+    },
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/tcv.svg": {
+      "contrast": "pass - black legend text on white; blue and grey contours both clear the page.",
+      "data_ink": "pass - 3.26 per cent ink, all of it contours, wall, markers and the legend.",
+      "decoration": "pass - no axes, frame or gridlines; 96.6 per cent of the canvas is pure white.",
+      "label_collision": "pass - one frameless legend above the panel; no text over data and nothing clipped.",
+      "legibility": "pass - the tall vessel, the plasma core and its contour family, the lower null site and the separate outboard contour group at the lower left are all visible. Framed small: 280 of 1399 px wide (20.0 per cent); recorded non-blocking below.",
+      "table_form": "pass - a poloidal contour comparison is a spatial relationship, not a table."
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/iter.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The caption reads 'nova terminal at pass 500' and does not say that this fit did not converge, while the panel is presented beside two converged terminals with an identical caption grammar. The record's own table puts the last update at 5.036e-08 of the span, five hundred times the tolerance, so a reader taking the panel strip alone would read a third converged state. The picture is honest - the companion convergence figure shows the walk stopping short of the dotted tolerance - but the caption does not carry the terminal residual or the converged flag the panel rule asks of it."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/mastu.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The caption names the two contour sets and 'both null sets' but carries neither the terminal residual nor the converged flag, so the panel cannot be read on its own as an evidence figure; the numbers exist in the record's table three hundred lines above it."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/tcv.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The caption names the two contour sets but carries neither the terminal residual nor the converged flag, and this is the case the record describes as converged to a map its rows score worse than its start; the caption does not say so, so the panel reads as a plain terminal comparison."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/mastu.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The caption says 'both null sets', but the picture shows one saddle marker per site: a grey cross (17x17 px, filled) at the upper vessel around y=228 and a blue cross (12x12 px, filled) at the lower vessel around y=549, with no marker of the other set at either site. A reader cannot tell from the image whether the two maps admit saddles at different ends - 280 px apart - or whether one set went undrawn; the caption should state which, since this is the only panel where the two sets are not co-located."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/iter.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The two null sets are drawn at very different sizes and nearly coincident - grey 17x17 px centred at (633,608) under blue 12x12 px centred at (635,597) - so at native size they read as one grey-and-blue asterisk. The caption says both sets are drawn and the legend identifies the colours, but no reader can see two markers without magnification."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/tcv.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The grey 17x17 px and blue 12x12 px null markers are centred 6 px apart at the lower vessel and read at native size as a single marker with a grey halo, so the two sets the caption claims are not separately visible without magnification."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/known-states/solovev.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Framing: the poloidal panel spans 352 px of the 1399 px canvas width (25.2 per cent) while filling 653 of 720 px of its height, so roughly three quarters of the image is blank and the seventeen contour levels are drawn small; counting them needs magnification even though the 14x7.2 canvas is the house style."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/iter.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Framing: the panel spans 283 px of the 1399 px canvas width (20.2 per cent) against 659 of 720 px of its height, leaving about four fifths of the image blank."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/mastu.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Framing: the panel spans 280 px of the 1399 px canvas width (20.0 per cent) against 655 of 720 px of its height, leaving about four fifths of the image blank."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/tcv.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Framing: the panel spans 280 px of the 1399 px canvas width (20.0 per cent) against 655 of 720 px of its height, leaving about four fifths of the image blank."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/known-states/solovev.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The contour loops are visibly faceted - each closed loop is drawn as straight segments meeting at corners - so a corner in a flux surface cannot be told from the coarse rendering grid. The faceting is most conspicuous here because the generating surfaces are analytically smooth ellipses; the three stored-case panels show the same coarse polygonisation."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases-convergence.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The TCV walk's oscillatory opening, approximately passes 5 to 95, is drawn as a dense zigzag that at native size reads as a thick band between 1e-1 and 1e-3; individual excursions are only separable under magnification, so the reader sees that TCV oscillates but cannot follow the walk through that stretch."
+    }
+  ],
+  "measurements": {
+    "canvas": "all six 1399-1400 x 720 px",
+    "content_height_fraction": {
+      "image-0": 0.907,
+      "image-3": 0.915,
+      "image-4": 0.91,
+      "image-5": 0.91
+    },
+    "content_width_fraction": {
+      "image-0": 0.252,
+      "image-3": 0.202,
+      "image-4": 0.2,
+      "image-5": 0.2
+    },
+    "ink_fraction": {
+      "image-0": 0.0639,
+      "image-1": 0.0239,
+      "image-2": 0.0354,
+      "image-3": 0.0499,
+      "image-4": 0.0276,
+      "image-5": 0.0326
+    },
+    "positive_control": "The measurement pipeline reads known-present detail from each PNG: the '10^-10' tick label and the grey 'tolerance 1e-10' annotation are legible at native size on images 1 and 2, and the 500 per cent crops resolve the filled saddle crosses (grey 17x17 px, blue 12x12 px) rather than reporting an empty marker region; the ink and bounding-box figures above are therefore measurements of drawn geometry, not of an empty frame.",
+    "pure_white_fraction": {
+      "image-0": 0.9334,
+      "image-1": 0.9755,
+      "image-2": 0.9638,
+      "image-3": 0.9479,
+      "image-4": 0.9713,
+      "image-5": 0.9661
+    }
+  },
+  "project": "nova",
+  "review_run_id": "r-20261201T142741626585-review-of-stored-cases-500-passes-eda003006a11-figure",
+  "reviewed_base": "c01e3e58fb0749538d3a0896be8d7d96e140e62c",
+  "reviewed_base_sha": "c01e3e58fb0749538d3a0896be8d7d96e140e62c",
+  "reviewed_head": "eda003006a1191f04ef108432380b3de910d9c16",
+  "reviewed_head_sha": "eda003006a1191f04ef108432380b3de910d9c16",
+  "reviewed_run_id": "r-20261123T172359816753-stored-cases-500-passes",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass: every text run is dark on white (black ticks 21:1, grey 'tolerance 1e-10' annotation #7a7a7a 4.29:1, magenta direct label #b8327e 5.53:1). The grey reference contour stroke at #929292 is 3.11:1, a data stroke rather than text, and clears the 3:1 floor the style sets for the grey population.",
+    "data_ink": "pass on all six: measured ink is 2.39 to 6.39 per cent of each canvas, all of it contour geometry, wall outline, markers, ticks, axis labels or the legend; no fill, shading or gradient is drawn anywhere.",
+    "decoration": "pass on all six: 93.3 to 97.6 per cent of each canvas is pure white, the four 2D panels carry no axes, spines, ticks or gridlines, and the two convergence figures are despined with no grid or background tint.",
+    "label_collision": "pass on all six: no text is clipped by the canvas (the ink bounding box keeps a 20 px or larger margin on every image) and no text overlaps data. The only in-panel text is the figure-level legend above each panel row and the two direct labels placed in clear upper-right axes space.",
+    "legibility": "pass on all six images: every axis label, tick label and legend entry is readable at native size, and the two convergence figures read at a glance from pass 1 to the budget. The four poloidal panels draw their contours at 20.0 to 25.2 per cent of the canvas width while filling 90.7 to 91.5 per cent of its height (measured), which is recorded as a non-blocking framing finding rather than a legibility failure.",
+    "table_form": "pass: the four poloidal panels show a spatial relationship, two contour families and their null sites in the poloidal plane, which no table carries; the two convergence figures show per-pass walks whose shape, not whose row values are the point."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T14:45:24.650692+00:00",
+  "total": null
+}

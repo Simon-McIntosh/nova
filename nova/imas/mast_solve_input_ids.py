@@ -36,6 +36,13 @@ from typing import Any, Mapping
 import numpy as np
 
 from nova.imas.dataset import open_db_entry
+from nova.imas.entry_quantities import (
+    EntrySource,
+    write_acquisition_scales,
+    write_channel_validity,
+    write_dispositions,
+    write_sources,
+)
 from nova.imas.machine_artifact import (
     VerifiedMachineArtifact,
     pinned_dd_version,
@@ -44,6 +51,8 @@ from nova.imas.machine_artifact import (
 from nova.imas.mast_solve_inputs import (
     COIL_CURRENT_NAME,
     CONDUCTOR_UNIT,
+    CURRENT_GROUP,
+    FIELD_GROUP,
     LOOP_FLUX_NAME,
     PLASMA_CURRENT_NAME,
     PROBE_FIELD_NAME,
@@ -206,8 +215,9 @@ def fill_solve_inputs(
 
     Each signal carries the clock it was measured on rather than being resampled
     onto a shared one, which the dictionary's heterogeneous time base is there to
-    allow.  The excitation and the diagnostics were acquired on different clocks at
-    different rates, and choosing an interpolation is the consumer's decision.
+    allow.  Each channel's acquisition disposition and applied setting are written
+    beside the values they describe, from the same read that produced them, so a
+    consumer cannot see a correction the entry does not record.
     """
 
     written = preferred_signals(source_map)
@@ -216,6 +226,7 @@ def fill_solve_inputs(
     plasma_rows = [row for row in written if row.standard_name == PLASMA_CURRENT_NAME]
     if plasma_rows:
         magnetics.ip.resize(len(plasma_rows))
+    sensor_nodes: dict[str, Any] = {}
     for signal in written:
         clock = signals.clocks[signal.time_base]
         values = _column(signals.dataset, signal)
@@ -232,11 +243,75 @@ def fill_solve_inputs(
             raise SolveInputError(
                 f"no dictionary node is wired for {signal.standard_name!r}"
             )
+        if signal.standard_name in (PROBE_FIELD_NAME, LOOP_FLUX_NAME):
+            sensor_nodes[signal.source_channel] = node
         node.data = values
         node.time = clock
+    _write_correction_quantities(magnetics, pf_active, signals, sensor_nodes)
     for name in DYNAMIC_IDS:
         ids[name].validate()
     return written
+
+
+def _write_correction_quantities(
+    magnetics: Any,
+    pf_active: Any,
+    signals: ShotSignals,
+    sensor_nodes: Mapping[str, Any],
+) -> None:
+    """Record each sensor's disposition, its applied setting, and where it reaches.
+
+    A channel the description does not reach has no node to weigh, so it is left
+    out rather than given a flag nothing can read.  The disposition record names
+    exactly the channels that reached a node, so a channel left out of it either
+    has no described node or did not reach the entry on this shot at all.
+
+    Nothing is written when the read carried nothing: an entry whose source
+    measured no acquisition setting must not gain an empty record that a consumer
+    would read as "measured, nothing applied", which is the same distinction the
+    signals themselves keep between an applied unity and a refusal.
+    """
+
+    corrections = {row.channel: row for row in signals.scale_corrections}
+    dispositions: dict[str, str] = {}
+    for channel, node in sensor_nodes.items():
+        correction = corrections.get(channel)
+        if correction is None:
+            continue
+        write_channel_validity(node, correction.disposition)
+        dispositions[channel] = correction.disposition
+    if dispositions:
+        write_dispositions(magnetics, path="magnetics", dispositions=dispositions)
+        scales = {
+            channel: correction.scale
+            for channel, correction in corrections.items()
+            if correction.applied and correction.scale != 1.0
+        }
+        if scales:
+            write_acquisition_scales(magnetics, path="magnetics", scales=scales)
+
+    grouped: dict[str, list[Any]] = {}
+    for row in signals.provenance:
+        if row.group not in (FIELD_GROUP, CURRENT_GROUP):
+            raise SolveInputError(
+                f"no dictionary node is wired for provenance group {row.group!r}"
+            )
+        grouped.setdefault(row.group, []).append(row)
+    for group, rows in grouped.items():
+        target = magnetics if group == FIELD_GROUP else pf_active
+        write_sources(
+            target,
+            path="magnetics" if group == FIELD_GROUP else "pf_active",
+            sources=(
+                EntrySource(
+                    group=group,
+                    group_identity=rows[0].group_identity,
+                    shot=int(signals.shot),
+                    store=str(rows[0].store),
+                    channels=tuple(sorted(row.channel for row in rows)),
+                ),
+            ),
+        )
 
 
 def write_and_reopen(

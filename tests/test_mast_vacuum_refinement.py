@@ -70,7 +70,7 @@ from nova.imas.mast_vacuum_response import (
 )
 
 REFINED_SEMANTIC_IDENTITY = (
-    "sha256:8df7a0a6c3f6162dbe0f226660bc069f37de8eb69f0f7c80bbfedc2bd4be220c"
+    "sha256:f20d64dbde63756150fecd5a41d34a0d7a055900877370aae40a594ca7d039d5"
 )
 """Semantic address of the refined revision this worktree authors.
 

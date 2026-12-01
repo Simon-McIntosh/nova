@@ -27,15 +27,16 @@ from nova.catalog.mast_geometry import (
     MachineGeometryRegistry,
 )
 from nova.imas.dataset import open_db_entry
+from nova.imas.entry_quantities import write_turn_uncertainty
 from nova.imas.machine import GeomData, MachineGeometryReader
-from nova.imas.machine_drive import DriveMap
-from nova.imas.machine_evidence import EvidenceLedger, FieldEvidence
 from nova.imas.machine_artifact import (
     ArtifactShotRange,
     VerifiedMachineArtifact,
     create_machine_artifact_manifest,
     materialize_machine_artifact,
 )
+from nova.imas.machine_drive import DriveMap
+from nova.imas.machine_evidence import EvidenceLedger, FieldEvidence, Uncertainty
 from nova.imas.mast_channel_drive import (
     channel_drives,
     circuit_connections,
@@ -43,6 +44,7 @@ from nova.imas.mast_channel_drive import (
 )
 from nova.imas.mast_fitted_parameters import (
     RADIAL_PROBE_FAMILY,
+    authored_turn_uncertainties,
     authored_turns,
     refined_evidence,
 )
@@ -439,13 +441,21 @@ def author_provisional_ids(
     return bundle
 
 
-def _author_fitted_turns(ids: Any, turns: Mapping[str, float]) -> tuple[str, ...]:
-    """Write each measured coil's signed turn count, leaving the rest unset.
+def _author_fitted_turns(
+    ids: Any,
+    turns: Mapping[str, float],
+    uncertainties: Mapping[str, Uncertainty] | None = None,
+) -> tuple[str, ...]:
+    """Write each measured coil's signed turn count and the interval around it.
 
     A coil the cohort could not see keeps an unset turn count rather than a
     plausible one, because a forward model that reads a fabricated turn count
     produces a field with no way to tell that it is wrong.  Which coils were left
     unset is returned so the caller can carry it into the artifact's own gaps.
+
+    The interval goes beside the count in the dictionary's error bounds, so a
+    reader recovers it from the entry rather than from this module: how an interval
+    is encoded is stated once, in :mod:`nova.imas.entry_quantities`.
     """
 
     unset: list[str] = []
@@ -455,8 +465,9 @@ def _author_fitted_turns(ids: Any, turns: Mapping[str, float]) -> tuple[str, ...
         if value is None:
             unset.append(name)
             continue
+        interval = None if uncertainties is None else uncertainties.get(name)
         for element in coil.element:
-            element.turns_with_sign = float(value)
+            write_turn_uncertainty(element, value=value, uncertainty=interval)
     return tuple(sorted(unset))
 
 
@@ -493,7 +504,9 @@ def author_refined_ids(
     pf_active = _author_pf_active(factory, geometry)
     _author_circuits(pf_active)
     _author_circuit_connections(pf_active, geometry)
-    unset = _author_fitted_turns(pf_active, authored_turns())
+    unset = _author_fitted_turns(
+        pf_active, authored_turns(), authored_turn_uncertainties()
+    )
     pf_passive = _author_pf_passive(factory, geometry)
     _author_passive_seeds(pf_passive, geometry)
     seed = seed_evidence(geometry, first_shot=first_shot, last_shot=last_shot)

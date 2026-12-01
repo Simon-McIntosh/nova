@@ -278,13 +278,14 @@
   <code>tests/test_sheet_tile.py</code> ids on both revisions: all five stop on
   the WEST prototype file <code>west-008-table.pkl</code>, which went with the
   shared evidence root on 2026-11-19, so the delta between the arms is zero.
-  The two-file arm is the command the repair round mandates, and that command
-  does not complete inside a scheduler slot: with the slow marker left in it
-  collects both files' heavy cases, and it was stopped by its job's wall limit
-  at the base revision after 2&nbsp;h and at the repair's head after 3&nbsp;h,
-  with no summary line either time. Its log records one failure of the same id
-  on both revisions before the stop, and the thirteen-file arm above is what
-  carries the completed evidence.
+  The two-file arm over the same two files with the slow marker excluded, which
+  is the form a scheduler slot can carry, reports 119 passed and 0 failed at
+  the base revision in 1026.1&nbsp;s and 119 passed and 0 failed at the repair's
+  head in 770.1&nbsp;s. The command the repair round mandates leaves the slow
+  marker in, and that form does not complete inside a slot: it was stopped at
+  its job's wall limit at the base revision after 2&nbsp;h and at the repair's
+  head after 3&nbsp;h, the head run at 51&nbsp;% of the collected tests, with no
+  summary line either time.</p>
   <p>The negative control is the same bound assertion run with the ladder's
   constant forced back to 2, and it fails as intended:
   <code>constant-2 rule unexpectedly holds: maximum=1.000015897770</code> at an

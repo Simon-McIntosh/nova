@@ -25,7 +25,30 @@
   "plan_slug": "one-ids-seam",
   "plan_version": 33,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "0d1731ba94e2f48be7819c37f6837037b0077995",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "Plan v34 (d17539562): new \u00a710 replaces the hand-kept DELETED_MODULE_STEMS with a guard that covers every module deleted since the census landed, magnetics included, with a planted nova.imas.magnetics import as its negative control.",
+      "reason": "",
+      "when": "2026-12-01T04:14:41.598430+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "0d1731ba94e2f48be7819c37f6837037b0077995",
+      "commit_basis": "edit",
+      "note": "Plan v34 (d17539562): new \u00a710 replaces the hand-kept DELETED_MODULE_STEMS with a guard that covers every module deleted since the census landed, magnetics included, with a planted nova.imas.magnetics import as its negative control.",
+      "reason": "",
+      "when": "2026-12-01T04:14:41.598430+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T033323593738-plan-review-of-one-ids-seam.json",
   "review_run_id": "r-20261201T033323593738-plan-review-of-one-ids-seam",
   "reviewed_blob_sha": "7deaa62dd77876644095170cf85a9ead75970426",
   "rubric": "content",

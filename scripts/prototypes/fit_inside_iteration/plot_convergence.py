@@ -18,12 +18,21 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-STYLE = "data-ink"
-COLOURS = {"mastu": "#2f6fb0", "tcv": "#2e8b57", "iter-stored": "#7a4fa3"}
+STYLE_PATH = Path.home() / ".config" / "matplotlib" / "stylelib" / "data-ink.mplstyle"
+# the style resolves by name only through the matplotlib config directory, which
+# is not writable under the fence; naming the file keeps the same sheet reachable
+STYLE = str(STYLE_PATH) if STYLE_PATH.exists() else "data-ink"
+COLOURS = {
+    "mastu": "#2f6fb0",
+    "tcv": "#2e8b57",
+    "iter-stored": "#7a4fa3",
+    "solovev": "#b8327e",
+}
 LABELS = {
     "mastu": "MAST-U 45272",
     "tcv": "TCV workshop",
     "iter-stored": "ITER 135013",
+    "solovev": "Solov'ev known state",
 }
 TOLERANCE = 1.0e-10
 
@@ -94,6 +103,7 @@ def draw(root, output, cases, title):
         1, 2, figsize=(14, 7.2), dpi=100
     )
     drawn = []
+    ends = []
     for case in cases:
         row = _load(root, case)
         if not row or row.get("construction") == "failed":
@@ -116,6 +126,7 @@ def draw(root, output, cases, title):
             label=label,
         )
         drawn.append(line)
+        ends.append((colour, label))
     update_axis.axhline(TOLERANCE, color="#7a7a7a", linestyle=":", linewidth=1.2)
     update_axis.annotate(
         "tolerance 1e-10",
@@ -140,13 +151,26 @@ def draw(root, output, cases, title):
             tick.set_fontsize(14)
         axis.xaxis.label.set_size(16)
         axis.yaxis.label.set_size(16)
-    figure.legend(
-        handles=drawn,
-        loc="upper center",
-        ncol=max(1, len(drawn)),
-        frameon=False,
-        fontsize=14,
-    )
+    if len(drawn) > 1:
+        figure.legend(
+            handles=drawn,
+            loc="upper center",
+            ncol=len(drawn),
+            frameon=False,
+            fontsize=14,
+        )
+    elif ends:
+        # one series: name it at the line's own end rather than in a legend
+        colour, label = ends[0]
+        for axis in (update_axis, misfit_axis):
+            axis.annotate(
+                label,
+                xy=(0.98, 0.74),
+                xycoords="axes fraction",
+                ha="right",
+                color=colour,
+                fontsize=14,
+            )
     _save(figure, output)
     print("WROTE %s title=%s" % (output, title))
     plt.close(figure)

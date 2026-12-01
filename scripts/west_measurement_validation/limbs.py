@@ -12,55 +12,14 @@ from __future__ import annotations
 
 import numpy as np
 
+from nova.biot.toroidalaverage import average_toroidal_field
+from scripts.iron_discrete_limbs.bricks import sample_bricks, sector_bricks
 from scripts.prototypes.iron_limb_fill import bricks
 
 MU0 = 4e-7 * np.pi
 # The closed form is singular exactly on a brick edge; the displacement matches
 # the discrete-limb measurement so no sample can land there.
 DISPLACEMENT = np.array([1e-6, 2.3e-7, 1.7e-6])
-
-
-def sector_bricks(bounds, width, size):
-    """Return brick centres and the half-edge for one limb's phi = 0 sector."""
-    rmin, zmin, rmax, zmax = bounds
-    x = np.arange(rmin + size / 2, rmax, size)
-    y = np.arange(-width / 2 + size / 2, width / 2, size)
-    z = np.arange(zmin + size / 2, zmax, size)
-    xx, yy, zz = (a.ravel() for a in np.meshgrid(x, y, z, indexing="ij"))
-    return np.column_stack((xx, yy, zz)), np.full(3, size / 2)
-
-
-def sample_moment(centres, half, boxes):
-    """Average the limb magnetisation over each brick, resolved to Cartesian.
-
-    ``boxes`` gives ``(Rmin, Rmax, Zmin, Zmax, M_R, M_Z)`` per limb cell.  The
-    overlap-weighted mean reproduces the cell integral, which a nearest-centre
-    sample does not, so the sector carries the limb's dipole without a scale
-    factor.
-    """
-    radius = np.hypot(centres[:, 0], centres[:, 1])
-    azimuth = np.arctan2(centres[:, 1], centres[:, 0])
-    moment = np.zeros((len(centres), 3))
-    coverage = np.zeros(len(centres))
-    norm = (2 * half[0]) * (2 * half[2])
-    for rmin, rmax, zmin, zmax, radial, vertical in boxes:
-        dr = np.clip(
-            np.minimum(radius + half[0], rmax) - np.maximum(radius - half[0], rmin),
-            0.0,
-            None,
-        )
-        dz = np.clip(
-            np.minimum(centres[:, 2] + half[2], zmax)
-            - np.maximum(centres[:, 2] - half[2], zmin),
-            0.0,
-            None,
-        )
-        weight = dr * dz / norm
-        coverage += weight
-        moment[:, 0] += weight * radial * np.cos(azimuth)
-        moment[:, 1] += weight * radial * np.sin(azimuth)
-        moment[:, 2] += weight * vertical
-    return moment / np.maximum(coverage, 1e-12)[:, None]
 
 
 class LimbModel:
@@ -87,7 +46,7 @@ class LimbModel:
                 )
             )
         self.centres, self.half = sector_bricks(limb.bounds, width, size)
-        self.moment = sample_moment(self.centres, self.half, boxes)
+        self.moment = sample_bricks(self.centres, self.half, boxes)
         self.size = size
         self.cells = int(mask.sum())
 
@@ -119,15 +78,19 @@ class LimbModel:
     def averaged_vertical(self, radius, height, step=0.15, count=12):
         """Return the azimuthally averaged B_Z [T] on a radial line at height Z."""
         radius = np.asarray(radius, dtype=float)
-        height = float(height)
         grid = np.arange(step, radius.max() + step / 2, step)
-        angles = np.linspace(0, 2 * np.pi, count, endpoint=False)
-        points_r = np.repeat(grid, count)
-        points_phi = np.tile(angles, len(grid))
-        vertical = self.cartesian(points_r, np.full_like(points_r, height), points_phi)[
-            :, 2
-        ]
-        return grid, vertical.reshape(len(grid), count).mean(axis=1)
+        heights = np.full_like(grid, float(height))
+        average = average_toroidal_field(
+            lambda points: self.cartesian(
+                np.hypot(points[:, 0], points[:, 1]),
+                points[:, 2],
+                np.arctan2(points[:, 1], points[:, 0]),
+            ),
+            grid,
+            heights,
+            count=count,
+        )
+        return grid, average.vertical
 
     def averaged_flux(self, radius, height, step=0.15, count=12):
         """Return the toroidally averaged poloidal flux [Wb] at each radius.

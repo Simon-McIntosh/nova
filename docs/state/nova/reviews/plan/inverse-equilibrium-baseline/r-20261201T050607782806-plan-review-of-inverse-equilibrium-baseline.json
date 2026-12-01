@@ -49,7 +49,30 @@
   "plan_slug": "inverse-equilibrium-baseline",
   "plan_version": 169,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "1901ee7cedb9a40c74dcd656a05866ea79692342",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "1901ee7ce: the s7 contract-table row and body waits sentence now name s9 beside s6, s3 and s8.",
+      "reason": "",
+      "when": "2026-12-01T05:19:49.487636+00:00"
+    }
+  ],
+  "responses": {
+    "wiring-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "1901ee7cedb9a40c74dcd656a05866ea79692342",
+      "commit_basis": "edit",
+      "note": "1901ee7ce: the s7 contract-table row and body waits sentence now name s9 beside s6, s3 and s8.",
+      "reason": "",
+      "when": "2026-12-01T05:19:49.487636+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261201T050607782806-plan-review-of-inverse-equilibrium-baseline.json",
   "review_run_id": "r-20261201T050607782806-plan-review-of-inverse-equilibrium-baseline",
   "reviewed_blob_sha": "237eb83a8ef67fbf264ccee0ca12e24ba5599107",
   "rubric": "content",

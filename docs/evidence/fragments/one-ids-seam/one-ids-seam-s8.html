@@ -136,10 +136,16 @@ the readers alone. The measurements are below; the receipts are
 <tbody>
 <tr><td><code>mast_channel_drive</code> (625)</td><td><code>mast_fitted_parameters</code></td><td>signed turn count and its interval</td><td>the vacuum fit</td><td><strong>yes</strong>: 11 of 13 counts and every interval</td></tr>
 <tr><td><code>mast_flux_loop_adjudication</code> (1463)</td><td><code>catalog.mast_geometry</code>, <code>mast_solve_inputs</code></td><td>the reconstruction's loop positions and measured loop fluxes</td><td>the store's <code>efm</code> group</td><td><strong>no</strong>: see the loop-table measurement</td></tr>
-<tr><td><code>mast_parity_chain</code> (711)</td><td><code>mast_solve_inputs</code></td><td>the dense corrected solve-input payload</td><td>the store read, converted</td><td><strong>partly</strong>: 11 of 13 columns, and one of those scaled by two</td></tr>
+<tr><td><code>mast_parity_chain</code> (711)</td><td><code>mast_solve_inputs</code></td><td>the dense corrected solve-input payload</td><td>the store read, converted</td><td><strong>partly</strong>: 10 of 13 columns; <code>sol</code> at half, the <code>p6</code> pair absent</td></tr>
 <tr><td><code>mast_parity_gate</code> (1318)</td><td><code>mast_chain_factory</code>, <code>mast_efit_referee</code>, <code>mast_solve_inputs</code></td><td>the same two quantities, through the chain factory</td><td>the same two sources</td><td><strong>as above</strong></td></tr>
 </tbody>
 </table>
+
+<p id="one-ids-seam-s8-b-supersede">The first attempt, below, reported that the turn-count
+interval did not round-trip. That reading predates the landed authoring work, which now writes
+each interval the fit measured: the authored entry returns every interval the fitted payload
+holds, asserted by <code>test_the_mast_authoring_writes_the_intervals_it_measured</code> at this
+revision (<code>1 passed</code>, <code>logs/s8-turn-interval.log</code> in the run directory).</p>
 
 <h3 id="one-ids-seam-s8-b-loops">The reconstruction's loop table is in no IDS</h3>
 
@@ -153,8 +159,8 @@ more than once, so the adjudication's two sides cannot both be read from it.</p>
 
 <p id="one-ids-seam-s8-b-payload">The solve-input payload is a sharper case, because it was
 measured column by column. Of the thirteen coil-current columns
-<code>read_corrected_solve_inputs</code> returns on the field clock, eleven are bit-identical when
-recovered from the entry the authoring writes, and two are not:</p>
+<code>read_corrected_solve_inputs</code> returns on the field clock, ten are bit-identical when
+recovered from the entry the authoring writes, and three are not:</p>
 
 <ul id="one-ids-seam-s8-b-payload-list">
 <li><code>sol</code> is recovered exactly half its consumed value: served

@@ -20,14 +20,18 @@ import matplotlib.pyplot as plt
 
 STYLE = "data-ink"
 COLOURS = {"mastu": "#2f6fb0", "tcv": "#2e8b57", "iter-stored": "#7a4fa3"}
-LABELS = {"mastu": "MAST-U 45272", "tcv": "TCV workshop", "iter-stored": "ITER 135013"}
+LABELS = {
+    "mastu": "MAST-U 45272",
+    "tcv": "TCV workshop",
+    "iter-stored": "ITER 135013",
+}
 TOLERANCE = 1.0e-10
 
 
-def _save(figure, output: Path) -> None:
+def _save(figure, output):
     """Write the figure, refusing text that leaves the canvas or overlaps."""
-    figure.tight_layout()
-    renderer = figure.canvas.get_renderer()
+    figure.tight_layout(rect=(0, 0, 1, 0.93))
+    figure.canvas.draw()
     canvas = figure.bbox
     texts = [
         artist
@@ -37,15 +41,16 @@ def _save(figure, output: Path) -> None:
     problems = []
     boxes = []
     for artist in texts:
-        box = artist.get_window_extent(renderer=renderer)
+        box = artist.get_window_extent()
         boxes.append((artist.get_text(), box))
-        if (
-            box.x0 < canvas.x0
-            or box.y0 < canvas.y0
-            or box.x1 > canvas.x1
-            or box.y1 > canvas.y1
-        ):
-            problems.append(f"outside canvas: {artist.get_text()!r}")
+        corners = (
+            canvas.contains(box.x0, box.y0)
+            and canvas.contains(box.x1, box.y0)
+            and canvas.contains(box.x0, box.y1)
+            and canvas.contains(box.x1, box.y1)
+        )
+        if not corners:
+            problems.append("outside canvas: %r" % artist.get_text())
     for first in range(len(boxes)):
         for second in range(first + 1, len(boxes)):
             one, other = boxes[first][1], boxes[second][1]
@@ -53,24 +58,42 @@ def _save(figure, output: Path) -> None:
             overlap_y = min(one.y1, other.y1) - max(one.y0, other.y0)
             if overlap_x > 1.0 and overlap_y > 1.0:
                 problems.append(
-                    f"overlap: {boxes[first][0]!r} and {boxes[second][0]!r}"
+                    "overlap: %r and %r" % (boxes[first][0], boxes[second][0])
                 )
     if problems:
         raise SystemExit("figure refused:\n  " + "\n  ".join(problems))
     output.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(output)
+    figure.savefig(output, format="svg", metadata={"Date": None})
 
 
-def _load(root: Path, case: str) -> dict | None:
-    path = root / case / f"{case}-result.json"
-    return json.loads(path.read_text()) if path.exists() else None
+def _prune_ticks(axis):
+    """Drop tick labels whose tick falls outside the axis view.
+
+    A locator proposes ticks over a wider interval than the view holds, and the
+    labels of the ticks it places beyond the limits keep a position outside the
+    canvas. They are not drawn, but a text-geometry check reads them, so the
+    view's own ticks are stated from the limits.
+    """
+    low, high = sorted(axis.get_xlim())
+    axis.set_xticks([tick for tick in axis.get_xticks() if low <= tick <= high])
+    low, high = sorted(axis.get_ylim())
+    axis.set_yticks([tick for tick in axis.get_yticks() if low <= tick <= high])
 
 
-def draw(root: Path, output: Path, cases: list[str], title: str) -> None:
+def _load(root, case):
+    path = root / case / (case + "-result.json")
+    if not path.exists():
+        return None
+    return json.loads(path.read_text())
+
+
+def draw(root, output, cases, title):
     plt.style.use(STYLE)
+    plt.rcParams["svg.hashsalt"] = "fit-inside-iteration-convergence"
     figure, (update_axis, misfit_axis) = plt.subplots(
-        1, 2, figsize=(14, 7.2), sharex=True
+        1, 2, figsize=(14, 7.2), dpi=100
     )
+    drawn = []
     for case in cases:
         row = _load(root, case)
         if not row or row.get("construction") == "failed":
@@ -79,44 +102,26 @@ def draw(root: Path, output: Path, cases: list[str], title: str) -> None:
         misfits = row.get("pass_misfit") or []
         if not updates:
             continue
-        passes = list(range(1, len(updates) + 1))
         colour = COLOURS.get(case, "#444444")
-        update_axis.semilogy(passes, updates, color=colour, linewidth=3.0)
+        label = LABELS.get(case, case)
+        passes = list(range(1, len(updates) + 1))
+        (line,) = update_axis.semilogy(
+            passes, updates, color=colour, linewidth=3.0, label=label
+        )
         misfit_axis.plot(
             passes[: len(misfits)],
             misfits,
             color=colour,
             linewidth=3.0,
+            label=label,
         )
-        last = len(updates)
-        update_axis.annotate(
-            LABELS.get(case, case),
-            xy=(passes[-1], updates[-1]),
-            xytext=(4, 0),
-            textcoords="offset points",
-            color=colour,
-            fontsize=14,
-            va="center",
-        )
-        misfit_axis.annotate(
-            LABELS.get(case, case),
-            xy=(passes[min(last, len(misfits)) - 1], misfits[-1]),
-            xytext=(4, 0),
-            textcoords="offset points",
-            color=colour,
-            fontsize=14,
-            va="center",
-        )
-    update_axis.axhline(
-        TOLERANCE,
-        color="#7a7a7a",
-        linestyle=":",
-        linewidth=1.2,
-    )
+        drawn.append(line)
+    update_axis.axhline(TOLERANCE, color="#7a7a7a", linestyle=":", linewidth=1.2)
     update_axis.annotate(
         "tolerance 1e-10",
-        xy=(1, TOLERANCE),
-        xytext=(0, 6),
+        xy=(0.01, TOLERANCE),
+        xycoords=update_axis.get_yaxis_transform(),
+        xytext=(0, 7),
         textcoords="offset points",
         color="#7a7a7a",
         fontsize=14,
@@ -125,23 +130,29 @@ def draw(root: Path, output: Path, cases: list[str], title: str) -> None:
     update_axis.set_ylabel("flux update / span")
     misfit_axis.set_xlabel("pass")
     misfit_axis.set_ylabel("row misfit")
-    update_axis.set_xlim(left=0, right=update_axis.get_xlim()[1] * 1.18)
-    misfit_axis.set_xlim(left=0, right=misfit_axis.get_xlim()[1] * 1.18)
     for axis in (update_axis, misfit_axis):
         axis.spines["top"].set_visible(False)
         axis.spines["right"].set_visible(False)
-    for axis in (update_axis, misfit_axis):
-        for label in axis.get_xticklabels() + axis.get_yticklabels():
-            label.set_fontsize(14)
+        axis.set_xlim(left=0, right=axis.get_xlim()[1] * 1.02)
+        _prune_ticks(axis)
+        labels = axis.get_xticklabels() + axis.get_yticklabels()
+        for tick in labels:
+            tick.set_fontsize(14)
         axis.xaxis.label.set_size(16)
         axis.yaxis.label.set_size(16)
-    figure.tight_layout()
+    figure.legend(
+        handles=drawn,
+        loc="upper center",
+        ncol=max(1, len(drawn)),
+        frameon=False,
+        fontsize=14,
+    )
     _save(figure, output)
-    print(f"WROTE {output} title={title}")
+    print("WROTE %s title=%s" % (output, title))
     plt.close(figure)
 
 
-def main(argv=None) -> int:
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-root", required=True)
     parser.add_argument("--figures", required=True)

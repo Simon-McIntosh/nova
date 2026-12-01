@@ -50,6 +50,17 @@
       "note": "cc1bd4146: s12 now names s11's opt-in late-step rule and its Solov'ev reading as s11's evidence, requires the change to become the default and be measured against the default before it, and requires the factor of two on at least one stored case that converged in s10, waiting if none did.",
       "reason": "",
       "when": "2026-12-01T03:48:09.956936+00:00"
+    },
+    {
+      "action": "carried",
+      "by": "",
+      "finding": "single_goal-1",
+      "reason": "",
+      "section": "s7",
+      "sections": [
+        "s7"
+      ],
+      "when": "2026-12-01T03:48:30.588514+00:00"
     }
   ],
   "responses": {
@@ -67,6 +78,16 @@
       "by": "",
       "reason": "Measured, and the section is landed: on the H200 the cached launch reached its first fit pass at 222 s (job 1350576; machine read 0.28 s, case assembly 60.7 s, first pass 160.4 s), inside 600 s. The 811 s the finding infers is the P100 figure; the remaining pre-fit work is the case assembly and the first pass's compile, both measured in the record stored-case-built-once.html.",
       "when": "2026-12-01T03:47:48.623609+00:00"
+    },
+    "single_goal-1": {
+      "action": "carried",
+      "by": "",
+      "reason": "",
+      "section": "s7",
+      "sections": [
+        "s7"
+      ],
+      "when": "2026-12-01T03:48:30.588514+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261201T031555388649-plan-review-of-inverse-equilibrium-baseline.json",

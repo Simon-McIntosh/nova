@@ -39,6 +39,11 @@
     <p>Run <code>r-20261130T035512249827-one-ids-seam-s9</code> landed through reckon's lander as <code>10f13657c</code>, merging reviewed head <code>062932c0c</code> with a passing landing measure.</p><ul><li>Today's MAST authoring writes the fitted coil-turn uncertainties and the corrected solve inputs into their Data Dictionary fields when the source has them. Unmeasured channels go in validity flags, and corrections and their sources go in <code>ids_properties.provenance</code>. The new module <code>nova/imas/entry_quantities.py</code> reads each one back as present or explicitly absent, never zero.</li><li>The negative control acts on the production reader. It swaps in a reader that reports zero for an absent uncertainty, checks that the swap took effect, shows that the real absence assertion then fails, and shows that it passes again once the reader is restored. A second test runs the unmodified absence test in its own process against the zero reader and requires a nonzero exit. The first delivery's control asserted <code>0.0 == 0.0</code>; the coordinator's audit sent it back.</li><li>Focused gate: 108 of 108 tests pass across <code>tests/test_entry_quantities.py</code>, <code>test_mast_vacuum_refinement.py</code> and <code>test_mast_solve_inputs.py</code>. The independent review scores 17–19 of 20, except reuse at 5, with 0 added failures.</li><li>Open, and non-blocking: <code>EntrySource</code> re-implements the provenance record that <code>SignalProvenance</code> already owns in <code>nova/imas/mast_vacuum_cohort.py</code>. The reference-shot corrections test also asserts a subset where its docstring claims every channel arrives. §8 reads these quantities, so its node should fold both in.</li></ul>
   </section>
 
+  <section id="one-ids-seam-s10" data-evidence-origin="append">
+    <h2>s10 landed</h2>
+    <p>Run <code>r-20261201T042358081792-one-ids-seam-s10</code> landed after the landing pass measured its suite at base and head.</p>
+  </section>
+
 </main>
 </body>
 </html>

@@ -24,7 +24,7 @@
 <meta name="plan-sprint" content="S30">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;,&quot;one-ids-seam#s11&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;,&quot;one-ids-seam#s4&quot;],&quot;s11&quot;:[&quot;one-ids-seam#s9&quot;]}">
-<meta name="plan-version" content="47">
+<meta name="plan-version" content="48">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -242,6 +242,9 @@
 </div>
 <div class="r-comment" data-section="s10" data-id="c-run-r-20261201T042358081792-one-ids-seam-s10" data-who="reckon-build" data-when="2026-12-01T05:39:21.476Z">
     <div class="r-comment-body"><p>§10 regenerated the census record from the tree (3045 files; 77 module, 315 importer, 36 convention rows; magnetics and six moved DIII-D modules gone) and replaced the hand-kept deletion list with a git-derived guard covering all 512 modules deleted since the census landed; a planted magnetics import fails it (1 failed, EXIT=1) and the record projection guard fails on a dropped row (1 failed, EXIT=1); gate 30 passed.</p></div>
+</div>
+<div class="r-comment" data-section="s10" data-id="c-close-s10" data-who="reckon-build" data-when="2026-12-01T06:13:18.510982+00:00">
+    <div class="r-comment-body"><p>Landed r-20261201T042358081792-one-ids-seam-s10 on the measured suite pair; <a href="/nova/evidence/archive/one-ids-seam-landed.html#one-ids-seam-s10">evidence</a></p></div>
 </div>
 <div class="r-comment" data-section="s2" data-id="c-run-r-20261124T070331344685-review-of-one-ids-seam-s2-0a7723181745" data-who="reckon-build" data-when="2026-11-24T07:12:49.536Z">
     <div class="r-comment-body"><p>Review of r-20261122T143932212403-one-ids-seam-s2 at base 7a93be4008dadfdcb5879caabdfc5388f2259b2b and head 0a77231817459e2446f7340be16b049000e55cc6 stored as a parsed record; verdict: §2 does not meet its first done-when clause — nova/imas/ensemble.py and nova/imas/pulseprofile.py are classed unreached by the head census yet remain, and docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html:47 falsely states every unreached module is gone.</p></div>

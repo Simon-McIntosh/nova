@@ -34,6 +34,13 @@
       "note": "section 4 prose and the f-sos-diamagnetic-input body now name nova/imas/io_magnetics.py as the one reader and forbid a parallel one (3a7d30571, e7210fc72); the s4 node brief extends that reader into the store",
       "reason": "",
       "when": "2026-11-22T18:51:12.106329+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "reuse_search-1",
+      "reason": "The producer exists: the operator grid's Biot-Savart solve computes the field with the flux by default (nova/biot/solve.py:64 attrs Aphi Psi Br Bz; nova/biot/plasmagrid.py:69 carries Br), cached with the machine, so the cached radial and vertical field tuples section 1 names are the Br and Bz arrays of the solve that produces the flux response. Section 1 is a wiring node into PrescribedCurrentField (forward_operator.py:1695-1768).",
+      "when": "2026-12-01T02:50:56.127299+00:00"
     }
   ],
   "responses": {
@@ -45,6 +52,12 @@
       "note": "section 4 prose and the f-sos-diamagnetic-input body now name nova/imas/io_magnetics.py as the one reader and forbid a parallel one (3a7d30571, e7210fc72); the s4 node brief extends that reader into the store",
       "reason": "",
       "when": "2026-11-22T18:51:12.106329+00:00"
+    },
+    "reuse_search-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "The producer exists: the operator grid's Biot-Savart solve computes the field with the flux by default (nova/biot/solve.py:64 attrs Aphi Psi Br Bz; nova/biot/plasmagrid.py:69 carries Br), cached with the machine, so the cached radial and vertical field tuples section 1 names are the Br and Bz arrays of the solve that produces the flux response. Section 1 is a wiring node into PrescribedCurrentField (forward_operator.py:1695-1768).",
+      "when": "2026-12-01T02:50:56.127299+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/shafranov-observed-side/r-20261005T155130701823-plan-review-of-shafranov-observed-side.json",

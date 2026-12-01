@@ -925,16 +925,20 @@ def test_moment_row_selection_rejects_a_name_outside_the_exact_rows():
             )
 
 
-def test_each_lane_asks_the_kernel_only_for_the_rows_it_reads():
-    """The plasma lane carries the companions; every other lane does not.
+def test_every_lane_asks_the_kernel_for_all_nine_rows():
+    """A subset request compiles a different program, so no lane makes one.
 
-    This is the request the packed kernel is built against, so it is asserted on
-    the derivation rather than inferred from a timing.
+    The rows two different requests share must land bit for bit, which a subset
+    cannot deliver: the shared expression is built in a differently shaped
+    program. The kernel still accepts a subset; no solve asks for one.
     """
-    from nova.biot.solve import consumed_moment_rows
-
-    all_rows = list(MOMENT_ATTRIBUTES)
-    assert consumed_moment_rows(all_rows, "plasma") == MOMENT_ATTRIBUTES
-    assert consumed_moment_rows(all_rows, "conductor") == ("Psi", "Br", "Bz")
-    assert consumed_moment_rows(["Psi", "PsiR", "PsiZ"], "conductor") == ("Psi",)
-    assert consumed_moment_rows(["Psi", "Aphi"], "plasma") == ("Psi",)
+    policy = PolySectionPolicy(backend="jax", device_eligibility="axisymmetric_ring")
+    section = TiledPolySection(
+        hex_mesh_source(),
+        Target({"x": [3.0], "z": [0.0]}),
+        turns=False,
+        reduce=False,
+        policy=policy,
+    )
+    assert section.moment_components is None
+    assert len(section._closed_coupling) == len(MOMENT_ATTRIBUTES)

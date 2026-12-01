@@ -61,13 +61,15 @@
   positive correlation of 0.891, and no single-coil flip produces a gain near 1
   with a small misfit: the fitted gain stays between 0.52 and 0.71 for sixteen
   of the seventeen flips, and flipping the central solenoid inverts it
-  (&minus;0.36) while making the fit worse. Nine of the seventeen single-coil
-  flips make the fit worse; as built the residual is 9.0646 mT and flipping the
-  central solenoid takes it to 11.98 mT.
-  The seven that improve it do so by at most 0.36 mT (9.0646 to 8.708 mT) and
-  they are the divertor coils, which matches the divertor-localised residual
-  structure rather than a wiring error: a gain near 1 with a small misfit is
-  never reached by any sign assignment tried.</p>
+  (&minus;0.36). Every flip is recomputed in
+  <code>field_attribution.py</code> and stored row by row in
+  <code>field-attribution.json</code>. Scored after each flip's own
+  offset-and-gain fit, six flips improve the residual, the best by 0.36 mT
+  (9.0646 to 8.7080 mT), and they are divertor coils; the other eleven,
+  including the central solenoid (11.9820 mT), make it worse. The improvement a
+  divertor flip buys matches the divertor-localised residual structure rather
+  than a wiring error: a gain near 1 with a small misfit is never reached by any
+  sign assignment tried.</p>
 </section>
 
 <section id="icm-west-input-audit-magnetics">
@@ -150,13 +152,15 @@
   RMS, so the model explains the large-scale structure well; a free gain takes it
   to 9.06 mT. What remains is structured by position:</p>
 <ul>
-  <li>the central solenoid contributes most of the modelled field at 53 of 55
-    probes, between 23 and 71 mT;</li>
+  <li>the central solenoid contributes more than half of the modelled field at
+    53 of 55 probes, where its own contribution runs 3.90 to 70.61 mT;</li>
   <li>the fit is worse below the midplane than above it: residual RMS 15.17 mT
     for the lower probes against 10.94 mT for the upper ones;</li>
-  <li>the bottom divertor probes (33&ndash;40) are modelled at about +30 mT where
-    the measurement is about &minus;7.3 mT, and the top divertor probes
-    (14&ndash;21) show the reverse gradient;</li>
+  <li>the 18 probes within 0.30 m of a divertor coil carry the largest signed
+    residuals in the set: BPOL_033 is modelled at +30.20 mT where the
+    measurement is &minus;7.34 mT, and BPOL_021 is modelled at &minus;21.17 mT
+    where the measurement is &minus;2.61 mT; the same gradient reverses across
+    the midplane (the rows are stored in <code>field-attribution.json</code>);</li>
   <li>fitted per radial band, the gains are 0.756 (inner, R &lt; 2.0 m), 0.421
     (mid, 2.0 to 2.6 m) and 0.929 (outer, R &gt;= 2.6 m);</li>
   <li>a free gain per coil requires coefficients from &minus;26 to +86 to reach a

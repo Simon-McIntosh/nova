@@ -49,7 +49,11 @@ assert jax.config.jax_enable_x64
 
 from nova.biot.greens import greens_bz_br  # noqa: E402
 
-from scripts.west_measurement_validation import inputs, measure  # noqa: E402
+from scripts.west_measurement_validation import (  # noqa: E402
+    field_attribution,
+    inputs,
+    measure,
+)
 
 # The upstream archive of the same pulse at the DD version it was written in, and
 # imas-efit's own copy of it: two descriptions produced without reference to the
@@ -625,6 +629,9 @@ def main():
         h_monotone=bool(np.all(np.diff(h_field) > 0)),
     )
 
+    record["attribution"] = field_attribution.attribution_record(
+        diagnostics, filaments, census, points, sel
+    )
 
     text = json.dumps(record, indent=2)
     if args.output is not None:

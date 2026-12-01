@@ -65,15 +65,23 @@ own prefix rather than reading any reference it finds.</p>
 <h3 id="one-ids-seam-s9-control">Negative control</h3>
 
 <p id="one-ids-seam-s9-control-run">A reader that returns <code>0.0</code> for an absent
-interval fails the absence assertion: the control test asserts that the zero reader raises
-<code>AssertionError</code> against <code>is None</code>. The declared control is also run
-inside the absence test itself, so the failure is demonstrated rather than described.</p>
+interval fails the absence test. The control acts on the production reader:
+<code>read_turn_uncertainty</code> in <code>nova.imas.entry_quantities</code> is replaced with
+one reporting zero, and the absence assertion the suite itself uses then fails with
+<code>assert {'p1_lower': 0.0} is None</code>; restoring the reader makes the same assertion
+pass. The same control is also run in its own process, where a plugin patches the reader before
+the collected absence test runs, and the test's nonzero exit (<code>1 failed</code>) is
+asserted. Neither control defines a stand-in reader of its own, so the failure is in the code
+under test rather than in the test's copy of it.</p>
 
 <h3 id="one-ids-seam-s9-tests">Tests</h3>
 
-<p>The new module's 14 tests and the two affected modules run together: 105 passed. The
-refined artifact's pinned semantic identity moves with the entry, because the entry now asserts
-an interval it did not before, while its physical and registry digests do not change.</p>
+<p>The focused gate ran the new module beside the two affected modules and 108 tests passed with
+<code>EXIT=0</code>; the log is <code>logs/focused_gate.log</code>. The refined artifact's pinned
+semantic identity is <code>sha256:f20d64db</code>, the address its payload measures, and that
+pin was already stale at the base revision, which measures the same address while its pin held
+<code>sha256:8df7a0a6</code>: this change carries the measured address rather than moving it.
+The physical and registry digests do not change.</p>
 </main>
 </body>
 </html>

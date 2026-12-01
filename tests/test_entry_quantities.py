@@ -8,6 +8,9 @@ payload holds or ``None``; none substitutes a zero.
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import imas
@@ -171,12 +174,10 @@ def test_the_correction_records_survive_a_written_entry(tmp_path, magnetics):
     assert read_source_provenance(reopened) == (source,)
 
 
-def test_every_reader_reports_absence_on_an_entry_carrying_none(
-    tmp_path, magnetics, pf_active
-):
-    """A source with nothing to say records nothing; no reader substitutes zero."""
+def _assert_every_reader_reports_absence(tmp_path, magnetics, pf_active, *, name):
+    """Run the absence assertions over one entry that carries none of these."""
 
-    both = _reopened(tmp_path, "bare", magnetics=magnetics, pf_active=pf_active)
+    both = _reopened(tmp_path, name, magnetics=magnetics, pf_active=pf_active)
     reopened = both["magnetics"]
     assert read_turn_uncertainties(both["pf_active"]) is None
     assert read_channel_dispositions(reopened) is None
@@ -186,15 +187,43 @@ def test_every_reader_reports_absence_on_an_entry_carrying_none(
     assert read_candidate_settings(reopened) is None
 
 
-def test_a_zero_returning_reader_fails_the_absence_test(pf_active):
-    """Negative control: absence read as zero would pass a value check and lie."""
+def test_every_reader_reports_absence_on_an_entry_carrying_none(
+    tmp_path, magnetics, pf_active
+):
+    """A source with nothing to say records nothing; no reader substitutes zero."""
+
+    _assert_every_reader_reports_absence(tmp_path, magnetics, pf_active, name="bare")
+
+
+def test_a_zero_returning_reader_fails_the_absence_test(
+    tmp_path, magnetics, pf_active, monkeypatch
+):
+    """Negative control on the production reader.
+
+    The function that decides an absent interval is replaced in
+    :mod:`nova.imas.entry_quantities` with one reporting a zero, so the failure
+    runs through the same path a consumer reads rather than a stand-in.  The
+    absence assertion must raise, and the same assertion must pass again once the
+    reader is restored.
+    """
+
+    import nova.imas.entry_quantities as entry_quantities
 
     def zero_reader(element):
         return 0.0
 
-    element = pf_active.coil[0].element[0]
-    assert zero_reader(element) == 0.0
-    assert zero_reader(element) is not None
+    monkeypatch.setattr(entry_quantities, "read_turn_uncertainty", zero_reader)
+    assert read_turn_uncertainties(pf_active) == {"p1_lower": 0.0}
+    with pytest.raises(AssertionError):
+        _assert_every_reader_reports_absence(
+            tmp_path, magnetics, pf_active, name="patched"
+        )
+
+    monkeypatch.undo()
+    assert read_turn_uncertainties(pf_active) is None
+    _assert_every_reader_reports_absence(
+        tmp_path, magnetics, pf_active, name="restored"
+    )
 
 
 @pytest.fixture(scope="module")
@@ -339,15 +368,50 @@ def test_a_quantity_with_no_dictionary_home_is_named_and_read_absent(magnetics):
     assert read_candidate_settings(magnetics) is None
 
 
-def test_absence_read_as_zero_fails_an_absence_assertion(pf_active):
-    """The declared negative control, run as the assertion it would break."""
+def test_the_absence_test_turns_red_under_a_zero_reader_in_its_own_process(tmp_path):
+    """The real absence test, run in a subprocess with the production reader patched.
 
-    def zero_reader(element):
-        return 0.0
+    The plugin patches the module attribute the production path resolves at call
+    time, so the collected test runs unmodified against a reader that reports
+    zero.  Its nonzero exit is the control: the absence test is not vacuous.
+    """
 
-    element = pf_active.coil[0].element[0]
-    with pytest.raises(AssertionError):
-        assert zero_reader(element) is None
+    plugin = tmp_path / "zero_reader_plugin.py"
+    plugin.write_text(
+        "import nova.imas.entry_quantities as entry_quantities\n"
+        "\n"
+        "\n"
+        "def pytest_configure(config):\n"
+        "    entry_quantities.read_turn_uncertainty = lambda element: 0.0\n",
+        encoding="utf-8",
+    )
+    root = Path(__file__).resolve().parents[1]
+    environment = dict(
+        os.environ,
+        PYTHONPATH=os.pathsep.join([str(root), str(tmp_path)]),
+        JAX_PLATFORMS="cpu",
+    )
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",
+            "-p",
+            "zero_reader_plugin",
+            "-q",
+            "tests/test_entry_quantities.py"
+            "::test_every_reader_reports_absence_on_an_entry_carrying_none",
+        ],
+        cwd=root,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    assert completed.returncode != 0
+    assert "AssertionError" in completed.stdout + completed.stderr
 
 
 def test_elements_that_agree_on_their_interval_state_one(pf_active):

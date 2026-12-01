@@ -126,10 +126,12 @@ def layout(count):
 
 
 def to_cells(vector, position):
-    """Return a component-major vector as (cell, 6)."""
-    cell = np.empty(len(vector))
-    cell[position] = vector
-    return cell.reshape(-1, 6)
+    """Return a component-major vector as (cell, 6).
+
+    The inverse of ``to_components``: each cell-major slot takes the entry the
+    position sends it to, so the pair of them round-trips for any cell count.
+    """
+    return np.asarray(vector)[position].reshape(-1, 6)
 
 
 def to_components(cells, position):

@@ -25,7 +25,7 @@
   <title>Inverse Equilibrium Baseline | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="172">
+<meta name="plan-version" content="173">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -161,7 +161,7 @@
     <p>A baseline that cannot be run over a pulse is of little use for development. The cost of one
     reconstruction is measured where the forward solve's cost is decided, on the H200.</p>
     <p><strong>Done when.</strong> (1) The record <code>docs/evidence/fragments/inverse-equilibrium-baseline/reconstruction-cost.html</code> reports, for the §8 ITER case, replicated across the batch with independent white noise at the §6 level on each copy, at batch widths 1, 16 and
-    32 (the largest the lead's 2026-11-22 ruling on the forward plan requires; at 1.95 GiB per member, 64 copies do not fit the device), the warm wall per slice, the forward solves per reconstruction and the cold compile wall, measured
+    32 (the largest the lead's 2026-11-22 ruling on the forward plan requires; 64 copies at 1.95 GiB per member exceed the 104.9 GiB the forward plan measured the device leaving the batched solve), the warm wall per slice, the forward solves per reconstruction and the cold compile wall, measured
     in one H200 job with the persistent compilation cache contract printed. (2) The warm wall per slice at
     width 16 is at or below 1.25 times the product of the forward solves per reconstruction and the warm forward solve's wall per slice at the same shape and batch
     width, both measured in that job with compile excluded. A larger figure fails this clause: the record

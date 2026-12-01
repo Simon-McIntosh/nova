@@ -1,0 +1,81 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "55e4ea7f5c6e1248d87b98629aee60ff1fa57f80",
+  "call_site_count": 6,
+  "call_sites": [
+    "nova/imas/mast_solve_input_ids.py:610 round_trip_shot -> fill_solve_inputs",
+    "nova/imas/mast_solve_input_ids.py:612 round_trip_shot -> write_and_reopen",
+    "nova/imas/mast_solve_input_ids.py:178 build_solve_input_map -> reconstruction_loop_positions",
+    "nova/imas/mast_chain_factory.py:210 reconstruction_loop_positions",
+    "nova/imas/mast_flux_loop_adjudication.py:458 reconstruction_loop_positions",
+    "benchmarks/mast_description_equivalence.py:217 reconstruction_loop_positions"
+  ],
+  "completed_at": "2026-12-01T17:11:06.384Z",
+  "dispatched_at": "2026-12-01T17:00:28Z",
+  "findings": [
+    {
+      "file": "tests/test_machine_quantities.py",
+      "line": "49",
+      "severity": "non-blocking",
+      "text": "non-blocking: S11_RUN_DIRECTORY is a plan-section label used as a module symbol and its default at line 51 hardcodes an absolute operator run-directory path, so a suite run writes outside the repository and the three control tests fail on any machine without that path; name the constant by what it holds and default the directory under tmp_path or skip when it is absent."
+    },
+    {
+      "file": "tests/test_machine_quantities.py",
+      "line": "117",
+      "severity": "non-blocking",
+      "text": "non-blocking: assert table == reconstruction_loop_table(REFERENCE_SHOT) compares the read-back entry against the same builder that wrote it, so a defect in that builder's position assignment leaves the assertion green; the independent zarr comparison at lines 160-169 covers only fl_cc01 and fl_p6l_2."
+    },
+    {
+      "file": "nova/imas/machine_quantities.py",
+      "line": "155",
+      "severity": "non-blocking",
+      "text": "non-blocking: read_reconstruction_loop_table tells the table's occurrence from the description's sensor occurrence only by loop type index, so a description whose sensor set were all poloidal_flux would be returned as a reconstruction table rather than refused; the guard depends on the sensor mix, not on which occurrence was passed."
+    }
+  ],
+  "head_log_revision": "f2b80879ac8bdbbd77b6dbce73f9a786e31b0c8e",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "six production call sites reach the changed functions; the new entry readers have no production consumer yet, which is \u00a711's sequencing because \u00a78 rewires the modules.",
+    "diff": "read commit by commit against base 55e4ea7f5; 5c454a08b and 63dd81fb2 add the authoring, readers and module, abd978ff2 the no-shot test, 544a2ec60/d305ce7e3/a392eb3a/f2b80879a the record and census, and the last two commits touch only docs, so the focused gate's revision 63dd81fb is source-identical to the head.",
+    "done_when": "the done_when names a committed test of the table's length and members, each written column against the consumed payload, and the exact absent set, plus three negative controls that fail by name; tests/test_machine_quantities.py:109-262 and its three control tests at lines 292-374 assert exactly those, and the three control logs each read EXIT=1 with the named assertion.",
+    "goal": "\u00a711's deliverable is that today's MAST authoring writes the reconstruction's 46-loop table and every solve-input coil column into Data Dictionary fields with readers equal to today's consumed payload; nova/imas/machine_quantities.py:103-247 writes and reads the table and columns, and nova/imas/mast_solve_input_ids.py:288-351 authors them into the entry.",
+    "manifest": "read; status complete, seven commits ending at f2b80879a, baseline_suite 55e4ea7f5 \"2 failed, 249 passed, 4 skipped, 2 errors\" and after_suite f2b80879a \"2 failed, 261 passed, 4 skipped, 2 errors\", the same four ids in both, and three control logs.",
+    "write_paths": "the node declared docs/evidence/fragments/one-ids-seam/one-ids-seam-s11.html and docs/figures/one-ids-seam/one-ids-seam-s11; the delivered fragment is the first and no figure was written, but five of the seven changed paths lie outside that declaration though \u00a711's done_when requires them."
+  },
+  "justifications": {
+    "durability": "tests/test_machine_quantities.py:116-117, 190-195 and the three subprocess control tests at 292-374 redden on a dropped loop, a missing feed relation and a fabricated p6 column, though line 117 compares the read-back table to the same builder that wrote it.",
+    "evidence": "logs/facts.log records 46 loops, 11 columns equal, sol * 2 == payload and both p6 columns absent, the three control logs each read EXIT=1, and the focused gate at 63dd81fb is source-identical to the head because git diff 63dd81fb..f2b80879a touches only docs.",
+    "fit": "the frozen-dataclass and None-when-absent idiom matches nova/imas/entry_quantities.py:34-60, but tests/test_machine_quantities.py:49 names a plan label and line 51 hardcodes an operator run path.",
+    "goal_fidelity": "nova/imas/mast_solve_input_ids.py:288-351 writes the table into a magnetics occurrence of its own and the columns with their provenance, and nova/imas/machine_quantities.py:196-247 returns each column scaled by its recorded factor or named absent.",
+    "reuse": "write_coil_feed_relation and write_absent_coil_columns extend the provenance owner at nova/imas/entry_quantities.py:236-301, and reconstruction_loop_table shares _reconstruction_arrays with the existing reconstruction_loop_positions at nova/imas/mast_solve_inputs.py:369-419.",
+    "scope_discipline": "every changed file is implied by \u00a711's done_when and nothing unrelated is touched, but the manifest's own changed_paths list five files outside the two paths the dispatch declared."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: \u00a711's deliverable is that today's MAST authoring writes the reconstruction's 46-loop table and every solve-input coil column into Data Dictionary fields with readers equal to today's consumed payload; nova/imas/machine_quantities.py:103-247 writes and reads the table and columns, and nova/imas/mast_solve_input_ids.py:288-351 authors them into the entry.\nVERDICT done_when: the done_when names a committed test of the table's length and members, each written column against the consumed payload, and the exact absent set, plus three negative controls that fail by name; tests/test_machine_quantities.py:109-262 and its three control tests at lines 292-374 assert exactly those, and logs/control_missing_reconstruction_loop.log, logs/control_solenoid_without_feed_relation.log and logs/control_fabricated_p6_column.log each read EXIT=1 with the named assertion.\nVERDICT write_paths: the node declared docs/evidence/fragments/one-ids-seam/one-ids-seam-s11.html and docs/figures/one-ids-seam/one-ids-seam-s11; the delivered fragment is the first and no figure was written, but five of the seven changed paths (nova/imas/entry_quantities.py, nova/imas/machine_quantities.py, nova/imas/mast_solve_input_ids.py, nova/imas/mast_solve_inputs.py, tests/test_machine_quantities.py) lie outside that declaration though \u00a711's done_when requires them.\nVERDICT manifest: read; status complete, seven commits ending at f2b80879a, baseline_suite 55e4ea7f5 \"2 failed, 249 passed, 4 skipped, 2 errors\" and after_suite f2b80879a \"2 failed, 261 passed, 4 skipped, 2 errors\", the same four ids in both, and three control logs.\nVERDICT diff: read commit by commit against base 55e4ea7f5; 5c454a08b and 63dd81fb2 add the authoring, readers and module, abd978ff2 the no-shot test, 544a2ec60/d305ce7e3/a392eb3a/f2b80879a the record and census, and the last two commits touch only docs, so the focused gate's revision 63dd81fb is source-identical to the head.\nCALL_SITES: nova/imas/mast_solve_input_ids.py:610 (round_trip_shot -> fill_solve_inputs), nova/imas/mast_solve_input_ids.py:612 (round_trip_shot -> write_and_reopen), nova/imas/mast_solve_input_ids.py:178 (build_solve_input_map -> reconstruction_loop_positions), nova/imas/mast_chain_factory.py:210 (reconstruction_loop_positions), nova/imas/mast_flux_loop_adjudication.py:458 (reconstruction_loop_positions), benchmarks/mast_description_equivalence.py:217 (reconstruction_loop_positions)\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: nova/imas/mast_solve_input_ids.py:288-351 writes the table into a magnetics occurrence of its own and the columns with their provenance, and nova/imas/machine_quantities.py:196-247 returns each column scaled by its recorded factor or named absent.\nSCORE evidence: 18\nJUSTIFICATION evidence: logs/facts.log records 46 loops, 11 columns equal, sol * 2 == payload and both p6 columns absent, the three control logs each read EXIT=1, and the focused gate at 63dd81fb is source-identical to the head because git diff 63dd81fb..f2b80879a touches only docs.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: every changed file is implied by \u00a711's done_when and nothing unrelated is touched, but the manifest's own changed_paths list five files outside the two paths the dispatch declared.\nSCORE durability: 18\nJUSTIFICATION durability: tests/test_machine_quantities.py:116-117, 190-195 and the three subprocess control tests at 292-374 redden on a dropped loop, a missing feed relation and a fabricated p6 column, though line 117 compares the read-back table to the same builder that wrote it.\nSCORE fit: 16\nJUSTIFICATION fit: the frozen-dataclass and None-when-absent idiom matches nova/imas/entry_quantities.py:34-60, but tests/test_machine_quantities.py:49 names a plan label and line 51 hardcodes an operator run path.\nSCORE reuse: 20\nJUSTIFICATION reuse: write_coil_feed_relation and write_absent_coil_columns extend the provenance owner at nova/imas/entry_quantities.py:236-301, and reconstruction_loop_table shares _reconstruction_arrays with the existing reconstruction_loop_positions at nova/imas/mast_solve_inputs.py:369-419.\nFINDING tests/test_machine_quantities.py:49 non-blocking: S11_RUN_DIRECTORY is a plan-section label used as a module symbol and its default at line 51 hardcodes an absolute operator run-directory path, so a suite run writes outside the repository and the three control tests fail on any machine without that path; name the constant by what it holds and default the directory under tmp_path or skip when it is absent.\nFINDING tests/test_machine_quantities.py:117 non-blocking: assert table == reconstruction_loop_table(REFERENCE_SHOT) compares the read-back entry against the same builder that wrote it, so a defect in that builder's position assignment leaves the assertion green; the independent zarr comparison at lines 160-169 covers only fl_cc01 and fl_p6l_2.\nFINDING nova/imas/machine_quantities.py:155 non-blocking: read_reconstruction_loop_table tells the table's occurrence from the description's sensor occurrence only by loop type index, so a description whose sensor set were all poloidal_flux would be returned as a reconstruction table rather than refused; the guard depends on the sensor mix, not on which occurrence was passed.",
+  "review_run_id": "r-20261201T165834750961-review-of-one-ids-seam-s11-f2b80879ac8b",
+  "reviewed_base_sha": "55e4ea7f5c6e1248d87b98629aee60ff1fa57f80",
+  "reviewed_head_sha": "f2b80879ac8bdbbd77b6dbce73f9a786e31b0c8e",
+  "reviewed_run_id": "r-20261201T053810651554-one-ids-seam-s11",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261201T165834750961-review-of-one-ids-seam-s11-f2b80879ac8b"
+  },
+  "reviewer_run_id": "r-20261201T165834750961-review-of-one-ids-seam-s11-f2b80879ac8b",
+  "scores": {
+    "durability": 18,
+    "evidence": 18,
+    "fit": 16,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T17:11:19.368496+00:00",
+  "total": 6
+}

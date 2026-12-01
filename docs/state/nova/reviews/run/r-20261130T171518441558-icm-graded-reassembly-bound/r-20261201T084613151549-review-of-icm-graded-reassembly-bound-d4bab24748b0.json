@@ -1,0 +1,46 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_source": "the reviewed run's only gate is head-only: scripts/iron_operator_bound/test_persisted.py does not exist at the base 1cd8dfa8eb, so the base arm collects nothing, and the head arm at d4bab2474 printed 6 passed at EXIT=0 in test-head.log; zero added failures over that pair.",
+  "completed_at": "2026-12-01T08:55:10.711Z",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-12-01T08:46:55Z",
+  "findings": [
+    {
+      "file": ".gitignore",
+      "line": 193,
+      "severity": "non-blocking",
+      "summary": "The .reassembly/ ignore rule is outside the node's declared write paths; it is additive and keeps the reassembly scratch out of the checkout, but the declared scope named three paths and this is a fourth."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html",
+      "line": 39,
+      "severity": "non-blocking",
+      "summary": "The fragment states the operator is 9 903 310 848 bytes, which is the matrix payload (35184 squared times 8); the digest-match receipt records reassembled_bytes 9903310976, the .npy file, 128 bytes larger for its header, so the two cited numbers do not reconcile as written."
+    },
+    {
+      "file": "scripts/iron_operator_bound/persisted.py",
+      "line": 1047,
+      "severity": "non-blocking",
+      "summary": "edge_atom_report depends on nova.biot.tiledassembly's private names _EDGE_ATOM_NODE_LADDER, _segment_separation and _near_edge_nodes (also at lines 1069 and 1076); it correctly delegates rather than duplicating the rule, but a rename inside the owner silently breaks this reporting module."
+    }
+  ],
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node's goal is brief.md item 1-3, whether the graded 16/80 WEST operator keeps the demagnetisation bound under the elongated-cell near-pair rule; the measurement at docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html reports 1.0255064121948245 before the rule and 1.000026863249445 after it, with the surviving witness localised and the implication for a span-scaled rule stated.\nVERDICT done_when: the reassembled operator is persisted under a new name at /work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/linear-magnetisation/west-h200/graded-16-80-elongated-rule-operator.npy, both quotients come from one job with eigen-residuals 2.9e-10 and 1.3e-10, the planted control lifts 0.050000000000026, and the witness is localised with the carriers' aspect 11.28 and span over separation 11.28; the brief's optional region read did not run and the fragment says so at line 89.\nVERDICT write_paths: the declared paths are scripts/iron_operator_bound, the evidence fragment and docs/figures/iron-core-magnetisation/icm-graded-reassembly-bound; every changed path is inside them except .gitignore:193.\nVERDICT manifest: read; it reports status complete, names all twelve commits, records the head-only test at 6 passed EXIT=0, states the region read did not run, and records the reassembled operator's sha256 and published receipt root.\nVERDICT diff: read all twelve commits against base 1cd8dfa8eb; persisted.py gains an --operator path, a repaired row-metric numerator_matrix, a corrected to_cells gather, cell_aspects and edge_atom_report and record_localise; test_persisted.py adds six independent-reference assertions; two launchers and a figure script are added; the evidence fragment and a 36,700-line SVG are added; .gitignore gains the .reassembly/ rule.\nCALL_SITES: scripts/iron_operator_bound/reassembly.sh, scripts/iron_operator_bound/reassembly_localise.sh, scripts/iron_operator_bound/reassembly_figure.py:118\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: all four done_when clauses are met at docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html:14 and reconciled to the published receipts; only the brief's optional region read is absent, and the fragment discloses that at line 89.\nSCORE evidence: 17\nJUSTIFICATION evidence: the bound, control and localise receipts under /work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/operator-bound-graded/reassembly-elongated-rule reproduce every headline number including the corrected 1.51e-14 probe agreement, with one unreconciled 128-byte size at the fragment's line 39.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: the diff stays inside the declared paths except .gitignore:193, an additive rule the reassembly needs to leave the checkout clean.\nSCORE durability: 18\nJUSTIFICATION durability: scripts/iron_operator_bound/test_persisted.py:129 fails if numerator_matrix weights columns, :139 fails if it does not, :167 fails if to_cells stops being to_components's inverse, and :171 checks the localise shares against an energy computed in the test, all against references written in the test file rather than the module; the reporting helpers cell_aspects and edge_atom_report are unguarded.\nSCORE fit: 16\nJUSTIFICATION fit: the added names describe their mechanism and the launchers follow scripts/iron_operator_bound/west.sh, but edge_atom_report at scripts/iron_operator_bound/persisted.py:1047 binds to nova.biot.tiledassembly's private names and reassembly.sh carries a dead commands.txt write.\nSCORE reuse: 19\nJUSTIFICATION reuse: edge_atom_report at scripts/iron_operator_bound/persisted.py:1076 delegates to the rule owner nova/biot/tiledassembly.py:_near_edge_nodes rather than duplicating the ladder, and the figure reuses scripts/iron_operator_bound/figure.py:check_labels; a search of nova/geometry/polygon.py:46 found correct_aspect as a distinct mesh-correction method, not the side-length aspect this reports.\nFINDING .gitignore:193 non-blocking: the .reassembly/ ignore rule is outside the node's declared write paths; it is additive and keeps the reassembly scratch out of the checkout, but the declared scope named three paths and this is a fourth.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html:39 non-blocking: the fragment states the operator is 9 903 310 848 bytes, which is the matrix payload (35184 squared times 8), while the digest-match receipt records reassembled_bytes 9903310976, the .npy file, 128 bytes larger for its header, so the two cited numbers do not reconcile as written.\nFINDING scripts/iron_operator_bound/persisted.py:1047 non-blocking: edge_atom_report depends on nova.biot.tiledassembly's private names _EDGE_ATOM_NODE_LADDER, _segment_separation and _near_edge_nodes (lines 1069 and 1076); it correctly delegates rather than duplicating the rule, but a rename inside the owner silently breaks this reporting module.\n",
+  "review_run_id": "r-20261201T084613151549-review-of-icm-graded-reassembly-bound-d4bab24748b0",
+  "reviewed_base_sha": "1cd8dfa8ebde4ab12636c04dc4aaddc1d97afdd1",
+  "reviewed_head_sha": "d4bab24748b045f92b3fb97988655924d8bf6fab",
+  "reviewed_run_id": "r-20261130T171518441558-icm-graded-reassembly-bound",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T08:55:18.381376+00:00",
+  "total": 104
+}

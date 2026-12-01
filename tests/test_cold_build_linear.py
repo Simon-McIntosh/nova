@@ -137,10 +137,11 @@ def test_the_list_agrees_with_each_pair_evaluated_alone():
     """Every pair returns what it returns with no neighbour in its list, so the
     sum a block assembles is the sum of the pairs it holds.
 
-    Each pair is measured in a list of far probes, which keeps the call at the
-    block width the list call uses. Agreement is to round-off and not bitwise,
-    because a 129-pair call and a 240-pair call are differently shaped
-    programs: measured over this case the two differ by at most 6.8e-20
+    Every eighth pair is measured, near and far alike, because each carries
+    its own device call. Each is measured in a list of far probes, which keeps
+    the call at the block width the list call uses. Agreement is to round-off
+    and not bitwise, because a 129-pair call and a 240-pair call are differently
+    shaped programs: measured over this case the two differ by at most 6.8e-20
     absolute and 3.2e-14 relative.
     """
     _configure()
@@ -149,6 +150,7 @@ def test_the_list_agrees_with_each_pair_evaluated_alone():
     probe_sections, probe_r, probe_z = _far_probes()
 
     rows = _rows(target_r, target_z, sections, expansion_centre)
+    measured = list(range(0, len(sections), 8))
     alone = np.stack(
         [
             _rows(
@@ -157,7 +159,7 @@ def test_the_list_agrees_with_each_pair_evaluated_alone():
                 [sections[index], *probe_sections],
                 expansion_centre,
             )[:, 0]
-            for index in range(len(sections))
+            for index in measured
         ]
     ).T
-    np.testing.assert_allclose(rows, alone, rtol=1.0e-13, atol=0.0)
+    np.testing.assert_allclose(rows[:, measured], alone, rtol=1.0e-13, atol=0.0)

@@ -1,0 +1,45 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T08:11:30.435Z",
+  "dispatched_at": "2026-12-01T08:01:50Z",
+  "figures": [
+    {
+      "drawing_script": "scripts/prototypes/cold_build_linear/make_figure.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T080106637965-review-of-cold-build-linear-b58e00e41765-figure/image-0.png",
+      "panels": "left: wall [min] per solve phase, grouped horizontal bars, before repair (grey) against after repair (blue); right: one pair [us] at 4,000 and 16,384 pairs, grouped vertical bars, before repair (grey) against after repair (blue)",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/inverse-equilibrium-baseline/cold-build-linear/cold-build-phases.svg"
+    }
+  ],
+  "findings": [
+    {
+      "file": "scripts/prototypes/cold_build_linear/make_figure.py",
+      "line": 176,
+      "severity": "non-blocking",
+      "summary": "Both panels draw the identical two-entry legend ('before repair' grey, 'after repair' blue): left.legend at line 145 and right.legend at line 176. The repository plotting rule asks for one figure-level legend when every panel uses the same colour for the same series, because repeating it spends ink and space on information the reader already has; the second legend occupies the entire upper-right corner of the right panel. The reader is not blocked - both legends are legible and neither overlaps data - but a single figure-level legend would remove the duplication."
+    }
+  ],
+  "notes": "Read-only figure review: no repository file was edited. The verdict is formed from the attached rendered PNG (image-0.png) alone; no SVG was opened, read or rendered, and no other image was inspected. The drawing script and the evidence fragment were read as text to anchor the finding and to reconcile the plotted values with their sources. The figure artefact at the reviewed head is unchanged since 028ffbb6575beba79108471ba92e5e3c7c7c9b80 (the figure directory and make_figure.py do not appear in the 028ffbb..b58e00e4 diff), so the same rendered picture is under review at the later head.",
+  "project": "nova",
+  "review_run_id": "r-20261201T080106637965-review-of-cold-build-linear-b58e00e41765-figure",
+  "reviewed_base_sha": "fa2f4c998d16640860328d431ad04846461edc28",
+  "reviewed_commits": [
+    "b58e00e41765eac2f68c803c99ad84717920c60c"
+  ],
+  "reviewed_head_sha": "b58e00e41765eac2f68c803c99ad84717920c60c",
+  "reviewed_run_id": "r-20261130T041137629905-cold-build-linear",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass - the axis titles, tick labels and legend text are the near-black rgb(82,81,78) on white, about 7.9:1; the blue value labels are rgb(46,111,158) on white, about 5.4:1; the grey value labels are rgb(146,146,146) on white, about 3.1:1, which is the style sheet's designated population grey for data and reads cleanly at the rendered size, though it is the faintest text on the figure. No text sits on a coloured fill: every value label is placed beyond its bar's end or above its bar's top, so nothing loses contrast against a bar.",
+    "data_ink": "pass - the data carry the ink. Measured on the PNG, 76.7 percent of pixels are pure white (the background), the only two flat fills are the population grey rgb(146,146,146) and the subject blue rgb(46,111,158), and the remaining ink is the eight numeric labels, the two frameless legends, the four axis titles and the tick labels; 123 distinct colours exist and all are the two fills plus anti-aliasing of text and bar edges. There is no third series, no area shading and no band.",
+    "decoration": "pass - measured on the rendered PNG, no row of the plot area carries faint-grey coverage across the full width (the widest row coverage inside either axes is 0.71, which is a bar row), so there are no gridlines; the only 100 percent column is the right panel's left spine. The top and right spines are absent from both panels - the only tall dark columns are the two left spines at x=203 and x=881 and the only wide dark row is the shared baseline at y=638. No background fill, gradient, drop shadow or styled theme appears.",
+    "label_collision": "pass - no text is clipped and nothing overlaps. Measured on the PNG, all ink sits inside a bounding box of x 19-1379 and y 20-696 of the 1400x720 canvas, so every side keeps at least 19 px of white margin. Each left-panel value label sits beyond its bar's end in white space (the grey 45.8 label beyond the bar ending at x=643, the blue 42.2 beyond x=608) and each right-panel value label sits above its bar's top. The left panel's y tick labels end at x=202 against the axis spine at x=203 with the bars starting at x=204, so they abut the axis but do not overlap it or the data. Each frameless legend occupies empty upper-right space clear of every bar and every value label, and the two legends do not overlap each other.",
+    "legibility": "pass - at the rendered 1400x720 canvas both panels read at a glance: the left panel's xlabel is 'wall [min]' with ticks 0 to 50, its two y categories are 'wall solve' and 'plasma grid solve', and its four bars carry direct value labels 7.8/8.3 and 45.8/42.2; the right panel's ylabel is 'one pair [\u00b5s]' with ticks 0.0 to 17.5, its two x categories are '4,000 pairs / 40 near' and '16,384 pairs / 140 near', and its four bars carry 16.6/2.0 and 15.3/1.3. Every plotted number is recoverable from the picture alone, and each matches the evidence fragment's own rows (2750.5 s and 2533.4 s for the grid, 470.4 s and 499.5 s for the caption's rounded 45.8/42.2 and 7.8/8.3; 16.57/2.01 and 15.28/1.33 \u00b5s rounded to one decimal).",
+    "table_form": "pass - the image plots magnitude comparisons on shared axes (phase wall before against after, and per-pair kernel cost before against after at two pair counts). The shape the reader needs is spatial - a 1.09x cut on the dominant phase beside an unchanged wall solve, and an 8.2x and 11.5x cut in the kernel - not a set of scalar facts that a table would carry better. The evidence fragment already holds the full phase table, which is the correct home for the row-by-row numbers this figure summarises."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T09:20:00Z",
+  "total": null
+}

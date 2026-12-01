@@ -51,6 +51,16 @@
       "note": "Plan v40: \u00a75's gate covers the nova package, its tests, benchmarks/ and scripts/, the census scanner included, and names the census convention rows as the full inventory.",
       "reason": "",
       "when": "2026-12-01T05:02:57.850091+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "8f52c0e5c390a71278c7cf40aff98d9157a55708",
+      "commit_basis": "edit",
+      "finding": "done_when-2",
+      "note": "Plan v40: \u00a710's third clause names the source column's tuple representation, so it fails on the defect it exists to fix.",
+      "reason": "",
+      "when": "2026-12-01T05:03:10.743829+00:00"
     }
   ],
   "responses": {
@@ -62,6 +72,15 @@
       "note": "Plan v40: \u00a75's gate covers the nova package, its tests, benchmarks/ and scripts/, the census scanner included, and names the census convention rows as the full inventory.",
       "reason": "",
       "when": "2026-12-01T05:02:57.850091+00:00"
+    },
+    "done_when-2": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "8f52c0e5c390a71278c7cf40aff98d9157a55708",
+      "commit_basis": "edit",
+      "note": "Plan v40: \u00a710's third clause names the source column's tuple representation, so it fails on the defect it exists to fix.",
+      "reason": "",
+      "when": "2026-12-01T05:03:10.743829+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T043959790821-plan-review-of-one-ids-seam.json",

@@ -1,0 +1,81 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T03:05:15.118Z",
+  "dispatched_at": "2026-12-01T02:48:08Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/one-ids-seam.html:114",
+      "id": "done_when-1",
+      "reason": "without widening the guard to the census's solver-package set, the seam claim is only half guarded and a machine-specific import survives in a package the plan itself names as solver-side.",
+      "text": "\u00a76's import guard is scoped to `nova/equilibrium` and `nova/transport` only, but its own goal is that the solves take machine data only through the generic readers, and \u00a71 classes `nova/biot`, `nova/frame` and `nova/circuit` as solver packages whose importers it records; a non-generic `nova.imas` import in any of those three passes the guard, and \u00a76's negative control plants its module inside the two packages that are covered, so the control cannot expose the gap.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:101",
+      "id": "reasoning-1",
+      "reason": "a worker landing \u00a75 against the census row moves nova's DDv4 ingest reader and signal store out of nova, which breaks the \u00a75 endpoint (nova reads only DDv4 entries) and the \u00a76 path the seam exists to protect; the record's two rows must read \"stays, rewired in place by \u00a75\".",
+      "text": "\u00a75 states that `nova/io/ingest.py` and `nova/io/signalstore.py` \"lose the derivation and stay in nova\", but the census record it relies on (`docs/research/imas-seam-census.html`, the record \u00a71 says \u00a72\u2013\u00a74 read) gives both rows the destination \"conversion moves to the ingest member\" \u2014 the same string it gives `nova/io/sourcemap.py` and `nova/imas/equilibrium.py`, which \u00a75 does send to the member. \u00a71's done-when separates \"moves under \u00a75\" from \"rewired in place by \u00a75\", so the record has collapsed two destinations into one and now contradicts \u00a75.",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:64",
+      "id": "reasoning-2",
+      "reason": "the second distribution's import site is the one that would be left resolving against a deleted `nova-cocos`; the plan either widens the scan root to `packages/imas-alambic` or \u00a75 must carry that site explicitly rather than counting on the census.",
+      "text": "\u00a71's convention scan is scoped to \"the imas-ambix source and tests\" and the committed scan walks only `imas_ambix/` and `tests/`, so it cannot see the fourth algebra import site \u00a75 names, `packages/imas-alambic/src/imas_alambic/cocos.py` (confirmed absent: the census record has zero rows for `imas-alambic`, while \u00a75 counts \"four import sites \u2026 across two distributions\"). \u00a71's done-when therefore claims the convention classes are \"classified wherever they live\" on evidence that excludes one of the two distributions, and \u00a75's \"every one moves in the same landing beat\" rests on an inventory the census does not carry.",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:91",
+      "id": "anchors_resolve-1",
+      "reason": "the citations are illustrative and describe where the module moved from, the census already classified it before the move, and the module is present in the member under its new name.",
+      "text": "\u00a74 cites the DIII-D publication path as `nova/scripts/diiid_machine_artifact.py` with its publication test, and \u00a71 (line 64) repeats that path as an example the census should row, but the file exists nowhere under `nova/`; the landed \u00a74 placed it at `packages/nova-ingest/nova_ingest/diiid_machine_artifact.py`, so both citations now point at a path a reader cannot open.",
+      "type": "anchors_resolve",
+      "would_change": false
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:71",
+      "id": "wiring-1",
+      "reason": "the machine-readable declaration is correct and is what the queue orders on, so no dispatch is misordered; the gap is in the visible relationship list only.",
+      "text": "\u00a72's prose states \"it waits on the census\", and `plan-section-depends-on` carries `s2:[one-ids-seam#s1]`, but the section element's `data-links` is empty, so the rendered plan shows \u00a72 as dependent on nothing and the relationship is visible only in metadata.",
+      "type": "wiring",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "7684d84aed8c409e161ce111d04ad818368169c8",
+  "plan_fingerprint": "96e62d126998bf557dfa70e21396c49a0e5c46f39cf10dd40e663b48112f3ceb",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 30,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T024650380370-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "c9010447306a5de5986e1467d21f3b57604636bb",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 `nova/scripts/diiid_machine_artifact.py`, cited in \u00a71 and \u00a74, resolves nowhere in the tree because the landed \u00a74 moved it into the ingest member.",
+    "done_when": "a finding \u2014 \u00a76's seam guard covers only `nova/equilibrium` and `nova/transport`, while \u00a71 defines five solver packages (`nova/biot`, `nova/frame`, `nova/circuit` too), so the guard cannot fail for a non-generic import in the other three.",
+    "evidence_paths": "pass \u2014 every record and gate the plan relies on sits under `docs/research/`, `docs/evidence/fragments/` or the review store; no section names a session scratchpad or a node-local temporary path.",
+    "naming": "pass \u2014 the plan names no new symbol or file after a stage, ticket or version, and its one tracker citation (`f-ddc-006`) lives in plan prose where a followup ID belongs.",
+    "reasoning": "a finding \u2014 the census record \u00a71 renders and \u00a72\u2013\u00a74 read assigns two modules to the opposite destination from \u00a75's text, so the plan's own evidence contradicts its stated endpoint.",
+    "single_goal": "pass \u2014 each section names one deliverable (census, delete, MAST move, DIII-D move, one convention, solve seam, flux sign, MAST analysis, optional quantities), and \u00a73's licensed split is along the census's groups rather than into two goals.",
+    "wiring": "a finding \u2014 \u00a72's body says it waits on the census, but its `data-links` is empty while `plan-section-depends-on` declares `s2:[s1]`, so the rendered plan hides the dependency while the queue holds it correctly."
+  },
+  "section_digests": {
+    "_document": "7086a84ad417e8e202a4c76a60bdeaf32d5727a931ace331c5297b585895def8",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "00905fa1fb02dba8f9c83a6b37931e56d516bdd3107dc5c83382e2b4ed4c0aa4",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "7047ae78b112c700a41facc69ef9ce80b9d99ba08997f8289cf312f5f9210b6e",
+    "s6": "e8683fc2c1f7e0c827c6e7825b90a3907be409c0ebb99a64c29d956ee77e81d3",
+    "s7": "953227931f58fcac68dba80d7a089238e98ad7483629eed3a39e52c94effb2fa",
+    "s8": "4f7e6e56c3f8b4d102529bf1b3e9dec57c64293b766e0760bcc4312757a04b1b",
+    "s9": "de8fc0dbb84d65e02cc3d6c128567bc5dbae00e7990accb68ecc1f158a6c14d3"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T03:06:46.406473+00:00",
+  "total": null
+}

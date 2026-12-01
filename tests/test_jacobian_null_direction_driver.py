@@ -136,6 +136,7 @@ def _synthesised_measure(
         driver.settled.bank_producer,
         "_ObservedProfile",
         lambda profile: _Observed(),
+        raising=False,
     )
     monkeypatch.setattr(
         driver.settled.reachability, "_mast_states", _record_state_request

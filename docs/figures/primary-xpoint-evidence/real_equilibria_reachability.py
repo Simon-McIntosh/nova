@@ -100,6 +100,7 @@ class MastArmResult(NamedTuple):
     tolerance: float
     termination_reason: str
     resolved_defaults: dict[str, object] | None
+    active_set_result: object | None = None
 
     def __jax_array__(self) -> jax.Array:
         """Keep state-only diagnostic consumers source compatible."""
@@ -196,6 +197,7 @@ def _mast_states(
             tolerance=FIXED_POINT_CRITERION,
             termination_reason=pure_reason,
             resolved_defaults=pure_receipt.resolved_defaults.to_dict(),
+            active_set_result=pure_equilibrium.fixed_point,
         ),
         "mixed": MastArmResult(
             state=mixed_receipt.equilibrium.flux,

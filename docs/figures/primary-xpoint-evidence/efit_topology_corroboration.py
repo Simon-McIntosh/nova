@@ -40,7 +40,6 @@ from nova.equilibrium.boundary_comparison import (
     compare_closed_boundaries,
 )
 from nova.equilibrium.observation import ConstraintViolationError
-from nova.equilibrium.forward import PerturbedSeedPolicy
 from nova.equilibrium.separatrix_branches import assemble_separatrix_branches
 from nova.equilibrium.topology import NoQualifiedAxisError
 from nova.imas.mast_efit_referee import read_efit_referee
@@ -67,24 +66,6 @@ SELECTION_COMMIT = "80706f89"
 CACHE_SCHEMA_REVISION = 8
 RESAMPLE_POINTS = 2000
 CURVE_SAMPLES_PER_SEGMENT = 9
-PUBLIC_ROUTE_POLICY = PerturbedSeedPolicy()
-
-
-class _ObservedProfile:
-    """Forward a profile while retaining the portfolio returned by its solve."""
-
-    def __init__(self, profile) -> None:
-        self._profile = profile
-        self.portfolio = None
-
-    def __getattr__(self, name: str):
-        return getattr(self._profile, name)
-
-    def solve_portfolio(self, *args, **kwargs):
-        kwargs["stream_active_set"] = True
-        kwargs["gmres_iterations"] = PUBLIC_ROUTE_POLICY.gmres_iterations
-        self.portfolio = self._profile.solve_portfolio(*args, **kwargs)
-        return self.portfolio
 
 
 def _active_set_receipt(result: object | None) -> dict[str, Any]:
@@ -764,24 +745,19 @@ def _build_identity_operands(
     if policy["section_kernel_evaluations_this_shot"] != 0:
         raise RuntimeError("MAST reconstruction entered a direct response builder")
     target_current = abs(float(passive_case["reference"]["plasma_current_a"]))
-    observed_profile = _ObservedProfile(profile)
     carrier_identity = (
         f"mast:{shot}:{slice_index}:{_carrier_semantic_identity(carrier_evidence)}"
     )
     states = reachability._mast_states(
-        observed_profile,
+        profile,
         jnp.asarray(passive_case["state"]),
         target_current,
         carrier_identity=carrier_identity,
     )
-    if observed_profile.portfolio is None:
-        raise RuntimeError("the MAST solve returned no observable branch portfolio")
-    pure_branch = jax.tree.map(
-        lambda value: value[int(reachability.TopologyClass.DIVERTED)],
-        observed_profile.portfolio.branches,
-    )
+    if "pure" not in states:
+        raise RuntimeError("the MAST solve returned no pure arm")
     active_set_results = {
-        "pure": pure_branch.equilibrium.fixed_point,
+        "pure": states["pure"].active_set_result,
         "mixed": None,
     }
     referee = read_efit_referee(shot, store=SHOT_STORE)

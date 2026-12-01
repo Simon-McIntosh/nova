@@ -51,6 +51,20 @@ def _cache_receipt(log: Path) -> str | None:
     return None
 
 
+def _tolerance_pass(updates: list[float], tolerance: float) -> int | None:
+    """Return the pass whose update first fell to the tolerance, 1-based.
+
+    Read from the update history rather than assumed from the terminal pass: a
+    fit that crossed the tolerance before its last pass, or one that stopped
+    short of it, is then reported as what its own history records. A walk that
+    never reaches the tolerance has no such pass.
+    """
+    for index, update in enumerate(updates):
+        if update <= tolerance:
+            return index + 1
+    return None
+
+
 def _stopped_falling(updates: list[float]) -> tuple[int, bool]:
     """Return (pass holding the smallest update, is it the last pass), 1-based."""
     if not updates:
@@ -67,7 +81,8 @@ def summarise(root: Path, token: str) -> dict:
     walls = _pass_walls(root / f"{token}.log")
     converged = bool(result.get("converged"))
     passes = len(updates)
-    tolerance_pass = passes if converged else None
+    tolerance = float(result.get("flux_tolerance") or 1.0e-10)
+    tolerance_pass = _tolerance_pass(updates, tolerance)
     min_pass, still_falling = _stopped_falling(updates)
     pass1_misfit = misfits[0] if misfits else None
     terminal_misfit = result.get("terminal_misfit")
@@ -90,7 +105,9 @@ def summarise(root: Path, token: str) -> dict:
         label=result.get("label"),
         converged=converged,
         passes=passes,
+        flux_tolerance=tolerance,
         tolerance_pass=tolerance_pass,
+        tolerance_history_disagrees=converged != (tolerance_pass is not None),
         update_stopped_falling_pass=min_pass,
         update_still_falling_at_last_pass=still_falling,
         stopped_improving_pass_receipt=result.get("stopped_improving_pass"),

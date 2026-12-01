@@ -68,6 +68,16 @@
       "finding": "anchors_resolve-1",
       "reason": "past-tense prose about the move \u00a74 already performed; no later node acts on the path",
       "when": "2026-12-01T11:58:00.401467+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "3dbb90ced0ef70fa14f4f8aea21570b7495c2eec",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "Plan v51: \u00a71's class rule and \u00a75 name both convention statements (convention.py and steering_frames.py's COCOS = 17); \u00a75 rewires convention.py to literals and makes steering_frames read from it, so one statement remains.",
+      "reason": "",
+      "when": "2026-12-01T11:58:21.324065+00:00"
     }
   ],
   "responses": {
@@ -85,6 +95,15 @@
       "note": "Plan v51: \u00a78's equality clause covers the quantities \u00a79 and \u00a711 place, the 46-loop table and coil columns included, and its returned absent list must equal what \u00a79 and \u00a711 name, the two p6 columns among them.",
       "reason": "",
       "when": "2026-12-01T11:57:22.054586+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "3dbb90ced0ef70fa14f4f8aea21570b7495c2eec",
+      "commit_basis": "edit",
+      "note": "Plan v51: \u00a71's class rule and \u00a75 name both convention statements (convention.py and steering_frames.py's COCOS = 17); \u00a75 rewires convention.py to literals and makes steering_frames read from it, so one statement remains.",
+      "reason": "",
+      "when": "2026-12-01T11:58:21.324065+00:00"
     },
     "single_goal-1": {
       "action": "acted",

@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T15:12:31.814Z",
+  "dispatched_at": "2026-12-01T15:01:39Z",
+  "findings": [
+    {
+      "file": "scripts/prototypes/fit_inside_iteration/summarise_500.py",
+      "line": "33",
+      "severity": "non-blocking",
+      "text": "_pass_walls filters only on the PASS prefix and not on the case field, so each converged case's control shard is appended to the fit's wall series: mastu yields 475 walls for 280 passes with a -2531 s delta at the join, tcv 248 for 233 with -1402 s, as stored in stored-cases-500/summary.json. The published history table indexes only the first len(updates) rows so it is unaffected, but any consumer of pass_wall_seconds reads control-pass walls as fit walls. run.py:413 already distinguishes them by writing the -control name into the case field."
+    },
+    {
+      "file": "scripts/prototypes/fit_inside_iteration/plot_convergence.py",
+      "line": "129",
+      "severity": "non-blocking",
+      "text": "The per-case lines and axis labels are drawn with raw axes.semilogy/axes.plot and axes.set_xlabel/.label.set_size instead of nova.media.traces.draw_trace and label_axes (nova/media/traces.py:194 and :260), which own single-trace drawing into a prepared trace panel at the house line width and label size, so the study carries a second implementation of the trace painter."
+    },
+    {
+      "file": "scripts/prototypes/fit_inside_iteration/plot_convergence.py",
+      "line": "114",
+      "severity": "non-blocking",
+      "text": "The move to DEFAULT_INK dropped plt.rcParams['svg.hashsalt'], which matplotlib documents as what makes SVG output identical across renders; without it every regeneration rewrites element ids and the committed stored-cases-convergence.svg and solovev-convergence.svg diff wholesale on content-preserving changes."
+    },
+    {
+      "file": "docs/evidence/fragments/inverse-equilibrium-baseline/stored-cases-500-passes.html",
+      "line": "13",
+      "severity": "non-blocking",
+      "text": "The claim that MAST-U carries 91 zero-extent flux rows, 65 active, against none on TCV, offered as the explanation for the misfit frozen at exactly 50.00000000000001 from pass 2, has no receipt in stored-cases-500/: the per-case profile audits cover polynomial degrees, not row extents, and the fragment itself records that the run keeps no per-row residual, so a reader cannot check the counts that motivate the paragraph."
+    }
+  ],
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is one GPU job running the three stored imas-efit cases and the Solov'ev control at a 500-pass budget with per-case convergence, band verdict and panels; docs/evidence/fragments/inverse-equilibrium-baseline/stored-cases-500-passes.html:7-16 records each case's converged flag, passes, first-pass and terminal misfit values and reconstruction error, and every number reconciles with stored-cases-500/*/*-result.json.\nVERDICT done_when: clause (1) lands at stored-cases-500-passes.html:7-11 and :13-16 with per-pass update/misfit histories; clause (2) at :26 (SurfaceGeometryError refusal for every terminal map, ITER labelled and unjudged); clause (3) at :36-40 (four overlaid contour panels); the gate log test-logs/suite-arms.log records 16 passed at c01e3e58fb and 25 passed at 52d9b5ae9, both EXIT=0, and test-logs/repair-negative-control.log shows 5 summariser tests failing on the reverted tree.\nVERDICT write_paths: read the 12-path diff against c01e3e58; every path is inside scripts/prototypes/fit_inside_iteration/, the declared evidence fragment and docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/, and nothing outside them is touched.\nVERDICT manifest: read; it records status complete, the 18 commit shas, the six figures, the focused and suite-arm commands and both arm results, the negative-control log and the four answered durability sub-findings, and its stated numbers match the stored receipts.\nVERDICT diff: read commit by commit from c01e3e58 to e14f9d277; the round adds test_summarise_500.py and three repair commits (00bb2ca01 tolerance pass read from the update history, 711603170 one mktemp directory removed by an EXIT trap, 085591899 presentation taken from nova.media.DEFAULT_INK), then fragment text commits; no existing module is modified.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: stored-cases-500-passes.html:7-11 reports converged, passes, tolerance pass and both misfits per case; mastu-result.json's pass_flux_update first falls to 9.564e-11 at pass 280, matching the table.\nSCORE evidence: 18\nJUSTIFICATION evidence: every headline figure reconciles with stored-cases-500/summary.json and negative-control.json (Solov'ev 9.969 %, TCV 9.432 %, MAST-U 12.449 %) and both suite arms are recorded in test-logs/suite-arms.log with EXIT=0.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat c01e3e58..e14f9d277 lists 12 paths, all under the declared scripts, evidence-fragment and figures locations.\nSCORE durability: 17\nJUSTIFICATION durability: scripts/prototypes/fit_inside_iteration/test_summarise_500.py:24 fails on the reverted summariser (repair-negative-control.log section A, 5 failed) and its assertions compare against literal pass numbers rather than values the test passed in, though the wall join and the shell jobs are unguarded.\nSCORE fit: 16\nJUSTIFICATION fit: plot_convergence.py:111 now takes its colours, widths, sizes and dpi from DEFAULT_INK and trace_axes, but plot_convergence.py:129-169 still draws and labels through raw matplotlib instead of the nova.media trace helpers.\nSCORE reuse: 5\nJUSTIFICATION reuse: plot_convergence.py:129-159 re-implements nova/media/traces.py:194 draw_trace and :260 label_axes without extending the owner, so the repository carries two trace painters.\nFINDING scripts/prototypes/fit_inside_iteration/summarise_500.py:33 non-blocking: _pass_walls does not filter on the case field, so the control shard is appended to the fit's wall series (mastu 475 walls for 280 passes, tcv 248 for 233, a negative delta at the join), and any reader of pass_wall_seconds takes control-pass walls as fit walls.\nFINDING scripts/prototypes/fit_inside_iteration/plot_convergence.py:129 non-blocking: the per-case lines and axis labels bypass nova.media.traces.draw_trace (nova/media/traces.py:194) and label_axes (:260); the 085591899 repair reached the ink style object but not the trace painter that owns single-trace drawing.\nFINDING scripts/prototypes/fit_inside_iteration/plot_convergence.py:114 non-blocking: the ink-style repair dropped plt.rcParams['svg.hashsalt'], so regenerating either convergence SVG rewrites every element id and a content-preserving change diffs wholesale.\nFINDING docs/evidence/fragments/inverse-equilibrium-baseline/stored-cases-500-passes.html:13 non-blocking: the 91 zero-extent flux rows, 65 active, against none on TCV, given as the reason the MAST-U misfit is frozen at 50, are backed by no receipt in stored-cases-500/; the profile audits cover polynomial degree, not row extent.\n",
+  "review_run_id": "r-20261201T145944925510-review-of-stored-cases-500-passes-e14f9d277cfe",
+  "reviewed_base_sha": "c01e3e58fb0749538d3a0896be8d7d96e140e62c",
+  "reviewed_head_sha": "e14f9d277cfe94ce6f8be95832469bdd785df519",
+  "reviewed_run_id": "r-20261123T172359816753-stored-cases-500-passes",
+  "scores": {
+    "durability": 17,
+    "evidence": 18,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T15:12:47.263801+00:00",
+  "total": 94
+}

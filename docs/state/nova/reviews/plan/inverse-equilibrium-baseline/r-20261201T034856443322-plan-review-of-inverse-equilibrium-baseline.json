@@ -25,7 +25,30 @@
   "plan_slug": "inverse-equilibrium-baseline",
   "plan_version": 165,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "08c1f47cb776b42a2cc3028904a8c52125764c21",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "08c1f47cb: plan-section-depends-on now gives s2, s6 and s8 the wait on inverse-equilibrium-baseline#s1 that the contract table states.",
+      "reason": "",
+      "when": "2026-12-01T04:43:29.831940+00:00"
+    }
+  ],
+  "responses": {
+    "wiring-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "08c1f47cb776b42a2cc3028904a8c52125764c21",
+      "commit_basis": "edit",
+      "note": "08c1f47cb: plan-section-depends-on now gives s2, s6 and s8 the wait on inverse-equilibrium-baseline#s1 that the contract table states.",
+      "reason": "",
+      "when": "2026-12-01T04:43:29.831940+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261201T034856443322-plan-review-of-inverse-equilibrium-baseline.json",
   "review_run_id": "r-20261201T034856443322-plan-review-of-inverse-equilibrium-baseline",
   "reviewed_blob_sha": "5b4dc1b726aef5aa2e537be8ea8e07de1d5d6f06",
   "rubric": "content",

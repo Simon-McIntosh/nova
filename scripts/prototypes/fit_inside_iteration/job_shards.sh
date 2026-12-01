@@ -51,6 +51,11 @@ for entry in "${SHARED_CACHE}"/*.zarr; do
 done
 shopt -u nullglob
 export NOVA_MACHINE_CACHE_ROOT="${CACHE}"
+# The Solov'ev certificate resolves its grouped oracle store through
+# XDG user data, not through the machine-cache root, and its lock file is
+# created beside the zarr. Naming the mirror here gives it the same warm
+# read and a lock path under the job's own writable directory.
+export NOVA_ANALYTIC_ORACLE_CACHE="${CACHE}/nova/0.11.0"
 export MPLCONFIGDIR="${CACHE}/matplotlib"
 mkdir -p "${MPLCONFIGDIR}"
 echo "MACHINE_CACHE_ROOT ${CACHE} groups=$(ls -1 "${CACHE}/nova/0.11.0" | wc -l)"
@@ -58,7 +63,7 @@ echo "MACHINE_CACHE_ROOT ${CACHE} groups=$(ls -1 "${CACHE}/nova/0.11.0" | wc -l)
 echo "JOB_START $(date -Is) host=$(hostname -s) rev=$(git -C "${REPO}" rev-parse HEAD)"
 
 # one shard per case; iter-stored is the driver's key for the stored ITER case
-CASES=(solovev tcv mastu iter-stored)
+read -r -a CASES <<< "${CASES:-solovev tcv mastu iter-stored}"
 # SLURM exports the allocation's card ids in CUDA_VISIBLE_DEVICES', in the order
 # the cards were granted; each shard takes one element so no two share a device
 IFS=',' read -r -a CUDA_DEVICES <<< "${CUDA_VISIBLE_DEVICES:-0,1,2,3}"

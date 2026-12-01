@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T14:36:43.561Z",
+  "dispatched_at": "2026-12-01T14:27:53Z",
+  "findings": [
+    {
+      "file": "scripts/prototypes/fit_inside_iteration/summarise_500.py",
+      "line": "70",
+      "severity": "non-blocking",
+      "text": "tolerance_pass is set to the final pass whenever the case converged instead of being read from the update history, so a driver that stopped short of, or continued past, the tolerance crossing would be reported as having reached it at the last pass; the value is right here only because mastu-result.json, tcv-result.json and solovev-result.json each first fall to 1e-10 or below on their last pass."
+    },
+    {
+      "file": "scripts/prototypes/fit_inside_iteration/summarise_500.py",
+      "line": "26",
+      "severity": "non-blocking",
+      "text": "Neither _pass_walls nor _stopped_falling has a test and no file under tests/ names summarise_500.py or plot_convergence.py, so the pass numbers and per-pass walls the record rests on are produced by unguarded analysis code while the gate log runs only pre-existing solver tests."
+    },
+    {
+      "file": "scripts/prototypes/fit_inside_iteration/job_shards.sh",
+      "line": "46",
+      "severity": "non-blocking",
+      "text": "The job creates its machine-cache mirror, oracle mirror, matplotlib directory and one JAX cache per shard under TMPDIR and removes none of them on exit, against the rule that every job removes what it wrote to /tmp; on a reused debug node these accumulate across runs on node-local disk."
+    },
+    {
+      "file": "scripts/prototypes/fit_inside_iteration/plot_convergence.py",
+      "line": "21",
+      "severity": "non-blocking",
+      "text": "The trace figure resolves its style sheet by an absolute home path with a name fallback and holds its own colours and font sizes, so figure presentation has a second source outside the repository's nova.media ink style module that the plotting rules name as the one place styles and component colours live."
+    }
+  ],
+  "project": "nova",
+  "raw_text": "VERDICT goal: read the node goal ('run the three stored imas-efit cases through the fit inside the iteration at a 500-pass budget') against docs/evidence/fragments/inverse-equilibrium-baseline/stored-cases-500-passes.html:7-16, which records converged flag, pass count, first-pass and terminal misfit and reconstructed-current error for all four states, and each figure reproduces from stored-cases-500/*/*-result.json.\nVERDICT done_when: the three clauses land at docs/evidence/fragments/inverse-equilibrium-baseline/stored-cases-500-passes.html:7-11 (per-case table), :19-20 (band and parity refusal) and :29-34 (panels); the gate log test-logs/focused-tests.log records 18 passed and EXIT=0, but it names no test of the summary or plotting scripts the record is composed from.\nVERDICT write_paths: read the 11-path diff against c01e3e58; every path is inside the declared scripts/prototypes/fit_inside_iteration/, docs/evidence/fragments/inverse-equilibrium-baseline/stored-cases-500-passes.html and docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/ grant, and none outside.\nVERDICT manifest: read; it records status complete, the six figures, the focused test command and result, and the control receipt under stored-cases-500/negative-control.json, whose four states match the fragment.\nVERDICT diff: read commit by commit over the 13 commits from c01e3e58 to eda003006; four analysis scripts and the fragment are added, the two interim mirror commits (6598f8fd6, f283fff5d) are superseded by the head job_shards.sh, and no existing module is modified.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: stored-cases-500-passes.html:7-10 records each case's converged verdict, passes, first-pass and terminal misfit and current error, and those values reproduce from stored-cases-500/mastu/mastu-result.json and its siblings.\nSCORE evidence: 17\nJUSTIFICATION evidence: the tolerance crossing is independently confirmed \u2014 mastu-result.json's pass_flux_update first falls to 1e-10 or below at pass 280, matching the table cell at stored-cases-500-passes.html:7 \u2014 while the gate log itself exercises only pre-existing tests of the solver.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat c01e3e58..eda003006 lists 11 paths, all under the declared scripts, evidence-fragment and figures locations.\nSCORE durability: 4\nJUSTIFICATION durability: no file under tests/ names summarise_500.py or plot_convergence.py, so reversions in summarise_500.py:54 and :70 and in plot_convergence.py:41 would leave every existing test green.\nSCORE fit: 14\nJUSTIFICATION fit: job_shards.sh:46 and plot_convergence.py:21 introduce a local /tmp cache root and a local style path instead of the repository's declared mechanisms, though naming and layout otherwise match the surrounding driver scripts.\nSCORE reuse: 18\nJUSTIFICATION reuse: the contour panels are drawn by the existing nova.media painters (both a QuadContourSet and a TriContourSet appear in stored-cases/mastu.svg) and no convergence-trace painter exists under nova/media, so plot_convergence.py is the first owner of that capability.\nFINDING scripts/prototypes/fit_inside_iteration/summarise_500.py:70 non-blocking: tolerance_pass is set to the final pass whenever a case converged rather than read from the update history, so a driver that stopped short of or continued past the tolerance crossing would still be reported as reaching it at the last pass.\nFINDING scripts/prototypes/fit_inside_iteration/summarise_500.py:26 non-blocking: neither _pass_walls nor _stopped_falling has a test and no file under tests/ names the new analysis scripts, so the record's pass numbers and walls come from unguarded code.\nFINDING scripts/prototypes/fit_inside_iteration/job_shards.sh:46 non-blocking: the job creates its machine-cache, oracle, matplotlib and per-shard JAX caches under TMPDIR and removes none of them on exit, against the rule that a job removes what it wrote to /tmp.\nFINDING scripts/prototypes/fit_inside_iteration/plot_convergence.py:21 non-blocking: the trace figure resolves its style sheet by an absolute home path and holds its own colours and sizes instead of going through the nova.media ink style module the plotting rules name as the single owner of figure presentation.\n",
+  "review_run_id": "r-20261201T142723862115-review-of-stored-cases-500-passes-eda003006a11",
+  "reviewed_base_sha": "c01e3e58fb0749538d3a0896be8d7d96e140e62c",
+  "reviewed_head_sha": "eda003006a1191f04ef108432380b3de910d9c16",
+  "reviewed_run_id": "r-20261123T172359816753-stored-cases-500-passes",
+  "scores": {
+    "durability": 4,
+    "evidence": 17,
+    "fit": 14,
+    "goal_fidelity": 18,
+    "reuse": 18,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T14:36:54.821716+00:00",
+  "total": 91
+}

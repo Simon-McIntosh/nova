@@ -25,7 +25,30 @@
   "plan_slug": "inverse-equilibrium-baseline",
   "plan_version": 158,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "ae06c737fcea409211e17483a959eddd05c04443",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "ae06c737f: s14 now states the CPU 2,100 s reading as a 17 h CPU extrapolation and takes its baseline from the measured P100 walls (grid solve 2,750 s of a 3,477 s build, first fit pass 4,288 s, job 1349956). The 30 min endpoint was attempted and is recorded unmet on the lead's close-as-measured ruling (2026-12-01): the repair reached 1.09x on the dominant phase.",
+      "reason": "",
+      "when": "2026-12-01T02:47:27.619061+00:00"
+    }
+  ],
+  "responses": {
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "ae06c737fcea409211e17483a959eddd05c04443",
+      "commit_basis": "edit",
+      "note": "ae06c737f: s14 now states the CPU 2,100 s reading as a 17 h CPU extrapolation and takes its baseline from the measured P100 walls (grid solve 2,750 s of a 3,477 s build, first fit pass 4,288 s, job 1349956). The 30 min endpoint was attempted and is recorded unmet on the lead's close-as-measured ruling (2026-12-01): the repair reached 1.09x on the dominant phase.",
+      "reason": "",
+      "when": "2026-12-01T02:47:27.619061+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/inverse-equilibrium-baseline/r-20261130T051855167526-plan-review-of-inverse-equilibrium-baseline.json",
   "review_run_id": "r-20261130T051855167526-plan-review-of-inverse-equilibrium-baseline",
   "reviewed_blob_sha": "46616d6359ea028b40b2607997f4a6256b065641",
   "rubric": "content",

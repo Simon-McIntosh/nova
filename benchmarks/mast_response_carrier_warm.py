@@ -301,7 +301,103 @@ def load_carrier(
     }
 
 
-def _cold_response(grid: CarrierGrid) -> tuple[dict[str, Any], dict[str, Any]]:
+def field_block_path(carrier: Path) -> Path:
+    """Return the companion path carrying one carrier's field blocks.
+
+    The operator-grid radial and vertical conductor blocks are an additive
+    output of the same response build the carrier is named by, so they live
+    beside it under the same identity in the same store. They travel in a
+    companion file because a pinned carrier is published once and never
+    replaced: a carrier written before the blocks existed stays valid for every
+    consumer that reads flux only, and adding the blocks never rewrites it.
+    """
+    return carrier.with_name(f"{carrier.stem}.field-blocks.npz")
+
+
+def write_field_blocks(carrier: Path, radial, vertical) -> Path:
+    """Publish the radial and vertical conductor blocks beside one carrier."""
+    radial = np.ascontiguousarray(np.asarray(radial, dtype=np.float64))
+    vertical = np.ascontiguousarray(np.asarray(vertical, dtype=np.float64))
+    if radial.ndim != 2 or vertical.shape != radial.shape:
+        raise ValueError("field blocks must be same-shaped matrices")
+    path = field_block_path(carrier)
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.building.npz")
+    try:
+        np.savez_compressed(
+            temporary,
+            radial_response=radial,
+            vertical_response=vertical,
+            radial_response_sha256=np.asarray(_array_digest(radial), dtype=np.str_),
+            vertical_response_sha256=np.asarray(_array_digest(vertical), dtype=np.str_),
+            carrier_identity=np.asarray(carrier.stem, dtype=np.str_),
+        )
+        temporary.replace(path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+    return path
+
+
+def load_field_blocks(
+    carrier: Path,
+    *,
+    response_shape: tuple[int, int] | None = None,
+    circuit_count: int | None = None,
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+    """Load one carrier's radial and vertical blocks after the same checks.
+
+    The blocks are validated against the carrier they sit beside: same target
+    count as the flux response and same stored circuit count. A block set whose
+    shape does not match its carrier is a stale companion, not a usable one.
+    """
+    path = field_block_path(carrier)
+    if not path.exists():
+        raise MissingResponseCarrier(
+            f"field blocks are absent for carrier {carrier}; the store carries "
+            "no companion written beside it"
+        )
+    with np.load(path, allow_pickle=False) as archive:
+        radial = np.ascontiguousarray(archive["radial_response"], dtype=np.float64)
+        vertical = np.ascontiguousarray(archive["vertical_response"], dtype=np.float64)
+        radial_digest = _scalar(archive, "radial_response_sha256")
+        vertical_digest = _scalar(archive, "vertical_response_sha256")
+        stored_identity = _scalar(archive, "carrier_identity")
+    if stored_identity != carrier.stem:
+        raise MissingResponseCarrier(
+            f"field blocks at {path} belong to carrier {stored_identity}, "
+            f"not {carrier.stem}"
+        )
+    if _array_digest(radial) != radial_digest:
+        raise RuntimeError(f"radial field block at {path} does not match its digest")
+    if _array_digest(vertical) != vertical_digest:
+        raise RuntimeError(f"vertical field block at {path} does not match its digest")
+    if radial.shape != vertical.shape:
+        raise RuntimeError("radial and vertical field blocks differ in shape")
+    expected_circuits = STORED_CIRCUIT_COUNT if circuit_count is None else circuit_count
+    if radial.shape[1] != expected_circuits:
+        raise RuntimeError(
+            f"field blocks carry {radial.shape[1]} circuits, expected "
+            f"{expected_circuits}"
+        )
+    if response_shape is not None and radial.shape[0] != int(response_shape[0]):
+        raise RuntimeError(
+            f"field blocks cover {radial.shape[0]} targets, expected "
+            f"{response_shape[0]}"
+        )
+    metadata = {
+        "path": str(path),
+        "shape": tuple(int(size) for size in radial.shape),
+        "radial_response_sha256": radial_digest,
+        "vertical_response_sha256": vertical_digest,
+        "file_sha256": _file_digest(path),
+        "size_bytes": path.stat().st_size,
+    }
+    return radial, vertical, metadata
+
+
+def _cold_response(
+    grid: CarrierGrid,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """Build the exact shared response for one grid through the scoring seam.
 
     A pinned grid must reproduce its recorded identity, digest and shape; an
@@ -314,6 +410,7 @@ def _cold_response(grid: CarrierGrid) -> tuple[dict[str, Any], dict[str, Any]]:
         _passive_inclusive_case,
         select_slices_by_shot,
     )
+    from nova.equilibrium.forward_operator import KernelEvaluations
     from nova.imas.mast_solve_inputs import SHOT_STORE
     from nova.jax.config import configure_dtypes
 
@@ -334,12 +431,17 @@ def _cold_response(grid: CarrierGrid) -> tuple[dict[str, Any], dict[str, Any]]:
     machine_seconds = perf_counter() - machine_started
     targets = np.vstack((mast_case["grid_coordinate"], mast_case["wall_coordinate"]))
     response_started = perf_counter()
-    _passive_case, profile, policy = _passive_inclusive_case(mast_case, context, None)
+    counter = KernelEvaluations()
+    _passive_case, profile, policy = _passive_inclusive_case(
+        mast_case, context, None, field_counter=counter
+    )
     response_seconds = perf_counter() - response_started
     prescribed = profile.operator.prescribed_current_field
     if prescribed is None:
         raise RuntimeError("cold builder did not attach a prescribed response")
     response = np.asarray(prescribed.response, dtype=np.float64)
+    radial_response = np.asarray(prescribed.radial_response, dtype=np.float64)
+    vertical_response = np.asarray(prescribed.vertical_response, dtype=np.float64)
     input_digests = policy["response_input_digests"]
     identity = input_digests["combined_sha256"]
     target_digest = input_digests["inputs"]["resolved_response_targets"]["sha256"]
@@ -365,6 +467,14 @@ def _cold_response(grid: CarrierGrid) -> tuple[dict[str, Any], dict[str, Any]]:
         "resolved_targets": np.asarray(targets, dtype=np.float64),
         "response": response,
         "response_sha256": np.asarray(_array_digest(response), dtype=np.str_),
+        "field_radial_response": radial_response,
+        "field_vertical_response": vertical_response,
+        "field_radial_response_sha256": np.asarray(
+            _array_digest(radial_response), dtype=np.str_
+        ),
+        "field_vertical_response_sha256": np.asarray(
+            _array_digest(vertical_response), dtype=np.str_
+        ),
         "stored_circuit_count": np.asarray(STORED_CIRCUIT_COUNT, dtype=np.int64),
         "frozen_references_json": np.asarray(
             json.dumps(references, sort_keys=True, separators=(",", ":")),
@@ -405,6 +515,11 @@ def _cold_response(grid: CarrierGrid) -> tuple[dict[str, Any], dict[str, Any]]:
         "direct_response_build_seconds": response_seconds,
         "total_before_publication_seconds": machine_seconds + response_seconds,
         "section_kernel_evaluations": int(policy["section_kernel_evaluations"]),
+        "field_block_kernel_evaluations": int(counter.count),
+        "field_block_kernel_evaluations_this_shot": int(
+            policy["field_block_kernel_evaluations_this_shot"]
+        ),
+        "field_block_shape": list(radial_response.shape),
         "frozen_references": references,
     }
 
@@ -463,6 +578,9 @@ def build(
             raise FileExistsError(
                 f"cold publication refuses to replace existing carrier {carrier}"
             )
+        write_field_blocks(
+            carrier, arrays["field_radial_response"], arrays["field_vertical_response"]
+        )
         temporary = carrier.with_name(f".{carrier.name}.{os.getpid()}.building.npz")
         publication_started = perf_counter()
         try:
@@ -529,6 +647,47 @@ def build(
     return report
 
 
+def build_field_blocks(carrier: Path) -> dict[str, Any]:
+    """Publish the field-block companion for an already pinned carrier.
+
+    The pinned carrier itself is never rewritten; this runs the same cold
+    response build and writes only the blocks it produces, verified against the
+    carrier's own contract.
+    """
+    grid = grid_for_carrier(carrier)
+    arrays, cold = _cold_response(grid)
+    identity = str(arrays["semantic_response_identity"])
+    if identity != grid.semantic_identity:
+        raise RuntimeError(
+            "cold build resolved identity "
+            f"{identity}, carrier names {grid.semantic_identity}"
+        )
+    radial = arrays["field_radial_response"]
+    vertical = arrays["field_vertical_response"]
+    if radial.shape[0] != int(grid.response_shape[0]):
+        raise RuntimeError("field blocks do not cover the carrier's target rows")
+    path = write_field_blocks(carrier, radial, vertical)
+    radial_read, vertical_read, metadata = load_field_blocks(
+        carrier, response_shape=grid.response_shape
+    )
+    if not np.array_equal(radial_read, radial):
+        raise RuntimeError("published radial field block does not read back")
+    if not np.array_equal(vertical_read, vertical):
+        raise RuntimeError("published vertical field block does not read back")
+    return {
+        "carrier": str(carrier),
+        "path": str(path),
+        "shape": metadata["shape"],
+        "field_block_kernel_evaluations": cold["field_block_kernel_evaluations"],
+        "field_block_kernel_evaluations_this_shot": cold[
+            "field_block_kernel_evaluations_this_shot"
+        ],
+        "radial_response_sha256": metadata["radial_response_sha256"],
+        "vertical_response_sha256": metadata["vertical_response_sha256"],
+        "size_bytes": metadata["size_bytes"],
+    }
+
+
 def check(carrier: Path, receipt: Path) -> dict[str, Any]:
     """Run the named cache-only check and cross-check the committed receipt."""
     grid = grid_for_carrier(carrier)
@@ -565,7 +724,7 @@ def check(carrier: Path, receipt: Path) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("build", "check", "probe"))
+    parser.add_argument("mode", choices=("build", "check", "probe", "field-blocks"))
     parser.add_argument("--carrier", type=Path, default=None)
     parser.add_argument("--receipt", type=Path, default=DEFAULT_RECEIPT)
     parser.add_argument(
@@ -591,6 +750,15 @@ def main() -> None:
         with _guard_direct_builders() as guard:
             _response, report = load_carrier(carrier, **expected)
         print(json.dumps(report | {"direct_builder_modules_entered": guard.entered}))
+        return
+    if arguments.mode == "field-blocks":
+        report = build_field_blocks(arguments.carrier or DEFAULT_CARRIER)
+        print(
+            "MAST_RESPONSE_FIELD_BLOCKS "
+            f"shape={report['shape']} "
+            f"kernel_evaluations={report['field_block_kernel_evaluations']} "
+            "verdict=PASS"
+        )
         return
     if arguments.mode == "build":
         report = build(arguments.carrier, arguments.receipt, grid)

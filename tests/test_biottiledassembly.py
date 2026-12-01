@@ -292,8 +292,11 @@ def test_the_span_rule_holds_the_bound_on_four_column_strips(aspect):
 
     Four cells across by eight along, with the vertical cell size setting the
     aspect. This is the family where the quotient climbs through the bound as
-    the aspect grows, so the asserted range stops at 12: aspect 16.3 and above
-    is outside what the rule holds.
+    the aspect grows, so the asserted range stops at 12. Above it the single
+    count diverges and the measurement is reported rather than asserted: the
+    rule holds to aspect 65, where it reads 0.99999985, and exceeds the bound at
+    aspect 130, where the 408 nodes it asks for are capped by the ladder's
+    256-node top rung.
     """
     import shapely
 

@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T17:03:03.049Z",
+  "dispatched_at": "2026-12-01T16:54:26Z",
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/figure_span_rule.py",
+      "line": 132,
+      "severity": "non-blocking",
+      "summary": "In the upper row the 'ladder (main)' series draws no visible pixel: its points lie within a fraction of the axis at q~1 and it is drawn at zorder 4, beneath the span-scaled series at zorder 6, whose blue marks and line cover it along its whole measured length. Counting colour pixels in the rendered PNG, the orange ladder colour occurs 0 times across the upper panels (y 40-300) against 2517 times in the lower row; the upper row therefore visibly carries only the single count and the span-scaled rule, although the caption and the equal treatment of three series present three. No reading is lost outright because the lower row separates all three and the caption states the single-count and ladder curves coincide below aspect 12, but a reader comparing curves in the upper row sees two of the three."
+    },
+    {
+      "file": "scripts/iron_operator_bound/figure_span_rule.py",
+      "line": 182,
+      "severity": "non-blocking",
+      "summary": "The lower row's fixed 1e-9..1e-1 range clips marks at both edges. At four-column aspect 8 the above-bound single-count mark (|1-q| = 1.2e-9) sits flush on the 1e-9 floor and its lower part is cut by the axis (its red pixels span rows 553-561 against the lower panel's bottom axis at row 561), so the marker reads as a half-disc on the axis line. The single-count line also leaves the top of both lower panels from roughly aspect 28 (left) and 33 (right) and is marked only by the one upward triangle at the first departing aspect, with no break on the line to say it continues off-scale. The same quotients are visible in the upper row, so no value is hidden, but the floor reading and the off-scale continuation are less clear than the rest of the panel."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T165355108503-review-of-icm-span-scaled-near-rule-9817afc6db36-figure",
+  "reviewed_base_sha": "cff92eef5455e760fecf30adaba6aa9a0b0e3d85",
+  "reviewed_head_sha": "9817afc6db365a9505622bb0875afbc24288be14",
+  "reviewed_run_id": "r-20261201T074305821285-icm-span-scaled-near-rule",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass: panel titles are #333333 and the tick and axis labels are near-black on white. The series colours (#888888 grey, #cc7722 orange, #3366cc blue, #cc0000 red) each clear about 3:1 against white at their drawn widths, and the grey #666666 bound line is visible where the span-scaled line does not overlap it.",
+    "data_ink": "Pass: three thin coloured series with hollow markers below the bound and filled marks above it, one q=1 reference line, no fills or embellishment. The upper row spends much of its area on empty space above the cluster at q~1, but that is sparse data (only the single count diverges) rather than decorative fill, and the lower row carries the discrimination the upper row's log scale cannot show.",
+    "decoration": "Pass: no gradient, background fill, shading, gridline or themed styling. Top and right spines are removed and a single frameless legend sits below both panels, in keeping with the data-ink rules.",
+    "label_collision": "Pass: no text is clipped or overlapping. Both panel titles, the two axis labels, each panel's tick set and the seven legend entries all sit inside the 1400x720 canvas with clear space, and no annotation is drawn over the data. Markers coincide with one another where rules share a reading (expected and explained in the caption); that is data overlap, not label overlap.",
+    "legibility": "Readable at a glance: the two panel titles name the strip family, both y-axis labels carry units, the log axes are ticked with plain numbers (1, 1.5, 2, 5, 10, 20 upper; 1e-9..1e-1 lower), and one shared legend matches the marks. The upper row's q=1 level maps to the same pixel row (283) in both panels, so the two families are comparable across the row. The one shortfall: the 'ladder (main)' series has no visible mark in the upper row (it sits under the span-scaled line at q~1; see finding), so that row shows two of the three named rules; the lower row carries the ladder clearly.",
+    "table_form": "Pass: the image plots two continuous relationships (quotient and distance from the bound against cell aspect) whose shape is the point; the exact readings live in the three tables in the evidence fragment beside it, so the figure does not depict information that is naturally a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T17:03:29.252273+00:00",
+  "total": null
+}

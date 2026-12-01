@@ -95,6 +95,18 @@
   nodes per separation &mdash; below the base order of 24. All 66 near pairs
   in every carrier therefore stay at the base order; none is raised, and none
   reaches the ceiling.</p>
+  <p>The reading the shares rest on is guarded. The localisation's weight is
+  <code>QG</code>, the operator acted on by the cell metric; weighting the
+  operator's columns instead reads <code>GQ</code> and moves the energy onto
+  other cells, which is the defect the allocation that assembled the operator
+  stopped on. <code>scripts/iron_operator_bound/test_persisted.py</code>
+  recomputes the weighted operator, the per-cell energy and the cell view from
+  an independent reference, and rejects each failure separately: dropping the
+  cell gather fails two of its assertions and weighting the columns fails two
+  more, so neither can return green. It also caught a real defect in the cell
+  view while it was being written &mdash; the inverse of the state ordering
+  applied the inverse permutation, which round-trips only while a position
+  happens to be its own inverse.</p>
   <figure>
     <img
       src="/nova/figures/iron-core-magnetisation/icm-graded-reassembly-bound/operator-bound.svg"

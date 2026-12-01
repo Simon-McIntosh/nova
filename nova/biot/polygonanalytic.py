@@ -2699,12 +2699,12 @@ def _conditioned_flux_moments(
                 )
     else:
         # Bounded pair chunks keep the graded rule's working set independent of
-        # tiles. The rule is chosen per pair on the CPU path above, so the pairs
-        # are partitioned by that choice before chunking: a chunk holds one rule
-        # only, and the cheap rule reaches the pairs it belongs to. A chunk that
-        # mixed the two would have to run the graded rule for all its members to
-        # keep one shape, which puts every chunk that holds a single nearby pair
-        # on the graded rule and leaves the far pairs paying it.
+        # tiles. Near pairs sort ahead of far pairs, so chunking that order puts
+        # one rule in every chunk but one: the chunk that spans the boundary
+        # between the two classes straddles it, and its far members -- at most
+        # width - 1 pairs, none when the boundary falls on a chunk edge -- are
+        # charged the graded rule, because one chunk runs one program for all of
+        # its members. Every other chunk holds a single rule.
         width = min(128, radius.size)
         count = (radius.size + width - 1) // width
         settled = xp.argsort(~near, stable=True)

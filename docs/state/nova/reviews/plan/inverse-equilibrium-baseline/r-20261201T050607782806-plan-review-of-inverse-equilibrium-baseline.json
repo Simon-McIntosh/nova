@@ -86,6 +86,13 @@
       "finding": "reasoning-2",
       "reason": "s9 is landed; the paragraph records the behaviour that shipped and gates no future node, as the finding's own reason says.",
       "when": "2026-12-01T05:21:03.079514+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "reasoning-3",
+      "reason": "s10 clause (2) records both misfits for any converged case whose terminal misfit exceeds its first-pass misfit and refuses to score it as the baseline, so the wrong-map half is a recorded outcome, as the finding's own reason says.",
+      "when": "2026-12-01T05:21:28.832126+00:00"
     }
   ],
   "responses": {
@@ -112,6 +119,12 @@
       "by": "",
       "reason": "s9 is landed; the paragraph records the behaviour that shipped and gates no future node, as the finding's own reason says.",
       "when": "2026-12-01T05:21:03.079514+00:00"
+    },
+    "reasoning-3": {
+      "action": "declined",
+      "by": "",
+      "reason": "s10 clause (2) records both misfits for any converged case whose terminal misfit exceeds its first-pass misfit and refuses to score it as the baseline, so the wrong-map half is a recorded outcome, as the finding's own reason says.",
+      "when": "2026-12-01T05:21:28.832126+00:00"
     },
     "wiring-1": {
       "action": "acted",

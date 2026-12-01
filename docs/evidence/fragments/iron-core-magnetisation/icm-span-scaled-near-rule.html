@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="docs-project" content="nova">
+  <meta name="reckon-type" content="evidence">
+  <meta name="plan-slug" content="icm-span-scaled-near-rule">
+  <meta name="plan-evidence-for" content="iron-core-magnetisation">
+  <meta name="plan-verifies" content="iron-core-magnetisation#s11">
+  <title>A near-pair node count that is monotone in span over separation | nova</title>
+</head>
+<body>
+<main class="plan-doc">
+  <h2 id="icm-span-scaled-near-rule-result">A near-pair node count that is monotone in span over separation</h2>
+  <!-- measured-result -->
+  <p>The elongation ladder raises a near atom pair's node count above span over
+  separation 12. That is exactly the elongation a limb cell reaches, so on a
+  four-column strip whose cells are twelve separations long the ladder asks for
+  the base order on every pair and never raises: the operator reads
+  <strong>1.0000033</strong> above the demagnetisation bound with the single
+  count and <strong>1.0000159</strong> with the ladder. Scaling the count by
+  <code>&pi;</code> nodes per separation instead engages above
+  <code>n / &pi; &asymp; 7.6</code>, so the same strip raises to the 48-node rung
+  and reads <strong>0.999999965</strong> &mdash; inside the bound by the margin
+  the converged 48-node rule leaves (0.9999999997). The rule holds the bound on
+  both strip families at every aspect the ladder held, on the compact
+  40&nbsp;mm shell, and at four-column aspect 12, where the ladder does not.</p>
+
+  <h3 id="icm-span-scaled-near-rule-mechanism">Why the constant is &pi;</h3>
+  <p>The mutual flux of a near atom pair is not a smooth function of position
+  along the atoms: it is a ridge of width equal to the separation, running the
+  length of each atom. A tensor Gauss-Legendre rule of order <code>n</code> on an
+  atom of length <code>L</code> has node density
+  <code>n / (&pi; &radic;(1 &minus; x&sup2;))</code> under the arcsin measure,
+  which is a spacing of <code>&pi; L / (2 n)</code> at the atom's centre. Two
+  intervals inside the ridge, so that one node sits on each shoulder and one on
+  the crest, needs <code>&pi; L / (2 n) &le; s / 2</code>, that is
+  <code>n &ge; &pi; L / s</code>. The constant is therefore <code>&pi;</code>,
+  and it engages above <code>L / s = n / &pi;</code>, about 7.6 at the base order
+  of 24.</p>
+  <p>The constant the ladder carried was 2, which places one interval in the
+  ridge and so engages only above span over separation 12 &mdash; the elongation
+  of the cell whose bound this node had to repair. Two design choices follow
+  from the mechanism and are the substance of the change. The count is a
+  function of the pair's own elongation and of nothing else, because raising a
+  subset of a mesh's pairs is not monotone towards the bound: on a
+  9.375&nbsp;&times;&nbsp;112.5&nbsp;mm strip a rule that raised 92 of 1&thinsp;409
+  near pairs to 32 nodes carried a <em>smaller</em> error form than the single
+  24-node rule (5.19&nbsp;&times;&nbsp;10<sup>&minus;6</sup> against
+  8.39&nbsp;&times;&nbsp;10<sup>&minus;6</sup> in the bound's metric) and still
+  read 1.0000159 against 1.0000033, because its error at the mode each form
+  maximises was 1.86&nbsp;&times;&nbsp;10<sup>&minus;5</sup> against
+  5.28&nbsp;&times;&nbsp;10<sup>&minus;6</sup>. Both forms are exactly
+  symmetric &mdash; antisymmetric share 4&nbsp;&times;&nbsp;10<sup>&minus;17</sup>
+  &mdash; so this is not lost reciprocity between (i,&nbsp;j) and
+  (j,&nbsp;i): a pair raised at a different order from its neighbours is
+  integrated by a different rule than the couplings it enters, and that mixture
+  is not the error of any single rule. The rule is therefore non-decreasing in
+  span and non-increasing in separation, so it is monotone in the pair's
+  elongation, and every pair of one elongation takes one rule.</p>
+  <p>Zero separation is left at the caller's order. Those pairs are the
+  coincident or crossing ones the Duffy classes own; the separation is the
+  clamped segment-to-segment distance, so a pair whose infinite lines meet
+  outside both atoms is measured at the true nearest distance rather than at
+  zero.</p>
+
+  <h3 id="icm-span-scaled-near-rule-strips">The bound on both strip families</h3>
+  <p>Each row is one mesh assembled with the three near-pair rules: the
+  delivered single count (24 nodes on every near pair), the ladder main carries
+  (constant 2), and the span-scaled count of this change. The quotient is the
+  largest metric-weighted eigenvalue of the affine interaction against the
+  Gram metric, and the eigen-residual is
+  <code>&#8214;E v &minus; q Q v&#8217;&#8214; / &#8214;E v&#8217;&#8214;</code> for
+  the reported witness, so every reading is an eigenpair rather than a
+  Rayleigh quotient. The single-column family is two geometries, both one cell
+  across a 9.375&nbsp;mm limb: a strip eight cells along whose cells are
+  &quot;aspect&quot; strip-widths tall, and the fixed-length strip 609.6&nbsp;mm
+  long meshed into eight, four, two and one cell along. The four-column family
+  is four cells across by eight along, with the vertical cell size setting the
+  aspect.</p>
+  <p>Four-column strip, four cells across by eight along</p>
+  <table>
+    <thead><tr><th>cell aspect</th><th>cells</th><th>single count</th><th>ladder (main)</th><th>span-scaled</th><th>eigen-residual</th></tr></thead>
+    <tbody>
+      <tr><td>4.000</td><td>32</td><td>0.9999999913</td><td>0.9999999913</td><td>0.9999999913</td><td>9.8e-16</td></tr>
+      <tr><td>6.000</td><td>32</td><td>0.9999999860</td><td>0.9999999860</td><td>0.9999999860</td><td>1.1e-15</td></tr>
+      <tr><td>8.128</td><td>36</td><td>1.0000000012</td><td>1.0000000012</td><td>0.9999999893</td><td>1.2e-15</td></tr>
+      <tr><td>10.000</td><td>32</td><td>1.0000003114</td><td>1.0000003114</td><td>0.9999999782</td><td>8.9e-16</td></tr>
+      <tr><td>12.000</td><td>32</td><td>1.0000033128</td><td>1.0000158978</td><td>0.9999999653</td><td>1.4e-15</td></tr>
+      <tr><td>16.300</td><td>36</td><td>1.0027149138</td><td>1.0000001493</td><td>0.9999999767</td><td>4.8e-15</td></tr>
+      <tr><td>32.500</td><td>32</td><td>1.1631218676</td><td>1.0000280072</td><td>0.9999998997</td><td>8.0e-15</td></tr>
+      <tr><td>65.000</td><td>32</td><td>3.0439733063</td><td>1.0000321744</td><td>0.9999998544</td><td>9.5e-15</td></tr>
+      <tr><td>130.000</td><td>32</td><td>13.8985978694</td><td>1.0002939418</td><td>1.0002003702</td><td>3.7e-14</td></tr>
+    </tbody>
+  </table>
+  <p>Single-column strip, one cell across by eight along</p>
+  <table>
+    <thead><tr><th>cell aspect</th><th>cells</th><th>single count</th><th>ladder (main)</th><th>span-scaled</th><th>eigen-residual</th></tr></thead>
+    <tbody>
+      <tr><td>4.000</td><td>16</td><td>0.9999999773</td><td>0.9999999773</td><td>0.9999999773</td><td>9.5e-16</td></tr>
+      <tr><td>6.000</td><td>16</td><td>0.9999999616</td><td>0.9999999616</td><td>0.9999999616</td><td>9.9e-16</td></tr>
+      <tr><td>8.000</td><td>16</td><td>0.9999997925</td><td>0.9999997925</td><td>0.9999999479</td><td>1.1e-15</td></tr>
+      <tr><td>12.000</td><td>16</td><td>0.9999825040</td><td>0.9999908494</td><td>0.9999999217</td><td>8.1e-16</td></tr>
+      <tr><td>16.256</td><td>18</td><td>1.0014477835</td><td>0.9999998026</td><td>0.9999999402</td><td>6.4e-15</td></tr>
+      <tr><td>20.000</td><td>16</td><td>1.0077174172</td><td>0.9999985473</td><td>0.9999998371</td><td>1.1e-14</td></tr>
+      <tr><td>24.000</td><td>16</td><td>1.0232761244</td><td>0.9999907453</td><td>0.9999998414</td><td>1.1e-14</td></tr>
+      <tr><td>32.600</td><td>18</td><td>1.1046279369</td><td>0.9999996968</td><td>0.9999998884</td><td>1.8e-14</td></tr>
+      <tr><td>65.000</td><td>16</td><td>2.2305616881</td><td>0.9999994729</td><td>0.9999996012</td><td>2.5e-14</td></tr>
+      <tr><td>130.000</td><td>16</td><td>8.1623376735</td><td>0.9999838650</td><td>0.9999830125</td><td>2.7e-14</td></tr>
+      <tr><td>260.000</td><td>16</td><td>29.6553102815</td><td>1.0274402345</td><td>1.0274402345</td><td>4.0e-14</td></tr>
+    </tbody>
+  </table>
+  <p>Single-column fixed-length strip, one cell across by eight to one along</p>
+  <table>
+    <thead><tr><th>cell aspect</th><th>cells</th><th>single count</th><th>ladder (main)</th><th>span-scaled</th><th>eigen-residual</th></tr></thead>
+    <tbody>
+      <tr><td>16.256</td><td>18</td><td>1.0014477835</td><td>0.9999998026</td><td>0.9999999402</td><td>6.4e-15</td></tr>
+      <tr><td>32.512</td><td>8</td><td>1.1027321536</td><td>0.9999996030</td><td>0.9999997832</td><td>1.6e-14</td></tr>
+      <tr><td>65.024</td><td>4</td><td>2.2305076985</td><td>0.9999992598</td><td>0.9999995823</td><td>1.3e-14</td></tr>
+    </tbody>
+  </table>
+  <p>Below aspect 12 every family returns the same operator, because no pair is
+  elongated enough for either repair to engage. At four-column aspect 12 the
+  single count and the ladder both read above the bound and the span-scaled
+  count reads below it; this is the case the change exists for, and it is a
+  default-lane test. From aspect 16.3 upward the four-column family is reported
+  as measured, whichever way it comes out. The single count diverges there
+  (1.0027 at 16.3, 1.16 at 32.5, 3.04 at 65 and 13.90 at 130) and the ladder is
+  above the bound by 1.5&nbsp;&times;&nbsp;10<sup>&minus;7</sup> at 16.3, by
+  2.8&nbsp;&times;&nbsp;10<sup>&minus;5</sup> at 32.5, by
+  3.2&nbsp;&times;&nbsp;10<sup>&minus;5</sup> at 65 and by
+  2.9&nbsp;&times;&nbsp;10<sup>&minus;4</sup> at 130. The span-scaled count holds
+  at 16.3, 32.5 and 65, reading 0.99999998, 0.99999990 and 0.99999985, and
+  reads <strong>1.0002004</strong> at 130 &mdash; above the bound by
+  2.0&nbsp;&times;&nbsp;10<sup>&minus;4</sup>.</p>
+  <p>That last reading is the top rung and not the value of the constant. An
+  aspect-130 pair asks the rule for
+  <code>&pi; &times; 130 &asymp; 408</code> nodes, and the ladder's highest rung
+  is 256, so the rule is capped 152 nodes short of its own demand and what is
+  left is the capped quadrature error. The ladder's own climb from
+  3.2&nbsp;&times;&nbsp;10<sup>&minus;5</sup> to
+  2.9&nbsp;&times;&nbsp;10<sup>&minus;4</sup> over the same interval is the same
+  cap seen from the other side. At the single-column strip's largest measured
+  aspect the two rules become the same operator for that reason: at aspect 260
+  the span-scaled count asks for 817 nodes and the ladder for 520, both cap at
+  256, and both read 1.0274. The sweep therefore marks where the ladder's top
+  rung, not the constant, is the limit; no reading in it was tuned to that
+  point.</p>
+  <p>On the single-column strip the single count crosses the bound from 16.3
+  upward (1.0014 at 16.256, 1.0077 at 20, 1.023 at 24, 1.105 at 32.6) and
+  reaches 1.103 and 2.231 on the fixed-length strip's 32.5 and 65. The ladder
+  and the span-scaled count both stay below the bound at every aspect from 4 to
+  130 on both single-column geometries. The span-scaled count reads at worst
+  0.9999830 at aspect 130 on the eight-row strip and 0.99999958 at aspect 65.024
+  on the fixed-length strip. Every residual above is at most
+  4&nbsp;&times;&nbsp;10<sup>&minus;14</sup>, so each reading is an eigenpair to
+  better than the tenth decimal reported.</p>
+  <figure>
+    <img src="/nova/figures/iron-core-magnetisation/icm-span-scaled-near-rule/quotient-against-cell-aspect.svg"
+         alt="Quotient against cell aspect for the single count, the ladder and the span-scaled count, on the four-column and single-column strips">
+    <figcaption>Upper row: the demagnetisation quotient against cell aspect for
+    the delivered single count, the ladder main carries, and the span-scaled
+    count, on the four-column strip (left) and the single-column strip (right),
+    both axes logarithmic. Lower row: the same points as their distance from the
+    bound, |1 &minus; q|; filled markers are quotients above the bound and
+    hollow markers quotients below it. Circles are the eight-row strips and
+    squares the fixed-length 609.6&nbsp;mm strip. The single-count and ladder
+    curves coincide below aspect 12, where neither repair engages, and the
+    span-scaled curve is the lowest of the three everywhere they differ. The
+    span-scaled point at four-column aspect 130 is above the bound because the
+    rule's demand there exceeds the ladder's 256-node top rung.</figcaption>
+  </figure>
+
+  <h3 id="icm-span-scaled-near-rule-work">Near-class work and assembly wall</h3>
+  <p>The near rule moves only the regular-near pair class, and the tensor rule
+  evaluates <code>nodes&sup2;</code> entries per pair, so the class's quadrature
+  work is <code>&Sigma; nodes&sup2;</code> over the pairs the rule selects. The
+  table reports that sum, the number of pairs and the assembly wall of the
+  linear interaction for the three rules on the strip reproducer and the
+  compact 40&nbsp;mm shell. Main is the ladder column.</p>
+  <table>
+    <thead><tr><th>mesh</th><th>near pairs</th><th>rule</th><th>node counts</th><th>work [10<sup>6</sup>]</th><th>vs main</th><th>assembly wall [s]</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="3">four-column, aspect 12</td><td rowspan="3">1&nbsp;409</td><td>single count</td><td>24 &times; 1409</td><td>0.812</td><td>0.95</td><td>306.8</td></tr>
+      <tr><td>ladder (main)</td><td>24 &times; 1317, 32 &times; 92</td><td>0.853</td><td>1.00</td><td>315.2</td></tr>
+      <tr><td>span-scaled</td><td>24 &times; 1225, 48 &times; 184</td><td>1.130</td><td>1.32</td><td>315.8</td></tr>
+      <tr><td rowspan="3">four-column, aspect 32.5</td><td rowspan="3">1&nbsp;409</td><td>single count</td><td>24 &times; 1409</td><td>0.812</td><td>0.31</td><td>312.3</td></tr>
+      <tr><td>ladder (main)</td><td>24 &times; 1095, 48 &times; 130, 96 &times; 184</td><td>2.626</td><td>1.00</td><td>327.6</td></tr>
+      <tr><td>span-scaled</td><td>24 &times; 997, 32 &times; 22, 48 &times; 76, 64 &times; 130, 128 &times; 184</td><td>4.319</td><td>1.64</td><td>323.2</td></tr>
+      <tr><td rowspan="2">compact shell, 40&nbsp;mm, 150 cells</td><td rowspan="2">19&nbsp;879</td><td>single count</td><td>24 &times; 19879</td><td>11.450</td><td>&mdash;</td><td>2237.5</td></tr>
+      <tr><td>span-scaled</td><td colspan="4"><!--SHELLROW--></td></tr>
+      <tr><td>graded 16/80, 115 cells, estimate</td><td>1&nbsp;619 facing</td><td>span-scaled</td><td>24&ndash;96 (ladder 24&ndash;64)</td><td>0.981</td><td>1.04</td><td>&mdash;</td></tr>
+    </tbody>
+  </table>
+  <p>On the strip reproducer the change costs little. At aspect 12 the
+  span-scaled count raises 184 of 1&nbsp;409 near pairs from 24 nodes to 48, so
+  the near-class work is 1.32&nbsp;&times; main's ladder and
+  1.39&nbsp;&times; the single count's, and the assembly wall moves by 3&nbsp;%
+  (306.8 to 315.8&nbsp;s). At aspect 32.5 the raised pairs climb to 128 nodes
+  and the near-class work becomes 1.64&nbsp;&times; main's ladder and
+  5.32&nbsp;&times; the single count's, while the wall moves by the same
+  3&nbsp;%: on a 32-cell mesh the dense linear
+  interaction, not the near quadrature, is what the wall measures, so a factor
+  of five in the class is a few seconds of a five-minute assembly. The ratio is
+  the quantity to read here; the wall column says that neither the ladder nor
+  this rule is what an assembly of this size pays for.</p>
+  <p>The graded 16/80&nbsp;mm WEST mesh is estimated from its geometry rather
+  than assembled, because its operator went with the shared evidence root on
+  2026-11-19 and a later node reassembles it. The closed shell meshed at
+  16&nbsp;mm fine and 80&nbsp;mm coarse has 115 cells and 1&nbsp;619 pairs that
+  face each other across a gap; applying the rule to each pair's span over
+  separation gives a median ratio of 1.33 and a 90th percentile of 6.67. Of
+  those pairs, 29 exceed the 7.64 at which the span-scaled count engages and 19
+  exceed the 12 at which the ladder does, and the rule asks at most 96 nodes
+  where the ladder asks at most 64. The class's work is 0.981&nbsp;&times;&nbsp;10<sup>6</sup>
+  against the single count's 0.933&nbsp;&times;&nbsp;10<sup>6</sup> and
+  main's ladder at 0.944&nbsp;&times;&nbsp;10<sup>6</sup>, so the change is <strong>1.04</strong>
+  times main on that mesh and 1.05 times the single count, and its assembly wall is
+  unchanged to within the few percent the strips measure. The bound repair on graded 16/80 is
+  therefore not carried by this rule; that mesh's excess comes from the volume
+  rule its operator was assembled under, which is a different node's subject.</p>
+
+  <h3 id="icm-span-scaled-near-rule-tests">Tests</h3>
+  <p>The bound tests on both strip families are extended to the span-scaled
+  rule. One default-lane case,
+  <code>test_the_span_rule_holds_the_bound_at_four_column_aspect_12</code>,
+  asserts the bound on a two-row four-column aspect-12 strip and, in the same
+  run, that the constant-2 rule breaches it there, so the default lane fails on
+  the ladder alone. The two-row strip keeps the cell aspect and the breach
+  (0.9999999606 under the span-scaled count, 1.0000112 under the constant-2
+  rule) while assembling both operators in about 54&nbsp;s. The eight-row strip
+  of the same aspect needs about 330&nbsp;s, which exceeds the per-test bound,
+  so the default lane could not have carried it. The heavy sweeps &mdash; the four-column aspects 4,
+  6, 8.128 and 10, and the single-column strips at eight, four, two and one cell
+  along &mdash; carry the slow marker. The compact shell operator pin is
+  unchanged and passes at its <code>1e-12</code> in-process bar: the three cells
+  it selects are compact, no pair among them increases rung, and the stored
+  operator record it checks at <code>1e-9</code> does not move.</p>
+  <p>The negative control is the same bound assertion run with the ladder's
+  constant forced back to 2, and it fails as intended:
+  <code>constant-2 rule unexpectedly holds: maximum=1.000015897770</code> at an
+  eigen-residual of 1.0&nbsp;&times;&nbsp;10<sup>&minus;15</sup> against the
+  bound of <code>1 + 1.01&nbsp;&times;&nbsp;10<sup>&minus;15</sup></code>. The
+  passing default-lane test therefore measures the span-scaled count rather
+  than the ladder alone.</p>
+
+  <h3 id="icm-span-scaled-near-rule-receipts">Receipts</h3>
+  <p>Every number above is in the measurement receipts
+  <code>span-rule-sweep.jsonl</code>, <code>span-rule-sweep2.jsonl</code>,
+  <code>span-rule-sweep3.jsonl</code>, <code>span-rule-sweep4.jsonl</code>,
+  <code>span-rule-shell.jsonl</code> and <code>span-rule-shellpin.jsonl</code>
+  under
+  <code>~/.config/reckon/crew/runs/r-20261201T074305821285-icm-span-scaled-near-rule/sweep/</code>,
+  each row written as soon as its case completes by
+  <code>scripts/iron_operator_bound/span_rule.py</code>. The graded 16/80
+  estimate is <code>graded_geometry2.py</code> in that directory applied to
+  that mesh's geometry. The figure is drawn from the strip receipts by
+  <code>scripts/iron_operator_bound/figure_span_rule.py</code>. The negative
+  control log is
+  <code>~/.config/reckon/crew/runs/r-20261201T074305821285-icm-span-scaled-near-rule/negative/negative-control.slurm.log</code>.</p>
+</main>
+</body>
+</html>

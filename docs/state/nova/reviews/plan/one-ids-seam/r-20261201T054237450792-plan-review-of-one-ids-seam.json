@@ -35,9 +35,28 @@
       "note": "Plan v49: \u00a711 resolves the contradiction from its evidence. The solenoid is written as the DD coil current with the feed relation in provenance, so it reads equal under that relation. The p6 columns, whose turn counts are unset in the source, read as absent under \u00a79's rule, and the record names why.",
       "reason": "",
       "when": "2026-12-01T11:00:17.009525+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "a99c664960597f61e53eea47d13c40dd162e0938",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "Plan v49: \u00a711 declares a committed test of the loop table's length and members, each written column's values and the exact absent set, with three negative controls that each fail it by name: a missing reconstruction loop, a solenoid without its feed relation (off by two), and an invented p6 column.",
+      "reason": "",
+      "when": "2026-12-01T11:00:40.743999+00:00"
     }
   ],
   "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "a99c664960597f61e53eea47d13c40dd162e0938",
+      "commit_basis": "edit",
+      "note": "Plan v49: \u00a711 declares a committed test of the loop table's length and members, each written column's values and the exact absent set, with three negative controls that each fail it by name: a missing reconstruction loop, a solenoid without its feed relation (off by two), and an invented p6 column.",
+      "reason": "",
+      "when": "2026-12-01T11:00:40.743999+00:00"
+    },
     "reasoning-1": {
       "action": "acted",
       "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",

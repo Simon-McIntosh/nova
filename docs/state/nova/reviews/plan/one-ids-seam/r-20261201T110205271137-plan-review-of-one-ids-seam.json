@@ -1,0 +1,75 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T11:11:52.266Z",
+  "dispatched_at": "2026-12-01T11:03:00Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/one-ids-seam.html:131",
+      "id": "done_when-1",
+      "reason": "as written a node can pass \u00a78 with the loop-table and coil-column paths reading wrongly, so the section's identity claim is satisfied by a narrower measure than the one it exists to make.",
+      "text": "\u00a78's second clause compares only outputs \"that depend only on those quantities\" (\u00a79's turn uncertainties and corrected solve inputs), and its no-optional arm says \"none of the optional quantities\"; but \u00a78 depends on \u00a711, whose reconstruction loop table (46 vs 44 loops) and three solve-input coil columns are quantities the four modules consume and which no clause of \u00a78 covers",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:81",
+      "id": "single_goal-1",
+      "reason": "one section that may become several nodes has no single measurable verdict, so the dispatcher must invent the split and its gate proves neither half.",
+      "text": "\u00a73 carries the MAST authoring move, the whole machine-description-retirement open inventory (registry, `mast_geometry.py`, `mast_solve_input_ids.py`, `machine_artifact.py` MAST paths), the decoupling of `nova/calibrate/sweep.py`, and the same-beat move of seven imas-ambix consumer sites, and hands the node split to the implementer (\"may be cut into several nodes along the census's groups\")",
+      "type": "single_goal",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:91",
+      "id": "anchors_resolve-1",
+      "reason": "it is past-tense prose describing the move \u00a74 already performed, and no later node acts on the path.",
+      "text": "\u00a74 names `nova/scripts/diiid_machine_artifact.py` as the snapshot's cited path; \u00a74 is landed (`data-status=\"done\"`, merge `d4b536381`) and that file no longer exists in the tree, so the anchor resolves to nothing",
+      "type": "anchors_resolve",
+      "would_change": false
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:61",
+      "id": "reasoning-1",
+      "reason": "\u00a75's first done-when clause asserts the convention is \"stated once\", so a second statement site either survives \u00a75 or shows the census's class is wrong; either resolution edits \u00a71 or \u00a75.",
+      "text": "\u00a71's destination rule says \"Convention statement is the one module where nova states its own convention ... \u00a75 rewires [it] in place to literal values and removes its algebra import\", while the census record it cites classes two modules `convention statement` (`nova/equilibrium/convention.py` and `nova/equilibrium/steering_frames.py`)",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "a99c664960597f61e53eea47d13c40dd162e0938",
+  "plan_fingerprint": "a191b95c6ac308edd23a438148ae1a17e912632b91eed01f5b98f06026ed7194",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 49,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T110205271137-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "02ba5c342f5666df29e6536f99da0e78dca0b1ea",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 \u00a74 cites `nova/scripts/diiid_machine_artifact.py`, which \u00a74's own landed move removed from the tree.",
+    "done_when": "a finding \u2014 \u00a78's identity comparison is scoped to \"the quantities \u00a79 places\", while \u00a78 depends on \u00a711 whose loop table and coil columns are exactly what the four modules consume.",
+    "evidence_paths": "pass \u2014 the artifacts the plan names are committed paths (`docs/research/imas-seam-census.html`, `docs/evidence/fragments/one-ids-seam/one-ids-seam-s3.html`, `docs/evidence/fragments/one-ids-seam/one-ids-seam-s8.html`, `docs/evidence/fragments/dd-cocos-ingest/flux-function-sign.html`), all of which resolve on disk; no node gate is sent to a scratchpad or a node-local temporary path.",
+    "naming": "pass \u2014 the identifiers the plan commits to are mechanism-named (`test_nova_owner_matches_the_cocos_17_relation`, `convention.py`, `sourcemap`, `entry_quantities`), and no plan label, stage name, ticket number or version tag reaches a symbol, filename or comment; the followup id `f-ddc-006` appears only in plan prose describing its provenance, which is where the tracker link belongs.",
+    "reasoning": "a finding \u2014 \u00a71's \"the one module where nova states its own convention\" is contradicted by the census record the plan cites, which classes two modules as `convention statement`.",
+    "single_goal": "a finding \u2014 \u00a73 names four separate deliverables and defers the node split to the implementer, so one verdict cannot close it.",
+    "wiring": "pass \u2014 every depends-on in `plan-section-depends-on` resolves to an existing section and is directionally correct (\u00a72\u2192s1, \u00a73\u2192{s1,s4,s8}, \u00a74\u2192s1, \u00a75\u2192{s3,s4}, \u00a76\u2192{s5,s7}, \u00a77\u2192s5, \u00a78\u2192{s1,s9,s11}, \u00a710\u2192{s2,s4}, \u00a711\u2192s9); each section's `data-links` matches its meta entry, and \u00a73's \"builds on the member \u00a74 creates\" and \u00a78's \"lands before \u00a73 starts\" are both carried by the plan's own declared edges."
+  },
+  "section_digests": {
+    "_document": "85b9f2e921af745c2799dce329ba9c83b88e4b99affc62ec5b21f5e272e88893",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s10": "f5d47fe0595180a3b9a33bdfc4f49bc687d8e7c45694eaf32a4fd4ffbc1ad4db",
+    "s11": "a404d94497a9da7c8a3173591b36f00a56e9ce3fd7b5f147b946d28e8ebfc1e5",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "0631a6ae046d4e7d6f45e66cf8c7982e87533eb8bdc69d2695113b8299e25cae",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "986ca69d74383873e3402841b500831467f301fad587865585f317161507ce91",
+    "s6": "c39d077d65f73eb7e3c8fc34f81b587e78414e5983a2942b9bc16b466d797688",
+    "s7": "0cfc65d97c9a20e5c2a42431aa6496094b79f06eddb6a7ffdb38ccbdbc934682",
+    "s8": "4f7e6e56c3f8b4d102529bf1b3e9dec57c64293b766e0760bcc4312757a04b1b",
+    "s9": "de8fc0dbb84d65e02cc3d6c128567bc5dbae00e7990accb68ecc1f158a6c14d3"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T11:12:05.169010+00:00",
+  "total": null
+}

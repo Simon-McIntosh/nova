@@ -150,19 +150,27 @@ short before the summary; on the before arm, which printed both, the two agree t
 <h3>Gate record</h3>
 <p>Each row is one log, the revision it ran at, and the result line it ends with. The two
 <code>fence-</code> arms run the launch fence's declared gate verbatim, with its two named
-files; the two <code>gate-</code> arms run the six-module list this node actually depends on,
-and the negative control runs the head tree with one expression mutated.</p>
+files; the <code>gate-</code> arms run the six-module list this node actually depends on, once
+at the head the fence arm ran at and again at the final head; and the negative control runs the
+fence's two files over a scratch copy of the final head whose array branch is reverted.</p>
 <table>
 <tr><th>log</th><th>revision</th><th>result</th></tr>
-<tr><td><code>gate-base.log</code></td><td><code>fa2f4c998d16640860328d431ad04846461edc28</code></td><td>3 failed, 141 passed, 17 warnings in 561.65s (0:09:21)</td></tr>
-<tr><td><code>gate-head.log</code></td><td><code>92931cec75a0f48b635970f22a6fe0be174d9d4c</code></td><td>3 failed, 147 passed, 24 warnings in 674.23s (0:11:14)</td></tr>
+<tr><td><code>gate-base.log</code></td><td><code>fa2f4c998d16640860328d431ad04846461edc28</code></td><td>3 failed, 141 passed in 568.39s</td></tr>
+<tr><td><code>gate-head.log</code></td><td><code>dcf0eb092d9812443a417e53de8a807a1a9c0eb1</code></td><td>3 failed, 143 passed in 634.29s</td></tr>
+<tr><td><code>gate-head-final.log</code></td><td><code>593c0f8508211a41d06160d441db1ec7a297bc40</code></td><td>3 failed, 143 passed in 688.78s</td></tr>
 <tr><td><code>fence-base.log</code></td><td><code>fa2f4c998d16640860328d431ad04846461edc28</code></td><td>no tests ran in 0.00s</td></tr>
-<tr><td><code>fence-head.log</code></td><td><code>bd72e2f20e8a56a48cb63a1bdcf7fce0400e92ea</code></td><td>4 passed in 24.82s</td></tr>
-<tr><td><code>fence-negative-control.log</code></td><td><code>bd72e2f20e8a56a48cb63a1bdcf7fce0400e92ea</code> with one expression mutated</td><td>2 failed in 25.38s</td></tr>
+<tr><td><code>fence-head.log</code></td><td><code>593c0f8508211a41d06160d441db1ec7a297bc40</code></td><td>5 passed in 93.76s</td></tr>
+<tr><td><code>fence-negative-control.log</code></td><td><code>593c0f8508211a41d06160d441db1ec7a297bc40</code>, array branch reverted</td><td>1 failed, 2 passed in 92.50s</td></tr>
 </table>
 <p>The base arm of the fence gate collects nothing because neither of its two named files exists
-at that revision: both are added here, in <code>92931cec7</code> and <code>bd72e2f20</code>. The
-negative control is the head tree with each pair charged its predecessor's axis rule, the defect
-the partition removes, and both pair-order tests fail against it, so the test discriminates the
-rule choice rather than passing vacuously.</p>
+at that revision: both are added here. The three gate failures are the same three ids at all three
+revisions — a translation identity, the pooled-build comparison and the batched-roundoff
+comparison, all in modules this node did not change — so the head adds no failure to the base's
+three.</p>
+<p>The negative control is what makes the fence gate mean something. It restores the array branch
+to its pre-partition form, where a block takes the graded rule when any of its pairs is near and
+the pair list's order therefore decides what a far pair is charged. The far-pair test fails there: 336 of its 1,008 compared entries move, by at most 1.4e-19
+absolute and 6.2e-14 relative, which is the difference between a far pair charged the graded
+rule and the same pair charged the cheap one. The unmodified final head passes all five, so the
+fence files separate the two rules rather than passing vacuously.</p>
 </section>

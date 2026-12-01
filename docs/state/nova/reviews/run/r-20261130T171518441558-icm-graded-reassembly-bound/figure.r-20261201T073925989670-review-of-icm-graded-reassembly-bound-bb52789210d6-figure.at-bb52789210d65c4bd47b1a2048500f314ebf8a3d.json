@@ -1,0 +1,32 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T07:50:13.938Z",
+  "dispatched_at": "2026-12-01T07:39:55Z",
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/reassembly_figure.py",
+      "line": 104,
+      "severity": "non-blocking",
+      "summary": "The value annotation for the 'before the rule' row is drawn in its series colour PRIOR #929292 (axis.text ... color=colour), giving about 3.1:1 against white \u2014 below the 4.5:1 WCAG AA floor for 13 pt text \u2014 so the +2.55e-02 label reads noticeably fainter than the black row label or the blue +2.69e-05. Exempted: #929292 is the repository's mandated neutral population colour and the same value is stated in black in the evidence table prose, so the figure is not redrawn for it."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T073925989670-review-of-icm-graded-reassembly-bound-bb52789210d6-figure",
+  "reviewed_base_sha": "1cd8dfa8ebde4ab12636c04dc4aaddc1d97afdd1",
+  "reviewed_head_sha": "bb52789210d65c4bd47b1a2048500f314ebf8a3d",
+  "reviewed_run_id": "r-20261130T171518441558-icm-graded-reassembly-bound",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "states a defect \u2014 all text is legible, but the 'before the rule' value label +2.55e-02 is drawn in the series grey #929292 (about 3.1:1 on white), below the 4.5:1 WCAG AA small-text floor; the black category labels (0), the blue callout (about 5.3:1) and the dark control label all clear.",
+    "data_ink": "passes \u2014 the left panel is sparse, one mark per assembly; the right panel draws the iron mesh in neutral grey with the eight witness carriers on top in the subject blue, so the data carry the visual weight.",
+    "decoration": "passes \u2014 no gradient, background fill or shadow; only the bottom and left spines are drawn with the top and right removed, and the grey is the material mesh rather than decoration.",
+    "label_collision": "passes \u2014 value annotations sit above their markers, category labels sit clear to the left, the axis label is unclipped below, and the right-panel callout is centred in the white bore with a leader line to the witness and overlaps no data.",
+    "legibility": "passes \u2014 every label is readable at a glance at the rendered 1400x720 size: the three category rows, the axis label, the three value annotations and the right-panel witness callout are all fully visible and not faint or truncated.",
+    "table_form": "passes \u2014 the right panel is a spatial map, not a table; the left panel encodes each value's position relative to the zero bound on one shared symmetric-log axis, showing the three-order reduction as distance rather than three loose numbers."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T07:50:50.935772+00:00",
+  "total": null
+}

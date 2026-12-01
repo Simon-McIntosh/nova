@@ -1,0 +1,71 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T03:38:18.795Z",
+  "dispatched_at": "2026-12-01T03:16:36Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:222",
+      "id": "reasoning-1",
+      "reason": "a node dispatched on \u00a713 will cache the build, measure 811 s plus whatever the cache leaves, and close as failed against a threshold the plan's own numbers show caching cannot meet, when the section should either state the target as \"build removed from the launch\" or name the step that must go from the remaining 811 s.",
+      "text": "\u00a713 requires a cached second launch to reach its first fit pass \"within 10 minutes on the H200\", but the job it cites (1349956, titan, elapsed 4,314 s, cancelled at the milestone) reaches that pass at 4,288 s of which the build it caches is 3,477 s, leaving 811 s of pre-fit work outside the build the section removes; caching the build alone therefore cannot reach the 600 s target \u2014 the H200 would have to speed that unnamed 811 s by more than 1.35x before the build budget is even zero \u2014 and \u00a713 names neither what that 811 s is nor that the cache covers it",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:218",
+      "id": "done_when-1",
+      "reason": "the node can satisfy the section by enabling landed code and reporting a pass count \u00a711 already measured, so the plan should state whether the \u00a711 rule is the change and what it must additionally beat on the stored cases, or \u00a712 must require at least one stored-case reduction.",
+      "text": "\u00a712 clause (1) requires a factor-of-two pass reduction on \"the Solov'ev known state and each stored case that converged in \u00a710\", and \u00a712's negative control is the revert; \u00a711's landed record already delivers 79 passes to 31 (2.55x) on the Solov'ev state from the opt-in late-step rule now in the tree, and a stored case that fails to converge in \u00a710 is only reported, not required, so if \u00a710's 500-pass run converges no stored case \u00a712's whole measure is a reduction already recorded and its revert control is the pre-existing default",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/inverse-equilibrium-baseline.html:198",
+      "id": "single_goal-1",
+      "reason": "splitting the reference-point drift comparison from the two sweeps gives each node one verdict and a gate that proves that verdict.",
+      "text": "\u00a77's done-when clauses (1)\u2013(4) ask for three independent studies in one node: a 200-slice two-sequence comparison, a noise-size sweep that finds two failure thresholds, and a three-by-three spectral-index and corner-frequency sweep whose every point must report its own lag-one, each against two codes, plus two figures; combined with \u00a711's own measurement of about 120 P100 card-hours per 400-slice arm, the section cannot be reviewed or closed on one verdict and a worker will adapt or cut its gates to fit, which is the failure measured on the converged-forward-solve plan",
+      "type": "single_goal",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "fc3653b4a09065f7655201a312eb9924c1f94570",
+  "plan_fingerprint": "54ef03584a4d1e56b3cb725f4228cd7520bd26d41e993b9d670c649686d16516",
+  "plan_slug": "inverse-equilibrium-baseline",
+  "plan_version": 162,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T031555388649-plan-review-of-inverse-equilibrium-baseline",
+  "reviewed_blob_sha": "34c192912c6080f3f20a89b1575aa47441947063",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the extensionless `/nova/spine-efit-parity` resolves as `docs/plans/spine-efit-parity.html`, the figure `/nova/figures/inverse-equilibrium-baseline/inverse-seam.svg` and each cited evidence fragment exist, all six decision keys resolve in the Decisions block, and each archive anchor cited in the comments is present in `docs/evidence/archive/inverse-equilibrium-baseline-landed.html`.",
+    "done_when": "a finding \u2014 \u00a712's factor-of-two target can be met by the already-landed opt-in late-step rule on its only guaranteed case, so its gate can pass on code that already exists.",
+    "evidence_paths": "pass \u2014 every path the plan names (`docs/evidence/archive/inverse-equilibrium-baseline-landed.html`, the \u00a75 fragment and receipt directory, the \u00a713/\u00a714 fragments, and the \u00a710\u2013\u00a714 record paths) is a durable repository location, and no section points at a scratchpad or node-local temporary.",
+    "naming": "pass \u2014 the plan prescribes no symbol, file or function, and the \u00a7-references and section labels it uses are its own internal numbering, not plan labels carried into code.",
+    "reasoning": "a finding \u2014 \u00a713's ten-minute target is unreachable against the 811 s its own cited job spends outside the build it caches.",
+    "single_goal": "a finding \u2014 \u00a77 carries four done-when clauses spanning a two-sequence drift comparison, a noise-size sweep and a two-axis spectral sweep, plus a figure set, so one verdict cannot close it.",
+    "wiring": "pass \u2014 every entry in `plan-section-depends-on` matches the section table's \"Waits on\" column and resolves (in-plan `s2`\u2013`s14`, and cross-plan `forward-solve-near-stored-states#s4`, which exists and itself depends on this plan's `#s8`); no nova plan declares `informs` or `gates`, so the plan's silence there is the house convention rather than a missing edge."
+  },
+  "section_digests": {
+    "_document": "61b9e0d8fb794f53c4406680ee30b6cc7b6bdac43980ec151ee1716972ba4081",
+    "s0": "85dec7c6064fd662ab38f75308d0396a7ae7b105e3ee44696fe8bd4d2ac8134c",
+    "s1": "e3a082598a63630e13bf545e0689016045bcbe7ed604ec272fee0957b9012a7a",
+    "s10": "dda9c66c579d736eff1898446d9c359dfc087a160782994b4ece2d527dd524b6",
+    "s11": "75c8a976379618ff3b1ab5b56ca43675b9ae9ef9274408a82863ee2581695038",
+    "s12": "8e62bba7e2b66b22d993f28bf6e0e430668529369b964199933418b03b7e1080",
+    "s13": "7751b1d8199e68a3b96afa6f47c662bff0a81929e065c7f9c67e8d446d6768e8",
+    "s14": "f555cced7faca29c8867dc8edd030af35cb52d63ebbeda43f07826cc384ea1da",
+    "s2": "1d7c7611f002d7765b98531126cc095d6d244b387578c5d44d7284ff93c9e59c",
+    "s3": "ffe1ae40fdd119d382956b68d70b5ac439dfd6ba20fecc88ab8ca5d01fd2a8a5",
+    "s4": "95b901a9be71a11db2f0b5f656f0952915a0c3838fafa8e46f0bf5675bd54527",
+    "s5": "29c483a08413dd1159c9231c767d22b4355253776c11cd6ac1fd6286aa327477",
+    "s6": "38673123cc34cb5be04fbd26c1a149df7d18d2adc2937221123fbc79c8308d95",
+    "s7": "ce6350d4719929aeb11a3fa3625bdbbbfda57f877efe0e5b5436c0d10938a5f0",
+    "s8": "5f1a44b0fc4688ef69242b46b85666aefaf1d27e32404e14f4874b566bc15a1f",
+    "s9": "6b59708e5b47c987c440323356fb9dd0f2ec4438ce599455f755a5cf0772d5bb"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T03:40:53.507434+00:00",
+  "total": null
+}

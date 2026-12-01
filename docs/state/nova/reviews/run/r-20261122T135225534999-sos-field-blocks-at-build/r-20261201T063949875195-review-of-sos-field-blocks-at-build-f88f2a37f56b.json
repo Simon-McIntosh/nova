@@ -4,6 +4,15 @@
   "call_sites": "benchmarks/efit_forward_parity_slice.py::_passive_inclusive_case, benchmarks/efit_*forward_parity_slice.py::_stored_circuit_fields, benchmarks/label_seed_residual_field.py::_persisted_response_cache, benchmarks/axis_seed_census.py::run, benchmarks/constraint_centroid_receipt.py::run, nova/equilibrium/forward_operator.py::build_prescribed_field_responses, nova/equilibrium/forward_operator.py::PrescribedCurrentField.poloidal_field",
   "completed_at": "2026-12-01T06:56:28.003Z",
   "dispatched_at": "2026-12-01T06:40:32Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-01T07:29:49.119574+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261122T135225534999-sos-field-blocks-at-build",
+      "section": "\u00a71"
+    }
+  },
   "findings": [
     {
       "file": "benchmarks/efit_forward_parity_slice.py",

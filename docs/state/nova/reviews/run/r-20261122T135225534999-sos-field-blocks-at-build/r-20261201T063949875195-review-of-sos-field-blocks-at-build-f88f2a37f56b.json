@@ -25,6 +25,13 @@
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261122T135225534999-sos-field-blocks-at-build",
       "section": "\u00a71"
+    },
+    "3": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-01T07:29:49.119574+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261122T135225534999-sos-field-blocks-at-build",
+      "section": "\u00a71"
     }
   },
   "findings": [

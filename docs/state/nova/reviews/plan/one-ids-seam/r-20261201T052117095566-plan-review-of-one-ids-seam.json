@@ -72,6 +72,16 @@
       "finding": "anchors_resolve-1",
       "reason": "\u00a71 is done and the row exists under the moved path; the example records where the module moved from",
       "when": "2026-12-01T05:42:00.023915+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "e0d8f67130d988050d2fb211fea6ebbe58fae0aa",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "Plan v44: \u00a710's rule now requires every later section that alters any census row (module, importer or convention row moved, deleted or reclassified, including \u00a75 removing algebra imports) to regenerate the record in its own commit.",
+      "reason": "",
+      "when": "2026-12-01T05:42:21.711917+00:00"
     }
   ],
   "responses": {
@@ -94,7 +104,7 @@
       "commit_basis": "edit",
       "note": "Plan v44: \u00a710's rule now requires every later section that alters any census row (module, importer or convention row moved, deleted or reclassified, including \u00a75 removing algebra imports) to regenerate the record in its own commit.",
       "reason": "",
-      "when": "2026-12-01T05:41:14.559695+00:00"
+      "when": "2026-12-01T05:42:21.711917+00:00"
     },
     "single_goal-1": {
       "action": "declined",

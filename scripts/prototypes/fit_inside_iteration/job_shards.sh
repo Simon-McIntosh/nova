@@ -43,7 +43,13 @@ mkdir -p "${OUTPUT}" "${FIGURES}"
 # them warm while its lock files land locally. The store is served, not rebuilt:
 # NOVA_MACHINE_CACHE_ROOT points at this mirror, not at an empty directory.
 SHARED_CACHE="${HOME}/.local/share/nova/0.11.0"
-CACHE="${TMPDIR}/nova-machine-cache-${SLURM_JOB_ID:-$$}"
+# One directory holds everything this job writes to node-local disk, so the
+# removal at exit is a single path this script created rather than a pattern
+# over a shared /tmp. A reused debug node otherwise accumulates one set of
+# mirrors and one compilation cache per shard for every run that lands on it.
+CACHE="$(mktemp -d "${TMPDIR}/nova-machine-cache-XXXXXX")"
+trap 'rm -rf "${CACHE}"' EXIT
+trap 'exit 130' INT TERM
 mkdir -p "${CACHE}/nova/0.11.0"
 shopt -s nullglob
 for entry in "${SHARED_CACHE}"/*.zarr; do
@@ -87,7 +93,7 @@ for shard in "${!CASES[@]}"; do
   # each shard owns one card and two cores, its own compilation cache so the
   # concurrent compiles do not serialise on one directory
   CUDA_VISIBLE_DEVICES="${CUDA_DEVICES[$shard]:-$shard}" OMP_NUM_THREADS=2 \
-  JAX_COMPILATION_CACHE_DIR="${TMPDIR}/jax-cache-${SLURM_JOB_ID:-$$}-${shard}" \
+  JAX_COMPILATION_CACHE_DIR="${CACHE}/jax-cache-${shard}" \
     "${PYTHON}" "${REPO}/scripts/prototypes/fit_inside_iteration/run.py" \
       --cases "${case_name}" \
       --max-passes "${MAX_PASSES}" \

@@ -25,8 +25,8 @@
   <title>Iron Limb Fill Fraction | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="31">
-<meta name="plan-modified" content="2026-11-17">
+<meta name="plan-version" content="32">
+<meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
   <main class="plan-doc">
@@ -325,6 +325,9 @@
 </div>
 <div class="r-comment" data-section="s2" data-id="c-close-s2" data-who="reckon-build" data-when="2026-11-15T20:05:00Z">
     <div class="r-comment-body"><p>§2 landed: the production iron solve carries a fill fraction and a cross-field factor. N = 0.4 reads 5.24 % and 10.66 % in-vessel error at μr 50 and 200 on the 0.032 m mesh; WEST 62751 converges in 6 and 12 corrections. <a href="/nova/evidence/archive/iron-limb-fill-fraction-landed.html#material-fill-fraction">evidence</a></p></div>
+</div>
+<div class="r-comment" data-section="s2" data-id="c-s2-receipt-tests-retired" data-who="reckon-build" data-when="2026-12-01T08:45:00Z">
+    <div class="r-comment-body"><p>The seven tests that read this plan's receipt chain were retired on 2026-12-01 by the lead's ruling, merged at <code>7e26d865e</code> (run <code>r-20261122T133524741778-ilf-control-receipt-rebuild</code>). They were the five <code>test_control_receipt_*</code> tests and both parametrisations of <code>test_in_vessel_fill_matches_six_limb_reference</code>.</p><p>The chain they read lived under <code>/work/projects/imas_gpu/sophelio/evidence/iron-limb-fill</code>: <code>case.json</code>, the six-limb reference and the material receipt. It was deleted on 2026-11-19 by a mistyped <code>rm -rf</code> of the shared project root, and it cannot be rebuilt.</p><ul><li><code>case.json</code> was hand-authored. It survives in no git ref, in none of 430 unreachable git objects, and in no run directory.</li><li>The receipt embeds a per-row wall clock and absolute module and working-directory paths, so its recorded sha256 (<code>85ec4869…</code>) can never be reproduced.</li></ul><p>Seven synthetic-receipt tests keep <code>validate_control_receipt</code> covered. The discrete-limb measurement (iron-core-magnetisation §8, merged at <code>91b8f7ac7</code>) now carries the limb field directly. This plan's landed numbers stand as recorded; only their regression tests are gone. <a href="/nova/evidence/fragments/iron-limb-fill-fraction/ilf-control-receipt-rebuild.html">evidence</a></p></div>
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261115T203624696630-review-of-ilf-true-outline-read-69387540cc29" data-who="reckon-build" data-when="2026-11-15T20:43:37.407Z">
     <div class="r-comment-body"><p>review-of-ilf-true-outline-read: stored an independent parsed review of ilf-true-outline-read at r-20261114T103416820235-ilf-true-outline-read/review-records/ naming base 0c74ef10074fcbb3dd6b66b864457333d3c67c3a and head 69387540cc2910bfb0b490f9b21574fe037f8c1b, with scores goal_fidelity 17, evidence 12, scope_discipline 17, durability 11, fit 18, reuse 5, added_failure_count 0 derived from logs/base-pytest.log (12 passed, EXIT=0) and logs/after-pytest.log (17 passed, EXIT=0), and 5 findings of which 1 is blocking (tests/test_imas_iron_read.py:398 is satisfied at the base revision and no production file calls read_west_iron_outline)</p></div>

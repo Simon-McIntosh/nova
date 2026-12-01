@@ -159,14 +159,16 @@ fence's two files over a scratch copy of the final head whose array branch is re
 <tr><td><code>gate-head.log</code></td><td><code>dcf0eb092d9812443a417e53de8a807a1a9c0eb1</code></td><td>3 failed, 143 passed in 634.29s</td></tr>
 <tr><td><code>gate-head-final.log</code></td><td><code>593c0f8508211a41d06160d441db1ec7a297bc40</code></td><td>3 failed, 143 passed in 688.78s</td></tr>
 <tr><td><code>fence-base.log</code></td><td><code>fa2f4c998d16640860328d431ad04846461edc28</code></td><td>no tests ran in 0.00s</td></tr>
-<tr><td><code>fence-head.log</code></td><td><code>593c0f8508211a41d06160d441db1ec7a297bc40</code></td><td>5 passed in 93.76s</td></tr>
-<tr><td><code>fence-negative-control.log</code></td><td><code>593c0f8508211a41d06160d441db1ec7a297bc40</code>, array branch reverted</td><td>1 failed, 2 passed in 92.50s</td></tr>
+<tr><td><code>fence-head.log</code></td><td><code>f02a9cda1d0fa9f45c1a16af95f12e139ae15d75</code></td><td>5 passed in 105.77s</td></tr>
+<tr><td><code>fence-negative-control.log</code></td><td><code>f02a9cda1d0fa9f45c1a16af95f12e139ae15d75</code>, array branch reverted</td><td>1 failed, 2 passed in 109.91s</td></tr>
 </table>
 <p>The base arm of the fence gate collects nothing because neither of its two named files exists
 at that revision: both are added here. The three gate failures are the same three ids at all three
 revisions — a translation identity, the pooled-build comparison and the batched-roundoff
 comparison, all in modules this node did not change — so the head adds no failure to the base's
-three.</p>
+three. The six-module arm ran at <code>593c0f850</code> and the fence's own arms at
+<code>f02a9cda1</code>; every commit after them changes only this fragment, which no gate module
+imports.</p>
 <p>The negative control is what makes the fence gate mean something. It restores the array branch
 to its pre-partition form, where a block takes the graded rule when any of its pairs is near and
 the pair list's order therefore decides what a far pair is charged. The far-pair test fails there: 336 of its 1,008 compared entries move, by at most 1.4e-19

@@ -1,0 +1,57 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T03:58:42.795Z",
+  "dispatched_at": "2026-12-01T03:42:15Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/one-ids-seam.html:74",
+      "id": "done_when-1",
+      "reason": "a later deletion outside the enumeration gets the same silent pass, and the clause needs to require that every module a landing deletes enters the deleted-module set before the no-reference check is trusted.",
+      "text": "\u00a72's check \"the census scan ... returns no reference to any deleted module name\" is scoped by DELETED_MODULE_STEMS in scripts/imas_seam_census.py:106-119, which lists eleven stems and does not include \"magnetics\"; the \u00a72 landing merge 3c4723ddc deleted nova/imas/magnetics.py as a twelfth module (its message says so), so the done-when cannot fail on a surviving reference to that module and the plan declares \u00a72 done on a check blind to one of its own deletions",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/one-ids-seam.html:61",
+      "id": "reasoning-1",
+      "reason": "without a clause that the record is regenerated at the landing head, the plan's own read source contradicts the tree each later landing leaves, and \u00a72 becomes done over a record describing a different tree.",
+      "text": "\u00a71 says the census \"recomputes each module's class and importers from the tree\" and renders the record \u00a72\u2013\u00a74 read, but at merged head the committed record docs/research/imas-seam-census.html still rows five modules that no longer exist (nova/imas/magnetics.py:77 and :301 classed \"generic reader / stays\", and nova/imas/diiid_current.py:60, diiid_description.py:61, diiid_machine_ids.py, diiid_passive.py moved by \u00a74) plus the importer row nova/datachain/magnetic_signals.py:271 for a file that is also absent, so a \u00a73/\u00a75/\u00a76 node reading the record is given destinations for files the tree no longer holds",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "7070c95637e1a7b554c7b2e176799c6aa06636b4",
+  "plan_fingerprint": "62bf2675b0b982920b2433ba98b58c82c79592127afca6b25ad76a2a37cba959",
+  "plan_slug": "one-ids-seam",
+  "plan_version": 33,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261201T033323593738-plan-review-of-one-ids-seam",
+  "reviewed_blob_sha": "7deaa62dd77876644095170cf85a9ead75970426",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 one-ids-seam-s3.html, one-ids-seam-s2.html, one-ids-seam-s4.html, one-ids-seam-s8.html and dd-cocos-ingest/flux-function-sign.html resolve at head; nova/circuit, nova/catalog/mast_geometry.py, nova/media/sources/mast_efit.py, docs/figures/primary-xpoint-evidence/wall_reachability_grid.py and tests/test_flux_function_sign.py all exist (extensionless evidence hrefs resolved as <path>.html per the docs surface); the \u00a71 \"nova/scripts/diiid_machine_artifact.py\" example was declined in an earlier round as recording where the module moved from and is not raised again.",
+    "done_when": "a finding \u2014 \u00a72's no-reference clause is evaluated against the scan's own deleted-module enumeration, which does not contain the module the \u00a72 landing merged (nova/imas/magnetics.py).",
+    "evidence_paths": "pass \u2014 the cited evidence fragments sit under docs/evidence/fragments/one-ids-seam/ and docs/evidence/fragments/dd-cocos-ingest/, and the census record under docs/research/, all committed repository paths.",
+    "naming": "pass \u2014 no plan label, stage name or ticket number reaches a symbol or comment; the \u00a77 test node id and the f-ddc-006 followup reference are pre-existing artefacts, not new names, and the census record's class/destination vocabulary describes mechanism.",
+    "reasoning": "a finding \u2014 \u00a71's record is described as recomputed from the tree that \u00a72\u2013\u00a74 read, but at the head where \u00a72 is now declared done the committed record still rows modules the landings removed.",
+    "single_goal": "pass \u2014 each of \u00a71\u2013\u00a79 names one deliverable, and \u00a73 explicitly states it may be cut into several nodes along the census's groups so no node carries two.",
+    "wiring": "pass \u2014 \u00a72's section record now carries data-links=\"one-ids-seam#s1\", matching plan-section-depends-on s2:[s1], and every other declared \u00a7-dependency (s3, s5, s6, s7, s8, s9) resolves to a section that exists; declaring s2 done leaves no dependent section holding a stale edge."
+  },
+  "section_digests": {
+    "_document": "0c524630b677316d833279ad27e39a6846deb62bba9bed020f2128b884a220ea",
+    "s1": "6cfd960338bd6b370492c44db7f090396d2ee10bb1f48a09089f7736f722a814",
+    "s2": "a9972a8ce72ef709010448868b35d822abe9572ede19540cb199f0722bb0d2c0",
+    "s3": "00905fa1fb02dba8f9c83a6b37931e56d516bdd3107dc5c83382e2b4ed4c0aa4",
+    "s4": "4e7c9afbff46d47d2d199ce6001bb7a3900c9b1841434faccd2ae76cc7b1ebb7",
+    "s5": "5b4d2be10d641ffdd88dc46fa63d75df4667216ce451a804eca612520f282086",
+    "s6": "c39d077d65f73eb7e3c8fc34f81b587e78414e5983a2942b9bc16b466d797688",
+    "s7": "953227931f58fcac68dba80d7a089238e98ad7483629eed3a39e52c94effb2fa",
+    "s8": "4f7e6e56c3f8b4d102529bf1b3e9dec57c64293b766e0760bcc4312757a04b1b",
+    "s9": "de8fc0dbb84d65e02cc3d6c128567bc5dbae00e7990accb68ecc1f158a6c14d3"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T04:01:05.092496+00:00",
+  "total": null
+}

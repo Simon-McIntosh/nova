@@ -40,9 +40,28 @@
       "finding": "reasoning-1",
       "reason": "Measured, and the section is landed: on the H200 the cached launch reached its first fit pass at 222 s (job 1350576; machine read 0.28 s, case assembly 60.7 s, first pass 160.4 s), inside 600 s. The 811 s the finding infers is the P100 figure; the remaining pre-fit work is the case assembly and the first pass's compile, both measured in the record stored-case-built-once.html.",
       "when": "2026-12-01T03:47:48.623609+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "cc1bd414628eaa79c4fd6912ccfc4630c63fef63",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "cc1bd4146: s12 now names s11's opt-in late-step rule and its Solov'ev reading as s11's evidence, requires the change to become the default and be measured against the default before it, and requires the factor of two on at least one stored case that converged in s10, waiting if none did.",
+      "reason": "",
+      "when": "2026-12-01T03:48:09.956936+00:00"
     }
   ],
   "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "cc1bd414628eaa79c4fd6912ccfc4630c63fef63",
+      "commit_basis": "edit",
+      "note": "cc1bd4146: s12 now names s11's opt-in late-step rule and its Solov'ev reading as s11's evidence, requires the change to become the default and be measured against the default before it, and requires the factor of two on at least one stored case that converged in s10, waiting if none did.",
+      "reason": "",
+      "when": "2026-12-01T03:48:09.956936+00:00"
+    },
     "reasoning-1": {
       "action": "declined",
       "by": "",

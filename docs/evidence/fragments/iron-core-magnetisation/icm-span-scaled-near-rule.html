@@ -240,16 +240,19 @@
   <code>test_the_span_rule_holds_the_bound_at_four_column_aspect_12</code>,
   asserts the bound on a two-row four-column aspect-12 strip and, in the same
   run, that the constant-2 rule breaches it there, so the default lane fails on
-  the ladder alone. The two-row strip keeps the cell aspect and the breach
-  (0.9999999606 under the span-scaled count, 1.0000112 under the constant-2
-  rule) while assembling both operators in about 54&nbsp;s. The eight-row strip
-  of the same aspect needs about 330&nbsp;s, which exceeds the per-test bound,
-  so the default lane could not have carried it. The heavy sweeps &mdash; the four-column aspects 4,
+  the ladder alone. The two-row strip keeps the cell aspect and the breach at a
+  third of the eight-row strip's assembly cost, and the eight-row measurement
+  gives the values it holds to: 0.9999999653 under the span-scaled count
+  against 1.0000158978 under the constant-2 rule, the latter reproduced
+  independently by the negative control below. The case runs in about
+  54&nbsp;s. The eight-row strip
+  of the same aspect needs about 330&nbsp;s per rule, so the default lane could
+  not have carried it. The heavy sweeps &mdash; the four-column aspects 4,
   6, 8.128 and 10, and the single-column strips at eight, four, two and one cell
-  along &mdash; carry the slow marker. The compact shell operator pin is
-  unchanged and passes at its <code>1e-12</code> in-process bar: the three cells
-  it selects are compact, no pair among them increases rung, and the stored
-  operator record it checks at <code>1e-9</code> does not move.</p>
+  along &mdash; carry the slow marker. The compact shell operator pin stays in the fast lane
+  and passes in the suite arms at both revisions at its <code>1e-12</code>
+  in-process bar and its <code>1e-9</code> check of the stored operator record,
+  so the 228-cell pin mesh's operator does not move.</p>
   <p>The negative control is the same bound assertion run with the ladder's
   constant forced back to 2, and it fails as intended:
   <code>constant-2 rule unexpectedly holds: maximum=1.000015897770</code> at an

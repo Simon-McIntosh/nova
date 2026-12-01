@@ -1,0 +1,95 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T15:10:57.577Z",
+  "dispatched_at": "2026-12-01T15:00:50Z",
+  "figures": {
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/known-states/solovev.svg": {
+      "contrast": "passes: grey generating and blue recovered both read against white and each other",
+      "data_ink": "passes, with wasted horizontal canvas: the machine occupies only a central band of the 14x7.2 frame (finding); no decorative fills",
+      "decoration": "passes: axes off per house rule, no grid or fill",
+      "label_collision": "passes: only the two-entry legend; no overlapping or clipped text",
+      "legibility": "passes with a note: contours and vessel legible, but the machine fills a narrow central column of the canvas and the generating/recovered agreement is a sub-pixel fringe (finding)",
+      "table_form": "passes: a poloidal flux contour map is naturally a picture"
+    },
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/solovev-convergence.svg": {
+      "contrast": "passes: black text on white; grey tolerance annotation readable",
+      "data_ink": "passes: single thin trace per panel, no fills",
+      "decoration": "passes: axes despined, no gridlines; dotted 1e-10 line is the labelled tolerance",
+      "label_collision": "passes: 'Solov'ev known state' label sits in clear space on both panels, not clipped or over data",
+      "legibility": "passes: ten-decade update fall and misfit decay read directly; axis labels and direct label legible",
+      "table_form": "passes: a convergence trace is a plot, not a table"
+    },
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases-convergence.svg": {
+      "contrast": "passes: black tick and axis text on white; the grey 'tolerance 1e-10' annotation is legible",
+      "data_ink": "passes: thin traces on white carry the weight; no fills or gradients",
+      "decoration": "passes: no gridlines, background fill or styling; the dotted line is the labelled 1e-10 tolerance, a limit, not decoration",
+      "label_collision": "passes: legend and 'tolerance 1e-10' annotation sit in clear space, no clipping or overlap",
+      "legibility": "passes: three case traces, axes and legend read at a glance; the row-misfit panel squeezes TCV and ITER into its bottom eighth (see finding), but both remain visible",
+      "table_form": "passes: per-pass convergence traces are naturally a plot, not a table"
+    },
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/iter.svg": {
+      "contrast": "passes: blue and grey contours and the grey/blue crosses read against white",
+      "data_ink": "passes: line contours only, no fills; large side margin is empty canvas, not decoration",
+      "decoration": "passes: axes off per house rule; no grid or background",
+      "label_collision": "passes: legend clear; no overlapping or clipped text",
+      "legibility": "passes with a note: contours, blanket-module wall and axis read; the two X-points each carry only one machine's colour (finding), so the 'both null sets' caption cannot be checked from the picture",
+      "table_form": "passes: a flux contour overlay is naturally a picture"
+    },
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/mastu.svg": {
+      "contrast": "passes: blue nova and grey imas-efit contours are distinguishable over white",
+      "data_ink": "passes: line contours only, no fills or gradients",
+      "decoration": "passes: axes off per house rule; no grid or background",
+      "label_collision": "passes: two-entry legend clear; no internal text labels to collide",
+      "legibility": "passes: vessel, flux contours and the blue/grey X-point pair at the lower null all read",
+      "table_form": "passes: a flux contour overlay is naturally a picture"
+    },
+    "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/tcv.svg": {
+      "contrast": "passes: blue and grey contours distinguishable on white",
+      "data_ink": "passes: line contours only, no fills",
+      "decoration": "passes: axes off per house rule; no grid or background",
+      "label_collision": "passes: legend clear; no internal text labels",
+      "legibility": "passes: tall vessel and its contour sets, including the lower divertor region, read; contours meet the wall rather than the frame edge",
+      "table_form": "passes: a flux contour overlay is naturally a picture"
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/prototypes/fit_inside_iteration/plot_convergence.py",
+      "line": 132,
+      "severity": "non-blocking",
+      "summary": "In stored-cases-convergence.svg the row-misfit panel's y-scale is set by MAST-U's first-pass misfit of 77.57, so TCV (5.2 to 7.0) and ITER (25.3 to 12.0) are compressed into the bottom ~15% of the panel. The caption asks the reader to see ITER's misfit turning upward after pass 11, but at this scale that turn is hard to read against the two curves it should be compared with. A broken or secondary axis, or plotting the first pass separately from the series, would let the TCV/ITER comparison carry visual weight."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/stored-cases/iter.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The ITER panel draws the upper X-point only as an imas-efit grey filled cross (0 blue pixels in that region) and the lower X-point only as a nova blue filled cross (0 grey pixels), whereas the MAST-U and TCV panels draw both machines' crosses together at their single lower null. With the caption claiming 'both null sets', a reader cannot tell whether nova also admits the upper null and imas-efit the lower (real divergence in which null each equilibrium admits) or whether one set of markers was simply not drawn. The caption should state which is the case and which marker belongs to which code at each null."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/stored-cases-500-passes/known-states/solovev.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The machine fills only a narrow central column of the 14x7.2 canvas, leaving most of the width empty, so the flux contours that are the figure's whole subject are drawn small. The generating and recovered sets coincide to 4.14e-10 of the span and appear as a sub-pixel fringe, which the caption has to explain because the picture cannot show it at this size. Drawing the panel at the machine's own aspect, or cropping to its bounding box, would let the agreement be seen rather than only described."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T150004912416-review-of-stored-cases-500-passes-e14f9d277cfe-figure",
+  "reviewed_base_sha": "c01e3e58fb0749538d3a0896be8d7d96e140e62c",
+  "reviewed_commit": "e14f9d277cfe94ce6f8be95832469bdd785df519",
+  "reviewed_head_sha": "e14f9d277cfe94ce6f8be95832469bdd785df519",
+  "reviewed_run_id": "r-20261123T172359816753-stored-cases-500-passes",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes: black tick and axis text on white; the grey 'tolerance 1e-10' annotation is legible; passes: black text on white; grey tolerance annotation readable; passes: grey generating and blue recovered both read against white and each other; passes: blue nova and grey imas-efit contours are distinguishable over white; passes: blue and grey contours distinguishable on white; passes: blue and grey contours and the grey/blue crosses read against white",
+    "data_ink": "passes: thin traces on white carry the weight; no fills or gradients; passes: single thin trace per panel, no fills; passes, with wasted horizontal canvas: the machine occupies only a central band of the 14x7.2 frame (finding); no decorative fills; passes: line contours only, no fills or gradients; passes: line contours only, no fills; passes: line contours only, no fills; large side margin is empty canvas, not decoration",
+    "decoration": "passes: no gridlines, background fill or styling; the dotted line is the labelled 1e-10 tolerance, a limit, not decoration; passes: axes despined, no gridlines; dotted 1e-10 line is the labelled tolerance; passes: axes off per house rule, no grid or fill; passes: axes off per house rule; no grid or background; passes: axes off per house rule; no grid or background; passes: axes off per house rule; no grid or background",
+    "label_collision": "passes: legend and 'tolerance 1e-10' annotation sit in clear space, no clipping or overlap; passes: 'Solov'ev known state' label sits in clear space on both panels, not clipped or over data; passes: only the two-entry legend; no overlapping or clipped text; passes: two-entry legend clear; no internal text labels to collide; passes: legend clear; no internal text labels; passes: legend clear; no overlapping or clipped text",
+    "legibility": "passes: three case traces, axes and legend read at a glance; the row-misfit panel squeezes TCV and ITER into its bottom eighth (see finding), but both remain visible; passes: ten-decade update fall and misfit decay read directly; axis labels and direct label legible; passes with a note: contours and vessel legible, but the machine fills a narrow central column of the canvas and the generating/recovered agreement is a sub-pixel fringe (finding); passes: vessel, flux contours and the blue/grey X-point pair at the lower null all read; passes: tall vessel and its contour sets, including the lower divertor region, read; contours meet the wall rather than the frame edge; passes with a note: contours, blanket-module wall and axis read; the two X-points each carry only one machine's colour (finding), so the 'both null sets' caption cannot be checked from the picture",
+    "table_form": "passes: per-pass convergence traces are naturally a plot, not a table; passes: a convergence trace is a plot, not a table; passes: a poloidal flux contour map is naturally a picture; passes: a flux contour overlay is naturally a picture; passes: a flux contour overlay is naturally a picture; passes: a flux contour overlay is naturally a picture"
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T15:11:08.497000+00:00",
+  "total": null
+}

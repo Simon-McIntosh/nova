@@ -127,6 +127,7 @@ def witness_panel(axis, new, inputs):
     )
     row = receipt(new, "localise-graded-16-80.json")
     carrying = 0
+    anchor = label = None
     if row is not None:
         cells = row["localisation"]["cells"]
         index = np.asarray([entry["cell"] for entry in cells], dtype=int)
@@ -134,17 +135,21 @@ def witness_panel(axis, new, inputs):
         keep = share >= SHARE
         index, share = index[keep], share[keep]
         if len(index):
-            centroids = np.asarray(mesh.centroids)
-            axis.scatter(
-                centroids[index, 0],
-                centroids[index, 1],
-                s=60.0 + 900.0 * share / max(float(share.max()), 1e-12),
-                color=SUBJECT,
-                edgecolors="white",
-                linewidths=0.6,
-                zorder=4,
+            carrying_polygons = [polygons[cell] for cell in index]
+            axis.add_collection(
+                PolyCollection(
+                    carrying_polygons,
+                    facecolors=SUBJECT,
+                    edgecolors=SUBJECT,
+                    linewidths=2.4,
+                    zorder=4,
+                )
             )
         carrying = int(len(index))
+        if len(index):
+            centroids = np.asarray(mesh.centroids)[index]
+            anchor = centroids.mean(axis=0)
+            label = "witness carriers\n80 mm by 7.1 mm cells"
     region = inputs["region"]
     parts = [region] if region.geom_type == "Polygon" else list(region.geoms)
     for part in parts:
@@ -160,6 +165,22 @@ def witness_panel(axis, new, inputs):
     axis.autoscale_view()
     axis.set_aspect("equal")
     axis.set_axis_off()
+    if anchor is not None:
+        bounds = axis.get_ylim()
+        fraction = (anchor[1] - bounds[0]) / (bounds[1] - bounds[0])
+        axis.annotate(
+            label,
+            xy=anchor,
+            xycoords="data",
+            xytext=(0.50, fraction),
+            textcoords="axes fraction",
+            color=SUBJECT,
+            fontsize=14,
+            va="center",
+            ha="center",
+            arrowprops={"arrowstyle": "-", "color": SUBJECT, "linewidth": 0.9},
+            zorder=6,
+        )
     return carrying
 
 

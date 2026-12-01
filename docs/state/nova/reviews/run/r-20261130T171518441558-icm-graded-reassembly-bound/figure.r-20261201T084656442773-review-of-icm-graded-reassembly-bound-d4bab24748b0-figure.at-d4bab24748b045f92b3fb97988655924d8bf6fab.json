@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T08:56:12.061Z",
+  "dispatched_at": "2026-12-01T08:47:21Z",
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/reassembly_figure.py",
+      "line": 74,
+      "severity": "non-blocking",
+      "summary": "The left panel's x-limits run from -0.04 to 6.0 times the largest excess, so about 41% of the panel's width is a negative symlog span that holds no data and, because the tick set is built only from non-negative powers of ten (lines 76-78), no tick label either. The three marks and their annotations are pushed into the right-hand portion and the panel reads as mostly white space, so the data ink the panel exists to spend sits on a field several times its size. Exempted: the zero line is the subject of the panel and every value is stated by its own direct annotation, so no reading is lost, and the margin is cosmetic on the mandated 14x7.2 in canvas."
+    },
+    {
+      "file": "scripts/iron_operator_bound/reassembly_figure.py",
+      "line": 162,
+      "severity": "non-blocking",
+      "summary": "The only boundary drawn on the right panel is the iron body outline: inputs['region'] from west_inputs() is the union of the six iron segments, and no vessel or first wall appears anywhere in the panel. The reviewed brief asks for the witness on the WEST section 'with the wall drawn if it is still above the bound', and it is still above the bound, so a reader cannot see where the plasma-facing wall sits relative to the outboard-limb carriers. Exempted: this figure's inputs carry no vessel geometry, and the carriers' position on the iron's outboard limb is unambiguous without it, so no statement in the record rests on a wall position."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T084656442773-review-of-icm-graded-reassembly-bound-d4bab24748b0-figure",
+  "reviewed_base_sha": "1cd8dfa8ebde4ab12636c04dc4aaddc1d97afdd1",
+  "reviewed_head_sha": "d4bab24748b045f92b3fb97988655924d8bf6fab",
+  "reviewed_run_id": "r-20261130T171518441558-icm-graded-reassembly-bound",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes \u2014 the 'before the rule' value annotation is drawn in the darker neutral #666666 (about 5.7:1 on white) rather than in the population grey, so it reads at full strength beside the blue annotation (about 5.6:1) and the near-black one; no text sits on a mid-grey fill.",
+    "data_ink": "states a defect \u2014 the three marks of the left panel occupy its right-hand portion only: the axis runs from -0.04 to 6.0 times the largest excess, so the span between the panel's left edge and the zero line is about 41% of its width and carries neither data nor a tick label (the tick set is built from non-negative powers of ten alone). The marks and their annotations are small against that empty field, so the panel spends most of its ink on nothing.",
+    "decoration": "passes \u2014 there is no gradient, background fill, box or shadow; the grey of the right panel is the iron mesh itself and the only line furniture is the dotted zero reference, which marks the bound the values are measured against.",
+    "label_collision": "passes \u2014 each value annotation sits above its own marker, the category labels stand clear to the left of the axis, the x-axis label is unclipped at the bottom, and the right-panel callout is centred in the white bore with a leader line that touches no data; the drawing script runs its label check before saving and would have refused a collision or a clipped text artist.",
+    "legibility": "passes \u2014 at the rendered 1400x720 size every label reads at a glance: the three category rows 'before the rule', 'after the rule' and 'planted control', the x-axis label, and the three value annotations +2.55e-02, +2.69e-05 and +5.00e-02 are fully visible, neither truncated nor obscured. The eight witness carriers are 7.1 mm thick on a drawing at roughly 56 px/m, so they are rendered as one 2.4 pt blue stroke along the outboard limb rather than as eight separable cell outlines; the blue callout names the count and the cell size, so the reader is told what that bar is.",
+    "table_form": "passes \u2014 the right panel is a spatial map of the witness on the iron section, not a table; the left panel's job is the position of each reading against the zero bound, which shows the three-order-of-magnitude reduction as distance on one shared axis rather than as three loose numbers."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T08:56:36.145711+00:00",
+  "total": null
+}

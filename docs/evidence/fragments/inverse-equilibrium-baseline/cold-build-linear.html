@@ -43,8 +43,12 @@ that is what the repair below removes.</p>
 
 <h3>The repair</h3>
 <p>Partition the pairs by their own rule before chunking, then index into that order and
-scatter back. Every block then holds one rule, the cheap rule reaches the pairs it belongs
-to, and a far pair returns exactly what it returns when evaluated alone. Measured on one
+scatter back. Every block but one then holds a single rule: the block that spans the
+boundary between the near and the far populations straddles it, and that block's far
+members — at most 127 pairs, none when the boundary lands on a block edge — are charged the
+graded rule along with their neighbours, since one block runs one program for all of its
+members. The cheap rule reaches every other far pair, and a far pair returns exactly what
+it returns when evaluated alone. Measured on one
 P100 at six corners with a near minority scattered through the list, as a solve's ordering
 scatters it: <strong>16.57&nbsp;→&nbsp;2.01&nbsp;µs per pair over 4,000 pairs, and
 15.28&nbsp;→&nbsp;1.33&nbsp;µs per pair over 16,384.</strong> The companion test asserts the

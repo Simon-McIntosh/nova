@@ -6,7 +6,15 @@
   "call_sites_note": "no runtime module imports any of the eleven deleted modules at the reviewed head: deleted_module_references(ROOT) is empty, an independent git grep for 'nova.imas.<deleted>' over nova/ tests/ scripts/ apps/ benchmarks/ returns 0 hits at 3f96910dd, and the only importer of scripts/imas_seam_census.py is tests/test_imas_seam_census.py:16, so the added functions have no production caller.",
   "completed_at": "2026-11-30T04:00:52.464Z",
   "dispatched_at": "2026-11-30T03:50:39Z",
-  "finding_dispositions": null,
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-01T02:55:15.186604+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261122T143932212403-one-ids-seam-s2",
+      "section": "\u00a72"
+    }
+  },
   "findings": [
     {
       "file": "tests/test_imas_seam_census.py",

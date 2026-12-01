@@ -7,6 +7,13 @@
   "call_sites": [],
   "call_sites_emission": "none",
   "completed_at": "2026-11-30T22:44:18.443Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-icm-measurement-validation-8092708fff25",
+      "recorded_at": "2026-12-01T00:15:06.740596+00:00"
+    }
+  },
   "dispatched_at": "2026-11-30T22:43:42Z",
   "finding_dispositions": {
     "0": {

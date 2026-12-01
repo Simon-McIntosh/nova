@@ -1,0 +1,49 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "attachments": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T135319878198-review-of-icm-west-input-audit-7175d968a349-figure/image-0.png"
+  ],
+  "caption_check": "The fragment's figcaption describes what the picture shows (left: measured against modelled for both arms; right: residual against height; air arm filled, iron arm open; common air-arm calibration; units millitesla). It does not merely repeat a figure title, and the figure carries no title of its own, so there is nothing for it to repeat.",
+  "completed_at": "2026-12-01T14:01:23.630Z",
+  "dispatched_at": "2026-12-01T13:53:44Z",
+  "figure_paths": [
+    "docs/figures/iron-core-magnetisation/icm-west-input-audit/probe-fit.svg"
+  ],
+  "figures": {
+    "docs/figures/iron-core-magnetisation/icm-west-input-audit/probe-fit.svg": {
+      "contrast": "pass: near-black labels and tick text on white; grey #929292 points and green #2e8b57 open circles both hold roughly 3:1 or better against the white background, and the caption is rendered by the page rather than inside the canvas.",
+      "data_ink": "pass: the ink is two point clouds and two reference lines; the single figure-level legend at the top carries three entries and nothing else is drawn in the panel area.",
+      "decoration": "pass: no background fill, box, gradient, shading band or styled theme; top and right spines are absent, no gridlines are present, and the only non-data marks are the identity and zero reference lines.",
+      "label_collision": "pass: no text is clipped at the canvas edge and no label or legend entry overlaps another or the plotted data; the panels are separated by white space wide enough for the right panel's y-axis title.",
+      "legibility": "pass: two panels at 1400x720 read at a glance; axis titles 'modelled field [mT]', 'measured field [mT]', 'measured minus modelled [mT]' and 'probe height [m]' set at 16 pt, ticks at 14 pt; markers ~6 px at 100 dpi are individually resolvable and the filled-versus-open marker grammar is legible without magnification.",
+      "table_form": "pass: the content is a two-panel spatial comparison (measured against modelled, and residual against probe height) whose half-by-half structure is the point of the figure; no set of numbers is drawn as a plot in place of a table."
+    }
+  },
+  "findings": [],
+  "notes": [
+    "Read-only review: no file under the reviewed tree was edited, created, moved, deleted, redrawn, relabelled or reformatted.",
+    "The rendered PNG was judged only as attached; no SVG was opened, read, listed, searched, rendered or git-shown.",
+    "The left panel plots the raw modelled field for both arms while the right panel plots residual after the common air-arm gain-and-offset calibration; the caption states the earlier state ('slope near 0.685' on the left) and 'Common calibration from the air arm' for the residual, so the two panels are consistent with the caption rather than with each other's vertical offset. This is a deliberate design and not a defect."
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T135319878198-review-of-icm-west-input-audit-7175d968a349-figure",
+  "reviewed_base_sha": "b0aefe67e934ad0822d9e6d0ffe951d250c9cecf",
+  "reviewed_head_sha": "7175d968a349e8fc9b2ec33f6f18b91bf008a5b3",
+  "reviewed_png": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T135319878198-review-of-icm-west-input-audit-7175d968a349-figure/image-0.png",
+  "reviewed_run_id": "r-20261201T111655316928-icm-west-input-audit",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass: near-black labels and tick text on white; grey #929292 points and green #2e8b57 open circles both hold roughly 3:1 or better against the white background, and the caption is rendered by the page rather than inside the canvas.",
+    "data_ink": "pass: the ink is two point clouds and two reference lines; the single figure-level legend at the top carries three entries and nothing else is drawn in the panel area.",
+    "decoration": "pass: no background fill, box, gradient, shading band or styled theme; top and right spines are absent, no gridlines are present, and the only non-data marks are the identity and zero reference lines.",
+    "label_collision": "pass: no text is clipped at the canvas edge and no label or legend entry overlaps another or the plotted data; data are not hidden by any annotation.",
+    "legibility": "pass: two panels at 1400x720 read at a glance; axis titles 'modelled field [mT]', 'measured field [mT]', 'measured minus modelled [mT]' and 'probe height [m]' set at 16 pt, ticks at 14 pt; markers ~6 px at 100 dpi are individually resolvable and the filled-versus-open marker grammar is legible without magnification.",
+    "table_form": "pass: the content is a two-panel spatial comparison (measured against modelled, and residual against probe height) whose half-by-half structure is the point of the figure; no set of numbers is drawn as a plot in place of a table."
+  },
+  "status": "parsed",
+  "summary": "One figure attached (probe-fit.svg rendered to image-0.png, 1400x720). Judged only from the rendered PNG: two panels, despined, gridline-free, single three-entry legend, no clipped or overlapping label, markers and reference lines legible and distinguishable. All six rubric items pass; no blocking and no non-blocking finding recorded.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T14:01:34.650568+00:00",
+  "total": null
+}

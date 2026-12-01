@@ -120,6 +120,87 @@ unrowed=0</code>, while the committed record describes 3498 files and 517 rows, 
 counts differ by one in two classes (generic reader 33 → 32, convention conversion 5 → 6). The
 record has not been regenerated since the tree advanced past it. It was regenerated in this
 worktree to make the check and then restored, so this node publishes no census change.</p>
+
+<h2 id="one-ids-seam-s8-b-head">Second attempt: the quantity inventory, module by module</h2>
+
+<p id="one-ids-seam-s8-b-outcome">This attempt also changed no source. It measured, at the base
+revision <code>10f13657c</code>, exactly which quantities each of the four modules reads and
+where each quantity comes from today. Two of the quantities the analysis consumes are carried
+by no IDS that the authoring writes, so the section's identity clause cannot be met by rewiring
+the readers alone. The measurements are below; the receipts are
+<code>logs/s8-quantity-inventory.log</code> in the run directory.</p>
+
+<table id="one-ids-seam-s8-b-inventory">
+<caption>What each module reads today, and whether the authored entry carries it</caption>
+<thead><tr><th>module</th><th>member-bound import</th><th>quantity read</th><th>source today</th><th>in the 21978 entry</th></tr></thead>
+<tbody>
+<tr><td><code>mast_channel_drive</code> (625)</td><td><code>mast_fitted_parameters</code></td><td>signed turn count and its interval</td><td>the vacuum fit</td><td><strong>yes</strong>: 11 of 13 counts and every interval</td></tr>
+<tr><td><code>mast_flux_loop_adjudication</code> (1463)</td><td><code>catalog.mast_geometry</code>, <code>mast_solve_inputs</code></td><td>the reconstruction's loop positions and measured loop fluxes</td><td>the store's <code>efm</code> group</td><td><strong>no</strong>: see the loop-table measurement</td></tr>
+<tr><td><code>mast_parity_chain</code> (711)</td><td><code>mast_solve_inputs</code></td><td>the dense corrected solve-input payload</td><td>the store read, converted</td><td><strong>partly</strong>: 11 of 13 columns, and one of those scaled by two</td></tr>
+<tr><td><code>mast_parity_gate</code> (1318)</td><td><code>mast_chain_factory</code>, <code>mast_efit_referee</code>, <code>mast_solve_inputs</code></td><td>the same two quantities, through the chain factory</td><td>the same two sources</td><td><strong>as above</strong></td></tr>
+</tbody>
+</table>
+
+<h3 id="one-ids-seam-s8-b-loops">The reconstruction's loop table is in no IDS</h3>
+
+<p id="one-ids-seam-s8-b-loops-measure">The store publishes the reconstruction's own loop table
+under <code>efm/silop_r</code> and <code>efm/silop_z</code>: <strong>46</strong> loops, the first at
+<code>(0.1785, 1.2349)</code>, with <code>efm/silop_dphi</code> beside them. The accepted
+description authored for the same shot carries <strong>44</strong> flux loops plus its saddle
+loops, written from the registry, and the two tables disagree — that disagreement is the whole
+subject of <code>mast_flux_loop_adjudication</code>. Neither table's positions are in the entry
+more than once, so the adjudication's two sides cannot both be read from it.</p>
+
+<p id="one-ids-seam-s8-b-payload">The solve-input payload is a sharper case, because it was
+measured column by column. Of the thirteen coil-current columns
+<code>read_corrected_solve_inputs</code> returns on the field clock, eleven are bit-identical when
+recovered from the entry the authoring writes, and two are not:</p>
+
+<ul id="one-ids-seam-s8-b-payload-list">
+<li><code>sol</code> is recovered exactly half its consumed value: served
+<code>-11.238050647 A</code> against <code>-22.476101294 A</code>, a ratio of exactly two, because
+the entry carries the conductor current the description's two parallel solenoid circuits divide
+the feed by, while the payload carries the feed current the store publishes.</li>
+<li><code>p6_lower</code> and <code>p6_upper</code> are absent from the entry altogether: their
+turn counts are unset, so <code>coil_current_signals</code> blocks their conductor current by
+name rather than fabricating a denominator, and the payload carries them anyway as raw source
+currents.</li>
+</ul>
+
+<p id="one-ids-seam-s8-b-clocks">The clocks are not the obstacle, and that was checked rather
+than assumed: the entry's current and field clocks are both 7500 samples and are array-equal to
+the payload's <code>time_s</code>, so no resampling is missing. What is missing is the two
+quantities above, and they are missing by design of the landed sections rather than by defect: the
+entry states conductor currents because that is what a description can receive.</p>
+
+<h3 id="one-ids-seam-s8-b-decision">The decision this needs</h3>
+
+<p id="one-ids-seam-s8-b-ask">Three ways forward, and the choice is the coordinator's because it
+changes which section owns the work:</p>
+
+<ol id="one-ids-seam-s8-b-ask-list">
+<li><strong>Extend the authoring inside this section.</strong> Write the reconstruction loop table
+and the source-scale coil currents into the entry as §9's provenance records, then rewire the four
+modules. This touches <code>mast_solve_input_ids</code> and <code>mast_geometry</code>, which §3
+moves whole, so §3 would carry the new writes rather than a pure rename.</li>
+<li><strong>Reopen §9 for the two quantities</strong>, land them there, then run this section
+unchanged. §9's own rule already says the authoring writes each quantity its source provides, so
+this is arguably a gap in §9's landing rather than new scope.</li>
+<li><strong>Adopt the three-node cut the first attempt measured</strong>, with the payload
+extension as its own node ahead of the rewiring.</li>
+</ol>
+
+<p id="one-ids-seam-s8-b-channel">One module is unblocked either way: <code>mast_channel_drive</code>
+needs only the turn counts and intervals, which the entry already carries for all eleven coils the
+fit identified, and its remaining rows are the two coils whose counts are unset in both the fit and
+the entry. It is the smallest of the four and the natural first landing under any of the three.</p>
+
+<p id="one-ids-seam-s8-b-verify">How the entries were examined: the description was published
+with <code>publish_refined_artifact</code> for shot 21978 and reopened at its pinned dictionary
+version, the reference shot's samples were written with <code>fill_solve_inputs</code>, and the
+result was compared against <code>read_corrected_solve_inputs(21978)</code> and
+<code>reconstruction_loop_positions(21978)</code>. The probe scripts and their output are in the
+run directory; no repository file was modified by them.</p>
 </main>
 </body>
 </html>

@@ -35,9 +35,28 @@
       "note": "Plan v30: \u00a78's equality clause covers the outputs that depend only on the quantities \u00a79 places; the returned lacking-quantity list must equal the set \u00a79 names as fieldless, and on an entry with none of them it holds every optional quantity.",
       "reason": "",
       "when": "2026-12-01T02:45:30.358175+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "7684d84aed8c409e161ce111d04ad818368169c8",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "Checked on 2026-12-01: no module under imas-ambix imas_ambix/, tests/ or packages/ imports any of the eleven modules \u00a72 deletes, so the sibling repository still resolves; the \u00a71 census also records ambix importers as rows. \u00a72 lands by hand merge without a text change.",
+      "reason": "",
+      "when": "2026-12-01T02:45:50.099687+00:00"
     }
   ],
   "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "7684d84aed8c409e161ce111d04ad818368169c8",
+      "commit_basis": "edit",
+      "note": "Checked on 2026-12-01: no module under imas-ambix imas_ambix/, tests/ or packages/ imports any of the eleven modules \u00a72 deletes, so the sibling repository still resolves; the \u00a71 census also records ambix importers as rows. \u00a72 lands by hand merge without a text change.",
+      "reason": "",
+      "when": "2026-12-01T02:45:50.099687+00:00"
+    },
     "reasoning-1": {
       "action": "acted",
       "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",

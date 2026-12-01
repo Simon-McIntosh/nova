@@ -35,9 +35,28 @@
       "note": "Plan v34: new \u00a710 regenerates the census record and adds a test that fails when the committed record differs from a fresh render. Until it lands, \u00a73\u2013\u00a76 nodes read census rows by running the scan at their own base, not from the committed file.",
       "reason": "",
       "when": "2026-12-01T03:44:51.829980+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "d175395626d256da268bb749228751f44f324898",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "Plan v34: \u00a710 requires a deletion guard that covers every module deleted since the census landed, magnetics included, with no hand-kept list, and a planted nova.imas.magnetics import as its negative control.",
+      "reason": "",
+      "when": "2026-12-01T03:45:04.408334+00:00"
     }
   ],
   "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "d175395626d256da268bb749228751f44f324898",
+      "commit_basis": "edit",
+      "note": "Plan v34: \u00a710 requires a deletion guard that covers every module deleted since the census landed, magnetics included, with no hand-kept list, and a planted nova.imas.magnetics import as its negative control.",
+      "reason": "",
+      "when": "2026-12-01T03:45:04.408334+00:00"
+    },
     "reasoning-1": {
       "action": "acted",
       "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",

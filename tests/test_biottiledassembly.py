@@ -319,9 +319,9 @@ def test_the_span_rule_holds_the_bound_at_four_column_aspect_12(monkeypatch):
     constant-2 rule for twenty-four nodes, the base order, so no near pair is
     raised and the operator reads above the demagnetisation bound.  The
     span-scaled count asks for 38 nodes, taking the 48-node rung, and reads the
-    converged margin below the bound.  Two rows keep the cell aspect and the breach at a third
-    of the eight-row assembly cost, and the case carries no slow marker because
-    it is the one that fails on the constant-2 rule alone.
+    converged margin below the bound.  Two rows keep the cell aspect and the
+    breach at a third of the eight-row assembly cost, and the case carries no
+    slow marker because it is the one that fails on the constant-2 rule alone.
     """
     import shapely
 

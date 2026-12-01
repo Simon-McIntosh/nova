@@ -33,7 +33,30 @@
   "plan_slug": "one-ids-seam",
   "plan_version": 40,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "09d74e3c5c55b910582bf6d25740728466eec086",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "Plan v42: \u00a73's identity clause allows 1e-12 relative where the read path reorders a sum, with each such array named, matching \u00a78. \u00a74 has landed with bit-identical arrays across 1804 leaves, so its text stays.",
+      "reason": "",
+      "when": "2026-12-01T05:20:35.698851+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "09d74e3c5c55b910582bf6d25740728466eec086",
+      "commit_basis": "edit",
+      "note": "Plan v42: \u00a73's identity clause allows 1e-12 relative where the read path reorders a sum, with each such array named, matching \u00a78. \u00a74 has landed with bit-identical arrays across 1804 leaves, so its text stays.",
+      "reason": "",
+      "when": "2026-12-01T05:20:35.698851+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T050353564324-plan-review-of-one-ids-seam.json",
   "review_run_id": "r-20261201T050353564324-plan-review-of-one-ids-seam",
   "reviewed_blob_sha": "c63c950bcfbf3ef2a65fddea44a7a1d47f9b15a0",
   "rubric": "content",

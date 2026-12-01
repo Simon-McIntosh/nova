@@ -22,9 +22,9 @@
 <meta name="plan-capability-risk" content="elevated">
 <meta name="plan-tags" content="machine-description,mast,diii-d,efit">
 <meta name="plan-sprint" content="S30">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;,&quot;one-ids-seam#s11&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;,&quot;one-ids-seam#s4&quot;],&quot;s11&quot;:[&quot;one-ids-seam#s9&quot;]}">
-<meta name="plan-version" content="46">
+<meta name="plan-version" content="47">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -135,7 +135,7 @@
 <p>The first §8 node found that the four MAST analysis modules read quantities no IDS carries today: the fitted coil-turn uncertainty intervals, and the corrected solve-input payload (per-channel dispositions, applied acquisition scales, unmeasured channels and provenance). The lead ruled on 2026-11-30 that the design must also work when these quantities are absent. Most sources carry no fitted uncertainty, and some carry no corrections at all.</p><p>The code that authors each machine's description therefore writes each quantity that its source provides. For DIII-D that is the ingest member. For MAST it is today's authoring in nova, which §3 then moves whole with these writes inside it, so the tree never holds a second MAST author. Each quantity goes into the Data Dictionary field that carries it. Error bounds go beside their values, a channel's disposition goes in its validity flags, and corrections and their sources go in <code>ids_properties.provenance</code>. The member writes nothing where the source has nothing. nova's generic readers return each quantity as present, with its values, or explicitly absent. They never substitute a zero or a default. A quantity with no Data Dictionary home is named in the record and read as absent.</p><p>Done when:</p><ul><li>For the §1 MAST reference shot (21978), the MAST authoring writes the turn uncertainties and the corrected solve inputs that today's in-memory payload holds. Each quantity goes into its Data Dictionary field: unmeasured channels in their validity flags, and applied acquisition scales in <code>ids_properties.provenance</code> beside the corrected data. Where a field exists, nova's generic readers return the quantity equal to the payload, value for value. Where none exists, the record names the quantity and the reader returns it absent.</li><li>The same readers, on an entry written without those quantities (the DIII-D reference shot, and the MAST entry with them left out), report each one absent, and every test of the readers passes on both entries.</li><li>Negative control: a reader that returns zero for an absent uncertainty fails the absence test.</li></ul>
 
 <h2 id="s10">§10 — The census record and its deletion guard stay current</h2>
-<section data-reckon="section" data-id="s10" data-effort-hours="1.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="low" data-status="implementable" data-links="one-ids-seam#s2,one-ids-seam#s4"></section>
+<section data-reckon="section" data-id="s10" data-effort-hours="1.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="low" data-status="done" data-links="one-ids-seam#s2,one-ids-seam#s4"></section>
 <p>The §1 census is recomputed from the tree, but the record it renders is committed by hand, so landings leave it stale. After §2 and §4 it still lists <code>nova/imas/magnetics.py</code> and six moved DIII-D modules, and it counts about 3500 files where a fresh scan finds about 3040. The deletion guard checks a hand-kept list of deleted modules, and that list omits <code>magnetics</code>, which §2's merge deleted. The census review also left three smaller defects:</p><ul><li>the DIII-D reference-shot source renders as a one-element tuple;</li><li>two destination assertions compare against the same map that assigns the destination;</li><li>the DIII-D reference shot is not pinned in the test.</li></ul><p>Until this lands, a node in §3–§6 reads its census rows by running the scan at its own base, not from the committed record. Once it lands, every later section whose change alters any census row regenerates the record in its own commit, with the command the test names. That covers a module, importer or convention row moved, deleted or reclassified, including §5 removing algebra imports. The test fails otherwise, and that failure is the reminder.</p><p>Done when:</p><ul><li>A committed test fails when the rows the census derives from this repository's trees differ from the committed record, and the record is regenerated so that the test passes. The imas-ambix importer rows still render in the record, but they are left out of the comparison, so the test does not depend on a sibling checkout. The test's failure message gives the command that regenerates the record.</li><li>The deletion guard covers every module deleted from the census's scanned trees since the census landed, <code>magnetics</code> included, without a hand-kept list that a later deletion can miss. Negative control: one planted import of <code>nova.imas.magnetics</code> fails it.</li><li>The DIII-D reference shot's source column renders as a sentence rather than a Python tuple representation, the shot itself is pinned in the test to <code>d3d_shot_00000c4a7b</code>, and the destination assertions are checked against values written out in the test, not against the assigning map.</li></ul>
 
 <h2 id="s11">§11 — The MAST entry carries everything the analysis reads</h2>
@@ -163,6 +163,16 @@
       <button class="r-opt" data-value="imas-ambix">imas-ambix</button>
       </p>
     <p class="r-dec-rat">A separate uv workspace member under packages/ , which nova cannot import, so the seam holds by construction.</p>
+    </div>
+<div class="r-dec" data-key="mast-entry-gaps" data-choice="own-section" data-by="coordinator" data-when="2026-12-01" data-sections="s8,s11">
+    <p class="r-dec-q">Where do the two MAST quantities that reach no IDS get written?</p>
+    <p class="r-dec-ctx">The second §8 node found the reconstruction loop table and three solve-input coil columns missing from the entry the analysis must read. It offered three routes: extend the authoring inside §8, reopen §9, or cut a separate node.</p>
+    <p class="r-dec-opts">
+      <button class="r-opt chosen" data-value="own-section">A new section before §8</button>
+      <button class="r-opt" data-value="inside-s8">Extend the authoring inside §8</button>
+      <button class="r-opt" data-value="reopen-s9">Reopen §9</button>
+      </p>
+    <p class="r-dec-rat">Sequencing is the coordinator&#x27;s call under the lead&#x27;s robust-optional ruling. A separate section keeps §8 a reader rewire, keeps §9 landed, and keeps one MAST author, which §3 then moves whole.</p>
     </div>
 <div class="r-dec" data-key="one-convention" data-choice="cocos17-ddv4" data-by="Simon McIntosh" data-when="2026-11-22">
     <p class="r-dec-q">How many coordinate conventions does nova hold?</p>
@@ -203,16 +213,6 @@
       </p>
     <p class="r-dec-rat">Unreached code is deleted, and the landing names the deleting commit so it can be revived. &quot;Park, never discard&quot; governs plans, not dead code.</p>
     </div>
-<div class="r-dec" data-key="mast-entry-gaps" data-choice="own-section" data-by="coordinator" data-when="2026-12-01" data-sections="s8,s11">
-    <p class="r-dec-q">Where do the two MAST quantities that reach no IDS get written?</p>
-    <p class="r-dec-ctx">The second §8 node found the reconstruction loop table and three solve-input coil columns missing from the entry the analysis must read. It offered three routes: extend the authoring inside §8, reopen §9, or cut a separate node.</p>
-    <p class="r-dec-opts">
-      <button class="r-opt chosen" data-value="own-section">A new section before §8</button>
-      <button class="r-opt" data-value="inside-s8">Extend the authoring inside §8</button>
-      <button class="r-opt" data-value="reopen-s9">Reopen §9</button>
-      </p>
-    <p class="r-dec-rat">Sequencing is the coordinator&#x27;s call under the lead&#x27;s robust-optional ruling. A separate section keeps §8 a reader rewire, keeps §9 landed, and keeps one MAST author, which §3 then moves whole.</p>
-    </div>
 </section>
 
 <section data-reckon="followups" id="followups" class="r-followups">
@@ -236,6 +236,12 @@
 </div>
 <div class="r-comment" data-section="s1" data-id="c-20261124T054722052720" data-who="coordinator" data-when="2026-11-24">
     <div class="r-comment-body">§1 landed by hand merge eb82ba1fd, as the lead ruled. 22/22 census tests pass at the merged head. The three non-blocking review findings are left to §2, which edits the census. §2, §3 and §4 are released.</div>
+</div>
+<div class="r-comment" data-section="s10" data-id="c-run-r-20261201T053938093957-review-of-one-ids-seam-s10-1487ced5549c" data-who="reckon-build" data-when="2026-12-01T05:57:37.705Z">
+    <div class="r-comment-body"><p>review of §10 at 1487ced5549c scored goal_fidelity 19, evidence 19, scope_discipline 16, durability 15, fit 18, reuse 17 (total 104); three non-blocking findings, all on test-assertion strength, no blocking finding; records stored and both pass crew check --review</p></div>
+</div>
+<div class="r-comment" data-section="s10" data-id="c-run-r-20261201T042358081792-one-ids-seam-s10" data-who="reckon-build" data-when="2026-12-01T05:39:21.476Z">
+    <div class="r-comment-body"><p>§10 regenerated the census record from the tree (3045 files; 77 module, 315 importer, 36 convention rows; magnetics and six moved DIII-D modules gone) and replaced the hand-kept deletion list with a git-derived guard covering all 512 modules deleted since the census landed; a planted magnetics import fails it (1 failed, EXIT=1) and the record projection guard fails on a dropped row (1 failed, EXIT=1); gate 30 passed.</p></div>
 </div>
 <div class="r-comment" data-section="s2" data-id="c-run-r-20261124T070331344685-review-of-one-ids-seam-s2-0a7723181745" data-who="reckon-build" data-when="2026-11-24T07:12:49.536Z">
     <div class="r-comment-body"><p>Review of r-20261122T143932212403-one-ids-seam-s2 at base 7a93be4008dadfdcb5879caabdfc5388f2259b2b and head 0a77231817459e2446f7340be16b049000e55cc6 stored as a parsed record; verdict: §2 does not meet its first done-when clause — nova/imas/ensemble.py and nova/imas/pulseprofile.py are classed unreached by the head census yet remain, and docs/evidence/fragments/one-ids-seam/one-ids-seam-s2.html:47 falsely states every unreached module is gone.</p></div>
@@ -269,12 +275,6 @@
 </div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261130T035512249827-one-ids-seam-s9" data-who="reckon-build" data-when="2026-12-01T04:28:51Z">
     <div class="r-comment-body"><p>local</p></div>
-</div>
-<div class="r-comment" data-section="s10" data-id="c-run-r-20261201T053938093957-review-of-one-ids-seam-s10-1487ced5549c" data-who="reckon-build" data-when="2026-12-01T05:57:37.705Z">
-    <div class="r-comment-body"><p>review of §10 at 1487ced5549c scored goal_fidelity 19, evidence 19, scope_discipline 16, durability 15, fit 18, reuse 17 (total 104); three non-blocking findings, all on test-assertion strength, no blocking finding; records stored and both pass crew check --review</p></div>
-</div>
-<div class="r-comment" data-section="s10" data-id="c-run-r-20261201T042358081792-one-ids-seam-s10" data-who="reckon-build" data-when="2026-12-01T05:39:21.476Z">
-    <div class="r-comment-body"><p>§10 regenerated the census record from the tree (3045 files; 77 module, 315 importer, 36 convention rows; magnetics and six moved DIII-D modules gone) and replaced the hand-kept deletion list with a git-derived guard covering all 512 modules deleted since the census landed; a planted magnetics import fails it (1 failed, EXIT=1) and the record projection guard fails on a dropped row (1 failed, EXIT=1); gate 30 passed.</p></div>
 </div>
 </section>
 </main>

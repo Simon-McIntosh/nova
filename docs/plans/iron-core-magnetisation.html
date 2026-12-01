@@ -25,7 +25,7 @@
   <title>Iron Core Magnetisation | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="175">
+<meta name="plan-version" content="176">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -1089,6 +1089,9 @@ cent at the midplane and 1.75 per cent at 0.6 m.</p></div>
 </div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261114T144536248146-icm-measurement-validation" data-who="reckon-build" data-when="2026-11-30T13:25:48Z">
     <div class="r-comment-body"><p>WEST 62751 on the 55 WEST_BPOL probes at 40 mm: air core fits at 9.06 mT common-calibrated RMS against 14.99 mT axisymmetric iron and 14.91 mT limb-corrected iron; the air preference of -5.84 mT sits outside a 200-draw derangement null (+1.6e-3 +- 1.2e-3 mT); the 80 mm arm agrees to 0.015 per cent; flux loops cannot arbitrate (integrator level); clause 3 (external stray-field measurement) not exercised. Review 97/120.</p></div>
+</div>
+<div class="r-comment" data-section="s9" data-id="c-s9-measurement-comparison" data-who="reckon-build" data-when="2026-12-01T11:30:00Z">
+    <div class="r-comment-body"><p>Clauses (1) and (2) are met, merged at <code>f2e6900ee</code> (run <code>r-20261114T144536248146-icm-measurement-validation</code>). Clause (3) stays open, so this section is not declared done.</p><p>On WEST 62751's 55 WEST_BPOL probes at 40 mm, the iron models fit worse than air core:</p><table><thead><tr><th>Model</th><th>Common-calibrated RMS misfit</th></tr></thead><tbody><tr><td>air core</td><td>9.06 mT</td></tr><tr><td>axisymmetric iron</td><td>14.99 mT</td></tr><tr><td>limb-corrected iron</td><td>14.91 mT</td></tr></tbody></table><ul><li><strong>The preference is real.</strong> Air core is preferred by 5.84 mT, far outside a 200-draw derangement null (+1.6e-3 ± 1.2e-3 mT), and the preference vanishes when the probe pairing is broken.</li><li><strong>Mesh.</strong> The 80 mm arm agrees with 40 mm to 0.015%.</li><li><strong>Flux loops.</strong> They cannot arbitrate, because of an arbitrary integrator level of about 6 Wb.</li><li><strong>Inputs.</strong> The iron geometry and B-H table under test are the dataset's synthesised values, so the miss cannot yet be attributed to the machine description or to the iron formulation.</li><li><strong>Clause (3).</strong> It is not exercised: there is no external stray-field measurement, and the open question <code>stray-field-measurement</code> stands.</li></ul><p>The next step is to check the WEST iron description itself (outline, permeability table) before using the iron model to explain WEST measurements. <a href="/nova/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html">evidence</a></p></div>
 </div>
 </section>
 </main>

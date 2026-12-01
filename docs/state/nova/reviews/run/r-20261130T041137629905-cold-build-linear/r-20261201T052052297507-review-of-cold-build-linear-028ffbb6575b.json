@@ -1,0 +1,82 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 5,
+  "call_sites": [
+    "nova/biot/tiledassembly.py:1395 packed_analytic_moments (via tile_evaluator)",
+    "nova/biot/polysection.py:452 TiledPolySection tile_evaluator call",
+    "nova/biot/polysection.py:610 TiledPolySection tile_evaluator call",
+    "nova/equilibrium/fixed_points.py:327 _source_jets packed moments",
+    "nova/equilibrium/topology.py:2513 _field_rows packed moments"
+  ],
+  "completed_at": "2026-12-01T05:39:02.781Z",
+  "dispatched_at": "2026-12-01T05:21:39Z",
+  "findings": [
+    {
+      "file": "tests/test_cold_build_linear.py",
+      "line": "78",
+      "severity": "non-blocking",
+      "text": "non-blocking: both added pair-order tests call packed_analytic_moments through _rows at tests/test_cold_build_linear.py:29 with the numpy namespace, while the landed repair is in the JAX-only else branch at nova/biot/polygonanalytic.py:2710-2739; reverting that partition leaves both tests green, so the recorded red log fence-negative-control.log mutates the numpy branch rather than the landed one, and the guard that does cover it (tests/test_biotpolygonmoments.py:389) is exercised by no recorded negative control."
+    },
+    {
+      "file": "nova/biot/polygonanalytic.py",
+      "line": "2710",
+      "severity": "non-blocking",
+      "text": "non-blocking: xp.argsort(~near, stable=True) sorts near pairs ahead of far pairs, so the one block that straddles the population boundary still mixes both rules and charges its far pairs the graded rule, contrary to the comment at nova/biot/polygonanalytic.py:2703 and the fragment's 'every block holds one rule'; the effect is bounded to one block per tile and the values are correct; it is the stated invariant that is overstated."
+    },
+    {
+      "file": "nova/biot/polysection.py",
+      "line": "343",
+      "severity": "non-blocking",
+      "text": "non-blocking: moment_components and the nine _selected_row properties are production-dead after the row narrowing was withdrawn at 3f2e2a5d5, since no caller sets the field and the two tests covering it are marked slow and excluded from the default lane, so the landed revision carries unused selection surface."
+    }
+  ],
+  "item_aggregate": {
+    "call_sites": "pass",
+    "diff": "pass",
+    "done_when": "partial",
+    "goal": "pass",
+    "manifest": "pass",
+    "write_paths": "partial"
+  },
+  "item_verdicts": {
+    "call_sites": "five production call sites reach packed_analytic_moments: nova/biot/tiledassembly.py:1395 (via tile_evaluator from TiledPolySection at nova/biot/polysection.py:452 and :610), nova/equilibrium/fixed_points.py:327 and nova/equilibrium/topology.py:2513.",
+    "diff": "read commit by commit from fa2f4c998..028ffbb657; the landed repair at caaed8999 partitions the pair list by its own near/far rule before chunking in nova/biot/polygonanalytic.py:2710-2739, the row-narrowing feature at 8538dc9f5 is withdrawn at 3f2e2a5d5, and the rest is measurement scripts, tests and the evidence fragment.",
+    "done_when": "the done_when names three clauses and a fragment path; the fragment cold-build-linear.html carries the phase table (plasmagrid.solve 2750.5 s, plasmawall 470.4 s, insertion 45.1 s, assembly 1.4 s) with before/after arms and logs, so clauses (1) and (3) are measured; clause (2)'s 30-minute measure is measured and missed, and no log reverts the repair to show the dominant phase returning to its clause (1) wall.",
+    "goal": "the retargeted goal is that the cold stored-MAST-U pre-fit build be timed phase-by-phase to its first fit pass, the dominant phase repaired so the build finishes within 30 minutes, and the record written; docs/evidence/fragments/inverse-equilibrium-baseline/cold-build-linear.html states clause (1) and (3) delivered and clause (2) not met at 50.6 min, recorded as ruled by the lead.",
+    "manifest": "read; status complete, names 17 local commits, changed_paths and test_logs, baseline_suite at fa2f4c998 (exit 4, collected nothing, failure_ids []) and after_suite at bd72e2f20 (exit 0, 4 passed, failure_ids []), with the clause (2) miss and the withdrawal of the row narrowing recorded rather than hidden.",
+    "write_paths": "read the declared fence (nova/frame/, tests/test_frame_multipoint.py, tests/test_cold_build_linear.py, scripts/prototypes/cold_build_linear/, the evidence fragment, the figures directory); the diff reaches nova/biot/polygonanalytic.py, nova/biot/polysection.py, nova/biot/tiledassembly.py, tests/test_biotpolygonmoments.py and tests/test_biotpolysection.py outside it, and the manifest records the widen attempt blocked and nova/biot as mergeable."
+  },
+  "justifications": {
+    "durability": "tests/test_biotpolygonmoments.py:389 fails if the pair partition at nova/biot/polygonanalytic.py:2710 is reverted, but the two tests in tests/test_cold_build_linear.py run the numpy branch where the rule was already per-pair and cannot redden on the landed change.",
+    "evidence": "the fragment's phase table and Arms table cite phase-before2.log, phase-after3.log and capture-compare.log, so the walls are recorded rather than claimed; the declared negative control (the repair reverted returning the dominant phase to its clause (1) wall) was not run.",
+    "fit": "nova/biot/polygonanalytic.py:2701-2707 states the mechanism in terms of the rule choice per pair, and the added names (MOMENT_ROW_NAMES, moment_components, settled) carry no plan, stage or ticket identifier.",
+    "goal_fidelity": "docs/evidence/fragments/inverse-equilibrium-baseline/cold-build-linear.html records the 30-minute clause at 50.6 min as not met, so the landed change repairs the identified defect but does not reach the goal's quantitative measure.",
+    "reuse": "nova/biot/tiledassembly.py:74 reuses the existing MOMENT_COMPONENTS component vocabulary and nova/biot/polysection.py:343 extends TiledPolySection rather than forking a row-selection mechanism.",
+    "scope_discipline": "nova/biot/polygonanalytic.py, nova/biot/polysection.py, nova/biot/tiledassembly.py and two tests under tests/ lie outside the declared write paths, disclosed in the manifest as a widen blocked by a fence lock rather than granted."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the retargeted goal is that the cold stored-MAST-U pre-fit build be timed phase-by-phase to its first fit pass, the dominant phase repaired so the build finishes within 30 minutes, and the record written; docs/evidence/fragments/inverse-equilibrium-baseline/cold-build-linear.html states clause (1) and (3) delivered and clause (2) not met at 50.6 min, recorded as ruled by the lead.\nVERDICT done_when: the done_when names three clauses and a fragment path; the fragment cold-build-linear.html carries the phase table (plasmagrid.solve 2750.5 s, plasmawall 470.4 s, insertion 45.1 s, assembly 1.4 s) with before/after arms and logs, so clauses (1) and (3) are measured; clause (2)'s 30-minute measure is measured and missed, and no log reverts the repair to show the dominant phase returning to its clause (1) wall.\nVERDICT write_paths: read the declared fence (nova/frame/, tests/test_frame_multipoint.py, tests/test_cold_build_linear.py, scripts/prototypes/cold_build_linear/, the evidence fragment, the figures directory); the diff reaches nova/biot/polygonanalytic.py, nova/biot/polysection.py, nova/biot/tiledassembly.py, tests/test_biotpolygonmoments.py and tests/test_biotpolysection.py outside it, and the manifest records the widen attempt blocked and nova/biot as mergeable.\nVERDICT manifest: read; status complete, names 17 local commits, changed_paths and test_logs, baseline_suite at fa2f4c998 (exit 4, collected nothing, failure_ids []) and after_suite at bd72e2f20 (exit 0, 4 passed, failure_ids []), with the clause (2) miss and the withdrawal of the row narrowing recorded rather than hidden.\nVERDICT diff: read commit by commit from fa2f4c998..028ffbb657; the landed repair at caaed8999 partitions the pair list by its own near/far rule before chunking in nova/biot/polygonanalytic.py:2710-2739, the row-narrowing feature at 8538dc9f5 is withdrawn at 3f2e2a5d5, and the rest is measurement scripts, tests and the evidence fragment.\nCALL_SITES: nova/biot/tiledassembly.py:1395 (packed_analytic_moments reached from tile_evaluator), nova/biot/polysection.py:452 and :610 (TiledPolySection tile_evaluator call), nova/equilibrium/fixed_points.py:327 (_source_jets packed moments), nova/equilibrium/topology.py:2513 (_field_rows packed moments)\nSCORE goal_fidelity: 13\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/inverse-equilibrium-baseline/cold-build-linear.html records the 30-minute clause at 50.6 min as not met, so the landed change repairs the identified defect but does not reach the goal's quantitative measure.\nSCORE evidence: 14\nJUSTIFICATION evidence: the fragment's phase table and Arms table cite phase-before2.log, phase-after3.log and capture-compare.log, so the walls are recorded rather than claimed; the declared negative control (the repair reverted returning the dominant phase to its clause (1) wall) was not run.\nSCORE scope_discipline: 13\nJUSTIFICATION scope_discipline: nova/biot/polygonanalytic.py, polysection.py, tiledassembly.py and two tests in tests/ lie outside the declared write paths, disclosed in the manifest as a widen blocked by a fence lock rather than granted.\nSCORE durability: 14\nJUSTIFICATION durability: tests/test_biotpolygonmoments.py:389 fails if the pair partition at nova/biot/polygonanalytic.py:2710 is reverted, but the two tests in tests/test_cold_build_linear.py run the numpy branch where the rule was already per-pair and cannot redden on the landed change.\nSCORE fit: 17\nJUSTIFICATION fit: nova/biot/polygonanalytic.py:2701-2707 states the mechanism in terms of the rule choice per pair, and the added names (MOMENT_ROW_NAMES, moment_components, settled) carry no plan, stage or ticket identifier.\nSCORE reuse: 19\nJUSTIFICATION reuse: nova/biot/tiledassembly.py:74 reuses the existing MOMENT_COMPONENTS component vocabulary and nova/biot/polysection.py:343 extends TiledPolySection rather than forking a row-selection mechanism.\nFINDING tests/test_cold_build_linear.py:78 non-blocking: both added pair-order tests call packed_analytic_moments through _rows at tests/test_cold_build_linear.py:29 with the numpy namespace, while the landed repair is in the JAX-only else branch at nova/biot/polygonanalytic.py:2710-2739; reverting that partition leaves both tests green, so the recorded red log fence-negative-control.log mutates the numpy branch rather than the landed one, and the guard that does cover it (tests/test_biotpolygonmoments.py:389) is exercised by no recorded negative control.\nFINDING nova/biot/polygonanalytic.py:2710 non-blocking: xp.argsort(~near, stable=True) sorts near pairs ahead of far pairs, so the one block that straddles the population boundary still mixes both rules and charges its far pairs the graded rule, contrary to the comment at nova/biot/polygonanalytic.py:2703 and the fragment's 'every block holds one rule'; the effect is bounded to one block per tile and the values are correct; it is the stated invariant that is overstated.\nFINDING nova/biot/polysection.py:343 non-blocking: moment_components and the nine _selected_row properties are production-dead after the row narrowing was withdrawn at 3f2e2a5d5, since no caller sets the field and the two tests covering it are marked slow and excluded from the default lane, so the landed revision carries unused selection surface.\n",
+  "review_run_id": "r-20261201T052052297507-review-of-cold-build-linear-028ffbb6575b",
+  "reviewed_base_sha": "fa2f4c998d16640860328d431ad04846461edc28",
+  "reviewed_commits": [
+    "028ffbb6575beba79108471ba92e5e3c7c7c9b80"
+  ],
+  "reviewed_head_sha": "028ffbb6575beba79108471ba92e5e3c7c7c9b80",
+  "reviewed_run_id": "r-20261130T041137629905-cold-build-linear",
+  "reviewer_run_id": "r-20261201T052052297507-review-of-cold-build-linear-028ffbb6575b",
+  "scores": {
+    "durability": 14,
+    "evidence": 14,
+    "fit": 17,
+    "goal_fidelity": 13,
+    "reuse": 19,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T06:40:00Z",
+  "total": 90
+}

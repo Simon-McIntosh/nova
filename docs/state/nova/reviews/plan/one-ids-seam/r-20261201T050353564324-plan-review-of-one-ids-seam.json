@@ -53,6 +53,36 @@
       "note": "Plan v42: \u00a77's second clause names its set: every test file that imports a producer or consumer the evidence record lists, run at base and head, with the file list and its selection recorded.",
       "reason": "",
       "when": "2026-12-01T05:20:50.309495+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "09d74e3c5c55b910582bf6d25740728466eec086",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "Plan v42: \u00a710 declares one-ids-seam#s4 beside s2, in both the DAG and its section links.",
+      "reason": "",
+      "when": "2026-12-01T05:21:04.632961+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "09d74e3c5c55b910582bf6d25740728466eec086",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "Plan v42: \u00a710 declares one-ids-seam#s4 beside s2, in both the DAG and its section links.",
+      "reason": "",
+      "when": "2026-12-01T05:22:20.480507+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "09d74e3c5c55b910582bf6d25740728466eec086",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "Plan v42: \u00a710 declares one-ids-seam#s4 beside s2, in both the DAG and its section links.",
+      "reason": "",
+      "when": "2026-12-01T05:22:40.320999+00:00"
     }
   ],
   "responses": {
@@ -73,6 +103,15 @@
       "note": "Plan v42: \u00a77's second clause names its set: every test file that imports a producer or consumer the evidence record lists, run at base and head, with the file list and its selection recorded.",
       "reason": "",
       "when": "2026-12-01T05:20:50.309495+00:00"
+    },
+    "wiring-1": {
+      "action": "acted",
+      "by": "f11e82bb-3e5e-411f-9c3b-47cad61282e3",
+      "commit": "09d74e3c5c55b910582bf6d25740728466eec086",
+      "commit_basis": "edit",
+      "note": "Plan v42: \u00a710 declares one-ids-seam#s4 beside s2, in both the DAG and its section links.",
+      "reason": "",
+      "when": "2026-12-01T05:22:40.320999+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/one-ids-seam/r-20261201T050353564324-plan-review-of-one-ids-seam.json",

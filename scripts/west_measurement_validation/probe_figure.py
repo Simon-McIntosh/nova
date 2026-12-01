@@ -40,6 +40,7 @@ import jax  # noqa: E402
 
 assert jax.config.jax_enable_x64
 
+from nova.media.ink import trace_axes  # noqa: E402
 from scripts.west_measurement_validation import inputs, measure  # noqa: E402
 
 STYLE = Path.home() / ".config" / "matplotlib" / "stylelib" / "data-ink.mplstyle"
@@ -146,9 +147,7 @@ def main():
     residual_axis.set_ylabel("measured minus modelled [mT]")
 
     for axis in (scatter_axis, residual_axis):
-        axis.spines["top"].set_visible(False)
-        axis.spines["right"].set_visible(False)
-        axis.grid(False)
+        trace_axes(axis)
 
     handles = [
         Line2D(

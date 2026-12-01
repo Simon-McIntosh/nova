@@ -84,12 +84,6 @@ VARIANTS = (
 )
 
 
-def save(path, record):
-    temporary = path.with_suffix(".pending")
-    temporary.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
-    return temporary.replace(path)
-
-
 def scaled_table(b_field, permeability, factor, region):
     """Return ``(b_field, permeability, status)`` for one rescale of the table."""
     field = np.array(b_field, dtype=float)
@@ -171,7 +165,7 @@ def main():
         phase="reading",
         variants=[],
     )
-    save(args.output / "receipt.json", record)
+    measure.save(args.output / "receipt.json", record)
 
     diagnostics = inputs.diagnostics()
     filaments = inputs.filaments()
@@ -196,7 +190,7 @@ def main():
     record["calibration"] = {
         key: dict(offset=value[0], gain=value[1]) for key, value in calibration.items()
     }
-    save(args.output / "receipt.json", record)
+    measure.save(args.output / "receipt.json", record)
     print("AIR " + json.dumps(record["air"]["probe"]), flush=True)
     print("AIRLOOP " + json.dumps(record["air"]["loop"]), flush=True)
 
@@ -221,7 +215,7 @@ def main():
             for item in outline.sections
         ],
     )
-    save(args.output / "receipt.json", record)
+    measure.save(args.output / "receipt.json", record)
     if args.air_only:
         print("AIR-ONLY stop", flush=True)
         return
@@ -240,7 +234,7 @@ def main():
         load_seconds=perf_counter() - started,
         excess_over_bound=measure.MACHINES[args.mesh]["excess"],
     )
-    save(args.output / "receipt.json", record)
+    measure.save(args.output / "receipt.json", record)
 
     external = inputs.external_field(filaments[:3])
     for variant in VARIANTS:
@@ -259,7 +253,7 @@ def main():
                 table=[float(value) for value in table],
             )
             record["variants"].append(refused)
-            save(args.output / "receipt.json", record)
+            measure.save(args.output / "receipt.json", record)
             print("REFUSED " + json.dumps(refused), flush=True)
             continue
         started = perf_counter()
@@ -305,7 +299,7 @@ def main():
             iron_loop_values=iron_loop.tolist(),
         )
         record["variants"].append(row)
-        save(args.output / "receipt.json", record)
+        measure.save(args.output / "receipt.json", record)
         print(
             "VARIANT "
             + json.dumps(
@@ -325,7 +319,7 @@ def main():
         )
 
     record["phase"] = "complete"
-    save(args.output / "receipt.json", record)
+    measure.save(args.output / "receipt.json", record)
     summary = []
     for row in record["variants"]:
         if not row.get("representable", False):

@@ -230,15 +230,36 @@ def iron_core(path, dd_version):
         entry.close()
 
 
-def free_fit(columns, target):
-    """Return the least-squares offset and gains of ``columns`` onto ``target``."""
+def fit(prediction, measured):
+    """Return one column's shared offset-and-gain fit, scored by ``measure``."""
+    offset, gain = measure.affine(prediction, measured)
+    mapped = measure.mapped(prediction, (offset, gain))
+    return dict(
+        offset=offset,
+        gains=[gain],
+        rms=measure.residual(mapped, measured)["rms"],
+    )
+
+
+def offset_only(measured):
+    """Return the single-offset reading of ``measured``, scored by ``measure``."""
+    return dict(
+        offset=float(np.mean(measured)),
+        gains=[],
+        rms=measure.residual(np.full_like(measured, np.mean(measured)), measured)[
+            "rms"
+        ],
+    )
+
+
+def joint_fit(columns, target):
+    """Return a shared offset and one gain per column, scored by ``measure``."""
     design = np.column_stack([np.ones(target.size), *columns])
     coefficients = np.linalg.lstsq(design, target, rcond=None)[0]
-    residual = design @ coefficients - target
     return dict(
         offset=float(coefficients[0]),
         gains=[float(value) for value in coefficients[1:]],
-        rms=float(np.sqrt(np.mean(residual**2))),
+        rms=measure.residual(design @ coefficients, target)["rms"],
     )
 
 
@@ -377,7 +398,7 @@ def main():
     explained = 1.0 - np.sum((residual - projection * passive_field) ** 2) / np.sum(
         residual**2
     )
-    joint = free_fit([air_probe, passive_field], measured_probe)
+    joint = joint_fit([air_probe, passive_field], measured_probe)
     record["passive"] = dict(
         loop_count=passive["loop_count"],
         loops=passive["loops"],
@@ -390,7 +411,7 @@ def main():
         field_max_T=float(passive_field.max()),
         residual_projection=float(projection),
         residual_variance_explained=float(explained),
-        fit_air=free_fit([air_probe], measured_probe),
+        fit_air=fit(air_probe, measured_probe),
         fit_air_and_passive=joint,
         with_passive_rms_T=float(
             np.sqrt(np.mean((with_passive - measured_probe) ** 2))
@@ -470,7 +491,7 @@ def main():
         ("mid 2.0<=R<2.6", np.logical_and(radius >= 2.0, radius < 2.6)),
         ("outer R>=2.6", radius >= 2.6),
     ):
-        row = free_fit([air_probe[mask]], measured_probe[mask])
+        row = fit(air_probe[mask], measured_probe[mask])
         bands.append(
             dict(
                 band=label,
@@ -512,13 +533,13 @@ def main():
     total = float(np.sqrt(np.mean(measured_probe**2)))
     difference = air_probe - measured_probe
     record["strength"] = dict(
-        offset_only=free_fit([], measured_probe),
+        offset_only=offset_only(measured_probe),
         as_built=dict(
             rms=float(np.sqrt(np.mean(difference**2))),
             relative_rms=float(np.sqrt(np.mean(difference**2)) / total),
         ),
-        free_gain=free_fit([air_probe], measured_probe),
-        free_gain_per_coil=dict(names=coil_names, **free_fit(columns, measured_probe)),
+        free_gain=fit(air_probe, measured_probe),
+        free_gain_per_coil=dict(names=coil_names, **joint_fit(columns, measured_probe)),
         bands=bands,
         model_rms_T=float(np.sqrt(np.mean(air_probe**2))),
         measured_rms_T=total,
@@ -603,6 +624,7 @@ def main():
         linear_region_end_T=float(np.max(b_field[b_field <= 1.2])),
         h_monotone=bool(np.all(np.diff(h_field) > 0)),
     )
+
 
     text = json.dumps(record, indent=2)
     if args.output is not None:

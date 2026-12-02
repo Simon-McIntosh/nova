@@ -71,17 +71,36 @@
   <code>TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'</code>.
   The log <code>mast-contour-titan-aligned.log</code> records
   <code>EXIT_STATUS=1</code>. No row had been persisted and no figure was
-  generated. The source of the non-finite observation has not been diagnosed;
-  it must not be interpreted as a measured physical discrepancy.</p>
+  generated. The non-finite observation is traced below; it was not a measured physical discrepancy.</p>
   <p>The real H200 request was fully allocated and the coordinator authorized
   titan for this run. Both attempts used one P100 allocation with two CPUs and
   24 GB. The driver now records actual device kinds, partition and wall scope;
   any completed wall numbers from this route are P100 numbers. No H200 timing
   is inferred. The older scratch copy on clu-3141 is left to the debug-node
   sweep by the coordinator's explicit ruling.</p>
-  <p>The worker stopped at the two-counted-failure threshold. Resume with a
-  bounded diagnosis of boundary count, sampled field and volume-term finiteness
-  on the first MAST state; repair the responsible mechanism, regenerate all six
-  rows and inspect every SVG before completing this node. The passing suite
-  pair need not be repeated unless that repair changes covered code.</p>
+  <p id="sos-observed-contour-integral-diagnosis">The bounded CPU diagnosis on
+  MAST 21978/35 (all_debug job 1353814, source
+  <code>3c323ebf37a2e67c01166a9f234ccbdc3f6ca4b1</code>,
+  <code>diagnose-contour-corrected.log</code>, <code>EXIT=0</code>) prints
+  <code>BOUNDARY_COUNT 0 capacity 0</code>. All 1089 grid values of each field
+  component are finite: Br ranges from −0.50747 to 0.61442 T and Bz from
+  −2.08941 to 0.36580 T. Pressure, current and volume weights are finite;
+  Z = 3.234143779312606 T² m³, major radius = 0.86731875 m and current =
+  801493.25 A. No boundary samples existed, so their empty finite checks are
+  not evidence of valid sampling. The grid fields supply the positive control.
+  The empty contour has zero perimeter and area; its raw algebraic assembly
+  is finite (−3.788330271689519), but the production minimum-point guard
+  returns NaN. That is the first non-finite value. A preliminary helper job
+  named a nonexistent pressure attribute and produced no diagnosis; the
+  corrected helper alone ran in the replacement bounded job.</p>
+  <p>The structured-grid contour path called a topology-only connectivity
+  read, whose empty angle vector deliberately asks for no radii. It now
+  requests 2001 periodic angles and 512 radial brackets from that existing
+  reader, while topology-only callers retain their empty request. A missing
+  or non-finite ray refuses the complete contour instead of closing a chord
+  across the missing arc. The regression test passes through both production
+  adapters, checks a complete circle, then supplies a missing ray and requires
+  the NaN refusal. The receipt driver records a refused row and cause before
+  forming any differences, and continues the other rows. Suite and MAST
+  regeneration follow this committed repair.</p>
 </section>

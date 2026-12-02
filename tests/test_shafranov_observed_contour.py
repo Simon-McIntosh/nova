@@ -306,3 +306,80 @@ def test_grid_field_reader_selects_the_carriers_grid_prefix():
     actual = ForwardFluxOperator.grid_poloidal_field(operator, jnp.zeros(2))
     np.testing.assert_array_equal(actual.radial, [1.0, 2.0])
     np.testing.assert_array_equal(actual.vertical, [4.0, 5.0])
+
+
+def test_structured_boundary_requests_a_complete_contour_and_refuses_a_missing_ray(
+    monkeypatch,
+):
+    """A topology-only read has no radii; the integral needs a closed ray set."""
+    import nova.equilibrium.forward_operator as module
+
+    profile, state, row, _contour, _mesh = _profile(21)
+    operator = profile.operator
+    _, _, masks, topology, _ = profile._integral_state(state)
+    topology.wall_point = jnp.asarray([2.0, 0.0])
+    topology.wall_point_flux = jnp.asarray(0.0)
+    operator.moment_geometry = None
+    operator.physical_node_number = state.size
+    operator.connectivity_grid_axes = lambda: (
+        jnp.asarray(profile.lattice.radius),
+        jnp.asarray(profile.lattice.height),
+        profile.lattice.shape,
+    )
+    operator.topology = SimpleNamespace(
+        split_flux_map=lambda physical: (physical, jnp.zeros(2))
+    )
+    operator._fixed_design_topology = SimpleNamespace(grid=lambda flux: (None, None))
+    operator._null_flux_pool = lambda flux: flux
+    operator.connectivity_axis_seed = lambda axis: (None, jnp.ones(state.size, bool))
+    operator.wall = SimpleNamespace(coordinate=jnp.asarray([[1.0, -1.0], [3.0, 1.0]]))
+    operator.wall_unit_offsets = jnp.asarray([0, 2])
+    operator.wall_unit_closed = jnp.asarray([True])
+    operator._wall_unit_vessel = jnp.asarray([True])
+    operator._connectivity_read = lambda *args, **kwargs: (
+        ForwardFluxOperator._connectivity_read(operator, *args, **kwargs)
+    )
+    missing_ray = False
+    requests = []
+
+    def boundary_read(*args, **kwargs):
+        angles = args[9]
+        requests.append((args[8], angles.size))
+        radii = jnp.full(angles.shape, 0.2)
+        if missing_ray:
+            radii = radii.at[23].set(jnp.nan)
+        return {"radii": radii, "found": jnp.asarray(True)}
+
+    monkeypatch.setattr(module, "traced_boundary_read", boundary_read)
+    profile._lcfs_polyline = lambda *args: ForwardProfile._lcfs_polyline(profile, *args)
+    contour, count = profile._lcfs_polyline(state, masks, topology)
+    assert int(count) == 2001
+    assert requests[-1] == (512, 2001)
+    np.testing.assert_allclose(
+        np.linalg.norm(np.asarray(contour) - np.asarray(topology.axis), axis=1), 0.2
+    )
+    assert np.isfinite(profile.shafranov_observation(state, row.plasma_current))
+
+    missing_ray = True
+    contour, count = profile._lcfs_polyline(state, masks, topology)
+    assert int(count) == 0
+    assert np.isnan(np.asarray(contour)[23]).all()
+    assert np.isnan(profile.shafranov_observation(state, row.plasma_current))
+
+
+def test_receipt_records_a_refused_observation_without_a_difference():
+    """An invalid contour remains a visible refused row beside archived EFIT."""
+    from benchmarks.shafranov_contour_receipt import _comparison
+
+    entry = {
+        "magnetics_implied_combination": None,
+        "efit_own_combination": 0.75,
+        "commensurability": {"rescaled_efit_combination": 0.5},
+    }
+    result = _comparison(entry, "boundary has a missing ray")
+    assert result["status"] == "refused"
+    assert result["refusal_cause"] == "boundary has a missing ray"
+    assert result["observed_contour_combination"] is None
+    assert result["observed_minus_archived_efit"] is None
+    assert result["observed_minus_efit_on_nova_convention"] is None
+    assert result["efit_on_nova_convention"] == 0.5

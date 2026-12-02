@@ -129,7 +129,6 @@ from nova.equilibrium.forward_operator import (
     ForwardTopologyState,
 )
 from nova.equilibrium.flux_surface_connectivity import traced_spline_contour
-from nova.equilibrium.labels import LCFS_ANGLES
 from nova.equilibrium.reduced_newton import solve_constrained_reduced_newton
 from nova.equilibrium.moment import (
     CurrentIntegralSupport,
@@ -1554,22 +1553,24 @@ class ForwardProfile:
         geometry = self.operator.moment_geometry
         if geometry is None:
             physical = jnp.asarray(flux)[: self.operator.physical_node_number]
+            angles = jnp.linspace(
+                0.0, 2.0 * jnp.pi, 2001, endpoint=False, dtype=flux.dtype
+            )
             reading = self.operator._connectivity_read(
-                physical, topology, classify=False
+                physical, topology, classify=False, angles=angles, n_ray=512
             )
             radii = reading["radii"]
             capacity = radii.shape[0]
-            angles = jnp.asarray(LCFS_ANGLES[:capacity], dtype=flux.dtype)
             points = topology.axis + radii[:, jnp.newaxis] * jnp.stack(
                 (jnp.cos(angles), jnp.sin(angles)), axis=1
             )
             point_valid = jnp.isfinite(radii) & reading["found"]
-            source = jnp.nonzero(point_valid, size=capacity, fill_value=0)[0]
-            packed = points[source]
-            vertex_count = jnp.sum(point_valid, dtype=jnp.int32)
-            valid = jnp.arange(capacity) < vertex_count
+            # Missing rays leave an open boundary, so refuse the whole contour.
+            vertex_count = jnp.where(jnp.all(point_valid), capacity, 0).astype(
+                jnp.int32
+            )
             return (
-                jnp.where(valid[:, jnp.newaxis], packed, jnp.nan),
+                jnp.where(point_valid[:, jnp.newaxis], points, jnp.nan),
                 vertex_count,
             )
 

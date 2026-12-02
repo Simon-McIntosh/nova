@@ -3232,7 +3232,9 @@ class ForwardFluxOperator:
             "class_margin"
         ]
 
-    def _connectivity_read(self, physical, topology: TopologyState, *, classify):
+    def _connectivity_read(
+        self, physical, topology: TopologyState, *, classify, angles=None, n_ray=2
+    ):
         """Return one saddle-aware boundary read for classification or masking."""
         connectivity_radius, connectivity_height, connectivity_shape = (
             self.connectivity_grid_axes()
@@ -3263,8 +3265,10 @@ class ForwardFluxOperator:
             topology.axis[1],
             96,
             18,
-            2,
-            jnp.empty((0,), dtype=connectivity_radius.dtype),
+            n_ray,
+            jnp.empty((0,), dtype=connectivity_radius.dtype)
+            if angles is None
+            else jnp.asarray(angles, dtype=connectivity_radius.dtype),
             jnp.asarray(1.0, dtype=grid_flux.dtype),
             self.wall.coordinate[:, 0],
             self.wall.coordinate[:, 1],

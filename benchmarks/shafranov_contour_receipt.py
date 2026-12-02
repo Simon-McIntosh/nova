@@ -141,7 +141,12 @@ def _strip(rows, path):
             zorder=4 if key == "observed_contour_combination" else 2,
         )
     axis.set_yticks(
-        np.arange(len(rows)), [row["identity"] for row in rows], fontsize=14
+        np.arange(len(rows)),
+        [
+            row["identity"] + (" (refused)" if row["status"] == "refused" else "")
+            for row in rows
+        ],
+        fontsize=14,
     )
     axis.set_ylim(len(rows) - 0.5, -0.5)
     axis.set_xlabel(r"$\beta_p + l_i/2$", fontsize=16)
@@ -158,9 +163,61 @@ def _strip(rows, path):
         "The implied denominator radii are near the boundary minor radius; "
         "the raw EFIT scalars "
         "are therefore not directly commensurate with Nova's definition. "
-        "Z uses solved-state on all six rows."
+        "Z uses solved-state on all six rows. Refused observations have no "
+        "contour marker and carry their cause in the row receipt."
     )
     return artifact
+
+
+def _contour_health(profile, state, target_current, toroidal_volume):
+    """Record the boundary and field checks needed to explain a refused row."""
+    current, _measure, masks, topology, _amplitude = profile._integral_state(
+        state, target_current=target_current
+    )
+    points, count = profile._lcfs_polyline(state, masks, topology)
+    points = np.asarray(points)
+    count = int(count)
+    bad = np.flatnonzero(~np.isfinite(points).all(axis=1))
+    health = {
+        "boundary_point_count": count,
+        "boundary_capacity": len(points),
+        "first_nonfinite_boundary_point": int(bad[0]) if bad.size else None,
+        "toroidal_volume_finite": bool(np.isfinite(toroidal_volume)),
+    }
+    if count < 5:
+        return health, "boundary reader did not return a complete finite contour"
+    field = profile.operator.boundary_poloidal_field(
+        state, jnp.asarray(points[:count]), target_current=target_current
+    )
+    for name, value in (("radial", field.radial), ("vertical", field.vertical)):
+        bad = np.flatnonzero(~np.isfinite(np.asarray(value)))
+        health[f"{name}_field_finite"] = not bool(bad.size)
+        if bad.size:
+            return health, f"non-finite {name} field at boundary point {bad[0]}"
+    if not health["toroidal_volume_finite"]:
+        return health, "non-finite solved-state toroidal volume term"
+    if float(jnp.sum(current.cell_current)) == 0.0:
+        return health, "zero plasma-current normalisation denominator"
+    return health, "non-finite contour assembly despite finite boundary and fields"
+
+
+def _comparison(entry, refusal_cause):
+    """Keep a refused observation explicit instead of forming invalid differences."""
+    observed = entry["magnetics_implied_combination"]
+    accepted = observed is not None and np.isfinite(observed)
+    rescaled = entry["commensurability"]["rescaled_efit_combination"]
+    return {
+        "status": "accepted" if accepted else "refused",
+        "refusal_cause": None if accepted else refusal_cause,
+        "observed_contour_combination": observed if accepted else None,
+        "observed_minus_archived_efit": (
+            observed - entry["efit_own_combination"] if accepted else None
+        ),
+        "efit_on_nova_convention": rescaled,
+        "observed_minus_efit_on_nova_convention": (
+            observed - rescaled if accepted else None
+        ),
+    }
 
 
 def measure(directory):
@@ -230,25 +287,20 @@ def measure(directory):
         residual = np.asarray(
             profile.operator.residual(state, target_current=target_current)
         )
+        health, refusal_cause = _contour_health(
+            profile, state, target_current, toroidal_volume
+        )
+        entry.update(_comparison(entry, refusal_cause))
         entry.update(
             {
-                "observed_contour_combination": entry["magnetics_implied_combination"],
-                "observed_minus_archived_efit": entry["magnetics_implied_combination"]
-                - entry["efit_own_combination"],
-                "efit_on_nova_convention": entry["commensurability"][
-                    "rescaled_efit_combination"
-                ],
-                "observed_minus_efit_on_nova_convention": entry[
-                    "magnetics_implied_combination"
-                ]
-                - entry["commensurability"]["rescaled_efit_combination"],
+                "contour_health": health,
                 "forward_map_relative_residual": float(
                     np.max(np.abs(residual)) / case["span_wb"]
                 ),
                 "forward_converged": None,
                 "toroidal_term": {
                     "source": "solved-state",
-                    "value": toroidal_volume,
+                    "value": toroidal_volume if np.isfinite(toroidal_volume) else None,
                     "units": "T2 m3",
                     "calibration": "no usable calibrated MAST loop",
                     "sign": (
@@ -260,7 +312,6 @@ def measure(directory):
         )
         entry["observation_wall_seconds"] = perf_counter() - row_started
         entry["wall_hardware"] = receipt["wall_hardware"]
-        assert np.isfinite(entry["observed_contour_combination"])
         assert (
             profile.operator.prescribed_current_field.plasma_radial_response is not None
         )
@@ -277,6 +328,8 @@ def measure(directory):
                     key: entry[key]
                     for key in (
                         "identity",
+                        "status",
+                        "refusal_cause",
                         "observed_contour_combination",
                         "efit_own_combination",
                         "observed_minus_archived_efit",

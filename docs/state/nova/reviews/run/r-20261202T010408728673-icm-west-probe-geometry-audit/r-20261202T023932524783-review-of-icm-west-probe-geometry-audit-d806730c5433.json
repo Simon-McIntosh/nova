@@ -5,6 +5,13 @@
   "call_sites": [],
   "call_sites_emission": "none",
   "completed_at": "2026-12-02T02:59:31.846Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-icm-west-probe-geometry-audit-d806730c5433",
+      "recorded_at": "2026-12-02T03:35:13.907874+00:00"
+    }
+  },
   "dispatched_at": "2026-12-02T02:41:38Z",
   "finding_dispositions": {
     "0": {

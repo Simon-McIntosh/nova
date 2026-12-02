@@ -1,0 +1,53 @@
+<section id="sos-observed-contour-integral-result">
+  <h2>Contour observation implemented; six-row measurement incomplete</h2>
+  <p>The constraint delegates to the diagnostics-owned contour functional on the
+  trial state's boundary and grid-imaged total Biot field. The toroidal-volume
+  payload may supply an external calibrated integral; absent that payload, it
+  uses the solved-state integral, as required for MAST. The boundary reader now
+  accepts traced coordinates and the contour quadrature wraps a traced live
+  count inside a fixed-capacity buffer. The MAST receipt builder retains the
+  plasma field components from the same kernel pass that produces its flux
+  response, alongside the conductor field blocks.</p>
+  <table id="sos-observed-contour-integral-analytic-measure">
+    <thead><tr><th>Certificate quantity</th><th>Measured value</th></tr></thead>
+    <tbody>
+      <tr><td>Observed, 161-node field grid and 2001-point contour</td><td>1.51063705478</td></tr>
+      <tr><td>Exact-field contour route at the same sampling</td><td>1.5106369718687442</td></tr>
+      <tr><td>Absolute grid-image gap</td><td>8.29151 × 10<sup>−8</sup>; bound 10<sup>−5</sup></td></tr>
+      <tr><td>Volume definition</td><td>1.2325543621162165</td></tr>
+      <tr><td>Contour-to-volume offset at 2001 points</td><td>0.2780826097525277</td></tr>
+      <tr><td>Certificate's 8001-point plateau offset</td><td>0.2748512926767388</td></tr>
+    </tbody>
+  </table>
+  <p>The two offsets belong to different contour samplings. The certificate
+  attributes the surviving plateau to its cell-centre volume mask's identity
+  residual, amplified by near-cancellation of the vertical moment and toroidal
+  volume term. The offset is reported, not used as an accuracy gate.</p>
+  <p>The defect reproduces at the declared base: the inline large-aspect-ratio
+  identity reads −1.7174871646926833 on the certificate fixture against the
+  contour value 1.5106369718687442, an absolute gap of 3.2281241365614273.
+  Restoring that identity in an isolated source copy fails
+  <code>test_observed_matches_the_certificate_contour_route</code> with the same
+  values and <code>EXIT=1</code>. The runner prints and verifies the imported
+  module path inside the mutated copy before starting pytest. The committed
+  implementation passes seven scoped tests, including the moving-boundary
+  derivative, external toroidal-volume substitution, packed count, retained
+  field blocks and figure refusal controls.</p>
+  <p id="sos-observed-contour-integral-blocker">The required suite pair is
+  incomplete. Its base revision
+  <code>c516e8dcba5af837730309ef590905f6ab8a4b59</code> predates the new scoped
+  test file. <code>crew suite run</code> refuses with
+  <q>the baseline_suite arm resolves to no command at c516e8dcba5af837730309ef590905f6ab8a4b59</q>
+  before running either arm. A separately submitted head arm passes 7/7 on
+  <code>all_debug</code>. No baseline result is invented.</p>
+  <p>The six-row driver is committed but its measurement has not run. H200 job
+  1353775 remained PENDING on Priority; the node reported all eight GPUs
+  allocated. The dispatch contract permits titan only after a resource or
+  configuration pending reason, so no alternate rung was selected. The job
+  was cancelled when this worker stopped at the suite-runner blocker. No MAST
+  row values, comparison strip or state figures are delivered by this run.</p>
+  <p>Resume after the coordinator resolves the absent-base-test arm and supplies
+  an admitted GPU rung. Run
+  <code>benchmarks/shafranov_contour_receipt.py</code>, read every emitted row,
+  inspect every SVG and complete the paired suite evidence before promotion.</p>
+</section>

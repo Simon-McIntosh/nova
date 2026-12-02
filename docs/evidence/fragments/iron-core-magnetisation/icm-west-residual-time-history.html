@@ -1,0 +1,297 @@
+<section id="icm-west-residual-time-history-source">
+<h3>The 13 mT WEST 57410 residual is a coil-structure misfit, not integrator offset, drift or eddy current</h3>
+<p>The landed comparison scores the air-core model at one instant, 32.000663 s,
+  and finds it 13.265 mT from the 55 <code>WEST_BPOL</code> probes as built and
+  9.065 mT after a common offset and offset-free gain. An instantaneous misfit
+  cannot say which of three explanations it is: an integrator offset or drift
+  present in every channel, an eddy-current response the static coil model
+  omits, or a coil structure the census model does not reproduce. The archived
+  pulse answers that question with its time history, because the three
+  hypotheses scale differently in time. An integrator term is a constant plus a
+  ramp measured from the start of integration; an eddy term follows each
+  coil's <code>dI/dt</code>; a structure term follows the coil currents
+  themselves.</p>
+<p>The measurement is the same model and the same projection as the landed
+  comparison: the pinned census's 17 circuits, six filaments per section per
+  axis, <code>br cos&theta; + bz sin&theta;</code> at the curated poloidal
+  angles. It is refactored onto a unit-response matrix so 15 424 samples cost
+  one matrix product rather than one field evaluation each. At the landed
+  sample the factored path reproduces the direct one to under
+  <code>1e-13 mT</code>, and read with the curated currents it reproduces the
+  landed scores exactly: 13.265 mT raw and 9.065 mT common, against the landed
+  record's 13.26 and 9.06.</p>
+<p>Three inputs are read, each at the data dictionary it was written in. The
+  curated slice (<code>tests/data/imas/WEST/57410</code>, DD 4.1.0) supplies the
+  probe geometry, names and angles, and the landed sample. The upstream archive
+  (<code>/home/ITER/tauleil/Public/imasdb/WEST/57410/0</code>, DD 3.42.0)
+  supplies the <code>magnetics</code> history, 15 424 samples from 1.836541 to
+  70.760569 s, and the <code>pf_active</code> history, 14 586 samples from
+  28.064229 to 42.999852 s. The archived probe positions match the curated ones
+  at zero distance for all 55 channels, and the archived
+  <code>poloidal_angle</code> follows the opposite rotation, so the archived
+  signals are projected with the curated angles. Both IDSs report
+  <code>homogeneous_time = 1</code>.</p>
+
+<h4>The residual against time</h4>
+<p>The air-core model is evaluated at the 55 probes at every archived
+  <code>magnetics</code> sample the <code>pf_active</code> record covers,
+  28.064253 to 42.998853 s, 7 291 samples. Outside the current record the
+  coils carry no recorded current and the model is not defined, so no residual
+  is drawn there. The residual RMS starts at 2.85 mT with the coils at their
+  few-hundred-ampere baseline, is still 4.07 mT at 30.225 s, steps to 40.8 mT
+  by 31.0 s as the central solenoid ramps, and reaches a 128.5 mT maximum at
+  34.49 s, where the coils are fully ramped and the plasma current, absent from
+  this model, dominates. The landed sample at 32.000663 s sits on the rising
+  edge at 13.34 mT.</p>
+<p>The rise is not evidence about the iron: everything after 30.25 s also
+  contains plasma current, which the coil-only model cannot reproduce. The
+  figure is therefore read before 30.25 s, where the model's residual is a
+  vacuum-field residual, and it is the pre-magnetisation window,
+  28.064253 to 32.000663 s, that carries the attribution.</p>
+<figure>
+  <img
+    src="/nova/figures/iron-core-magnetisation/icm-west-residual-time-history/west-57410-air-core-residual-history.svg"
+    alt="Upper panel: RMS of the measured minus air-core poloidal field across the 55 WEST_BPOL probes over the archived pulse, starting at 2.85 mT, stepping to 41 mT by 31 s with the central-solenoid ramp, and reaching a 128 mT maximum at 34.5 s. Lower panel: the largest smoothed coil current derivative in kA/s, peaking at 97 kA/s at 32.1 s, with the first coil-current sample and the quiet sample marked by vertical lines."
+  />
+  <figcaption>
+    Air-core residual against time, from the archived pulse's own current
+    record. Upper panel: RMS across the 55 poloidal probes of measured minus
+    air-core field. Lower panel: the largest smoothed coil
+    <code>|dI/dt|</code> across the 17 circuits. The dashed line at 28.064 s is
+    the first coil-current sample; the dotted line at 28.118 s is the quiet
+    sample scored below. The 128 mT maximum at 34.5 s is the plasma current,
+    which the coil-only model cannot carry, and is drawn to show where this
+    measurement stops being a vacuum comparison.
+  </figcaption>
+</figure>
+
+<h4>Per-probe attribution over the pre-magnetisation window</h4>
+<p>Over the 1 923 samples from 28.064253 s to the landed sample, each probe's
+  residual is fitted as a linear combination of four term families: a constant
+  (integrator offset), time since the first current sample (drift), the 11
+  distinct coil-current waveforms (structure), and their smoothed time
+  derivatives (eddy). The 17 circuits reduce to 11 groups because four
+  divertor circuits share one waveform with its mirror. Derivatives are taken
+  with a 101-sample Savitzky&ndash;Golay filter of order 2 on the record
+  resampled to its nominal 1.024 ms grid: the raw <code>pf_active</code>
+  record jitters by up to 11 &micro;s and carries a kilohertz switching ripple
+  that would otherwise dominate every derivative.</p>
+<p>Two designs are reported, because one of them is degenerate and saying so is
+  part of the evidence. The free design fits all 24 columns at once, and its
+  condition number is <code>3.54e6</code> in every probe: the drift column and
+  the current columns are nearly collinear over a window that short, so its
+  shares depend on the order they are taken in. The table reports the anchored
+  design, which fits each probe's offset and drift in the pre-pulse window
+  where no coil carries current, then holds them fixed and fits structure and
+  eddy to what is left. That design has no order dependence, and its drift
+  uncertainties are those the pre-pulse window supports.</p>
+<table>
+  <thead><tr><th>design</th><th>structure share, median</th><th>eddy share, median</th><th>probes structure-majority</th><th>probes eddy-majority</th></tr></thead>
+  <tbody>
+    <tr><td>free, offset/drift first</td><td>0.527</td><td>0.0007</td><td>31 of 55</td><td>0</td></tr>
+    <tr><td>free, structure first</td><td>0.999</td><td>0.0008</td><td>55 of 55</td><td>0</td></tr>
+    <tr><td>pre-pulse anchored</td><td>0.9987</td><td>0.0008</td><td>55 of 55</td><td>0</td></tr>
+  </tbody>
+</table>
+<p>Anchored per probe, the residual RMS falls from 16.92 mT (median) as
+  measured to 16.92 mT after the pre-pulse offset and drift are removed &mdash;
+  the integrator terms account for nothing &mdash; to 0.517 mT after the 11
+  structure terms, and to 0.380 mT after the 11 eddy terms. The structure
+  terms therefore carry the residual, the eddy terms carry the remainder's
+  last 0.14 mT, and the integrator terms carry none of it. The largest
+  residual probes are <code>WEST_BPOL_015</code> at 42.13 mT and
+  <code>WEST_BPOL_014</code> at 41.74 mT, both high on the outboard side at
+  R 2.26 to 2.58 m and Z 0.77 to 0.90 m, where the poloidal field is largest;
+  both fall below 1.0 mT once the structure terms are fitted.</p>
+<p>The condition number also caps what this regression can claim. A 3.5e6
+  degeneracy means the decomposition is informative about which block absorbs
+  the residual, not that the individual structure coefficients are separately
+  resolved. The anchored design removes that ambiguity for the integrator
+  terms, which are measured where no current flows; it does not resolve the 11
+  current coefficients, and no probe's structure fit is reported as a physical
+  coil-current correction.</p>
+
+<h4>The pre-pulse window bounds the integrator terms directly</h4>
+<p>Before the first coil-current sample, from 1.836541 to 28.062205 s, 3 686
+  samples, each probe's signal is a constant plus a ramp. Fitted there, the 55
+  offsets run from &minus;0.135 to +1.103 mT and the 55 drifts from
+  &minus;0.0060 to +0.0036 mT/s, with a largest per-probe offset uncertainty of
+  0.0057 mT and a largest drift uncertainty of 0.00074 mT/s. The fit residual
+  is 0.131 mT median and 0.253 mT maximum.</p>
+<p>That bound decides the question at the landed sample: over the 3.936 s from
+  the first current sample to the landed sample, a drift of 0.0036 mT/s
+  contributes 0.014 mT and the largest offset contributes 1.103 mT. Carrying
+  both to the landed sample and applying them raises the raw 13.265 mT to
+  13.421 mT rather than lowering it. The integrator terms are bounded by
+  about 1 mT over this window and cannot produce a 13 mT misfit; the pre-pulse
+  measurement is the correction that rules them out rather than the one that
+  removes the residual.</p>
+
+<h4>Every probe, anchored design</h4>
+<p>Residual RMS is measured minus air-core over the same 1 923 samples. The
+  two shares are the anchored design's; the three RMS columns are after the
+  pre-pulse offset and drift, then after the 11 structure terms, then after
+  the 11 eddy terms. Offsets and drifts are the pre-pulse fits with their
+  uncertainties in the text above.</p>
+<table>
+  <thead><tr><th>probe</th><th>residual RMS [mT]</th><th>structure share</th><th>eddy share</th><th>after offset+drift [mT]</th><th>after structure [mT]</th><th>after eddy [mT]</th><th>pre-pulse offset [mT]</th><th>pre-pulse drift [mT/s]</th></tr></thead>
+  <tbody>
+    <tr><td><code>WEST_BPOL_001</code></td><td>2.87</td><td>0.9930</td><td>0.0023</td><td>2.874</td><td>0.240</td><td>0.197</td><td>+0.020</td><td>+0.0015</td></tr>
+    <tr><td><code>WEST_BPOL_002</code></td><td>4.18</td><td>0.9982</td><td>0.0010</td><td>4.185</td><td>0.180</td><td>0.122</td><td>-0.012</td><td>-0.0006</td></tr>
+    <tr><td><code>WEST_BPOL_003</code></td><td>5.15</td><td>0.9981</td><td>0.0006</td><td>5.150</td><td>0.227</td><td>0.191</td><td>+0.019</td><td>+0.0002</td></tr>
+    <tr><td><code>WEST_BPOL_004</code></td><td>5.79</td><td>0.9985</td><td>0.0007</td><td>5.786</td><td>0.225</td><td>0.169</td><td>+0.739</td><td>-0.0002</td></tr>
+    <tr><td><code>WEST_BPOL_005</code></td><td>7.67</td><td>0.9991</td><td>0.0002</td><td>7.666</td><td>0.230</td><td>0.196</td><td>+0.015</td><td>-0.0001</td></tr>
+    <tr><td><code>WEST_BPOL_006</code></td><td>8.99</td><td>0.9995</td><td>0.0002</td><td>8.986</td><td>0.193</td><td>0.138</td><td>+0.014</td><td>-0.0000</td></tr>
+    <tr><td><code>WEST_BPOL_007</code></td><td>11.29</td><td>0.9996</td><td>0.0001</td><td>11.293</td><td>0.229</td><td>0.197</td><td>-0.038</td><td>-0.0007</td></tr>
+    <tr><td><code>WEST_BPOL_008</code></td><td>14.27</td><td>0.9998</td><td>0.0001</td><td>14.274</td><td>0.178</td><td>0.132</td><td>-0.017</td><td>+0.0003</td></tr>
+    <tr><td><code>WEST_BPOL_009</code></td><td>18.56</td><td>0.9999</td><td>0.0000</td><td>18.564</td><td>0.207</td><td>0.189</td><td>+0.017</td><td>-0.0001</td></tr>
+    <tr><td><code>WEST_BPOL_010</code></td><td>21.81</td><td>0.9999</td><td>0.0000</td><td>21.809</td><td>0.164</td><td>0.134</td><td>-0.015</td><td>-0.0014</td></tr>
+    <tr><td><code>WEST_BPOL_011</code></td><td>27.55</td><td>0.9999</td><td>0.0000</td><td>27.551</td><td>0.241</td><td>0.226</td><td>+0.015</td><td>-0.0004</td></tr>
+    <tr><td><code>WEST_BPOL_012</code></td><td>32.40</td><td>0.9999</td><td>0.0000</td><td>32.395</td><td>0.250</td><td>0.227</td><td>-0.009</td><td>+0.0004</td></tr>
+    <tr><td><code>WEST_BPOL_013</code></td><td>39.25</td><td>0.9999</td><td>0.0000</td><td>39.254</td><td>0.389</td><td>0.345</td><td>+0.027</td><td>+0.0003</td></tr>
+    <tr><td><code>WEST_BPOL_014</code></td><td>41.74</td><td>0.9994</td><td>0.0004</td><td>41.744</td><td>0.980</td><td>0.455</td><td>-0.034</td><td>-0.0019</td></tr>
+    <tr><td><code>WEST_BPOL_015</code></td><td>42.13</td><td>0.9995</td><td>0.0004</td><td>42.133</td><td>0.982</td><td>0.452</td><td>+0.140</td><td>-0.0038</td></tr>
+    <tr><td><code>WEST_BPOL_016</code></td><td>37.84</td><td>0.9990</td><td>0.0008</td><td>37.840</td><td>1.180</td><td>0.542</td><td>-0.088</td><td>-0.0040</td></tr>
+    <tr><td><code>WEST_BPOL_017</code></td><td>36.63</td><td>0.9989</td><td>0.0008</td><td>36.631</td><td>1.201</td><td>0.555</td><td>+0.330</td><td>-0.0052</td></tr>
+    <tr><td><code>WEST_BPOL_018</code></td><td>36.75</td><td>0.9986</td><td>0.0011</td><td>36.752</td><td>1.374</td><td>0.632</td><td>+0.148</td><td>-0.0014</td></tr>
+    <tr><td><code>WEST_BPOL_019</code></td><td>35.57</td><td>0.9985</td><td>0.0012</td><td>35.575</td><td>1.362</td><td>0.632</td><td>+0.234</td><td>+0.0036</td></tr>
+    <tr><td><code>WEST_BPOL_020</code></td><td>28.17</td><td>0.9969</td><td>0.0024</td><td>28.170</td><td>1.568</td><td>0.721</td><td>-0.007</td><td>-0.0007</td></tr>
+    <tr><td><code>WEST_BPOL_021</code></td><td>25.08</td><td>0.9960</td><td>0.0032</td><td>25.078</td><td>1.589</td><td>0.734</td><td>-0.124</td><td>-0.0037</td></tr>
+    <tr><td><code>WEST_BPOL_022</code></td><td>21.40</td><td>0.9846</td><td>0.0121</td><td>21.404</td><td>2.659</td><td>1.235</td><td>+0.015</td><td>-0.0015</td></tr>
+    <tr><td><code>WEST_BPOL_023</code></td><td>16.89</td><td>0.9804</td><td>0.0154</td><td>16.894</td><td>2.363</td><td>1.089</td><td>-0.024</td><td>+0.0001</td></tr>
+    <tr><td><code>WEST_BPOL_024</code></td><td>11.55</td><td>0.9693</td><td>0.0241</td><td>11.546</td><td>2.023</td><td>0.938</td><td>-0.019</td><td>-0.0008</td></tr>
+    <tr><td><code>WEST_BPOL_025</code></td><td>7.23</td><td>0.9524</td><td>0.0371</td><td>7.226</td><td>1.576</td><td>0.739</td><td>+0.002</td><td>-0.0007</td></tr>
+    <tr><td><code>WEST_BPOL_026</code></td><td>3.65</td><td>0.9145</td><td>0.0645</td><td>3.649</td><td>1.067</td><td>0.528</td><td>-0.019</td><td>-0.0005</td></tr>
+    <tr><td><code>WEST_BPOL_027</code></td><td>5.91</td><td>0.9903</td><td>0.0058</td><td>5.905</td><td>0.580</td><td>0.365</td><td>+0.023</td><td>-0.0008</td></tr>
+    <tr><td><code>WEST_BPOL_028</code></td><td>11.04</td><td>0.9989</td><td>0.0002</td><td>11.037</td><td>0.361</td><td>0.319</td><td>+0.009</td><td>-0.0002</td></tr>
+    <tr><td><code>WEST_BPOL_029</code></td><td>15.88</td><td>0.9979</td><td>0.0013</td><td>15.877</td><td>0.724</td><td>0.450</td><td>-0.044</td><td>-0.0004</td></tr>
+    <tr><td><code>WEST_BPOL_030</code></td><td>21.27</td><td>0.9968</td><td>0.0024</td><td>21.273</td><td>1.210</td><td>0.614</td><td>-0.001</td><td>+0.0001</td></tr>
+    <tr><td><code>WEST_BPOL_031</code></td><td>25.31</td><td>0.9963</td><td>0.0028</td><td>25.309</td><td>1.536</td><td>0.748</td><td>+0.025</td><td>-0.0006</td></tr>
+    <tr><td><code>WEST_BPOL_032</code></td><td>28.82</td><td>0.9959</td><td>0.0032</td><td>28.816</td><td>1.838</td><td>0.853</td><td>-0.059</td><td>-0.0014</td></tr>
+    <tr><td><code>WEST_BPOL_033</code></td><td>20.72</td><td>0.9949</td><td>0.0042</td><td>20.723</td><td>1.483</td><td>0.630</td><td>+0.120</td><td>-0.0045</td></tr>
+    <tr><td><code>WEST_BPOL_034</code></td><td>21.73</td><td>0.9956</td><td>0.0036</td><td>21.729</td><td>1.442</td><td>0.617</td><td>+0.012</td><td>-0.0016</td></tr>
+    <tr><td><code>WEST_BPOL_035</code></td><td>27.89</td><td>0.9981</td><td>0.0016</td><td>27.890</td><td>1.220</td><td>0.516</td><td>-0.080</td><td>+0.0003</td></tr>
+    <tr><td><code>WEST_BPOL_036</code></td><td>28.08</td><td>0.9982</td><td>0.0015</td><td>28.075</td><td>1.206</td><td>0.519</td><td>-0.102</td><td>+0.0017</td></tr>
+    <tr><td><code>WEST_BPOL_037</code></td><td>29.43</td><td>0.9985</td><td>0.0012</td><td>29.427</td><td>1.143</td><td>0.486</td><td>-0.054</td><td>+0.0005</td></tr>
+    <tr><td><code>WEST_BPOL_038</code></td><td>30.51</td><td>0.9987</td><td>0.0011</td><td>30.509</td><td>1.098</td><td>0.470</td><td>-0.135</td><td>-0.0060</td></tr>
+    <tr><td><code>WEST_BPOL_039</code></td><td>36.51</td><td>0.9993</td><td>0.0005</td><td>36.512</td><td>0.929</td><td>0.405</td><td>+0.118</td><td>+0.0013</td></tr>
+    <tr><td><code>WEST_BPOL_040</code></td><td>37.41</td><td>0.9994</td><td>0.0005</td><td>37.414</td><td>0.917</td><td>0.415</td><td>-0.131</td><td>-0.0022</td></tr>
+    <tr><td><code>WEST_BPOL_041</code></td><td>16.11</td><td>0.9991</td><td>0.0005</td><td>16.108</td><td>0.517</td><td>0.380</td><td>+1.103</td><td>+0.0005</td></tr>
+    <tr><td><code>WEST_BPOL_042</code></td><td>16.80</td><td>0.9991</td><td>0.0004</td><td>16.799</td><td>0.506</td><td>0.379</td><td>+0.292</td><td>-0.0006</td></tr>
+    <tr><td><code>WEST_BPOL_043</code></td><td>16.84</td><td>0.9990</td><td>0.0005</td><td>16.836</td><td>0.540</td><td>0.393</td><td>+0.908</td><td>-0.0004</td></tr>
+    <tr><td><code>WEST_BPOL_044</code></td><td>17.11</td><td>0.9991</td><td>0.0004</td><td>17.106</td><td>0.504</td><td>0.383</td><td>+0.147</td><td>+0.0002</td></tr>
+    <tr><td><code>WEST_BPOL_045</code></td><td>19.26</td><td>0.9996</td><td>0.0001</td><td>19.256</td><td>0.367</td><td>0.303</td><td>+0.007</td><td>-0.0004</td></tr>
+    <tr><td><code>WEST_BPOL_046</code></td><td>16.92</td><td>0.9996</td><td>0.0001</td><td>16.915</td><td>0.322</td><td>0.265</td><td>+0.035</td><td>-0.0008</td></tr>
+    <tr><td><code>WEST_BPOL_047</code></td><td>14.88</td><td>0.9997</td><td>0.0001</td><td>14.882</td><td>0.275</td><td>0.214</td><td>+0.004</td><td>+0.0008</td></tr>
+    <tr><td><code>WEST_BPOL_048</code></td><td>12.03</td><td>0.9996</td><td>0.0002</td><td>12.027</td><td>0.245</td><td>0.190</td><td>+0.006</td><td>-0.0013</td></tr>
+    <tr><td><code>WEST_BPOL_049</code></td><td>9.74</td><td>0.9995</td><td>0.0002</td><td>9.740</td><td>0.211</td><td>0.153</td><td>-0.020</td><td>+0.0005</td></tr>
+    <tr><td><code>WEST_BPOL_050</code></td><td>7.77</td><td>0.9992</td><td>0.0003</td><td>7.766</td><td>0.213</td><td>0.156</td><td>+0.013</td><td>+0.0000</td></tr>
+    <tr><td><code>WEST_BPOL_051</code></td><td>5.72</td><td>0.9988</td><td>0.0006</td><td>5.719</td><td>0.198</td><td>0.138</td><td>-0.016</td><td>+0.0006</td></tr>
+    <tr><td><code>WEST_BPOL_052</code></td><td>4.01</td><td>0.9974</td><td>0.0012</td><td>4.011</td><td>0.205</td><td>0.153</td><td>+0.027</td><td>-0.0001</td></tr>
+    <tr><td><code>WEST_BPOL_053</code></td><td>2.99</td><td>0.9952</td><td>0.0025</td><td>2.992</td><td>0.207</td><td>0.144</td><td>-0.005</td><td>-0.0002</td></tr>
+    <tr><td><code>WEST_BPOL_054</code></td><td>2.25</td><td>0.9911</td><td>0.0043</td><td>2.245</td><td>0.211</td><td>0.151</td><td>-0.009</td><td>-0.0003</td></tr>
+    <tr><td><code>WEST_BPOL_055</code></td><td>2.53</td><td>0.9939</td><td>0.0032</td><td>2.534</td><td>0.198</td><td>0.137</td><td>-0.027</td><td>-0.0008</td></tr>
+  </tbody>
+</table>
+
+<h4>A quiet sample, where every coil's dI/dt is near zero</h4>
+<p>The smoothed record's largest <code>|dI/dt|</code> over the pulse is
+  29 634 A/s. Taking 1 % of that as near zero gives 296 A/s and 47 intervals
+  between 28.095 and 30.225 s in which no circuit exceeds it, 814 samples in
+  all. The selection is restricted to the pre-magnetisation window on purpose:
+  a quiet interval also exists after 34 s, where the coils have stopped
+  ramping but the plasma carries 503 kA, and scoring a coil-only model there
+  would measure the plasma. Within the window, 774 of the 814 samples read
+  exactly zero plasma current and 40 read &plusmn;2 kA; the sample scored
+  reads zero. Among them the sample with
+  the largest coil current at quiet is 28.117501 s, where the strongest
+  circuit carries 184.08 A and <code>ip = 0</code>.</p>
+<p>At that sample the measured field is 0.206 mT RMS across the 55 probes,
+  while the air-core model predicts 2.848 mT: the best common offset and gain
+  is an offset of 0.073 mT and a gain of &minus;0.0045, so the two-parameter
+  fit cannot do better than 0.193 mT and only by discarding the model. The
+  coil model's field from a 184 A pedestal is absent from the probes, and the
+  2.85 mT it predicts is the sense in which the quiet sample is informative:
+  it measures neither iron nor eddy current, because at 184 A the iron is
+  near its initial permeability and no <code>dI/dt</code> is available to
+  drive an eddy current. It measures whether the archived current record's
+  first 50 ms is a real current change, and the answer is that the probes do
+  not see it. That is a property of the current record, not of the iron model,
+  and it is reported as such rather than scored as an iron-arm win.</p>
+<p>The quiet sample is scored with the landed rule: one offset and gain fitted on
+  the air arm and applied unchanged to the others, plus each arm's own fit.
+  RMS residuals in mT at 28.117501 s, against a measured field of 0.206 mT RMS:</p>
+<table>
+  <thead><tr><th>arm</th><th>raw</th><th>common (air-fitted)</th><th>own</th></tr></thead>
+  <tbody>
+    <tr><td><code>air</code></td><td>2.8478</td><td>0.19346</td><td>0.19346</td></tr>
+    <tr><td><code>iron</code></td><td>3.5994</td><td>0.19394</td><td>0.19373</td></tr>
+    <tr><td><code>limbs</code></td><td>3.7499</td><td>0.19385</td><td>0.19368</td></tr>
+  </tbody>
+</table>
+<p>The iron arm does not fit better at the quiet sample. It fits worse in raw
+  terms, 3.60 mT against the air arm's 2.85 mT: at 184 A the iron adds
+  0.75 mT of predicted field where the probes see none, and the limb correction
+  adds another 0.15 mT. Nor does the fitted comparison discriminate: the common
+  fit puts all three arms within 0.0005 mT of each other at the 0.193 mT floor,
+  because the gain it chooses is &minus;0.0045, which discards every arm's
+  prediction. A quiet sample therefore answers the question the other way from
+  the one it was proposed to answer: it is quiet in <code>dI/dt</code>, but the
+  field it measures is 0.2 mT while every arm predicts 2.8 to 3.8 mT, so it
+  carries no iron signal to prefer an arm on. The landed sample remains the
+  discriminating one, and no sample in the pre-magnetisation window combines
+  near-zero ramp rate with enough coil current to discriminate.</p>
+<p>The iron arm is scored on the same 40 mm mesh as the landed comparison:
+  6 632 cells, 39 792 unknowns, converged in 11 iterations after 3 781 s on
+  eight CPU cores. The 80 mm mesh, run independently, reads 3.6069 mT raw for
+  <code>iron</code> and 3.7589 for <code>limbs</code> against 3.5994 and 3.7499
+  here, so the arm is mesh-converged to 0.008 mT and the conclusion does not
+  depend on which mesh is scored. The air arm is analytic and mesh-free,
+  scoring the same 2.8478 mT on both, and it is the arm that carries the
+  conclusion above, as it did at the landed sample.</p>
+
+<h4>What this does and does not establish</h4>
+<p>It establishes that the landed residual is carried by the 11 distinct coil
+  current waveforms and not by an integrator offset or drift, which the
+  pre-pulse window bounds, and not by coil-current derivatives, which account
+  for 0.14 mT of the 16.9 mT. A residual that follows the currents is what an
+  unmodelled current distribution produces, so the landed misfit is a
+  statement about the coil structure the census model reproduces, not about
+  the probes' integrators.</p>
+<p>The fitted window is not entirely plasma-free, and the record says so. The
+  archived <code>ip</code> reads zero until 30.25 s and then rises to 3 kA by
+  the landed sample, so the last 1.75 s of the 3.94 s window carry a plasma
+  current the design does not model. Those currents enter the structure block,
+  which is labelled structure because it is a linear combination of the coil
+  waveforms and not because every ampere in it is a coil ampere. The
+  attribution the design is asked for survives that: an integrator term is
+  measured where no current flows at all, and an eddy term follows a derivative
+  the plasma current does not share. What does not survive is any reading of a
+  structure coefficient as a coil-current correction, which is already excluded
+  by the degeneracy below.</p>
+<p>It does not identify which structure. The 11 coefficients are degenerate at
+  <code>3.5e6</code> over a 3.9 s window, so no individual coil's correction is
+  resolved, and the fitted structure terms are not offered as a correction to
+  the census. Fitting the residual away would make the air-core arm pass and
+  would be a validation of nothing; the anchored design is reported because it
+  is measured where no current flows, not because it removes the misfit.</p>
+<p>This node changes no solver, no iron law and no machine description. The
+  per-sample model is the landed one refactored onto a unit-response matrix,
+  which reproduces the landed sample to under <code>1e-13 mT</code>. The two
+  corrections it does apply &mdash; the pre-pulse offset and drift &mdash; are
+  measured where no coil current exists and are fitted per probe rather than
+  as a common gain. The receipts and the figure are re-generated by
+  <code>python -m scripts.west_measurement_validation.residual_history</code>
+  and
+  <code>python -m scripts.west_measurement_validation.residual_figure</code>.</p>
+<p>The evidence root this node was briefed to write to,
+  <code>~/.cache/nova-icm-west-history</code>, is mounted read-only inside the
+  worker's write fence, as is <code>/work</code>, so the receipt was written
+  under the node's scratch tree and is reproduced by the command above. Two
+  receipts were written: <code>.scratch/history/residual-history.json</code>,
+  which carries every number above including the 40 mm quiet arm, and
+  <code>.scratch/history-coarse/residual-history.json</code>, the 80 mm arm.
+  Their <code>revision</code> field reads the base commit
+  <code>21640005</code> because both jobs started from the worktree before it
+  was committed. No path under <code>/work</code> was written or removed.</p>
+</section>

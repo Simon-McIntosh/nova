@@ -114,7 +114,7 @@ def _poloidal_panel(profile, state, case, entry, path):
 def _strip(rows, path):
     """Compare the contour functional, profile moments and rescaled EFIT scalars."""
     figure, axis = plt.subplots(figsize=(14, 7.2))
-    figure.subplots_adjust(left=0.14, right=0.97, bottom=0.16, top=0.82)
+    figure.subplots_adjust(left=0.22, right=0.97, bottom=0.16, top=0.82)
     trace_axes(axis)
     axis.spines["left"].set_visible(False)
     series = (
@@ -353,8 +353,18 @@ def measure(directory):
 def main():
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("--directory", type=Path, default=DEFAULT_DIRECTORY)
+    parser.add_argument("--render-strip", action="store_true")
     args = parser.parse_args()
-    measure(args.directory)
+    if args.render_strip:
+        path = args.directory / "receipt.json"
+        receipt = json.loads(path.read_text())
+        receipt["figure"] = _strip(
+            receipt["rows_receipt"], args.directory / "combination-discriminator.svg"
+        )
+        receipt["figure"]["drawing_revision"] = discriminator._source_revision()
+        path.write_text(json.dumps(receipt, indent=2) + "\n")
+    else:
+        measure(args.directory)
 
 
 if __name__ == "__main__":

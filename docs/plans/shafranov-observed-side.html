@@ -19,12 +19,12 @@
   <meta name="plan-sprint" content="S29">
   <meta name="plan-owner" content="Simon McIntosh">
   <meta name="plan-tags" content="equilibrium,mast,active-set,grad-shafranov,efit">
-  <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;}">
+  <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;}">
   <title>Shafranov observed side | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
 <meta name="plan-north-star" content="ns-accurate-millisecond-gs">
-<meta name="plan-version" content="38">
+<meta name="plan-version" content="39">
 <meta name="plan-modified" content="2026-12-02">
 <meta name="plan-blocks" content="">
 <meta name="plan-standalone" content="The plan it unblocked, constraint-augmented-newton-krylov, is superseded; no open plan waits on the Shafranov observed side and it waits on none.">
@@ -213,6 +213,9 @@
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261202T015636406324-sos-observed-contour-integral" data-who="reckon-build" data-when="2026-12-02T04:11:06Z">
     <div class="r-comment-body"><p>Confined the complete-boundary request/refusal to shafranov_observation; _lcfs_polyline and _labelled_flux are exactly base, and the full forward.py diff contains only the observation/imports. Shared ink changes are removed; retained operator, mesh and diagnostics support is justified per path. Focused head passes 36 tests (base callers 25); all ten covering files complete over 193 cases per arm with zero added failure IDs. The partial-ray mutation fails assert 0 == 7. All six P100 observations/statuses match the saved receipt: four values bit-identical (maximum gap 0), same two refusals and untouched artifact hashes, so no regeneration. Analytic contour gap remains 8.29e-8 against 1e-5. [Evidence, scope delta and figures](/nova/evidence/fragments/shafranov-observed-side/sos-observed-contour-integral.html#sos-observed-contour-integral-review).</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-close-s3" data-who="reckon-build" data-when="2026-12-02T05:04:47.530745+00:00">
+    <div class="r-comment-body"><p>Landed r-20261202T015636406324-sos-observed-contour-integral on the measured suite pair; <a href="/nova/evidence/archive/shafranov-observed-side-landed.html#sos-observed-contour-integral">evidence</a></p></div>
 </div>
 <div class="r-comment" data-section="s4" data-id="c-s4-mast-solved-state-ruling" data-who="reckon-build" data-when="2026-11-23T05:40:00Z">
     <div class="r-comment-body"><p><strong>Lead ruling 2026-11-22.</strong> MAST carries no usable calibrated diamagnetic loop, so it falls to the toroidal-volume-term decision's 'elsewhere' branch: on MAST rows Z comes from the solved state, with provenance <code>solved-state</code>. The evidence: a 200-shot census of the MAST level1 store found the EFIT diamagnetic channel all zeros or NaN and never rated usable, and the raw <code>xma</code> loop signals uncalibrated amplifier outputs on a ±10 V rail with no loop area, turns or integrator gain published. The reader now stores calibrated loops with verified sign and source (run <code>sos-diamagnetic-source</code>, demonstrated on WEST 57410), so a machine that publishes a calibrated loop takes Z from it. Done-when (2) is therefore met by the census, not by a MAST reproduction.</p></div>

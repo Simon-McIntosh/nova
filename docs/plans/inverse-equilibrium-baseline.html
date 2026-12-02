@@ -25,7 +25,7 @@
   <title>Inverse Equilibrium Baseline | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="186">
+<meta name="plan-version" content="187">
 <meta name="plan-modified" content="2026-12-02">
 </head>
 <body>
@@ -646,7 +646,10 @@
     <div class="r-comment-body"><p>Review of fit-iteration-fewer-passes at 0f088cb8e699: the shared anderson_step correctly removes the duplicated mixing algebra and the 5% default meets factor two on TCV (233-&gt;83) and MAST-U (280-&gt;39) but not Solov'ev (79-&gt;61); evidence, scope and reuse are strong, added suite failures are zero, and two non-blocking findings record the Solov'ev shortfall and the unmeasured stored-ITER after-change state.</p></div>
 </div>
 <div class="r-comment" data-section="s12" data-id="c-run-r-20261202T011504940216-review-of-fit-iteration-fewer-passes-0f088cb8e699-figure" data-who="reckon-build" data-when="2026-12-02T01:32:06.360Z">
-    <div class="r-comment-body"><p>Figure review of r-20261201T155332863572-fit-iteration-fewer-passes at head 0f088cb8: all five committed flux-contour panels read cleanly with no clipping, collision or decoration, and three non-blocking findings are recorded (panel uses 20-25% of the canvas width; the reference series carries more ink than the recovered/fitted subject in every panel; the two stored-case captions name the sets stored/fitted while their legend reads imas-efit/nova and the TCV caption refers to &#x27;both panels&#x27; where one is committed).</p></div>
+    <div class="r-comment-body"><p>Figure review of r-20261201T155332863572-fit-iteration-fewer-passes at head 0f088cb8: all five committed flux-contour panels read cleanly with no clipping, collision or decoration, and three non-blocking findings are recorded (panel uses 20-25% of the canvas width; the reference series carries more ink than the recovered/fitted subject in every panel; the two stored-case captions name the sets stored/fitted while their legend reads imas-efit/nova and the TCV caption refers to 'both panels' where one is committed).</p></div>
+</div>
+<div class="r-comment" data-section="s12" data-id="c-run-r-20261201T155332863572-fit-iteration-fewer-passes" data-who="reckon-build" data-when="2026-12-02T01:14:42Z">
+    <div class="r-comment-body"><p>Partial result accepted: the default 5% Anderson travel allowance cuts TCV 233→83 and MAST-U 280→39 passes, meeting factor two; Solovev 79→61 does not (71 of 79 baseline passes clipped). Reversion restores the baseline exactly, and known MAST and ITER remain one pass within their bands. The failed 0.5% attempt is not the default. The section stays open for a separate Solovev follow-up; walls and limitations are in docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html.</p></div>
 </div>
 </section>
 </main>

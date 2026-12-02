@@ -1,0 +1,51 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_basis": "Derived from the reviewed run's own arms. baseline-suite.log records that scripts/west_measurement_validation carries no test module at the base revision 378a2d86, so the baseline arm collected no failures (EXIT=0). after-suite.log records the same gate at the head 8255f709d as '9 passed in 3.70s' (EXIT=0), and I re-ran scripts/west_measurement_validation/test_geometry_audit.py at the committed head in a scratch extraction: 9 passed. The after-minus-baseline failure delta is therefore zero.",
+  "call_sites": [],
+  "call_sites_emission": "none: geometry_audit.py and geometry_figure.py are standalone command-line drivers reached only through their own __main__; a search of the reviewed tree's scripts/ and of the main checkout's scripts/ and nova/ for imports finds only test_geometry_audit.py importing geometry_figure and geometry_audit.py's own late import of geometry_figure, with no runtime caller.",
+  "completed_at": "2026-12-02T03:54:11.768Z",
+  "dimension_notes": {
+    "durability": "test_geometry_audit.py:121 reddens when I restored the 2.9180 median into the committed receipt (1 failed), and the reviewed negative-control.log reddens 8 of 9 checks on the pre-repair receipt; the ruling-derived checks at test_geometry_audit.py:77-84 recompute from conclusion.inputs written by the same code path, capping this score.",
+    "evidence": "logs/repair-gate.log replays SUMMARY/CONVENTION/DIVERTOR/EDDY at EXIT=0 and the after arm records 9 passed at 8255f709d; I re-ran scripts/west_measurement_validation/test_geometry_audit.py at the committed head and got 9 passed.",
+    "fit": "geometry_audit.py imports measure.save/project/probe_points and geometry_figure.py uses wall_unit_from_ids (geometry_figure.py:52), the poloidal axes are dropped (geometry_figure.py:159), and ruff check --no-cache and ruff format --check are clean on the three scripts.",
+    "goal_fidelity": "geometry_audit.py:803-858 derives probe_geometry_ruled_out, divertor_coil_geometry_ruled_out and correction_found from the stored measurements, so the geometry ruling is reproducible from receipt.json rather than asserted.",
+    "reuse": "The repair removes the forked save/project/probe_points and the first-wall re-read in favour of scripts/west_measurement_validation/measure.py:63/108/118 and nova/equilibrium/wall_mask.py:192; only angles_of remains a small local read of the same probe field that measure.project already reads.",
+    "scope_discipline": "git diff --name-only 378a2d86..8255f709d lists only the six declared paths."
+  },
+  "dispatched_at": "2026-12-02T03:37:31Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/test_geometry_audit.py",
+      "line": 77,
+      "severity": "non-blocking",
+      "text": "divertor_derived and correction_derived (lines 77-84) recompute each ruling from conclusion[\"inputs\"], which geometry_audit.py:840-858 writes from the same intermediates the ruling itself is computed from (array_shift_mm at geometry_audit.py:804) rather than from the receipt's coil_loading, block_fits and geometry_sources blocks. A regression that changed a measurement and its copied input together would leave these checks green; they cannot re-derive the ruling from the stored measurements. They do catch the defect they were added for (a literal ruling), which the reviewed negative-control.log shows reddening 8 of 9 checks on the pre-repair receipt, so this is a durability ceiling rather than a live defect."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261202T033548140030-review-of-icm-west-probe-geometry-audit-8255f709d939",
+  "review_scope": "the commits the node gained since its first review: d806730c5433042613e524b49f993040ad3ae8e8..8255f709d939da6f22439196081c38f3c9c9d0fd. The node's own base is 378a2d8641b540ae0d6960d49a66866d793c2f15; the pre-repair commits are covered by the review record at .at-d806730c5433042613e524b49f993040ad3ae8e8.json.",
+  "reviewed_base_sha": "d806730c5433042613e524b49f993040ad3ae8e8",
+  "reviewed_head_sha": "8255f709d939da6f22439196081c38f3c9c9d0fd",
+  "reviewed_run_id": "r-20261202T010408728673-icm-west-probe-geometry-audit",
+  "scores": {
+    "durability": 17,
+    "evidence": 19,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T03:54:51.536394+00:00",
+  "total": 112,
+  "verdicts": {
+    "call_sites": "none: the two new modules are reached only through their own __main__, and no runtime code imports them.",
+    "diff": "Read the gained commits d806730c..8255f709d commit by commit: ab7261b18 derives the rulings and records the plate coupling with shared helpers, c9c6846bf lifts the figure floor and clears the panel furniture, 3b9c47527 takes the array-shift magnitude, 765cfcf95 adds the stored-record contract test, and 8255f709d regenerates the fragment and receipt; each repairs a prior finding and lands inside scope.",
+    "done_when": "The brief's five measurements are in receipt.json (probes, geometry_sources, coil_loading, timing/eddy, conclusion) and the audit's SUMMARY/CONVENTION/DIVERTOR/EDDY lines replay at EXIT=0 in logs/repair-gate.log; the repair round adds scripts/west_measurement_validation/test_geometry_audit.py, which I re-ran at the committed head (9 passed).",
+    "goal": "The node's goal is to decide whether the WEST 57410 probe misfit is a geometry error; geometry_audit.py:100-190 measures each probe's minimum-norm shift and geometry_figure.py draws them, and receipt.json's conclusion (geometry_audit.py:803-858) rules probe and divertor geometry out on measured inputs rather than literals.",
+    "manifest": "Read at status complete; it names the repair commits ab7261b18..8255f709d, records the after arm as 9 passed at the same head and a two-control negative log, and states the derived-ruling checkpoint (55 probes, median shift 127.1 mm, geometry ruled out).",
+    "write_paths": "All six paths in the delivered diff -- scripts/west_measurement_validation/geometry_audit.py, geometry_figure.py, test_geometry_audit.py, docs/evidence/fragments/iron-core-magnetisation/icm-west-probe-geometry-audit.html, and the figure SVG and receipt.json -- sit inside the three declared write paths; git diff --name-only 378a2d86..8255f709d lists no curated datum, machine description or solver file."
+  }
+}

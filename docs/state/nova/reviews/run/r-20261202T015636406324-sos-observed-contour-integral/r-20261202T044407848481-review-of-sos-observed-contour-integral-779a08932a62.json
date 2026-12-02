@@ -3,6 +3,14 @@
   "added_failure_ids": [],
   "completed_at": "2026-12-02T04:57:54.529Z",
   "dispatched_at": "2026-12-02T04:46:05Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-02T05:06:10.271031+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261202T015636406324-sos-observed-contour-integral"
+    }
+  },
   "findings": [
     {
       "file": "benchmarks/shafranov_contour_receipt.py",

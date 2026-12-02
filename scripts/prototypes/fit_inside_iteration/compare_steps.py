@@ -165,9 +165,9 @@ def main():
             if name == "iter-stored" and label == "reverted":
                 continue
             cls = (
-                FluxIterationFit
-                if label == "default"
-                else _reference(os.environ["FIT_REFERENCE_SOURCE"])
+                _reference(os.environ["FIT_REFERENCE_SOURCE"])
+                if label == "reverted"
+                else FluxIterationFit
             )
             measure(case, cls, args, label, arms.get(label))
     return 0

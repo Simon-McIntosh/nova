@@ -304,6 +304,18 @@
   and shows the contract test turning red on it (one failure,
   <code>probes_are_identical_to_the_archive</code>, exit 1), so the gate that
   guards the inputs this measurement reads is live rather than vacuous.</p>
+<p><strong>The guard on the decomposition.</strong>
+  <code>scripts/west_measurement_validation/test_residual_history.py</code>
+  exercises the module rather than the prose: a target that is exactly a
+  combination of the current waveforms must land in the structure block, a
+  derivative target in the eddy block, and an offset-plus-drift target must
+  vanish once the pre-pulse terms are subtracted; the quiet picker is checked
+  on a synthetic window with a known quiet stretch. Its contract test reads
+  <code>residual-history-contract.json</code>, the committed per-probe shares
+  and pre-pulse bounds distilled from the receipt, and recomputes the summary
+  from them. The gate is red on a reverted calibration refactor and on a
+  damaged contract record, so a regression in the decomposition fails here
+  rather than being found by a reader comparing prose.</p>
 <p>The evidence root this node was briefed to write to,
   <code>~/.cache/nova-icm-west-history</code>, is mounted read-only inside the
   worker's write fence, as is <code>/work</code>, so the receipt was written

@@ -1,0 +1,73 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's own baseline_suite and after_suite logs: baseline_suite-1796201908365283296.log at dd5fc5b21 records '2 failed, 61 passed in 121.84s' and after_suite-1796202079186852534.log at 500bac889 records '2 failed, 61 passed in 124.35s', both naming tests/test_fixed_point.py::test_newton_reports_active_set_exhaustion_with_live_receipts and ::test_real_operator_request_calls_inline_unless_they_share_a_scan, so the set difference is empty (0).",
+  "call_site_count": 5,
+  "call_sites": [
+    "scripts/prototypes/fit_inside_iteration/run.py:234",
+    "scripts/prototypes/fit_inside_iteration/run.py:358",
+    "scripts/prototypes/fit_inside_iteration/compare_steps.py:170",
+    "scripts/prototypes/stored_case_build/run.py:80",
+    "scripts/prototypes/drifting_sensor_sequences/probe_rows/iteration.py:167"
+  ],
+  "completed_at": "2026-12-02T09:08:53.022Z",
+  "dispatched_at": "2026-12-02T09:08:37Z",
+  "evidence_note": "the two commits gained since the e617197f review are record text only; the landed product code is unchanged from the previously reviewed head.",
+  "findings": [
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T044449387789-solovev-step-cap/manifest.md",
+      "line": "12",
+      "severity": "non-blocking",
+      "text": "the landing and artifacts lines (manifest.md:12 and :21) still quote the pre-repair wall-excluding-first values 178.3/406.9/189.3 s and steady 6.10/5.38/5.92 s that 500bac889 replaced with 170.7/258.3/216.7 s and 6.10/5.38/6.77 s, so the plan comment promoted from this manifest will carry numbers the corrected record no longer supports."
+    },
+    {
+      "file": "docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html",
+      "line": "48",
+      "severity": "non-blocking",
+      "text": "the column headed 'Total fit wall [s]' carries wall_last from the trace (Solov'ev default 178.3, TCV default 406.9) while the cited receipt's wall_seconds is 179.86 and 408.55, a 1.5-4.1 s gap the :63 paragraph defines but the header does not, so a reader reconciling the table against the JSON wall_seconds finds a mismatch."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "the gained commits reach no runtime code; the reviewed code change is reached from five production scripts verified at the head (fit_inside_iteration/run.py:234 and :358, compare_steps.py:170, stored_case_build/run.py:80, drifting_sensor_sequences/probe_rows/iteration.py:167).",
+    "diff": "read the nine-path run diff dd5fc5b..743e6608 for context and the gained commits e617197f..743e6608 in detail; 500bac889 rewrites the arm table and paragraph from the cumulative traces and 743e6608 repoints the suite receipts, both record text only.",
+    "done_when": "read node.json's three clauses and checked each: clause (1) counts 29/49/33/1/1 in arms/out/*/*-default.json against 61/83/39/1/1 reverted, clause (2) wall columns reconcile with every cited trace and the stored-ITER terminal state is at :60, clause (3) is negative-control.log (3 failed, 60 passed, EXIT=1).",
+    "goal": "the source node's goal is Solov'ev at most 39 passes with TCV and MAST-U no more than 83 and 39 and the MAST and ITER known states at one pass; the gained commits 500bac889 and 743e6608 change only the record at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:45-72, correcting the wall table and suite receipts that serve that measure.",
+    "manifest": "read the reviewed manifest; status complete, scoped gate '2 failed, 61 passed in 125.55s', baseline and after '2 failed, 61 passed' with the same two test_fixed_point.py ids, but landing :12 and artifacts :21 still carry the pre-repair wall-excluding-first values.",
+    "write_paths": "the declared paths cover nova/equilibrium/{flux_iteration,fixed_point}.py, tests/test_{flux_iteration,fixed_point}.py, scripts/prototypes/fit_inside_iteration/, the two evidence fragments and their figure trees; both gained commits touch only docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html."
+  },
+  "justifications": {
+    "durability": "the delta adds no assertion, so nothing reddens if the table reverts to cumulative walls; the behavioural guard remains tests/test_flux_iteration.py:565, whose reversion is shown by negative-control.log.",
+    "evidence": "all ten arm rows and the solo MAST-U figures reconcile with the receipts through the formula at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:63, and the suite numbers match baseline_suite-1796201908365283296.log and after_suite-1796202079186852534.log, but the manifest still reports the superseded column.",
+    "fit": "the repaired header at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:48 and the formulas at :63 now agree with the surrounding record idiom, and no name is forbidden.",
+    "goal_fidelity": "the gained commits repair exactly the blocking column at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:48-60, whose values I recomputed from arms/out/*/*.json.",
+    "reuse": "the delta adds no definition; it recomputes columns from the existing arms/out and mastu-solo receipts and edits the existing record, so no capability is duplicated.",
+    "scope_discipline": "git show --stat of 500bac889 and 743e6608 reports only docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html, inside the declared write paths."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the source node's goal (node.json and brief.md) is Solov'ev at most 39 passes with TCV and MAST-U no more than 83 and 39 and the MAST and ITER known states at one pass; the gained commits 500bac889 and 743e6608 change only the record at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:45-72, correcting the wall table and suite receipts that serve that measure.\nVERDICT done_when: read node.json's three clauses and checked each: clause (1)'s counts 29/49/33/1/1 in arms/out/{solovev,tcv,mastu,mast,iter}/*-default.json against 61/83/39/1/1 reverted, clause (2)'s wall columns now reconcile with every cited trace (e.g. TCV default 406.93-148.63=258.30 s) and the stored-ITER terminal state is at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:60, and clause (3) is negative-control.log (3 failed, 60 passed, assert (30 * 2) < 30, EXIT=1).\nVERDICT write_paths: the declared paths name nova/equilibrium/{flux_iteration,fixed_point}.py, tests/test_{flux_iteration,fixed_point}.py, scripts/prototypes/fit_inside_iteration/, the two evidence fragments and their figure trees; both gained commits touch only docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html, inside them.\nVERDICT manifest: read the reviewed manifest; status complete, scoped gate '2 failed, 61 passed in 125.55s', baseline and after '2 failed, 61 passed' with the same two test_fixed_point.py ids, but its landing and artifacts lines still carry the pre-repair wall-excluding-first values at manifest.md:12 and :21.\nVERDICT diff: read the nine-path run diff dd5fc5b..743e6608 for context and the gained commits e617197f..743e6608 in detail; 500bac889 rewrites the arm table and its paragraph from the cumulative traces (15 insertions/15 deletions) and 743e6608 repoints the suite receipts (1/1), both record text only with no code or test change.\nCALL_SITES: scripts/prototypes/fit_inside_iteration/run.py:234, scripts/prototypes/fit_inside_iteration/run.py:358, scripts/prototypes/fit_inside_iteration/compare_steps.py:170, scripts/prototypes/stored_case_build/run.py:80, scripts/prototypes/drifting_sensor_sequences/probe_rows/iteration.py:167\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: the gained commits repair exactly the blocking column at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:48-60, whose values I recomputed from arms/out/*/*.json.\nSCORE evidence: 18\nJUSTIFICATION evidence: all ten arm rows and the solo MAST-U figures reconcile with the receipts through the formula stated at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:63 (e.g. Solov'ev reverted 380.21-6.31=373.90 s), and the suite numbers match baseline_suite-1796201908365283296.log and after_suite-1796202079186852534.log, but the reviewed manifest still reports the superseded column.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git show --stat of 500bac889 and 743e6608 reports only docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html, inside the declared write paths.\nSCORE durability: 14\nJUSTIFICATION durability: the delta adds no assertion, so nothing reddens if the table reverts to cumulative walls; the behavioural guard remains tests/test_flux_iteration.py:565, whose reversion is shown by negative-control.log.\nSCORE fit: 19\nJUSTIFICATION fit: the repaired header at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:48 and the formulas at :63 now agree with the surrounding record idiom, and no name is forbidden.\nSCORE reuse: 20\nJUSTIFICATION reuse: the delta adds no definition; it recomputes columns from the existing arms/out and mastu-solo receipts and edits the existing record, so no capability is duplicated (search over nova/equilibrium and scripts/prototypes found no second wall-table mechanism).\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T044449387789-solovev-step-cap/manifest.md:12 non-blocking: the landing and artifacts lines (manifest.md:12 and :21) still quote the pre-repair wall-excluding-first values 178.3/406.9/189.3 and steady 6.10/5.38/5.92 s that 500bac889 replaced with 170.7/258.3/216.7 s and 6.10/5.38/6.77 s, so the plan comment promoted from this manifest will carry numbers the corrected record no longer supports.\nFINDING docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:48 non-blocking: the column headed 'Total fit wall [s]' carries wall_last from the trace (Solov'ev default 178.3, TCV default 406.9) while the cited receipt's wall_seconds is 179.86 and 408.55, a 1.5-4.1 s gap the :63 paragraph defines but the header does not, so a reader reconciling the table against the JSON wall_seconds finds a mismatch.\n",
+  "review_node": "review-of-solovev-step-cap-743e6608db07",
+  "review_run_id": "r-20261202T090807388296-review-of-solovev-step-cap-743e6608db07",
+  "reviewed_base_sha": "e617197f5271df9e881e60be40578597ae6768ed",
+  "reviewed_head_sha": "743e6608db076533574f8799ce5fff32b2c03033",
+  "reviewed_run_id": "r-20261202T044449387789-solovev-step-cap",
+  "reviewer": {
+    "backend": "local",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261202T090807388296-review-of-solovev-step-cap-743e6608db07"
+  },
+  "scores": {
+    "durability": 14,
+    "evidence": 18,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T09:25:07.128856+00:00",
+  "total": 110
+}

@@ -1,0 +1,80 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T08:48:53.407Z",
+  "dispatched_at": "2026-12-02T08:38:27Z",
+  "figures": [
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-mastu.svg",
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-solovev.svg",
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-tcv.svg"
+  ],
+  "findings": [
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-mastu.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The panel occupies 204 of 1399 pixels of canvas width (14.6 per cent) and 79 per cent of its height, and only 2.7 per cent of the canvas carries ink, so roughly 85 per cent of the width is blank margin. At the evidence fragment's column width the contour bundle renders about 130 pixels wide, so the nested surfaces are legible but small; a canvas closer to the panel's own tall aspect would spend the space on the data instead."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-tcv.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The panel occupies 196 of 1399 pixels of canvas width (14.0 per cent) and 79 per cent of its height, with 3.2 per cent of the canvas inked, so about 86 per cent of the width is blank. The comparison is readable, but the contour detail is compressed into a narrow strip of a canvas sized for a wide figure."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-solovev.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The panel occupies 318 of 1399 pixels of canvas width (22.7 per cent) and 79 per cent of its height, with 6.3 per cent of the canvas inked; about three quarters of the width is blank margin. The panel is the widest of the three and still leaves the contours small relative to the canvas."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-mastu.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The legend names the two series 'imas-efit' and 'nova' while the figcaption describes the same sets as 'stored' and 'fitted' ('stored contours and nulls are grey; fitted contours and nulls are blue'). A reader must infer that imas-efit is the stored reference and nova the fit before the caption can be applied to the picture."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-tcv.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The legend names the series 'imas-efit' and 'nova' while the figcaption calls the same two sets 'stored' and 'fitted', so the colour-to-role mapping the caption relies on is never stated in the figure. One vocabulary across the figure set would remove the translation step; the Solov'ev panel already uses role names ('generating', 'recovered')."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-mastu.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Two null crosses are drawn - a filled grey cross in the upper lobe and a filled blue cross near the lower lobe - but the legend explains only the axis triangle, and the figcaption says only that both null sets are drawn. A reader cannot tell whether each code admits one null at a different site or whether one member of each set is missing, and cannot check the null agreement the comparison is for."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-solovev.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "No contour level value is stated on any of the three panels and the panels carry no axis or scale, so a reader cannot attach a flux value to any drawn level nor judge the contour spacing quantitatively. The levels are shared between the two series, which is what makes the overlay meaningful, but that fact is not visible in the figure."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-solovev.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The contours render as visibly polygonal loops with straight segments and sharp vertices rather than smooth ellipses, most obvious on the outermost surfaces. The generating/recovered offset is still readable, but the kinks can be mistaken for structure in the field rather than for the resolution the levels were traced at."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261202T083647861502-review-of-solovev-step-cap-e617197f5271-figure",
+  "reviewed_base_sha": "dd5fc5b21bd7cfcae1550a0256510b1123a5a48d",
+  "reviewed_head_sha": "e617197f5271df9e881e60be40578597ae6768ed",
+  "reviewed_run_id": "r-20261202T044449387789-solovev-step-cap",
+  "reviewer_note": "Read-only figure review. All three attached PNGs were opened and judged from their rendered pixels, with measured pixel statistics taken from the same files; no SVG, no other image and no repository file was opened, and nothing was edited. PNG-to-figure mapping: image-1 carries the generating/recovered legend and is released-solovev.svg; image-0 is the distinctively shaped MAST-U vessel with a null in each lobe and is released-mastu.svg; image-2 is the tall narrow TCV vessel and is released-tcv.svg. The three figure blobs are byte-identical between the previously reviewed head fab16942 and this head, whose only change in the figure paths is prose in the evidence fragment. No blocking finding: nothing is clipped, no labels overlap, and all data are visible.",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass on all three: the legend text is near-black on white, the blue subject contour measures 5.3:1 against white and the mid-grey reference contour 3.05:1, so both clear their background.",
+    "data_ink": "pass on all three: unfilled contour lines carry nearly all the ink (blue #3366cc and grey #929292 on white), and the only other marks are the thin black vessel outline, the magnetic-axis triangle and one null cross per series. No filled contour, colour map or shading anywhere.",
+    "decoration": "pass on all three: white background, no gradient, no background fill, no frame, no gridlines and no axis furniture; the poloidal panels are drawn with the axis off.",
+    "label_collision": "pass on all three: the only text is the frameless figure-level legend above the panel; no text is clipped by the canvas, no label overlaps another, and no label sits over the data.",
+    "legibility": "pass on all three rendered panels (released-mastu, released-solovev, released-tcv): the nested shared-level contours read at a glance and the two series separate by colour, a mid-grey reference under a blue subject. The panels are small on their canvas (14 to 23 per cent of the width), which is recorded as a non-blocking finding rather than a failure to read.",
+    "table_form": "pass on all three: each image is a poloidal scalar field on a machine cross-section, a spatial relationship that no table could carry."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T08:49:04.801299+00:00",
+  "total": null
+}

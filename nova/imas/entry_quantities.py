@@ -189,6 +189,73 @@ def read_turn_uncertainty(element: Any) -> Uncertainty | None:
     return Uncertainty(lower=value - lower, upper=value + upper, unit="turn")
 
 
+@dataclass(frozen=True)
+class CoilTurns:
+    """One conductor's signed turn count and the interval it is supported to.
+
+    The count is ``None`` where the entry carries the dictionary's empty value,
+    because a conductor whose count no source fixed has no conductor current to
+    serve, and that interval-free statement is different from a count of zero.
+    """
+
+    turns: float | None
+    interval: Uncertainty | None
+
+    def validate(self) -> None:
+        """Reject an interval that does not contain its own count."""
+
+        if self.turns is None:
+            if self.interval is not None:
+                raise ValueError("a turn count that is absent cannot carry an interval")
+            return
+        if self.interval is not None and not (
+            self.interval.lower <= self.turns <= self.interval.upper
+        ):
+            raise ValueError(
+                f"turn interval [{self.interval.lower}, {self.interval.upper}] does "
+                f"not contain its own count {self.turns}"
+            )
+
+
+def read_coil_turns(pf_active: Any) -> dict[str, CoilTurns] | None:
+    """Return each conductor's signed turn count and interval from one entry.
+
+    A coil's elements state one count, so an entry whose elements disagree cannot
+    say what its own turn count is and is refused rather than resolved by
+    choosing one.  A coil whose elements carry the dictionary's empty value has no
+    count, and returns ``None`` for it.
+    """
+
+    rows: dict[str, CoilTurns] = {}
+    for coil in pf_active.coil:
+        name = str(coil.name)
+        values = {float(element.turns_with_sign) for element in coil.element}
+        present = {value for value in values if not _absent_float(value)}
+        if len(present) > 1:
+            raise ValueError(
+                f"coil {name!r} carries {len(present)} different turn counts across "
+                "its elements, so it does not state one"
+            )
+        turns = next(iter(present)) if present else None
+        intervals = {
+            interval
+            for element in coil.element
+            if (interval := read_turn_uncertainty(element)) is not None
+        }
+        if len(intervals) > 1:
+            raise ValueError(
+                f"coil {name!r} carries {len(intervals)} different turn intervals "
+                "across its elements, so it does not state one"
+            )
+        row = CoilTurns(
+            turns=turns,
+            interval=next(iter(intervals)) if intervals else None,
+        )
+        row.validate()
+        rows[name] = row
+    return rows or None
+
+
 def read_turn_uncertainties(pf_active: Any) -> dict[str, Uncertainty] | None:
     """Return every conductor's turn-count interval, or ``None`` when absent.
 

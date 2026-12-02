@@ -91,7 +91,8 @@ from nova.imas.mast_block_scale import (
     bracket_probe,
     pinning_summary,
 )
-from nova.imas.mast_channel_drive import channel_drives
+from nova.imas.channel_drive import channel_drives
+from nova.imas.mast_geometry import authored_coil_turns
 from nova.imas.mast_error_field_screen import (
     ChannelCoupling,
     ErrorFieldScreen,
@@ -171,11 +172,12 @@ def build_model() -> tuple[ResponseModel, dict[str, float]]:
 
     selection = MachineGeometryRegistry.default().select(REGISTRY_SHOT)
     geometry = selection.configuration.geometry
+    turns = authored_coil_turns(selection)
     probes = geometry["magnetics"]["poloidal_probes"]
     model = ResponseModel.build(geometry, probes, probe_channels(probes))
     weights = {
         row.conductor: float(row.ampere_turns_per_ampere)
-        for row in channel_drives(geometry).drives
+        for row in channel_drives(geometry, turns).drives
         if row.channel.endswith(
             ("feed_current", "sol_current", "p6l_current", "p6u_current")
         )

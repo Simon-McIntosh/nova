@@ -22,18 +22,27 @@ from nova.imas.machine_drive import (
     DriveMap,
 )
 from nova.imas.machine_evidence import EvidenceLedger, FieldEvidence, Uncertainty
-from nova.imas.mast_channel_drive import (
+from nova.imas.channel_drive import (
     AMPERE_TURN_CHANNEL_WEIGHT,
     CASE_TURNS,
-    MEASURED_AMPERE_TURN_RATIOS,
     case_plate_channels,
     channel_drives,
     circuit_connections,
     electrical_records,
+    measured_ampere_turn_ratios,
     undriven_case_sets,
 )
+from nova.imas.entry_quantities import read_coil_turns
 from nova.imas.mast_fitted_parameters import VACUUM_FITTED_TURNS, fitted_turns
-from nova.imas.mast_geometry import REPRESENTATIVE_SHOT
+from nova.imas.mast_geometry import (
+    REPRESENTATIVE_SHOT,
+    authored_coil_turns,
+    publish_refined_artifact,
+)
+from nova.imas.mast_solve_input_ids import (
+    open_verified_description,
+    write_and_reopen,
+)
 from nova.imas.mast_passive_response import case_grouping
 from nova.imas.mast_seed_parameters import CIRCUIT_RELATIONS
 from nova.imas.mast_vacuum_cohort import (
@@ -58,18 +67,26 @@ def geometry():
 
 
 @pytest.fixture(scope="module")
-def drives(geometry):
-    """Return the published drive map."""
+def turns():
+    """Return the turn counts as the entry carries them, read back from it."""
 
-    return channel_drives(geometry)
+    selection = MachineGeometryRegistry.default().select(REPRESENTATIVE_SHOT)
+    return authored_coil_turns(selection)
 
 
 @pytest.fixture(scope="module")
-def ledger(geometry):
+def drives(geometry, turns):
+    """Return the published drive map."""
+
+    return channel_drives(geometry, turns)
+
+
+@pytest.fixture(scope="module")
+def ledger(geometry, turns):
     """Return the electrical records as a validated ledger."""
 
     return EvidenceLedger.create(
-        electrical_records(geometry, first_shot=FIRST_SHOT, last_shot=LAST_SHOT)
+        electrical_records(geometry, turns, first_shot=FIRST_SHOT, last_shot=LAST_SHOT)
     )
 
 
@@ -130,11 +147,12 @@ def test_a_conductor_channel_drives_the_authored_turn_count(drives):
         assert drive.ampere_turns_per_ampere == pytest.approx(row.turns)
 
 
-def test_the_two_channel_weights_of_one_coil_differ_by_the_archive_ratio(drives):
+def test_the_two_channel_weights_of_one_coil_differ_by_the_archive_ratio(drives, turns):
     """Both routes carry the same physics, so their weights differ by that ratio."""
 
+    ratios = measured_ampere_turn_ratios(turns)
     for family, (ampere_turn_channel, feed_channel) in DERIVED_TURN_CHANNELS.items():
-        ratio = MEASURED_AMPERE_TURN_RATIOS[family]
+        ratio = ratios[family]
         product = _drive(drives, ampere_turn_channel).ampere_turns_per_ampere
         conductor = _drive(drives, feed_channel).ampere_turns_per_ampere
         assert conductor / product == pytest.approx(ratio, rel=0.06)
@@ -240,7 +258,25 @@ def test_the_records_stay_inside_the_machines_the_sources_describe(ledger):
             assert record.source.machine in {"mast", "mast-and-mast-u"}
 
 
-def test_the_channel_ratio_and_the_turn_count_stay_one_number():
+def test_the_entry_states_the_turn_count_and_interval_the_cohort_fitted(turns):
+    """The count the drive map reads from the entry is the one the cohort fitted.
+
+    Reading it back from the description is what makes the drive map the entry's
+    statement rather than a second copy: a count or interval that disagreed would
+    mean the entry and the map had drifted apart while both looked authoritative.
+    """
+
+    for row in VACUUM_FITTED_TURNS:
+        recorded = turns[row.family]
+        if not row.identified:
+            assert recorded.turns is None
+            assert recorded.interval is None
+            continue
+        assert recorded.turns == row.turns
+        assert recorded.interval == row.interval
+
+
+def test_the_channel_ratio_and_the_turn_count_stay_one_number(turns):
     """The ratio a channel carries and the count a coil has are the same integer.
 
     They are two readings of one measurement, so writing them down separately
@@ -250,9 +286,10 @@ def test_the_channel_ratio_and_the_turn_count_stay_one_number():
     recorded = {
         row.family: row.published_turns for row in VACUUM_FITTED_TURNS if row.published
     }
-    assert len(recorded) == len(MEASURED_AMPERE_TURN_RATIOS)
-    for family, turns in recorded.items():
-        assert MEASURED_AMPERE_TURN_RATIOS[family] == float(turns)
+    ratios = measured_ampere_turn_ratios(turns)
+    assert len(recorded) == len(ratios)
+    for family, count in recorded.items():
+        assert ratios[family] == float(count)
 
 
 def test_a_drive_map_round_trips_through_canonical_json(drives):
@@ -343,6 +380,55 @@ def test_a_fitted_weight_must_bound_itself():
                 )
             ]
         )
+
+
+def test_a_perturbed_turn_count_changes_the_drive_weight(tmp_path):
+    """A turn count edited in the entry moves the weight the drive map publishes.
+
+    The drive map reads its counts from the description, so a count the entry
+    states differently must reach the weight.  This perturbs one coil's count in
+    a written entry, reopens it through the generic reader and requires the
+    feed-channel weight to move by the same amount -- the instrument that shows
+    the identity comparison would fail if the entry's count were wrong.
+    """
+
+    family = "p4_lower"
+    channel = DERIVED_TURN_CHANNELS[family][1]
+
+    artifact = publish_refined_artifact(tmp_path / "refined")
+    description = open_verified_description(artifact)
+    selection = MachineGeometryRegistry.default().select(REPRESENTATIVE_SHOT)
+    geometry = selection.configuration.geometry
+    base_turns = read_coil_turns(description.ids["pf_active"])
+    base_weight = (
+        channel_drives(geometry, base_turns)
+        .for_channel(channel)
+        .ampere_turns_per_ampere
+    )
+
+    for coil in description.ids["pf_active"].coil:
+        if str(coil.name) != family:
+            continue
+        for element in coil.element:
+            element.turns_with_sign = float(element.turns_with_sign) + 1.0
+            element.turns_with_sign_error_upper = (
+                float(element.turns_with_sign_error_upper) + 1.0
+            )
+    reopened = write_and_reopen(
+        description.ids,
+        tmp_path / "perturbed",
+        dd_version=description.dd_version,
+    )
+    perturbed_turns = read_coil_turns(reopened["pf_active"])
+    perturbed_weight = (
+        channel_drives(geometry, perturbed_turns)
+        .for_channel(channel)
+        .ampere_turns_per_ampere
+    )
+
+    assert perturbed_turns[family].turns == base_turns[family].turns + 1.0
+    assert perturbed_weight == pytest.approx(base_weight + 1.0)
+    assert perturbed_weight != base_weight
 
 
 def test_a_campaigns_channel_set_selects_its_own_drives(drives):

@@ -27,7 +27,11 @@ from nova.catalog.mast_geometry import (
     MachineGeometryRegistry,
 )
 from nova.imas.dataset import open_db_entry
-from nova.imas.entry_quantities import write_turn_uncertainty
+from nova.imas.entry_quantities import (
+    CoilTurns,
+    read_coil_turns,
+    write_turn_uncertainty,
+)
 from nova.imas.machine import GeomData, MachineGeometryReader
 from nova.imas.machine_artifact import (
     ArtifactShotRange,
@@ -37,13 +41,14 @@ from nova.imas.machine_artifact import (
 )
 from nova.imas.machine_drive import DriveMap
 from nova.imas.machine_evidence import EvidenceLedger, FieldEvidence, Uncertainty
-from nova.imas.mast_channel_drive import (
+from nova.imas.channel_drive import (
     channel_drives,
     circuit_connections,
     electrical_records,
 )
 from nova.imas.mast_fitted_parameters import (
     RADIAL_PROBE_FAMILY,
+    authored_turn_support,
     authored_turn_uncertainties,
     authored_turns,
     refined_evidence,
@@ -517,6 +522,7 @@ def author_refined_ids(
     )
     if unset:
         gaps = (*gaps, f"turns are not sourced for {', '.join(unset)}")
+    turns = read_coil_turns(pf_active) or {}
     bundle = RefinedIdsBundle(
         selection=selection,
         ids={
@@ -539,17 +545,34 @@ def author_refined_ids(
                 ),
                 *electrical_records(
                     geometry,
+                    turns,
                     first_shot=first_shot,
                     last_shot=last_shot,
+                    support=authored_turn_support(),
                 ),
             )
         ),
-        drives=channel_drives(geometry),
+        drives=channel_drives(geometry, turns),
         authoring_gaps=tuple(sorted(gaps)),
         unset_turns=unset,
     )
     bundle.validate()
     return bundle
+
+
+def authored_coil_turns(selection: GeometrySelection) -> dict[str, CoilTurns]:
+    """Return the turn counts an authored entry carries, read back from the entry.
+
+    A consumer that needs a turn count and holds no entry yet still reads one
+    through the entry's own reader: the count is written into a description IDS
+    and read back from it, so the drive map a script builds is the one the
+    published entry states rather than a second copy of the cohort's numbers.
+    """
+
+    factory = imas.IDSFactory(version=DD_VERSION)
+    pf_active = _author_pf_active(factory, selection.configuration.geometry)
+    _author_fitted_turns(pf_active, authored_turns(), authored_turn_uncertainties())
+    return read_coil_turns(pf_active) or {}
 
 
 def publish_refined_artifact(

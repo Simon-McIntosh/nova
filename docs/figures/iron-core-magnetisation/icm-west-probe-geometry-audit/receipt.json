@@ -1,0 +1,1669 @@
+{
+  "revision": "3b9c47527588fe1184b2641a851f104f71ad8bb2",
+  "module": "scripts/west_measurement_validation/geometry_audit.py",
+  "cwd": ".",
+  "command": "python -m scripts.west_measurement_validation.geometry_audit --output docs/figures/iron-core-magnetisation/icm-west-probe-geometry-audit --figure docs/figures/iron-core-magnetisation/icm-west-probe-geometry-audit/icm-west-probe-geometry-audit.svg",
+  "phase": "complete",
+  "time_s": 32.000663,
+  "plasma_current_A": -0.0,
+  "probe_count": 55,
+  "probes": [
+    {
+      "name": "WEST_BPOL_001",
+      "radius": 3.3750998973846436,
+      "height": 0.08158300071954727,
+      "poloidal_angle_deg": 354.7519998550415,
+      "measured_mT": 0.7379956514341757,
+      "model_mT": -0.08037859165417258,
+      "residual_mT": -0.8183742430883483,
+      "gradient_r_T_m": -0.0031388015144858273,
+      "gradient_z_T_m": -0.00907557142397074,
+      "gradient_T_m": 0.009603024087178622,
+      "gradient_angle_T_rad": 0.017122657727107474,
+      "shift_mm": 85.22047176586719,
+      "shift_r_mm": -27.854782349347353,
+      "shift_z_mm": -80.53967909215588,
+      "rotation_deg": 2.7384411309550045,
+      "distance_to_divertor_m": 1.3729537294063447
+    },
+    {
+      "name": "WEST_BPOL_002",
+      "radius": 3.3601999282836914,
+      "height": 0.18363000452518463,
+      "poloidal_angle_deg": 348.1190996170044,
+      "measured_mT": -0.43359796472941525,
+      "model_mT": -2.8945823469269487,
+      "residual_mT": -2.4609843821975335,
+      "gradient_r_T_m": 0.0005686970472875644,
+      "gradient_z_T_m": -0.007239050283797555,
+      "gradient_T_m": 0.0072613542361561634,
+      "gradient_angle_T_rad": 0.017169282313552733,
+      "shift_mm": 338.9153458377853,
+      "shift_r_mm": 26.543279695499375,
+      "shift_z_mm": -337.8743345496253,
+      "rotation_deg": 8.212574991339396,
+      "distance_to_divertor_m": 1.3064382843921853
+    },
+    {
+      "name": "WEST_BPOL_003",
+      "radius": 3.3331000804901123,
+      "height": 0.2820799946784973,
+      "poloidal_angle_deg": 341.5909004211426,
+      "measured_mT": -0.9134891115536448,
+      "model_mT": -5.490020726790476,
+      "residual_mT": -4.576531615236831,
+      "gradient_r_T_m": 0.004214572756648747,
+      "gradient_z_T_m": -0.004768535590907608,
+      "gradient_T_m": 0.006364083217780735,
+      "gradient_angle_T_rad": 0.01660684405602984,
+      "shift_mm": 719.1187573491136,
+      "shift_r_mm": 476.2317241627082,
+      "shift_z_mm": -538.8275531859406,
+      "rotation_deg": 15.789631399955914,
+      "distance_to_divertor_m": 1.235628804225856
+    },
+    {
+      "name": "WEST_BPOL_004",
+      "radius": 3.295300006866455,
+      "height": 0.3779599964618683,
+      "poloidal_angle_deg": 334.9881992340088,
+      "measured_mT": 0.07453003490809351,
+      "model_mT": -7.883402423358018,
+      "residual_mT": -7.957932458266112,
+      "gradient_r_T_m": 0.007780627255571902,
+      "gradient_z_T_m": -0.0016472936261446858,
+      "gradient_T_m": 0.00795309605002261,
+      "gradient_angle_T_rad": 0.015385551714446685,
+      "shift_mm": 1000.6081164131652,
+      "shift_r_mm": 978.9091862770351,
+      "shift_z_mm": -207.25203896303515,
+      "rotation_deg": 29.635332679079948,
+      "distance_to_divertor_m": 1.1606443225600616
+    },
+    {
+      "name": "WEST_BPOL_005",
+      "radius": 3.2465999126434326,
+      "height": 0.4678199887275696,
+      "poloidal_angle_deg": 328.5111999511719,
+      "measured_mT": -2.5774653113330714,
+      "model_mT": -9.981105439236256,
+      "residual_mT": -7.403640127903184,
+      "gradient_r_T_m": 0.011139572924831996,
+      "gradient_z_T_m": 0.0019300221480228127,
+      "gradient_T_m": 0.011305532735767416,
+      "gradient_angle_T_rad": 0.013531971459200804,
+      "shift_mm": 654.8687532857448,
+      "shift_r_mm": 645.2555933380514,
+      "shift_z_mm": 111.79581072645321,
+      "rotation_deg": 31.34778503202685,
+      "distance_to_divertor_m": 1.0820481325986513
+    },
+    {
+      "name": "WEST_BPOL_006",
+      "radius": 3.188199996948242,
+      "height": 0.552590012550354,
+      "poloidal_angle_deg": 321.9626007080078,
+      "measured_mT": -3.696198817124241,
+      "model_mT": -11.801339015690724,
+      "residual_mT": -8.105140198566483,
+      "gradient_r_T_m": 0.0141591673184574,
+      "gradient_z_T_m": 0.006007803018073625,
+      "gradient_T_m": 0.01538101805005269,
+      "gradient_angle_T_rad": 0.010998917196259759,
+      "shift_mm": 526.9573296247914,
+      "shift_r_mm": 485.0964335107435,
+      "shift_z_mm": 205.82875756426247,
+      "rotation_deg": 42.22145848116794,
+      "distance_to_divertor_m": 0.9998394176293954
+    },
+    {
+      "name": "WEST_BPOL_007",
+      "radius": 3.1303000450134277,
+      "height": 0.6191700100898743,
+      "poloidal_angle_deg": 316.4382019042969,
+      "measured_mT": -6.578853704922949,
+      "model_mT": -13.101356567577534,
+      "residual_mT": -6.522502862654586,
+      "gradient_r_T_m": 0.01636035613330946,
+      "gradient_z_T_m": 0.009796146872490148,
+      "gradient_T_m": 0.019068973395443053,
+      "gradient_angle_T_rad": 0.008332709579544993,
+      "shift_mm": 342.04792924055783,
+      "shift_r_mm": 293.46236008561704,
+      "shift_z_mm": 175.717469566157,
+      "rotation_deg": 44.848783258867876,
+      "distance_to_divertor_m": 0.9264543774271394
+    },
+    {
+      "name": "WEST_BPOL_008",
+      "radius": 3.0445001125335693,
+      "height": 0.6987800002098083,
+      "poloidal_angle_deg": 309.0728988647461,
+      "measured_mT": -10.052818051917711,
+      "model_mT": -14.416412905687888,
+      "residual_mT": -4.363594853770178,
+      "gradient_r_T_m": 0.018423552989325388,
+      "gradient_z_T_m": 0.015380308788738237,
+      "gradient_T_m": 0.023999608396543037,
+      "gradient_angle_T_rad": 0.004073081192057155,
+      "shift_mm": 181.81941895346594,
+      "shift_r_mm": 139.57559824434637,
+      "shift_z_mm": 116.5201848750198,
+      "rotation_deg": 61.38241710319643,
+      "distance_to_divertor_m": 0.826125186364324
+    },
+    {
+      "name": "WEST_BPOL_009",
+      "radius": 2.9614999294281006,
+      "height": 0.7587000131607056,
+      "poloidal_angle_deg": 302.72119903564453,
+      "measured_mT": -15.032153576612473,
+      "model_mT": -15.12699828136074,
+      "residual_mT": -0.09484470474826687,
+      "gradient_r_T_m": 0.019312376808159823,
+      "gradient_z_T_m": 0.02085888362465642,
+      "gradient_T_m": 0.028426412437156205,
+      "gradient_angle_T_rad": -0.0002831231274234222,
+      "shift_mm": 3.3364992841761207,
+      "shift_r_mm": 2.2667556638959026,
+      "shift_z_mm": 2.4482741336508074,
+      "rotation_deg": -19.193773891572693,
+      "distance_to_divertor_m": 0.7354849452498817
+    },
+    {
+      "name": "WEST_BPOL_010",
+      "radius": 2.871999979019165,
+      "height": 0.8094800114631653,
+      "poloidal_angle_deg": 296.31719970703125,
+      "measured_mT": -18.74892775049375,
+      "model_mT": -15.343878687056078,
+      "residual_mT": 3.40504906343767,
+      "gradient_r_T_m": 0.019238225567235444,
+      "gradient_z_T_m": 0.027104520155654677,
+      "gradient_T_m": 0.0332379953644037,
+      "gradient_angle_T_rad": -0.005299223406813019,
+      "shift_mm": 102.4444773551029,
+      "shift_r_mm": -59.29509111087062,
+      "shift_z_mm": -83.54018859635009,
+      "rotation_deg": 36.815760611097424,
+      "distance_to_divertor_m": 0.6422161044278342
+    },
+    {
+      "name": "WEST_BPOL_011",
+      "radius": 2.7778000831604004,
+      "height": 0.8497200012207031,
+      "poloidal_angle_deg": 290.01419830322266,
+      "measured_mT": -24.30593410099391,
+      "model_mT": -15.009923075726737,
+      "residual_mT": 9.296011025267171,
+      "gradient_r_T_m": 0.01829322964931341,
+      "gradient_z_T_m": 0.03398810417917959,
+      "gradient_T_m": 0.03859836106232083,
+      "gradient_angle_T_rad": -0.010946591779458139,
+      "shift_mm": 240.83952710473523,
+      "shift_r_mm": -114.14300132706353,
+      "shift_z_mm": -212.07322571244694,
+      "rotation_deg": 48.65644109012854,
+      "distance_to_divertor_m": 0.5473899774855215
+    },
+    {
+      "name": "WEST_BPOL_012",
+      "radius": 2.67930006980896,
+      "height": 0.8795499801635742,
+      "poloidal_angle_deg": 283.66529846191406,
+      "measured_mT": -28.56662195881654,
+      "model_mT": -14.047600759199979,
+      "residual_mT": 14.519021199616562,
+      "gradient_r_T_m": 0.01633805050464676,
+      "gradient_z_T_m": 0.04127345361564557,
+      "gradient_T_m": 0.04438952430084416,
+      "gradient_angle_T_rad": -0.01734950513953449,
+      "shift_mm": 327.0821534652141,
+      "shift_r_mm": -120.3861682829898,
+      "shift_z_mm": -304.1215309733619,
+      "rotation_deg": 47.94826311808677,
+      "distance_to_divertor_m": 0.45055694821357684
+    },
+    {
+      "name": "WEST_BPOL_013",
+      "radius": 2.5785999298095703,
+      "height": 0.8982599973678589,
+      "poloidal_angle_deg": 277.38929748535156,
+      "measured_mT": -33.06418953525281,
+      "model_mT": -12.426552075283384,
+      "residual_mT": 20.637637459969422,
+      "gradient_r_T_m": 0.013019135983004769,
+      "gradient_z_T_m": 0.0481413256941364,
+      "gradient_T_m": 0.04987068418753534,
+      "gradient_angle_T_rad": -0.024432048239921025,
+      "shift_mm": 413.82302641694224,
+      "shift_r_mm": -108.0317693970464,
+      "shift_z_mm": -399.4729452589007,
+      "rotation_deg": 48.397478343434976,
+      "distance_to_divertor_m": 0.35297469091377887
+    },
+    {
+      "name": "WEST_BPOL_014",
+      "radius": 2.2825000286102295,
+      "height": 0.777459979057312,
+      "poloidal_angle_deg": 248.0009994506836,
+      "measured_mT": -17.836768529377878,
+      "model_mT": 1.8595495309866836,
+      "residual_mT": 19.69631806036456,
+      "gradient_r_T_m": -0.044991630289252516,
+      "gradient_z_T_m": 0.12411072885524198,
+      "gradient_T_m": 0.1320140894490591,
+      "gradient_angle_T_rad": -0.052621177534920016,
+      "shift_mm": 149.1986055622106,
+      "shift_r_mm": 50.84827331038215,
+      "shift_z_mm": -140.2664500265861,
+      "rotation_deg": 21.44604035242832,
+      "distance_to_divertor_m": 0.08118054684836415
+    },
+    {
+      "name": "WEST_BPOL_015",
+      "radius": 2.2614998817443848,
+      "height": 0.7689599990844727,
+      "poloidal_angle_deg": 248.0009994506836,
+      "measured_mT": -16.83184163994156,
+      "model_mT": 1.457442900338172,
+      "residual_mT": 18.28928454027973,
+      "gradient_r_T_m": -0.022918973023689643,
+      "gradient_z_T_m": 0.1378854003505313,
+      "gradient_T_m": 0.1397771903934505,
+      "gradient_angle_T_rad": -0.056063965841996174,
+      "shift_mm": 130.84598773804444,
+      "shift_r_mm": 21.454542438469158,
+      "shift_z_mm": -129.07507550220686,
+      "rotation_deg": 18.69112894055983,
+      "distance_to_divertor_m": 0.07732592319447433
+    },
+    {
+      "name": "WEST_BPOL_016",
+      "radius": 2.170099973678589,
+      "height": 0.7320600152015686,
+      "poloidal_angle_deg": 248.0009994506836,
+      "measured_mT": -12.76192840305157,
+      "model_mT": -4.555960690108943,
+      "residual_mT": 8.205967712942627,
+      "gradient_r_T_m": 0.040357525265440064,
+      "gradient_z_T_m": 0.11590535972848606,
+      "gradient_T_m": 0.12273052700669215,
+      "gradient_angle_T_rad": -0.07009266226814023,
+      "shift_mm": 66.86166769653957,
+      "shift_r_mm": -21.98614728677421,
+      "shift_z_mm": -63.14342352649842,
+      "rotation_deg": 6.707796530449978,
+      "distance_to_divertor_m": 0.07382780755622788
+    },
+    {
+      "name": "WEST_BPOL_017",
+      "radius": 2.149199962615967,
+      "height": 0.7235900163650513,
+      "poloidal_angle_deg": 248.0009994506836,
+      "measured_mT": -11.828794195025694,
+      "model_mT": -6.169549948947642,
+      "residual_mT": 5.659244246078051,
+      "gradient_r_T_m": 0.024130093130311434,
+      "gradient_z_T_m": 0.1063129815401919,
+      "gradient_T_m": 0.10901702361761069,
+      "gradient_angle_T_rad": -0.07256800188007854,
+      "shift_mm": 51.91156443537184,
+      "shift_r_mm": -11.49023191790144,
+      "shift_z_mm": -50.6239576939674,
+      "rotation_deg": 4.468233961709528,
+      "distance_to_divertor_m": 0.08401055113941035
+    },
+    {
+      "name": "WEST_BPOL_018",
+      "radius": 2.1284000873565674,
+      "height": 0.7152000069618225,
+      "poloidal_angle_deg": 248.0009994506836,
+      "measured_mT": -10.392198353656568,
+      "model_mT": -7.472206558231186,
+      "residual_mT": 2.919991795425382,
+      "gradient_r_T_m": 0.013895902788885195,
+      "gradient_z_T_m": 0.12033991236266688,
+      "gradient_T_m": 0.12113955019634377,
+      "gradient_angle_T_rad": -0.07525056138129879,
+      "shift_mm": 24.10436385716011,
+      "shift_r_mm": -2.7650085905397743,
+      "shift_z_mm": -23.945251814349497,
+      "rotation_deg": 2.223281833645963,
+      "distance_to_divertor_m": 0.08150103299386166
+    },
+    {
+      "name": "WEST_BPOL_019",
+      "radius": 2.1073999404907227,
+      "height": 0.7067300081253052,
+      "poloidal_angle_deg": 248.0009994506836,
+      "measured_mT": -9.280969454266597,
+      "model_mT": -8.92967396194824,
+      "residual_mT": 0.35129549231835766,
+      "gradient_r_T_m": 0.023426106874491898,
+      "gradient_z_T_m": 0.13542038541713639,
+      "gradient_T_m": 0.13743166763821532,
+      "gradient_angle_T_rad": -0.07833428523049066,
+      "shift_mm": 2.5561466171183516,
+      "shift_r_mm": -0.4357115420960996,
+      "shift_z_mm": -2.518737973726094,
+      "rotation_deg": 0.25694686576367515,
+      "distance_to_divertor_m": 0.0773539007298999
+    },
+    {
+      "name": "WEST_BPOL_020",
+      "radius": 2.0218000411987305,
+      "height": 0.6721199750900269,
+      "poloidal_angle_deg": 248.0009994506836,
+      "measured_mT": -4.192729120404692,
+      "model_mT": -18.288310759864316,
+      "residual_mT": -14.095581639459624,
+      "gradient_r_T_m": 0.09356474530188355,
+      "gradient_z_T_m": 0.12492578093586428,
+      "gradient_T_m": 0.15607950636083487,
+      "gradient_angle_T_rad": -0.09103231359618426,
+      "shift_mm": 90.31026537765011,
+      "shift_r_mm": 54.1381580146109,
+      "shift_z_mm": 72.28418830813976,
+      "rotation_deg": -8.871765484349751,
+      "distance_to_divertor_m": 0.07182242539693258
+    },
+    {
+      "name": "WEST_BPOL_021",
+      "radius": 2.000699996948242,
+      "height": 0.6636199951171875,
+      "poloidal_angle_deg": 248.0009994506836,
+      "measured_mT": -2.611195512145059,
+      "model_mT": -21.17283230965164,
+      "residual_mT": -18.56163679750658,
+      "gradient_r_T_m": 0.08759315741875898,
+      "gradient_z_T_m": 0.09560086082705671,
+      "gradient_T_m": 0.12966142763930125,
+      "gradient_angle_T_rad": -0.09318249105331042,
+      "shift_mm": 143.1546538970887,
+      "shift_r_mm": 96.70854595954549,
+      "shift_z_mm": 105.54957162767516,
+      "rotation_deg": -11.413125334279957,
+      "distance_to_divertor_m": 0.08030950904510892
+    },
+    {
+      "name": "WEST_BPOL_022",
+      "radius": 1.7925000190734863,
+      "height": 0.5441499948501587,
+      "poloidal_angle_deg": 192.04800415039062,
+      "measured_mT": 49.3172497190244,
+      "model_mT": 71.64819948049866,
+      "residual_mT": 22.330949761474262,
+      "gradient_r_T_m": -0.12895602223884223,
+      "gradient_z_T_m": 0.14888196015586802,
+      "gradient_T_m": 0.1969657171477266,
+      "gradient_angle_T_rad": -0.10377011841880396,
+      "shift_mm": 113.37480493991644,
+      "shift_r_mm": 74.22796250471761,
+      "shift_z_mm": -85.69746774299891,
+      "rotation_deg": 12.329842090835445,
+      "distance_to_divertor_m": 0.295942386615985
+    },
+    {
+      "name": "WEST_BPOL_023",
+      "radius": 1.7719000577926636,
+      "height": 0.4365299940109253,
+      "poloidal_angle_deg": 189.64100646972653,
+      "measured_mT": 45.685505338042276,
+      "model_mT": 61.413887217502364,
+      "residual_mT": 15.728381879460088,
+      "gradient_r_T_m": -0.11198240134249055,
+      "gradient_z_T_m": 0.17095437316916318,
+      "gradient_T_m": 0.2043659852228157,
+      "gradient_angle_T_rad": -0.11237554664878018,
+      "shift_mm": 76.96183815673524,
+      "shift_r_mm": 42.17126171523558,
+      "shift_z_mm": -64.37941610335258,
+      "rotation_deg": 8.019270447507868,
+      "distance_to_divertor_m": 0.38917171644288073
+    },
+    {
+      "name": "WEST_BPOL_024",
+      "radius": 1.7558000087738037,
+      "height": 0.328000009059906,
+      "poloidal_angle_deg": 187.2270050048828,
+      "measured_mT": 39.8467932600397,
+      "model_mT": 48.48496878482518,
+      "residual_mT": 8.638175524785478,
+      "gradient_r_T_m": -0.08952341940546629,
+      "gradient_z_T_m": 0.18666774880562662,
+      "gradient_T_m": 0.207024856155505,
+      "gradient_angle_T_rad": -0.11965236786277404,
+      "shift_mm": 41.72530625161736,
+      "shift_r_mm": 18.043205829252003,
+      "shift_z_mm": -37.62238569249038,
+      "rotation_deg": 4.1364079048651625,
+      "distance_to_divertor_m": 0.48762026002795544
+    },
+    {
+      "name": "WEST_BPOL_025",
+      "radius": 1.7443000078201294,
+      "height": 0.2199299931526184,
+      "poloidal_angle_deg": 184.83999633789062,
+      "measured_mT": 28.533126050206192,
+      "model_mT": 33.71050422214818,
+      "residual_mT": 5.177378171941991,
+      "gradient_r_T_m": -0.06362168319156564,
+      "gradient_z_T_m": 0.1969447408602873,
+      "gradient_T_m": 0.20696605887114355,
+      "gradient_angle_T_rad": -0.12517194912940613,
+      "shift_mm": 25.015590479815874,
+      "shift_r_mm": 7.689830791761249,
+      "shift_z_mm": -23.80433299733339,
+      "rotation_deg": 2.369875361521751,
+      "distance_to_divertor_m": 0.5875434757419927
+    },
+    {
+      "name": "WEST_BPOL_026",
+      "radius": 1.7374000549316406,
+      "height": 0.1095300018787384,
+      "poloidal_angle_deg": 182.41000366210938,
+      "measured_mT": 15.552919923720765,
+      "model_mT": 17.36215026372125,
+      "residual_mT": 1.8092303400004845,
+      "gradient_r_T_m": -0.035244440323193085,
+      "gradient_z_T_m": 0.2025527654870452,
+      "gradient_T_m": 0.20559619009151178,
+      "gradient_angle_T_rad": -0.1288171678286948,
+      "shift_mm": 8.799921531596416,
+      "shift_r_mm": 1.5085314038702924,
+      "shift_z_mm": -8.669656969326489,
+      "rotation_deg": 0.8047162066697414,
+      "distance_to_divertor_m": 0.6904117948047217
+    },
+    {
+      "name": "WEST_BPOL_027",
+      "radius": 1.7351000308990479,
+      "height": 0.0017955000512301922,
+      "poloidal_angle_deg": 180.03999328613278,
+      "measured_mT": 0.48036358930403367,
+      "model_mT": 0.8621890504741686,
+      "residual_mT": 0.381825461170135,
+      "gradient_r_T_m": -0.006912478711711416,
+      "gradient_z_T_m": 0.2038521590354907,
+      "gradient_T_m": 0.20396932393222972,
+      "gradient_angle_T_rad": -0.130442388984493,
+      "shift_mm": 1.8719749313725198,
+      "shift_r_mm": 0.06344084793000239,
+      "shift_z_mm": -1.8708996238443882,
+      "rotation_deg": 0.16771379001871675,
+      "distance_to_divertor_m": 0.7912506401029276
+    },
+    {
+      "name": "WEST_BPOL_028",
+      "radius": 1.7374000549316406,
+      "height": -0.10971000045537949,
+      "poloidal_angle_deg": 177.58799743652344,
+      "measured_mT": -14.383848584657244,
+      "model_mT": -16.139150945779186,
+      "residual_mT": -1.7553023611219416,
+      "gradient_r_T_m": 0.02219182892259676,
+      "gradient_z_T_m": 0.20103396770404514,
+      "gradient_T_m": 0.20225511969233526,
+      "gradient_angle_T_rad": -0.1301124456775431,
+      "shift_mm": 8.678654779132698,
+      "shift_r_mm": 0.9522390455666091,
+      "shift_z_mm": 8.626255825992017,
+      "rotation_deg": -0.7729577023775351,
+      "distance_to_divertor_m": 0.6875860145553878
+    },
+    {
+      "name": "WEST_BPOL_029",
+      "radius": 1.74399995803833,
+      "height": -0.21636000275611877,
+      "poloidal_angle_deg": 175.23800659179688,
+      "measured_mT": -27.45880106886034,
+      "model_mT": -31.710256920832915,
+      "residual_mT": -4.251455851972577,
+      "gradient_r_T_m": 0.048963071189855184,
+      "gradient_z_T_m": 0.19421879946628431,
+      "gradient_T_m": 0.20029559257873744,
+      "gradient_angle_T_rad": -0.1279346258126484,
+      "shift_mm": 21.22590815522465,
+      "shift_r_mm": 5.1887594664123355,
+      "shift_z_mm": 20.581932664687947,
+      "rotation_deg": -1.904023055188719,
+      "distance_to_divertor_m": 0.5882766297936824
+    },
+    {
+      "name": "WEST_BPOL_030",
+      "radius": 1.7558000087738037,
+      "height": -0.3281799852848053,
+      "poloidal_angle_deg": 172.76800537109375,
+      "measured_mT": -38.575481189582206,
+      "model_mT": -46.62880201941866,
+      "residual_mT": -8.053320829836451,
+      "gradient_r_T_m": 0.07463550872219282,
+      "gradient_z_T_m": 0.18216432987419595,
+      "gradient_T_m": 0.19686112424939414,
+      "gradient_angle_T_rad": -0.1237492135819025,
+      "shift_mm": 40.90863983705628,
+      "shift_r_mm": 15.50959925182412,
+      "shift_z_mm": 37.854578908842775,
+      "rotation_deg": -3.728680621546207,
+      "distance_to_divertor_m": 0.48500040416676876
+    },
+    {
+      "name": "WEST_BPOL_031",
+      "radius": 1.771299958229065,
+      "height": -0.43299001455307007,
+      "poloidal_angle_deg": 170.44000244140625,
+      "measured_mT": -44.92865669544699,
+      "model_mT": -58.65789769244943,
+      "residual_mT": -13.729240997002442,
+      "gradient_r_T_m": 0.09484558252633238,
+      "gradient_z_T_m": 0.1657178256928779,
+      "gradient_T_m": 0.1909399965359128,
+      "gradient_angle_T_rad": -0.1182956581545899,
+      "shift_mm": 71.9034316857767,
+      "shift_r_mm": 35.716575822798625,
+      "shift_z_mm": 62.40536595266013,
+      "rotation_deg": -6.649674022847483,
+      "distance_to_divertor_m": 0.39004549378521364
+    },
+    {
+      "name": "WEST_BPOL_032",
+      "radius": 1.7925000190734863,
+      "height": -0.5443300008773804,
+      "poloidal_angle_deg": 167.94700622558594,
+      "measured_mT": -48.426275763631565,
+      "model_mT": -68.65041563314313,
+      "residual_mT": -20.22413986951156,
+      "gradient_r_T_m": 0.11039684770131064,
+      "gradient_z_T_m": 0.1416868717340758,
+      "gradient_T_m": 0.17961802137918906,
+      "gradient_angle_T_rad": -0.11131039941101772,
+      "shift_mm": 112.59527142221808,
+      "shift_r_mm": 69.20331788337207,
+      "shift_z_mm": 88.81776815804321,
+      "rotation_deg": -10.410149140930814,
+      "distance_to_divertor_m": 0.29387962195758455
+    },
+    {
+      "name": "WEST_BPOL_033",
+      "radius": 2.000499963760376,
+      "height": -0.6606199741363525,
+      "poloidal_angle_deg": 112.0,
+      "measured_mT": -7.340265728998929,
+      "model_mT": 30.19565367656215,
+      "residual_mT": 37.53591940556108,
+      "gradient_r_T_m": -0.09764208585841434,
+      "gradient_z_T_m": 0.07653378852711355,
+      "gradient_T_m": 0.12406207203289367,
+      "gradient_angle_T_rad": -0.09953556999954362,
+      "shift_mm": 302.55757291889216,
+      "shift_r_mm": 238.12557720482943,
+      "shift_z_mm": -186.64751380995565,
+      "rotation_deg": 21.60684629717514,
+      "distance_to_divertor_m": 0.08043573409191067
+    },
+    {
+      "name": "WEST_BPOL_034",
+      "radius": 2.022200107574463,
+      "height": -0.66948002576828,
+      "poloidal_angle_deg": 112.0,
+      "measured_mT": -6.328191997454269,
+      "model_mT": 27.15261401079163,
+      "residual_mT": 33.4808060082459,
+      "gradient_r_T_m": -0.10420322880173513,
+      "gradient_z_T_m": 0.10711604018277636,
+      "gradient_T_m": 0.14943948259126474,
+      "gradient_angle_T_rad": -0.09780896883083251,
+      "shift_mm": 224.04257180025166,
+      "shift_r_mm": 156.2235024226151,
+      "shift_z_mm": -160.59044576089235,
+      "rotation_deg": 19.612811605105346,
+      "distance_to_divertor_m": 0.07162374642733062
+    },
+    {
+      "name": "WEST_BPOL_035",
+      "radius": 2.107100009918213,
+      "height": -0.7037000060081482,
+      "poloidal_angle_deg": 112.0,
+      "measured_mT": -0.8379733590118121,
+      "model_mT": 17.54946380630154,
+      "residual_mT": 18.38743716531335,
+      "gradient_r_T_m": -0.03557390508818377,
+      "gradient_z_T_m": 0.11782577479675475,
+      "gradient_T_m": 0.12307890123688411,
+      "gradient_angle_T_rad": -0.0869888613634768,
+      "shift_mm": 149.39552580116006,
+      "shift_r_mm": 43.180286808224366,
+      "shift_z_mm": -143.01918039397572,
+      "rotation_deg": 12.11100512320054,
+      "distance_to_divertor_m": 0.07734933599250009
+    },
+    {
+      "name": "WEST_BPOL_036",
+      "radius": 2.1287999153137207,
+      "height": -0.7124699950218201,
+      "poloidal_angle_deg": 112.0,
+      "measured_mT": -0.8922487904783338,
+      "model_mT": 15.93329228255265,
+      "residual_mT": 16.825541073030983,
+      "gradient_r_T_m": -0.026178928079061484,
+      "gradient_z_T_m": 0.10240000742051981,
+      "gradient_T_m": 0.10569341415192901,
+      "gradient_angle_T_rad": -0.08425372725891112,
+      "shift_mm": 159.1919535198769,
+      "shift_r_mm": 39.42984277120256,
+      "shift_z_mm": -154.23153232887526,
+      "rotation_deg": 11.442015954335512,
+      "distance_to_divertor_m": 0.081632288269113
+    },
+    {
+      "name": "WEST_BPOL_037",
+      "radius": 2.1491000652313232,
+      "height": -0.7200000286102295,
+      "poloidal_angle_deg": 112.0,
+      "measured_mT": 0.6670619768556207,
+      "model_mT": 14.61059539890466,
+      "residual_mT": 13.94353342204904,
+      "gradient_r_T_m": -0.03669395501481633,
+      "gradient_z_T_m": 0.08944612881020206,
+      "gradient_T_m": 0.09668017528821833,
+      "gradient_angle_T_rad": -0.0820242958616147,
+      "shift_mm": 144.22329480145478,
+      "shift_r_mm": 54.73845155696658,
+      "shift_z_mm": -133.43185783212704,
+      "rotation_deg": 9.739865587275146,
+      "distance_to_divertor_m": 0.08470633380319897
+    },
+    {
+      "name": "WEST_BPOL_038",
+      "radius": 2.1705000400543213,
+      "height": -0.7293199896812439,
+      "poloidal_angle_deg": 112.0,
+      "measured_mT": 1.715046430035727,
+      "model_mT": 12.769638438449242,
+      "residual_mT": 11.054592008413515,
+      "gradient_r_T_m": -0.053741673645650925,
+      "gradient_z_T_m": 0.09918581516057089,
+      "gradient_T_m": 0.1128095448767638,
+      "gradient_angle_T_rad": -0.07995754869624627,
+      "shift_mm": 97.99341022508202,
+      "shift_r_mm": 46.68337131839182,
+      "shift_z_mm": -86.15898844514344,
+      "rotation_deg": 7.921471789077967,
+      "distance_to_divertor_m": 0.07368865746466291
+    },
+    {
+      "name": "WEST_BPOL_039",
+      "radius": 2.2613000869750977,
+      "height": -0.7659900188446045,
+      "poloidal_angle_deg": 112.0,
+      "measured_mT": 6.444270664360374,
+      "model_mT": 6.133982838874678,
+      "residual_mT": -0.31028782548569656,
+      "gradient_r_T_m": 0.00802089069482266,
+      "gradient_z_T_m": 0.12197523005845652,
+      "gradient_T_m": 0.12223866587684802,
+      "gradient_angle_T_rad": -0.06779757724122105,
+      "shift_mm": 2.538377061463536,
+      "shift_r_mm": 0.16655977718831072,
+      "shift_z_mm": 2.5329066202265014,
+      "rotation_deg": -0.26222445636026454,
+      "distance_to_divertor_m": 0.07731022432467852
+    },
+    {
+      "name": "WEST_BPOL_040",
+      "radius": 2.2829999923706055,
+      "height": -0.7747600078582764,
+      "poloidal_angle_deg": 112.0,
+      "measured_mT": 7.045407390251057,
+      "model_mT": 5.541519934368886,
+      "residual_mT": -1.503887455882171,
+      "gradient_r_T_m": 0.030378981483230802,
+      "gradient_z_T_m": 0.10782656757111694,
+      "gradient_T_m": 0.11202433302692379,
+      "gradient_angle_T_rad": -0.06465562906043215,
+      "shift_mm": 13.424649942086498,
+      "shift_r_mm": 3.64052327730873,
+      "shift_z_mm": 12.921602699933795,
+      "rotation_deg": -1.3326976372649229,
+      "distance_to_divertor_m": 0.08134880344717486
+    },
+    {
+      "name": "WEST_BPOL_041",
+      "radius": 2.599900007247925,
+      "height": -0.8216500282287598,
+      "poloidal_angle_deg": 360.0,
+      "measured_mT": 14.289614227891434,
+      "model_mT": 37.66754937405665,
+      "residual_mT": 23.377935146165214,
+      "gradient_r_T_m": -0.045662445506990806,
+      "gradient_z_T_m": -0.026170107350381028,
+      "gradient_T_m": 0.052630157214370664,
+      "gradient_angle_T_rad": 0.02070814950793344,
+      "shift_mm": 444.1927667239016,
+      "shift_r_mm": 385.38604250247965,
+      "shift_z_mm": 220.87284182106097,
+      "rotation_deg": -64.68260319893211,
+      "distance_to_divertor_m": 0.36971465617931676
+    },
+    {
+      "name": "WEST_BPOL_042",
+      "radius": 2.599900007247925,
+      "height": -0.7991499900817871,
+      "poloidal_angle_deg": 360.0,
+      "measured_mT": 12.973570526810363,
+      "model_mT": 37.07013285959116,
+      "residual_mT": 24.0965623327808,
+      "gradient_r_T_m": -0.045674524309306797,
+      "gradient_z_T_m": -0.026949187407133285,
+      "gradient_T_m": 0.053032262565218244,
+      "gradient_angle_T_rad": 0.02141239423596848,
+      "shift_mm": 454.37552854071095,
+      "shift_r_mm": 391.3351065941159,
+      "shift_z_mm": 230.8981491559046,
+      "rotation_deg": -64.47813855972598,
+      "distance_to_divertor_m": 0.3713238863897554
+    },
+    {
+      "name": "WEST_BPOL_043",
+      "radius": 2.599900007247925,
+      "height": -0.7766500115394592,
+      "poloidal_angle_deg": 360.0,
+      "measured_mT": 13.867302535800263,
+      "model_mT": 36.4541547007699,
+      "residual_mT": 22.58685216496963,
+      "gradient_r_T_m": -0.045616948183647976,
+      "gradient_z_T_m": -0.027819050442745574,
+      "gradient_T_m": 0.05343038020757149,
+      "gradient_angle_T_rad": 0.022121409798545103,
+      "shift_mm": 422.73425862256744,
+      "shift_r_mm": 360.9153948768988,
+      "shift_z_mm": 220.10072956267987,
+      "rotation_deg": -58.50130318655366,
+      "distance_to_divertor_m": 0.3742812130795
+    },
+    {
+      "name": "WEST_BPOL_044",
+      "radius": 2.599900007247925,
+      "height": -0.7541499733924866,
+      "poloidal_angle_deg": 360.0,
+      "measured_mT": 12.627494561456842,
+      "model_mT": 35.817662643620594,
+      "residual_mT": 23.19016808216375,
+      "gradient_r_T_m": -0.045471954599148046,
+      "gradient_z_T_m": -0.028770598466953956,
+      "gradient_T_m": 0.05380934854849736,
+      "gradient_angle_T_rad": 0.022833596988549542,
+      "shift_mm": 430.9691291144863,
+      "shift_r_mm": 364.19338277373635,
+      "shift_z_mm": 230.42910014475495,
+      "rotation_deg": -58.19051452880077,
+      "distance_to_divertor_m": 0.3785550584238849
+    },
+    {
+      "name": "WEST_BPOL_045",
+      "radius": 2.835200071334839,
+      "height": -0.8267099857330322,
+      "poloidal_angle_deg": 66.19699096679688,
+      "measured_mT": 26.250646827975288,
+      "model_mT": 24.80808406311683,
+      "residual_mT": -1.4425627648584591,
+      "gradient_r_T_m": -0.03615398444252807,
+      "gradient_z_T_m": 0.01424879335896849,
+      "gradient_T_m": 0.03886050312665993,
+      "gradient_angle_T_rad": -0.020002374704299233,
+      "shift_mm": 37.12156685559742,
+      "shift_r_mm": -34.53615992065742,
+      "shift_z_mm": 13.611185978795733,
+      "rotation_deg": -4.132147274060796,
+      "distance_to_divertor_m": 0.6047859230034377
+    },
+    {
+      "name": "WEST_BPOL_046",
+      "radius": 2.9256999492645264,
+      "height": -0.7805299758911133,
+      "poloidal_angle_deg": 59.87799072265625,
+      "measured_mT": 24.201345127949025,
+      "model_mT": 23.971170695886453,
+      "residual_mT": -0.23017443206257288,
+      "gradient_r_T_m": -0.03569196109763986,
+      "gradient_z_T_m": 0.00993316748109166,
+      "gradient_T_m": 0.03704839946884149,
+      "gradient_angle_T_rad": -0.014006120746083352,
+      "shift_mm": 6.2128036666241035,
+      "shift_r_mm": -5.985336747486649,
+      "shift_z_mm": 1.6657350987488517,
+      "rotation_deg": -0.9415900196843582,
+      "distance_to_divertor_m": 0.6974815761548374
+    },
+    {
+      "name": "WEST_BPOL_047",
+      "radius": 3.012399911880493,
+      "height": -0.7237200140953064,
+      "poloidal_angle_deg": 53.46600341796873,
+      "measured_mT": 22.20936428693676,
+      "model_mT": 22.63686355045112,
+      "residual_mT": 0.42749926351436096,
+      "gradient_r_T_m": -0.034012228132202296,
+      "gradient_z_T_m": 0.005952750939846804,
+      "gradient_T_m": 0.03452921815316443,
+      "gradient_angle_T_rad": -0.008412536968869636,
+      "shift_mm": 12.380797665851082,
+      "shift_r_mm": 12.195425705895197,
+      "shift_z_mm": -2.134418584705021,
+      "rotation_deg": 2.9115953528600147,
+      "distance_to_divertor_m": 0.7900488474822993
+    },
+    {
+      "name": "WEST_BPOL_048",
+      "radius": 3.0905001163482666,
+      "height": -0.6585800051689148,
+      "poloidal_angle_deg": 47.079010009765604,
+      "measured_mT": 18.530263860156992,
+      "model_mT": 20.9903482287804,
+      "residual_mT": 2.460084368623411,
+      "gradient_r_T_m": -0.031503462589944214,
+      "gradient_z_T_m": 0.0022917887108290375,
+      "gradient_T_m": 0.03158671319797453,
+      "gradient_angle_T_rad": -0.0034055969439663707,
+      "shift_mm": 77.88351871891382,
+      "shift_r_mm": 77.67824727302924,
+      "shift_z_mm": -5.650875032198488,
+      "rotation_deg": 41.38847135682042,
+      "distance_to_divertor_m": 0.8782927875575377
+    },
+    {
+      "name": "WEST_BPOL_049",
+      "radius": 3.162400007247925,
+      "height": -0.58406001329422,
+      "poloidal_angle_deg": 40.60198974609372,
+      "measured_mT": 15.580271401631762,
+      "model_mT": 18.996740795457498,
+      "residual_mT": 3.4164693938257344,
+      "gradient_r_T_m": -0.02835587120075117,
+      "gradient_z_T_m": -0.001132535147344016,
+      "gradient_T_m": 0.028378478948202265,
+      "gradient_angle_T_rad": 0.0011133964508321693,
+      "shift_mm": 120.38944723082709,
+      "shift_r_mm": 120.29353884110193,
+      "shift_z_mm": 4.804530947803553,
+      "rotation_deg": -175.8127367439759,
+      "distance_to_divertor_m": 0.9655908462625673
+    },
+    {
+      "name": "WEST_BPOL_050",
+      "radius": 3.223900079727173,
+      "height": -0.503030002117157,
+      "poloidal_angle_deg": 34.14401245117186,
+      "measured_mT": 12.397179103572853,
+      "model_mT": 16.78127631314145,
+      "residual_mT": 4.384097209568599,
+      "gradient_r_T_m": -0.024971342210531114,
+      "gradient_z_T_m": -0.004205248455214916,
+      "gradient_T_m": 0.025322954929580005,
+      "gradient_angle_T_rad": 0.005025250591107894,
+      "shift_mm": 173.12739456197858,
+      "shift_r_mm": 170.723496829148,
+      "shift_z_mm": 28.750345706563188,
+      "rotation_deg": -49.98562012565887,
+      "distance_to_divertor_m": 1.0480042432587011
+    },
+    {
+      "name": "WEST_BPOL_051",
+      "radius": 3.2772998809814453,
+      "height": -0.4144099950790405,
+      "poloidal_angle_deg": 27.601013183593754,
+      "measured_mT": 9.420642849363503,
+      "model_mT": 14.273758735244275,
+      "residual_mT": 4.853115885880771,
+      "gradient_r_T_m": -0.021399947685516937,
+      "gradient_z_T_m": -0.006802369498609857,
+      "gradient_T_m": 0.02245506605954388,
+      "gradient_angle_T_rad": 0.008413268515997885,
+      "shift_mm": 216.12565614422206,
+      "shift_r_mm": 205.97034641181193,
+      "shift_z_mm": 65.47148725031902,
+      "rotation_deg": -33.05053882686891,
+      "distance_to_divertor_m": 1.1288435653716065
+    },
+    {
+      "name": "WEST_BPOL_052",
+      "radius": 3.3189001083374023,
+      "height": -0.32150998711586,
+      "poloidal_angle_deg": 21.084991455078118,
+      "measured_mT": 6.3452027570747305,
+      "model_mT": 11.603161862901795,
+      "residual_mT": 5.257959105827064,
+      "gradient_r_T_m": -0.017839212784894268,
+      "gradient_z_T_m": -0.008765763346896965,
+      "gradient_T_m": 0.019876521824467613,
+      "gradient_angle_T_rad": 0.011226165882115767,
+      "shift_mm": 264.5311464581604,
+      "shift_r_mm": 237.41716239760427,
+      "shift_z_mm": 116.6611265398132,
+      "rotation_deg": -26.835419036182408,
+      "distance_to_divertor_m": 1.2042597980542167
+    },
+    {
+      "name": "WEST_BPOL_053",
+      "radius": 3.3508999347686768,
+      "height": -0.22322000563144684,
+      "poloidal_angle_deg": 14.48901367187498,
+      "measured_mT": 4.720669303424074,
+      "model_mT": 8.728921652613547,
+      "residual_mT": 4.008252349189473,
+      "gradient_r_T_m": -0.01418867284303394,
+      "gradient_z_T_m": -0.00999108058423806,
+      "gradient_T_m": 0.017353389533096626,
+      "gradient_angle_T_rad": 0.013522245562026892,
+      "shift_mm": 230.97806578621876,
+      "shift_r_mm": 188.8548748996252,
+      "shift_z_mm": 132.98384526321124,
+      "rotation_deg": -16.983565472059837,
+      "distance_to_divertor_m": 1.2774580812370488
+    },
+    {
+      "name": "WEST_BPOL_054",
+      "radius": 3.370300054550171,
+      "height": -0.12319999933242798,
+      "poloidal_angle_deg": 7.938995361328096,
+      "measured_mT": 3.133139995043166,
+      "model_mT": 5.80528586456624,
+      "residual_mT": 2.672145869523074,
+      "gradient_r_T_m": -0.010544196848204755,
+      "gradient_z_T_m": -0.010461948576956804,
+      "gradient_T_m": 0.014853701733930825,
+      "gradient_angle_T_rad": 0.015269820594192006,
+      "shift_mm": 179.89763881006166,
+      "shift_r_mm": 127.70393199746496,
+      "shift_z_mm": 126.70779850436296,
+      "rotation_deg": -10.026488498838125,
+      "distance_to_divertor_m": 1.344809226360923
+    },
+    {
+      "name": "WEST_BPOL_055",
+      "radius": 3.3791000843048096,
+      "height": -0.02033100090920925,
+      "poloidal_angle_deg": 1.307006835937491,
+      "measured_mT": 1.2623723159777,
+      "model_mT": 2.8161663787394167,
+      "residual_mT": 1.5537940627617166,
+      "gradient_r_T_m": -0.006829625369803331,
+      "gradient_z_T_m": -0.010134841327840045,
+      "gradient_T_m": 0.012221243448698495,
+      "gradient_angle_T_rad": 0.016479674864815736,
+      "shift_mm": 127.13878659598984,
+      "shift_r_mm": 71.04925829085377,
+      "shift_z_mm": 105.43374200615375,
+      "rotation_deg": -5.402160100791961,
+      "distance_to_divertor_m": 1.409278923400599
+    }
+  ],
+  "summary": {
+    "quantile_convention": "linear interpolation (numpy.percentile default)",
+    "rms_mT": 13.264587242632091,
+    "maximum_mT": 37.53591940556108,
+    "median_residual_mT": 2.919991795425382,
+    "shift_q25_mm": 41.31697304433682,
+    "median_shift_mm": 127.13878659598984,
+    "shift_q75_mm": 252.6853367814478,
+    "p90_shift_mm": 438.9033116801355,
+    "max_shift_mm": 1000.6081164131652,
+    "median_abs_rotation_deg": 11.442015954335512,
+    "max_abs_rotation_deg": 175.8127367439759,
+    "near_divertor": {
+      "count": 18,
+      "rms_mT": 17.87526984818782,
+      "median_shift_mm": 112.98503818106727,
+      "max_shift_mm": 302.55757291889216
+    },
+    "far_divertor": {
+      "count": 37,
+      "rms_mT": 10.300557857941094,
+      "median_shift_mm": 173.12739456197858,
+      "max_shift_mm": 1000.6081164131652
+    },
+    "plausible_shift_mm": 5.0,
+    "plausible_rotation_deg": 0.5,
+    "probes_within_plausible_shift": 4,
+    "probes_within_plausible_rotation": 3
+  },
+  "conventions": {
+    "candidates": {
+      "cos/sin, angle from the radial direction": {
+        "rms_mT": 13.264587242632091,
+        "correlation": 0.8909527129038876,
+        "fitted_gain": 0.6597827349322767
+      },
+      "sin/cos, angle from the vertical direction": {
+        "rms_mT": 60.192286176677634,
+        "correlation": -0.02886515410515977,
+        "fitted_gain": -0.01061220559686459
+      },
+      "cos/sin, sign reversed": {
+        "rms_mT": 44.892858996964854,
+        "correlation": -0.8909527129038876,
+        "fitted_gain": -0.6597827349322767
+      },
+      "sin/cos, sign reversed": {
+        "rms_mT": 59.068457509553646,
+        "correlation": 0.02886515410515977,
+        "fitted_gain": 0.01061220559686459
+      },
+      "radial component only": {
+        "rms_mT": 56.04501855098487,
+        "correlation": -0.23113487701302352,
+        "fitted_gain": -0.0967086010819335
+      },
+      "vertical component only": {
+        "rms_mT": 61.216968191603385,
+        "correlation": -0.014322944783618953,
+        "fitted_gain": -0.009208527981072724
+      }
+    },
+    "rotation_offset_deg": 3.5,
+    "rotation_offset_rms_mT": 9.36691975799617,
+    "zero_offset_rms_mT": 9.76091533314878
+  },
+  "block_fits": {
+    "R < 2.0 m": {
+      "count": 11,
+      "shift_r_mm": 141.8601903606144,
+      "shift_z_mm": 1.2227959902097887,
+      "rotation_deg": -0.1623081379861652,
+      "rms_before_mT": 11.810686884334672,
+      "rms_after_mT": 2.8786846920125755
+    },
+    "2.0 <= R < 2.6 m": {
+      "count": 21,
+      "shift_r_mm": 298.49788459418136,
+      "shift_z_mm": -102.9877315002275,
+      "rotation_deg": -2.9915852024910166,
+      "rms_before_mT": 18.828552004355064,
+      "rms_after_mT": 8.219982522913153
+    },
+    "R >= 2.6 m": {
+      "count": 23,
+      "shift_r_mm": 81.42056540535575,
+      "shift_z_mm": -129.6640584173234,
+      "rotation_deg": 3.903789477766124,
+      "rms_before_mT": 5.508857515044307,
+      "rms_after_mT": 4.781330401638399
+    },
+    "within 0.30 m of a divertor coil": {
+      "count": 18,
+      "shift_r_mm": 224.44850026595552,
+      "shift_z_mm": -39.786799114324026,
+      "rotation_deg": 1.4728865973745402,
+      "rms_before_mT": 17.87526984818782,
+      "rms_after_mT": 6.1911530554817125
+    },
+    "all probes": {
+      "count": 55,
+      "shift_r_mm": 196.2339076465451,
+      "shift_z_mm": -14.327749882376034,
+      "rotation_deg": 0.7265866529356704,
+      "rms_before_mT": 13.264587242632091,
+      "rms_after_mT": 8.347492823819724
+    }
+  },
+  "coil_loading": {
+    "contributions": {
+      "A (central solenoid)": {
+        "rms_mT": 33.70035308358113,
+        "maximum_mT": 70.6084727562733
+      },
+      "Bh+Bb": {
+        "rms_mT": 3.4997568143517763,
+        "maximum_mT": 9.759183912718543
+      },
+      "Dh+Db": {
+        "rms_mT": 6.7799360947585,
+        "maximum_mT": 12.25457918885225
+      },
+      "Eh+Eb": {
+        "rms_mT": 8.286122565528593,
+        "maximum_mT": 12.78155969759425
+      },
+      "Fh+Fb": {
+        "rms_mT": 1.8860010414935096,
+        "maximum_mT": 3.497255020985428
+      },
+      "divertor (8)": {
+        "rms_mT": 2.70386291309985,
+        "maximum_mT": 7.677817820158153
+      }
+    },
+    "displacement": {
+      "A (central solenoid)": {
+        "shift_r_mm": -101.36958147761332,
+        "shift_z_mm": 77.52345472965906,
+        "shift_mm": 127.61535206301782,
+        "rms_before_mT": 17.87526984818782,
+        "rms_after_mT": 11.870062886998555
+      },
+      "divertor (8)": {
+        "shift_r_mm": -304.06464776887714,
+        "shift_z_mm": 204.5271413724546,
+        "shift_mm": 366.45144505213693,
+        "rms_before_mT": 17.87526984818782,
+        "rms_after_mT": 11.109004595215556
+      }
+    },
+    "near_indices": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+    ]
+  },
+  "geometry_sources": {
+    "probes": {
+      "57410": {
+        "dd_version": "4.1.0",
+        "count": 110,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_angle_difference_deg": 0.0,
+        "max_area_difference_percent": 0.0
+      },
+      "57410-v3-42-0": {
+        "dd_version": "3.42.0",
+        "count": 110,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_angle_difference_deg": 0.0,
+        "max_area_difference_percent": 0.0
+      },
+      "58072__dd4.1.0": {
+        "dd_version": "4.1.0",
+        "count": 110,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_angle_difference_deg": 0.0,
+        "max_area_difference_percent": 0.0
+      },
+      "58072__dd3.37.0": {
+        "dd_version": "3.37.0",
+        "count": 110,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_angle_difference_deg": 0.0,
+        "max_area_difference_percent": 0.0
+      },
+      "58089__dd4.1.0": {
+        "dd_version": "4.1.0",
+        "count": 110,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_angle_difference_deg": 0.0,
+        "max_area_difference_percent": 0.0
+      },
+      "58089__dd3.37.0": {
+        "dd_version": "3.37.0",
+        "count": 110,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_angle_difference_deg": 0.0,
+        "max_area_difference_percent": 0.0
+      },
+      "62751": {
+        "dd_version": "4.1.0",
+        "count": 110,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_angle_difference_deg": 0.0,
+        "max_area_difference_percent": 0.0
+      },
+      "62751-v3-42-0": {
+        "dd_version": "3.42.0",
+        "count": 110,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_angle_difference_deg": 0.0,
+        "max_area_difference_percent": 0.0
+      },
+      "63159": {
+        "dd_version": "4.1.0",
+        "count": 110,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_angle_difference_deg": 0.0,
+        "max_area_difference_percent": 0.0
+      },
+      "63159-v3-42-0": {
+        "dd_version": "3.42.0",
+        "count": 110,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_angle_difference_deg": 0.0,
+        "max_area_difference_percent": 0.0
+      },
+      "upstream archive DD 3.42.0": {
+        "dd_version": "3.42.0",
+        "path": "/home/ITER/tauleil/Public/imasdb/WEST/57410/0",
+        "count": 110,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_angle_difference_deg": 0.0,
+        "max_area_difference_percent": 0.0,
+        "positive_control_shift_mm": 0.9999999999998899
+      }
+    },
+    "coils": {
+      "57410": {
+        "dd_version": "4.1.0",
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      },
+      "57410-v3-42-0": {
+        "dd_version": "3.42.0",
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      },
+      "58072__dd4.1.0": {
+        "dd_version": "4.1.0",
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      },
+      "58072__dd3.37.0": {
+        "dd_version": "3.37.0",
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      },
+      "58089__dd4.1.0": {
+        "dd_version": "4.1.0",
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      },
+      "58089__dd3.37.0": {
+        "dd_version": "3.37.0",
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      },
+      "62751": {
+        "dd_version": "4.1.0",
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      },
+      "62751-v3-42-0": {
+        "dd_version": "3.42.0",
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      },
+      "63159": {
+        "dd_version": "4.1.0",
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      },
+      "63159-v3-42-0": {
+        "dd_version": "3.42.0",
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      },
+      "upstream archive DD 3.42.0": {
+        "dd_version": "3.42.0",
+        "path": "/home/ITER/tauleil/Public/imasdb/WEST/57410/0",
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      },
+      "imas-efit west machine description": {
+        "count": 17,
+        "max_radius_difference_mm": 0.0,
+        "max_height_difference_mm": 0.0,
+        "max_width_difference_mm": 0.0,
+        "max_depth_difference_mm": 0.0,
+        "turn_differences": 0
+      }
+    },
+    "sources": {
+      "external published description": "absent: no CEA or published WEST magnetics geometry description is on this workstation, and the upstream archive carries the same values as the curated copy"
+    }
+  },
+  "timing": {
+    "sample_s": 32.000638,
+    "target_s": 32.000663,
+    "offset_s": -2.5000000000829914e-05,
+    "flanking_samples_s": [
+      31.999614,
+      32.000638,
+      32.001662
+    ],
+    "index": 1,
+    "largest_didt": {
+      "Divertor_bottom1_HFS": {
+        "current_A": 430.3036827475957,
+        "didt_A_s": -14617.285666141908,
+        "peak_didt_A_s": 56462.71299930813
+      },
+      "Divertor_bottom2_HFS": {
+        "current_A": 430.3036827475957,
+        "didt_A_s": -14617.285666141908,
+        "peak_didt_A_s": 56462.71299930813
+      },
+      "Divertor_bottom1_LFS": {
+        "current_A": 430.3036827475957,
+        "didt_A_s": -14617.285666141908,
+        "peak_didt_A_s": 56462.71299930813
+      }
+    },
+    "coils": {
+      "A": {
+        "current_A": -29234.867058694363,
+        "didt_A_s": -12215.332390029806,
+        "peak_didt_A_s": 29281.30783103609
+      },
+      "Bh": {
+        "current_A": -177.6896007359028,
+        "didt_A_s": -1478.906256123422,
+        "peak_didt_A_s": 8864.329682003478
+      },
+      "Dh": {
+        "current_A": -882.6174465939403,
+        "didt_A_s": 2931.7384360154174,
+        "peak_didt_A_s": 9762.42955675351
+      },
+      "Eh": {
+        "current_A": -444.8729914147407,
+        "didt_A_s": 2948.7304118417865,
+        "peak_didt_A_s": 112918.84691000915
+      },
+      "Fh": {
+        "current_A": 226.6649971716106,
+        "didt_A_s": 8854.101452007184,
+        "peak_didt_A_s": 15740.624803568327
+      },
+      "Fb": {
+        "current_A": -167.1453972812742,
+        "didt_A_s": 0.0,
+        "peak_didt_A_s": 9833.007652550066
+      },
+      "Eb": {
+        "current_A": -414.9521787185222,
+        "didt_A_s": 489.4042717746396,
+        "peak_didt_A_s": 15645.468306310358
+      },
+      "Db": {
+        "current_A": 153.20079866796732,
+        "didt_A_s": -492.1386675955171,
+        "peak_didt_A_s": 11799.211215889396
+      },
+      "Bb": {
+        "current_A": -1048.981381347403,
+        "didt_A_s": 1474.6581769017016,
+        "peak_didt_A_s": 11785.172229757882
+      },
+      "Divertor_top1_HFS": {
+        "current_A": 435.8205295446057,
+        "didt_A_s": 8297.619743395851,
+        "peak_didt_A_s": 48900.50450501684
+      },
+      "Divertor_top2_HFS": {
+        "current_A": 435.8205295446057,
+        "didt_A_s": 8297.619743395851,
+        "peak_didt_A_s": 48900.50450501684
+      },
+      "Divertor_top1_LFS": {
+        "current_A": 435.8205295446057,
+        "didt_A_s": 8297.619743395851,
+        "peak_didt_A_s": 48900.50450501684
+      },
+      "Divertor_top2_LFS": {
+        "current_A": 435.8205295446057,
+        "didt_A_s": 8297.619743395851,
+        "peak_didt_A_s": 48900.50450501684
+      },
+      "Divertor_bottom1_HFS": {
+        "current_A": 430.3036827475957,
+        "didt_A_s": -14617.285666141908,
+        "peak_didt_A_s": 56462.71299930813
+      },
+      "Divertor_bottom2_HFS": {
+        "current_A": 430.3036827475957,
+        "didt_A_s": -14617.285666141908,
+        "peak_didt_A_s": 56462.71299930813
+      },
+      "Divertor_bottom1_LFS": {
+        "current_A": 430.3036827475957,
+        "didt_A_s": -14617.285666141908,
+        "peak_didt_A_s": 56462.71299930813
+      },
+      "Divertor_bottom2_LFS": {
+        "current_A": 430.3036827475957,
+        "didt_A_s": -14617.285666141908,
+        "peak_didt_A_s": 56462.71299930813
+      }
+    },
+    "eddy": {
+      "loops": [
+        {
+          "name": "Upper stabilizing plate",
+          "radius": 2.3485,
+          "height": 0.8711
+        },
+        {
+          "name": "Lower stabilizing plate in",
+          "radius": 2.5483,
+          "height": -0.7034
+        },
+        {
+          "name": "Lower stabilizing plate out",
+          "radius": 2.6468,
+          "height": -0.7034
+        }
+      ],
+      "self_inductance_uH": [
+        15.984269369039513,
+        17.605606051484063,
+        18.412260145809746
+      ],
+      "mutual_inductance_pairs": [
+        {
+          "first": "Upper stabilizing plate",
+          "second": "Lower stabilizing plate in",
+          "mutual_uH": 2.0917621005297047,
+          "self_first_uH": 15.984269369039513,
+          "self_second_uH": 17.605606051484063,
+          "coupling_coefficient": 0.12469252093981971
+        },
+        {
+          "first": "Upper stabilizing plate",
+          "second": "Lower stabilizing plate out",
+          "mutual_uH": 2.1536503482322766,
+          "self_first_uH": 15.984269369039513,
+          "self_second_uH": 18.412260145809746,
+          "coupling_coefficient": 0.125538012759448
+        },
+        {
+          "first": "Lower stabilizing plate in",
+          "second": "Lower stabilizing plate out",
+          "mutual_uH": 10.942436682272975,
+          "self_first_uH": 17.605606051484063,
+          "self_second_uH": 18.412260145809746,
+          "coupling_coefficient": 0.6077640412894364
+        }
+      ],
+      "mutual_matrix_asymmetry_Wb_per_A": 0.0,
+      "eddy": {
+        "tau_5_ms": {
+          "currents_A": [
+            -1083.573821387393,
+            -100.00124386515925,
+            -335.06368497645593
+          ],
+          "rms_mT": 0.401009826207246,
+          "maximum_mT": 1.0006032462637047
+        },
+        "tau_10_ms": {
+          "currents_A": [
+            -2167.147642774786,
+            -200.0024877303185,
+            -670.1273699529119
+          ],
+          "rms_mT": 0.802019652414492,
+          "maximum_mT": 2.0012064925274093
+        },
+        "tau_20_ms": {
+          "currents_A": [
+            -4334.295285549572,
+            -400.004975460637,
+            -1340.2547399058237
+          ],
+          "rms_mT": 1.604039304828984,
+          "maximum_mT": 4.002412985054819
+        }
+      },
+      "assumption": "the passive description carries one point per plate and no section or resistance; the estimate assumes a 20 mm square conductor and a steady ramp, and the field scales linearly with the plate time constant tau"
+    }
+  },
+  "coil_sections": {
+    "Divertor_top1_HFS": [
+      2.0115,
+      0.7432,
+      0.032,
+      0.034,
+      4.0
+    ],
+    "Divertor_top2_HFS": [
+      2.0755,
+      0.7772,
+      0.032,
+      0.034,
+      4.0
+    ],
+    "Divertor_top1_LFS": [
+      2.1665,
+      0.8058,
+      0.032,
+      0.034,
+      4.0
+    ],
+    "Divertor_top2_LFS": [
+      2.2305,
+      0.8398,
+      0.032,
+      0.034,
+      4.0
+    ],
+    "Divertor_bottom1_HFS": [
+      2.0115,
+      -0.7403,
+      0.032,
+      0.034,
+      4.0
+    ],
+    "Divertor_bottom2_HFS": [
+      2.0755,
+      -0.7743,
+      0.032,
+      0.034,
+      4.0
+    ],
+    "Divertor_bottom1_LFS": [
+      2.1665,
+      -0.8029,
+      0.032,
+      0.034,
+      4.0
+    ],
+    "Divertor_bottom2_LFS": [
+      2.2305,
+      -0.8369,
+      0.032,
+      0.034,
+      4.0
+    ]
+  },
+  "conclusion": {
+    "probe_geometry_ruled_out": true,
+    "divertor_coil_geometry_ruled_out": true,
+    "remaining_candidate": "an unmodelled current: the misfit is not geometry",
+    "basis": "the median probe needs a 127.1 mm shift and a 11.4 degree rotation to close its residual, and 4 of 55 probes lie within the plausible bounds; no block or rigid fit of the array is plausible either, and the divertor coils contribute at most 7.68 mT",
+    "correction_found": false,
+    "inputs": {
+      "source_probe_shift_mm": 0.0,
+      "source_probe_rotation_deg": 0.0,
+      "source_coil_shift_mm": 0.0,
+      "source_turn_difference": 0,
+      "array_shift_mm": 196.75627290362237,
+      "array_rotation_deg": 0.7265866529356704,
+      "divertor_shift_mm": 366.45144505213693,
+      "probes_within_plausible_shift": 4,
+      "probes_within_plausible_rotation": 3,
+      "plausible_shift_mm": 5.0,
+      "plausible_rotation_deg": 0.5,
+      "probe_count": 55
+    },
+    "rescore": "not required: no correction exists to apply, so the air and limb-corrected iron arms keep the RMS the validation record reports",
+    "baseline": {
+      "source": "docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html",
+      "air_raw_mT": 13.2646,
+      "air_common_mT": 9.06458,
+      "iron_raw_mT": 18.1088,
+      "iron_common_mT": 14.9853,
+      "limbs_raw_mT": 17.9421,
+      "limbs_common_mT": 14.9052,
+      "note": "quoted from the predecessor's 40 mm arm; not re-measured here"
+    }
+  },
+  "runtime_seconds": 3.058691155165434,
+  "figure": "docs/figures/iron-core-magnetisation/icm-west-probe-geometry-audit/icm-west-probe-geometry-audit.svg"
+}

@@ -1,5 +1,5 @@
 {
-  "revision": "c1a8b1b9b43ad28fdb54996e8739d89f8bbf77fe",
+  "revision": "3b9c47527588fe1184b2641a851f104f71ad8bb2",
   "module": "scripts/west_measurement_validation/geometry_audit.py",
   "cwd": ".",
   "command": "python -m scripts.west_measurement_validation.geometry_audit --output docs/figures/iron-core-magnetisation/icm-west-probe-geometry-audit --figure docs/figures/iron-core-magnetisation/icm-west-probe-geometry-audit/icm-west-probe-geometry-audit.svg",
@@ -1000,9 +1000,13 @@
     }
   ],
   "summary": {
+    "quantile_convention": "linear interpolation (numpy.percentile default)",
     "rms_mT": 13.264587242632091,
     "maximum_mT": 37.53591940556108,
+    "median_residual_mT": 2.919991795425382,
+    "shift_q25_mm": 41.31697304433682,
     "median_shift_mm": 127.13878659598984,
+    "shift_q75_mm": 252.6853367814478,
     "p90_shift_mm": 438.9033116801355,
     "max_shift_mm": 1000.6081164131652,
     "median_abs_rotation_deg": 11.442015954335512,
@@ -1511,7 +1515,33 @@
         17.605606051484063,
         18.412260145809746
       ],
-      "mutual_symmetry_Wb_per_A": 0.0,
+      "mutual_inductance_pairs": [
+        {
+          "first": "Upper stabilizing plate",
+          "second": "Lower stabilizing plate in",
+          "mutual_uH": 2.0917621005297047,
+          "self_first_uH": 15.984269369039513,
+          "self_second_uH": 17.605606051484063,
+          "coupling_coefficient": 0.12469252093981971
+        },
+        {
+          "first": "Upper stabilizing plate",
+          "second": "Lower stabilizing plate out",
+          "mutual_uH": 2.1536503482322766,
+          "self_first_uH": 15.984269369039513,
+          "self_second_uH": 18.412260145809746,
+          "coupling_coefficient": 0.125538012759448
+        },
+        {
+          "first": "Lower stabilizing plate in",
+          "second": "Lower stabilizing plate out",
+          "mutual_uH": 10.942436682272975,
+          "self_first_uH": 17.605606051484063,
+          "self_second_uH": 18.412260145809746,
+          "coupling_coefficient": 0.6077640412894364
+        }
+      ],
+      "mutual_matrix_asymmetry_Wb_per_A": 0.0,
       "eddy": {
         "tau_5_ms": {
           "currents_A": [
@@ -1608,6 +1638,20 @@
     "remaining_candidate": "an unmodelled current: the misfit is not geometry",
     "basis": "the median probe needs a 127.1 mm shift and a 11.4 degree rotation to close its residual, and 4 of 55 probes lie within the plausible bounds; no block or rigid fit of the array is plausible either, and the divertor coils contribute at most 7.68 mT",
     "correction_found": false,
+    "inputs": {
+      "source_probe_shift_mm": 0.0,
+      "source_probe_rotation_deg": 0.0,
+      "source_coil_shift_mm": 0.0,
+      "source_turn_difference": 0,
+      "array_shift_mm": 196.75627290362237,
+      "array_rotation_deg": 0.7265866529356704,
+      "divertor_shift_mm": 366.45144505213693,
+      "probes_within_plausible_shift": 4,
+      "probes_within_plausible_rotation": 3,
+      "plausible_shift_mm": 5.0,
+      "plausible_rotation_deg": 0.5,
+      "probe_count": 55
+    },
     "rescore": "not required: no correction exists to apply, so the air and limb-corrected iron arms keep the RMS the validation record reports",
     "baseline": {
       "source": "docs/evidence/fragments/iron-core-magnetisation/icm-measurement-validation.html",
@@ -1620,6 +1664,6 @@
       "note": "quoted from the predecessor's 40 mm arm; not re-measured here"
     }
   },
-  "runtime_seconds": 3.09750147536397,
+  "runtime_seconds": 3.058691155165434,
   "figure": "docs/figures/iron-core-magnetisation/icm-west-probe-geometry-audit/icm-west-probe-geometry-audit.svg"
 }

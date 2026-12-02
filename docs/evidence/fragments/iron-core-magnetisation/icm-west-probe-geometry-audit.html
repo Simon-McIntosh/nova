@@ -15,8 +15,8 @@
   <thead><tr><th>quantity</th><th>value</th></tr></thead>
   <tbody>
     <tr><td>probes</td><td>55 <code>WEST_BPOL</code>, all at toroidal angle 0</td></tr>
-    <tr><td>raw residual</td><td>RMS 13.2646 mT, maximum 37.5359 mT, median 2.9180 mT</td></tr>
-    <tr><td>shift that would close a probe</td><td>median 127.1 mm, quartiles 40.9 / 127.1 / 264.5 mm, maximum 1000.6 mm</td></tr>
+    <tr><td>raw residual</td><td>RMS 13.2646 mT, maximum 37.5359 mT, median 2.9200 mT</td></tr>
+    <tr><td>shift that would close a probe</td><td>median 127.1 mm, quartiles 41.3 / 127.1 / 252.7 mm, maximum 1000.6 mm</td></tr>
     <tr><td>rotation that would close a probe</td><td>median |&theta;| 11.4&deg;, maximum 175.8&deg;</td></tr>
     <tr><td>probes within a 5 mm mounting error</td><td>4 of 55</td></tr>
     <tr><td>probes within a 0.5&deg; mounting error</td><td>3 of 55</td></tr>
@@ -246,8 +246,12 @@
 </table>
 <p>The three <code>pf_passive</code> loops are stabilising-plate rings at
   (R, Z) = (2.3485, 0.8711), (2.5483, &minus;0.7034) and (2.6468, &minus;0.7034) m,
-  with ring self-inductances 16.0, 17.6 and 18.4 &micro;H and no measurable mutual
-  coupling between them. Solving <code>L I<sub>w</sub> + M I<sub>c</sub> = 0</code>
+  with ring self-inductances 16.0, 17.6 and 18.4 &micro;H. The rings are not
+  uncoupled: the upper ring shares 2.09 and 2.15 &micro;H with the two lower
+  rings (<code>k</code> = 0.12 each) and the two lower rings share 10.94
+  &micro;H (<code>k</code> = 0.61 with their self-inductances), so the solve
+  carries the full mutual matrix rather than only its diagonal. Solving
+  <code>L I<sub>w</sub> + M I<sub>c</sub> = 0</code>
   for the induced plate currents on a steady ramp gives the eddy field at the
   probes below. The passives IDS carries one point per plate and no section or
   resistance, so the estimate assumes a 20 mm square conductor and scales

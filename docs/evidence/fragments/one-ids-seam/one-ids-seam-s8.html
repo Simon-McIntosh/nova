@@ -207,6 +207,109 @@ version, the reference shot's samples were written with <code>fill_solve_inputs<
 result was compared against <code>read_corrected_solve_inputs(21978)</code> and
 <code>reconstruction_loop_positions(21978)</code>. The probe scripts and their output are in the
 run directory; no repository file was modified by them.</p>
+
+<h2 id="one-ids-seam-s8-c-head">Third attempt: the channel drive generalised, the other three behind the member split</h2>
+
+<p id="one-ids-seam-s8-c-outcome">This attempt landed one of the four modules.
+<code>nova/imas/channel_drive.py</code> is the drive map with no machine name; it reads every
+conductor's signed turn count and uncertainty interval from the <code>pf_active</code> entry through
+a new generic <code>read_coil_turns</code> in <code>nova/imas/entry_quantities.py</code>, and imports
+nothing the census sends to the ingest member — the census now records it as a generic reader that
+stays. The other three cannot be rewired inside this node, and the landed one does not meet the
+absence clause; both are measured below.</p>
+
+<table id="one-ids-seam-s8-c-rows">
+<caption>The four modules against the census this worktree now records</caption>
+<thead><tr><th>module</th><th>census class</th><th>member-bound import it still carries</th><th>state after this attempt</th></tr></thead>
+<tbody>
+<tr><td><code>channel_drive</code></td><td>generic reader, stays</td><td>none</td><td><strong>landed</strong>: counts and intervals read from the entry</td></tr>
+<tr><td><code>mast_flux_loop_adjudication</code></td><td>machine analysis, generalised when its machine's authoring moves</td><td><code>mast_solve_inputs</code> (convention conversion); <code>catalog.mast_geometry</code> (machine authoring)</td><td>not rewired</td></tr>
+<tr><td><code>mast_parity_chain</code></td><td>machine analysis, generalised when its machine's authoring moves</td><td><code>mast_solve_inputs</code></td><td>not rewired</td></tr>
+<tr><td><code>mast_parity_gate</code></td><td>machine analysis, generalised when its machine's authoring moves</td><td><code>mast_solve_inputs</code>, <code>mast_chain_factory</code>, <code>mast_efit_referee</code></td><td>not rewired</td></tr>
+</tbody>
+</table>
+
+<p id="one-ids-seam-s8-c-blocker">Every import in the third column sits in a module the census moves to
+the ingest member — <code>mast_solve_input_ids</code> and <code>mast_solve_inputs</code> as authoring
+and convention conversion, <code>mast_chain_factory</code> and <code>mast_efit_referee</code> as
+machine authoring. Generalising the three analysis modules therefore needs the neutral reader split
+out of those four first, which changes which section owns those files; it is not a rewiring that can
+be done inside this node.</p>
+
+<h3 id="one-ids-seam-s8-c-drive">The drive map, landed</h3>
+
+<p id="one-ids-seam-s8-c-identity">Identity holds against the base revision. Both revisions' drive
+maps were built from the shot-21978 description and dumped as canonical JSON — 31 rows each — and the
+two files are byte-identical, sharing digest <code>63cf8fa7abba43a6</code>. The counts the map reads
+from the entry are the counts the vacuum fit holds: all eleven identified conductors agree in value
+and in interval, and the two the fit leaves unidentified (<code>p6_lower</code>, <code>p6_upper</code>)
+are unset in the entry as well
+(<code>test_the_entry_states_the_turn_count_and_interval_the_cohort_fitted</code>). A second test
+asserts the same identity from the other side: the ratio a channel carries and the count a coil
+records are one number
+(<code>test_the_channel_ratio_and_the_turn_count_stay_one_number</code>).</p>
+
+<p id="one-ids-seam-s8-c-noturn">The entry is the only source of a count. The module no longer imports
+<code>mast_fitted_parameters</code> for turns, and its remaining imports are the machine analysis and
+<code>machine_drive</code>/<code>machine_evidence</code> modules the census leaves in place.</p>
+
+<p id="one-ids-seam-s8-c-control">The negative control perturbs the written entry, not the code: a
+plugin adds 0.1 to <code>p4_lower</code>'s <code>turns_with_sign</code> and its upper error bound —
+inside the fitted interval, so the entry stays valid — and the identity test reads the entry back,
+fails on 23.1 against the fit's 23.0, and the published feed-channel weight moves by the same 0.1.</p>
+
+<h3 id="one-ids-seam-s8-c-absence">The absence clause the module does not meet</h3>
+
+<p id="one-ids-seam-s8-c-absence-p">With a quantity missing the drive map raises rather than returning
+a list. Given an entry whose turn intervals are absent it raises <code>KeyError: the entry carries no
+turn interval for conductor 'sol', so the weight it supports is not stated</code>; given no counts at
+all it raises <code>KeyError: the entry carries no turn count for conductor 'sol'</code>. The generic
+reader does carry absence — <code>read_coil_turns</code> returns <code>CoilTurns(turns=None,
+interval=None)</code> for the two coils the entry leaves unset — but the module's own result is a
+<code>DriveMap</code>, and it has no degraded weight to fall back on. The base revision behaved the
+same way, because it always had fitted counts to read. Completing with none of the optional
+quantities is therefore a design decision — what weight does a channel take when the entry states no
+count? — rather than a rewiring.</p>
+
+<h3 id="one-ids-seam-s8-c-suite">The suite, the base arm that had to be rerun, and the ids reported at head</h3>
+
+<p id="one-ids-seam-s8-c-suite-arm">The head arm ran on rigel with four xdist workers from a
+<code>git archive</code> extraction of <code>90c07ccf1</code>: <code>451 failed, 8763 passed, 151
+skipped, 18 xfailed, 593 errors in 13033.71s</code>. The instrument is lossy: xdist workers died 6
+times with <code>node down: Not properly terminated</code>, so a worker's last test is reported as a
+crash rather than as its own result.</p>
+
+<p id="one-ids-seam-s8-c-cwd">The first base arm is discarded, and the reason is the kind of defect
+that reads as a pass. It was submitted with the worktree as its working directory, and
+<code>python -m pytest</code> puts the working directory first on <code>sys.path</code>, so both arms
+imported the worktree's <code>nova</code>: the base arm measured base test files against head library
+code, a tree in which <code>nova/imas/mast_channel_drive.py</code> no longer exists. Its
+<code>453 failed, 8756 passed, 652 errors</code> describe that mixture, not the base revision. The
+base arm was rerun from the archive directory itself (job 1353906,
+<code>logs/suite-base2.log</code>). The head arm stands, because its working directory held the same
+revision its tests were extracted from.</p>
+
+<p id="one-ids-seam-s8-c-ids-intro">The ids below are the ones the discarded base arm did not report
+and the head arm did. Each was then chased to a cause on its own, so no classification rests on the
+discarded arm:</p>
+
+<table id="one-ids-seam-s8-c-ids">
+<caption>Test ids reported at head and not by the first base arm, and what each turned out to be</caption>
+<thead><tr><th>test</th><th>classification</th></tr></thead>
+<tbody>
+<tr><td><code>test_force.py::test_unit_delta</code></td><td>xdist worker crash</td></tr>
+<tr><td><code>test_geometry_reuse.py::test_capacity_change_rebuilds_complete_fragment_records</code></td><td>xdist worker crash</td></tr>
+<tr><td><code>test_reduced_newton_constraints.py::test_the_reduced_linearisation_carries_the_plasma_response</code></td><td>xdist worker crash</td></tr>
+<tr><td><code>test_transport_geometry_reference.py::test_nova_fsa_matches_torax_eqdsk_reader[iterhybrid_cocos17.eqdsk-17]</code></td><td>xdist worker crash</td></tr>
+<tr><td><code>test_reduced_newton_constraints.py::test_a_row_at_the_free_centroid_costs_nothing</code></td><td>JAX compile failure under four concurrent workers; passes serially (<code>3 passed in 563.07s</code>, job 1353898)</td></tr>
+<tr><td><code>test_imas_seam_census.py::test_the_committed_record_matches_a_fresh_scan</code></td><td>real: the committed record predated the final test-file imports. Regenerated and committed as <code>f6edd5ffa</code>; the node and the whole file pass (<code>30 passed in 91.07s</code>), and the record matches a fresh scan of the head archive.</td></tr>
+<tr><td><code>test_plasmawall_first_wall.py::test_plasmagrid_tessellation_uses_the_full_first_wall</code></td><td>fails at head on an array-order assertion when run alone (<code>1 failed, 14 warnings in 389.78s</code>, job 1353901), and fails identically when handed the base archive's copy of the test (job 1353904), so neither the test file nor the head package alone explains it; the corrected base arm settles which revision it belongs to.</td></tr>
+</tbody>
+</table>
+
+<p id="one-ids-seam-s8-c-suite-verdict">The suite clause is recorded as pending a correct base arm:
+the head arm is readable, and a delta can only be taken against the rerun. The node is blocked on the
+module and absence conditions above regardless, so nothing rests on the pending number.</p>
 </main>
 </body>
 </html>

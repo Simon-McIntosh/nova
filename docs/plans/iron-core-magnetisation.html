@@ -25,8 +25,8 @@
   <title>Iron Core Magnetisation | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="177">
-<meta name="plan-modified" content="2026-12-01">
+<meta name="plan-version" content="178">
+<meta name="plan-modified" content="2026-12-02">
 </head>
 <body>
   <main class="plan-doc">
@@ -727,6 +727,9 @@ failures, 5 non-blocking findings, none blocking.</p></div>
 </div>
 <div class="r-comment" data-section="s11" data-id="c-s11-graded-reassembly" data-who="reckon-build" data-when="2026-12-01T10:05:00Z">
     <div class="r-comment-body"><p>The graded 16/80 WEST operator was reassembled on the H200 under the elongation ladder, on the same mesh and geometry digest. Merged at <code>322022e28</code>, run <code>r-20261130T171518441558-icm-graded-reassembly-bound</code>.</p><ul><li><strong>Quotient.</strong> The largest demagnetisation quotient falls from 1.0255064 to 1.0000269, so the excess drops 951-fold, from 2.55e-2 to 2.69e-5. A planted 0.05 control lifts it by exactly 0.05.</li><li><strong>Surviving witness.</strong> It moved from cells of aspect 27.7, which the ladder now raises, to cells 5823–5830: 80.0 by 7.09 mm, aspect 11.28. Their span over separation asks for 22.6 nodes, below the base order of 24, so the ladder never fires on them.</li><li><strong>Published.</strong> The operator is at <code>west-h200/graded-16-80-elongated-rule-operator.npy</code>, and the receipts are at <code>operator-bound-graded/reassembly-elongated-rule/</code>.</li><li><strong>Next.</strong> Node <code>icm-span-scaled-near-rule</code> (<code>r-20261201T074305821285</code>) targets that band, span over separation of 10 to 12.</li></ul><p><a href="/nova/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-bound.html">evidence</a></p></div>
+</div>
+<div class="r-comment" data-section="s11" data-id="c-s11-span-scaled-rule" data-who="reckon-build" data-when="2026-12-02T02:30:00Z">
+    <div class="r-comment-body"><p>The span-scaled near-pair rule landed at <code>da6daba80</code>, run <code>r-20261201T074305821285-icm-span-scaled-near-rule</code>.</p><ul><li><strong>The rule.</strong> Each regular-near pair takes the smallest ladder rung at or above π × span ÷ separation. The node count is then monotone in elongation and engages above about 7.6, which reaches the aspect-11.28 cells that carried the graded 16/80 witness after the ladder.</li><li><strong>Where the bound holds.</strong> At four-column aspect 12 the quotient is 0.99999997, where the ladder read 1.0000159. It also holds at every aspect the ladder held. Four-column aspect 130 reads 1.0002, because its demand of 408 nodes is capped by the 256-node top rung.</li><li><strong>Cost.</strong> Near-pair work is 1.02 to 1.64 times main, and about 1.04 times on the graded 16/80 geometry.</li><li><strong>The pin.</strong> The compact-shell pin passes at 1e-12 in-process. The pin shell's own quotient at 228 cells was not measured: every attempt was stopped by the scheduler.</li></ul><p>A graded 16/80 reassembly under this rule is the check that the WEST excess (2.69e-5 after the ladder) closes.</p><p><a href="/nova/evidence/fragments/iron-core-magnetisation/icm-span-scaled-near-rule.html">evidence</a></p></div>
 </div>
 <div class="r-comment" data-section="s2" data-id="c-run-r-20261106T222130291065-review-of-icm-strip-error-sweep-43dc514d920c-figure" data-who="reckon-build" data-when="2026-11-06T22:32:39.513Z">
     <div class="r-comment-body"><p>Figure review of run r-20261106T212311176377-icm-strip-error-sweep at head 43dc514d9 is parsed with no blocking finding: the strip-error curve figure renders clean (zero ink in the outer 8 px frame, ink bbox x 35..1365 y 86..690, one frameless legend row, the 1e-10 direct label in clear space), and one non-blocking finding records that the two lightest curve stops measure 2.61:1 and 1.93:1 against white, below the 3:1 a plotted line is required to hold, so the coincident right-hand branch is drawn in the palest trace.</p></div>

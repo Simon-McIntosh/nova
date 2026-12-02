@@ -1,0 +1,56 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T01:32:06.360Z",
+  "dispatched_at": "2026-12-02T01:15:49Z",
+  "figures_reviewed": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T011504940216-review-of-fit-iteration-fewer-passes-0f088cb8e699-figure/image-0.png",
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T011504940216-review-of-fit-iteration-fewer-passes-0f088cb8e699-figure/image-1.png",
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T011504940216-review-of-fit-iteration-fewer-passes-0f088cb8e699-figure/image-2.png",
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T011504940216-review-of-fit-iteration-fewer-passes-0f088cb8e699-figure/image-3.png",
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T011504940216-review-of-fit-iteration-fewer-passes-0f088cb8e699-figure/image-4.png",
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/five-percent-solovev.svg",
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/five-percent-tcv.svg",
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/five-percent-mastu.svg",
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/five-percent-mast.svg",
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/five-percent-iter.svg"
+  ],
+  "findings": [
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/five-percent-solovev.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Every one of the five committed panels spends most of its canvas on blank margin: the machine occupies 195-316 px of the 1399-px width measured in the rendered PNGs (wall extents 316 in the elliptical panel, then 273, 267, 202 and 195), so about 43% of the canvas is empty on each side. That follows from the repository's fixed 14-in equal-aspect canvas meeting machines that are all taller than they are wide, so the canvas is not itself the fault; the cost is that at the ~900 px reckon column the poloidal panel renders 130-200 px wide, the innermost contour levels close to a few pixels apart, and the recovered-on-reference agreement the panels exist to show, and especially where the two sets part in the two failed-fit stored cases, can only be read by zooming. The unused width is available for a second panel - a zoom on the outer contours and X-point region, or the signed flux difference - which would show the subject at the size the reader is actually given."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/five-percent-solovev.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The reference series carries more ink than the subject in every panel. The generating (stored) map is stroked at 3.6 pt in the three known-state panels and 2.6 pt in the two stored-case panels, beneath a 1.1 pt (1.4 pt) recovered (fitted) stroke, and the rendered pixels show it: 29,600 grey against 19,962 blue in the elliptical panel, and 20,466 against 13,381 and 14,693 against 9,620 in the other two known-state panels. The wide-under-narrow layout is deliberate - a wide halo is how exact agreement reads as a narrow line centred in it - and it works where the maps agree. Where they part, as in the two stored panels, the eye follows the wide grey band first, so the fitted result the figure exists to show is the thinner line at page scale. The repository style asks the opposite weighting: subject on top, reference underneath thinner and lighter."
+    },
+    {
+      "file": "docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html",
+      "line": 35,
+      "severity": "non-blocking",
+      "summary": "The two stored-case captions name the plotted sets 'stored' and 'fitted' (this line and line 36, the MAST-U caption), while the legend rendered in those panels reads 'imas-efit' and 'nova'; a reader must translate one vocabulary into the other to know which colour is which. This caption also says 'Both panels passed their painters' text checks and their rendered previews were inspected', but the committed artifact is a single panel, so 'both panels' has no referent in the figure a reader sees."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261202T011504940216-review-of-fit-iteration-fewer-passes-0f088cb8e699-figure",
+  "reviewed_base_sha": "aabc28614667fe436d6fdaaf4755cf70f6ff5d99",
+  "reviewed_head_sha": "0f088cb8e699d47b65bfede8d0627c9ef3250921",
+  "reviewed_run_id": "r-20261201T155332863572-fit-iteration-fewer-passes",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. All in-figure text is the two legend entries in near-black on white, well above body-text contrast at the rendered size; no text sits on a coloured or filled background. The reference grey #929292 sits at about 3:1 on white, the level the repository style sanctions for a reference series, and the blue contours read above it.",
+    "data_ink": "Pass on the stated item and the item alone: contoured lines are the only ink inside the panel besides the black wall and the null markers; there is no gradient, fill, shading or grid, and nothing competes with the contours. What the item does not ask, and a finding records, is the weighting between the two contour sets: the reference series is drawn wider than the subject in every panel (generating/stored 3.6 pt, 2.6 pt in the two stored panels; recovered/fitted 1.1 pt, 1.4 pt), so the reference contributes 29,600 grey px against 19,962 blue in the elliptical panel and 20,466 against 13,381 and 14,693 against 9,620 in the other two known-state panels.",
+    "decoration": "Pass. No panel carries a gradient, background fill, band, frame, drop shadow, gridline, in-figure title or decorative fill. The only non-data ink is the wall outline, the null markers and the legend glyphs, all of which the reader needs to read the plot; the legend is frameless and sits in clear space above the drawing.",
+    "label_collision": "Pass. The only text is the legend, rows y 17-36 (y 17-32 in the two stored-case panels), and the drawing starts at y 98-105, leaving a clear gap; no label overlaps another label, touches the topmost drawing ink or sits over plotted data. Measured border occupancy is zero on all four canvas edges for every panel, so no text or data is clipped.",
+    "legibility": "Pass at the rendered size. Each of the five panels shows one closed black wall, one overlaid pair of contour sets that a frameless two-entry legend names, and the solid triangle axis; the four diverted panels also carry the filled cross X-point; the elliptical Solov'ev state shows the axis marker only. The reference and recovered contours are distinguishable where they coincide. The limitation is scale, not legibility of any element: the equal-aspect poloidal panel occupies 195-316 px of the 1399-px canvas width (measured wall extents: ellipse 316, then 273, 267, 202, 195), so at the ~900 px reckon column the innermost contour levels sit a few pixels apart and the recovered-on-reference agreement resolves only on zoom; that scale limitation is recorded as a non-blocking finding.",
+    "table_form": "Pass. The five images are spatial line-contour panels whose content is the coincidence or parting of two flux-contour sets inside a machine cross-section, with the wall and the null points supplying scale. The numerical results of this node - pass counts, walls, misfits - live in the fragment's tables, not in these images, so nothing naturally tabular is depicted as a picture."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T01:35:31.111274+00:00",
+  "total": null
+}

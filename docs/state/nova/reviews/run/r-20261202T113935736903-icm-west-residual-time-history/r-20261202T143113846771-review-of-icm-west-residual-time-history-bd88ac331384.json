@@ -1,0 +1,73 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "The reviewed run declares no suite arms: its manifest carries no baseline_suite or after_suite, and its brief states no product code under nova/ changes, so no comparable suite pair exists and the added-failure delta is zero by construction. The only executed gate is the focused test_input_audit.py run (9 passed, EXIT=0) recorded at receipts/focused-gate.log, which reports no failures.",
+  "call_site_count": 7,
+  "call_sites": [
+    "scripts/west_measurement_validation/residual_figure.py:49",
+    "scripts/west_measurement_validation/measure.py:158",
+    "scripts/west_measurement_validation/measure.py:465",
+    "scripts/west_measurement_validation/field_attribution.py:230",
+    "scripts/west_measurement_validation/probe_figure.py:79",
+    "scripts/west_measurement_validation/material_sensitivity.py:171",
+    "scripts/west_measurement_validation/input_audit.py:280"
+  ],
+  "completed_at": "2026-12-02T14:40:32.025Z",
+  "dispatched_at": "2026-12-02T14:32:41Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/residual_history.py",
+      "line": "507",
+      "severity": "blocking",
+      "text": "blocking: the 582-line decomposition has no committed guard. The gate the manifest names, scripts/west_measurement_validation/test_input_audit.py, imports only contracts and a stored input-audit JSON from the predecessor node, so it would stay green under any regression in residual_history.py or residual_figure.py; the negative control at receipts/negative-control.log also mutates that predecessor record, so neither turns red on the new code. A contract test over receipts/residual-history-40mm.json (identity below 1e-6 mT, anchored structure majority 55 of 55, pre-pulse bounds) is the cheap repair and mirrors the existing audit test."
+    },
+    {
+      "file": "scripts/west_measurement_validation/residual_history.py",
+      "line": "550",
+      "severity": "non-blocking",
+      "text": "non-blocking: the done_when asks for air and limb-corrected iron RMS at every sample where all coil dI/dt are near zero; quiet() identifies 814 such samples in 47 intervals (residual-history-40mm.json quiet.intervals) but the receipt scores only the single largest-current pick at 28.117501 s. The iron solve at every sample is infeasible (about 3780 s each), but the air arm is a matrix product and could be reported across all 814 samples, so the receipt claims less of the clause than it could carry."
+    },
+    {
+      "file": "scripts/west_measurement_validation/residual_history.py",
+      "line": "366",
+      "severity": "non-blocking",
+      "text": "non-blocking: rmse (line 366) and affine (line 372) duplicate scripts/west_measurement_validation/measure.py:137 and measure.py:239 in a module that already imports measure, and the repository's own contract test test_the_drivers_use_the_shared_helpers requires scripts to call measure.affine( rather than define their own; calling measure.rmse and measure.affine removes the fork."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "scripts/west_measurement_validation/residual_figure.py:49, scripts/west_measurement_validation/measure.py:158, scripts/west_measurement_validation/measure.py:465, scripts/west_measurement_validation/field_attribution.py:230, scripts/west_measurement_validation/probe_figure.py:79, scripts/west_measurement_validation/material_sensitivity.py:171, scripts/west_measurement_validation/input_audit.py:280",
+    "diff": "read all four commits against 21640005: e779bd5f adds inputs.filaments_from, measure.iron_predictions and residual_history.py, b20f6411/d8c97fb8/bd88ac33 write the fragment and its controls; the figure SVG and fragment are inside the declared evidence and figure paths, and the figure's marker overlap is already carried by the separate figure review record.",
+    "done_when": "node.json records 'a receipt gives, per probe, the fitted offset, drift, coil-current and dI/dt coefficients with uncertainties and the pre-pulse offset and drift in mT; the summary names which term carries the residual RMS; air and limb-corrected iron RMS in mT are reported at every sample where all coil dI/dt are near zero'; receipts/residual-history-40mm.json supplies the first two clauses, and its quiet block scores air and iron at 28.117501 s only, not at all 814 near-zero-dI/dt samples.",
+    "goal": "the node.json goal field is null; the brief's goal is to follow the WEST 57410 air-core residual through the pulse and separate offset, drift, eddy and structure, and residual_history.py:132-171 reconstructs the 15424-sample history, :263-307 fits the four terms per probe, and :179-199 bounds the integrator terms in the pre-pulse window, so offset and drift are excluded and the residual is attributed to the coil-current structure.",
+    "manifest": "read the reviewed manifest.md: status complete, six changed paths, commits e779bd5f..bd88ac33, tests naming the focused test_input_audit.py gate (9 passed, EXIT=0), test_logs receipts/focused-gate.log, and a negative_control_log that is a mutated copy of the predecessor's stored record; it supplies no baseline_suite or after_suite.",
+    "write_paths": "node.json records write_paths null; the dispatched paths are scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-residual-time-history.html and docs/figures/iron-core-magnetisation/icm-west-residual-time-history, and all six changed paths are inside them."
+  },
+  "justifications": {
+    "durability": "no committed assertion exercises residual_history.py or residual_figure.py: the gate command runs test_input_audit.py (9 passed, EXIT=0) which imports only scripts.west_measurement_validation.contracts and a stored JSON, and the negative control at receipts/negative-control.log mutates that predecessor record, so neither would redden if the decomposition regressed.",
+    "evidence": "the receipt receipts/residual-history-40mm.json records identity_max_abs_mT 3.8e-14, the anchored summary and the quiet scores, but the gate named in the manifest (scripts/west_measurement_validation/test_input_audit.py) asserts only the predecessor's stored input-audit record and never reaches the measurement the done_when names.",
+    "fit": "scripts/west_measurement_validation/residual_history.py follows the module, docstring and typing idiom of measure.py and is ruff-clean, but lines 366-376 define private rmse and affine beside an imported measure that already owns both.",
+    "goal_fidelity": "scripts/west_measurement_validation/residual_history.py:132-171,179-199,263-307 deliver the per-probe offset/drift/structure/eddy coefficients with sigmas, the pre-pulse offset and drift in mT, and the summary share, but the quiet clause is met at one sample only (residual_history.py:550-554, time 28.117501 s) rather than at every sample whose coil dI/dt is near zero.",
+    "reuse": "scripts/west_measurement_validation/residual_history.py:366 and :372 re-implement measure.py:137 (rmse) and measure.py:239 (affine) instead of calling the owner the module already imports; the only other owner found by capability search, nova/imas/mast_vacuum_response.py:196 coil_response_matrix, is MAST-registry specific and cannot reproduce the WEST filament quadrature, so unit_response correctly extends inputs.evaluate.",
+    "scope_discipline": "all six paths in 21640005..bd88ac33 sit inside the three declared write paths (scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-residual-time-history.html, docs/figures/iron-core-magnetisation/icm-west-residual-time-history), and the measure.py refactor is what lets the history score a second sample."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: node.json's goal field is null; the brief's goal is to follow the WEST 57410 air-core residual through the pulse and separate integrator offset, drift, eddy and structure, and residual_history.py:132-171 reconstructs the archived history and :263-307 fits the four terms per probe, with :179-199 bounding offset and drift before any coil current, so the residual is attributed to the coil-current structure.\nVERDICT done_when: node.json asks for per-probe offset, drift, coil-current and dI/dt coefficients with uncertainties, the pre-pulse offset and drift in mT, a summary naming the carrying term, and air and limb-corrected iron RMS at every sample where all coil dI/dt are near zero; receipts/residual-history-40mm.json supplies all but the last clause, which it meets at the one quiet sample 28.117501 s out of the 814 identified.\nVERDICT write_paths: node.json records write_paths null; the dispatched paths are scripts/west_measurement_validation, the fragment under docs/evidence/fragments/iron-core-magnetisation and the figure under docs/figures/iron-core-magnetisation, and every path in 21640005..bd88ac33 is inside them.\nVERDICT manifest: read; it reads complete, lists commits e779bd5f, b20f6411, d8c97fb8 and bd88ac33, and records the focused gate 9 passed with EXIT=0, but it supplies no baseline_suite or after_suite.\nVERDICT diff: read commit by commit against 21640005; four commits add residual_history.py, residual_figure.py, inputs.filaments_from/probe_history/current_history, measure.iron_predictions, the fragment and the SVG, all inside the declared scope.\nCALL_SITES: scripts/west_measurement_validation/residual_figure.py:49, scripts/west_measurement_validation/measure.py:158, scripts/west_measurement_validation/measure.py:465, scripts/west_measurement_validation/field_attribution.py:230, scripts/west_measurement_validation/probe_figure.py:79, scripts/west_measurement_validation/material_sensitivity.py:171, scripts/west_measurement_validation/input_audit.py:280\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: residual_history.py:132-171,179-199,263-307 deliver the four-term per-probe decomposition and the pre-pulse bound, but the quiet clause is met at one sample only (residual_history.py:550-554).\nSCORE evidence: 10\nJUSTIFICATION evidence: receipts/residual-history-40mm.json records the identity 3.8e-14 and the scores, but the gate test_input_audit.py asserts a predecessor's stored record and never reaches the done_when's measurement.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: all six changed paths are inside the three dispatched write paths, and the measure.py refactor is only what the history arm needs to score a second sample.\nSCORE durability: 3\nJUSTIFICATION durability: no committed assertion imports residual_history.py or residual_figure.py, so the gate would stay green under a regression in either module.\nSCORE fit: 14\nJUSTIFICATION fit: residual_history.py follows the surrounding module and typing idiom and is ruff-clean, but lines 366-376 define helpers an imported owner already provides.\nSCORE reuse: 5\nJUSTIFICATION reuse: residual_history.py:366 and :372 duplicate measure.py:137 (rmse) and measure.py:239 (affine) rather than calling the owner; nova/imas/mast_vacuum_response.py:196 was searched and is MAST-registry specific, so unit_response correctly extends inputs.evaluate.\nFINDING scripts/west_measurement_validation/residual_history.py:507 blocking: the 582-line decomposition has no committed guard; the manifest's gate runs test_input_audit.py, which imports only contracts and the predecessor's stored JSON, and the negative control mutates that predecessor record, so neither reddens on a regression in the new code.\nFINDING scripts/west_measurement_validation/residual_history.py:550 non-blocking: the done_when asks for air and limb-corrected iron RMS at every sample where all coil dI/dt are near zero; quiet() finds 814 such samples in 47 intervals but the receipt scores only one pick at 28.117501 s, while the air arm could be reported at all of them.\nFINDING scripts/west_measurement_validation/residual_history.py:366 non-blocking: rmse and affine duplicate measure.py:137 and measure.py:239 in a module that already imports measure, against the repository's own test that drivers call measure.affine(.\n",
+  "review_run_id": "r-20261202T143113846771-review-of-icm-west-residual-time-history-bd88ac331384",
+  "reviewed_base_sha": "21640005cb2d72854f44e498d71b8f1cc3ef3c26",
+  "reviewed_head_sha": "bd88ac331384d50c749a4cfa52573c1eb991cacc",
+  "reviewed_run_id": "r-20261202T113935736903-icm-west-residual-time-history",
+  "scores": {
+    "durability": 3,
+    "evidence": 10,
+    "fit": 14,
+    "goal_fidelity": 15,
+    "reuse": 5,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T14:38:59+00:00",
+  "total": 66
+}

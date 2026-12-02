@@ -1,0 +1,58 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T02:52:28.300Z",
+  "dispatched_at": "2026-12-02T02:40:09Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/geometry_figure.py",
+      "line": 198,
+      "severity": "blocking",
+      "summary": "The right panel's y-axis floor of 3.0 mm clips three of the four probes the 5 mm line exists to judge. Their shifts are 1.87 mm, 2.54 mm and 2.56 mm, all below the axis minimum, so matplotlib draws none of them; only the 3.34 mm probe remains visible below the line. The caption states 'Four of 55 probes lie below that line', so a reader looking for those four finds one, and cannot see whether any probe actually needs a shift small enough for a mounting error. Data the figure does not let a reader see."
+    },
+    {
+      "file": "scripts/west_measurement_validation/geometry_figure.py",
+      "line": 213,
+      "severity": "blocking",
+      "summary": "The unframed legend is placed inside the axes at lower left, directly over the bottom-left corner of the data area where the smallest shifts are plotted. The surviving sub-5 mm probe (3.34 mm at 0.735 m from a divertor coil) is drawn beneath the second legend row, its marker sitting among the glyphs of 'within 0.30 m of a divertor coil', and would also sit under the green legend handles at the distance the green probes occupy (0.077 m). The legend must move outside the data region or above the panel."
+    },
+    {
+      "file": "scripts/west_measurement_validation/geometry_figure.py",
+      "line": 149,
+      "severity": "blocking",
+      "summary": "The BPOL_033 annotation is anchored at (2.62, -0.44), where its second line '+37.5 mT collides with the inner divertor wall outline: the wall's vertical stroke passes through the 'T' of 'mT' and the glyphs of the unit are crossed by the vessel line. A reader cannot cleanly read the worst probe's residual magnitude, and the leader line shares the collision."
+    },
+    {
+      "disposition": "folded: scripts/west_measurement_validation/geometry_figure.py",
+      "file": "docs/figures/iron-core-magnetisation/icm-west-probe-geometry-audit",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Arrow crossing at the dense clusters. In the lower-right divertor cluster (R about 2.6-2.85 m, Z about -0.75 m) the arrows of four probes cross each other and run through neighbouring markers, and along the outer column (R about 3.3-3.5 m, Z about 0.1-0.25 m) several arrows intersect. Direction is still readable where the arrows leave the marker, so this is secondary to the blocking items, but the arrow field does not resolve individual shifts in the clusters."
+    },
+    {
+      "disposition": "exempted: the overlapping probes are physically co-located at the plotted scale; separating them would misplace the data, and the per-probe residuals are carried in the evidence table.",
+      "file": "docs/figures/iron-core-magnetisation/icm-west-probe-geometry-audit",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Overlapping markers in the upper-inboard cluster (R about 2.05-2.20 m, Z about 0.75 m) and the lower-inboard cluster (R about 2.0-2.2 m, Z about -0.75 m): several probes plot on top of each other, so their individual colours cannot be compared at that location. The collective pattern and the evidence table still convey the residuals, so the figure remains usable."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261202T023946300136-review-of-icm-west-probe-geometry-audit-d806730c5433-figure",
+  "reviewed_base_sha": "378a2d8641b540ae0d6960d49a66866d793c2f15",
+  "reviewed_head_sha": "d806730c5433042613e524b49f993040ad3ae8e8",
+  "reviewed_run_id": "r-20261202T010408728673-icm-west-probe-geometry-audit",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass: all text is dark ink on white. Near-white residual markers keep a dark outline so they remain visible against the ground.",
+    "data_ink": "Pass: the data carry the weight. White ground, no gridlines, thin vessel and coil outlines, one colour map whose scale is stated, and arrows sized by the square root of the shift as the caption declares.",
+    "decoration": "Pass: no gradient, drop shadow or background fill. The only fills are the grey coil cross-sections and the residual colour map, both of which are data.",
+    "label_collision": "Fail: the BPOL_033 annotation text runs into the divertor wall outline so the wall stroke strikes through the 'mT' unit, and the one visible sub-5 mm marker (3.34 mm, 0.735 m from a coil) sits under the legend row 'within 0.30 m of a divertor coil', overlapping data with legend text.",
+    "legibility": "Readable at a glance overall, with one region that is not: in the right panel three of the four probes whose required shift is under the 5 mm line are missing from the picture entirely and the fourth sits under the legend text, so the bottom of the shift-versus-distance plot cannot be read against the line it is drawn to compare with.",
+    "table_form": "Pass: both panels carry spatial and relational information (probe positions and residuals on the machine section; shift against coil distance). The per-probe numbers a table would carry are printed in the evidence table, not pictured here."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T02:53:44.595829+00:00",
+  "total": null
+}

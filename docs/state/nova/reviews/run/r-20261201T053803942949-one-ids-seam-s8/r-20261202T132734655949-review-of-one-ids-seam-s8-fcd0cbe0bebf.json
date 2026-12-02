@@ -11,6 +11,13 @@
   ],
   "completed_at": "2026-12-02T13:45:56.514Z",
   "dispatched_at": "2026-12-02T13:28:28Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "one-ids-seam-s8",
+      "recorded_at": "2026-12-02T23:13:52.414836+00:00"
+    }
+  },
   "findings": [
     {
       "file": "nova/imas/machine_drive.py",

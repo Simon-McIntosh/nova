@@ -299,7 +299,11 @@
   smooth shape. So the bulk attribution is robust as a statement about a
   smooth ramp and not as a statement about these particular currents, which is
   exactly the limit already recorded below. The control's log is
-  <code>control2.log</code> in the run's <code>receipts/</code> directory.</p>
+  <code>control2.log</code> in the run's <code>receipts/</code> directory. A
+  second control mutates the stored input-audit record in a copy of the tree
+  and shows the contract test turning red on it (one failure,
+  <code>probes_are_identical_to_the_archive</code>, exit 1), so the gate that
+  guards the inputs this measurement reads is live rather than vacuous.</p>
 <p>The evidence root this node was briefed to write to,
   <code>~/.cache/nova-icm-west-history</code>, is mounted read-only inside the
   worker's write fence, as is <code>/work</code>, so the receipt was written

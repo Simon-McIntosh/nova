@@ -282,6 +282,8 @@ def test_figure_save_refuses_clipped_and_overlapping_text(tmp_path):
     path = tmp_path / "contour.svg"
     _artifact(figure, path)
     assert 'width="31.1cm"' in path.read_text()
+    figure = plt.figure(figsize=(14, 7.2))
+    figure.text(0.5, 0.5, "contour observation", fontsize=14)
     second = figure.text(0.5, 0.5, "overlap", fontsize=14)
     with pytest.raises(ValueError, match="text overlaps"):
         _artifact(figure, tmp_path / "overlap.svg")
@@ -398,3 +400,30 @@ def test_receipt_records_a_refused_observation_without_a_difference():
     assert result["observed_minus_archived_efit"] is None
     assert result["observed_minus_efit_on_nova_convention"] is None
     assert result["efit_on_nova_convention"] == 0.5
+
+
+def test_shared_lcfs_keeps_partial_ray_packing():
+    """Labelling packs found rays without inheriting the observation refusal."""
+    from nova.equilibrium.labels import LCFS_ANGLES
+
+    radii = jnp.full((8,), 0.2).at[3].set(jnp.nan)
+    profile = object.__new__(ForwardProfile)
+    profile.operator = SimpleNamespace(
+        moment_geometry=None,
+        physical_node_number=1,
+        _connectivity_read=lambda *args, **kwargs: {
+            "radii": radii,
+            "found": jnp.asarray(True),
+        },
+    )
+    topology = SimpleNamespace(axis=jnp.asarray([1.0, 0.0]))
+    contour, count = profile._lcfs_polyline(jnp.zeros(1), None, topology)
+    assert int(count) == 7
+    assert contour.shape == (8, 2)
+    assert np.isfinite(np.asarray(contour)[:7]).all()
+    assert np.isnan(np.asarray(contour)[7]).all()
+    np.testing.assert_allclose(
+        contour[3],
+        topology.axis
+        + 0.2 * np.asarray([np.cos(LCFS_ANGLES[4]), np.sin(LCFS_ANGLES[4])]),
+    )

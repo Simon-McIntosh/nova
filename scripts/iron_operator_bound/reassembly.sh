@@ -62,14 +62,28 @@ step() {
     fi
 }
 
+# A job that hit its time limit leaves every finished receipt behind, so each
+# step is skipped when its receipt is already present and a resubmission
+# continues from where the last one stopped rather than redoing the four-hour
+# assembly and the bound solves already on disk.
+held() {
+    if [ -e "$1" ]; then
+        echo "$2 skipped: $1 is present"
+        return 0
+    fi
+    return 1
+}
+
 # The instrument reproduces the owner's dense answer on the gate shell before
 # any operator is read, so a broken instrument fails here rather than later.
-step check scripts/iron_operator_bound/persisted.py \
-    --mode check --output "$out/probe"
+held "$out/probe/check.json" check ||
+    step check scripts/iron_operator_bound/persisted.py \
+        --mode check --output "$out/probe"
 
 # The reassembly: same mesh, same geometry digest, the near-pair rule at main.
-step assemble scripts/west_iron_linear/measure.py --mesh graded-16-80 \
-    --assemble-only --revision "$revision" --blob "$blob" --output "$new"
+held "$new/graded-16-80-operator.json" assemble ||
+    step assemble scripts/west_iron_linear/measure.py --mesh graded-16-80 \
+        --assemble-only --revision "$revision" --blob "$blob" --output "$new"
 
 "$python" - "$new" "$prior" "$ladder" "$out" <<'PY'
 import json
@@ -103,22 +117,30 @@ echo "digest EXIT=$digest_code"
 graded=$new/graded-16-80-operator.npy
 # The old operator is re-read in this job so both readings share one device and
 # one instrument: a moved number is the rule's, not the machine's.
-step bound-old scripts/iron_operator_bound/persisted.py \
-    --mode bound --label graded-16-80 --output "$out/old"
-step bound-ladder scripts/iron_operator_bound/persisted.py \
-    --mode bound --label graded-16-80 --operator "$ladder" --output "$out/ladder"
-step bound-new scripts/iron_operator_bound/persisted.py \
-    --mode bound --label graded-16-80 --operator "$graded" --output "$out/new"
-step control-new scripts/iron_operator_bound/persisted.py \
-    --mode control --label graded-16-80 --operator "$graded" --output "$out/new"
-step localise-old scripts/iron_operator_bound/persisted.py \
-    --mode localise --label graded-16-80 --output "$out/old"
-step localise-new scripts/iron_operator_bound/persisted.py \
-    --mode localise --label graded-16-80 --operator "$graded" --output "$out/new"
-step witness-new scripts/iron_operator_bound/persisted.py \
-    --mode witness --label graded-16-80 --operator "$graded" --output "$out/new"
-step region-new scripts/iron_operator_bound/persisted.py \
-    --mode region --operator "$graded" --label graded-16-80 --output "$out/new"
+held "$out/old/bound-graded-16-80.json" bound-old ||
+    step bound-old scripts/iron_operator_bound/persisted.py \
+        --mode bound --label graded-16-80 --output "$out/old"
+held "$out/ladder/bound-graded-16-80.json" bound-ladder ||
+    step bound-ladder scripts/iron_operator_bound/persisted.py \
+        --mode bound --label graded-16-80 --operator "$ladder" --output "$out/ladder"
+held "$out/new/bound-graded-16-80.json" bound-new ||
+    step bound-new scripts/iron_operator_bound/persisted.py \
+        --mode bound --label graded-16-80 --operator "$graded" --output "$out/new"
+held "$out/new/control-graded-16-80.json" control-new ||
+    step control-new scripts/iron_operator_bound/persisted.py \
+        --mode control --label graded-16-80 --operator "$graded" --output "$out/new"
+held "$out/old/localise-graded-16-80.json" localise-old ||
+    step localise-old scripts/iron_operator_bound/persisted.py \
+        --mode localise --label graded-16-80 --output "$out/old"
+held "$out/new/localise-graded-16-80.json" localise-new ||
+    step localise-new scripts/iron_operator_bound/persisted.py \
+        --mode localise --label graded-16-80 --operator "$graded" --output "$out/new"
+held "$out/new/witness-graded-16-80.json" witness-new ||
+    step witness-new scripts/iron_operator_bound/persisted.py \
+        --mode witness --label graded-16-80 --operator "$graded" --output "$out/new"
+held "$out/new/region-graded-16-80.json" region-new ||
+    step region-new scripts/iron_operator_bound/persisted.py \
+        --mode region --operator "$graded" --label graded-16-80 --output "$out/new"
 
 printf '# commands\n' > "$logs/commands.txt"
 echo "EXIT=0"

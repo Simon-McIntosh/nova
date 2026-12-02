@@ -17,6 +17,12 @@
       "recorded_at": "2026-12-02T15:02:20.138317+00:00",
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261202T113935736903-icm-west-residual-time-history"
+    },
+    "2": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-02T15:02:20.138317+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261202T113935736903-icm-west-residual-time-history"
     }
   },
   "findings": [

@@ -1,0 +1,80 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T08:33:04.652Z",
+  "dispatched_at": "2026-12-02T08:25:33Z",
+  "figures": [
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-mastu.svg",
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-solovev.svg",
+    "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-tcv.svg"
+  ],
+  "findings": [
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-solovev.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The recovered (blue) magnetic axis is not visible: the figcaption promises a grey generating axis and a blue recovered axis, but the rendered panel shows only the grey triangle at the axis because the two markers coincide and the blue one is wholly covered. A reader cannot confirm the recovered axis is drawn at all; a hollow or slightly offset marker, or a caption sentence stating the axes coincide, would restore it."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-mastu.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The two null sets are drawn at opposite ends of the vessel: imas-efit's grey cross sits in the upper-left lobe while nova's blue star sits near the lower lobe, and the figcaption says only that both null sets are drawn. A reader cannot tell whether the codes disagree about where the separatrix touches or whether each marker is one member of a state that has more than one null; naming which null each marker is, or drawing every admitted null of each state, would settle it."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-mastu.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "imas-efit's stored contours are the paler, thinner set and are hidden beneath nova's blue contours across the core, so the reference state the panel is set against is hard to read and the large terminal misfit the caption reports (50) is not visible in the picture. Drawing the subject over a reference that stays visible, or separating the two by dash, would let a reader see the disagreement the caption describes."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-tcv.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "nova's blue null marker is drawn under imas-efit's grey cross at the lower null and is largely occluded by it, although the figcaption says both null sets are drawn. A reader can see one marker where two states are being compared; a hollow-and-filled pair or a small offset would show both."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-tcv.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The legend names the series 'imas-efit' and 'nova' while the figcaption describes the same two sets as 'stored' and 'fitted' ('stored contours and nulls are grey; fitted contours and nulls are blue'), so a reader must map two vocabularies to know that imas-efit is the stored state and nova is the fit."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-solovev.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The panel occupies 22.7 per cent of the canvas width and the other two panels 14.5 and 13.9 per cent (measured on the rendered PNGs), so 70 to 86 per cent of every canvas is blank margin. The same square poloidal panel on the canvas's own aspect ratio would render the contours appreciably larger and more legible."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-solovev.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "No contour level value is stated on any of the three panels, so a reader cannot tell which flux values the drawn levels represent, and the panels carry no axis scale from which to infer them; the project rule is line contours on stated levels, and stating them (in the caption or on a direct label) would make the comparison quantitative rather than only qualitative."
+    },
+    {
+      "file": "docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/released-mastu.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The legend's series sample is a filled triangle, the same glyph the panels use for the magnetic axis, while the plotted elements are contour lines. A reader can mistake the legend glyph for a marker that should appear along a line in the panel; a line stub in the series colour would encode the contours the legend actually names."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261202T082507490475-review-of-solovev-step-cap-fab16942c77a-figure",
+  "reviewed_base_sha": "dd5fc5b21bd7cfcae1550a0256510b1123a5a48d",
+  "reviewed_head_sha": "fab16942c77a6b9781cd661b6c1d9839c214131a",
+  "reviewed_run_id": "r-20261202T044449387789-solovev-step-cap",
+  "reviewer_note": "Read-only figure review. All three attached PNGs were opened and judged from the rendered pixels; no SVG, no other image and no repository file was opened or changed. PNG-to-figure mapping: image-1 is the only panel whose legend reads generating/recovered and therefore released-solovev.svg; the two panels whose legend reads imas-efit/nova are the stored cases, mapped in the run's own attachment order (alphabetical: mastu, solovev, tcv), which is also consistent with image-0's two null markers at opposite vessel ends (the MAST-U comparison) and image-2's tall narrow vessel. No blocking finding.",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass on all three: the legend text is dark grey on white and the mid-grey reference contours clear the background; the blue subject contours clear it by a wide margin.",
+    "data_ink": "pass on all three: contour lines carry nearly all the ink; the only other marks are the thin black vessel outline, the magnetic-axis triangle and one X-point marker per series.",
+    "decoration": "pass on all three: white background, no gradient, no shading, no filled contour or colour map, no frame or gridline.",
+    "label_collision": "pass on all three: the only text is the frameless figure-level legend, which sits in clear space above the panel; no text is clipped, overlapping another label, or over the data.",
+    "legibility": "pass on all three rendered panels (released-mastu, released-solovev, released-tcv): the nested shared-level contours read at a glance and the two series separate by colour (grey reference, blue subject).",
+    "table_form": "pass on all three: each image is a poloidal scalar field on a machine cross-section, not tabular information."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T08:33:17.724784+00:00",
+  "total": null
+}

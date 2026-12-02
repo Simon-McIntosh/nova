@@ -1,5 +1,5 @@
 <section id="sos-observed-contour-integral-result">
-  <h2>Contour observation implemented; six-row measurement incomplete</h2>
+  <h2>Contour observation and caller migration verified; MAST receipt is non-finite</h2>
   <p>The constraint delegates to the diagnostics-owned contour functional on the
   trial state's boundary and grid-imaged total Biot field. The toroidal-volume
   payload may supply an external calibrated integral; absent that payload, it
@@ -41,21 +41,47 @@
   <code>7 passed in 29.67s</code> and <code>EXIT=0</code> in
   <code>after_suite-1796177899430457030.log</code>. The final evidence edits
   change no product source or tests.</p>
-  <p id="sos-observed-contour-integral-blocker">The required suite pair is
-  incomplete. Its base revision
-  <code>c516e8dcba5af837730309ef590905f6ab8a4b59</code> predates the new scoped
-  test file. <code>crew suite run</code> refuses with
-  <q>the baseline_suite arm resolves to no command at c516e8dcba5af837730309ef590905f6ab8a4b59</q>
-  before running either arm. A separately submitted head arm passes 7/7 on
-  <code>all_debug</code>. No baseline result is invented.</p>
-  <p>The six-row driver is committed but its measurement has not run. H200 job
-  1353775 remained PENDING on Priority; the node reported all eight GPUs
-  allocated. The dispatch contract permits titan only after a resource or
-  configuration pending reason, so no alternate rung was selected. The job
-  was cancelled when this worker stopped at the suite-runner blocker. No MAST
-  row values, comparison strip or state figures are delivered by this run.</p>
-  <p>Resume after the coordinator resolves the absent-base-test arm and supplies
-  an admitted GPU rung. Run
-  <code>benchmarks/shafranov_contour_receipt.py</code>, read every emitted row,
-  inspect every SVG and complete the paired suite evidence before promotion.</p>
+  <p id="sos-observed-contour-integral-suite">The coordinator resolved the
+  absent-base-test arm by assigning both existing API callers to this node.
+  The new contour test has no base arm because it is absent at the base.
+  The base command selected
+  <code>tests/test_equilibrium_constraint_protocol.py</code> and
+  <code>tests/test_constraint_residual_algebra.py</code> at
+  <code>c516e8dcba5af837730309ef590905f6ab8a4b59</code> and reports
+  <code>25 passed in 85.53s (0:01:25)</code>, <code>EXIT=0</code>, in
+  <code>baseline_suite-1796178751596267352.log</code>. The head command adds
+  <code>tests/test_shafranov_observed_contour.py</code> at
+  <code>383e99bff54fa0f51b94dfc0e1b8d884e9487f8b</code> and reports
+  <code>33 passed in 100.93s (0:01:40)</code>, <code>EXIT=0</code>, in
+  <code>after_suite-1796178951468409040.log</code>. Neither existing file adds
+  a failure. Their fixtures now use the contour observation API and the
+  optional toroidal-volume payload.</p>
+  <p id="sos-observed-contour-integral-blocker">Two titan attempts have not
+  produced the six-row receipt. Job 1353795 at
+  <code>bf76356e200fdcce3dc3c6023f06f25c0f8fddf9</code> reached the field policy
+  and refused mismatched response rows: the conductor carrier includes grid
+  and wall targets, while the retained plasma field initially included only
+  grid targets. The repair at
+  <code>383e99bff54fa0f51b94dfc0e1b8d884e9487f8b</code> retains the wall field
+  components from the already-existing kernel pass and restricts the
+  operator-grid read to the grid prefix.</p>
+  <p>Job 1353802 on titan reached the observation after that repair. The
+  observation was non-finite, so the reader's finite-value conversion returned
+  <code>None</code>; the new driver then failed while subtracting EFIT's scalar:
+  <code>TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'</code>.
+  The log <code>mast-contour-titan-aligned.log</code> records
+  <code>EXIT_STATUS=1</code>. No row had been persisted and no figure was
+  generated. The source of the non-finite observation has not been diagnosed;
+  it must not be interpreted as a measured physical discrepancy.</p>
+  <p>The real H200 request was fully allocated and the coordinator authorized
+  titan for this run. Both attempts used one P100 allocation with two CPUs and
+  24 GB. The driver now records actual device kinds, partition and wall scope;
+  any completed wall numbers from this route are P100 numbers. No H200 timing
+  is inferred. The older scratch copy on clu-3141 is left to the debug-node
+  sweep by the coordinator's explicit ruling.</p>
+  <p>The worker stopped at the two-counted-failure threshold. Resume with a
+  bounded diagnosis of boundary count, sampled field and volume-term finiteness
+  on the first MAST state; repair the responsible mechanism, regenerate all six
+  rows and inspect every SVG before completing this node. The passing suite
+  pair need not be repeated unless that repair changes covered code.</p>
 </section>

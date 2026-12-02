@@ -1,0 +1,78 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_basis": "the reviewed node ran no suite arms: no product code under nova/ changed, and its manifest records neither baseline_suite nor after_suite, so there is no comparable pair and the added-failure delta is zero.",
+  "call_sites": [],
+  "call_sites_emission": "none",
+  "completed_at": "2026-12-02T02:59:31.846Z",
+  "dispatched_at": "2026-12-02T02:41:38Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-probe-geometry-audit.html",
+      "line": 249,
+      "severity": "blocking",
+      "text": "the fragment states 'no measurable mutual coupling' between the three passive plate rings, but the receipt field it derives that from (geometry_audit.py:632, mutual_symmetry_Wb_per_A = 0.0) measures matrix symmetry, not coupling magnitude; recomputing greens_psi gives mutual inductances of 2.09, 2.15 and 10.94 uH against self-inductances of 16.0/17.6/18.4 uH, so the two lower plates are coupled at about 60 percent of self-inductance. The eddy solve uses the full matrix so the 0.0/0.8/1.6 mT numbers stand; the recorded claim is false and the fragment (or the receipt field it cites) has to be repaired."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-probe-geometry-audit.html",
+      "line": 18,
+      "severity": "non-blocking",
+      "text": "the summary table quotes a median residual of 2.9180 mT, which is not the receipt's median (2.9200 mT from np.median over the 55 rows) and matches no row; line 19's quartiles (40.9 / 127.1 / 264.5 mm) mix percentile conventions, since the receipt's linear quartiles are 41.3 / 127.1 / 252.7 mm."
+    },
+    {
+      "file": "scripts/west_measurement_validation/geometry_audit.py",
+      "line": 767,
+      "severity": "non-blocking",
+      "text": "conclusion.divertor_coil_geometry_ruled_out is the literal True, and correction_found the literal False at line 782, so neither is derived from a measurement: a regression in coil_differences or in the divertor displacement fit cannot turn them, and a reader cannot tell a checked conclusion from an asserted one."
+    },
+    {
+      "file": "scripts/west_measurement_validation/geometry_audit.py",
+      "line": 95,
+      "severity": "non-blocking",
+      "text": "save() is a verbatim copy of measure.save at scripts/west_measurement_validation/measure.py:63, and points_of/project at geometry_audit.py:106/114 duplicate measure.probe_points (measure.py:108) and measure.project (measure.py:118); the other drivers in this package (field_attribution.py, probe_figure.py, analyse.py) import those helpers instead of restating them."
+    },
+    {
+      "file": "scripts/west_measurement_validation/geometry_figure.py",
+      "line": 46,
+      "severity": "non-blocking",
+      "text": "wall_contour re-reads description_2d.limiter.unit itself, where nova/equilibrium/wall_mask.py:209 wall_units_from_ids already owns that read (exposed as Wall.units at nova/imas/machine.py:1886)."
+    },
+    {
+      "file": "scripts/west_measurement_validation/geometry_figure.py",
+      "line": 155,
+      "severity": "non-blocking",
+      "text": "the left panel is a poloidal machine scene drawn with labelled axes and ticks, against nova's binding plotting rule that a poloidal panel is drawn with the axis off and its scale taken from the machine geometry."
+    },
+    {
+      "file": "scripts/west_measurement_validation/geometry_audit.py",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "no contract test or stored-record guard was added, although this package's earlier audit landed scripts/west_measurement_validation/contracts.py with test_input_audit.py, which asserts its fragment's claims against the stored receipt and reddens on a mutated record. Nothing here reddens if summarise() or the 5 mm bound regresses."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261202T023932524783-review-of-icm-west-probe-geometry-audit-d806730c5433",
+  "reviewed_base_sha": "378a2d8641b540ae0d6960d49a66866d793c2f15",
+  "reviewed_head_sha": "d806730c5433042613e524b49f993040ad3ae8e8",
+  "reviewed_run_id": "r-20261202T010408728673-icm-west-probe-geometry-audit",
+  "scores": {
+    "durability": 6,
+    "evidence": 14,
+    "fit": 15,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T03:00:12.580309+00:00",
+  "total": 78,
+  "verdicts": {
+    "call_sites": "none: the two new modules are standalone command-line drivers reached only through their own __main__, and nothing under nova/ or scripts/ imports geometry_audit or geometry_figure.",
+    "diff": "Two commits read against 378a2d86: c1a8b1b9b adds the two scripts, fragment, figure and receipt; d806730c5 changes only the receipt's revision/runtime and the SVG render ids.",
+    "done_when": "The brief's five measurements are all in receipt.json (probes, geometry_sources, coil_loading, timing/eddy, conclusion), with the audit's SUMMARY/CONVENTION/DIVERTOR/EDDY lines in the gate log at EXIT=0 (logs/audit-gate.log).",
+    "goal": "The node's goal is to decide whether the WEST 57410 probe misfit is a geometry error; geometry_audit.py:100-190 measures per-probe shifts and geometry_figure.py draws them, and the receipt's conclusion (geometry_audit.py:763-783) rules geometry out.",
+    "manifest": "Read; it states no suite arms because no product code changed, cites the gate command and log, and quotes the receipt's RMS 13.2646 mT and median shift 127.1 mm.",
+    "write_paths": "The diff touches five paths, all inside the three declared write paths; no curated data, machine description or solver file changed (git diff --name-only confirms)."
+  }
+}

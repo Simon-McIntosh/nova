@@ -20,7 +20,9 @@ def main():
     configure_dtypes()
     from scripts.analytic_oracle_fixtures import measure as fixture
 
-    root = Path(os.environ["NOVA_MACHINE_CACHE_ROOT"]) / "cpu-fixtures"
+    # shards of one allocation share the machine-cache mirror, so each process
+    # takes its own fixture directory rather than racing on one name
+    root = Path(os.environ["NOVA_MACHINE_CACHE_ROOT"]) / f"cpu-fixtures-{os.getpid()}"
     root.mkdir()
     oracle = root / "oracle"
     oracle.mkdir()

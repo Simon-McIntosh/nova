@@ -3,6 +3,13 @@
   "added_failure_ids": [],
   "completed_at": "2026-12-02T03:31:24.183Z",
   "dispatched_at": "2026-12-02T03:18:51Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "sos-observed-contour-integral",
+      "recorded_at": "2026-12-02T04:42:26.403600+00:00"
+    }
+  },
   "findings": [
     {
       "file": "nova/equilibrium/forward.py",

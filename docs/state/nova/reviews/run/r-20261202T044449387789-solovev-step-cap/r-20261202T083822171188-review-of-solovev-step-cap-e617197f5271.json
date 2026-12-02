@@ -1,0 +1,85 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's own baseline_suite and after_suite logs: baseline_suite-1796200225309819129.log at dd5fc5b21 records 2 failed, 61 passed and after_suite-1796200364111343036.log at 17a5b3622 records 2 failed, 61 passed, both naming tests/test_fixed_point.py::test_newton_reports_active_set_exhaustion_with_live_receipts and ::test_real_operator_request_calls_inline_unless_they_share_a_scan, so the set difference is empty (0).",
+  "call_site_count": 5,
+  "call_sites": [
+    "scripts/prototypes/fit_inside_iteration/run.py:234",
+    "scripts/prototypes/fit_inside_iteration/run.py:358",
+    "scripts/prototypes/fit_inside_iteration/compare_steps.py:170",
+    "scripts/prototypes/stored_case_build/run.py:80",
+    "scripts/prototypes/drifting_sensor_sequences/probe_rows/iteration.py:167"
+  ],
+  "completed_at": "2026-12-02T08:39:03.398Z",
+  "dispatched_at": "2026-12-02T08:38:44Z",
+  "evidence_note": "the landed product code is byte-identical from the measured revision 3550fd956 to the reviewed head e617197f5; commits fab16942c, 17a5b3622 and e617197f5 change only the evidence record and its figures.",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html",
+      "line": "51",
+      "severity": "blocking",
+      "text": "blocking: the rows at :50-53 put the last-pass cumulative wall in the column headed \"Wall to tolerance excluding first pass: Solov'ev reads 178.3 and 380.2 where the cited arms/out/solovev/*.json traces give last_cum-first of 170.7 and 373.9, and TCV reads 406.9 and 427.4 where arms/out/tcv/*.json give 258.3 and 422.1; first plus excluding-first then exceeds the total (7.6 + 178.3 > 179.9), so clause (2)'s reported wall to tolerance is not the quantity the header names and the table is self-inconsistent."
+    },
+    {
+      "file": "docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html",
+      "line": "64",
+      "severity": "non-blocking",
+      "text": "non-blocking: plan section 12 clause (1) asks for at least a factor of two on every case that took more than one pass against the default before it, which the landed 49 and 33 passes do not meet against the 83 and 39 of the immediately preceding default (1.69x and 1.18x, met only against the pre-release 233 and 280); the record does not state which baseline its factor-of-two claim uses, so a plan reader cannot tell the clause is answered."
+    },
+    {
+      "file": "docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html",
+      "line": "63",
+      "severity": "non-blocking",
+      "text": "non-blocking: the 143.2 s TCV and 632.3 s MAST-U first-pass one-offs are attributed to arm order but never controlled, because compare_steps.py:161 always runs default before reverted, and the solo MAST-U rerun also runs default first, so no arm separates process warm-up from a real first-pass cost of the change."
+    },
+    {
+      "file": "nova/equilibrium/flux_iteration.py",
+      "line": "448",
+      "severity": "non-blocking",
+      "text": "non-blocking: the added mixing_step_cap keyword is threaded and validated but no test sets it or asserts that a non-positive or non-finite value raises, so dropping the pass-through or the new raise would leave the suite green."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 5 production call site(s)",
+    "diff": "read the nine commits b270497fc..e617197f5 against dd5fc5b; the change threads an exposed step_cap through _mixed_step into the shared anderson_step, flips the late mixing defaults, adds per-arm measurement knobs and a per-PID CPU fixture directory, adds three SVGs, and splices 27 net lines into the record with zero existing bytes deleted; product code is byte-identical from 3550fd956 (the measured revision) to the head.",
+    "done_when": "read node.json's done_when and its three clauses against the run; clause (1) and the reverted 61/83/39 are in the arm receipts and negative-control.log, clause (3) reproduces exactly, but clause (2)'s wall-to-tolerance figure is mislabelled at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:48-53 and repeated at :64.",
+    "goal": "the node's goal is Solov'ev at most 39 passes with TCV/MAST-U no worse than 83/39 and the MAST/ITER known states at one pass; nova/equilibrium/flux_iteration.py:444-445 makes the settled whole-cycle release the default (mixing_fraction_late=1.0, mixing_switch=0.05) and arms/out/{solovev,tcv,mastu,mast,iter}/*-default.json record 29/49/33/1/1 passes.",
+    "manifest": "read the reviewed manifest; status complete, the scoped gate at 318790ac9 reports \"2 failed, 61 passed in 125.55s\", baseline at dd5fc5b21 and after at 17a5b3622 each report \"2 failed, 61 passed\" with the same two test_fixed_point.py ids, and negative-control.log ends 3 failed, 60 passed, EXIT=1.",
+    "write_paths": "the declared paths cover nova/equilibrium/{flux_iteration,fixed_point}.py, tests/test_{flux_iteration,fixed_point}.py, scripts/prototypes/fit_inside_iteration/, and the two evidence/figures trees; all nine paths of dd5fc5b..e617197f5 lie inside them, with fixed_point.py and test_fixed_point.py declared but left untouched."
+  },
+  "justifications": {
+    "durability": "tests/test_flux_iteration.py:565 compares an independently constructed damped arm and the generating truth, and negative-control.log reddens it with assert (30 * 2) < 30, but no test pins the real-case 29/49/33 counts or exercises mixing_step_cap at nova/equilibrium/flux_iteration.py:448.",
+    "evidence": "the suite arms are recorded at baseline_suite-1796200225309819129.log and after_suite-1796200364111343036.log with identical failure ids, but the record's wall-to-tolerance column at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:50-53 carries last-pass cumulative time rather than the quantity its header names.",
+    "fit": "nova/equilibrium/flux_iteration.py:448 follows the existing mixing_* keyword idiom and joins the validate-then-raise block at :514-515, and no name uses a furniture word.",
+    "goal_fidelity": "nova/equilibrium/flux_iteration.py:444-445 sets the released default and arms/out/solovev/solovev-default.json records 29 passes against 61 reverted, with TCV 49 and MAST-U 33, meeting the dispatched measure.",
+    "reuse": "the change forwards step_cap into the existing owner at nova/equilibrium/fixed_point.py:3153 and :3201 and reuses the already-landed mixing_fraction_late/mixing_switch branch at flux_iteration.py:655-660 rather than adding a second mixer.",
+    "scope_discipline": "all nine changed paths in dd5fc5b..e617197f5 sit under the declared write paths in the manifest, and no file outside the goal's measurement or record surface is touched."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node's goal is Solov'ev at most 39 passes with TCV/MAST-U no worse than 83/39 and the MAST/ITER known states at one pass; nova/equilibrium/flux_iteration.py:444-445 makes the settled whole-cycle release the default (mixing_fraction_late=1.0, mixing_switch=0.05) and arms/out/{solovev,tcv,mastu,mast,iter}/*-default.json record 29/49/33/1/1 passes.\nVERDICT done_when: read node.json's done_when and its three clauses against the run; clause (1) and the reverted 61/83/39 are in the arm receipts and negative-control.log, clause (3) reproduces exactly, but clause (2)'s wall-to-tolerance figure is mislabelled at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:48-53 and repeated at :64.\nVERDICT write_paths: the declared paths cover nova/equilibrium/{flux_iteration,fixed_point}.py, tests/test_{flux_iteration,fixed_point}.py, scripts/prototypes/fit_inside_iteration/, and the two evidence/figures trees; all nine paths of dd5fc5b..e617197f5 lie inside them, with fixed_point.py and test_fixed_point.py declared but left untouched.\nVERDICT manifest: read the reviewed manifest; status complete, the scoped gate at 318790ac9 reports \"2 failed, 61 passed in 125.55s\", baseline at dd5fc5b21 and after at 17a5b3622 each report \"2 failed, 61 passed\" with the same two test_fixed_point.py ids, and negative-control.log ends 3 failed, 60 passed, EXIT=1.\nVERDICT diff: read the nine commits b270497fc..e617197f5 against dd5fc5b; the change threads an exposed step_cap through _mixed_step into the shared anderson_step, flips the late mixing defaults, adds per-arm measurement knobs and a per-PID CPU fixture directory, adds three SVGs, and splices 27 net lines into the record with zero existing bytes deleted; product code is byte-identical from 3550fd956 (the measured revision) to the head.\nCALL_SITES: scripts/prototypes/fit_inside_iteration/run.py:234, scripts/prototypes/fit_inside_iteration/run.py:358, scripts/prototypes/fit_inside_iteration/compare_steps.py:170, scripts/prototypes/stored_case_build/run.py:80, scripts/prototypes/drifting_sensor_sequences/probe_rows/iteration.py:167\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: nova/equilibrium/flux_iteration.py:444-445 sets the released default and arms/out/solovev/solovev-default.json records 29 passes against 61 reverted, with TCV 49 and MAST-U 33, meeting the dispatched measure.\nSCORE evidence: 12\nJUSTIFICATION evidence: the suite arms are recorded at baseline_suite-1796200225309819129.log and after_suite-1796200364111343036.log with identical failure ids, but the record's wall-to-tolerance column at docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:50-53 carries last-pass cumulative time rather than the quantity its header names.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: all nine changed paths in dd5fc5b..e617197f5 sit under the declared write paths in the manifest, and no file outside the goal's measurement or record surface is touched.\nSCORE durability: 15\nJUSTIFICATION durability: tests/test_flux_iteration.py:565 compares an independently constructed damped arm and the generating truth, and negative-control.log reddens it with assert (30 * 2) < 30, but no test pins the real-case 29/49/33 counts or exercises mixing_step_cap at nova/equilibrium/flux_iteration.py:448.\nSCORE fit: 18\nJUSTIFICATION fit: nova/equilibrium/flux_iteration.py:448 follows the existing mixing_* keyword idiom and joins the validate-then-raise block at :514-515, and no name uses a furniture word.\nSCORE reuse: 20\nJUSTIFICATION reuse: the change forwards step_cap into the existing owner at nova/equilibrium/fixed_point.py:3153 and :3201 and reuses the already-landed mixing_fraction_late/mixing_switch branch at flux_iteration.py:655-660 rather than adding a second mixer.\nFINDING docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:51 blocking: the rows at :50-53 put the last-pass cumulative wall in the column headed \"Wall to tolerance excluding first pass: Solov'ev reads 178.3 and 380.2 where the cited arms/out/solovev/*.json traces give last_cum-first of 170.7 and 373.9, and TCV reads 406.9 and 427.4 where arms/out/tcv/*.json give 258.3 and 422.1; first plus excluding-first then exceeds the total (7.6 + 178.3 > 179.9), so clause (2)'s reported wall to tolerance is not the quantity the header names and the table is self-inconsistent.\nFINDING docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:64 non-blocking: plan section 12 clause (1) asks for at least a factor of two on every case that took more than one pass against the default before it, which the landed 49 and 33 passes do not meet against the 83 and 39 of the immediately preceding default (1.69x and 1.18x, met only against the pre-release 233 and 280); the record does not state which baseline its factor-of-two claim uses, so a plan reader cannot tell the clause is answered.\nFINDING docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:63 non-blocking: the 143.2 s TCV and 632.3 s MAST-U first-pass one-offs are attributed to arm order but never controlled, because compare_steps.py:161 always runs default before reverted, and the solo MAST-U rerun also runs default first, so no arm separates process warm-up from a real first-pass cost of the change.\nFINDING nova/equilibrium/flux_iteration.py:448 non-blocking: the added mixing_step_cap keyword is threaded and validated but no test sets it or asserts that a non-positive or non-finite value raises, so dropping the pass-through or the new raise would leave the suite green.",
+  "review_node": "review-of-solovev-step-cap-e617197f5271",
+  "review_run_id": "r-20261202T083822171188-review-of-solovev-step-cap-e617197f5271",
+  "reviewed_base_sha": "dd5fc5b21bd7cfcae1550a0256510b1123a5a48d",
+  "reviewed_head_sha": "e617197f5271df9e881e60be40578597ae6768ed",
+  "reviewed_run_id": "r-20261202T044449387789-solovev-step-cap",
+  "reviewer": {
+    "backend": "local",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261202T083822171188-review-of-solovev-step-cap-e617197f5271"
+  },
+  "scores": {
+    "durability": 15,
+    "evidence": 12,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T08:50:57.189586+00:00",
+  "total": 103
+}

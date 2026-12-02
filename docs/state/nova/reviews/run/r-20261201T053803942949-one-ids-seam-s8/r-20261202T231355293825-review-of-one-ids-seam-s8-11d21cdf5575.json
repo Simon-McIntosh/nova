@@ -1,0 +1,57 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 5,
+  "call_sites": [
+    "nova/imas/machine_artifact.py:518 (_validate_channel_drive calls drive_map.validate)",
+    "nova/imas/machine_artifact.py:410 (drive_map built from the constructor)",
+    "nova/imas/machine_artifact.py:642 (DriveMap.from_list on manifest decode)",
+    "nova/imas/mast_solve_input_ids.py:151 (manifest.drive_map)",
+    "nova/scripts/mast_machine_artifact.py:56 (manifest.drive_map)"
+  ],
+  "completed_at": "2026-12-02T23:24:41.680Z",
+  "dispatched_at": "2026-12-02T23:14:38Z",
+  "finding_dispositions": {},
+  "findings": [
+    {
+      "file": "nova/imas/machine_drive.py",
+      "line": "357",
+      "severity": "non-blocking",
+      "text": "non-blocking: as_list at :339 still omitting the absent tuple means a map built by create([unbounded], absent=(TURN_UNCERTAINTY,)) serialises and then reloads through from_list, which validates with absent empty and now raises the bound refusal; the round-trip the prior review flagged is unchanged and the moved check makes a valid map unloadable."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "verified 5 production call site(s)",
+    "diff": "Read commit by commit from fcd0cbe0 to 11d21cdf; aa1a2ae30 moves the unbounded-drive refusal from DriveMap.create into DriveMap.validate and adds a constructor-plus-validate assertion and an artifact-manifest assertion, and 7b9c08148 and 11d21cdf5 update the evidence fragment's rule text and repeat the gate pair.",
+    "done_when": "The section done_when asks for per-module output identity and an absent-quantity list; this delta's gate is the suite pair recorded in the source manifest's baseline_suite/after_suite and the new tests assert the bound refusal at tests/test_channel_drive.py:388 and tests/test_mast_artifact.py:670.",
+    "goal": "The reviewed node's goal is plan \u00a78, MAST analysis reads through the generic readers; the gained commits at aa1a2ae3 repair the drive-map bound rule so the check lives in DriveMap.validate at nova/imas/machine_drive.py:259, where every construction path runs it.",
+    "manifest": "Read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T053803942949-one-ids-seam-s8/manifest.md; it records both arms at 29ba58fbb and aa1a2ae3 with the same single failure id, names the turn-count negative-control log, and its status reads complete.",
+    "write_paths": "The node declared docs/evidence/fragments/one-ids-seam/one-ids-seam-s8.html and docs/figures/one-ids-seam/one-ids-seam-s8; the gained commits touch that fragment plus nova/imas/machine_drive.py, tests/test_channel_drive.py and tests/test_mast_artifact.py, which the coordinator's goal names but the declared paths do not cover."
+  },
+  "justifications": {
+    "durability": "tests/test_channel_drive.py:388 and tests/test_mast_artifact.py:670 both assert a DriveError refusal and redden if the unbounded check is moved back out of DriveMap.validate.",
+    "evidence": "the gate pair is recorded at baseline 29ba58fbb and head aa1a2ae3 with both arms collecting tests/test_mast_artifact.py and one shared failure id, so the head arm adds no failure; the two later commits are docs-only.",
+    "fit": "the check sits beside the other canonical-order refusals in nova/imas/machine_drive.py:259 and carries no machine or plan label.",
+    "goal_fidelity": "nova/imas/machine_drive.py:259 now refuses an unbounded fitted or generated drive on every construction path, which is the defect the prior review recorded as blocking at :259.",
+    "reuse": "the change moves an existing check into the shared DriveMap.validate rather than adding a second mechanism, so nova/imas/machine_artifact.py:519 and nova/imas/machine_drive.py:295 now run one rule.",
+    "scope_discipline": "the gained commits touch four paths, and the three code/test files lie outside the declared docs-only write paths though the coordinator's goal names them as the repair."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: The reviewed node's goal is plan \u00a78, MAST analysis reads through the generic readers; the gained commits at aa1a2ae3 repair the drive-map bound rule so the check lives in DriveMap.validate at nova/imas/machine_drive.py:259, where every construction path runs it.\nVERDICT done_when: The section done_when asks for per-module output identity and an absent-quantity list; this delta's gate is the suite pair recorded in the source manifest's baseline_suite/after_suite and the new tests assert the bound refusal at tests/test_channel_drive.py:388 and tests/test_mast_artifact.py:670.\nVERDICT write_paths: The node declared docs/evidence/fragments/one-ids-seam/one-ids-seam-s8.html and docs/figures/one-ids-seam/one-ids-seam-s8; the gained commits touch that fragment plus nova/imas/machine_drive.py, tests/test_channel_drive.py and tests/test_mast_artifact.py, which the coordinator's goal names but the declared paths do not cover.\nVERDICT manifest: Read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T053803942949-one-ids-seam-s8/manifest.md; it records both arms at 29ba58fbb and aa1a2ae3 with the same single failure id, names the turn-count negative-control log, and its status reads complete.\nVERDICT diff: Read commit by commit from fcd0cbe0 to 11d21cdf; aa1a2ae30 moves the unbounded-drive refusal from DriveMap.create into DriveMap.validate and adds a constructor-plus-validate assertion and an artifact-manifest assertion, and 7b9c08148 and 11d21cdf5 update the evidence fragment's rule text and repeat the gate pair.\nCALL_SITES: nova/imas/machine_artifact.py:518 (_validate_channel_drive calls drive_map.validate), nova/imas/machine_artifact.py:410 (drive_map built from the constructor), nova/imas/machine_artifact.py:642 (DriveMap.from_list on manifest decode), nova/imas/mast_solve_input_ids.py:151 (manifest.drive_map), nova/scripts/mast_machine_artifact.py:56 (manifest.drive_map)\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: nova/imas/machine_drive.py:259 now refuses an unbounded fitted or generated drive on every construction path, which is the defect the prior review recorded as blocking at :259.\nSCORE evidence: 17\nJUSTIFICATION evidence: the gate pair is recorded at baseline 29ba58fbb and head aa1a2ae3 with both arms collecting tests/test_mast_artifact.py and one shared failure id, so the head arm adds no failure; the two later commits are docs-only.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: the gained commits touch four paths, and the three code/test files lie outside the declared docs-only write paths though the coordinator's goal names them as the repair.\nSCORE durability: 18\nJUSTIFICATION durability: tests/test_channel_drive.py:388 and tests/test_mast_artifact.py:670 both assert a DriveError refusal and redden if the unbounded check is moved back out of DriveMap.validate.\nSCORE fit: 19\nJUSTIFICATION fit: the check sits beside the other canonical-order refusals in nova/imas/machine_drive.py:259 and carries no machine or plan label.\nSCORE reuse: 19\nJUSTIFICATION reuse: the change moves an existing check into the shared DriveMap.validate rather than adding a second mechanism, so nova/imas/machine_artifact.py:519 and nova/imas/machine_drive.py:295 now run one rule.\nFINDING nova/imas/machine_drive.py:357 non-blocking: as_list at :339 still omitting the absent tuple means a map built by create([unbounded], absent=(TURN_UNCERTAINTY,)) serialises and then reloads through from_list, which validates with absent empty and now raises the bound refusal; the round-trip the prior review flagged is unchanged and the moved check makes a valid map unloadable.\n",
+  "review_run_id": "r-20261202T231355293825-review-of-one-ids-seam-s8-11d21cdf5575",
+  "reviewed_base_sha": "fcd0cbe0bebfd8818389c855c60860ecfbe7ae6f",
+  "reviewed_head_sha": "11d21cdf5575c631749fde190b9ad39a7af42cac",
+  "reviewed_run_id": "r-20261201T053803942949-one-ids-seam-s8",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T23:26:24.120591+00:00",
+  "total": 107
+}

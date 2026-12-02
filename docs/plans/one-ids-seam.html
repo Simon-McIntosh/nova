@@ -24,8 +24,8 @@
 <meta name="plan-sprint" content="S30">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s12&quot;:&quot;deferred&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;,&quot;one-ids-seam#s11&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;,&quot;one-ids-seam#s4&quot;],&quot;s11&quot;:[&quot;one-ids-seam#s9&quot;],&quot;s12&quot;:[&quot;one-ids-seam#s8&quot;]}">
-<meta name="plan-version" content="58">
-<meta name="plan-modified" content="2026-12-02">
+<meta name="plan-version" content="59">
+<meta name="plan-modified" content="2026-12-03">
 </head>
 <body>
 <main class="plan-doc">
@@ -281,7 +281,10 @@
     <div class="r-comment-body">§9 landed. Two non-blocking points from its review belong to this node, which reads the same quantities. First, EntrySource duplicates SignalProvenance (nova/imas/mast_vacuum_cohort.py); reuse the existing record. Second, the reference-shot corrections test asserts a subset where it claims completeness; make it assert equality.</div>
 </div>
 <div class="r-comment" data-section="s8" data-id="c-run-r-20261202T132734655949-review-of-one-ids-seam-s8-fcd0cbe0bebf" data-who="reckon-build" data-when="2026-12-02T13:45:56.514Z">
-    <div class="r-comment-body"><p>Independent review of r-20261201T053803942949-one-ids-seam-s8 at 29ba58fbb..fcd0cbe0b: the channel drive map landed machine-neutral and reads its turn counts from the entry, but one blocking defect stands — the unbounded-weight refusal now lives only in DriveMap.create, so the artifact path (machine_artifact.py:410 building DriveMap(drives=...) and validating at :519) accepts an unbounded fitted drive silently where the base revision refused it. That is the fail-open the coordinator&#x27;s resume-3 audit named; it was not repaired at the reviewed head.</p></div>
+    <div class="r-comment-body"><p>Independent review of r-20261201T053803942949-one-ids-seam-s8 at 29ba58fbb..fcd0cbe0b: the channel drive map landed machine-neutral and reads its turn counts from the entry, but one blocking defect stands — the unbounded-weight refusal now lives only in DriveMap.create, so the artifact path (machine_artifact.py:410 building DriveMap(drives=...) and validating at :519) accepts an unbounded fitted drive silently where the base revision refused it. That is the fail-open the coordinator's resume-3 audit named; it was not repaired at the reviewed head.</p></div>
+</div>
+<div class="r-comment" data-section="s8" data-id="c-run-r-20261202T231355293825-review-of-one-ids-seam-s8-11d21cdf5575" data-who="reckon-build" data-when="2026-12-02T23:24:41.680Z">
+    <div class="r-comment-body"><p>Reviewed r-20261201T053803942949-one-ids-seam-s8 over fcd0cbe0..11d21cdf: scores goal_fidelity 18, evidence 17, scope_discipline 16, durability 18, fit 19, reuse 19; added_failure_count 0; one non-blocking finding (DriveMap as_list/from_list still drop the absent tuple, so a named-absent unbounded map no longer round-trips).</p></div>
 </div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261130T052020433412-review-of-one-ids-seam-s9-66281eac4124" data-who="reckon-build" data-when="2026-11-30T05:36:47.272Z">
     <div class="r-comment-body"><p>review record filed for r-20261130T035512249827-one-ids-seam-s9 at head 66281eac4124c434240516d619589458e1bc2508, scores goal_fidelity 17, evidence 14, scope_discipline 11, durability 13, fit 18, reuse 17, total 90, one blocking finding on nova/imas/entry_quantities.py:202</p></div>

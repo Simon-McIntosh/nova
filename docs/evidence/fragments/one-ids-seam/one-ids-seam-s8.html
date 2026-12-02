@@ -352,18 +352,20 @@ without turn uncertainties, the map completes, its weights equal the full entry'
 and its absent list is exactly the turn uncertainty. On the full authored entry the list is empty.
 A damaged description with <code>p4_lower</code>'s count unset is refused with a message naming that
 conductor and <code>pf_active coil element turns_with_sign</code>. A map that would publish an
-unbounded fitted weight without naming the absent quantity is refused. The turn-count perturbation
-negative control is unchanged: a count edited inside the written entry moves the feed-channel weight
-by the same amount and fails the identity comparison.</p>
+unbounded fitted weight without naming the absent quantity is refused through the builder, through
+construction followed by validation, and through the artifact manifest that builds its map from the
+constructor. The turn-count perturbation negative control is unchanged: a count edited inside the
+written entry moves the feed-channel weight by the same amount and fails the identity comparison.</p>
 
-<p id="one-ids-seam-s8-d-gate">The gate pair was rerun as one rigel job (1354319) from separate
+<p id="one-ids-seam-s8-d-gate">The gate pair was rerun as one rigel job (1354342) from separate
 archive trees at each revision, base <code>29ba58fbb48ece3388d5dc71deb223892b6a9b2f</code> and head
-<code>059511654a479852bfe4cb8ffb2237ebf356944a</code> with the new tests. The base arm reports
-<code>1 failed, 228 passed, 8 warnings in 296.10s (0:04:56)</code> and the head arm
-<code>1 failed, 254 passed, 9 warnings in 293.73s (0:04:53)</code>. The one failure is
+<code>aa1a2ae3038fd8a607d24e71f7269038997959ed</code>, both arms collecting
+<code>tests/test_mast_artifact.py</code> and the head arm also <code>tests/test_channel_drive.py</code>.
+The base arm reports <code>1 failed, 289 passed, 8 warnings in 309.80s (0:05:09)</code> and the head
+arm <code>1 failed, 316 passed, 9 warnings in 307.93s (0:05:07)</code>. The one failure is
 <code>tests/test_mast_probe_calibration.py::test_the_criterion_separates_the_two_planted_causes</code>
-on both arms, so the head arm adds no failure, and its twenty-six additional passing tests are
-<code>tests/test_channel_drive.py</code> at this head including the three new ones.</p>
+on both arms, so the head arm adds no failure, and its twenty-seven additional passing tests are
+<code>tests/test_channel_drive.py</code> at this head including the bound-rule cases.</p>
 
 </main>
 </body>

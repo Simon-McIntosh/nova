@@ -1,0 +1,84 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T03:30:05.517Z",
+  "dispatched_at": "2026-12-02T03:18:41Z",
+  "findings": [
+    {
+      "file": "docs/figures/shafranov-observed-side/sos-observed-contour-integral/row-21978-35.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The flux contours that carry the whole content of the six state panels are drawn too faint for a projected figure. At native 1400x720 the contour strokes render around #d5-#e2 (measured luma 213-226 of 255, about 1.4-1.6:1 against white), a sub-pixel stroke from contour_color '#999999' at contour_linewidth 0.35 pt (nova/media/ink.py:50-51). The same panels' null markers and the strip's marks hold the repository's 3:1 data grey (#929292, luma 146), so the contours sit below the rule the rest of the figure follows. All 24 shared levels are present and countable on both panels and the lines are visible at native size, which is why this does not hold the node; on a slide or a reduced-width page they wash out. Affects all six row-* panels equally."
+    }
+  ],
+  "notes": [
+    "All seven attached PNGs (image-0.png to image-6.png) were opened and judged; no SVG, no other image and no markup was read for any verdict.",
+    "Figure order was taken from the reviewed run's evidence fragment: combination-discriminator, then rows 21978/35, 21983/35, 21985/51, 21986/46, 21989/55, 22086/43.",
+    "Archive and Nova panels carry identical contour-crossing counts on every scanned line of every row (for example row 21978/35: 17, 24, 22, 13, 6 crossings at five heights on both panels), so the shared-level requirement is visible in the rendered image, not only asserted in source.",
+    "Strip marks match the row receipts' own observed values, including the far-left contour point on 21983/35 at 0.0673 against 0.4998 rescaled EFIT, and the refused rows correctly carry no contour marker.",
+    "Figure captions in the evidence fragment are substantive (shared levels, null vocabulary, refusal cause per row) and do not merely repeat the figure headings, so no caption finding is recorded.",
+    "Added failure count is 0 and the suite is not run: this is a read-only figure review with no suite arm."
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261202T031802509726-review-of-sos-observed-contour-integral-1990ff8e887d-figure",
+  "reviewed_base_sha": "c516e8dcba5af837730309ef590905f6ab8a4b59",
+  "reviewed_figures": [
+    {
+      "attachment": "image-0.png",
+      "canvas": "1399x720",
+      "content": "Dot plot, six MAST rows, three series (EFIT on Nova radius, profiles, contour integral); refused rows carry no contour marker.",
+      "figure": "docs/figures/shafranov-observed-side/sos-observed-contour-integral/combination-discriminator.svg"
+    },
+    {
+      "attachment": "image-1.png",
+      "canvas": "1399x720",
+      "content": "MAST 21978/35 two-panel poloidal map, archive nulls at left, Nova null read at right.",
+      "figure": "docs/figures/shafranov-observed-side/sos-observed-contour-integral/row-21978-35.svg"
+    },
+    {
+      "attachment": "image-2.png",
+      "canvas": "1399x720",
+      "content": "MAST 21983/35 two-panel poloidal map.",
+      "figure": "docs/figures/shafranov-observed-side/sos-observed-contour-integral/row-21983-35.svg"
+    },
+    {
+      "attachment": "image-3.png",
+      "canvas": "1399x720",
+      "content": "MAST 21985/51 two-panel poloidal map.",
+      "figure": "docs/figures/shafranov-observed-side/sos-observed-contour-integral/row-21985-51.svg"
+    },
+    {
+      "attachment": "image-4.png",
+      "canvas": "1399x720",
+      "content": "MAST 21986/46 two-panel poloidal map; refused observation row.",
+      "figure": "docs/figures/shafranov-observed-side/sos-observed-contour-integral/row-21986-46.svg"
+    },
+    {
+      "attachment": "image-5.png",
+      "canvas": "1399x720",
+      "content": "MAST 21989/55 two-panel poloidal map.",
+      "figure": "docs/figures/shafranov-observed-side/sos-observed-contour-integral/row-21989-55.svg"
+    },
+    {
+      "attachment": "image-6.png",
+      "canvas": "1399x720",
+      "content": "MAST 22086/43 two-panel poloidal map; refused observation row.",
+      "figure": "docs/figures/shafranov-observed-side/sos-observed-contour-integral/row-22086-43.svg"
+    }
+  ],
+  "reviewed_head_sha": "1990ff8e887df9234893a8a05e88b34406a4a8dd",
+  "reviewed_run_id": "r-20261202T015636406324-sos-observed-contour-integral",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass for text, with one data-contrast note. Headings, tick labels and the axis label render near-black on white (darkest text pixel luma 0). The strip's grey marks are the style's #929292 (luma 146, about 2.9:1). The state panels' contour strokes are lighter than that rule expects; recorded as the finding below.",
+    "data_ink": "Pass. Ink is the wall outline, the shared-level flux contours, the null markers, and in the strip the 18 plotted marks plus axis furniture; nothing repeats a value as decoration.",
+    "decoration": "Pass. No gridlines, background fill, gradient, band, drop shadow or styled theme in any of the seven images; the only visible spine is the strip's bottom axis, and the state panels carry no axes at all.",
+    "label_collision": "Pass. No label is clipped, overlaps another label, or sits on plotted data: the ink bounding box of every image stays inside the canvas (strip x 112-1357 of 1399, y 16-662 of 720; state panels x 253-1150, y 45-622), and the longest label, '21986/46 (refused)', clears the canvas edge with margin. Plotted marks coincide on rows 21978/35, 21985/51 and 22086/43, where the paired values differ by at most 0.0043, so the coincidence is the data and both shapes remain distinguishable.",
+    "legibility": "Pass. All seven PNGs were opened and read; every label, tick value, axis label, legend entry and panel heading is crisp and complete at native 1:1, and the six state panels show wall, shared flux levels and both null reads without occlusion. The flux contours are drawn light enough to need a closer look; recorded as the one non-blocking finding below.",
+    "table_form": "Pass. The strip is a dot plot over six labelled rows and the state panels are spatial poloidal maps with the wall and null vocabulary; no figure depicts information that is naturally a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T03:30:44.085957+00:00",
+  "total": null
+}

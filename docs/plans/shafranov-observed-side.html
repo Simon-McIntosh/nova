@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
 <meta name="plan-north-star" content="ns-accurate-millisecond-gs">
-<meta name="plan-version" content="33">
-<meta name="plan-modified" content="2026-12-01">
+<meta name="plan-version" content="34">
+<meta name="plan-modified" content="2026-12-02">
 <meta name="plan-blocks" content="">
 <meta name="plan-standalone" content="The plan it unblocked, constraint-augmented-newton-krylov, is superseded; no open plan waits on the Shafranov observed side and it waits on none.">
 <meta name="plan-section-depends-on" content="{&quot;s3&quot;:[&quot;shafranov-observed-side#s1&quot;,&quot;shafranov-observed-side#s2&quot;,&quot;shafranov-observed-side#s4&quot;]}">
@@ -210,6 +210,9 @@
 </div>
 <div class="r-comment" data-section="s4" data-id="c-run-r-20261122T135238314086-sos-diamagnetic-source" data-who="reckon-build" data-when="2026-11-23T14:11:08Z">
     <div class="r-comment-body"><p>The magnetics reader publishes a diamagnetic loop with its archive path, weber units, COCOS convention and applied calibration on the toroidal volume term row, verifies each stored channel b0_like sense against the toroidal field and refuses a reversed one; the MAST level1 store carries the loop raw signals with no calibration to weber and its archived EFIT constraint value is zero or absent, so no MAST row is written and no solved-state value is substituted.</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-run-r-20261202T031802509726-review-of-sos-observed-contour-integral-1990ff8e887d-figure" data-who="reckon-build" data-when="2026-12-02T03:30:05.517Z">
+    <div class="r-comment-body"><p>Figure review of r-20261202T015636406324-sos-observed-contour-integral at head 1990ff8e: one parsed figure record with all six rubric items passing and one non-blocking finding, written to both declared write paths and verified with `crew check --review` (ok:true, findings []). The state panels&#x27; flux contours render around #d5-#e2 (about 1.4-1.6:1 on white) from contour_linewidth 0.35 pt at nova/media/ink.py:50-51, below the repository&#x27;s 3:1 data-grey rule; visible at native size, so it does not hold the node.</p></div>
 </div>
 </section>
 </main>

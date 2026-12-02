@@ -1,45 +1,9 @@
-"""Attribute the Shafranov gap: EFIT's own value, the profiles, and the magnetics.
+"""Compare archived reconstruction scalars, profile moments and magnetics.
 
-Each bank row carries a stored terminal state and the reconstruction group's own
-plasma parameters, so ``beta_p + l_i/2`` can be read five ways on the same state
-without running a solve:
-
-* EFIT's own ``betap + li/2`` from the reconstruction group's scalars;
-* the combination the row's extracted profiles imply, from
-  :meth:`ForwardProfile.integral_observation`;
-* the combination the external magnetics imply through the large-aspect-ratio
-  vertical-field identity, with the minor radius the Shafranov logarithm is
-  stated against taken three ways: the boundary's own half radial extent ``a``,
-  the area-equivalent ``a * sqrt(kappa)``, and the production row's own kernel.
-
-All three magnetics readings are the *same* identity.  The first two invert it
-here, at two ln arguments; the third is
-:meth:`ExternalShafranovConstraint.observed`, the production row's own
-combination, which carries ``ln(8R/a)`` inside it.  None of the three is
-formula-free, so their agreement is a consistency check between the row and the
-diagnostic inversion, not an independent measurement of the quantity.  The
-formula-free value of this combination is a contour integral of the poloidal
-field over a contour enclosing the plasma; no reading here computes one.
-
-What the table is for is attribution.  The gap between the profiles' reading of
-``beta_p + l_i/2`` and the magnetics' reading is the quantity the constrained
-row exists to close; placing EFIT's own value beside both says which side of
-that gap the reconstruction sits on.  Which of the three magnetics readings sits
-nearest EFIT's own sitting is a weaker statement than it looks: they differ only
-in the ``ln(8R/a)`` argument, so a closure names the argument that happens to
-match rather than a mechanism.
-
-The unit and COCOS check of the profile-implied side is written out in full:
-``beta_p`` and ``l_i`` are recomputed from the observation's own volume
-integrals and compared with the observation's returned values, so the ``mu_0``
-placement is measured rather than asserted.  Neither quantity carries a COCOS
-sign factor, because each is a ratio in which the poloidal flux enters squared;
-a convention that flips the sign of the flux flips the axis and the boundary
-does not change either volume integral.  The magnetics side is signed through
-``B_v``, so the identity inversion is stated with the plasma current's own sign.
-
-One figure is written: a per-row strip of the five values on a shared axis, so a
-reader sees on which side of the magnetics readings the reconstruction sits.
+The circular and elongated identities are diagnostic approximations. The
+production row reads the Shafranov contour functional from the total Biot
+field and the declared volume-term source. Every comparison states the
+radius convention behind its beta and inductance normalisation.
 """
 
 from __future__ import annotations
@@ -113,18 +77,10 @@ READING_LABELS: dict[str, str] = {
     "profiles": "profiles",
     "magnetics_circular": "magnetics (a)",
     "magnetics_elongated": "magnetics (a sqrt k)",
-    "magnetics_discrete": "magnetics (row kernel)",
+    "magnetics_discrete": "contour integral",
 }
-#: Legend labels the combination strip draws.  The row-kernel reading equals the
-#: circular reading to machine zero on every bank row, so the strip draws that
-#: shared value once and names the equality rather than advertising a series a
-#: reader can never see under the marker drawn on top of it.
-STRIP_LABELS: dict[str, str] = {
-    "efit_own": READING_LABELS["efit_own"],
-    "profiles": READING_LABELS["profiles"],
-    "magnetics_circular": f"{READING_LABELS['magnetics_circular']} == row kernel",
-    "magnetics_elongated": READING_LABELS["magnetics_elongated"],
-}
+#: Every reading remains distinct when the contour route replaces the identity.
+STRIP_LABELS: dict[str, str] = dict(READING_LABELS)
 #: What each magnetics reading is, so the labels cannot be read as independence.
 MAGNETICS_PROVENANCE: dict[str, str] = {
     "magnetics_circular": (
@@ -136,12 +92,9 @@ MAGNETICS_PROVENANCE: dict[str, str] = {
         "horizontal scale; only the ln argument differs"
     ),
     "magnetics_discrete": (
-        "ExternalShafranovConstraint.observed, the production row's own "
-        "combination, evaluated at the solved state's current centroid. The row "
-        "carries ln(8R/a) inside its own expression, so the row's reading is the "
-        "same identity, not a formula-free measurement. The formula-free value of "
-        "this quantity is a contour integral of the poloidal field over a contour "
-        "enclosing the plasma, which no reading in this driver computes"
+        "ExternalShafranovConstraint.observed: contour integral on the state's "
+        "own boundary using the grid-imaged total Biot field; P and Z use the "
+        "solved-state volume support on MAST, whose loops have no usable calibration"
     ),
 }
 #: Relative tolerance the analytic inversion is round-tripped against.
@@ -583,11 +536,8 @@ def _metrics(
     )
     radius = float(np.asarray(observation.centroid_r))
     current = float(np.asarray(observation.plasma_current))
-    payload = (
-        jnp.asarray(external.flux())[: lattice.node_count],
-        jnp.asarray(minor_radius),
-    )
-    row = ExternalShafranovConstraint(minor_radius=jnp.asarray(minor_radius))
+    payload = None
+    row = ExternalShafranovConstraint()
     discrete = float(
         np.asarray(
             row.observed(
@@ -982,15 +932,17 @@ def _draw_panel(receipt: dict[str, Any], path: Path, *, source: str) -> dict[str
     rows = receipt["rows_receipt"]
     palette = {
         "efit_own": "#111111",
-        "profiles": "#8c2d04",
+        "profiles": "#929292",
         "magnetics_circular": "#3366cc",
-        "magnetics_elongated": "#2a9d8f",
+        "magnetics_elongated": "#666666",
+        "magnetics_discrete": DEFAULT_INK.flux_color,
     }
     markers = {
         "efit_own": "D",
         "profiles": "o",
         "magnetics_circular": "v",
         "magnetics_elongated": "^",
+        "magnetics_discrete": "*",
     }
     figure, axes = plt.subplots(
         len(rows),
@@ -1000,7 +952,7 @@ def _draw_panel(receipt: dict[str, Any], path: Path, *, source: str) -> dict[str
         constrained_layout=True,
     )
     axes = np.atleast_1d(axes)
-    drawn_keys = ("efit_own", "profiles", "magnetics_circular", "magnetics_elongated")
+    drawn_keys = READING_KEYS
     spans = [
         value
         for row in rows
@@ -1027,7 +979,7 @@ def _draw_panel(receipt: dict[str, Any], path: Path, *, source: str) -> dict[str
         profiles = row["readings"]["profiles"]["combination"]
         own = row["readings"]["efit_own"]["combination"]
         if profiles is not None:
-            axis.axvline(profiles, color="#8c2d04", linewidth=0.8, alpha=0.4)
+            axis.axvline(profiles, color="#929292", linewidth=0.8, alpha=0.4)
         if own is not None:
             axis.axvline(own, color="#111111", linewidth=0.8, alpha=0.4)
         axis.set_yticks([])
@@ -1044,8 +996,7 @@ def _draw_panel(receipt: dict[str, Any], path: Path, *, source: str) -> dict[str
     axes[-1].set_xlim(low - pad, high + pad)
     suptitle_lines = textwrap.wrap(
         "beta_p + l_i/2 on the MAST bank rows: EFIT's own value, the extracted "
-        "profiles, and the magnetics read two ways (the row kernel equals the "
-        f"circular reading, residual {residual:.1f})",
+        "profiles, two approximate identities and the contour functional",
         width=STRIP_TITLE_WRAP_CHARACTERS,
     )
     figure.suptitle("\n".join(suptitle_lines), fontsize=8)
@@ -1081,10 +1032,9 @@ def _draw_panel(receipt: dict[str, Any], path: Path, *, source: str) -> dict[str
         "source_revision": source,
         "series_policy": {
             "drawn_series": list(drawn_keys),
-            "merged_series": ["magnetics_circular", "magnetics_discrete"],
+            "merged_series": [],
             "merge_reason": (
-                "the row-kernel reading equals the circular reading on every "
-                "row, so the two are one value drawn once and named as equal"
+                "the contour route is independent of the approximate identities"
             ),
             "row_kernel_versus_circular_residual_max": residual,
         },
@@ -1185,7 +1135,7 @@ def measure(*, directory: Path, cache_root: Path | None = None) -> dict[str, Any
         "receipt": (
             "beta_p + l_i/2 read five ways per bank row: EFIT's own scalars, the "
             "extracted profiles, and the external magnetics through the "
-            "large-aspect-ratio identity at three minor radii"
+            "two large-aspect-ratio identities and the contour integral"
         ),
         "row_set": (
             "every row the decomposition bank qualifies; the receipt records the "
@@ -1216,9 +1166,8 @@ def measure(*, directory: Path, cache_root: Path | None = None) -> dict[str, Any
             ),
             "magnetics_provenance": dict(MAGNETICS_PROVENANCE),
             "formula_free_value": (
-                "not computed here: the formula-free reading of this quantity is a "
-                "contour integral of the poloidal field over a contour enclosing "
-                "the plasma, which no driver in this receipt performs"
+                "the production row computes the contour functional from the total "
+                "Biot field on the boundary and the declared volume terms"
             ),
             "persistent_compilation_cache": {
                 "directory": str(cache.directory),

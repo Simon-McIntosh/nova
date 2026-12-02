@@ -313,15 +313,22 @@ def _profile_function(nodes: np.ndarray, values: np.ndarray):
     return function
 
 
-def _plasma_response(target: np.ndarray, source: np.ndarray, dr: float, dz: float):
-    """Return rectangular-cell total-flux response in Wb/A."""
-    return np.stack(
-        [
-            hybrid_greens(target[:, 0], target[:, 1], source_r, source_z, dr, dz)[0]
-            for source_r, source_z in source
-        ],
-        axis=1,
-    )
+def _plasma_response(
+    target: np.ndarray, source: np.ndarray, dr: float, dz: float, *, field_blocks=None
+):
+    """Return rectangular-cell flux and retain the same pass's field blocks."""
+    responses = [
+        hybrid_greens(target[:, 0], target[:, 1], source_r, source_z, dr, dz)
+        for source_r, source_z in source
+    ]
+    if field_blocks is not None:
+        field_blocks.update(
+            {
+                name: np.stack([value[index] for value in responses], axis=1)
+                for index, name in ((1, "Br"), (2, "Bz"))
+            }
+        )
+    return np.stack([value[0] for value in responses], axis=1)
 
 
 def _inside_limiter(radius: np.ndarray, height: np.ndarray, limiter: np.ndarray):
@@ -420,6 +427,7 @@ def build_profile(
     *,
     grid_points: int | None = None,
     flux_function_factory: Any = None,
+    plasma_field_blocks: dict | None = None,
 ) -> tuple[ForwardProfile, np.ndarray, np.ndarray, dict[str, Any]]:
     """Build one prescribed-anchor forward profile and reference seed.
 
@@ -463,8 +471,18 @@ def build_profile(
     source_to_wall = _source_response(geometry, limiter, families)
     dr = float(np.diff(radius).mean())
     dz = float(np.diff(height).mean())
-    plasma_to_grid = _plasma_response(lattice.coordinate, lattice.coordinate, dr, dz)
-    plasma_to_wall = _plasma_response(limiter, lattice.coordinate, dr, dz)
+    plasma_to_grid = _plasma_response(
+        lattice.coordinate, lattice.coordinate, dr, dz, field_blocks=plasma_field_blocks
+    )
+    wall_field_blocks = {} if plasma_field_blocks is not None else None
+    plasma_to_wall = _plasma_response(
+        limiter, lattice.coordinate, dr, dz, field_blocks=wall_field_blocks
+    )
+    if plasma_field_blocks is not None:
+        for component in ("Br", "Bz"):
+            plasma_field_blocks[component] = np.vstack(
+                (plasma_field_blocks[component], wall_field_blocks[component])
+            )
 
     psi_norm = np.asarray(group["psi_norm"], dtype=np.float64)
     if psi_norm.shape != (65,) or not np.allclose(psi_norm, np.linspace(0.0, 1.0, 65)):
@@ -2588,6 +2606,7 @@ def _mast_case_from_selection(
     shot = int(selected["shot"])
     row = int(selected["slice_index"])
     group = zarr.open_group(str(store / f"{shot}.zarr"), mode="r")["efm"]
+    plasma_field_blocks = {}
     profile, seed, reference, provenance = build_profile(
         group,
         shot,
@@ -2595,6 +2614,7 @@ def _mast_case_from_selection(
         "fcoil_c",
         grid_points=grid_points,
         flux_function_factory=flux_function_factory,
+        plasma_field_blocks=plasma_field_blocks,
     )
     axis = np.asarray(
         [group["magnetic_axis_r"][row], group["magnetic_axis_z"][row]],
@@ -2645,6 +2665,7 @@ def _mast_case_from_selection(
             "profile": profile,
             "reference_flux": reference,
             "current_provenance": provenance,
+            "plasma_field_blocks": plasma_field_blocks,
         },
     )
 
@@ -3049,11 +3070,15 @@ def _passive_inclusive_case(
             "the prescribed response carries no operator-grid field blocks; "
             "rebuild the response carrier"
         )
+    plasma_blocks = context["plasma_field_blocks"]
+    zero = jnp.zeros_like(jnp.asarray(plasma_blocks["Br"]))
     policy = PrescribedCurrentField(
         response=jnp.asarray(response),
         current=jnp.asarray(current),
         radial_response=jnp.asarray(field_blocks[0]),
         vertical_response=jnp.asarray(field_blocks[1]),
+        plasma_radial_response=(jnp.asarray(plasma_blocks["Br"]), zero, zero),
+        plasma_vertical_response=(jnp.asarray(plasma_blocks["Bz"]), zero, zero),
     )
     closure = np.asarray(policy.flux(), dtype=np.float64) - fitted_field
     operator = replace(

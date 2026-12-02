@@ -175,17 +175,26 @@ def _contour_metric(
     """
     import jax.numpy as jnp
 
-    points = contour[:count]
+    if isinstance(count, int):
+        points = contour[:count]
+    else:
+        points = contour
+    valid = jnp.arange(points.shape[0]) < count
+    points = jnp.where(valid[:, None], points, 0.0)
 
     def ahead(offset: int) -> jax.Array:
-        return jnp.roll(points, -offset, axis=0)
+        index = (jnp.arange(points.shape[0]) + offset) % jnp.maximum(count, 1)
+        return points[index]
 
     following = ahead(1)
-    length = jnp.linalg.norm(following - points, axis=-1)
+    length = jnp.where(valid, jnp.linalg.norm(following - points, axis=-1), 0.0)
     tangent = (ahead(-2) - 8.0 * ahead(-1) + 8.0 * following - ahead(2)) / 12.0
     normal = jnp.stack((tangent[:, 1], -tangent[:, 0]), axis=-1)
+    normal = jnp.where(valid[:, None], normal, 0.0)
     signed_area = 0.5 * jnp.sum(
-        points[:, 0] * following[:, 1] - following[:, 0] * points[:, 1]
+        jnp.where(
+            valid, points[:, 0] * following[:, 1] - following[:, 0] * points[:, 1], 0.0
+        )
     )
     normal = jnp.where(signed_area >= 0.0, normal, -normal)
     return points, length, normal, signed_area
@@ -253,10 +262,10 @@ def shafranov_contour_integrals(
 
     Notes
     -----
-    ``count`` must be a Python integer: it fixes the polyline shape, so the
-    function stays traceable, differentiable and jit-able with respect to the
-    field arguments.  ``MU0`` is the explicit permeability of free space and
-    every symbol above is in raw SI.
+    ``count`` may be traced for a packed contour of fixed capacity. Only its
+    live prefix contributes; the tangent stencil wraps inside that prefix.
+    Fields and boundary coordinates remain differentiable. ``MU0`` is the
+    explicit permeability of free space; every symbol above is in raw SI.
 
     The discrete rule is the periodic trapezoidal rule over the contour
     vertices with a fourth-order tangent (see :func:`_contour_metric`).  The
@@ -277,9 +286,10 @@ def shafranov_contour_integrals(
     import jax.numpy as jnp
 
     points, length, normal, area = _contour_metric(contour, count)
-    radial = radial_field[:count]
-    vertical = vertical_field[:count]
-    toroidal = toroidal_field[:count]
+    valid = jnp.arange(points.shape[0]) < count
+    radial = jnp.where(valid, radial_field[: points.shape[0]], 0.0)
+    vertical = jnp.where(valid, vertical_field[: points.shape[0]], 0.0)
+    toroidal = jnp.where(valid, toroidal_field[: points.shape[0]], 0.0)
     poloidal_squared = radial**2 + vertical**2
     total_squared = poloidal_squared + toroidal**2
     inverse = 1.0 / MU0
@@ -342,8 +352,8 @@ def beta_p_plus_half_internal_inductance(
     integrals
         The contour integrals from :func:`shafranov_contour_integrals`.
     pressure_integral, toroidal_field_volume
-        :math:`P` and :math:`Z` in joules and joules respectively
-        (:math:`B^2/\mu_0` has units of pressure, so both are energies).
+        :math:`P` in joules and :math:`Z` in tesla-squared metres cubed.
+        Dividing :math:`Z` by :math:`\mu_0` gives energy.
     major_radius, plasma_current
         :math:`\bar R` in metres and :math:`I_p` in amperes.
 

@@ -1,0 +1,195 @@
+{
+  "identity": "21978/35",
+  "efit_own_combination": 0.688385546207428,
+  "efit_poloidal_beta": 0.33498355746269226,
+  "efit_internal_inductance": 0.7068039774894714,
+  "profile_implied_combination": 0.46130870196012286,
+  "magnetics_implied_combination": 0.4983549709722454,
+  "minor_radius_m": 0.5846531018614769,
+  "unnormalised_minor_radius_m": 0.5846531018614769,
+  "elongation": 2.0415293528698206,
+  "major_radius_m": 0.7700119063944059,
+  "plasma_current_a": 801493.2500000001,
+  "vertical_field_t": -0.12135528091194578,
+  "identity_round_trip_residual": 0.0,
+  "identity_round_trip_residual_elongated": 0.0,
+  "row_kernel_versus_circular_residual": 0.18729736698936844,
+  "inversion_tolerance": 1e-09,
+  "commensurability": {
+    "nova_definition": "beta_p = 4 * pressure_integral / (mu0 * major_radius * I_p**2); l_i = 2 * poloidal_field_integral / (mu0**2 * major_radius * I_p**2)",
+    "nova_radius_convention": "beta_p = 4*int(p dV)/(mu0*R*Ip**2) and l_i = 2*int(Bp**2 dV)/(mu0**2*R*Ip**2), with R the volume-weighted major radius sum(radial volume elements)/volume",
+    "stored_betap": 0.33498355746269226,
+    "stored_internal_inductance": 0.7068039774894714,
+    "plasma_current_a": 801492.8053224066,
+    "pressure_integral_j": 39366.38031363436,
+    "poloidal_field_integral_t2_m3": 0.20799524656759044,
+    "nova_major_radius_m": 0.8673187486320914,
+    "boundary_minor_radius_m": 0.5846531018614769,
+    "major_over_minor": 1.4834758352784503,
+    "implied_radius_from_betap_m": 0.5823081443103846,
+    "implied_radius_from_inductance_m": 0.5801835837000869,
+    "implied_radius_inductance_over_betap": 0.9963514839504543,
+    "implied_over_major_from_betap": 0.6713888581663698,
+    "implied_over_major_from_inductance": 0.6689392851418636,
+    "implied_over_minor_from_betap": 0.9959891471650005,
+    "rescaled_efit_combination": 0.46217438584643794
+  },
+  "convention_sentence": "Commensurability: on nova's own volume integral and leading factor, the stored scalars are reproduced by a denominator radius of 0.5823 m, against nova's volume-weighted major radius 0.8673 m and the boundary's minor radius 0.5847 m; the two stored scalars imply the same radius to within 0.36% (l_i implies 0.5802 m), so one convention difference explains both moments. Rescaled onto nova's radius the reconstruction's own combination is 0.4622, against the profiles' 0.4613.",
+  "readings": {
+    "efit_own": {
+      "label": "EFIT betap + li/2",
+      "combination": 0.688385546207428
+    },
+    "profiles": {
+      "label": "profiles",
+      "combination": 0.46130870196012286
+    },
+    "magnetics_circular": {
+      "label": "magnetics (a)",
+      "combination": 0.31105760398287696
+    },
+    "magnetics_elongated": {
+      "label": "magnetics (a sqrt k)",
+      "combination": 0.667907208864718
+    },
+    "magnetics_discrete": {
+      "label": "contour integral",
+      "combination": 0.4983549709722454
+    }
+  },
+  "unit_check": {
+    "definition": "beta_p = 4 * pressure_integral / (mu0 * major_radius * I_p**2); l_i = 2 * poloidal_field_integral / (mu0**2 * major_radius * I_p**2)",
+    "mu0_h_m": 1.2566370614359173e-06,
+    "pressure_integral_j": 39366.38031363436,
+    "poloidal_field_integral_t2_m3": 0.20799524656759044,
+    "major_radius_m": 0.8673187486320914,
+    "plasma_current_a": 801492.8053224066,
+    "recomputed_poloidal_beta": 0.22490422814938552,
+    "reported_poloidal_beta": 0.2249042281790802,
+    "poloidal_beta_relative_difference": 1.320326051264576e-10,
+    "recomputed_internal_inductance": 0.47280894743723295,
+    "reported_internal_inductance": 0.47280894756208536,
+    "internal_inductance_relative_difference": 2.6406523572616585e-10,
+    "cocos": "neither quantity carries a sign factor: each is a ratio of a volume integral to mu0 * R_ax * I_p**2, and the poloidal field enters squared, so a COCOS convention that flips the sign of the poloidal flux leaves the pressure integral, the squared-field integral and the plasma current's own sign unchanged. The magnetics side is signed through B_v, so its inversion is stated with the plasma current's signed value."
+  },
+  "sentence": "EFIT's own 0.6884 sits above the profiles' 0.4613; the closest magnetics reading is magnetics (a sqrt k) at 0.6679 (residual -0.0205), against the magnetics set magnetics (a) 0.3111, magnetics (a sqrt k) 0.6679, contour integral 0.4984.",
+  "profile_implied_combination_unnormalised": 0.46241863834726504,
+  "profile_normalisation": {
+    "requested_current_a": 801493.25,
+    "observation_plasma_current_a": 801492.8053224066,
+    "observation_relative_difference": 5.548114016173291e-07,
+    "operator_use_linear_moments": false,
+    "path": "normalised: the operator's moment path rescales the current moments and the support integrals by current_normalisation_amplitude on the requested current, so the profile column is the current-normalised observation",
+    "normalised_combination": 0.46130870196012286,
+    "unnormalised_combination": 0.46241863834726504,
+    "combination_shift": -0.0011099363871421852
+  },
+  "constraint_row_reading_unnormalised": 0.4990236614430914,
+  "constraint_row_normalisation": {
+    "requested_current_a": 801493.25,
+    "observed_current_a": 801493.2500000001,
+    "unnormalised_current_a": 800530.766097675,
+    "current_relative_difference": 0.0012023071980318118,
+    "observed_reading": 0.4983549709722454,
+    "unnormalised_reading": 0.4990236614430914,
+    "reading_shift": -0.0006686904708460006
+  },
+  "status": "accepted",
+  "refusal_cause": null,
+  "observed_contour_combination": 0.4983549709722454,
+  "observed_minus_archived_efit": -0.19003057523518257,
+  "efit_on_nova_convention": 0.46217438584643794,
+  "observed_minus_efit_on_nova_convention": 0.03618058512580746,
+  "contour_health": {
+    "boundary_point_count": 2001,
+    "boundary_capacity": 2001,
+    "first_nonfinite_boundary_point": null,
+    "toroidal_volume_finite": true,
+    "radial_field_finite": true,
+    "vertical_field_finite": true
+  },
+  "forward_map_relative_residual": 0.005084858370212619,
+  "forward_converged": null,
+  "toroidal_term": {
+    "source": "solved-state",
+    "value": 3.234143779312605,
+    "units": "T2 m3",
+    "calibration": "no usable calibrated MAST loop",
+    "sign": "squared field, invariant under a simultaneous toroidal-field sign reversal"
+  },
+  "observation_wall_seconds": 79.55581381544471,
+  "wall_hardware": "Tesla P100-PCIE-16GB",
+  "state_panel": {
+    "path": "docs/figures/shafranov-observed-side/sos-observed-contour-integral/row-21978-35.svg",
+    "src": "/nova/figures/shafranov-observed-side/sos-observed-contour-integral/row-21978-35.svg",
+    "sha256": "b5b076e069a3094110fab17ee34921f4de4936645146be09d72ee1d54c355816",
+    "check": {
+      "text_boxes": 2,
+      "canvas_inches": [
+        14.0,
+        7.2
+      ]
+    },
+    "levels_wb": [
+      -0.06831344688047808,
+      -0.03356185378628638,
+      0.0011897393079053215,
+      0.035941332402097015,
+      0.07069292549628872,
+      0.10544451859048043,
+      0.1401961116846721,
+      0.17494770477886382,
+      0.20969929787305552,
+      0.2444508909672472,
+      0.27920248406143894,
+      0.3139540771556306
+    ],
+    "shared_levels": true,
+    "wall_units": 1,
+    "null_tallies": [
+      {
+        "x_points_drawn": 2,
+        "x_points_dropped_outside_wall": 0,
+        "strike_points_drawn": 0,
+        "other_x_points_drawn": 0
+      },
+      {
+        "x_points_drawn": 1,
+        "x_points_dropped_outside_wall": 0,
+        "strike_points_drawn": 0,
+        "other_x_points_drawn": 0
+      }
+    ],
+    "archive_axis_rz_m": [
+      0.9045118689537048,
+      0.0004183934652246535
+    ],
+    "archive_x_points_rz_m": [
+      [
+        0.5688938498497009,
+        -1.2379939556121826
+      ],
+      [
+        0.5643741488456726,
+        1.2358670234680176
+      ]
+    ],
+    "nova_topology": {
+      "read_status": "qualified",
+      "class": "1",
+      "axis_rz_m": [
+        0.9045122442030371,
+        0.0004211314541440995
+      ],
+      "x_point_rz_m": [
+        [
+          0.5693290433074584,
+          -1.2376221618468375
+        ]
+      ],
+      "axis_flux_wb": 0.3139540771556306,
+      "boundary_flux_wb": -0.06831344688047808
+    },
+    "caption": "MAST 21978/35: the same archived solved flux map on shared physical levels; archive nulls in grey at left, Nova's null read in blue at right; triangles mark axes and filled crosses mark admitted saddles. Wall units keep their stored closure. Nova forward-map relative residual 0.0050849; forward convergence is not assessed because no fresh forward solve was run."
+  }
+}

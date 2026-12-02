@@ -3232,7 +3232,9 @@ class ForwardFluxOperator:
             "class_margin"
         ]
 
-    def _connectivity_read(self, physical, topology: TopologyState, *, classify):
+    def _connectivity_read(
+        self, physical, topology: TopologyState, *, classify, angles=None, n_ray=2
+    ):
         """Return one saddle-aware boundary read for classification or masking."""
         connectivity_radius, connectivity_height, connectivity_shape = (
             self.connectivity_grid_axes()
@@ -3263,8 +3265,10 @@ class ForwardFluxOperator:
             topology.axis[1],
             96,
             18,
-            2,
-            jnp.empty((0,), dtype=connectivity_radius.dtype),
+            n_ray,
+            jnp.empty((0,), dtype=connectivity_radius.dtype)
+            if angles is None
+            else jnp.asarray(angles, dtype=connectivity_radius.dtype),
             jnp.asarray(1.0, dtype=grid_flux.dtype),
             self.wall.coordinate[:, 0],
             self.wall.coordinate[:, 1],
@@ -4056,13 +4060,16 @@ class ForwardFluxOperator:
             moments, _amplitude = self.normalised_current_moments(
                 psi, target_current, requested_class
             )
-        return self.prescribed_field.poloidal_field(moments, prescribed_current)
+        field = self.prescribed_field.poloidal_field(moments, prescribed_current)
+        # A prescribed carrier may include wall targets after the grid prefix.
+        count = self.grid.node_number
+        return PoloidalField(field.radial[:count], field.vertical[:count])
 
     def interpolate_grid_poloidal_field(
         self, contour, grid_field: PoloidalField
     ) -> PoloidalField:
         """Interpolate an imaged grid field to one boundary contour."""
-        points = np.asarray(contour, dtype=np.float64)
+        points = jnp.asarray(contour, dtype=jnp.float64)
         if points.ndim != 2 or points.shape[1] != 2:
             raise ValueError("boundary contour must have shape (points, 2)")
         expected = (self.grid.node_number,)
@@ -4076,8 +4083,10 @@ class ForwardFluxOperator:
             np.asarray(self.grid.null.stencil),
             np.asarray(self.area),
         )
-        stencil = mesh.shared_node_flux_stencil(points)
-        return PoloidalField(stencil(grid_field.radial), stencil(grid_field.vertical))
+        return PoloidalField(
+            mesh.sample_shared_field(points, grid_field.radial),
+            mesh.sample_shared_field(points, grid_field.vertical),
+        )
 
     def boundary_poloidal_field(
         self,

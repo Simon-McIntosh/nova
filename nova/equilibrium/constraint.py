@@ -17,7 +17,6 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from nova.biot.greens import MU0
 from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
 from nova.equilibrium.observation import MomentIntegralSupport
 
@@ -1761,49 +1760,23 @@ class WallGapConstraint:
 
 @dataclass(frozen=True)
 class ExternalShafranovConstraint:
-    r"""The Shafranov integral of the external magnetics, as one beta row.
+    r"""The contour-functional :math:`\beta_p + l_i/2` on the solved boundary.
 
-    A large-aspect-ratio current ring is balanced by a vertical field
+    The operator images its cached Biot field blocks to the boundary; the
+    diagnostics module owns the virial integrals and their assembly. The
+    payload is an externally calibrated toroidal-field volume integral
+    [T² m³], or ``None`` to use the solved state's integral where no calibrated
+    diamagnetic loop exists. Receipts must name that source.
 
-    .. math::
-
-       B_v = -\frac{\mu_0 I_p}{4\pi R}\left[\ln\left(\frac{8R}{a}\right)
-             + \beta_p + \frac{l_i}{2} - \frac{3}{2}\right],
-
-    so the external magnetics alone state the combination
-    :math:`\beta_p + l_i/2` the plasma must carry for force balance.  This row
-    inverts that identity: its observed value is the combination implied by
-    the prescribed external field at the plasma, and a solve that imposes it
-    against the values the extracted profiles imply closes the loop between
-    the flux-function extraction and the magnetics without fitting either.
-
-    The external field is not a further unknown.  It is the payload: the
-    prescribed conductor flux image on the lattice, which the circuits fix
-    before the solve begins.  The row differentiates the state through the
-    current centroid it is sampled at and the plasma current it is divided
-    by, both read from the moment observation on the declared support, so a
-    Newton step that moves the plasma changes what the same field implies.
-
-    The payload is ``(external_flux, minor_radius)``: the external flux image
-    in the lattice's own node ordering [Wb], and the minor radius [m] of the
-    reference boundary the row is stated against.  The minor radius is a
-    reference geometry rather than an unknown because this row constrains the
-    scale and shape of the profiles, not the position of the plasma.
-
-    The compensating unknown is a profile amplitude: the pressure-gradient or
-    ff-prime normalisation whose flux image the source term already carries.
-    A pair whose unknown is not a profile amplitude is refused when it is
-    built, because then the row states a constraint nothing can move.
+    A profile-amplitude compensator closes this row against the extracted
+    profiles. The boundary, volume support and field image all follow the
+    trial state under differentiation.
     """
 
-    minor_radius: object
     support: MomentIntegralSupport = MomentIntegralSupport.ALL_DOMAIN
     required_unknown: object = ProfileAmplitudeUnknown
 
     def __post_init__(self) -> None:
-        radius = jnp.atleast_1d(jnp.asarray(self.minor_radius))
-        object.__setattr__(self, "minor_radius", radius)
-        _require_positive_if_concrete(radius, "shafranov reference minor radius")
         if not isinstance(self.support, MomentIntegralSupport):
             raise TypeError("shafranov support must be a MomentIntegralSupport")
 
@@ -1811,47 +1784,22 @@ class ExternalShafranovConstraint:
     def row_count(self) -> int:
         return 1
 
-    def _payload(self, payload: object) -> tuple[jax.Array, jax.Array]:
-        """Return the external flux image and the reference minor radius."""
-        if not isinstance(payload, Sequence) or len(payload) != 2:
-            raise ValueError("a shafranov row payload is (external_flux, minor_radius)")
-        external_flux, minor_radius = payload
-        return jnp.asarray(external_flux), jnp.asarray(minor_radius)
-
     def observed(
         self,
         profile: ForwardProfile,
         context: ConstraintContext,
         payload: object,
     ) -> jax.Array:
-        r"""Return :math:`\beta_p + l_i/2` the external field implies here.
-
-        The field is sampled on the lattice at the plasma's own current
-        centroid, from the external flux image the payload carries, through
-        the shared cubic reader so the row differentiates exactly the surface
-        the shape rows read.  The identity's :math:`\mu_0` is written
-        explicitly, as it is everywhere in this package.
-        """
-        external_flux, minor_radius = self._payload(payload)
-        observation = profile.current_moment_observation(
-            context.flux,
-            support=self.support,
-            target_current=context.target_current,
+        r"""Return the diagnostic contour functional :math:`\beta_p + l_i/2`."""
+        return jnp.atleast_1d(
+            profile.shafranov_observation(
+                context.flux,
+                requested_class=context.requested_class,
+                target_current=context.target_current,
+                support=self.support,
+                toroidal_field_volume=payload,
+            )
         )
-        radius = observation.centroid_r
-        height = observation.centroid_z
-        lattice = profile.lattice
-        grid = jnp.reshape(external_flux[: lattice.node_count], lattice.shape)
-        step = lattice.radial_step
-        point = jnp.stack((radius, height))
-        upper = sample_lattice_flux(lattice, grid, point + jnp.stack((step, 0.0)))
-        lower = sample_lattice_flux(lattice, grid, point - jnp.stack((step, 0.0)))
-        vertical_field = (upper - lower) / (2.0 * step * TOTAL_FLUX_FACTOR * radius)
-        current = observation.plasma_current
-        numerator = -2.0 * TOTAL_FLUX_FACTOR * radius * vertical_field
-        force_factor = numerator / (MU0 * current)
-        combination = force_factor - jnp.log(8.0 * radius / minor_radius) + 1.5
-        return jnp.atleast_1d(combination)
 
     def residual(
         self,

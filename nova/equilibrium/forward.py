@@ -118,6 +118,10 @@ from nova.equilibrium.constraint import (
     assemble_augmented_system,
     constraint_records,
 )
+from nova.equilibrium.diagnostics import (
+    beta_p_plus_half_internal_inductance,
+    shafranov_contour_integrals,
+)
 from nova.equilibrium.domain import DomainMasks
 from nova.equilibrium.domain import PlasmaDomain
 from nova.equilibrium.forward_operator import (
@@ -147,6 +151,7 @@ from nova.equilibrium.observation import (
     MomentTargets,
     current_ledger,
     core_pressure,
+    core_field_function_squared,
     moment_residual,
     observe_current_moments,
     recover_physical_first_moments,
@@ -1153,6 +1158,80 @@ class ForwardProfile:
             )
         )
         return observe_moments(support_integrals, topology.flux_span)
+
+    def shafranov_observation(
+        self,
+        flux,
+        target_current=None,
+        *,
+        requested_class=None,
+        support=MomentIntegralSupport.ALL_DOMAIN,
+        toroidal_field_volume=None,
+    ) -> jax.Array:
+        """Read the contour combination with an explicit toroidal-volume source.
+
+        Pressure and volume weights use the same clipped support as the
+        profile observations. The toroidal volume defaults to the solved
+        closure only when the caller supplies no calibrated measurement.
+        Its unit is T² m³, before division by permeability in diagnostics.
+        """
+        current, measure, masks, topology, _amplitude = self._integral_state(
+            flux, requested_class=requested_class, target_current=target_current
+        )
+        observation = observe_moments(measure, topology.flux_span)
+        state = jnp.asarray(flux)
+        if self.operator.moment_geometry is None:
+            angles = jnp.linspace(
+                0.0, 2.0 * jnp.pi, 2001, endpoint=False, dtype=state.dtype
+            )
+            reading = self.operator._connectivity_read(
+                state[: self.operator.physical_node_number],
+                topology,
+                classify=False,
+                angles=angles,
+                n_ray=512,
+            )
+            radii = reading["radii"]
+            contour = topology.axis + radii[:, None] * jnp.stack(
+                (jnp.cos(angles), jnp.sin(angles)), axis=1
+            )
+            # Missing rays leave an open boundary, so refuse the whole integral.
+            complete = reading["found"] & jnp.all(jnp.isfinite(radii))
+            count = jnp.where(complete, angles.size, 0).astype(jnp.int32)
+        else:
+            contour, count = self._lcfs_polyline(state, masks, topology)
+        valid = jnp.arange(contour.shape[0]) < count
+        safe_contour = jnp.where(valid[:, None], contour, topology.axis)
+        field = self.operator.boundary_poloidal_field(
+            flux,
+            safe_contour,
+            requested_class=requested_class,
+            target_current=target_current,
+        )
+        boundary_toroidal = self.source.boundary_field_function / safe_contour[:, 0]
+        integrals = shafranov_contour_integrals(
+            safe_contour, field.radial, field.vertical, boundary_toroidal, count
+        )
+        if toroidal_field_volume is None:
+            field_squared = core_field_function_squared(
+                self.source, masks, topology.flux_span
+            )
+            radius = jnp.asarray(self.lattice.node_radius)
+            toroidal_field_volume = jnp.sum(field_squared / radius**2 * measure.volume)
+        if support is MomentIntegralSupport.CONFINED_CORE:
+            plasma_current = jnp.sum(jnp.where(masks.core, current.cell_current, 0.0))
+        elif support is MomentIntegralSupport.ALL_DOMAIN:
+            plasma_current = jnp.sum(current.cell_current)
+        else:
+            raise TypeError("shafranov support must be a MomentIntegralSupport")
+        value = beta_p_plus_half_internal_inductance(
+            integrals,
+            observation.pressure_integral,
+            toroidal_field_volume,
+            observation.major_radius,
+            plasma_current,
+        )
+        return jnp.where(count >= 5, value, jnp.nan)
 
     def thomson_observation(
         self,

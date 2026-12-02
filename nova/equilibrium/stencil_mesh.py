@@ -789,6 +789,8 @@ class StencilMesh:
     vertical_weight: np.ndarray = field(init=False, repr=False)
     elliptic_weight: np.ndarray = field(init=False, repr=False)
     ring_condition: np.ndarray = field(init=False, repr=False)
+    ring_inverse: np.ndarray = field(init=False, repr=False)
+    ring_scale: np.ndarray = field(init=False, repr=False)
 
     def __post_init__(self):
         """Validate the mesh and fit the derivative weights of every ring."""
@@ -827,6 +829,8 @@ class StencilMesh:
                 f"determine a quadratic (condition {condition[worst]:.3e})"
             )
         inverse = np.linalg.pinv(design)
+        object.__setattr__(self, "ring_inverse", inverse)
+        object.__setattr__(self, "ring_scale", scale)
         radial = inverse[:, _RADIAL] / scale[:, :1]
         vertical = inverse[:, _VERTICAL] / scale[:, 1:]
         curvature = (
@@ -907,6 +911,32 @@ class StencilMesh:
             weight=weight,
             cell_count=self.node_count,
         )
+
+    def sample_shared_field(self, coordinates, field) -> jax.Array:
+        """Evaluate the shared-node quadratic at moving, traced coordinates.
+
+        Ring fits are immutable geometry. Only nearest-ring selection and
+        evaluation of its polynomial depend on the query coordinates.
+        """
+        query = jnp.asarray(coordinates)
+        values = jnp.asarray(field)
+        if query.ndim != 2 or query.shape[1] != 2:
+            raise ValueError("shared-node coordinates must have shape (nodes, 2)")
+        if values.shape != (self.node_count,):
+            raise ValueError("field must carry one value per cell centroid")
+        centres = jnp.asarray(self.coordinate[self.centre], dtype=query.dtype)
+        owner = jax.vmap(
+            lambda point: jnp.argmin(jnp.sum((centres - point) ** 2, axis=1))
+        )(query)
+        local = (query - centres[owner]) / jnp.asarray(self.ring_scale)[owner]
+        weight = jnp.einsum(
+            "ni,nij->nj",
+            _quadratic_flux_design(local),
+            jnp.asarray(self.ring_inverse)[owner],
+        )
+        gathered = values[jnp.asarray(self.stencil)[owner]]
+        anchor = gathered[:, :1]
+        return anchor[:, 0] + jnp.sum(weight * (gathered - anchor), axis=1)
 
     def current_moment_stencil(
         self,

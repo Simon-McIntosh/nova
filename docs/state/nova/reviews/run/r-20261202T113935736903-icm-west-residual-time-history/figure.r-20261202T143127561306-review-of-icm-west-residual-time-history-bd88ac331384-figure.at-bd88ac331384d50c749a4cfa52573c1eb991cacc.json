@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T14:34:58.258Z",
+  "dispatched_at": "2026-12-02T14:31:57Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/residual_figure.py",
+      "line": 80,
+      "severity": "non-blocking",
+      "summary": "The two marked samples are 54 ms apart (first coil-current sample 28.064 s, quiet sample scored 28.118 s) on a ~15 s axis, so their vertical markers render on top of one another and the reader sees one line where the legend and caption describe two. The legend separates them only by dash pattern (dashed 1.2 pt versus dotted 1.0 pt), which is not resolvable at the rendered separation, so a reader cannot tell which line marks which sample. The figure still places the samples correctly; the defect is that the distinction the legend advertises is invisible in the picture."
+    },
+    {
+      "file": "scripts/west_measurement_validation/residual_figure.py",
+      "line": 73,
+      "severity": "non-blocking",
+      "summary": "The 'pre-pulse window' annotation is placed at 3 % of the axes width, which lands on and just right of the first coil-current sample at 28.064 s, while the pre-pulse window it names (1.84 s to 28.06 s) lies entirely outside the plotted range and is not drawn. The text's left edge abuts the sample marker, and the label's body overhangs the post-pulse region from 28.1 s to about 30 s, so a reader taking the label as naming the region it sits in is pointed at the wrong stretch of time."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261202T143127561306-review-of-icm-west-residual-time-history-bd88ac331384-figure",
+  "reviewed_base_sha": "21640005cb2d72854f44e498d71b8f1cc3ef3c26",
+  "reviewed_head_sha": "bd88ac331384d50c749a4cfa52573c1eb991cacc",
+  "reviewed_run_id": "r-20261202T113935736903-icm-west-residual-time-history",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass: axis and tick text is near-black on white; the grey ramp-rate series (#929292) sits at about 3:1 on white, which reads as data and recedes as the style requires; the grey 'pre-pulse window' annotation also clears 3:1.",
+    "data_ink": "Pass: the data carry the visual weight. Two panels, one series each, no gridlines, no fills, no shading; the only non-data ink is the unconditionally lower panel's axis frame and the two vertical sample markers.",
+    "decoration": "Pass: no gradient, background fill or decorative styling; the style is the repository's despined data-ink sheet.",
+    "label_collision": "Pass: no label is clipped, no two labels overlap each other, and no label overlaps the data; the 'pre-pulse window' annotation sits in the empty upper-left of the upper panel above a residual of about 3 mT.",
+    "legibility": "Pass: at 1400x720 the panel labels, tick labels and legend read at a glance; the green residual trace and the grey ramp-rate trace are both clearly distinguishable from the background and from each other.",
+    "table_form": "Pass: the image is a time series with a shared time axis; no information naturally belonging to a table is depicted."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T14:35:12.475674+00:00",
+  "total": null
+}

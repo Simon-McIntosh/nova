@@ -19,12 +19,13 @@ blob=$3
 python=/home/ITER/mcintos/Code/nova/.venv/bin/python
 evidence=/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation
 prior=$evidence/linear-magnetisation/west-h200
+ladder=$prior/graded-16-80-elongated-rule-operator.npy
 root=$tree/.reassembly
 new=$root/operator
 out=$root/reassembled
 logs=$root/logs
 
-mkdir -p "$new" "$out/old" "$out/new" "$out/probe" "$logs" || exit 3
+mkdir -p "$new" "$out/old" "$out/ladder" "$out/new" "$out/probe" "$logs" || exit 3
 probe=$root/writable-probe
 : > "$probe" || { echo "# $root is not writable"; exit 3; }
 rm -f "$probe"
@@ -70,22 +71,26 @@ step check scripts/iron_operator_bound/persisted.py \
 step assemble scripts/west_iron_linear/measure.py --mesh graded-16-80 \
     --assemble-only --revision "$revision" --blob "$blob" --output "$new"
 
-"$python" - "$new" "$prior" "$out" <<'PY'
+"$python" - "$new" "$prior" "$ladder" "$out" <<'PY'
 import json
 import sys
 from pathlib import Path
 
-new, prior, out = (Path(argument) for argument in sys.argv[1:])
+new, prior, ladder, out = (Path(argument) for argument in sys.argv[1:])
 side = json.loads((new / "graded-16-80-operator.json").read_text())
 old = json.loads((prior / "graded-16-80-operator.json").read_text())
+ladder_side = json.loads((ladder.with_name(ladder.stem + ".json")).read_text())
 row = {
     "reassembled": str(new / "graded-16-80-operator.npy"),
     "prior": str(prior / "graded-16-80-operator.npy"),
+    "ladder": str(ladder),
     "reassembled_bytes": (new / "graded-16-80-operator.npy").stat().st_size,
     "prior_bytes": (prior / "graded-16-80-operator.npy").stat().st_size,
+    "ladder_bytes": ladder.stat().st_size,
     "reassembled_digest": side["geometry_digest"],
     "prior_digest": old["geometry_digest"],
-    "digest_match": side["geometry_digest"] == old["geometry_digest"],
+    "ladder_digest": ladder_side["geometry_digest"],
+    "digest_match": side["geometry_digest"] == old["geometry_digest"] == ladder_side["geometry_digest"],
 }
 (out / "digest-match.json").write_text(json.dumps(row, indent=1) + "\n")
 print(json.dumps(row))
@@ -100,6 +105,8 @@ graded=$new/graded-16-80-operator.npy
 # one instrument: a moved number is the rule's, not the machine's.
 step bound-old scripts/iron_operator_bound/persisted.py \
     --mode bound --label graded-16-80 --output "$out/old"
+step bound-ladder scripts/iron_operator_bound/persisted.py \
+    --mode bound --label graded-16-80 --operator "$ladder" --output "$out/ladder"
 step bound-new scripts/iron_operator_bound/persisted.py \
     --mode bound --label graded-16-80 --operator "$graded" --output "$out/new"
 step control-new scripts/iron_operator_bound/persisted.py \

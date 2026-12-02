@@ -256,7 +256,8 @@ records are one number
 <p id="one-ids-seam-s8-c-control">The negative control perturbs the written entry, not the code: a
 plugin adds 0.1 to <code>p4_lower</code>'s <code>turns_with_sign</code> and its upper error bound —
 inside the fitted interval, so the entry stays valid — and the identity test reads the entry back,
-fails on 23.1 against the fit's 23.0, and the published feed-channel weight moves by the same 0.1.</p>
+fails on 23.1 against the fit's 23.0, and the published feed-channel weight moves by the same 0.1.
+The control was run at revision <code>9742c4df7ee3763cf880dfafd315f8ec657b6e05</code>.</p>
 
 <h3 id="one-ids-seam-s8-c-absence">The absence clause the module does not meet</h3>
 
@@ -274,10 +275,11 @@ count? — rather than a rewiring.</p>
 <h3 id="one-ids-seam-s8-c-suite">The suite, the base arm that had to be rerun, and the ids reported at head</h3>
 
 <p id="one-ids-seam-s8-c-suite-arm">The head arm ran on rigel with four xdist workers from a
-<code>git archive</code> extraction of <code>90c07ccf1</code>: <code>451 failed, 8763 passed, 151
-skipped, 18 xfailed, 593 errors in 13033.71s</code>. The instrument is lossy: xdist workers died 6
-times with <code>node down: Not properly terminated</code>, so a worker's last test is reported as a
-crash rather than as its own result.</p>
+<code>git archive</code> extraction of <code>90c07ccf1930e9bd4b0f46277d6b1f7003caae3c</code>:
+<code>451 failed, 8763 passed, 151 skipped, 18 xfailed, 18430 warnings, 593 errors in 13033.71s
+(3:37:13)</code>. The instrument is lossy: xdist workers died 6 times with <code>node down: Not
+properly terminated</code>, so a worker's last test is reported as a crash rather than as its own
+result.</p>
 
 <p id="one-ids-seam-s8-c-cwd">The first base arm is discarded, and the reason is the kind of defect
 that reads as a pass. It was submitted with the worktree as its working directory, and

@@ -5,6 +5,14 @@
   "added_failure_ids": [],
   "completed_at": "2026-12-02T14:57:20.686Z",
   "dispatched_at": "2026-12-02T14:51:23Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-02T15:02:20.138317+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261202T113935736903-icm-west-residual-time-history"
+    }
+  },
   "findings": [
     {
       "file": "scripts/west_measurement_validation/test_residual_history.py",

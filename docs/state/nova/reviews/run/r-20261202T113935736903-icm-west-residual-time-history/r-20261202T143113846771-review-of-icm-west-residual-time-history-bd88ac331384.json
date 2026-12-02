@@ -16,6 +16,13 @@
   ],
   "completed_at": "2026-12-02T14:40:32.025Z",
   "dispatched_at": "2026-12-02T14:32:41Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-icm-west-residual-time-history-bd88ac331384",
+      "recorded_at": "2026-12-02T14:50:51.815133+00:00"
+    }
+  },
   "findings": [
     {
       "file": "scripts/west_measurement_validation/residual_history.py",

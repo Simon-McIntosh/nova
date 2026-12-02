@@ -536,10 +536,11 @@ def test_a_settled_walk_takes_the_whole_cycle_and_cuts_the_pass_count():
     From a start more than a span out, the mixed walk is built from half a
     cycle because a whole one leaves the branch the rows were measured on. That
     reason is spent once the applied update has fallen to a few per cent of the
-    span, and the cap then sets the rate. The same start takes 30 passes at the
-    cap and 13 when the step reaches a whole cycle after the update first falls
-    below 0.05 of the span; both walks recover the amplitudes and the flux, so
-    the change is a rate change and not a branch change.
+    span, and the cap then sets the rate. The same start takes 30 passes while
+    damped throughout and 13 when the step reaches a whole cycle after the
+    update first falls below 0.05 of the span, which is the landed default;
+    both walks recover the amplitudes and the flux, so the change is a rate
+    change and not a branch change.
     """
 
     def walk(**knob):
@@ -556,15 +557,15 @@ def test_a_settled_walk_takes_the_whole_cycle_and_cuts_the_pass_count():
         )
         return receipt, flux, cells
 
-    default, flux, cells = walk(mixing_step_floor=0.0)
-    late, late_flux, late_cells = walk(
-        mixing_fraction_late=1.0, mixing_switch=0.05, mixing_step_floor=0.0
+    damped, flux, cells = walk(
+        mixing_fraction_late=None, mixing_switch=None, mixing_step_floor=0.0
     )
-    assert default.converged and late.converged
-    assert len(late.passes) * 2 < len(default.passes)
-    np.testing.assert_allclose(late.coefficients, TRUTH, atol=1.0e-8)
-    np.testing.assert_allclose(late.terminal_state.flux, flux, atol=1.0e-9)
-    np.testing.assert_allclose(late.terminal_state.cell_current, cells, rtol=1e-8)
+    settled, _, _ = walk(mixing_step_floor=0.0)
+    assert damped.converged and settled.converged
+    assert len(settled.passes) * 2 < len(damped.passes)
+    np.testing.assert_allclose(settled.coefficients, TRUTH, atol=1.0e-8)
+    np.testing.assert_allclose(settled.terminal_state.flux, flux, atol=1.0e-9)
+    np.testing.assert_allclose(settled.terminal_state.cell_current, cells, rtol=1e-8)
 
 
 def test_default_mixing_releases_a_near_marginal_flux_mode():

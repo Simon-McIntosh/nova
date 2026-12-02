@@ -363,31 +363,18 @@ def quiet(record):
     )
 
 
-def rmse(model, measured):
-    """Return the root-mean-square difference, in the caller's units."""
-    difference = np.asarray(measured) - np.asarray(model)
-    return float(np.sqrt(np.mean(difference**2)))
-
-
-def affine(model, measured):
-    """Return the least-squares offset and gain of ``model`` onto ``measured``."""
-    design = np.column_stack([np.ones(len(measured)), model])
-    offset, gain = np.linalg.lstsq(design, measured, rcond=None)[0][:2]
-    return float(offset), float(gain)
-
-
 def score_sample(record, index, pre):
     """Score the air arm at one sample with the landed calibration rule."""
     measured = 1e3 * record["measured"][:, index]
     air = 1e3 * record["air"][:, index]
-    offset, gain = affine(air, measured)
+    offset, gain = measure.affine(air, measured)
     drift = 1e3 * pre["drift"] * (record["times"][index] - record["pf_start"])
     difference = air + 1e3 * pre["offset"] + drift
     return dict(
         time=float(record["times"][index]),
-        raw_mT=rmse(air, measured),
-        common_mT=rmse(offset + gain * air, measured),
-        pre_pulse_corrected_mT=rmse(difference, measured),
+        raw_mT=measure.rmse(air, measured),
+        common_mT=measure.rmse(offset + gain * air, measured),
+        pre_pulse_corrected_mT=measure.rmse(difference, measured),
         common_offset_mT=offset,
         common_gain=gain,
         measured_rms_mT=float(np.sqrt(np.mean(measured**2))),
@@ -446,14 +433,14 @@ def iron_arm(record, index, options):
         + prediction["discrete_probe"],
     }
     measured = record["measured"][:, index]
-    offset, gain = affine(arms["air"], measured)
+    offset, gain = measure.affine(arms["air"], measured)
     scores = {}
     for name, value in arms.items():
-        own_offset, own_gain = affine(value, measured)
+        own_offset, own_gain = measure.affine(value, measured)
         scores[name] = dict(
-            raw_mT=1e3 * rmse(value, measured),
-            common_mT=1e3 * rmse(offset + gain * value, measured),
-            own_mT=1e3 * rmse(own_offset + own_gain * value, measured),
+            raw_mT=1e3 * measure.rmse(value, measured),
+            common_mT=1e3 * measure.rmse(offset + gain * value, measured),
+            own_mT=1e3 * measure.rmse(own_offset + own_gain * value, measured),
         )
     return dict(
         time=float(record["times"][index]),

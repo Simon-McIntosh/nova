@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>one-ids-seam-s11 — the MAST entry carries the tables the analysis reads</title>
+</head>
+<body>
+<main>
+<h2 id="one-ids-seam-s11-head">§11 — The MAST entry carries everything the analysis reads</h2>
+
+<p id="one-ids-seam-s11-outcome">The reference shot's entry now carries both per-slice tables
+into Data Dictionary fields, and nova's generic readers return every one of them equal to the
+value the analysis consumes today. The reconstruction's 46 loop positions ride on a magnetics
+occurrence of their own, so the default occurrence a generic magnetics reader reads carries
+exactly the machine's 80 described sensors. The 11 coil columns the source can convert read back
+bit for bit; the solenoid's column is recovered through the feed relation recorded in provenance,
+and the two p6 columns are recorded absent with the reason the source cannot supply them.</p>
+
+<h3 id="one-ids-seam-s11-home">Where the reconstruction table lives, and why there</h3>
+
+<p id="one-ids-seam-s11-home-why">The table's members are loops, and the only dictionary structure
+that carries a loop's position is <code>magnetics/flux_loop</code>. The default magnetics
+occurrence is the machine description's sensor set: <code>nova/imas/io_magnetics.py</code>
+iterates every <code>flux_loop</code> there with no type filter, so anything written beside the
+described sensors enters the sensor set of every reader. A private type index of <code>-1</code>
+would do exactly that, and it is not a value of
+<code>magnetics_flux_loop_type_identifier</code> (the dictionary defines 1 to 6), so a clean
+reader would be reading a field whose value it cannot name.</p>
+
+<p id="one-ids-seam-s11-home-choice">The table therefore occupies <strong>magnetics occurrence
+1</strong>, and every loop in it carries <code>type/index = 1</code>,
+<strong>poloidal_flux</strong> — the dictionary's own description of what these loops measure.
+The occurrence dimension exists for separate diagnostic sets of one machine, and
+<code>equilibrium/time_slice/constraints/flux_loop</code> was the alternative home; it was
+rejected because that structure carries a measured flux and no position, so the loop geometry
+would have had nowhere to go. The entry is clean for any DD reader: the default occurrence holds
+80 loops, the table's occurrence holds 46, and nothing carries a private index.</p>
+
+<h3 id="one-ids-seam-s11-fields">Where each quantity lives</h3>
+
+<table id="one-ids-seam-s11-quantities">
+<caption>The quantity, its Data Dictionary home, and how its absence reads</caption>
+<thead><tr><th>quantity</th><th>field</th><th>encoding</th><th>absent as</th></tr></thead>
+<tbody>
+<tr><td>reconstruction loop table (46 loops)</td><td><code>magnetics</code> occurrence 1, <code>flux_loop(i)</code></td><td>name, <code>type/index = 1</code> (poloidal_flux), and two position points <code>[r, z, 0]</code> and <code>[r, z, 2π]</code></td><td><code>None</code>; the default occurrence is untouched</td></tr>
+<tr><td>coil currents (11 columns)</td><td><code>pf_active/coil(i)/current/data</code></td><td>the current in one conductor, as the dictionary defines the field</td><td>not written for a declared-absent column</td></tr>
+<tr><td>solenoid feed relation</td><td><code>ids_properties/provenance/node(i)/reference(j)/name</code></td><td><code>nova:entry-quantity:coil-feed:&lt;json&gt;</code></td><td><code>None</code>; the two are equal</td></tr>
+<tr><td>columns the source cannot provide</td><td>same provenance row, next reference</td><td><code>nova:entry-quantity:absent-coil-columns:&lt;json&gt;</code></td><td><code>None</code>; nothing is absent</td></tr>
+</tbody>
+</table>
+
+<p id="one-ids-seam-s11-home-read">The reader takes the table's occurrence and validates it: the
+occurrence must carry the comment the writer sets, and a loop in that home carrying any other type
+index is refused rather than read. The comment is what tells the homes apart, because a sensor
+occurrence could in principle type every loop poloidal_flux; a test types the description's own 80
+sensors that way and confirms the reader still refuses them, so passing the default occurrence by
+mistake fails loudly instead of returning the machine's sensors as a reconstruction. On the exported pulse the default occurrence carries
+<strong>80</strong> loops and the generic reader
+(<code>Magnetics(ids=...)</code> then <code>reader["flux_loop"]["name"]</code>) returns exactly
+those 80; the table's occurrence carries <strong>46</strong>, every one of them a poloidal_flux
+loop.</p>
+
+<h3 id="one-ids-seam-s11-loops">The loop table</h3>
+
+<p id="one-ids-seam-s11-loops-detail">The store's <code>efm</code> group carries 46 reconstruction
+loops: radius and height from <code>silop_r</code> and <code>silop_z</code>, and a toroidal span
+from <code>silop_dphi</code>, which this shot measures at 6.2831854820251465 rad (2π to the
+precision the store holds it). The reader returns each loop's name, radius, height and span, and
+the result equals the store's own table value for value.</p>
+
+<p id="one-ids-seam-s11-loops-independent">The check that the table carries the source's numbers
+does not consult the table builder a second time. All 46 loops are compared against the zarr
+arrays read directly: each loop's radius, height and span equal <code>silop_r</code>,
+<code>silop_z</code> and <code>silop_dphi</code> at that loop's own row index, exactly, after the
+test asserts that the table and the store name the same 46 loops.</p>
+
+<h3 id="one-ids-seam-s11-coils">The coil columns, and why the solenoid read at half</h3>
+
+<p id="one-ids-seam-s11-coils-half">The dictionary defines <code>pf_active/coil(i)/current</code>
+as the current in one conductor. The store publishes the solenoid's excitation on a channel whose
+ratio to the conductor current is one half: its column is the feed current of the solenoid's two
+parallel conductor paths, and each conductor carries exactly half of it. Written as the
+dictionary defines it, the entry therefore reads at half the consumed column — measured on the
+reference shot as <code>entry * 2 == column</code> for all 7,500 slices, with a maximum difference
+of zero.</p>
+
+<p id="one-ids-seam-s11-coils-whole">What makes it whole is the statement of that relation, not a
+correction hidden in the value. The authoring path derives the factor from the channel's own
+conversion (<code>1 / channel_factor</code> is 2.0 for the solenoid and 1.0 for the other ten
+written coils, which are therefore not recorded), writes it as
+<code>nova:entry-quantity:coil-feed:{"factors":{"sol":2.0}}</code>, and the reader applies it.
+The recovered column equals the store's for all 7,500 slices, bit for bit, and the entry's own
+value stays the conductor current the dictionary defines. A reader that ignores the record gets
+the half-value honestly rather than a silently corrected one.</p>
+
+<p id="one-ids-seam-s11-coils-absent">The p6 pair is different in kind. The store publishes
+<code>p6l_current</code> and <code>p6u_current</code> as ampere-turn products, and the description
+leaves their turn counts unset, so the conductor current the channel implies is a known numerator
+over an unknown denominator. Both columns are recorded absent with that reason:
+<code>{"p6_lower": "…the description leaves p6_lower's turn count unset…", "p6_upper": …}</code>.
+The reader returns them as absent rather than as zero, and reports any coil that is neither
+written nor named as unaccounted for, which is what separates a column the source cannot supply
+from one an authoring path silently dropped.</p>
+
+<h3 id="one-ids-seam-s11-shot">The reference shot, 21978</h3>
+
+<p id="one-ids-seam-s11-shot-counts">The consumed payload carries 13 coil columns. Eleven are
+written and read back equal to the payload for every slice; the solenoid is the 12th and is
+recovered through the feed relation; the two p6 columns are the 13th pair and read absent, so
+<code>unaccounted</code> is empty. Reading the same readers on the published description — before
+any shot fills it — returns no table of that shape (the reader refuses the description's sensor
+occurrence), <code>None</code> for the coil columns and no feed relation, so a description that
+carries no shot states no table rather than a table of zeros.</p>
+
+<h3 id="one-ids-seam-s11-controls">Negative controls</h3>
+
+<p id="one-ids-seam-s11-controls-run">Three controls, each built as a test that runs one collected
+test in its own process under a plugin that patches the production authoring path, so the entry
+under test is written by that path and carries a genuine defect. Each asserts a nonzero exit and
+the identity the failure must name, and each writes its captured run inside its own temporary
+directory, so the test writes nowhere else. The logs cited below are the run's own output,
+captured by the gate command that ran the three tests.</p>
+
+<table id="one-ids-seam-s11-controls-table">
+<caption>Each control, the defect it injects, and the test it must redden</caption>
+<thead><tr><th>control</th><th>defect written into the entry</th><th>test reddened</th><th>log</th></tr></thead>
+<tbody>
+<tr><td>missing reconstruction loop</td><td>the table is written with its last loop dropped</td><td><code>test_the_entry_carries_the_reconstruction_loop_table</code>, asserting 45 == 46</td><td><code>control_missing_reconstruction_loop.log</code></td></tr>
+<tr><td>solenoid without the feed relation</td><td>the coil currents are written and the feed relation is not recorded</td><td><code>test_the_solenoid_column_is_whole_through_its_recorded_feed_relation</code>, reading <code>None</code> where <code>{"sol": 2.0}</code> is required</td><td><code>control_solenoid_without_feed_relation.log</code></td></tr>
+<tr><td>fabricated p6 column</td><td>a value is written for <code>p6_lower</code>, a column the source cannot provide</td><td><code>test_the_entry_names_the_columns_its_source_cannot_provide</code>, reading <code>["p6_upper"]</code> where both p6 columns must be named absent</td><td><code>control_fabricated_p6_column.log</code></td></tr>
+</tbody>
+</table>
+
+<p id="one-ids-seam-s11-controls-vacuous">None of the checks is vacuous: on the real entry the same
+three tests pass, with the table at 46 loops, the relation at <code>{"sol": 2.0}</code> and both p6
+columns named absent.</p>
+
+<h3 id="one-ids-seam-s11-tests">Tests</h3>
+
+<p id="one-ids-seam-s11-tests-logs">Every log cited here is under
+<code>logs/</code> in the run directory
+<code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T053810651554-one-ids-seam-s11</code>.</p>
+
+<p id="one-ids-seam-s11-tests-gate">The gate runs the new module beside §9's reader suite, §9's
+generic magnetics tests and the solve-input authoring tests, each as one scheduler job on the
+compute partition: <code>logs/gate_r2.log</code> holds the last run, 84 passed. §9's absence and
+provenance tests pass unchanged on the same entry, so the optional quantities and the tables
+coexist on one entry. The three controls run as their own job; the log is
+<code>logs/control_r2.log</code>.</p>
+
+<p id="one-ids-seam-s11-tests-census">The IMAS seam census record was regenerated from a clean
+worktree at the commit this change landed on, so the scan and the record describe the same tree
+(<code>files_seen=3075 module_rows=78 rows_total=434 unrowed=0</code>, no deleted-module
+reference); the log is <code>logs/census.log</code> and it names the commit it scanned.</p>
+
+<p id="one-ids-seam-s11-tests-facts">The counts quoted above were read from the served entry on the
+compute partition; the log is <code>logs/facts.log</code>.</p>
+
+<p id="one-ids-seam-s11-tests-arms">The suite arms ran each as one scheduler job at its own
+revision: <code>logs/baseline_suite.log</code> at the base, 249 passed, 2 failed, 2 errors,
+4 skipped; and <code>logs/after_suite_r2.log</code> at this change's head, 262 passed, the same
+2 failed and 2 errors, 4 skipped. The two revisions fail and error on exactly the same four
+tests, so the change adds no failure and thirteen passes.</p>
+</main>
+</body>
+</html>

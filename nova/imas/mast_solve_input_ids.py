@@ -29,17 +29,20 @@ check rather than spending it as an input.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 
 from nova.imas.dataset import open_db_entry
 from nova.imas.entry_quantities import (
     EntrySource,
+    write_absent_coil_columns,
     write_acquisition_scales,
     write_channel_validity,
+    write_coil_feed_relation,
     write_dispositions,
     write_sources,
 )
@@ -47,6 +50,11 @@ from nova.imas.machine_artifact import (
     VerifiedMachineArtifact,
     pinned_dd_version,
     resolve_machine_artifact,
+)
+from nova.imas.machine_quantities import (
+    RECONSTRUCTION_OCCURRENCE,
+    new_reconstruction_magnetics,
+    write_reconstruction_loop_table,
 )
 from nova.imas.mast_solve_inputs import (
     COIL_CURRENT_NAME,
@@ -65,6 +73,7 @@ from nova.imas.mast_solve_inputs import (
     loop_target_indices,
     read_solve_inputs,
     reconstruction_loop_positions,
+    reconstruction_loop_table,
     solve_input_map,
 )
 from nova.io.ingest import PROVISIONAL_NAMESPACE
@@ -206,11 +215,26 @@ def _column(dataset: Any, signal: SourceSignal) -> np.ndarray:
     )
 
 
+@dataclass(frozen=True)
+class ShotFill:
+    """What one shot's fill wrote into the description.
+
+    ``reconstruction`` is the magnetics occurrence carrying the reconstruction's own
+    loop table.  It is written to the entry beside the description's magnetics
+    rather than into it, so it is returned beside the written signals.
+    """
+
+    written: tuple[SourceSignal, ...]
+    reconstruction: Any | None
+
+
 def fill_solve_inputs(
     ids: Mapping[str, Any],
     signals: ShotSignals,
     source_map: SourceSignalMap,
-) -> tuple[SourceSignal, ...]:
+    *,
+    store: Path | str | None = None,
+) -> ShotFill:
     """Write one shot's converted samples into the description's dynamic fields.
 
     Each signal carries the clock it was measured on rather than being resampled
@@ -218,11 +242,19 @@ def fill_solve_inputs(
     allow.  Each channel's acquisition disposition and applied setting are written
     beside the values they describe, from the same read that produced them, so a
     consumer cannot see a correction the entry does not record.
+
+    Two further quantities a solve reads are written here because they are
+    properties of the shot rather than of the description: the reconstruction's own
+    loop table, from the same store reading, and the statement that relates each
+    written coil current to the column its source publishes.  A coil whose turn
+    count no source fixed names its absent column and why, so the entry states what
+    it does not carry instead of leaving a reader to guess.
     """
 
     written = preferred_signals(source_map)
     magnetics = ids["magnetics"]
     pf_active = ids["pf_active"]
+    reconstruction = _write_reconstruction_loops(magnetics, signals.shot, store=store)
     plasma_rows = [row for row in written if row.standard_name == PLASMA_CURRENT_NAME]
     if plasma_rows:
         magnetics.ip.resize(len(plasma_rows))
@@ -248,9 +280,75 @@ def fill_solve_inputs(
         node.data = values
         node.time = clock
     _write_correction_quantities(magnetics, pf_active, signals, sensor_nodes)
+    _write_coil_columns(pf_active, written, source_map)
     for name in DYNAMIC_IDS:
         ids[name].validate()
-    return written
+    return ShotFill(written=written, reconstruction=reconstruction)
+
+
+def _write_reconstruction_loops(
+    magnetics: Any,
+    shot: int,
+    *,
+    store: Path | str | None,
+) -> Any | None:
+    """Build the magnetics occurrence that carries the reconstruction loop table.
+
+    The table gets an occurrence of its own because the description's default
+    magnetics occurrence is the sensor set every generic magnetics reader reads,
+    and a reconstruction loop is not one of the machine's described sensors.
+    """
+
+    table = reconstruction_loop_table(
+        int(shot),
+        store=SHOT_STORE if store is None else store,
+    )
+    if table is None:
+        return None
+    occurrence = new_reconstruction_magnetics(str(magnetics._dd_version))
+    write_reconstruction_loop_table(occurrence, table)
+    occurrence.validate()
+    return occurrence
+
+
+_COIL_TARGET = re.compile(r"^pf_active/coil\(([^)]+)\)/current/data$")
+"""Matches a blocked row's target for one named coil, which is the pair a source
+may publish while the description leaves its turn count unset."""
+
+
+def _write_coil_columns(
+    pf_active: Any,
+    written: tuple[SourceSignal, ...],
+    source_map: SourceSignalMap,
+) -> None:
+    """Record each written coil's source relation and each column it cannot serve.
+
+    The dictionary's coil current is the current in one conductor, and a source
+    publishing a winding's feed current states that relation as a factor.  A coil
+    the source measures but cannot convert, because no source fixed its turn count,
+    is recorded as absent with the reason the map refused it, so the entry names
+    what it does not carry.
+    """
+
+    factors: dict[str, float] = {}
+    for signal in written:
+        if signal.standard_name != COIL_CURRENT_NAME:
+            continue
+        if signal.source_unit != CONDUCTOR_UNIT:
+            continue
+        factor = 1.0 / float(signal.channel_factor)
+        if factor == 1.0:
+            continue
+        name = str(pf_active.coil[signal.target_index].name)
+        factors[name] = factor
+    absent: dict[str, str] = {}
+    for row in source_map.blocked:
+        match = _COIL_TARGET.match(row.target_path)
+        if match is None:
+            continue
+        absent[match.group(1)] = row.reason
+    write_coil_feed_relation(pf_active, path="pf_active", factors=factors)
+    write_absent_coil_columns(pf_active, path="pf_active", columns=absent)
 
 
 def _write_correction_quantities(
@@ -319,19 +417,30 @@ def write_and_reopen(
     path: Path | str,
     *,
     dd_version: str,
-) -> dict[str, Any]:
-    """Write the served description to a pulse and read it back at the same pin."""
+    extra_occurrences: Sequence[tuple[str, int, Any]] = (),
+) -> dict[Any, Any]:
+    """Write the served description to a pulse and read it back at the same pin.
+
+    ``extra_occurrences`` carries the IDS nodes written beside the ``DYNAMIC_IDS``
+    at an occurrence of their own, as ``(name, occurrence, node)``.  Each is read
+    back under its ``(name, occurrence)`` key, so a caller reads the default
+    occurrence and the dedicated one without reopening the pulse.
+    """
 
     uri = f"imas:hdf5?path={Path(path)}"
     entry = open_db_entry(uri, "x", dd_version=dd_version)
     try:
         for name in DYNAMIC_IDS:
             entry.put(ids[name])
+        for name, occurrence, node in extra_occurrences:
+            entry.put(node, occurrence)
     finally:
         entry.close()
     reopened = open_db_entry(uri, "r", dd_version=dd_version)
     try:
         result = {name: reopened.get(name) for name in DYNAMIC_IDS}
+        for name, occurrence, _ in extra_occurrences:
+            result[(name, occurrence)] = reopened.get(name, occurrence)
     finally:
         reopened.close()
     for name, served in result.items():
@@ -498,11 +607,15 @@ def round_trip_shot(
     selected = signals.source_map
     dataset_residuals = round_trip_residual(selected, signals.dataset, signals.samples)
     before = description_fingerprint(description.ids)
-    written = fill_solve_inputs(description.ids, signals, selected)
+    fill = fill_solve_inputs(description.ids, signals, selected, store=root)
+    written = fill.written
     reopened = write_and_reopen(
         description.ids,
         Path(work_directory) / f"solve_inputs_{shot}",
         dd_version=description.dd_version,
+        extra_occurrences=()
+        if fill.reconstruction is None
+        else (("magnetics", RECONSTRUCTION_OCCURRENCE, fill.reconstruction),),
     )
     after = description_fingerprint(description.ids)
     residuals = read_back_residuals(reopened, signals, written)

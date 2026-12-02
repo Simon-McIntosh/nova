@@ -474,7 +474,15 @@ def build_profile(
     plasma_to_grid = _plasma_response(
         lattice.coordinate, lattice.coordinate, dr, dz, field_blocks=plasma_field_blocks
     )
-    plasma_to_wall = _plasma_response(limiter, lattice.coordinate, dr, dz)
+    wall_field_blocks = {} if plasma_field_blocks is not None else None
+    plasma_to_wall = _plasma_response(
+        limiter, lattice.coordinate, dr, dz, field_blocks=wall_field_blocks
+    )
+    if plasma_field_blocks is not None:
+        for component in ("Br", "Bz"):
+            plasma_field_blocks[component] = np.vstack(
+                (plasma_field_blocks[component], wall_field_blocks[component])
+            )
 
     psi_norm = np.asarray(group["psi_norm"], dtype=np.float64)
     if psi_norm.shape != (65,) or not np.allclose(psi_norm, np.linspace(0.0, 1.0, 65)):

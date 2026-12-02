@@ -291,3 +291,18 @@ def test_figure_save_refuses_clipped_and_overlapping_text(tmp_path):
     assert not (tmp_path / "clipped.svg").exists()
     assert not (tmp_path / "overlap.svg").exists()
     plt.close(figure)
+
+
+def test_grid_field_reader_selects_the_carriers_grid_prefix():
+    """Wall response rows remain in the carrier but do not enter interpolation."""
+    from nova.equilibrium.forward_operator import PoloidalField
+
+    full = PoloidalField(jnp.asarray([1.0, 2.0, 30.0]), jnp.asarray([4.0, 5.0, 60.0]))
+    operator = SimpleNamespace(
+        grid=SimpleNamespace(node_number=2),
+        prescribed_field=SimpleNamespace(poloidal_field=lambda *args: full),
+        cell_current_moments=lambda *args: None,
+    )
+    actual = ForwardFluxOperator.grid_poloidal_field(operator, jnp.zeros(2))
+    np.testing.assert_array_equal(actual.radial, [1.0, 2.0])
+    np.testing.assert_array_equal(actual.vertical, [4.0, 5.0])

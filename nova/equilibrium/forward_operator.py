@@ -4056,7 +4056,10 @@ class ForwardFluxOperator:
             moments, _amplitude = self.normalised_current_moments(
                 psi, target_current, requested_class
             )
-        return self.prescribed_field.poloidal_field(moments, prescribed_current)
+        field = self.prescribed_field.poloidal_field(moments, prescribed_current)
+        # A prescribed carrier may include wall targets after the grid prefix.
+        count = self.grid.node_number
+        return PoloidalField(field.radial[:count], field.vertical[:count])
 
     def interpolate_grid_poloidal_field(
         self, contour, grid_field: PoloidalField

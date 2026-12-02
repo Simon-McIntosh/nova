@@ -11,7 +11,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
+from time import perf_counter
 
 import jax
 import jax.numpy as jnp
@@ -162,6 +164,7 @@ def _strip(rows, path):
 
 
 def measure(directory):
+    started = perf_counter()
     configure_dtypes()
     assert jax.config.jax_enable_x64 is True
     directory.mkdir(parents=True, exist_ok=True)
@@ -173,6 +176,11 @@ def measure(directory):
     receipt = {
         "source_revision": discriminator._source_revision(),
         "devices": [str(device) for device in jax.devices()],
+        "device_kinds": [device.device_kind for device in jax.devices()],
+        "partition": os.environ.get("SLURM_JOB_PARTITION"),
+        "wall_hardware": jax.devices()[0].device_kind,
+        "wall_scope": "input preparation, contour observations and SVG rendering",
+        "wall_comparison": "P100 wall times on titan; not H200 timings",
         "state_source": (
             "archived EFIT solved states, unchanged from the six-row discriminator"
         ),
@@ -194,6 +202,7 @@ def measure(directory):
         state,
         target_current,
     ) in discriminator._banked_rows(selected, response_cache):
+        row_started = perf_counter()
         group = zarr.open_group(
             str(discriminator.settled.SHOT_STORE / f"{shot}.zarr"), mode="r"
         )[discriminator.EFIT_GROUP]
@@ -249,6 +258,8 @@ def measure(directory):
                 },
             }
         )
+        entry["observation_wall_seconds"] = perf_counter() - row_started
+        entry["wall_hardware"] = receipt["wall_hardware"]
         assert np.isfinite(entry["observed_contour_combination"])
         assert (
             profile.operator.prescribed_current_field.plasma_radial_response is not None
@@ -279,6 +290,7 @@ def measure(directory):
     receipt["figure"] = _strip(
         receipt["rows_receipt"], directory / "combination-discriminator.svg"
     )
+    receipt["wall_seconds"] = perf_counter() - started
     receipt["complete"] = True
     (directory / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
     print("CONTOUR-RECEIPT-DONE rows=6", flush=True)

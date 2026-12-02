@@ -35,6 +35,10 @@ from nova.biot.greens import greens_bz_br, greens_psi
 PULSE = 57410
 DD_VERSION = "4.1.0"
 DATA = Path("/home/ITER/mcintos/Code/imas-efit/tests/data/imas/WEST/57410")
+# The archived pulse at the DD version it was written in: the only record of the
+# pre-pulse window and of the current ramp, both absent from the curated slice.
+ARCHIVE = Path("/home/ITER/tauleil/Public/imasdb/WEST/57410/0")
+ARCHIVE_DD_VERSION = "3.42.0"
 MANIFEST = Path("/home/ITER/mcintos/Code/imas-efit/tests/data-manifest.json")
 MACHINE = Path("/home/ITER/mcintos/Code/imas-efit/tests/data/imas/WEST/machine/dd4-1-0")
 CENSUS = Path("/home/ITER/mcintos/.cache/nova-west-stray/hex/west-62751-hex.pkl")
@@ -152,8 +156,17 @@ def filaments(time=TIME):
     ``SUBDIVISION`` x ``SUBDIVISION`` grid of filaments, each carrying an equal
     share, exactly the quadrature the production external field uses.
     """
-    census = coil_census()
     currents = coil_currents(time)
+    return filaments_from({name: value["current"] for name, value in currents.items()})
+
+
+def filaments_from(currents):
+    """Return the filament set carrying one current per census coil, in A.
+
+    The mapping is keyed by the census coil name, so a caller can supply a
+    current read from any record rather than from the curated slice's sample.
+    """
+    census = coil_census()
     offset = (np.arange(SUBDIVISION) + 0.5) / SUBDIVISION - 0.5
     radius, height, amps = [], [], []
     for coil in census:
@@ -164,12 +177,12 @@ def filaments(time=TIME):
         r, z = grid_r.ravel(), grid_z.ravel()
         radius.append(r)
         height.append(z)
-        amps.append(np.full(r.size, value["current"] * coil["nturn"] / r.size))
+        amps.append(np.full(r.size, value * coil["nturn"] / r.size))
     return (
         np.concatenate(radius),
         np.concatenate(height),
         np.concatenate(amps),
-        {name: value["current"] for name, value in currents.items()},
+        dict(currents),
     )
 
 
@@ -200,6 +213,98 @@ def external_field(filaments_):
         return evaluate(points, filaments_)
 
     return field
+
+
+def _archive_entry():
+    return imas.DBEntry(f"imas:hdf5?path={ARCHIVE}", "r", dd_version=ARCHIVE_DD_VERSION)
+
+
+def probe_history():
+    """Return the archived probe signals over the whole pulse.
+
+    The archive carries 15 424 ``magnetics`` samples from 1.84 s, so it holds
+    the pre-pulse window and the current ramp that the curated slice's 48
+    samples begin too late to show.  Its probe positions are identical to the
+    curated pulse's (zero distance for every one of the 110 channels), but its
+    DD 3.42.0 ``poloidal_angle`` follows the opposite rotation convention, so
+    the signals are returned in the curated poloidal order and must be
+    projected with the curated angles.
+
+    A probe whose archived position matches no curated probe raises, rather
+    than being dropped: an unmatched channel would silently score 54 probes.
+    """
+    curated = diagnostics()
+    poloidal = [probe for probe in curated["probes"] if not probe["toroidal"]]
+    points = np.array([[probe["radius"], probe["height"]] for probe in poloidal])
+    entry = _archive_entry()
+    try:
+        magnetics = entry.get("magnetics")
+        times = np.asarray(magnetics.time)
+        ip = np.asarray(magnetics.ip[0].data)
+        probes = list(magnetics.b_field_pol_probe)
+        positions = np.array(
+            [[float(probe.position.r), float(probe.position.z)] for probe in probes]
+        )
+        values = np.array([np.asarray(probe.field.data) for probe in probes])
+        loops = list(magnetics.flux_loop)
+        loop_points = np.array(
+            [[float(loop.position[0].r), float(loop.position[0].z)] for loop in loops]
+        )
+        loop_values = np.array([np.asarray(loop.flux.data) for loop in loops])
+        homogeneous = int(magnetics.ids_properties.homogeneous_time)
+    finally:
+        entry.close()
+    if homogeneous != 1:
+        raise ValueError(
+            f"the archived magnetics IDS has homogeneous_time={homogeneous}"
+        )
+    distance = np.sqrt(((points[:, None, :] - positions[None, :, :]) ** 2).sum(axis=-1))
+    index = distance.argmin(axis=1)
+    if distance.min(axis=1).max() > 1e-9:
+        raise ValueError("a curated probe has no archived counterpart")
+    if len(set(index.tolist())) != len(poloidal):
+        raise ValueError("two curated probes resolve to the same archived channel")
+    return dict(
+        times=times,
+        plasma_current=ip,
+        points=points,
+        angles=np.array([probe["angle"] for probe in poloidal]),
+        measured=values[index],
+        loops=loop_points,
+        loop_measured=loop_values[loop_index(curated, loop_points)],
+    )
+
+
+def loop_index(curated, loop_points):
+    """Return archived flux-loop rows in the curated loop order."""
+    target = np.array([[loop["radius"], loop["height"]] for loop in curated["loops"]])
+    distance = np.sqrt(
+        ((target[:, None, :] - loop_points[None, :, :]) ** 2).sum(axis=-1)
+    )
+    index = distance.argmin(axis=1)
+    if distance.min(axis=1).max() > 1e-9:
+        raise ValueError("a curated flux loop has no archived counterpart")
+    return index
+
+
+def current_history():
+    """Return the archived ``pf_active`` currents and their time base.
+
+    The record starts at 28.06 s, with every coil already carrying between a
+    few tens and a few hundred amperes, and ends at 43.0 s.  Before its first
+    sample the coils carry no recorded current and the measured field is at the
+    integrator baseline, so the interval is held at zero rather than
+    extrapolated; after its last sample no air-core value is defined.
+    """
+    entry = _archive_entry()
+    try:
+        active = entry.get("pf_active")
+        times = np.asarray(active.time)
+        names = [str(coil.name) for coil in active.coil]
+        currents = np.array([np.asarray(coil.current.data) for coil in active.coil])
+    finally:
+        entry.close()
+    return dict(times=times, names=names, currents=currents)
 
 
 def source_record():

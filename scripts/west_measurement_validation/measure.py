@@ -147,8 +147,15 @@ def solve(
     cross,
     tolerance,
     max_iterations,
+    filaments=None,
 ):
-    """Solve the material problem on the persisted operator of ``label``."""
+    """Solve the material problem on the persisted operator of ``label``.
+
+    ``filaments`` is the coil set whose field drives the solve; a caller
+    supplies one read at another sample to score that sample's iron arm.
+    """
+    if filaments is None:
+        filaments = inputs.filaments()
     path = OPERATOR[label]
     if not path.is_file():
         raise FileNotFoundError(f"the persisted operator {path} is missing")
@@ -160,7 +167,7 @@ def solve(
         basis="linear",
     )
     loaded = perf_counter() - started
-    external = inputs.external_field(inputs.filaments()[0:3])
+    external = inputs.external_field(filaments[0:3])
     started = perf_counter()
     solution = iron.solve_magnetisation(
         region,
@@ -195,6 +202,50 @@ def solve(
     )
     print("IRON " + json.dumps(iron_row), flush=True)
     return solution, iron_row
+
+
+def iron_predictions(diagnostics, points, loops, solution, limb, outline, brick, order):
+    """Return the iron and limb-corrected probe and loop fields of a solution.
+
+    One implementation for the landed sample and for any other sample the
+    history measurement scores, so both read the same limb bookkeeping.
+    """
+    coefficients = np.asarray(solution.linear_coefficients)
+    full = solution.bound_currents()
+    iron_probe = project(full.field(points, order=order), diagnostics)
+    iron_loop = full.psi(loops, order=order)
+    mask = limb.covered(np.asarray(solution._mesh.centroids))
+    if not mask.any():
+        raise ValueError("no limb cell on the solved mesh")
+    limb_coefficients = coefficients.copy()
+    limb_coefficients[:, ~mask, :] = 0.0
+    limb_currents = full.set_currents(limb_coefficients.reshape(-1))
+    limb_probe = project(limb_currents.field(points, order=order), diagnostics)
+    limb_loop = limb_currents.psi(loops, order=order)
+    model = LimbModel(solution, limb, outline.limb_width, brick)
+    angles = np.array(
+        [probe["angle"] for probe in diagnostics["probes"] if not probe["toroidal"]]
+    )
+    azimuth = np.array(
+        [
+            probe["toroidal_angle"]
+            for probe in diagnostics["probes"]
+            if not probe["toroidal"]
+        ]
+    )
+    discrete = model.cylindrical(points[:, 0], points[:, 1], azimuth)
+    discrete_probe = discrete[:, 0] * np.cos(angles) + discrete[:, 2] * np.sin(angles)
+    discrete_loop = model.averaged_flux(loops[:, 0], loops[:, 1], step=0.15, count=12)
+    return dict(
+        cells=int(mask.sum()),
+        bricks=int(len(model.centres)),
+        iron_probe=iron_probe,
+        iron_loop=iron_loop,
+        limb_probe=limb_probe,
+        limb_loop=limb_loop,
+        discrete_probe=discrete_probe,
+        discrete_loop=discrete_loop,
+    )
 
 
 def derangements(count, draws, seed=7):
@@ -470,40 +521,25 @@ def main():
                 pickle.dump(solution, stream)
         save(args.output / "receipt.json", record)
 
-        coefficients = np.asarray(solution.linear_coefficients)
-        full = solution.bound_currents()
-        iron_probe = project(full.field(points, order=args.order), diagnostics)
-        iron_loop = full.psi(loops, order=args.order)
-        limbs_mask = limb.covered(np.asarray(solution._mesh.centroids))
-        if not limbs_mask.any():
-            raise ValueError("no limb cell on the solved mesh")
-        limb_coefficients = coefficients.copy()
-        limb_coefficients[:, ~limbs_mask, :] = 0.0
-        limb_currents = full.set_currents(limb_coefficients.reshape(-1))
-        limb_probe = project(limb_currents.field(points, order=args.order), diagnostics)
-        limb_loop = limb_currents.psi(loops, order=args.order)
-
-        limb_model = LimbModel(solution, limb, outline.limb_width, args.brick)
-        angles = np.array(
-            [probe["angle"] for probe in diagnostics["probes"] if not probe["toroidal"]]
+        prediction = iron_predictions(
+            diagnostics,
+            points,
+            loops,
+            solution,
+            limb,
+            outline,
+            args.brick,
+            args.order,
         )
-        azimuth = np.array(
-            [
-                probe["toroidal_angle"]
-                for probe in diagnostics["probes"]
-                if not probe["toroidal"]
-            ]
-        )
-        discrete = limb_model.cylindrical(points[:, 0], points[:, 1], azimuth)
-        discrete_probe = discrete[:, 0] * np.cos(angles) + discrete[:, 2] * np.sin(
-            angles
-        )
-        discrete_loop = limb_model.averaged_flux(
-            loops[:, 0], loops[:, 1], step=0.15, count=12
-        )
+        iron_probe = prediction["iron_probe"]
+        iron_loop = prediction["iron_loop"]
+        limb_probe = prediction["limb_probe"]
+        limb_loop = prediction["limb_loop"]
+        discrete_probe = prediction["discrete_probe"]
+        discrete_loop = prediction["discrete_loop"]
         record["limbs"] = dict(
-            cells=int(limbs_mask.sum()),
-            bricks=int(len(limb_model.centres)),
+            cells=prediction["cells"],
+            bricks=prediction["bricks"],
             discrete_probe_max_T=float(np.abs(discrete_probe).max()),
             axisymmetric_limb_probe_max_T=float(np.abs(limb_probe).max()),
             axisymmetric_limb_loop_max_Wb=float(np.abs(limb_loop).max()),

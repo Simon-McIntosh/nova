@@ -20,6 +20,7 @@ from scripts.west_measurement_validation import inputs
 
 DIVERTOR_NEIGHBOURHOOD_M = 0.30
 PLAUSIBLE_SHIFT_MM = 5.0
+SHIFT_AXIS_FLOOR_MM = 1.4
 GREY = "#929292"
 GREEN = "#2e8b57"
 INK = "#222222"
@@ -33,29 +34,31 @@ def wall_contour():
     repeated.  The first wall is the limiter unit with the most outline points,
     which spans the whole poloidal section; drawing every unit at once overlays
     a dozen separate structures and reads as noise.
+
+    The pulse stores two wall descriptions, so ``wall_units_from_ids`` (which
+    selects exactly one) does not apply; the per-unit reader it wraps does, and
+    ``wall_unit_from_ids`` is what turns a stored node into coordinates here.
     """
     import imas
+
+    from nova.equilibrium.wall_mask import wall_unit_from_ids
 
     entry = imas.DBEntry(
         f"imas:hdf5?path={inputs.DATA}", "r", dd_version=inputs.DD_VERSION
     )
     try:
         wall = entry.get("wall")
-        contours = []
-        for description in wall.description_2d:
-            for unit in description.limiter.unit:
-                try:
-                    radius = np.asarray(unit.outline.r)
-                    height = np.asarray(unit.outline.z)
-                except Exception:
-                    continue
-                if radius.size >= 2:
-                    contours.append(np.column_stack((radius, height)))
+        units = [
+            wall_unit_from_ids(unit, index=index)
+            for description in wall.description_2d
+            for index, unit in enumerate(description.limiter.unit)
+        ]
     finally:
         entry.close()
-    if not contours:
+    if not units:
         return None
-    return max(contours, key=lambda contour: contour.shape[0])
+    first_wall = max(units, key=lambda unit: unit.r.size)
+    return np.column_stack((first_wall.r, first_wall.z))
 
 
 def coil_outlines(sections):
@@ -146,14 +149,16 @@ def draw(record, path):
     left.annotate(
         "%s\n%+.1f mT" % (worst["name"].replace("WEST_", ""), worst["residual_mT"]),
         xy=(worst["radius"], worst["height"]),
-        xytext=(2.62, -0.44),
+        xytext=(2.34, 0.10),
+        ha="left",
+        va="bottom",
         fontsize=9,
         color=INK,
         arrowprops=dict(arrowstyle="-", color="#888888", linewidth=0.6),
         zorder=6,
     )
-    left.set_xlabel("major radius [m]")
-    left.set_ylabel("height [m]")
+    # A poloidal panel carries no axis: scale is read from the drawn machine.
+    left.set_axis_off()
     left.set_aspect("equal")
     left.set_xlim(1.55, 3.62)
     left.set_ylim(-1.0, 1.05)
@@ -168,9 +173,6 @@ def draw(record, path):
         ha="left",
         va="bottom",
     )
-    left.spines["top"].set_visible(False)
-    left.spines["right"].set_visible(False)
-    left.tick_params(direction="out")
 
     right.scatter(
         distance[~near],
@@ -195,7 +197,9 @@ def draw(record, path):
     right.set_yscale("log")
     right.set_xlabel("distance to the nearest divertor coil [m]")
     right.set_ylabel("shift that would close the residual [mm]")
-    right.set_ylim(3.0, 1600.0)
+    # The floor sits below the smallest shift so every probe the 5 mm line
+    # judges is drawn rather than clipped at the axis.
+    right.set_ylim(SHIFT_AXIS_FLOOR_MM, 1600.0)
     right.axhline(
         PLAUSIBLE_SHIFT_MM, color="#333333", linewidth=1.2, linestyle=":", zorder=1
     )
@@ -210,9 +214,18 @@ def draw(record, path):
     right.spines["top"].set_visible(False)
     right.spines["right"].set_visible(False)
     right.tick_params(direction="out")
-    right.legend(frameon=False, loc="lower left", fontsize=9)
+    # The legend sits above the data region, so no marker is hidden under a
+    # glyph and no label sits on the plotted points.
+    right.legend(
+        frameon=False,
+        loc="lower left",
+        bbox_to_anchor=(0.0, 1.02),
+        ncol=1,
+        fontsize=9,
+    )
 
     figure.tight_layout(w_pad=3.0)
+    figure.subplots_adjust(top=0.90)
     path.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(path)
     plt.close(figure)

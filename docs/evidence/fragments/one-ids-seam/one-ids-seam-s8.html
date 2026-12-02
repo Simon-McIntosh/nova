@@ -321,6 +321,50 @@ and none of the ids it reports at head only is attributable to this change: four
 one a concurrency timeout in a spawned subprocess, one a setup timeout at base against an assertion at
 head, and one the stale census record, now fixed and verified.
 The fenced pair above is the record: no added failure.</p>
+<h3 id="one-ids-seam-s8-d-interval">The turn interval is optional; the count is not</h3>
+
+<p id="one-ids-seam-s8-d-rule">The coordinator narrowed this node to the channel drive map and
+ruled on the two blockers the previous run recorded. A conductor's signed turn count is part of the
+machine description, so an entry that does not carry one is not a description a map can be built
+from, and the refusal stands; it now names the conductor and the field that carries the count,
+<code>pf_active coil element turns_with_sign</code>. The fitted turn interval is a different kind of
+quantity: most sources state a count and no uncertainty, so an entry written without intervals must
+still complete. Where the interval is absent the map publishes the same weights it publishes with it
+and names the turn uncertainty as a quantity it went without; where the interval is present that
+list holds no uncertainty. The three machine-analysis modules named in the previous run are
+dispatched as separate nodes chained on this head and are recorded under <code>outside_scope</code>,
+so no section ownership changes here.</p>
+
+<p id="one-ids-seam-s8-d-code">The result object carrying the list is the drive map itself
+(<code>nova/imas/machine_drive.py</code>): it gains an <code>absent</code> field naming the optional
+quantities the description did not carry. The list stays outside the content address, because two
+descriptions that differ only in an interval no weight uses publish the same drives, so the identity
+digest recorded for the published map is unchanged. The requirement that an unbounded fitted weight
+be accounted for moved from the per-drive check to the point a map is created: a fitted or generated
+drive may go unbounded only where the map names that quantity as absent, which keeps a silent loss of
+the coordinator's one optional quantity a refusal rather than a record. The error a missing count
+raises names <code>pf_active coil element turns_with_sign</code> and the conductor, and the record
+builder that states each weight's evidence now completes with the bound left unstated where the entry
+omits it.</p>
+
+<p id="one-ids-seam-s8-d-tests">Four tests pin the behaviour. On the shot-21978 entry written
+without turn uncertainties, the map completes, its weights equal the full entry's weights exactly,
+and its absent list is exactly the turn uncertainty. On the full authored entry the list is empty.
+A damaged description with <code>p4_lower</code>'s count unset is refused with a message naming that
+conductor and <code>pf_active coil element turns_with_sign</code>. A map that would publish an
+unbounded fitted weight without naming the absent quantity is refused. The turn-count perturbation
+negative control is unchanged: a count edited inside the written entry moves the feed-channel weight
+by the same amount and fails the identity comparison.</p>
+
+<p id="one-ids-seam-s8-d-gate">The gate pair was rerun as one rigel job (1354319) from separate
+archive trees at each revision, base <code>29ba58fbb48ece3388d5dc71deb223892b6a9b2f</code> and head
+<code>059511654a479852bfe4cb8ffb2237ebf356944a</code> with the new tests. The base arm reports
+<code>1 failed, 228 passed, 8 warnings in 296.10s (0:04:56)</code> and the head arm
+<code>1 failed, 254 passed, 9 warnings in 293.73s (0:04:53)</code>. The one failure is
+<code>tests/test_mast_probe_calibration.py::test_the_criterion_separates_the_two_planted_causes</code>
+on both arms, so the head arm adds no failure, and its twenty-six additional passing tests are
+<code>tests/test_channel_drive.py</code> at this head including the three new ones.</p>
+
 </main>
 </body>
 </html>

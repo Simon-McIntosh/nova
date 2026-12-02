@@ -1,0 +1,69 @@
+{
+  "added_assertions": {
+    "tests/test_fixed_point.py::test_anderson_absolute_allowance_accelerates_a_slow_mode": "fails if anderson_step ignores step_floor (bounded.state would not reach the analytic 1.0) or if step_floor wrongly accelerates the zero-allowance arm (relative.residual would fall below 1e-3).",
+    "tests/test_fixed_point.py::test_anderson_step_shares_the_host_and_traced_cap_and_fallback": "fails if the cap, the singular/non-finite fallback to the relaxed step, or the stationary early return changes, on both the numpy and jnp paths; expected 0.15 is hand-derived from the inputs, not from a call into the code.",
+    "tests/test_flux_iteration.py::test_absolute_mixing_allowance_keeps_the_flux_travel_refusal": "fails if the absolute allowance defeats the max_update travel refusal (rejected_pass would not be 1).",
+    "tests/test_flux_iteration.py::test_default_mixing_releases_a_near_marginal_flux_mode": "fails if fit stops threading the default floor into _mixed_step or if the extra travel perturbs the recovered truth; the negative control records this reddening at mixing_step_floor=0."
+  },
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "nova/equilibrium/forward.py:2135 (fixed_point.anderson via the accelerated free-boundary solve)"
+  ],
+  "completed_at": "2026-12-02T01:29:16.446Z",
+  "dispatched_at": "2026-12-02T01:17:04Z",
+  "findings": [
+    {
+      "file": "nova/equilibrium/flux_iteration.py",
+      "line": 442,
+      "severity": "non-blocking",
+      "text": "The default mixing_step_floor=0.05 cuts TCV to 83 and MAST-U to 39 passes but Solov'ev only to 61 against 79, so done_when clause (1)'s factor of two is not met on the Solov'ev known state; the coordinator authorized this as a partial delivery and the section stays open for the separate Solov'ev follow-up."
+    },
+    {
+      "file": "docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html",
+      "line": 16,
+      "severity": "non-blocking",
+      "text": "Clause (1) asks that a stored case which did not converge in section 10 be reported with its new pass count or terminal state; the stored ITER case has only the original-default 211-pass run and its 500-pass historical non-convergence, with no changed-allowance result, because the H200 request was held and the run stopped instead of measuring it."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/test_flux_iteration.py::test_default_mixing_releases_a_near_marginal_flux_mode reddens with mixing_step_floor set to 0 (recorded in negative_control.log as 769-vs-769 passes, EXIT=1), and tests/test_fixed_point.py::test_anderson_absolute_allowance_accelerates_a_slow_mode checks the analytic fixed point 1.0 rather than a value the test itself passed in.",
+    "evidence": "docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:1-20 records baseline/5%/reverted pass counts and wall-per-pass and wall-to-tolerance for all five cases on P100 job 1353313, with reversion proven coefficient-exact, and the suite receipts are in the reviewed run's logs.",
+    "fit": "nova/equilibrium/fixed_point.py:3144 anderson_step follows the module's existing anderson mixing idiom and naming, with no plan, sprint or ticket identifiers in symbols, files or comments.",
+    "goal_fidelity": "nova/equilibrium/flux_iteration.py:442 makes mixing_step_floor=0.05 the default; it reaches TCV 83 and MAST-U 39 passes but only Solov'ev 61 against 79, so the factor-two requirement is met on two of three cases.",
+    "reuse": "nova/equilibrium/fixed_point.py:3280-3295 replaces the duplicate mixing algebra in nova/equilibrium/flux_iteration.py:_mixed_step with the shared anderson_step; nova/imas/mast_parity_chain.py uses newton_krylov, a different capability, so no owner is forked.",
+    "scope_discipline": "the diff stat spans exactly the declared paths and only an evidence fragment, figures, source, tests and the measurement scripts the done_when requires."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261202T011509242041-review-of-fit-iteration-fewer-passes-0f088cb8e699",
+  "reviewed_base_sha": "aabc28614667fe436d6fdaaf4755cf70f6ff5d99",
+  "reviewed_head_sha": "0f088cb8e699d47b65bfede8d0627c9ef3250921",
+  "reviewed_run_id": "r-20261201T155332863572-fit-iteration-fewer-passes",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 13,
+    "reuse": 20,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "suite_delta": {
+    "after_suite_log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T155332863572-fit-iteration-fewer-passes/after_suite-1796173705219164137.log",
+    "after_summary": "2 failed, 61 passed in 124.87s (0:02:04)",
+    "baseline_suite_log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T155332863572-fit-iteration-fewer-passes/baseline_suite-1796140604658473288.log",
+    "baseline_summary": "2 failed, 57 passed in 125.12s (0:02:05)",
+    "note": "Both arms fail the identical two pre-existing ids; the after arm adds four passing tests, so no failure is added."
+  },
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T01:29:27.393039+00:00",
+  "total": 104,
+  "verdicts": {
+    "call_sites": "nova/equilibrium/forward.py:2135 is the sole production caller of fixed_point.anderson (step_floor default 0.0 keeps the forward solve unchanged); FluxIterationFit is imported only from scripts/prototypes/*, so no runtime module other than forward.py reaches the shared mixer, and the node's own test files are not counted.",
+    "diff": "Read commit by commit against the authored base aabc2861; 12 commits add nova/equilibrium/fixed_point.py:anderson_step, route both anderson and FluxIterationFit._mixed_step through it, thread mixing_step_floor, add four tests, five SVGs, one evidence fragment, and three measurement/prototype scripts.",
+    "done_when": "The gate asserts clause (1) and (2) on all five SVGs and the evidence fragment's pass/wall table; pass counts and walls per pass/to tolerance are recorded for baseline, 5% and reverted arms on P100 job 1353313, but the stored ITER case that did not converge in section 10 carries no changed-allowance pass count or terminal state, so part of clause (1)'s reporting is unmeasured.",
+    "goal": "The node goal is one loop change that cuts passes to tolerance; the landed default mixing_step_floor=0.05 (nova/equilibrium/flux_iteration.py:442) cuts TCV 233->83 and MAST-U 280->39 but Solov'ev only 79->61, so the factor-two goal is met on two of the three required multi-pass cases and not on Solov'ev.",
+    "manifest": "Read; it records the scoped gate 20 passed (EXIT=0), the after-suite 2 failed/61 passed with the same two failure ids as the baseline, the negative-control red log, the P100 and CPU receipts, and honestly marks the delivery partial with Solov'ev outstanding.",
+    "write_paths": "Read the manifest's declared paths and the diff stat; all 13 changed paths sit inside nova/equilibrium/, tests/, scripts/prototypes/fit_inside_iteration/, docs/evidence/fragments/inverse-equilibrium-baseline/, and docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/ \u2014 no path outside the declaration."
+  }
+}

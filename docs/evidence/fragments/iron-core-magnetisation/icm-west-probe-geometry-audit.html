@@ -1,0 +1,312 @@
+<section id="icm-west-probe-geometry-audit-summary">
+<h3>The WEST 57410 probe misfit is not probe geometry: 51 of 55 probes would need a shift larger than any mounting error</h3>
+<p>WEST pulse 57410 at 32.000663 s carries no plasma current, so the measured
+  poloidal field there is the vacuum response of the coil set plus the iron, and
+  the air-model residual is a statement about the model's source geometry or the
+  probes' positions. This record attributes that residual. It measures, for each
+  of the 55 <code>WEST_BPOL</code> probes, the gradient of the modelled field
+  with respect to the three kinematic degrees of freedom and solves for the
+  minimum-norm position shift and orientation rotation that would close its
+  residual; it then compares probe and divertor-coil geometry against every
+  independent stored source, fits block and rigid displacements of the array and
+  of the coil set, and measures the coil current rates at the sample and the eddy
+  field they drive in the passive plates.</p>
+<table>
+  <thead><tr><th>quantity</th><th>value</th></tr></thead>
+  <tbody>
+    <tr><td>probes</td><td>55 <code>WEST_BPOL</code>, all at toroidal angle 0</td></tr>
+    <tr><td>raw residual</td><td>RMS 13.2646 mT, maximum 37.5359 mT, median 2.9180 mT</td></tr>
+    <tr><td>shift that would close a probe</td><td>median 127.1 mm, quartiles 40.9 / 127.1 / 264.5 mm, maximum 1000.6 mm</td></tr>
+    <tr><td>rotation that would close a probe</td><td>median |&theta;| 11.4&deg;, maximum 175.8&deg;</td></tr>
+    <tr><td>probes within a 5 mm mounting error</td><td>4 of 55</td></tr>
+    <tr><td>probes within a 0.5&deg; mounting error</td><td>3 of 55</td></tr>
+    <tr><td>best rigid displacement of the whole array</td><td>dR 196.2 mm, dZ &minus;14.3 mm, d&theta; 0.73&deg;, RMS 13.2646 &rarr; 8.3475 mT</td></tr>
+    <tr><td>attribution</td><td>neither probe geometry nor divertor-coil geometry; the remaining candidate is an unmodelled current</td></tr>
+  </tbody>
+</table>
+<p>The misfit is <em>larger</em> where the divertor coils are strongest: 18
+  probes within 0.30 m of a divertor section carry RMS 17.8753 mT against
+  10.3006 mT for the other 37. That is what a divertor-localised source error
+  would look like, so the divertor set is tested directly rather than argued
+  about. Its whole contribution to the modelled field is 2.7039 mT RMS and
+  7.6778 mT maximum, and displacing its eight sections to close the near-probe
+  residual takes 366.5 mm, for 17.8753 &rarr; 11.1090 mT. A displacement of
+  that size is not available: the section geometry is identical to 0.000 mm in
+  every stored source.</p>
+<p>The four worst residuals are <code>BPOL_033</code> (+37.54 mT, needing
+  302.0 mm), <code>BPOL_034</code> (+33.48 mT, 224.0 mm), and
+  <code>BPOL_042</code> and <code>BPOL_044</code> at R = 2.600 m on the outer
+  lower leg (+24.10 and +23.19 mT, 454.4 and 431.0 mm). Only four probes lie
+  inside the 5 mm bound, and all four (<code>BPOL_027</code>,
+  <code>BPOL_019</code>, <code>BPOL_039</code>, <code>BPOL_009</code>) have a
+  residual below 0.4 mT already &mdash; they need nothing.</p>
+</section>
+
+<section id="icm-west-probe-geometry-audit-probes">
+<h3>Per-probe requirement: the shift and rotation that would close each residual</h3>
+<p>The kinematic model writes each probe's normal field as
+  <code>B<sub>n</sub> = B<sub>R</sub> cos&theta; + B<sub>Z</sub> sin&theta;</code>
+  with the orientation angles the <code>magnetics</code> IDS stores, so the
+  three sensitivities per probe are independent samples of the modelled field
+  at the probe. The residual is <code>model &minus; measured</code>, and the
+  shift is the minimum-norm least-squares solution
+  <code>d = &minus;r J<sup>T</sup>(JJ<sup>T</sup>)<sup>&minus;1</sup></code>
+  over (dR, dZ), reported with its magnitude. Arrows in the figure are drawn at
+  the square root of the shift so that a 4 mm correction and a 1 m one are both
+  visible.</p>
+<table>
+  <thead>
+    <tr>
+      <th>probe</th><th>R [m]</th><th>Z [m]</th>
+      <th>model &minus; measured [mT]</th>
+      <th>shift that closes it [mm]</th>
+      <th>rotation that closes it [deg]</th>
+      <th>distance to a divertor coil [m]</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>BPOL_033</code></td><td>2.000</td><td>-0.661</td><td>+37.54</td><td>302.6</td><td>+21.6</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_034</code></td><td>2.022</td><td>-0.669</td><td>+33.48</td><td>224.0</td><td>+19.6</td><td>0.07</td></tr>
+    <tr><td><code>BPOL_042</code></td><td>2.600</td><td>-0.799</td><td>+24.10</td><td>454.4</td><td>-64.5</td><td>0.37</td></tr>
+    <tr><td><code>BPOL_041</code></td><td>2.600</td><td>-0.822</td><td>+23.38</td><td>444.2</td><td>-64.7</td><td>0.37</td></tr>
+    <tr><td><code>BPOL_044</code></td><td>2.600</td><td>-0.754</td><td>+23.19</td><td>431.0</td><td>-58.2</td><td>0.38</td></tr>
+    <tr><td><code>BPOL_043</code></td><td>2.600</td><td>-0.777</td><td>+22.59</td><td>422.7</td><td>-58.5</td><td>0.37</td></tr>
+    <tr><td><code>BPOL_022</code></td><td>1.793</td><td>+0.544</td><td>+22.33</td><td>113.4</td><td>+12.3</td><td>0.30</td></tr>
+    <tr><td><code>BPOL_013</code></td><td>2.579</td><td>+0.898</td><td>+20.64</td><td>413.8</td><td>+48.4</td><td>0.35</td></tr>
+    <tr><td><code>BPOL_032</code></td><td>1.793</td><td>-0.544</td><td>-20.22</td><td>112.6</td><td>-10.4</td><td>0.29</td></tr>
+    <tr><td><code>BPOL_014</code></td><td>2.283</td><td>+0.777</td><td>+19.70</td><td>149.2</td><td>+21.4</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_021</code></td><td>2.001</td><td>+0.664</td><td>-18.56</td><td>143.2</td><td>-11.4</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_035</code></td><td>2.107</td><td>-0.704</td><td>+18.39</td><td>149.4</td><td>+12.1</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_015</code></td><td>2.261</td><td>+0.769</td><td>+18.29</td><td>130.8</td><td>+18.7</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_036</code></td><td>2.129</td><td>-0.712</td><td>+16.83</td><td>159.2</td><td>+11.4</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_023</code></td><td>1.772</td><td>+0.437</td><td>+15.73</td><td>77.0</td><td>+8.0</td><td>0.39</td></tr>
+    <tr><td><code>BPOL_012</code></td><td>2.679</td><td>+0.880</td><td>+14.52</td><td>327.1</td><td>+47.9</td><td>0.45</td></tr>
+    <tr><td><code>BPOL_020</code></td><td>2.022</td><td>+0.672</td><td>-14.10</td><td>90.3</td><td>-8.9</td><td>0.07</td></tr>
+    <tr><td><code>BPOL_037</code></td><td>2.149</td><td>-0.720</td><td>+13.94</td><td>144.2</td><td>+9.7</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_031</code></td><td>1.771</td><td>-0.433</td><td>-13.73</td><td>71.9</td><td>-6.6</td><td>0.39</td></tr>
+    <tr><td><code>BPOL_038</code></td><td>2.171</td><td>-0.729</td><td>+11.05</td><td>98.0</td><td>+7.9</td><td>0.07</td></tr>
+    <tr><td><code>BPOL_011</code></td><td>2.778</td><td>+0.850</td><td>+9.30</td><td>240.8</td><td>+48.7</td><td>0.55</td></tr>
+    <tr><td><code>BPOL_024</code></td><td>1.756</td><td>+0.328</td><td>+8.64</td><td>41.7</td><td>+4.1</td><td>0.49</td></tr>
+    <tr><td><code>BPOL_016</code></td><td>2.170</td><td>+0.732</td><td>+8.21</td><td>66.9</td><td>+6.7</td><td>0.07</td></tr>
+    <tr><td><code>BPOL_006</code></td><td>3.188</td><td>+0.553</td><td>-8.11</td><td>527.0</td><td>+42.2</td><td>1.00</td></tr>
+    <tr><td><code>BPOL_030</code></td><td>1.756</td><td>-0.328</td><td>-8.05</td><td>40.9</td><td>-3.7</td><td>0.49</td></tr>
+    <tr><td><code>BPOL_004</code></td><td>3.295</td><td>+0.378</td><td>-7.96</td><td>1000.6</td><td>+29.6</td><td>1.16</td></tr>
+    <tr><td><code>BPOL_005</code></td><td>3.247</td><td>+0.468</td><td>-7.40</td><td>654.9</td><td>+31.3</td><td>1.08</td></tr>
+    <tr><td><code>BPOL_007</code></td><td>3.130</td><td>+0.619</td><td>-6.52</td><td>342.0</td><td>+44.8</td><td>0.93</td></tr>
+    <tr><td><code>BPOL_017</code></td><td>2.149</td><td>+0.724</td><td>+5.66</td><td>51.9</td><td>+4.5</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_052</code></td><td>3.319</td><td>-0.322</td><td>+5.26</td><td>264.5</td><td>-26.8</td><td>1.20</td></tr>
+    <tr><td><code>BPOL_025</code></td><td>1.744</td><td>+0.220</td><td>+5.18</td><td>25.0</td><td>+2.4</td><td>0.59</td></tr>
+    <tr><td><code>BPOL_051</code></td><td>3.277</td><td>-0.414</td><td>+4.85</td><td>216.1</td><td>-33.1</td><td>1.13</td></tr>
+    <tr><td><code>BPOL_003</code></td><td>3.333</td><td>+0.282</td><td>-4.58</td><td>719.1</td><td>+15.8</td><td>1.24</td></tr>
+    <tr><td><code>BPOL_050</code></td><td>3.224</td><td>-0.503</td><td>+4.38</td><td>173.1</td><td>-50.0</td><td>1.05</td></tr>
+    <tr><td><code>BPOL_008</code></td><td>3.045</td><td>+0.699</td><td>-4.36</td><td>181.8</td><td>+61.4</td><td>0.83</td></tr>
+    <tr><td><code>BPOL_029</code></td><td>1.744</td><td>-0.216</td><td>-4.25</td><td>21.2</td><td>-1.9</td><td>0.59</td></tr>
+    <tr><td><code>BPOL_053</code></td><td>3.351</td><td>-0.223</td><td>+4.01</td><td>231.0</td><td>-17.0</td><td>1.28</td></tr>
+    <tr><td><code>BPOL_049</code></td><td>3.162</td><td>-0.584</td><td>+3.42</td><td>120.4</td><td>-175.8</td><td>0.97</td></tr>
+    <tr><td><code>BPOL_010</code></td><td>2.872</td><td>+0.809</td><td>+3.41</td><td>102.4</td><td>+36.8</td><td>0.64</td></tr>
+    <tr><td><code>BPOL_018</code></td><td>2.128</td><td>+0.715</td><td>+2.92</td><td>24.1</td><td>+2.2</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_054</code></td><td>3.370</td><td>-0.123</td><td>+2.67</td><td>179.9</td><td>-10.0</td><td>1.34</td></tr>
+    <tr><td><code>BPOL_002</code></td><td>3.360</td><td>+0.184</td><td>-2.46</td><td>338.9</td><td>+8.2</td><td>1.31</td></tr>
+    <tr><td><code>BPOL_048</code></td><td>3.091</td><td>-0.659</td><td>+2.46</td><td>77.9</td><td>+41.4</td><td>0.88</td></tr>
+    <tr><td><code>BPOL_026</code></td><td>1.737</td><td>+0.110</td><td>+1.81</td><td>8.8</td><td>+0.8</td><td>0.69</td></tr>
+    <tr><td><code>BPOL_028</code></td><td>1.737</td><td>-0.110</td><td>-1.76</td><td>8.7</td><td>-0.8</td><td>0.69</td></tr>
+    <tr><td><code>BPOL_055</code></td><td>3.379</td><td>-0.020</td><td>+1.55</td><td>127.1</td><td>-5.4</td><td>1.41</td></tr>
+    <tr><td><code>BPOL_040</code></td><td>2.283</td><td>-0.775</td><td>-1.50</td><td>13.4</td><td>-1.3</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_045</code></td><td>2.835</td><td>-0.827</td><td>-1.44</td><td>37.1</td><td>-4.1</td><td>0.60</td></tr>
+    <tr><td><code>BPOL_001</code></td><td>3.375</td><td>+0.082</td><td>-0.82</td><td>85.2</td><td>+2.7</td><td>1.37</td></tr>
+    <tr><td><code>BPOL_047</code></td><td>3.012</td><td>-0.724</td><td>+0.43</td><td>12.4</td><td>+2.9</td><td>0.79</td></tr>
+    <tr><td><code>BPOL_027</code></td><td>1.735</td><td>+0.002</td><td>+0.38</td><td>1.9</td><td>+0.2</td><td>0.79</td></tr>
+    <tr><td><code>BPOL_019</code></td><td>2.107</td><td>+0.707</td><td>+0.35</td><td>2.6</td><td>+0.3</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_039</code></td><td>2.261</td><td>-0.766</td><td>-0.31</td><td>2.5</td><td>-0.3</td><td>0.08</td></tr>
+    <tr><td><code>BPOL_046</code></td><td>2.926</td><td>-0.781</td><td>-0.23</td><td>6.2</td><td>-0.9</td><td>0.70</td></tr>
+    <tr><td><code>BPOL_009</code></td><td>2.961</td><td>+0.759</td><td>-0.09</td><td>3.3</td><td>-19.2</td><td>0.74</td></tr>
+  </tbody>
+</table>
+<p>A positive rotation is the angle the stored orientation would have to gain. The
+  required rotations carry no single sign or magnitude &mdash; outer-leg probes
+  want &minus;58&deg; to &minus;65&deg;, the far upper channels +37&deg; to
+  +61&deg;, and the probes nearest the divertor +11&deg; to +22&deg; &mdash; which is the signature
+  an orientation-convention error would share across every probe and does not;
+  the convention is tested directly in the next section. The shifts mix radial
+  and vertical components with no common direction, so they are not a rigid
+  translation of the array either.</p>
+</section>
+
+<section id="icm-west-probe-geometry-audit-sources">
+<h3>Probe and coil geometry are identical in every stored source, and a 1 mm injected error is recovered</h3>
+<p>Each source is opened through imas-python at the DD version it was written
+  with, and every <code>b_field_pol_probe</code> position, orientation and area
+  is compared against the curated sample. The divertor coil set is compared in
+  the same pass through <code>pf_active</code>: each coil's rectangle outer
+  radius, height, width, depth and <code>turns_with_sign</code>.</p>
+<table>
+  <thead><tr><th>source</th><th>DD</th><th>probes</th><th>max &Delta;R [mm]</th><th>max &Delta;Z [mm]</th><th>max &Delta;&theta; [deg]</th><th>max &Delta;area [%]</th><th>divertor coils &Delta; [mm]</th></tr></thead>
+  <tbody>
+    <tr><td>curated sample, DD 4.1.0</td><td>4.1.0</td><td>110</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000, 0 turn</td></tr>
+    <tr><td>curated sample, DD 3.42.0</td><td>3.42.0</td><td>110</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000, 0 turn</td></tr>
+    <tr><td>pulse 58072</td><td>4.1.0</td><td>110</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000, 0 turn</td></tr>
+    <tr><td>pulse 58072</td><td>3.37.0</td><td>110</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000, 0 turn</td></tr>
+    <tr><td>pulse 58089</td><td>4.1.0</td><td>110</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000, 0 turn</td></tr>
+    <tr><td>pulse 58089</td><td>3.37.0</td><td>110</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000, 0 turn</td></tr>
+    <tr><td>pulse 62751</td><td>4.1.0</td><td>110</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000, 0 turn</td></tr>
+    <tr><td>pulse 62751-v3-42-0</td><td>3.42.0</td><td>110</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000, 0 turn</td></tr>
+    <tr><td>pulse 63159</td><td>4.1.0</td><td>110</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000, 0 turn</td></tr>
+    <tr><td>pulse 63159-v3-42-0</td><td>3.42.0</td><td>110</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000, 0 turn</td></tr>
+    <tr><td>upstream archive <code>/home/ITER/tauleil/Public/imasdb/WEST/57410/0</code></td><td>3.42.0</td><td>110</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000, 0 turn</td></tr>
+  </tbody>
+</table>
+<p>Every curated variant, every other WEST pulse in the archive, and the upstream
+  DD 3.42.0 archive agree with the sample to 0.000 mm, 0.000&deg; and 0.000 %. The
+  comparison is exercised rather than merely reported: injecting a 1 mm error
+  into the in-memory reference for <code>BPOL_000</code> makes the same code
+  report a 0.9999999999999 mm maximum difference. No external published
+  description of the WEST probe positions is present on this workstation, and
+  none is used; the sources above are the whole evidence base for the geometry.</p>
+<h4>The orientation convention, projected both ways</h4>
+<p>Six candidate readings of the stored poloidal angle are projected onto the
+  modelled field and scored against the measurement. Only the stored convention
+  (cosine of the angle measured from the radial direction) reproduces the sign
+  and magnitude of the measurement; none of the alternatives is within a factor
+  of four of it.</p>
+<table>
+  <thead><tr><th>projection</th><th>RMS [mT]</th><th>correlation</th><th>fitted gain</th></tr></thead>
+  <tbody>
+    <tr><td>cos/sin, angle from the radial direction</td><td>13.2646</td><td>+0.891</td><td>+0.660</td></tr>
+    <tr><td>sin/cos, angle from the vertical direction</td><td>60.1923</td><td>-0.029</td><td>-0.011</td></tr>
+    <tr><td>cos/sin, sign reversed</td><td>44.8929</td><td>-0.891</td><td>-0.660</td></tr>
+    <tr><td>sin/cos, sign reversed</td><td>59.0685</td><td>+0.029</td><td>+0.011</td></tr>
+    <tr><td>radial component only</td><td>56.0450</td><td>-0.231</td><td>-0.097</td></tr>
+    <tr><td>vertical component only</td><td>61.2170</td><td>-0.014</td><td>-0.009</td></tr>
+  </tbody>
+</table>
+<p>A single global offset applied to every stored angle is the other form of a
+  convention error, and it is small: a +3.5&deg; offset with one common gain
+  fitted takes the raw RMS from 9.7609 to 9.3669 mT, which is 0.39 mT and does
+  not touch the 13.26 mT misfit. The per-probe best-fit angles differ from the
+  stored ones by a median 11.4&deg; with no common sign, so the orientation
+  convention is confirmed and the residual is not an angle error.</p>
+</section>
+
+<section id="icm-west-probe-geometry-audit-divertor">
+<h3>No displacement of the divertor coils or of the whole array closes the residual</h3>
+<p>The divertor circuit group carries eight sections between R 2.0115 and
+  2.2305 m, each a 32 &times; 34 mm rectangle of four turns, mirrored above and
+  below the midplane. Their geometry is identical in every source tabulated
+  above. Their field at the probes is small beside the misfit, and closing the
+  residual by moving them takes a displacement far beyond any assembly
+  tolerance.</p>
+<table>
+  <thead><tr><th>group moved</th><th>contribution to the modelled field, RMS / max [mT]</th><th>shift that would close the near-probe residual</th><th>near-probe RMS before &rarr; after [mT]</th></tr></thead>
+  <tbody>
+    <tr><td>A (central solenoid)</td><td>33.70 / 70.61</td><td>127.6 mm (dR &minus;101.4, dZ +77.5)</td><td>17.88 &rarr; 11.87</td></tr>
+    <tr><td>Bh+Bb</td><td>3.50 / 9.76</td><td>&mdash; (not a movable group)</td><td>&mdash;</td></tr>
+    <tr><td>Dh+Db</td><td>6.78 / 12.25</td><td>&mdash; (not a movable group)</td><td>&mdash;</td></tr>
+    <tr><td>Eh+Eb</td><td>8.29 / 12.78</td><td>&mdash; (not a movable group)</td><td>&mdash;</td></tr>
+    <tr><td>Fh+Fb</td><td>1.89 / 3.50</td><td>&mdash; (not a movable group)</td><td>&mdash;</td></tr>
+    <tr><td>divertor (8)</td><td>2.70 / 7.68</td><td>366.5 mm (dR &minus;304.1, dZ +204.5)</td><td>17.88 &rarr; 11.11</td></tr>
+  </tbody>
+</table>
+<p>The rigid fit over the whole array places the 55 probes 196.2 mm in R and
+  14.3 mm in Z with a 0.73&deg; rotation, and still leaves 8.35 mT &mdash; more
+  than the divertor set's entire contribution, so even a free rigid move of every
+  probe does not close the misfit. A correction of that size is not available to
+  any mounting: the probes are bolted to the vessel and the archived positions
+  are the ones the model evaluates.</p>
+</section>
+
+<section id="icm-west-probe-geometry-audit-rates">
+<h3>The sample is not static: the divertor circuits ramp at 14.6 kA/s and induce about 0.8 mT in the plates</h3>
+<p>The probe sample at 32.000663 s lies 25 &micro;s after the nearest
+  <code>pf_active</code> sample at 32.000638 s, so the current rate at the probe
+  sample is taken at that sample with a centred difference over the flanking
+  samples at 31.999614 and 32.001662 s. The largest rate at the sample is on the
+  four lower divertor sections together, &minus;14 617.3 A/s each at
+  430.30 A per turn.</p>
+<table>
+  <thead><tr><th>circuit</th><th>current at the sample [A/turn]</th><th>dI/dt at the sample [A/s]</th><th>peak |dI/dt| over the pulse [A/s]</th></tr></thead>
+  <tbody>
+    <tr><td><code>Divertor_bottom1_HFS</code></td><td>+430.3</td><td>-14617.3</td><td>56462.7</td></tr>
+    <tr><td><code>Divertor_bottom2_HFS</code></td><td>+430.3</td><td>-14617.3</td><td>56462.7</td></tr>
+    <tr><td><code>Divertor_bottom1_LFS</code></td><td>+430.3</td><td>-14617.3</td><td>56462.7</td></tr>
+    <tr><td><code>Divertor_bottom2_LFS</code></td><td>+430.3</td><td>-14617.3</td><td>56462.7</td></tr>
+    <tr><td><code>A</code></td><td>-29234.9</td><td>-12215.3</td><td>29281.3</td></tr>
+    <tr><td><code>Fh</code></td><td>+226.7</td><td>+8854.1</td><td>15740.6</td></tr>
+    <tr><td><code>Divertor_top1_HFS</code></td><td>+435.8</td><td>+8297.6</td><td>48900.5</td></tr>
+    <tr><td><code>Divertor_top2_HFS</code></td><td>+435.8</td><td>+8297.6</td><td>48900.5</td></tr>
+    <tr><td><code>Divertor_top1_LFS</code></td><td>+435.8</td><td>+8297.6</td><td>48900.5</td></tr>
+    <tr><td><code>Divertor_top2_LFS</code></td><td>+435.8</td><td>+8297.6</td><td>48900.5</td></tr>
+    <tr><td><code>Eh</code></td><td>-444.9</td><td>+2948.7</td><td>112918.8</td></tr>
+    <tr><td><code>Dh</code></td><td>-882.6</td><td>+2931.7</td><td>9762.4</td></tr>
+    <tr><td><code>Bh</code></td><td>-177.7</td><td>-1478.9</td><td>8864.3</td></tr>
+    <tr><td><code>Bb</code></td><td>-1049.0</td><td>+1474.7</td><td>11785.2</td></tr>
+    <tr><td><code>Db</code></td><td>+153.2</td><td>-492.1</td><td>11799.2</td></tr>
+    <tr><td><code>Eb</code></td><td>-415.0</td><td>+489.4</td><td>15645.5</td></tr>
+    <tr><td><code>Fb</code></td><td>-167.1</td><td>+0.0</td><td>9833.0</td></tr>
+  </tbody>
+</table>
+<p>The three <code>pf_passive</code> loops are stabilising-plate rings at
+  (R, Z) = (2.3485, 0.8711), (2.5483, &minus;0.7034) and (2.6468, &minus;0.7034) m,
+  with ring self-inductances 16.0, 17.6 and 18.4 &micro;H and no measurable mutual
+  coupling between them. Solving <code>L I<sub>w</sub> + M I<sub>c</sub> = 0</code>
+  for the induced plate currents on a steady ramp gives the eddy field at the
+  probes below. The passives IDS carries one point per plate and no section or
+  resistance, so the estimate assumes a 20 mm square conductor and scales
+  linearly with the plate time constant.</p>
+<table>
+  <thead><tr><th>plate time constant</th><th>induced currents [A]</th><th>eddy field RMS [mT]</th><th>eddy field maximum [mT]</th><th>share of the 13.26 mT misfit</th></tr></thead>
+  <tbody>
+    <tr><td>5 ms</td><td>-1084, -100, -335</td><td>0.401</td><td>1.001</td><td>3.0 %</td></tr>
+    <tr><td>10 ms</td><td>-2167, -200, -670</td><td>0.802</td><td>2.001</td><td>6.0 %</td></tr>
+    <tr><td>20 ms</td><td>-4334, -400, -1340</td><td>1.604</td><td>4.002</td><td>12.1 %</td></tr>
+  </tbody>
+</table>
+<p>At 10 ms the eddy field is 0.80 mT RMS, about 6 % of the misfit, and it grows
+  to 1.60 mT at 20 ms. It is a real omission from a static model but it is not
+  the explanation, and it has not been included in any arm: this node changes no
+  solver.</p>
+</section>
+
+<section id="icm-west-probe-geometry-audit-figure">
+<h3>The probes, their residuals and the shifts that would close them on the WEST section</h3>
+<figure>
+  <img
+    src="/nova/figures/iron-core-magnetisation/icm-west-probe-geometry-audit/icm-west-probe-geometry-audit.svg"
+    alt="Left: WEST poloidal section with the first wall drawn as a single contour, the eight divertor coil rectangles, and all 55 WEST_BPOL probes coloured by the model-minus-measured residual with an arrow for the shift that would close it. Right: the shift magnitude against distance to the nearest divertor coil, on a logarithmic scale, with the 5 mm mounting-error line.">
+  <figcaption>Left: the pulse's first wall as a single contour, the eight
+    divertor coil sections (32 &times; 34 mm rectangles, drawn to scale), and every
+    <code>WEST_BPOL</code> probe coloured by <code>model &minus; measured</code> on
+    a shared &plusmn;37.5 mT scale; each arrow is the minimum-norm shift that
+    would close that probe's residual, its length growing with the square root of
+    the shift so that millimetres and metres are both visible. Right: the same
+    shifts against the distance to the nearest divertor coil, near probes in
+    green and all others in grey, with the 5 mm mounting error a correction would
+    have to beat. Four of 55 probes lie below that line, and the near-divertor
+    probes need smaller shifts but carry the larger residuals.</figcaption>
+</figure>
+</section>
+
+<section id="icm-west-probe-geometry-audit-reproduction">
+<h3>Reproduction and the record</h3>
+<p>The measurement is one script and one command. It writes the receipt beside
+  the figure and is the product this node delivers:</p>
+<pre><code>python -m scripts.west_measurement_validation.geometry_audit \
+  --output docs/figures/iron-core-magnetisation/icm-west-probe-geometry-audit \
+  --figure docs/figures/iron-core-magnetisation/icm-west-probe-geometry-audit/icm-west-probe-geometry-audit.svg</code></pre>
+<p>The receipt at
+  <code>docs/figures/iron-core-magnetisation/icm-west-probe-geometry-audit/receipt.json</code>
+  carries all 55 per-probe rows, the eleven geometry comparisons with the injected
+  1 mm positive control, the six convention projections, the block and rigid
+  fits, the coil currents and rates at the sample, the passive-loop description,
+  the eddy solve, and the conclusion with the baseline it quotes. The baseline is
+  the validation record's own multiple-of-measurement columns &mdash; air
+  13.2646 / 9.06458 mT, iron 18.1088 / 14.9853 mT, limbs 17.9421 / 14.9052 mT
+  raw / common-gain &mdash; quoted from
+  <code>icm-measurement-validation.html</code> and not re-measured here, because
+  no correction was found and there is nothing to re-score.</p>
+<p>What this node did not do: it changed no solver, law, machine description or
+  curated datum; it fitted no probe position freely to close a residual; and it
+  applied no correction in any arm because none survived the shift bound. The
+  residual is consistent with an unmodelled current or field offset, and
+  attributing <em>which</em> current requires a model that carries it &mdash; not
+  a geometry change.</p>
+</section>

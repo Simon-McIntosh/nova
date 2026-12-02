@@ -1,0 +1,44 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T15:00:10.170Z",
+  "dispatched_at": "2026-12-02T14:52:51Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/residual_figure.py",
+      "line": 70,
+      "severity": "non-blocking",
+      "summary": "The 'pre-pulse window' annotation is placed at axes fraction (0.03, 0.90), inside the upper plot area, and the two vertical reference marks (dashed pf_start at 28.062 s, dotted quiet sample at 28.118 s) are drawn the full height of the axis through it. In the rendered PNG the annotation text occupies x 108-276, y 72-91, and the reference-line columns at x 126-131 carry their on-segments inside those rows, so the dashes and dots cross the letters. The words stay readable, so the defect is a clutter and legibility nit rather than a blocker, but the label would read cleanly if it were placed in clear space (for example just above the axes, or to the left of the boundary line at a tick-free height)."
+    },
+    {
+      "file": "scripts/west_measurement_validation/residual_figure.py",
+      "line": 80,
+      "severity": "non-blocking",
+      "summary": "The quiet-sample mark at 28.118 s is drawn only 0.055 s (about 4 px at this scale) from the first-coil-current mark at 28.062 s, so the two reference lines are visually coincident and cannot be told apart: a reader sees one thick mark where the legend and caption promise two distinct ones (dashed and dotted, 1.2 pt and 1.0 pt). The dot/dash duty cycles also overlap in the same columns. The quiet sample the receipt scores is therefore not visibly located by the figure; a reader cannot see which of the two marks is which, nor that there are two. Non-blocking because the main residual and dI/dt traces remain fully readable, but the marker the caption points to is effectively invisible as a separate mark."
+    },
+    {
+      "file": "scripts/west_measurement_validation/residual_figure.py",
+      "line": 69,
+      "severity": "non-blocking",
+      "summary": "The plotted series is masked to the coil-current record's span (coverage begins at pf_start, 28.062 s), so the x-axis runs from about 27.3 s to 43.7 s and no pre-pulse sample is drawn. The pre-pulse window the receipt measures (1.84-28.06 s) is therefore entirely off-plot, while the label 'pre-pulse window' sits over the empty 27.3-28.06 s strip to the left of the boundary line. A reader can read that strip as the pre-pulse window when it is roughly one thirtieth of the real window's duration and contains no plotted data. The label marks the window's closing boundary, not the window; if the intent is to show the pre-pulse interval, it is not shown."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261202T145114572880-review-of-icm-west-residual-time-history-f61c7086f71b-figure",
+  "reviewed_base_sha": "21640005cb2d72854f44e498d71b8f1cc3ef3c26",
+  "reviewed_head_sha": "f61c7086f71b15023eaa11574c30bf7b457b4afd",
+  "reviewed_run_id": "r-20261202T113935736903-icm-west-residual-time-history",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. Text is near-black on white; the 'pre-pulse window' annotation is mid-grey #6e6e6e at about 5.1:1, above the 4.5:1 floor, and the lower-panel grey trace #929292 sits at about 3.1:1, acceptable for a data line.",
+    "data_ink": "Pass. The two data traces are the only weight in the picture; the legend sits outside the panels and the reference marks are thin. No decorative fill, no gradient, no band.",
+    "decoration": "Pass. No gridlines, no background fill, no shading; top and right spines removed on both panels. The only furniture is the legend above the panels and two vertical reference marks.",
+    "label_collision": "No label is clipped at the canvas (ink bbox x 4-1396, y 17-713 inside 1400x720) and no label overlaps another label or the data. The one defect is that the 'pre-pulse window' annotation is drawn across both vertical reference marks, whose dashes and dots run through the letters at x 126-131; recorded as a non-blocking finding.",
+    "legibility": "Pass. Read at a glance: the green air-core residual RMS climbs from about 4 mT at 28 s through 47 mT at 31 s to a 128 mT plateau at 34.5 s, and the grey max coil |dI/dt| shows the corresponding ramps and its 97 kA/s spike at 32.1 s. Both panel labels, both scales and the shared time axis are fully readable.",
+    "table_form": "Pass. The content is a two-panel time series; no value that is naturally tabular is drawn as a picture."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T15:00:19.241339+00:00",
+  "total": null
+}

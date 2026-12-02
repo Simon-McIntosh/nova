@@ -385,6 +385,10 @@ def test_an_unbounded_fitted_weight_must_be_named_absent():
     with pytest.raises(DriveError, match="does not name as absent"):
         DriveMap.create([unbounded])
 
+    constructed = DriveMap(drives=(unbounded,))
+    with pytest.raises(DriveError, match="does not name as absent"):
+        constructed.validate()
+
     named = DriveMap.create([unbounded], absent=(TURN_UNCERTAINTY,))
     assert named.absent == (TURN_UNCERTAINTY,)
 

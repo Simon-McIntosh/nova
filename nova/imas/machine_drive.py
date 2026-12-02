@@ -271,6 +271,16 @@ class DriveMap:
             raise DriveError("an absent quantity must be named")
         if names != sorted(names) or len(set(names)) != len(names):
             raise DriveError("absent quantities must be named once, in canonical order")
+        unbounded = [
+            drive
+            for drive in self.drives
+            if drive.evidence in _NEEDS_INTERVAL and drive.uncertainty is None
+        ]
+        if unbounded and not self.absent:
+            raise DriveError(
+                f"{unbounded[0].evidence} drive {unbounded[0].channel!r} goes without "
+                "a bound the map does not name as absent"
+            )
 
     @classmethod
     def create(
@@ -283,16 +293,6 @@ class DriveMap:
             absent=tuple(sorted(absent)),
         )
         drive_map.validate()
-        unbounded = [
-            drive
-            for drive in drive_map.drives
-            if drive.evidence in _NEEDS_INTERVAL and drive.uncertainty is None
-        ]
-        if unbounded and not drive_map.absent:
-            raise DriveError(
-                f"{unbounded[0].evidence} drive {unbounded[0].channel!r} goes without "
-                "a bound the map does not name as absent"
-            )
         return drive_map
 
     def channels(self) -> tuple[str, ...]:

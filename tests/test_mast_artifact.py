@@ -10,12 +10,13 @@ import pytest
 
 import nova.database.content_store as content_store
 import nova.imas.machine_artifact as machine_artifact_module
-from nova.imas.machine_drive import SINGLE_ELEMENT, ChannelDrive
+from nova.imas.machine_drive import SINGLE_ELEMENT, ChannelDrive, DriveError
 from nova.imas.machine_evidence import (
     EvidenceError,
     EvidenceRecord,
     FieldEvidence,
     SourceReference,
+    Uncertainty,
 )
 from nova.imas.machine_artifact import (
     MANIFEST_FILENAME,
@@ -88,6 +89,13 @@ DRIVE = ChannelDrive(
     evidence=FieldEvidence.MEASURED,
     path=DRIVEN_FIELD.path,
 )
+FITTED_DRIVEN_FIELD = replace(
+    DRIVEN_FIELD,
+    evidence=FieldEvidence.FITTED,
+    assumptions=("the turn count is fitted from the magnetised-plasma shots",),
+    uncertainty=Uncertainty(lower=22.0, upper=24.0, unit="turn"),
+)
+FITTED_DRIVE = replace(DRIVE, evidence=FieldEvidence.FITTED)
 
 
 def _manifest(
@@ -657,6 +665,28 @@ def test_a_drive_weight_cannot_outrun_its_provenance(tmp_path: Path) -> None:
 
     with pytest.raises(MachineArtifactError, match="cite absent evidence records"):
         _manifest(source, field_evidence=(MEASURED_FIELD,), channel_drive=(DRIVE,))
+
+
+def test_an_unbounded_fitted_drive_stays_refused_by_the_artifact(
+    tmp_path: Path,
+) -> None:
+    """The manifest construction path enforces the bound the map must name.
+
+    The manifest builds its drive map from the constructor and validates it, so
+    the bound rule has to live in validation rather than in the constructor: the
+    artifact schema carries no absent list, so a fitted driver without an
+    interval must be refused here exactly as the map builder refuses it.
+    """
+
+    source = tmp_path / "source"
+    _write_bundle(source)
+
+    with pytest.raises(DriveError, match="does not name as absent"):
+        _manifest(
+            source,
+            field_evidence=(FITTED_DRIVEN_FIELD, MEASURED_FIELD),
+            channel_drive=(FITTED_DRIVE,),
+        )
 
 
 def test_drive_semantics_move_the_semantic_identity(tmp_path: Path) -> None:

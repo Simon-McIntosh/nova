@@ -15,6 +15,13 @@
     "scripts/west_measurement_validation/input_audit.py:280"
   ],
   "completed_at": "2026-12-02T14:40:32.025Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-icm-west-residual-time-history-bd88ac331384",
+      "recorded_at": "2026-12-02T14:50:56.837523+00:00"
+    }
+  },
   "dispatched_at": "2026-12-02T14:32:41Z",
   "finding_dispositions": {
     "0": {

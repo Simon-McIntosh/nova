@@ -14,10 +14,12 @@ import json
 import os
 from pathlib import Path
 from time import perf_counter
+import xml.etree.ElementTree as ET
 
 import jax
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
+from matplotlib.text import Text
 import numpy as np
 import zarr
 
@@ -26,7 +28,7 @@ from nova.database.filepath import repository_relative
 from nova.equilibrium.observation import core_field_function_squared
 from nova.jax.config import configure_dtypes
 from nova.media import poloidal
-from nova.media.ink import DEFAULT_INK, poloidal_axes, save_figure, trace_axes
+from nova.media.ink import DEFAULT_INK, poloidal_axes, trace_axes
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DIRECTORY = (
@@ -35,7 +37,32 @@ DEFAULT_DIRECTORY = (
 
 
 def _artifact(figure, path):
-    check = save_figure(figure, path)
+    """Check and save this receipt's SVG using the existing media styles."""
+    figure.canvas.draw()
+    renderer = figure.canvas.get_renderer()
+    canvas = figure.get_window_extent(renderer)
+    boxes = []
+    for artist in figure.findobj(Text):
+        if not artist.get_visible() or not artist.get_text().strip():
+            continue
+        axes = artist.axes
+        if axes is not None and not axes.axison and artist not in axes.texts:
+            continue
+        box = artist.get_window_extent(renderer)
+        if not canvas.contains(box.x0, box.y0) or not canvas.contains(box.x1, box.y1):
+            raise ValueError(f"figure text outside canvas: {artist.get_text()!r}")
+        if any(box.overlaps(other) for other in boxes):
+            raise ValueError(f"figure text overlaps: {artist.get_text()!r}")
+        boxes.append(box)
+    figure.savefig(path, format="svg")
+    tree = ET.parse(path)
+    tree.getroot().set("width", "31.1cm")
+    tree.getroot().set(
+        "height", f"{31.1 * figure.get_figheight() / figure.get_figwidth():.4f}cm"
+    )
+    tree.write(path, encoding="utf-8", xml_declaration=True)
+    check = {"text_boxes": len(boxes), "canvas_inches": list(figure.get_size_inches())}
+    print(f"FIGURE-CHECK {path.name}: no clipping or overlap", flush=True)
     plt.close(figure)
     relative = repository_relative(path)
     return {
@@ -174,7 +201,24 @@ def _contour_health(profile, state, target_current, toroidal_volume):
     current, _measure, masks, topology, _amplitude = profile._integral_state(
         state, target_current=target_current
     )
-    points, count = profile._lcfs_polyline(state, masks, topology)
+    if profile.operator.moment_geometry is None:
+        angles = jnp.linspace(0.0, 2.0 * jnp.pi, 2001, endpoint=False)
+        reading = profile.operator._connectivity_read(
+            state[: profile.operator.physical_node_number],
+            topology,
+            classify=False,
+            angles=angles,
+            n_ray=512,
+        )
+        radii = reading["radii"]
+        points = topology.axis + radii[:, None] * jnp.stack(
+            (jnp.cos(angles), jnp.sin(angles)), axis=1
+        )
+        count = jnp.where(
+            reading["found"] & jnp.all(jnp.isfinite(radii)), angles.size, 0
+        )
+    else:
+        points, count = profile._lcfs_polyline(state, masks, topology)
     points = np.asarray(points)
     count = int(count)
     bad = np.flatnonzero(~np.isfinite(points).all(axis=1))

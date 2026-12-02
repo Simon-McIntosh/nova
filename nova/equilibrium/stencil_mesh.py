@@ -901,9 +901,11 @@ class StencilMesh:
             axis=2,
         )
         owner = np.argmin(distance_squared, axis=1)
-        query_local = (query - centre_coordinate[owner]) / self.ring_scale[owner]
+        local, scale, cluster = _normalised_ring(self.coordinate, self.stencil)
+        inverse = np.linalg.pinv(_quadratic_design(local))
+        query_local = (query - cluster[owner, 0]) / scale[owner]
         basis = _quadratic_design(query_local)
-        weight = np.einsum("ni,nij->nj", basis, self.ring_inverse[owner])
+        weight = np.einsum("ni,nij->nj", basis, inverse[owner])
         return SharedNodeFluxStencil(
             gather_index=self.stencil[owner],
             weight=weight,

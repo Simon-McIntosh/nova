@@ -129,6 +129,7 @@ from nova.equilibrium.forward_operator import (
     ForwardTopologyState,
 )
 from nova.equilibrium.flux_surface_connectivity import traced_spline_contour
+from nova.equilibrium.labels import LCFS_ANGLES
 from nova.equilibrium.reduced_newton import solve_constrained_reduced_newton
 from nova.equilibrium.moment import (
     CurrentIntegralSupport,
@@ -1178,7 +1179,27 @@ class ForwardProfile:
             flux, requested_class=requested_class, target_current=target_current
         )
         observation = observe_moments(measure, topology.flux_span)
-        contour, count = self._lcfs_polyline(jnp.asarray(flux), masks, topology)
+        state = jnp.asarray(flux)
+        if self.operator.moment_geometry is None:
+            angles = jnp.linspace(
+                0.0, 2.0 * jnp.pi, 2001, endpoint=False, dtype=state.dtype
+            )
+            reading = self.operator._connectivity_read(
+                state[: self.operator.physical_node_number],
+                topology,
+                classify=False,
+                angles=angles,
+                n_ray=512,
+            )
+            radii = reading["radii"]
+            contour = topology.axis + radii[:, None] * jnp.stack(
+                (jnp.cos(angles), jnp.sin(angles)), axis=1
+            )
+            # Missing rays leave an open boundary, so refuse the whole integral.
+            complete = reading["found"] & jnp.all(jnp.isfinite(radii))
+            count = jnp.where(complete, angles.size, 0).astype(jnp.int32)
+        else:
+            contour, count = self._lcfs_polyline(state, masks, topology)
         valid = jnp.arange(contour.shape[0]) < count
         safe_contour = jnp.where(valid[:, None], contour, topology.axis)
         field = self.operator.boundary_poloidal_field(
@@ -1553,24 +1574,22 @@ class ForwardProfile:
         geometry = self.operator.moment_geometry
         if geometry is None:
             physical = jnp.asarray(flux)[: self.operator.physical_node_number]
-            angles = jnp.linspace(
-                0.0, 2.0 * jnp.pi, 2001, endpoint=False, dtype=flux.dtype
-            )
             reading = self.operator._connectivity_read(
-                physical, topology, classify=False, angles=angles, n_ray=512
+                physical, topology, classify=False
             )
             radii = reading["radii"]
             capacity = radii.shape[0]
+            angles = jnp.asarray(LCFS_ANGLES[:capacity], dtype=flux.dtype)
             points = topology.axis + radii[:, jnp.newaxis] * jnp.stack(
                 (jnp.cos(angles), jnp.sin(angles)), axis=1
             )
             point_valid = jnp.isfinite(radii) & reading["found"]
-            # Missing rays leave an open boundary, so refuse the whole contour.
-            vertex_count = jnp.where(jnp.all(point_valid), capacity, 0).astype(
-                jnp.int32
-            )
+            source = jnp.nonzero(point_valid, size=capacity, fill_value=0)[0]
+            packed = points[source]
+            vertex_count = jnp.sum(point_valid, dtype=jnp.int32)
+            valid = jnp.arange(capacity) < vertex_count
             return (
-                jnp.where(point_valid[:, jnp.newaxis], points, jnp.nan),
+                jnp.where(valid[:, jnp.newaxis], packed, jnp.nan),
                 vertex_count,
             )
 

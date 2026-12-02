@@ -70,6 +70,7 @@ def _profile(resolution=161):
     )
     operator = SimpleNamespace(
         source=source,
+        moment_geometry=object(),
         grid=SimpleNamespace(
             node_number=lattice.node_count,
             coordinate=coordinate,
@@ -274,20 +275,20 @@ def test_figure_save_refuses_clipped_and_overlapping_text(tmp_path):
     """The artifact check accepts a clear label and refuses both layout defects."""
     import matplotlib.pyplot as plt
 
-    from nova.media.ink import save_figure
+    from benchmarks.shafranov_contour_receipt import _artifact
 
     figure = plt.figure(figsize=(14, 7.2))
     figure.text(0.5, 0.5, "contour observation", fontsize=14)
     path = tmp_path / "contour.svg"
-    save_figure(figure, path)
+    _artifact(figure, path)
     assert 'width="31.1cm"' in path.read_text()
     second = figure.text(0.5, 0.5, "overlap", fontsize=14)
     with pytest.raises(ValueError, match="text overlaps"):
-        save_figure(figure, tmp_path / "overlap.svg")
+        _artifact(figure, tmp_path / "overlap.svg")
     second.remove()
     figure.text(1.0, 1.0, "outside canvas", fontsize=14)
     with pytest.raises(ValueError, match="outside canvas"):
-        save_figure(figure, tmp_path / "clipped.svg")
+        _artifact(figure, tmp_path / "clipped.svg")
     assert not (tmp_path / "clipped.svg").exists()
     assert not (tmp_path / "overlap.svg").exists()
     plt.close(figure)
@@ -346,25 +347,39 @@ def test_structured_boundary_requests_a_complete_contour_and_refuses_a_missing_r
         angles = args[9]
         requests.append((args[8], angles.size))
         radii = jnp.full(angles.shape, 0.2)
-        if missing_ray:
+        if missing_ray and angles.size:
             radii = radii.at[23].set(jnp.nan)
         return {"radii": radii, "found": jnp.asarray(True)}
 
     monkeypatch.setattr(module, "traced_boundary_read", boundary_read)
     profile._lcfs_polyline = lambda *args: ForwardProfile._lcfs_polyline(profile, *args)
-    contour, count = profile._lcfs_polyline(state, masks, topology)
-    assert int(count) == 2001
-    assert requests[-1] == (512, 2001)
-    np.testing.assert_allclose(
-        np.linalg.norm(np.asarray(contour) - np.asarray(topology.axis), axis=1), 0.2
-    )
+    # The shared labelling path continues to accept the topology-only request.
+    legacy_contour, legacy_count = profile._lcfs_polyline(state, masks, topology)
+    assert legacy_contour.shape == (0, 2)
+    assert int(legacy_count) == 0
+    assert requests[-1] == (2, 0)
+
+    sampled = []
+    boundary_field = operator.boundary_poloidal_field
+
+    def capture_boundary(*args, **kwargs):
+        sampled.append(np.asarray(args[1]))
+        return boundary_field(*args, **kwargs)
+
+    operator.boundary_poloidal_field = capture_boundary
     assert np.isfinite(profile.shafranov_observation(state, row.plasma_current))
+    assert requests[-1] == (512, 2001)
+    assert sampled[-1].shape == (2001, 2)
+    np.testing.assert_allclose(
+        np.linalg.norm(sampled[-1] - np.asarray(topology.axis), axis=1), 0.2
+    )
 
     missing_ray = True
-    contour, count = profile._lcfs_polyline(state, masks, topology)
-    assert int(count) == 0
-    assert np.isnan(np.asarray(contour)[23]).all()
     assert np.isnan(profile.shafranov_observation(state, row.plasma_current))
+    assert requests[-1] == (512, 2001)
+    shared_contour, shared_count = profile._lcfs_polyline(state, masks, topology)
+    np.testing.assert_array_equal(shared_contour, legacy_contour)
+    assert int(shared_count) == int(legacy_count)
 
 
 def test_receipt_records_a_refused_observation_without_a_difference():

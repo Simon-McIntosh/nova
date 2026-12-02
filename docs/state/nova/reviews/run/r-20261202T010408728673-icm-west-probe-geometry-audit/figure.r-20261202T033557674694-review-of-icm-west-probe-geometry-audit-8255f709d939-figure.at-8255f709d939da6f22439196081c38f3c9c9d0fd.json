@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T03:48:06.408Z",
+  "dispatched_at": "2026-12-02T03:36:36Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/geometry_figure.py",
+      "line": 187,
+      "severity": "non-blocking",
+      "summary": "Coincident markers hide one of the probes the caption counts. WEST_BPOL_019 and WEST_BPOL_039 share the same distance to the nearest divertor coil (0.077 m) and shifts within 0.02 mm of each other (2.54 and 2.56 mm), so the right panel draws them exactly on top of one another as a single green marker. The caption states 'Four of 55 probes lie below that line', but the rendered picture shows three marks below the 5 mm line: the merged pair at 0.077 m and the grey probes at 3.34 mm and 1.87 mm. A reader who counts marks against the caption cannot reconcile the two. The pair is genuinely coincident in these coordinates and separating it would misplace the data, so a caption clause naming the overlap or a count annotation would restore the fact rather than moving the points. The same superposition occurs in the left panel, where BPOL_033 and BPOL_034 (23 mm apart at the lower inboard wall, residuals +37.5 and +33.5 mT) draw as touching dark-red markers."
+    },
+    {
+      "file": "scripts/west_measurement_validation/geometry_figure.py",
+      "line": 149,
+      "severity": "non-blocking",
+      "summary": "The BPOL_033 annotation text is now clear of the wall, but its leader line crosses the first-wall contour: the leader leaves the label inside the vessel and passes over both wall strokes at the lower inboard corner before terminating on the probe. The run's own repair claims a leader that 'crosses no wall', and the rendered PNG does not bear that out. The text remains legible and the leader still lands on the probe, so nothing is unreadable, but the stroke over the machine outline is visible and the claim in the record does not describe the picture."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261202T033557674694-review-of-icm-west-probe-geometry-audit-8255f709d939-figure",
+  "reviewed_base_sha": "378a2d8641b540ae0d6960d49a66866d793c2f15",
+  "reviewed_head_sha": "8255f709d939da6f22439196081c38f3c9c9d0fd",
+  "reviewed_run_id": "r-20261202T010408728673-icm-west-probe-geometry-audit",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass: all text is dark ink on white; residual markers keep a dark edge so near-white values stay visible; the grey population (#929292 with a darker edge) and the green highlight both clear 3:1 on the ground.",
+    "data_ink": "Pass: white ground, no gridlines, a single thin wall contour, thin coil outlines and small markers; the only fills are the residual colour bar and the light-grey coil cross-sections, both of which are data. Ink spent on the legend and the two annotations is small and informative.",
+    "decoration": "Pass: no gradient, background fill, shading or styled theme. The scatter panel is despined top and right; the poloidal panel has no axis furniture by design.",
+    "label_collision": "Pass: no label is clipped, overlaps another label, or sits on the plotted data. The BPOL_033 text is now in the vessel interior, clear of the wall and of every marker. Its leader crosses the first-wall stroke before reaching the probe, recorded as a non-blocking finding.",
+    "legibility": "Pass: both panels read at a glance. The machine section carries the wall, the eight divertor coil sections, 55 probes coloured by residual and one direct label; the right panel shows the shift against coil distance on a log axis with the 5 mm line. Arrow crossings in the lower-left divertor cluster are dense but direction is readable where each arrow leaves its marker; coincident markers are recorded as a finding.",
+    "table_form": "Pass: the figure shows spatial and relational content (probe positions and residuals on the machine section; shift versus distance to the nearest divertor coil). The per-probe numbers a table would carry are in the evidence table, not pictured here."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T03:48:34.150708+00:00",
+  "total": null
+}

@@ -44,7 +44,7 @@ mkdir -p "${OUTPUT}" "${FIGURES}"
 # read-only, so a writable root holding symlinks to the shared groups reads
 # them warm while its lock files land locally. The store is served, not rebuilt:
 # NOVA_MACHINE_CACHE_ROOT points at this mirror, not at an empty directory.
-SHARED_CACHE="${HOME}/.local/share/nova/0.11.0"
+SHARED_CACHE="${SHARED_CACHE:-${HOME}/.local/share/nova/0.11.0}"
 # One directory holds everything this job writes to node-local disk, so the
 # removal at exit is a single path this script created rather than a pattern
 # over a shared /tmp. A reused debug node otherwise accumulates one set of

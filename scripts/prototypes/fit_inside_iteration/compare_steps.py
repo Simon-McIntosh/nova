@@ -30,7 +30,7 @@ def _reference(path):
     return module.FluxIterationFit
 
 
-def measure(case, fitter_class, args, label):
+def measure(case, fitter_class, args, label, knobs=None):
     fitter = fitter_class(
         case["profile"],
         case["magnetics"],
@@ -70,6 +70,7 @@ def measure(case, fitter_class, args, label):
         flux_tolerance=args.flux_tolerance,
         on_pass=residual,
         on_pass_flux=displacement,
+        **({} if knobs is None else knobs),
     )
     row = study._fit_summary(receipt)
     row.update(
@@ -152,6 +153,7 @@ def main():
     )
     factory = study._Factory(output / "known-state-evidence")
     names = args.cases.split(",")
+    arms = json.loads(os.environ.get("FIT_KNOBS", "{}"))
     for name in names:
         args.cases = name
         case = (
@@ -163,11 +165,11 @@ def main():
             if name == "iter-stored" and label == "reverted":
                 continue
             cls = (
-                FluxIterationFit
-                if label == "default"
-                else _reference(os.environ["FIT_REFERENCE_SOURCE"])
+                _reference(os.environ["FIT_REFERENCE_SOURCE"])
+                if label == "reverted"
+                else FluxIterationFit
             )
-            measure(case, cls, args, label)
+            measure(case, cls, args, label, arms.get(label))
     return 0
 
 

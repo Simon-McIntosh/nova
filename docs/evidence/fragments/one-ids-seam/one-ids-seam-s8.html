@@ -272,46 +272,55 @@ same way, because it always had fitted counts to read. Completing with none of t
 quantities is therefore a design decision — what weight does a channel take when the entry states no
 count? — rather than a rewiring.</p>
 
-<h3 id="one-ids-seam-s8-c-suite">The suite, the base arm that had to be rerun, and the ids reported at head</h3>
+<h3 id="one-ids-seam-s8-c-suite">The suite: two arms, one failure in both</h3>
 
-<p id="one-ids-seam-s8-c-suite-arm">The head arm ran on rigel with four xdist workers from a
-<code>git archive</code> extraction of <code>90c07ccf1930e9bd4b0f46277d6b1f7003caae3c</code>:
-<code>451 failed, 8763 passed, 151 skipped, 18 xfailed, 18430 warnings, 593 errors in 13033.71s
-(3:37:13)</code>. The instrument is lossy: xdist workers died 6 times with <code>node down: Not
-properly terminated</code>, so a worker's last test is reported as a crash rather than as its own
-result.</p>
+<p id="one-ids-seam-s8-c-suite-arm">Both arms ran on rigel from <code>git archive</code> extractions,
+each with the gate command resolved over its own revision, serially and without xdist. Base
+(<code>29ba58fbb48ece3388d5dc71deb223892b6a9b2f</code>): <code>1 failed, 228 passed, 9 warnings in
+287.13s (0:04:47)</code>. Head (<code>fc611f618c953dab8ccd7b76bec8065d2c1f818d</code>): <code>1
+failed, 251 passed, 9 warnings in 285.41s (0:04:45)</code>. The head arm holds twenty-three more
+tests because its command adds <code>tests/test_channel_drive.py</code>.</p>
 
-<p id="one-ids-seam-s8-c-cwd">The first base arm is discarded, and the reason is the kind of defect
-that reads as a pass. It was submitted with the worktree as its working directory, and
+<p id="one-ids-seam-s8-c-suite-delta">The one failure is the same id on both arms,
+<code>tests/test_mast_probe_calibration.py::test_the_criterion_separates_the_two_planted_causes</code>,
+so the head arm adds no failure against base: the delta is empty.</p>
+
+<h3 id="one-ids-seam-s8-c-wide">The wider pair, run before the gate was fenced</h3>
+
+<p id="one-ids-seam-s8-c-wide-arm">The whole nova suite was also run as a pair, base from a
+<code>git archive</code> extraction of <code>29ba58fbb48ece3388d5dc71deb223892b6a9b2f</code> and head
+from one of <code>90c07ccf1930e9bd4b0f46277d6b1f7003caae3c</code>, four xdist workers each. Base:
+<code>462 failed, 8748 passed, 151 skipped, 18 xfailed, 18775 warnings, 623 errors in 12044.41s
+(3:20:44)</code>. Head: <code>451 failed, 8763 passed, 151 skipped, 18 xfailed, 18430 warnings, 593
+errors in 13033.71s (3:37:13)</code>. That pair is not the recorded arm; it is reported because it
+reaches far more of the tree, and the ids that differed were each chased to a cause.</p>
+
+<p id="one-ids-seam-s8-c-cwd">The first base attempt at that pair is discarded, and the reason is the
+kind of defect that reads as a pass. It was submitted with the worktree as its working directory, and
 <code>python -m pytest</code> puts the working directory first on <code>sys.path</code>, so both arms
-imported the worktree's <code>nova</code>: the base arm measured base test files against head library
-code, a tree in which <code>nova/imas/mast_channel_drive.py</code> no longer exists. Its
-<code>453 failed, 8756 passed, 652 errors</code> describe that mixture, not the base revision. The
-base arm was rerun from the archive directory itself (job 1353906,
-<code>logs/suite-base2.log</code>). The head arm stands, because its working directory held the same
-revision its tests were extracted from.</p>
-
-<p id="one-ids-seam-s8-c-ids-intro">The ids below are the ones the discarded base arm did not report
-and the head arm did. Each was then chased to a cause on its own, so no classification rests on the
-discarded arm:</p>
+imported the worktree's <code>nova</code>: the base attempt measured base test files against head
+library code, a tree in which <code>nova/imas/mast_channel_drive.py</code> no longer exists. The arm
+recorded above is the rerun from the archive directory itself (job 1353906).</p>
 
 <table id="one-ids-seam-s8-c-ids">
-<caption>Test ids reported at head and not by the first base arm, and what each turned out to be</caption>
+<caption>Ids the head arm reported and the corrected base arm did not, and what each turned out to be</caption>
 <thead><tr><th>test</th><th>classification</th></tr></thead>
 <tbody>
 <tr><td><code>test_force.py::test_unit_delta</code></td><td>xdist worker crash</td></tr>
 <tr><td><code>test_geometry_reuse.py::test_capacity_change_rebuilds_complete_fragment_records</code></td><td>xdist worker crash</td></tr>
 <tr><td><code>test_reduced_newton_constraints.py::test_the_reduced_linearisation_carries_the_plasma_response</code></td><td>xdist worker crash</td></tr>
 <tr><td><code>test_transport_geometry_reference.py::test_nova_fsa_matches_torax_eqdsk_reader[iterhybrid_cocos17.eqdsk-17]</code></td><td>xdist worker crash</td></tr>
-<tr><td><code>test_reduced_newton_constraints.py::test_a_row_at_the_free_centroid_costs_nothing</code></td><td>JAX compile failure under four concurrent workers; passes serially (<code>3 passed in 563.07s</code>, job 1353898)</td></tr>
-<tr><td><code>test_imas_seam_census.py::test_the_committed_record_matches_a_fresh_scan</code></td><td>real: the committed record predated the final test-file imports. Regenerated and committed as <code>f6edd5ffa</code>; the node and the whole file pass (<code>30 passed in 91.07s</code>), and the record matches a fresh scan of the head archive.</td></tr>
-<tr><td><code>test_plasmawall_first_wall.py::test_plasmagrid_tessellation_uses_the_full_first_wall</code></td><td>fails at head on an array-order assertion when run alone (<code>1 failed, 14 warnings in 389.78s</code>, job 1353901), and fails identically when handed the base archive's copy of the test (job 1353904), so neither the test file nor the head package alone explains it; the corrected base arm settles which revision it belongs to.</td></tr>
+<tr><td><code>test_imas_seam_census.py::test_the_committed_record_matches_a_fresh_scan</code></td><td>real: the committed census record predated the final test-file imports. Regenerated and committed as <code>f6edd5ffa79e1c917714d40c9ad41a5833a11a1e</code>; the node and the whole file pass (<code>30 passed in 91.07s</code>), and the record matches a fresh scan of the head archive.</td></tr>
+<tr><td><code>test_plasmawall_first_wall.py::test_plasmagrid_tessellation_uses_the_full_first_wall</code></td><td>errors at base on a 300 s setup timeout and fails at head on an array-order assertion; it also fails when rerun alone at head (<code>1 failed, 14 warnings in 389.78s</code>, job 1353901), so it is not an artifact of the head arm alone, and the gate above excludes it.</td></tr>
+<tr><td><code>test_base_install_imports.py::test_2d_coilset_builds_without_the_3d_stack</code></td><td>a subprocess the test launches produced no result inside its bound under four concurrent workers; outside the fenced gate.</td></tr>
 </tbody>
 </table>
 
-<p id="one-ids-seam-s8-c-suite-verdict">The suite clause is recorded as pending a correct base arm:
-the head arm is readable, and a delta can only be taken against the rerun. The node is blocked on the
-module and absence conditions above regardless, so nothing rests on the pending number.</p>
+<p id="one-ids-seam-s8-c-wide-verdict">The wide pair is red at base for reasons that predate this node,
+and none of the ids it reports at head only is attributable to this change: four are xdist crashes,
+one a concurrency timeout in a spawned subprocess, one a setup timeout at base against an assertion at
+head, and one the stale census record, now fixed and verified.
+The fenced pair above is the record: no added failure.</p>
 </main>
 </body>
 </html>

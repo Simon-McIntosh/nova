@@ -43,10 +43,10 @@
   NaN. The contour adapter called a topology-only connectivity read whose
   empty angle vector deliberately asks for no radii. The repair at
   <code>517937d9f87c35c9c6fff1cc18222003c6512306</code> requests 2001 periodic
-  angles and 512 radial brackets from the existing reader. A missing ray
-  refuses the complete contour instead of closing a chord across the missing
-  arc. The regression passes through both adapters, verifies a complete
-  circle, then supplies a missing ray and requires the NaN refusal. A separate
+  angles and 512 radial brackets from the existing reader. The review repair
+  below confines this request and refusal to the Shafranov observation while
+  preserving the shared LCFS packing exactly at base. Tests verify a complete
+  circle, then supply a missing ray and require the observation's NaN refusal. A separate
   test requires a refused receipt row to retain its cause with no fabricated
   observed value or difference. An initial diagnostic helper used a nonexistent
   pressure attribute; it produced no finiteness diagnosis and was corrected
@@ -118,10 +118,85 @@
   <code>517937d9f87c35c9c6fff1cc18222003c6512306</code>, those two files plus
   <code>tests/test_shafranov_observed_contour.py</code> report
   <code>35 passed in 107.67s (0:01:47)</code>, <code>EXIT=0</code>, in
-  <code>after_suite-1796180313282007880.log</code>. The final product head
+  <code>after_suite-1796180313282007880.log</code>. The first-delivery product head
   <code>b84239061f9efe3a3ea82a9b647eb1574296190e</code> reports
   <code>35 passed in 90.55s (0:01:30)</code>, <code>EXIT=0</code>, in
   <code>after_suite-1796181034903882233.log</code>. These are fresh all_debug
-  processes with zero added failures in the existing files. Subsequent commits
-  carry only the measured artifacts and this evidence account.</p>
+  processes with zero added failures in the existing files. The review repair and its final focused arm are recorded below.</p>
+  <h3 id="sos-observed-contour-integral-review">Shared consumer contract restored</h3>
+  <p>The complete-boundary request belongs only to
+  <code>shafranov_observation</code>. The review repair at
+  <code>17c5d8fc964bf3cae62d7e601329ee7c28c9637f</code> restores
+  <code>_lcfs_polyline</code> and <code>_labelled_flux</code> byte for byte to
+  base <code>c516e8dcba5af837730309ef590905f6ab8a4b59</code>.
+  <code>scope-restoration-proof.log</code> verifies both method hashes and
+  verifies that removing only the observation and its imports from the full
+  forward module leaves the exact base file. The literal comparison is saved
+  in <code>forward-observation-only.diff</code>. The shared LCFS contract still
+  packs the rays it finds; it does not inherit the Shafranov completeness rule.</p>
+  <p>The shared <code>nova/media/ink.py</code> file and the existing
+  <code>shared_node_flux_stencil</code> method are also exactly base. Receipt
+  drawing uses the existing media styles and keeps its SVG checks inside its
+  own artifact writer. A real strip drawn from the saved receipt passed that
+  private writer's 18-text-box check on all_debug (job 1353853,
+  <code>check-receipt-writer.log</code>, <code>EXIT=0</code>); its PNG was
+  inspected and its refusal labels remain clear. This smoke render writes
+  only to the run directory and changes no saved receipt or figure.</p>
+  <table id="sos-observed-contour-integral-support-scope">
+    <thead><tr><th>Retained support path</th><th>Observation requirement</th></tr></thead>
+    <tbody>
+      <tr><td>forward_operator.py</td><td>Optional angles/ray count serve the observation request; defaults remain two radial samples and no output angles. Grid-field truncation selects grid rows from the grid-plus-wall carrier. Traced interpolation carries moving boundary coordinates through the cached Biot image.</td></tr>
+      <tr><td>stencil_mesh.py</td><td>Cached ring inverse and scale serve the new differentiable field sampler. The existing shared-node stencil method retains its base arithmetic.</td></tr>
+      <tr><td>diagnostics.py</td><td>A traced live count is needed for packed atomic-mesh observation contours and the refusal guard. The diagnostics module remains the sole formula owner; Z is documented in T² m³.</td></tr>
+    </tbody>
+  </table>
+  <p>At <code>ee254f42058e8526a4cb1901ddc7bcb03ca7cfe9</code>, the focused
+  three-file head arm reports <code>36 passed in 95.40s (0:01:35)</code>,
+  <code>EXIT=0</code>, in <code>after_suite-1796182445347572137.log</code>.
+  The added partial-ray contract test sees seven found rays from eight samples.
+  Its negative control changes shared packing into a complete-only count and
+  fails that test with <code>assert 0 == 7</code>:
+  <code>1 failed, 1 warning in 1.90s</code>, <code>EXIT=1</code>, in
+  <code>scope_negative_control-1796182634541359234.log</code>. The scratch
+  runner verifies the imported mutated module and marker before pytest.</p>
+  <p>The requested covering files and the diagnostics, mesh and media owners
+  were run at base and head on all_debug, in a fresh pytest process per file
+  with one xdist worker and crash recovery. The initial combined-process runs
+  aborted before a summary and are not used as completed arms. Every isolated
+  file has a complete pytest summary and a terminal exit record; the logs print
+  revision, exact command, working directory and actual imported module path.
+  The outer orchestration logs are not pytest summaries. The ten per-file
+  receipts in <code>scope-audit-delta.json</code> are the measurement.
+  Failure-ID parsing is checked against a known failing test and reconciled
+  with each file's failed/error count before reporting an empty added set.</p>
+  <table id="sos-observed-contour-integral-scope-tests">
+    <thead><tr><th>Covering file</th><th>Base</th><th>Head</th><th>Added failure IDs</th></tr></thead>
+    <tbody>
+      <tr><td>tests/test_observation_kernels.py</td><td>8 passed</td><td>8 passed</td><td>0</td></tr>
+      <tr><td>tests/test_batched_labeller.py</td><td>3 failed, 1 passed</td><td>3 failed, 1 passed</td><td>0</td></tr>
+      <tr><td>tests/test_labeller_parallel.py</td><td>3 failed, 8 passed</td><td>2 failed, 9 passed</td><td>0</td></tr>
+      <tr><td>tests/test_solve_receipt_topology.py</td><td>2 errors</td><td>2 errors</td><td>0</td></tr>
+      <tr><td>tests/test_steering_frames.py</td><td>1 failed, 17 passed, 1 skipped</td><td>1 failed, 17 passed, 1 skipped</td><td>0</td></tr>
+      <tr><td>tests/test_raster_flux_receipt.py</td><td>2 passed</td><td>2 passed</td><td>0</td></tr>
+      <tr><td>tests/test_poloidal_view.py</td><td>16 passed</td><td>16 passed</td><td>0</td></tr>
+      <tr><td>tests/test_media.py</td><td>46 passed, 2 skipped</td><td>46 passed, 2 skipped</td><td>0</td></tr>
+      <tr><td>tests/test_equilibrium_stencil_mesh.py</td><td>19 passed</td><td>19 passed</td><td>0</td></tr>
+      <tr><td>tests/test_equilibrium_diagnostics.py</td><td>64 passed</td><td>64 passed</td><td>0</td></tr>
+    </tbody>
+  </table>
+  <p>Both arms cover 193 cases: base has 181 passed, 7 failed, 2 errors and
+  3 skipped; head has 182 passed, 6 failed, 2 errors and 3 skipped. The
+  comparison reports <code>SCOPE_DELTA_DONE files=10 added_failures=0</code>
+  and <code>EXIT=0</code> in <code>scope-audit-delta.log</code>. The omitted
+  failure in the head is an observed difference, not a claimed repair of
+  another subsystem. The manifest's outside-scope field records the existing
+  red cases and skips for coordinator disposition.</p>
+  <p>The confined observation was checked on all six MAST rows in one P100
+  job, 1353849, at <code>ee254f42058e8526a4cb1901ddc7bcb03ca7cfe9</code>.
+  All four finite values are bit-identical (maximum absolute gap zero), both
+  refusals retain the same causes and first bad indices, and all contour-health
+  records match. <code>contour-row-equivalence.log</code> reports
+  <code>ROW_EQUIVALENCE_DONE rows=6 saved_artifacts_unchanged=true</code> and
+  <code>EXIT_STATUS=0</code>. The saved receipt and SVG hashes are unchanged,
+  so no receipt regeneration was performed.</p>
 </section>

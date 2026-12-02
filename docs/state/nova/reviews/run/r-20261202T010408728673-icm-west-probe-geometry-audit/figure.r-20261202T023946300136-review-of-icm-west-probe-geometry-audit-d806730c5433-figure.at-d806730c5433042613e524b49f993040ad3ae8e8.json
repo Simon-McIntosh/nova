@@ -3,6 +3,13 @@
   "added_failure_ids": [],
   "completed_at": "2026-12-02T02:52:28.300Z",
   "dispatched_at": "2026-12-02T02:40:09Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-icm-west-probe-geometry-audit-d806730c5433",
+      "recorded_at": "2026-12-02T03:35:23.469737+00:00"
+    }
+  },
   "findings": [
     {
       "file": "scripts/west_measurement_validation/geometry_figure.py",

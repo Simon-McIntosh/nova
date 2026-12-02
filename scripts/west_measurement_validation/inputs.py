@@ -126,6 +126,25 @@ def coil_currents(time=TIME):
     return values
 
 
+def coil_extents(path=DATA, dd_version=DD_VERSION):
+    """Return each pf_active coil's declared rectangle centre and extent."""
+    entry = imas.DBEntry(f"imas:hdf5?path={path}", "r", dd_version=dd_version)
+    try:
+        active = entry.get("pf_active")
+        rows = {}
+        for coil in active.coil:
+            rectangle = coil.element[0].geometry.rectangle
+            rows[str(coil.name)] = dict(
+                radius=float(rectangle.r),
+                height=float(rectangle.z),
+                width=float(rectangle.width),
+                depth=float(rectangle.height),
+            )
+        return rows
+    finally:
+        entry.close()
+
+
 def filaments(time=TIME):
     """Return the axisymmetric filament set carrying the PF currents.
 

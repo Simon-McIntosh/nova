@@ -1,106 +1,127 @@
 <section id="sos-observed-contour-integral-result">
-  <h2>Contour observation and caller migration verified; MAST receipt is non-finite</h2>
-  <p>The constraint delegates to the diagnostics-owned contour functional on the
-  trial state's boundary and grid-imaged total Biot field. The toroidal-volume
-  payload may supply an external calibrated integral; absent that payload, it
-  uses the solved-state integral, as required for MAST. The boundary reader now
-  accepts traced coordinates and the contour quadrature wraps a traced live
-  count inside a fixed-capacity buffer. The MAST receipt builder retains the
-  plasma field components from the same kernel pass that produces its flux
-  response, alongside the conductor field blocks.</p>
+  <h2>Contour observation: four finite MAST rows and two explicit refusals</h2>
+  <p>The constraint delegates to the diagnostics-owned contour functional on
+  the state's boundary and grid-imaged total Biot field. It carries no inline
+  large-aspect-ratio inverse. The MAST builder retains plasma Br and Bz from
+  the same kernel pass as flux, alongside cached conductor blocks, including
+  wall targets; the field reader selects the grid prefix for interpolation.
+  Moving boundary coordinates and packed live counts remain differentiable.</p>
   <table id="sos-observed-contour-integral-analytic-measure">
-    <thead><tr><th>Certificate quantity</th><th>Measured value</th></tr></thead>
+    <thead><tr><th>Certificate quantity</th><th>Value</th></tr></thead>
     <tbody>
       <tr><td>Observed, 161-node field grid and 2001-point contour</td><td>1.51063705478</td></tr>
-      <tr><td>Exact-field contour route at the same sampling</td><td>1.5106369718687442</td></tr>
-      <tr><td>Absolute grid-image gap</td><td>8.29151 × 10<sup>−8</sup>; bound 10<sup>−5</sup></td></tr>
+      <tr><td>Exact-field contour route at that sampling</td><td>1.5106369718687442</td></tr>
+      <tr><td>Absolute grid-image gap; bound</td><td>8.29151 × 10<sup>−8</sup>; 10<sup>−5</sup></td></tr>
       <tr><td>Volume definition</td><td>1.2325543621162165</td></tr>
       <tr><td>Contour-to-volume offset at 2001 points</td><td>0.2780826097525277</td></tr>
       <tr><td>Certificate's 8001-point plateau offset</td><td>0.2748512926767388</td></tr>
     </tbody>
   </table>
-  <p>The two offsets belong to different contour samplings. The certificate
-  attributes the surviving plateau to its cell-centre volume mask's identity
-  residual, amplified by near-cancellation of the vertical moment and toroidal
-  volume term. The offset is reported, not used as an accuracy gate.</p>
-  <p>The defect reproduces at the declared base: the inline large-aspect-ratio
-  identity reads −1.7174871646926833 on the certificate fixture against the
-  contour value 1.5106369718687442, an absolute gap of 3.2281241365614273.
-  Restoring that identity in an isolated source copy fails
-  <code>test_observed_matches_the_certificate_contour_route</code> with the same
-  values and <code>EXIT=1</code>. The runner prints and verifies the imported
-  module path inside the mutated copy before starting pytest. The committed
-  implementation passes seven scoped tests, including the moving-boundary
-  derivative, external toroidal-volume substitution, packed count, retained
-  field blocks and figure refusal controls.</p>
-  <p>Committed verification revisions: the scoped gate at
-  <code>87f906239f0f8732ba473430732c1fea393c81e2</code> reports
-  <code>5 passed in 24.05s</code> and <code>EXIT=0</code> in
-  <code>scoped-gate-1796177343017157082.log</code>. The expanded head arm at
-  <code>53922b1a9d0b0da86748352c1a0579ce0d8434f6</code> reports
-  <code>7 passed in 29.67s</code> and <code>EXIT=0</code> in
-  <code>after_suite-1796177899430457030.log</code>. The final evidence edits
-  change no product source or tests.</p>
-  <p id="sos-observed-contour-integral-suite">The coordinator resolved the
-  absent-base-test arm by assigning both existing API callers to this node.
-  The new contour test has no base arm because it is absent at the base.
-  The base command selected
-  <code>tests/test_equilibrium_constraint_protocol.py</code> and
-  <code>tests/test_constraint_residual_algebra.py</code> at
-  <code>c516e8dcba5af837730309ef590905f6ab8a4b59</code> and reports
-  <code>25 passed in 85.53s (0:01:25)</code>, <code>EXIT=0</code>, in
-  <code>baseline_suite-1796178751596267352.log</code>. The head command adds
-  <code>tests/test_shafranov_observed_contour.py</code> at
-  <code>383e99bff54fa0f51b94dfc0e1b8d884e9487f8b</code> and reports
-  <code>33 passed in 100.93s (0:01:40)</code>, <code>EXIT=0</code>, in
-  <code>after_suite-1796178951468409040.log</code>. Neither existing file adds
-  a failure. Their fixtures now use the contour observation API and the
-  optional toroidal-volume payload.</p>
-  <p id="sos-observed-contour-integral-blocker">Two titan attempts have not
-  produced the six-row receipt. Job 1353795 at
-  <code>bf76356e200fdcce3dc3c6023f06f25c0f8fddf9</code> reached the field policy
-  and refused mismatched response rows: the conductor carrier includes grid
-  and wall targets, while the retained plasma field initially included only
-  grid targets. The repair at
-  <code>383e99bff54fa0f51b94dfc0e1b8d884e9487f8b</code> retains the wall field
-  components from the already-existing kernel pass and restricts the
-  operator-grid read to the grid prefix.</p>
-  <p>Job 1353802 on titan reached the observation after that repair. The
-  observation was non-finite, so the reader's finite-value conversion returned
-  <code>None</code>; the new driver then failed while subtracting EFIT's scalar:
-  <code>TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'</code>.
-  The log <code>mast-contour-titan-aligned.log</code> records
-  <code>EXIT_STATUS=1</code>. No row had been persisted and no figure was
-  generated. The non-finite observation is traced below; it was not a measured physical discrepancy.</p>
-  <p>The real H200 request was fully allocated and the coordinator authorized
-  titan for this run. Both attempts used one P100 allocation with two CPUs and
-  24 GB. The driver now records actual device kinds, partition and wall scope;
-  any completed wall numbers from this route are P100 numbers. No H200 timing
-  is inferred. The older scratch copy on clu-3141 is left to the debug-node
-  sweep by the coordinator's explicit ruling.</p>
-  <p id="sos-observed-contour-integral-diagnosis">The bounded CPU diagnosis on
-  MAST 21978/35 (all_debug job 1353814, source
-  <code>3c323ebf37a2e67c01166a9f234ccbdc3f6ca4b1</code>,
+  <p>The two offsets belong to different samplings. The certificate traces
+  its plateau to the cell-centre volume identity residual amplified by
+  near-cancellation of the vertical moment and toroidal volume term. The
+  offset is reported beside the contour accuracy result, not gated.</p>
+  <p>The base inline identity reproduces −1.7174871646926833 against the
+  certificate contour 1.5106369718687442, a gap of 3.2281241365614273
+  (<code>reproduce.log</code>). Restoring it in an isolated source copy fails
+  <code>test_observed_matches_the_certificate_contour_route</code>:
+  <code>1 failed in 9.65s</code>, <code>EXIT=1</code>, in
+  <code>negative-control-verified.log</code>. The runner prints and verifies
+  the imported mutated module path and restored logarithm marker.</p>
+  <h3 id="sos-observed-contour-integral-diagnosis">Real-state empty-boundary defect</h3>
+  <p>The bounded first-state CPU diagnosis (MAST 21978/35, all_debug job
+  1353814, source <code>3c323ebf37a2e67c01166a9f234ccbdc3f6ca4b1</code>,
   <code>diagnose-contour-corrected.log</code>, <code>EXIT=0</code>) prints
-  <code>BOUNDARY_COUNT 0 capacity 0</code>. All 1089 grid values of each field
-  component are finite: Br ranges from −0.50747 to 0.61442 T and Bz from
-  −2.08941 to 0.36580 T. Pressure, current and volume weights are finite;
-  Z = 3.234143779312606 T² m³, major radius = 0.86731875 m and current =
-  801493.25 A. No boundary samples existed, so their empty finite checks are
-  not evidence of valid sampling. The grid fields supply the positive control.
-  The empty contour has zero perimeter and area; its raw algebraic assembly
-  is finite (−3.788330271689519), but the production minimum-point guard
-  returns NaN. That is the first non-finite value. A preliminary helper job
-  named a nonexistent pressure attribute and produced no diagnosis; the
-  corrected helper alone ran in the replacement bounded job.</p>
-  <p>The structured-grid contour path called a topology-only connectivity
-  read, whose empty angle vector deliberately asks for no radii. It now
-  requests 2001 periodic angles and 512 radial brackets from that existing
-  reader, while topology-only callers retain their empty request. A missing
-  or non-finite ray refuses the complete contour instead of closing a chord
-  across the missing arc. The regression test passes through both production
-  adapters, checks a complete circle, then supplies a missing ray and requires
-  the NaN refusal. The receipt driver records a refused row and cause before
-  forming any differences, and continues the other rows. Suite and MAST
-  regeneration follow this committed repair.</p>
+  <code>BOUNDARY_COUNT 0 capacity 0</code>. All 1089 values of each grid-field
+  component are finite: Br spans −0.50747 to 0.61442 T and Bz −2.08941 to
+  0.36580 T. Pressure, current and volume weights are finite; Z is
+  3.234143779312606 T² m³, major radius 0.86731875 m and requested current
+  801493.25 A. There are no boundary samples: their empty finite checks cannot
+  establish valid sampling. The nonzero grid fields are the positive control.</p>
+  <p>The empty contour has zero perimeter and area. Its unguarded assembly is
+  finite (−3.788330271689519); the minimum-point guard then returns the first
+  NaN. The contour adapter called a topology-only connectivity read whose
+  empty angle vector deliberately asks for no radii. The repair at
+  <code>517937d9f87c35c9c6fff1cc18222003c6512306</code> requests 2001 periodic
+  angles and 512 radial brackets from the existing reader. A missing ray
+  refuses the complete contour instead of closing a chord across the missing
+  arc. The regression passes through both adapters, verifies a complete
+  circle, then supplies a missing ray and requires the NaN refusal. A separate
+  test requires a refused receipt row to retain its cause with no fabricated
+  observed value or difference. An initial diagnostic helper used a nonexistent
+  pressure attribute; it produced no finiteness diagnosis and was corrected
+  before the successful bounded probe.</p>
+  <p>The structured reader retains its existing closed-lobe sampling policy:
+  rays lie at 0.999 of the separatrix flux span to avoid open divertor legs.
+  The MAST observations below use that production contour; the analytic
+  certificate comparison uses its specified analytic boundary and sampling.</p>
+  <h3 id="sos-observed-contour-integral-mast">Six-row P100 receipt</h3>
+  <p>One titan job, 1353819, measured all six archived EFIT solved states at
+  <code>517937d9f87c35c9c6fff1cc18222003c6512306</code> with one
+  Tesla P100-PCIE-16GB, two CPU cores and 24 GB. Its log
+  <code>mast-contour-titan-complete.log</code> ends with
+  <code>CONTOUR-RECEIPT-DONE rows=6</code> and <code>EXIT_STATUS=0</code>.
+  The driver's preparation, observations and drawing took 372.83948 s on the
+  P100 lane; this is not an H200 latency or solve measurement. No fresh forward
+  solve was run: these are the same archived states as the discriminator, and
+  the captions report Nova's residual without claiming forward convergence.</p>
+  <p>MAST Z follows the solved-state ruling on every row; all six volume terms
+  are finite. The strip compares on Nova's volume-weighted major-radius
+  convention. EFIT's implied denominator radii lie near the boundary minor
+  radius, so the raw EFIT scalars, rescaled scalars and both differences remain
+  explicit in each receipt. Differences below are observed minus archived EFIT.</p>
+  <table id="sos-observed-contour-integral-rows">
+    <thead><tr><th>MAST shot/slice</th><th>Contour observed</th><th>Archived EFIT</th><th>Difference</th><th>EFIT on Nova radius</th><th>Z [T² m³]</th><th>Z source</th></tr></thead>
+    <tbody>
+      <tr><td>21978/35</td><td>0.49835497</td><td>0.68838555</td><td>-0.19003058</td><td>0.46217439</td><td>3.23414378</td><td>solved-state</td></tr>
+      <tr><td>21983/35</td><td>0.06731254</td><td>0.75628898</td><td>-0.68897643</td><td>0.49981187</td><td>3.78465198</td><td>solved-state</td></tr>
+      <tr><td>21985/51</td><td>0.60175538</td><td>0.89886776</td><td>-0.29711238</td><td>0.62190379</td><td>3.11228958</td><td>solved-state</td></tr>
+      <tr><td>21986/46</td><td>refused</td><td>0.60370712</td><td>refused</td><td>0.45152724</td><td>2.67261692</td><td>solved-state</td></tr>
+      <tr><td>21989/55</td><td>0.66966204</td><td>0.90122125</td><td>-0.23155920</td><td>0.63290324</td><td>2.88973910</td><td>solved-state</td></tr>
+      <tr><td>22086/43</td><td>refused</td><td>0.71982047</td><td>refused</td><td>0.49150045</td><td>3.59727139</td><td>solved-state</td></tr>
+    </tbody>
+  </table>
+  <p>21986/46 and 22086/43 are refused because the 2001-ray boundary is
+  incomplete. Their first non-finite boundary indices are respectively 571
+  and 1406. The valid-prefix count is deliberately zero in both cases; no ray
+  or non-finite value is dropped to make an integral. Their row receipts retain
+  the archived scalars, finite Z, refusal cause and state panels; observed
+  values and differences are null. The other four rows have 2001 finite
+  boundary points and finite sampled Br and Bz. This is completion under the
+  coordinator's explicit instruction to persist refusals and continue.</p>
+  <figure id="sos-observed-contour-integral-strip"><img src="/nova/figures/shafranov-observed-side/sos-observed-contour-integral/combination-discriminator.svg" alt="Six MAST rows comparing contour observations with profiles and EFIT on Nova radius; two observations refused"><figcaption>Each row compares the contour observation with the profile volume definition and EFIT&#x27;s archived scalars rescaled onto Nova&#x27;s volume-weighted major-radius convention. EFIT&#x27;s raw scalar combination and the raw and rescaled differences remain in every row receipt. The implied denominator radii are near the boundary minor radius; the raw EFIT scalars are therefore not directly commensurate with Nova&#x27;s definition. Z uses solved-state on all six rows. Refused observations have no contour marker and carry their cause in the row receipt.</figcaption></figure>
+  <figure id="sos-observed-contour-integral-row-21978-35"><img src="/nova/figures/shafranov-observed-side/sos-observed-contour-integral/row-21978-35.svg" alt="MAST 21978/35 shared flux levels, wall, archive and Nova null reads"><figcaption>MAST 21978/35: the same archived solved flux map on shared physical levels; archive nulls in grey at left, Nova&#x27;s null read in blue at right; triangles mark axes and filled crosses mark admitted saddles. Wall units keep their stored closure. Nova forward-map relative residual 0.0050849; forward convergence is not assessed because no fresh forward solve was run. Observation status: accepted.</figcaption></figure>
+  <figure id="sos-observed-contour-integral-row-21983-35"><img src="/nova/figures/shafranov-observed-side/sos-observed-contour-integral/row-21983-35.svg" alt="MAST 21983/35 shared flux levels, wall, archive and Nova null reads"><figcaption>MAST 21983/35: the same archived solved flux map on shared physical levels; archive nulls in grey at left, Nova&#x27;s null read in blue at right; triangles mark axes and filled crosses mark admitted saddles. Wall units keep their stored closure. Nova forward-map relative residual 0.0068117; forward convergence is not assessed because no fresh forward solve was run. Observation status: accepted.</figcaption></figure>
+  <figure id="sos-observed-contour-integral-row-21985-51"><img src="/nova/figures/shafranov-observed-side/sos-observed-contour-integral/row-21985-51.svg" alt="MAST 21985/51 shared flux levels, wall, archive and Nova null reads"><figcaption>MAST 21985/51: the same archived solved flux map on shared physical levels; archive nulls in grey at left, Nova&#x27;s null read in blue at right; triangles mark axes and filled crosses mark admitted saddles. Wall units keep their stored closure. Nova forward-map relative residual 0.0051428; forward convergence is not assessed because no fresh forward solve was run. Observation status: accepted.</figcaption></figure>
+  <figure id="sos-observed-contour-integral-row-21986-46"><img src="/nova/figures/shafranov-observed-side/sos-observed-contour-integral/row-21986-46.svg" alt="MAST 21986/46 shared flux levels, wall, archive and Nova null reads"><figcaption>MAST 21986/46: the same archived solved flux map on shared physical levels; archive nulls in grey at left, Nova&#x27;s null read in blue at right; triangles mark axes and filled crosses mark admitted saddles. Wall units keep their stored closure. Nova forward-map relative residual 0.0076579; forward convergence is not assessed because no fresh forward solve was run. Observation status: refused.</figcaption></figure>
+  <figure id="sos-observed-contour-integral-row-21989-55"><img src="/nova/figures/shafranov-observed-side/sos-observed-contour-integral/row-21989-55.svg" alt="MAST 21989/55 shared flux levels, wall, archive and Nova null reads"><figcaption>MAST 21989/55: the same archived solved flux map on shared physical levels; archive nulls in grey at left, Nova&#x27;s null read in blue at right; triangles mark axes and filled crosses mark admitted saddles. Wall units keep their stored closure. Nova forward-map relative residual 0.005218; forward convergence is not assessed because no fresh forward solve was run. Observation status: accepted.</figcaption></figure>
+  <figure id="sos-observed-contour-integral-row-22086-43"><img src="/nova/figures/shafranov-observed-side/sos-observed-contour-integral/row-22086-43.svg" alt="MAST 22086/43 shared flux levels, wall, archive and Nova null reads"><figcaption>MAST 22086/43: the same archived solved flux map on shared physical levels; archive nulls in grey at left, Nova&#x27;s null read in blue at right; triangles mark axes and filled crosses mark admitted saddles. Wall units keep their stored closure. Nova forward-map relative residual 0.0063577; forward convergence is not assessed because no fresh forward solve was run. Observation status: refused.</figcaption></figure>
+  <p id="sos-observed-contour-integral-render">All seven SVGs passed the
+  checked save, were rasterised on all_debug at 1400 × 720, and were inspected
+  individually. The first raster exposed clipped refused-row labels despite
+  the save check. The layout-only repair at
+  <code>b84239061f9efe3a3ea82a9b647eb1574296190e</code> widens the margin and
+  redraws only the strip from the saved receipt; the figure metadata records
+  this drawing revision. The final raster has clear labels and markers.
+  <code>redraw-strip.log</code> reports <code>RENDER_BATCH_DONE figures=7</code>
+  and <code>EXIT=0</code>; <code>visual-inspection.log</code> records the
+  inspected hashes. The six state panels retain shared levels, both null
+  reads and unit-faithful walls. All committed files are below 300,000 bytes.</p>
+  <p id="sos-observed-contour-integral-suite">The coordinator assigned the two
+  existing removed-API callers to this node. The base at
+  <code>c516e8dcba5af837730309ef590905f6ab8a4b59</code> selected
+  <code>tests/test_equilibrium_constraint_protocol.py</code> and
+  <code>tests/test_constraint_residual_algebra.py</code>:
+  <code>25 passed in 85.53s (0:01:25)</code>, <code>EXIT=0</code>, in
+  <code>baseline_suite-1796178751596267352.log</code>. The new contour test is
+  absent at base and has no baseline arm. At repair head
+  <code>517937d9f87c35c9c6fff1cc18222003c6512306</code>, those two files plus
+  <code>tests/test_shafranov_observed_contour.py</code> report
+  <code>35 passed in 107.67s (0:01:47)</code>, <code>EXIT=0</code>, in
+  <code>after_suite-1796180313282007880.log</code>. The final product head
+  <code>b84239061f9efe3a3ea82a9b647eb1574296190e</code> reports
+  <code>35 passed in 90.55s (0:01:30)</code>, <code>EXIT=0</code>, in
+  <code>after_suite-1796181034903882233.log</code>. These are fresh all_debug
+  processes with zero added failures in the existing files. Subsequent commits
+  carry only the measured artifacts and this evidence account.</p>
 </section>

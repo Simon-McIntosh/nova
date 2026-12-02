@@ -6,6 +6,13 @@
   "call_sites_emission": "none",
   "completed_at": "2026-12-02T02:59:31.846Z",
   "dispatched_at": "2026-12-02T02:41:38Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-icm-west-probe-geometry-audit-d806730c5433",
+      "recorded_at": "2026-12-02T03:35:09.251808+00:00"
+    }
+  },
   "findings": [
     {
       "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-probe-geometry-audit.html",

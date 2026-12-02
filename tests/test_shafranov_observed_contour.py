@@ -243,3 +243,51 @@ def test_observed_follows_the_trial_boundary_under_autodiff():
     assert np.isfinite(derivative)
     assert abs(derivative) > 1e-5
     assert derivative == pytest.approx(difference, rel=1e-3)
+
+
+def test_plasma_field_blocks_are_retained_from_the_flux_kernel_pass(monkeypatch):
+    """The receipt operator carries total field without a second kernel pass."""
+    from benchmarks import efit_forward_parity_slice as builder
+
+    calls = []
+
+    def kernel(radius, height, source_r, source_z, dr, dz):
+        calls.append((source_r, source_z))
+        return radius + source_r, height + source_z + 1.0, 2 * radius + source_r
+
+    monkeypatch.setattr(builder, "hybrid_greens", kernel)
+    targets = np.asarray([[1.0, 0.1], [1.2, 0.2]])
+    sources = np.asarray([[1.1, 0.0], [1.3, 0.1]])
+    blocks = {}
+    flux = builder._plasma_response(targets, sources, 0.1, 0.1, field_blocks=blocks)
+    assert len(calls) == len(sources)
+    np.testing.assert_array_equal(flux, targets[:, :1] + sources[None, :, 0])
+    np.testing.assert_array_equal(
+        blocks["Br"], targets[:, 1:] + sources[None, :, 1] + 1
+    )
+    np.testing.assert_array_equal(
+        blocks["Bz"], 2 * targets[:, :1] + sources[None, :, 0]
+    )
+
+
+def test_figure_save_refuses_clipped_and_overlapping_text(tmp_path):
+    """The artifact check accepts a clear label and refuses both layout defects."""
+    import matplotlib.pyplot as plt
+
+    from nova.media.ink import save_figure
+
+    figure = plt.figure(figsize=(14, 7.2))
+    figure.text(0.5, 0.5, "contour observation", fontsize=14)
+    path = tmp_path / "contour.svg"
+    save_figure(figure, path)
+    assert 'width="31.1cm"' in path.read_text()
+    second = figure.text(0.5, 0.5, "overlap", fontsize=14)
+    with pytest.raises(ValueError, match="text overlaps"):
+        save_figure(figure, tmp_path / "overlap.svg")
+    second.remove()
+    figure.text(1.0, 1.0, "outside canvas", fontsize=14)
+    with pytest.raises(ValueError, match="outside canvas"):
+        save_figure(figure, tmp_path / "clipped.svg")
+    assert not (tmp_path / "clipped.svg").exists()
+    assert not (tmp_path / "overlap.svg").exists()
+    plt.close(figure)

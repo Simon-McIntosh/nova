@@ -20,8 +20,8 @@ This module                   imas-ink ``InkStyle``
 ``separatrix_linewidth``      ``sep_linewidth``
 ===========================  ==============================
 
-The plasma-cell fields have a different provenance: they are the purple the
-lead locked for the interactive poloidal view. That view's palette is
+The plasma-cell fields share the purple of the interactive poloidal view.
+That view's palette is
 deliberately *not* imas-ink -- its wall, coil and contour greys are darker so
 they read on a screen rather than on paper -- so only the purple is shared
 here, and the rest of that palette stays where it is. Sharing the whole thing
@@ -187,3 +187,66 @@ def trace_axes(
         axes.spines[side].set_linewidth(0.8)
     axes.set_facecolor(style.figure_facecolor)
     return axes
+
+
+def save_figure(figure, path, *, direct_labels=(), series=()):
+    """Save an SVG after refusing clipped or overlapping text and data labels.
+
+    Figures use the slide width of 31.1 cm; extra canvas height scales with
+    that width. The caller owns the layout and must move any refused label.
+    """
+    from pathlib import Path
+    import xml.etree.ElementTree as ET
+
+    from matplotlib.text import Text
+
+    figure.canvas.draw()
+    renderer = figure.canvas.get_renderer()
+    canvas = figure.get_window_extent(renderer)
+    boxes = []
+    for artist in figure.findobj(Text):
+        if not artist.get_visible() or not artist.get_text().strip():
+            continue
+        axes = artist.axes
+        if axes is not None:
+            if not axes.axison and artist not in axes.texts:
+                continue
+            outside_view = False
+            for axis, limits in (
+                (axes.xaxis, axes.get_xlim()),
+                (axes.yaxis, axes.get_ylim()),
+            ):
+                for tick in axis.get_major_ticks() + axis.get_minor_ticks():
+                    if artist in (tick.label1, tick.label2):
+                        outside_view |= not min(limits) <= tick.get_loc() <= max(limits)
+            if outside_view:
+                continue
+        box = artist.get_window_extent(renderer)
+        if not canvas.contains(box.x0, box.y0) or not canvas.contains(box.x1, box.y1):
+            raise ValueError(f"figure text outside canvas: {artist.get_text()!r}")
+        boxes.append((artist.get_text(), box))
+    for index, (name, box) in enumerate(boxes):
+        for other_name, other in boxes[index + 1 :]:
+            if box.overlaps(other):
+                raise ValueError(f"figure text overlaps: {name!r}, {other_name!r}")
+    for label in direct_labels:
+        box = label.get_window_extent(renderer)
+        for line in series:
+            points = line.axes.transData.transform(line.get_path().vertices)
+            if any(box.contains(x, y) for x, y in points):
+                raise ValueError(f"figure label covers data: {label.get_text()!r}")
+    path = Path(path)
+    if path.suffix != ".svg":
+        raise ValueError("save_figure requires one SVG artifact")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(path, format="svg")
+    tree = ET.parse(path)
+    root = tree.getroot()
+    root.set("width", "31.1cm")
+    root.set("height", f"{31.1 * figure.get_figheight() / figure.get_figwidth():.4f}cm")
+    tree.write(path, encoding="utf-8", xml_declaration=True)
+    print(
+        f"FIGURE-CHECK {path.name}: {len(boxes)} text boxes; no clipping or overlap",
+        flush=True,
+    )
+    return {"text_boxes": len(boxes), "canvas_inches": list(figure.get_size_inches())}

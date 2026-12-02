@@ -193,7 +193,7 @@ def _minor_radius(boundary: np.ndarray) -> float:
     The stored last closed flux surface is the geometry the row is stated
     against, so its own horizontal half-width is the radius that enters the
     Shafranov logarithm.  A figure of the plasma, not an operand: the row
-    carries it in the payload and reports it beside every receipt.
+    reports it beside every receipt.
     """
     points = np.asarray(boundary, dtype=float).reshape(-1, 2)
     points = points[np.all(np.isfinite(points), axis=1)]
@@ -222,15 +222,13 @@ def _external_image(profile) -> np.ndarray:
 def _pair(profile, *, target: float, minor_radius: float) -> tuple[Any, np.ndarray]:
     """Return the Shafranov row and the external image it is stated against."""
     external = _external_image(profile)
-    functional = ExternalShafranovConstraint(
-        minor_radius=jnp.asarray(minor_radius),
-    )
+    functional = ExternalShafranovConstraint()
     binding = ConstraintBinding(
         target=jnp.atleast_1d(jnp.asarray(target)),
         tolerance=jnp.asarray([ROW_TOLERANCE]),
         scale=jnp.asarray([1.0]),
         initial_unknown=jnp.asarray([0.0]),
-        payload=(jnp.asarray(external), jnp.asarray(minor_radius)),
+        payload=None,
         policy="imposed",
     )
     unknown = ProfileAmplitudeUnknown("pressure_gradient", jnp.asarray([1.0]))
@@ -969,15 +967,13 @@ def _projected_profile(profile):
 
 def _projection_pair(profile, *, target: float, minor_radius: float, component: str):
     """Return the Shafranov row with one component's scale left free."""
-    functional = ExternalShafranovConstraint(
-        minor_radius=jnp.asarray(minor_radius),
-    )
+    functional = ExternalShafranovConstraint()
     binding = ConstraintBinding(
         target=jnp.atleast_1d(jnp.asarray(target)),
         tolerance=jnp.asarray([ROW_TOLERANCE]),
         scale=jnp.asarray([1.0]),
         initial_unknown=jnp.asarray([0.0]),
-        payload=(jnp.asarray(_external_image(profile)), jnp.asarray(minor_radius)),
+        payload=None,
         policy="imposed",
     )
     unknown = ProfileAmplitudeUnknown(component, jnp.asarray([1.0]))

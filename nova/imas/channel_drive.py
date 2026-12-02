@@ -71,6 +71,17 @@ AMPERE_TURN_CHANNEL_WEIGHT = 1.0
 CASE_TURNS = 1.0
 """Turns a shorted axisymmetric coil case carries: it closes on itself once."""
 
+TURN_UNCERTAINTY = "pf_active coil element turns_with_sign_error_upper/lower"
+"""The fitted turn interval, named by the field pair that carries it.
+
+A turn count is part of the machine description, so an entry without one cannot
+describe the machine any map can be built from.  The interval the cohort fitted
+around the count is optional: most sources state a count and no uncertainty, and
+an entry that omits it still publishes every weight.  Where it is omitted the
+drive map names this quantity as absent rather than substituting a zero interval,
+which would assert an agreement nobody measured.
+"""
+
 AMPERE_TURN_RATIO_SHOTS = 15135
 """Shots the constant ampere-turn ratio holds on, for its least-carried pair.
 
@@ -213,25 +224,33 @@ def _turns_of(turns: Mapping[str, CoilTurns], family: str) -> CoilTurns:
         row = turns[family]
     except KeyError:
         raise KeyError(
-            f"the entry carries no turn count for conductor {family!r}"
+            "the entry carries no pf_active coil element turns_with_sign for "
+            f"conductor {family!r}, so one ampere of its channel drives no stated "
+            "number of ampere turns"
         ) from None
     if row.turns is None:
         raise KeyError(
-            f"the entry leaves conductor {family!r} turn count unset, so one "
-            "ampere of its channel drives no stated number of ampere turns"
+            "the entry leaves pf_active coil element turns_with_sign unset for "
+            f"conductor {family!r}, so one ampere of its channel drives no stated "
+            "number of ampere turns"
         )
     return row
 
 
-def _interval_of(row: CoilTurns, family: str) -> Uncertainty:
-    """Return one conductor's turn interval, refusing one the entry does not state."""
+def _scaled_interval(row: CoilTurns, split: float) -> Uncertainty | None:
+    """Return one conductor's turn interval scaled by its feed split, or ``None``.
+
+    The interval is optional, so a description that omits it still publishes the
+    same weight; only the bound beside it goes unstated.
+    """
 
     if row.interval is None:
-        raise KeyError(
-            f"the entry carries no turn interval for conductor {family!r}, so the "
-            "weight it supports is not stated"
-        )
-    return row.interval
+        return None
+    return Uncertainty(
+        lower=row.interval.lower * split,
+        upper=row.interval.upper * split,
+        unit="A.turn/A",
+    )
 
 
 def _parallel_feed_drive(
@@ -259,11 +278,7 @@ def _parallel_feed_drive(
         distribution=SINGLE_ELEMENT if len(elements) == 1 else SECTION_AREA,
         evidence=FieldEvidence.FITTED,
         path=_active_drive_path(drive.family, drive.channel),
-        uncertainty=Uncertainty(
-            lower=_interval_of(row, drive.family).lower * split,
-            upper=_interval_of(row, drive.family).upper * split,
-            unit="A.turn/A",
-        ),
+        uncertainty=_scaled_interval(row, split),
     )
 
 
@@ -349,6 +364,13 @@ def channel_drives(
     consumer selects the channels it has and reads the weight beside each.  The
     turn counts come from the entry, so the same description read from an IDS
     stands as the one the authoring wrote.
+
+    A conductor's signed turn count is part of the description, so an entry
+    without one is refused, naming the conductor and the field that carries it.
+    The fitted turn interval is optional: where the entry omits it the map
+    completes with the same weights and names the uncertainty as absent, and
+    where the entry states it every weight carries its bound and nothing is
+    named as absent.
     """
 
     drives: list[ChannelDrive] = []
@@ -369,7 +391,15 @@ def channel_drives(
             )
         drives.append(_parallel_feed_drive(geometry, drive, turns))
     drives += _case_drives(geometry)
-    return DriveMap.create(drives)
+    absent = (
+        (TURN_UNCERTAINTY,)
+        if any(
+            drive.evidence is FieldEvidence.FITTED and drive.uncertainty is None
+            for drive in drives
+        )
+        else ()
+    )
+    return DriveMap.create(drives, absent=absent)
 
 
 def circuit_connections(geometry: Mapping[str, Any]) -> dict[str, np.ndarray]:
@@ -551,11 +581,7 @@ def _active_drive_records(
                         f"{_support_text(support, drive.family)}, "
                         f"channel {drive.channel}"
                     ),
-                    uncertainty=Uncertainty(
-                        lower=_interval_of(row, drive.family).lower * split,
-                        upper=_interval_of(row, drive.family).upper * split,
-                        unit="A.turn/A",
-                    ),
+                    uncertainty=_scaled_interval(row, split),
                 )
             )
             continue

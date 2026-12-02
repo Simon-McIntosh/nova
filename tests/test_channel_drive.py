@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from imas.ids_defs import EMPTY_FLOAT
 
 from nova.catalog.mast_geometry import MachineGeometryRegistry
 from nova.imas.machine_drive import (
@@ -25,6 +26,7 @@ from nova.imas.machine_evidence import EvidenceLedger, FieldEvidence, Uncertaint
 from nova.imas.channel_drive import (
     AMPERE_TURN_CHANNEL_WEIGHT,
     CASE_TURNS,
+    TURN_UNCERTAINTY,
     case_plate_channels,
     channel_drives,
     circuit_connections,
@@ -32,7 +34,7 @@ from nova.imas.channel_drive import (
     measured_ampere_turn_ratios,
     undriven_case_sets,
 )
-from nova.imas.entry_quantities import read_coil_turns
+from nova.imas.entry_quantities import CoilTurns, read_coil_turns
 from nova.imas.mast_fitted_parameters import VACUUM_FITTED_TURNS, fitted_turns
 from nova.imas.mast_geometry import (
     REPRESENTATIVE_SHOT,
@@ -361,25 +363,30 @@ def test_one_channel_cannot_carry_two_weights():
         DriveMap.create([drive, drive])
 
 
-def test_a_fitted_weight_must_bound_itself():
-    """A fitted number without an interval reports a precision nobody measured."""
+def test_an_unbounded_fitted_weight_must_be_named_absent():
+    """A fitted number without an interval reports a precision nobody measured.
 
-    with pytest.raises(DriveError, match="must bound its weight"):
-        DriveMap.create(
-            [
-                ChannelDrive(
-                    channel="sol_current",
-                    container="pf_active",
-                    conductor="sol",
-                    elements=(0,),
-                    circuit="P1",
-                    ampere_turns_per_ampere=344.0,
-                    distribution=SINGLE_ELEMENT,
-                    evidence=FieldEvidence.FITTED,
-                    path="pf_active/coil(sol)/current(sol_current)",
-                )
-            ]
-        )
+    The bound may be missing from the entry, but then the map has to say which
+    quantity it went without rather than publishing the weight unqualified.
+    """
+
+    unbounded = ChannelDrive(
+        channel="sol_current",
+        container="pf_active",
+        conductor="sol",
+        elements=(0,),
+        circuit="P1",
+        ampere_turns_per_ampere=344.0,
+        distribution=SINGLE_ELEMENT,
+        evidence=FieldEvidence.FITTED,
+        path="pf_active/coil(sol)/current(sol_current)",
+    )
+
+    with pytest.raises(DriveError, match="does not name as absent"):
+        DriveMap.create([unbounded])
+
+    named = DriveMap.create([unbounded], absent=(TURN_UNCERTAINTY,))
+    assert named.absent == (TURN_UNCERTAINTY,)
 
 
 def test_a_perturbed_turn_count_changes_the_drive_weight(tmp_path):
@@ -429,6 +436,77 @@ def test_a_perturbed_turn_count_changes_the_drive_weight(tmp_path):
     assert perturbed_turns[family].turns == base_turns[family].turns + 1.0
     assert perturbed_weight == pytest.approx(base_weight + 1.0)
     assert perturbed_weight != base_weight
+
+
+def _entry_without_turn_uncertainty(tmp_path):
+    """Write the authored description with every turn interval left unset.
+
+    The count stays where the entry states it; only the fitted interval around
+    it is removed, which is how a source that measured a count but no
+    uncertainty writes it.
+    """
+
+    artifact = publish_refined_artifact(tmp_path / "refined")
+    description = open_verified_description(artifact)
+    for coil in description.ids["pf_active"].coil:
+        for element in coil.element:
+            element.turns_with_sign_error_upper = EMPTY_FLOAT
+            element.turns_with_sign_error_lower = EMPTY_FLOAT
+    return write_and_reopen(
+        description.ids,
+        tmp_path / "no-uncertainty",
+        dd_version=description.dd_version,
+    )
+
+
+def test_the_turn_uncertainty_is_the_only_absent_quantity(
+    tmp_path, geometry, drives, turns
+):
+    """An entry written without turn intervals completes with the same weights.
+
+    The turn count is part of the machine description, so it is required; the
+    fitted interval around it is optional.  The map must still complete, publish
+    exactly the weights the full entry publishes, and name the turn uncertainty
+    as the one quantity it went without.
+    """
+
+    reopened = _entry_without_turn_uncertainty(tmp_path)
+    written = read_coil_turns(reopened["pf_active"])
+    assert written is not None
+    assert {name: row.turns for name, row in written.items()} == {
+        name: row.turns for name, row in turns.items()
+    }
+    assert all(row.interval is None for row in written.values())
+
+    stripped = channel_drives(geometry, written)
+
+    assert stripped.absent == (TURN_UNCERTAINTY,)
+    assert stripped.channels() == drives.channels()
+    for channel in drives.channels():
+        assert (
+            stripped.for_channel(channel).ampere_turns_per_ampere
+            == drives.for_channel(channel).ampere_turns_per_ampere
+        )
+
+
+def test_a_full_entry_names_no_absent_quantity(drives):
+    """Every optional quantity the map reads is stated in the authored entry."""
+
+    assert drives.absent == ()
+
+
+def test_a_missing_turn_count_is_refused_by_conductor_and_field(geometry, turns):
+    """A description with no count is refused, naming the conductor and the field."""
+
+    damaged = dict(turns)
+    damaged["p4_lower"] = CoilTurns(turns=None, interval=None)
+
+    with pytest.raises(KeyError) as raised:
+        channel_drives(geometry, damaged)
+
+    message = str(raised.value)
+    assert "p4_lower" in message
+    assert "pf_active coil element turns_with_sign" in message
 
 
 def test_a_campaigns_channel_set_selects_its_own_drives(drives):

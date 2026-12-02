@@ -163,10 +163,9 @@ class ChannelDrive:
             )
         if self.uncertainty is not None:
             self.uncertainty.validate()
-        if self.evidence in _NEEDS_INTERVAL and self.uncertainty is None:
-            raise DriveError(
-                f"{self.evidence} drive {self.channel!r} must bound its weight"
-            )
+        # An entry may omit the interval a fitted or generated weight is supported
+        # to; the drive then carries no bound and the map names that quantity as
+        # absent, which is where the requirement that it be accounted for lives.
 
     def as_dict(self) -> dict[str, Any]:
         """Return the canonical JSON representation."""
@@ -248,9 +247,17 @@ class DriveMap:
     """Every channel a campaign publishes that drives a described conductor."""
 
     drives: tuple[ChannelDrive, ...] = ()
+    absent: tuple[str, ...] = ()
+    """Optional quantities the description did not carry, one entry per quantity.
+
+    It names quantities rather than conductors, so one entry stands for every
+    conductor whose drive went without it, and it stays outside the content
+    address: two descriptions differing only in an optional quantity no weight
+    uses publish the same drives.
+    """
 
     def validate(self) -> None:
-        """Reject unordered drives or one channel carrying two weights."""
+        """Reject unordered drives, one channel with two weights, or a nameless gap."""
 
         keys = [drive.sort_key for drive in self.drives]
         if keys != sorted(keys):
@@ -259,13 +266,33 @@ class DriveMap:
             raise DriveError("one channel cannot carry two drive weights")
         for drive in self.drives:
             drive.validate()
+        names = [name.strip() if isinstance(name, str) else "" for name in self.absent]
+        if any(not name for name in names):
+            raise DriveError("an absent quantity must be named")
+        if names != sorted(names) or len(set(names)) != len(names):
+            raise DriveError("absent quantities must be named once, in canonical order")
 
     @classmethod
-    def create(cls, drives: Iterable[ChannelDrive]) -> DriveMap:
+    def create(
+        cls, drives: Iterable[ChannelDrive], *, absent: Iterable[str] = ()
+    ) -> DriveMap:
         """Return a canonically ordered validated drive map."""
 
-        drive_map = cls(drives=tuple(sorted(drives, key=lambda row: row.sort_key)))
+        drive_map = cls(
+            drives=tuple(sorted(drives, key=lambda row: row.sort_key)),
+            absent=tuple(sorted(absent)),
+        )
         drive_map.validate()
+        unbounded = [
+            drive
+            for drive in drive_map.drives
+            if drive.evidence in _NEEDS_INTERVAL and drive.uncertainty is None
+        ]
+        if unbounded and not drive_map.absent:
+            raise DriveError(
+                f"{unbounded[0].evidence} drive {unbounded[0].channel!r} goes without "
+                "a bound the map does not name as absent"
+            )
         return drive_map
 
     def channels(self) -> tuple[str, ...]:
@@ -305,7 +332,8 @@ class DriveMap:
 
         wanted = set(channels)
         return DriveMap(
-            drives=tuple(drive for drive in self.drives if drive.channel in wanted)
+            drives=tuple(drive for drive in self.drives if drive.channel in wanted),
+            absent=self.absent,
         )
 
     def as_list(self) -> list[dict[str, Any]]:

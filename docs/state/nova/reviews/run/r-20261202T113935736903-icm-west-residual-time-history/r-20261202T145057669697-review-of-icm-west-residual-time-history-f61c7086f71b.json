@@ -1,0 +1,62 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T14:57:20.686Z",
+  "dispatched_at": "2026-12-02T14:51:23Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/test_residual_history.py",
+      "line": "137",
+      "severity": "non-blocking",
+      "text": "non-blocking: the raw_mT assertion compares score_sample's raw_mT against measure.rmse(1e3 * air, 1e3 * measured) over the same two arrays the call under test uses, so both sides move with the code. It stays true whichever way score_sample delegates and cannot redden on the regression it appears to guard; an independently computed literal (or a differently derived RMSE) would make it a guard."
+    },
+    {
+      "file": "scripts/west_measurement_validation/test_residual_history.py",
+      "line": "12",
+      "severity": "non-blocking",
+      "text": "non-blocking: the module docstring says a regenerated receipt that moves the numbers the fragment quotes fails here, but test_the_committed_contract_record_holds reads only the committed residual-history-contract.json. Regenerating the receipt leaves that JSON untouched, so the test stays green; the claim should be revised to say it pins the committed contract record, or the test should compare the contract against the receipt when the receipt is present."
+    },
+    {
+      "file": "scripts/west_measurement_validation/residual-history-contract.json",
+      "line": "2",
+      "severity": "non-blocking",
+      "text": "non-blocking: the committed contract record's revision field is 21640005, the run base, copied from a receipt whose job started before the first commit. A reader of this committed artefact is therefore told the numbers were produced at a revision where residual_history.py does not exist; the manifest explains the cause, but the record itself should carry the head revision (or both)."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "scripts/west_measurement_validation/residual_figure.py:49, scripts/west_measurement_validation/residual_figure.py:50",
+    "diff": "read bd88ac331..f61c7086f commit by commit: 8b829ceda replaces the local rmse/affine with measure.rmse/measure.affine using the same argument order and least-squares design, and f61c7086f adds test_residual_history.py (10 tests), residual-history-contract.json (407 lines) and 12 lines of fragment; all inside the declared scope.",
+    "done_when": "node.json's done_when asks for per-probe coefficients with uncertainties, a summary naming the carrying term, and air and limb-corrected iron RMS at every near-zero-dI/dt sample; residual-history-contract.json carries the first two and test_residual_history.py:157-184 asserts them, while the iron RMS remains at the single quiet pick 28.117501 s (residual_history.py:520-524), unchanged by this repair.",
+    "goal": "node.json records goal null; the run's goal is to follow the WEST 57410 air-core residual through the pulse and separate offset, drift, eddy and structure, and the repair leaves the measurement intact (scripts/west_measurement_validation/residual_history.py:1-39) while delivering the two folded repairs, the shared-helper delegation and the committed guard.",
+    "manifest": "read the reviewed manifest.md: status complete, six commits, the focused gate (19 passed, EXIT=0, receipts/focused-gate.log), both suite arms (5 passed each, receipts/baseline-suite.log and receipts/after-suite.log) and the repair negative control (guard commit reverted: no tests ran, EXIT=4; shared-helper commit reverted: 1 failed, EXIT=1).",
+    "write_paths": "node.json records write_paths null; the dispatched paths are scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-residual-time-history.html and docs/figures/iron-core-magnetisation/icm-west-residual-time-history, and all four paths in bd88ac331..f61c7086f are inside them."
+  },
+  "justifications": {
+    "durability": "test_residual_history.py:44-119 exercises the decomposition on targets with known answers (a pure structure target, a pure derivative target, a pure offset-plus-drift target) and would redden if anchored/sequence regressed, but the run's negative control reverts only the guard and refactor commits, not the decomposition arithmetic, and test_residual_history.py:137 is not independent of the helper it checks.",
+    "evidence": "the focused gate records 19 passed EXIT=0 at receipts/focused-gate.log and I re-ran test_residual_history.py from an extraction of f61c7086f (10 passed, EXIT=0), but the contract test reads only the committed JSON (test_residual_history.py:158), so the gate does not reach the receipt it claims to pin.",
+    "fit": "residual_history.py calls the owners measure.affine and measure.rmse (residual_history.py:371, 375, 436) matching the directory's idiom, and both reviewed files are ruff-clean with descriptive test names.",
+    "goal_fidelity": "the folded durability and reuse repairs are delivered in f61c7086f and 8b829ceda, but the done_when's quiet clause is still met at one sample only (scripts/west_measurement_validation/residual_history.py:520-524), as the prior review recorded and this repair did not touch.",
+    "reuse": "8b829ceda removes the forked rmse and affine and delegates to scripts/west_measurement_validation/measure.py:137 and :290, which own that calibration rule; no other capability is re-implemented by the change.",
+    "scope_discipline": "every path in bd88ac331..f61c7086f (fragment, residual-history-contract.json, residual_history.py, test_residual_history.py) is inside the three declared write paths."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: node.json records goal null; the run's goal is to follow the WEST 57410 air-core residual through the pulse and separate offset, drift, eddy and structure, and the repair leaves the measurement intact (residual_history.py:1-39) while delivering the two folded repairs, the shared-helper delegation and the committed guard.\nVERDICT done_when: node.json's done_when asks for per-probe coefficients with uncertainties, a summary naming the carrying term, and air and limb-corrected iron RMS at every near-zero-dI/dt sample; residual-history-contract.json carries the first two and test_residual_history.py:157-184 asserts them, while the iron RMS remains at the single quiet pick 28.117501 s (residual_history.py:520-524), unchanged by this repair.\nVERDICT write_paths: node.json records write_paths null; the dispatched paths are scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-residual-time-history.html and docs/figures/iron-core-magnetisation/icm-west-residual-time-history, and all four paths in bd88ac331..f61c7086f are inside them.\nVERDICT manifest: read the reviewed manifest.md: status complete, six commits, the focused gate (19 passed, EXIT=0, receipts/focused-gate.log), both suite arms (5 passed each, receipts/baseline-suite.log and receipts/after-suite.log) and the repair negative control (guard commit reverted: no tests ran, EXIT=4; shared-helper commit reverted: 1 failed, EXIT=1).\nVERDICT diff: read bd88ac331..f61c7086f commit by commit: 8b829ceda replaces the local rmse/affine with measure.rmse/measure.affine using the same argument order and least-squares design, and f61c7086f adds test_residual_history.py (10 tests), residual_history-contract.json (407 lines) and 12 lines of fragment; all inside the declared scope.\nCALL_SITES: scripts/west_measurement_validation/residual_figure.py:49, scripts/west_measurement_validation/residual_figure.py:50\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: the folded durability and reuse repairs are delivered in f61c7086f and 8b829ceda, but the done_when's quiet clause is still met at one sample only (residual_history.py:520-524), as the prior review recorded and this repair did not touch.\nSCORE evidence: 17\nJUSTIFICATION evidence: the focused gate records 19 passed EXIT=0 at receipts/focused-gate.log and I re-ran test_residual_history.py from an extraction of f61c7086f (10 passed, EXIT=0), but the contract test reads only the committed JSON (test_residual_history.py:158), so the gate does not reach the receipt it claims to pin.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every path in bd88ac331..f61c7086f (fragment, residual-history-contract.json, residual_history.py, test_residual_history.py) is inside the three declared write paths.\nSCORE durability: 17\nJUSTIFICATION durability: test_residual_history.py:44-119 exercises the decomposition on targets with known answers and would redden if anchored/sequence regressed, but the negative control reverts only the guard and refactor commits, not the decomposition arithmetic, and test_residual_history.py:137 is not independent of the helper it checks.\nSCORE fit: 19\nJUSTIFICATION fit: residual_history.py calls the owners measure.affine and measure.rmse (residual_history.py:371, 375, 436) matching the directory's idiom, and both reviewed files are ruff-clean with descriptive test names.\nSCORE reuse: 20\nJUSTIFICATION reuse: 8b829ceda removes the forked rmse and affine and delegates to measure.py:137 and :290, which own that calibration rule; no other capability is re-implemented by the change.\nFINDING scripts/west_measurement_validation/test_residual_history.py:137 non-blocking: the raw_mT assertion compares score_sample's output against measure.rmse over the same two arrays, so both sides move with the code and it cannot redden on the regression it appears to guard.\nFINDING scripts/west_measurement_validation/test_residual_history.py:12 non-blocking: the docstring says a regenerated receipt that moves the numbers fails here, but the test reads only the committed residual-history-contract.json; a regenerated receipt leaves that JSON untouched and the test green.\nFINDING scripts/west_measurement_validation/residual-history-contract.json:2 non-blocking: the committed record's revision is 21640005, the run base copied from a receipt whose job started before the first commit, so the artefact names a revision at which residual_history.py does not exist.\n",
+  "review_run_id": "r-20261202T145057669697-review-of-icm-west-residual-time-history-f61c7086f71b",
+  "reviewed_base_sha": "21640005cb2d72854f44e498d71b8f1cc3ef3c26",
+  "reviewed_head_sha": "f61c7086f71b15023eaa11574c30bf7b457b4afd",
+  "reviewed_run_id": "r-20261202T113935736903-icm-west-residual-time-history",
+  "scores": {
+    "durability": 17,
+    "evidence": 17,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T15:59:00+00:00",
+  "total": 111
+}

@@ -225,10 +225,10 @@ def probe_history():
     The archive carries 15 424 ``magnetics`` samples from 1.84 s, so it holds
     the pre-pulse window and the current ramp that the curated slice's 48
     samples begin too late to show.  Its probe positions are identical to the
-    curated pulse's (zero distance for every one of the 110 channels), but its
-    DD 3.42.0 ``poloidal_angle`` follows the opposite rotation convention, so
-    the signals are returned in the curated poloidal order and must be
-    projected with the curated angles.
+    curated pulse's (zero distance for every one of the 110 channels), and its
+    DD 3.42.0 ``poloidal_angle`` reproduces the curated projection on those
+    positions to numerical precision, so the signals are returned in the
+    curated poloidal order and are projected with the curated angles.
 
     A probe whose archived position matches no curated probe raises, rather
     than being dropped: an unmatched channel would silently score 54 probes.

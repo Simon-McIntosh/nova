@@ -27,10 +27,12 @@
   supplies the <code>magnetics</code> history, 15 424 samples from 1.836541 to
   70.760569 s, and the <code>pf_active</code> history, 14 586 samples from
   28.064229 to 42.999852 s. The archived probe positions match the curated ones
-  at zero distance for all 55 channels, and the archived
-  <code>poloidal_angle</code> follows the opposite rotation, so the archived
-  signals are projected with the curated angles. Both IDSs report
-  <code>homogeneous_time = 1</code>.</p>
+  at zero distance for all 55 channels, and projecting the modelled field with
+  the archived DD 3.42.0 <code>poloidal_angle</code> instead of the curated
+  angles gives the same 55 values to numerical precision (largest difference
+  below <code>1e-4 mT</code> on a 26.4 mT projection), so the angle
+  convention is not a free choice in this measurement and cannot carry the
+  result. Both IDSs report <code>homogeneous_time = 1</code>.</p>
 
 <h4>The residual against time</h4>
 <p>The air-core model is evaluated at the 55 probes at every archived
@@ -284,14 +286,28 @@
   <code>python -m scripts.west_measurement_validation.residual_history</code>
   and
   <code>python -m scripts.west_measurement_validation.residual_figure</code>.</p>
+<p><strong>The control.</strong> Destroying the time alignment of the current
+  block tests whether the decomposition can distinguish the terms at all. With
+  the 11 current waveforms rolled by half the window, the eddy share rises from
+  <code>0.0008</code> to <code>0.2677</code> (median over the 55 probes); with
+  the window time-reversed it rises to <code>0.2234</code>. The eddy term is
+  therefore sensitive to a misalignment of this size, and its measured
+  <code>0.0008</code> is a statement the alignment supports. The structure
+  share moves far less, from <code>0.9987</code> to <code>0.69</code> and
+  <code>0.75</code>, because the 11 coil waveforms are themselves strongly
+  correlated over a 3.9 s window: any smooth ramp resembles the residual's
+  smooth shape. So the bulk attribution is robust as a statement about a
+  smooth ramp and not as a statement about these particular currents, which is
+  exactly the limit already recorded below. The control's log is
+  <code>control2.log</code> in the run's <code>receipts/</code> directory.</p>
 <p>The evidence root this node was briefed to write to,
   <code>~/.cache/nova-icm-west-history</code>, is mounted read-only inside the
   worker's write fence, as is <code>/work</code>, so the receipt was written
-  under the node's scratch tree and is reproduced by the command above. Two
-  receipts were written: <code>.scratch/history/residual-history.json</code>,
-  which carries every number above including the 40 mm quiet arm, and
-  <code>.scratch/history-coarse/residual-history.json</code>, the 80 mm arm.
-  Their <code>revision</code> field reads the base commit
+  under the node's scratch tree and is reproduced by the command above. The
+  records are retained in the node's run directory <code>receipts/</code>:
+  <code>residual-history-40mm.json</code>, which carries every number above
+  including the 40 mm quiet arm, and <code>residual-history-80mm.json</code>,
+  the 80 mm arm. Their <code>revision</code> field reads the base commit
   <code>21640005</code> because both jobs started from the worktree before it
   was committed. No path under <code>/work</code> was written or removed.</p>
 </section>

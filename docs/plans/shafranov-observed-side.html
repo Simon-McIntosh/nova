@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
 <meta name="plan-north-star" content="ns-accurate-millisecond-gs">
-<meta name="plan-version" content="34">
+<meta name="plan-version" content="35">
 <meta name="plan-modified" content="2026-12-02">
 <meta name="plan-blocks" content="">
 <meta name="plan-standalone" content="The plan it unblocked, constraint-augmented-newton-krylov, is superseded; no open plan waits on the Shafranov observed side and it waits on none.">
@@ -199,6 +199,12 @@
 <div class="r-comment" data-section="s2" data-id="c-close-s2" data-who="reckon-build" data-when="2026-11-23T06:51:40.924628+00:00">
     <div class="r-comment-body"><p>Landed r-20261122T135237120281-sos-grid-route-current-rule on the measured suite pair; <a href="/nova/evidence/archive/shafranov-observed-side-landed.html#sos-grid-route-current-rule">evidence</a></p></div>
 </div>
+<div class="r-comment" data-section="s3" data-id="c-run-r-20261202T031802509726-review-of-sos-observed-contour-integral-1990ff8e887d-figure" data-who="reckon-build" data-when="2026-12-02T03:30:05.517Z">
+    <div class="r-comment-body"><p>Figure review of r-20261202T015636406324-sos-observed-contour-integral at head 1990ff8e: one parsed figure record with all six rubric items passing and one non-blocking finding, written to both declared write paths and verified with `crew check --review` (ok:true, findings []). The state panels' flux contours render around #d5-#e2 (about 1.4-1.6:1 on white) from contour_linewidth 0.35 pt at nova/media/ink.py:50-51, below the repository's 3:1 data-grey rule; visible at native size, so it does not hold the node.</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-run-r-20261202T031705191041-review-of-sos-observed-contour-integral-1990ff8e887d" data-who="reckon-build" data-when="2026-12-02T03:31:24.183Z">
+    <div class="r-comment-body"><p>Reviewed 1990ff8e against c516e8dcb: the goal is met (observed side is the diagnostics contour functional, analytic gap 8.29e-8 against 1e-5, receipt and seven figures regenerated), but two blocking scope defects stand — ForwardProfile._lcfs_polyline is changed for all labeller consumers (nova/equilibrium/forward.py:1548) and a shared media save helper was added outside the declared paths (nova/media/ink.py:192).</p></div>
+</div>
 <div class="r-comment" data-section="s4" data-id="c-s4-mast-solved-state-ruling" data-who="reckon-build" data-when="2026-11-23T05:40:00Z">
     <div class="r-comment-body"><p><strong>Lead ruling 2026-11-22.</strong> MAST carries no usable calibrated diamagnetic loop, so it falls to the toroidal-volume-term decision's 'elsewhere' branch: on MAST rows Z comes from the solved state, with provenance <code>solved-state</code>. The evidence: a 200-shot census of the MAST level1 store found the EFIT diamagnetic channel all zeros or NaN and never rated usable, and the raw <code>xma</code> loop signals uncalibrated amplifier outputs on a ±10 V rail with no loop area, turns or integrator gain published. The reader now stores calibrated loops with verified sign and source (run <code>sos-diamagnetic-source</code>, demonstrated on WEST 57410), so a machine that publishes a calibrated loop takes Z from it. Done-when (2) is therefore met by the census, not by a MAST reproduction.</p></div>
 </div>
@@ -210,9 +216,6 @@
 </div>
 <div class="r-comment" data-section="s4" data-id="c-run-r-20261122T135238314086-sos-diamagnetic-source" data-who="reckon-build" data-when="2026-11-23T14:11:08Z">
     <div class="r-comment-body"><p>The magnetics reader publishes a diamagnetic loop with its archive path, weber units, COCOS convention and applied calibration on the toroidal volume term row, verifies each stored channel b0_like sense against the toroidal field and refuses a reversed one; the MAST level1 store carries the loop raw signals with no calibration to weber and its archived EFIT constraint value is zero or absent, so no MAST row is written and no solved-state value is substituted.</p></div>
-</div>
-<div class="r-comment" data-section="s3" data-id="c-run-r-20261202T031802509726-review-of-sos-observed-contour-integral-1990ff8e887d-figure" data-who="reckon-build" data-when="2026-12-02T03:30:05.517Z">
-    <div class="r-comment-body"><p>Figure review of r-20261202T015636406324-sos-observed-contour-integral at head 1990ff8e: one parsed figure record with all six rubric items passing and one non-blocking finding, written to both declared write paths and verified with `crew check --review` (ok:true, findings []). The state panels&#x27; flux contours render around #d5-#e2 (about 1.4-1.6:1 on white) from contour_linewidth 0.35 pt at nova/media/ink.py:50-51, below the repository&#x27;s 3:1 data-grey rule; visible at native size, so it does not hold the node.</p></div>
 </div>
 </section>
 </main>

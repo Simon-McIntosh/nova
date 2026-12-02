@@ -1,0 +1,56 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T03:31:24.183Z",
+  "dispatched_at": "2026-12-02T03:18:51Z",
+  "findings": [
+    {
+      "file": "nova/equilibrium/forward.py",
+      "line": 1548,
+      "severity": "blocking",
+      "summary": "ForwardProfile._lcfs_polyline is used by _labelled_flux (forward.py:1649) and every labeller/steering consumer (nova/equilibrium/batched_labeller.py:700, forward.py:1842), but the diff changes it for all callers: 2001 angles at 512 rays replace LCFS_ANGLES[:capacity], and a single missing ray now refuses the whole contour (vertex count 0) where the base packed the rays it found. This alters a consumer contract the node does not own; shafranov_observation should have its own boundary request and the shared function should stay at base."
+    },
+    {
+      "file": "nova/media/ink.py",
+      "line": 192,
+      "severity": "blocking",
+      "summary": "A new shared media API save_figure was added outside the declared write paths and is called only by this node's benchmark receipt driver (benchmarks/shafranov_contour_receipt.py:29). The coordinator's scope audit asked that shared ink changes be dropped and figure drawing checks stay in the benchmark; the reviewed head still carries the shared API."
+    },
+    {
+      "file": "docs/figures/shafranov-observed-side/sos-observed-contour-integral/receipt.json",
+      "line": 15,
+      "severity": "non-blocking",
+      "summary": "toroidal_term_ruling states 'MAST has no usable calibrated diamagnetic loop; use solved-state', but the receipt records no evidence for that refusal (no channel read, no calibration, no reason per plan section 4), while the plan records that MAST does carry a diamagnetic loop. The provenance is named as section 4 requires, but the reason it is the solved-state fallback is asserted, not shown."
+    },
+    {
+      "file": "tests/test_shafranov_observed_contour.py",
+      "line": 195,
+      "severity": "non-blocking",
+      "summary": "np.testing.assert_allclose(external, baseline) is not independent of the value under test: the fixture engineered the solved-state Z to equal row.toroidal_field_integral, so the assertion holds even if the payload were ignored entirely (both sides would then be the solved-state value). The adjacent dropped-payload assertion at line 198 is what actually shows the payload reaches the functional."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T015636406324-sos-observed-contour-integral/scope_head-1796181896497679301.log",
+      "line": 8,
+      "severity": "non-blocking",
+      "summary": "The consumer-test audit logs for the out-of-scope edits (scope_baseline and scope_head) contain only the harness header, tree and command lines: no pytest summary and no EXIT line, so the covering tests for forward_operator.py, stencil_mesh.py, diagnostics.py and ink.py are named but their results are not recorded anywhere in the manifest."
+    }
+  ],
+  "project": "nova",
+  "raw_text": "VERDICT goal: The goal is that the constraint's observed side becomes the diagnostics-owned contour integral of beta_p+l_i/2 on the solved boundary; nova/equilibrium/constraint.py:1787 now returns profile.shafranov_observation(...) and the inline large-aspect-ratio inverse is gone (no jnp.log(8R/a) remains in the file).\nVERDICT done_when: The accuracy measure is asserted at tests/test_shafranov_observed_contour.py:165 against the certificate's exact-field route (abs=1e-5), and the manifest records 1.51063705478 versus 1.5106369718687442 (gap 8.29e-8) with the 0.27485 volume-definition offset reported beside it; the receipt carries four finite rows and two explicit refusals.\nVERDICT write_paths: The declared paths are nova/equilibrium/constraint.py, tests/test_shafranov_observed_contour.py, the evidence fragment and the figure directory; the diff additionally changes nova/equilibrium/forward.py, diagnostics.py, forward_operator.py, stencil_mesh.py, nova/media/ink.py, four benchmarks and two existing tests.\nVERDICT manifest: Read in full; it records the baseline arm (25 passed, EXIT=0) and after arm (35 passed, EXIT=0), the negative control (1 failed, EXIT=1, observed -1.7174871646926833 versus 1.5106369718687442), the receipt, the seven figures and a negative_control_log path.\nVERDICT diff: Read commit by commit over c516e8dcb..1990ff8e (11 commits); it wires the constraint to the diagnostics functional, adds traced boundary and field readers, the receipt driver, the six-row receipt and seven SVGs, and also changes the shared ForwardProfile._lcfs_polyline (forward.py:1548) that _labelled_flux consumes.\nCALL_SITES: nova/equilibrium/constraint.py:1787, nova/equilibrium/forward.py:1161, nova/equilibrium/forward.py:1649, nova/equilibrium/forward.py:1842, nova/equilibrium/batched_labeller.py:700, nova/equilibrium/forward_operator.py:4091, benchmarks/shafranov_contour_receipt.py:177, benchmarks/shafranov_combination_discriminator.py:540\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: nova/equilibrium/constraint.py:1787 delegates to nova/equilibrium/forward.py:1161 and the inline inverse was deleted rather than moved, so the formula has one owner in nova/equilibrium/diagnostics.py.\nSCORE evidence: 14\nJUSTIFICATION evidence: The gate at tests/test_shafranov_observed_contour.py:165 asserts the done_when's 1e-5 bound and both arm logs end in EXIT=0 with the recorded summaries, but the consumer-test audit logs (scope_head-...log:8) carry no results.\nSCORE scope_discipline: 7\nJUSTIFICATION scope_discipline: nova/equilibrium/forward.py:1548 changes _lcfs_polyline for every _labelled_flux consumer and nova/media/ink.py:192 adds a shared media API, both outside the declared write paths and not needed by the observation itself.\nSCORE durability: 17\nJUSTIFICATION durability: Restoring the inline identity makes tests/test_shafranov_observed_contour.py:165 fail (-1.7174871646926833 versus 1.5106369718687442) as the recorded negative control shows, and the packed-count and boundary-refusal guards fail if their changed paths regress.\nSCORE fit: 13\nJUSTIFICATION fit: The module and test style match the surrounding code and ruff is clean, but nova/equilibrium/forward.py:1548 silently changes a shared method's contract and nova/media/ink.py:192 places a benchmark-only helper in the shared style module.\nSCORE reuse: 14\nJUSTIFICATION reuse: The Shafranov formula reuses the diagnostics owner (nova/equilibrium/diagnostics.py) and sample_shared_field reuses StencilMesh's ring fits, but ink.py:192 for a save-with-checks duplicates the save capability already held locally at benchmarks/constraint_centroid_receipt.py:364 rather than extending an owner.\nFINDING nova/equilibrium/forward.py:1548 blocking: ForwardProfile._lcfs_polyline is changed for every caller; it feeds _labelled_flux (forward.py:1649) and the batched labeller (nova/equilibrium/batched_labeller.py:700), so the 2001-angle/512-ray request and whole-contour refusal alter a consumer contract the node does not own instead of confining the complete-boundary read to shafranov_observation.\nFINDING nova/media/ink.py:192 blocking: save_figure is a new shared media API outside the declared write paths, called only by benchmarks/shafranov_contour_receipt.py:29; the coordinator's scope audit asked for figure checks to stay in the benchmark and the reviewed head still carries the shared change.\nFINDING docs/figures/shafranov-observed-side/sos-observed-contour-integral/receipt.json:15 non-blocking: toroidal_term_ruling asserts 'MAST has no usable calibrated diamagnetic loop' without recording the channel read or calibration that would show it, although the plan states MAST carries a diamagnetic loop.\nFINDING tests/test_shafranov_observed_contour.py:195 non-blocking: assert_allclose(external, baseline) compares the payload path against a baseline the fixture engineered to the same value, so it stays true if the payload is ignored; only the dropped-payload assertion at line 198 shows the payload is used.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T015636406324-sos-observed-contour-integral/scope_head-1796181896497679301.log:8 non-blocking: the out-of-scope consumer-test audit logs contain no pytest summary and no EXIT line, so the covering tests are named but their results are unrecorded.",
+  "review_run_id": "r-20261202T031705191041-review-of-sos-observed-contour-integral-1990ff8e887d",
+  "reviewed_base_sha": "c516e8dcba5af837730309ef590905f6ab8a4b59",
+  "reviewed_head_sha": "1990ff8e887df9234893a8a05e88b34406a4a8dd",
+  "reviewed_run_id": "r-20261202T015636406324-sos-observed-contour-integral",
+  "scores": {
+    "durability": 17,
+    "evidence": 14,
+    "fit": 13,
+    "goal_fidelity": 16,
+    "reuse": 14,
+    "scope_discipline": 7
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T03:33:07.673590+00:00",
+  "total": 81
+}

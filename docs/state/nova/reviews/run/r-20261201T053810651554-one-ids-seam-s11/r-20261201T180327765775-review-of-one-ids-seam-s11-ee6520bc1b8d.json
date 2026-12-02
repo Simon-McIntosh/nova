@@ -14,6 +14,15 @@
   "delta_note": "Delta review of the commits this run gained since it was reviewed at f2b80879ac8b: 1454d08d1 (the occurrence marker, the tmp_path control capture and the all-46 comparison), a709f1d63 and ee6520bc1 (the evidence fragment). The run's own base is 55e4ea7f5c6e1248d87b98629aee60ff1fa57f80; its 55e4ea7f..f2b80879a diff was reviewed in review-records/r-20261201T053810651554-one-ids-seam-s11.at-f2b80879ac8bdbbd77b6dbce73f9a786e31b0c8e.json.",
   "delta_review": true,
   "dispatched_at": "2026-12-01T18:05:18Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-02T01:03:41.788817+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261201T053810651554-one-ids-seam-s11",
+      "section": "\u00a711"
+    }
+  },
   "findings": [
     {
       "file": "tests/test_machine_quantities.py",

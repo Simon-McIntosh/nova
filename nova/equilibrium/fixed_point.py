@@ -3141,6 +3141,55 @@ def picard(
     return solve(_solver_state(initial, precision), *map_arguments, *callback_arguments)
 
 
+def anderson_step(
+    state,
+    residual,
+    difference_state,
+    difference_residual,
+    *,
+    relaxation: float = 0.5,
+    ridge: float = 1.0e-10,
+    ridge_depth: int | None = None,
+    step_cap: float = 2.0,
+    step_floor: float = 0.0,
+):
+    """Mix one step with a bounded extrapolation from residual differences.
+
+    ``step_floor`` is an absolute allowance in state units. A cap proportional
+    only to the residual forces a near-marginal mode to take tiny steps even
+    when its secants resolve the fixed point. The allowance lets those secants
+    extrapolate within a fixed trust region, without widening the transient's
+    relative cap. NumPy callers stay on the host; traced callers use JAX.
+    """
+    xp = np if isinstance(state, np.ndarray) else jnp
+    relaxed = state + relaxation * residual
+    depth = difference_residual.shape[1]
+    if depth == 0:
+        return relaxed
+    gram = difference_residual.T @ difference_residual
+    scale = depth if ridge_depth is None else ridge_depth
+    gram = gram + ridge * (xp.trace(gram) / scale + 1.0e-30) * xp.eye(
+        depth, dtype=gram.dtype
+    )
+    try:
+        mixing = xp.linalg.solve(gram, difference_residual.T @ residual)
+    except np.linalg.LinAlgError:
+        return relaxed
+    mixed = relaxed - (difference_state + relaxation * difference_residual) @ mixing
+    step = mixed - state
+    moved = xp.max(xp.abs(step))
+    allowed = xp.maximum(
+        step_floor,
+        step_cap * xp.maximum(xp.max(xp.abs(relaxed - state)), 1.0e-300),
+    )
+    mixed = xp.where(
+        moved > allowed,
+        state + step * (allowed / xp.maximum(moved, 1.0e-300)),
+        mixed,
+    )
+    return xp.where(xp.all(xp.isfinite(mixed)), mixed, relaxed)
+
+
 def anderson(
     map_fn: Callable[[jax.Array], jax.Array],
     initial: jax.Array,
@@ -3150,6 +3199,7 @@ def anderson(
     depth: int = 3,
     warmup: int = 6,
     step_cap: float = 2.0,
+    step_floor: float = 0.0,
     ridge: float = 1.0e-10,
     shadow_mask_fn: Callable[[jax.Array], jax.Array] | None = None,
     promoted_shadow_mask_fn: Callable[[jax.Array, jax.Array], jax.Array] | None = None,
@@ -3170,7 +3220,8 @@ def anderson(
     ``warmup`` evaluations past the transient; the history restarts when the
     residual norm grows; the accepted move is capped at ``step_cap`` × the
     plain relaxed step; and a non-finite candidate falls back to the relaxed
-    step.  The ridge is relative to the mean diagonal of ΔFᵀΔF.
+    step, with an optional absolute ``step_floor`` allowance in state units.
+    The ridge is relative to the mean diagonal of ΔFᵀΔF.
     """
     map_fn = _bind_traced_map_arguments(map_fn, map_arguments)
     shadowed_map_fn = _bind_traced_map_arguments(shadowed_map_fn, map_arguments)
@@ -3229,21 +3280,15 @@ def anderson(
         dx = jnp.where(have_history, update(dx, state - x_prev, column, axis=1), dx)
         df = jnp.where(have_history, update(df, f - f_prev, column, axis=1), df)
 
-        gram = df.T @ df
-        gram = gram + ridge * (jnp.trace(gram) / depth + 1.0e-30) * jnp.eye(
-            depth, dtype=gram.dtype
-        )
-        gamma = jnp.linalg.solve(gram, df.T @ f)
-        mixed = state + relaxation * f - (dx + relaxation * df) @ gamma
-
-        # step cap: never move more than step_cap x the plain relaxed step —
-        # the move is RESCALED to the cap (not rejected), bounding any single
-        # wild step through the early transient without forfeiting the mix
-        step = mixed - state
-        step_norm = jnp.max(jnp.abs(step))
-        allowed = step_cap * jnp.maximum(jnp.max(jnp.abs(relaxed - state)), 1.0e-300)
-        mixed = jnp.where(
-            step_norm > allowed, state + step * (allowed / step_norm), mixed
+        mixed = anderson_step(
+            state,
+            f,
+            dx,
+            df,
+            relaxation=relaxation,
+            ridge=ridge,
+            step_cap=step_cap,
+            step_floor=step_floor,
         )
         accept = (index >= warmup) & ~grew & jnp.all(jnp.isfinite(mixed))
         state_next = jnp.where(accept, mixed, relaxed)

@@ -801,6 +801,7 @@ def main():
         source["turn_differences"] for source in sources["coils"].values()
     )
     array_fit = record["block_fits"]["all probes"]
+    array_shift_mm = float(np.hypot(array_fit["shift_r_mm"], array_fit["shift_z_mm"]))
     divertor_fit = record["coil_loading"]["displacement"]["divertor (8)"]
     probe_geometry_ruled_out = summary["probes_within_plausible_shift"] < len(rows) / 2
     divertor_geometry_ruled_out = (
@@ -809,7 +810,7 @@ def main():
         and divertor_fit["shift_mm"] > PLAUSIBLE_SHIFT_MM
     )
     correction_found = (
-        array_fit["shift_mm"] <= PLAUSIBLE_SHIFT_MM
+        array_shift_mm <= PLAUSIBLE_SHIFT_MM
         and abs(array_fit["rotation_deg"]) <= PLAUSIBLE_ROTATION_DEG
     )
     record["conclusion"] = dict(
@@ -841,7 +842,7 @@ def main():
             source_probe_rotation_deg=float(source_probe_rotation_deg),
             source_coil_shift_mm=float(source_coil_shift_mm),
             source_turn_difference=int(source_turn_difference),
-            array_shift_mm=float(array_fit["shift_mm"]),
+            array_shift_mm=array_shift_mm,
             array_rotation_deg=float(array_fit["rotation_deg"]),
             divertor_shift_mm=float(divertor_fit["shift_mm"]),
             probes_within_plausible_shift=summary["probes_within_plausible_shift"],

@@ -44,7 +44,7 @@ import numpy as np
 
 from nova.biot.greens import greens_bz_br, greens_psi
 from nova.jax.config import configure_dtypes
-from scripts.west_measurement_validation import inputs
+from scripts.west_measurement_validation import inputs, measure
 
 configure_dtypes()
 
@@ -92,40 +92,24 @@ def relative(value):
     return text[len(prefix) :] if text.startswith(prefix) else text
 
 
-def save(path, record):
-    """Persist a completed stage before the next one starts."""
-    temporary = path.with_suffix(".pending")
-    temporary.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
-    temporary.replace(path)
-
-
 def poloidal_probes(diagnostics):
     return [probe for probe in diagnostics["probes"] if not probe["toroidal"]]
-
-
-def points_of(probes):
-    return np.array([[probe["radius"], probe["height"]] for probe in probes])
 
 
 def angles_of(probes):
     return np.array([probe["angle"] for probe in probes])
 
 
-def project(vector, angles):
-    return vector[:, 0] * np.cos(angles) + vector[:, 1] * np.sin(angles)
-
-
 def tangential(probes, filaments):
     """Return the field a counter-clockwise rotation swings through the normal."""
     angles = angles_of(probes)
-    vector = inputs.evaluate(points_of(probes), filaments)
+    vector = inputs.evaluate(measure.probe_points({"probes": probes}), filaments)
     return -vector[:, 0] * np.sin(angles) + vector[:, 1] * np.cos(angles)
 
 
 def perturbation(probes, filaments):
     """Return dB_n/dR, dB_n/dZ and dB_n/dtheta at the probes."""
-    points = points_of(probes)
-    angles = angles_of(probes)
+    points = measure.probe_points({"probes": probes})
     step = 1e-3
     gradients = []
     for axis in (0, 1):
@@ -133,9 +117,9 @@ def perturbation(probes, filaments):
         minus = points.copy()
         plus[:, axis] += step
         minus[:, axis] -= step
-        difference = project(inputs.evaluate(plus, filaments), angles) - project(
-            inputs.evaluate(minus, filaments), angles
-        )
+        difference = measure.project(
+            inputs.evaluate(plus, filaments), {"probes": probes}
+        ) - measure.project(inputs.evaluate(minus, filaments), {"probes": probes})
         gradients.append(difference / (2 * step))
     return np.column_stack([gradients[0], gradients[1], tangential(probes, filaments)])
 
@@ -206,11 +190,12 @@ def group_masks(census):
 def coil_loading(probes, rows, filaments, census):
     """Return each group's field at the probes and the divertor displacement
     that would close the residual of the probes near it."""
-    points = points_of(probes)
-    angles = angles_of(probes)
+    points = measure.probe_points({"probes": probes})
 
     def projected(radius, height, amps):
-        return project(inputs.evaluate(points, (radius, height, amps)), angles)
+        return measure.project(
+            inputs.evaluate(points, (radius, height, amps)), {"probes": probes}
+        )
 
     contributions = {}
     for label, mask in group_masks(census).items():
@@ -609,8 +594,25 @@ def eddy_field(probes, filaments, census, rates):
             mutual_coils[row, column] = float(np.sum(greens[mask]) * share)
 
     symmetric = float(np.max(np.abs(mutual_plates - mutual_plates.T)))
-    points = points_of(probes)
-    angles = angles_of(probes)
+    # The symmetry residual says the matrix is symmetric, not that the plates are
+    # uncoupled: record the off-diagonal terms themselves, as mutual inductance
+    # and as the coupling coefficient k = M / sqrt(L1 L2).
+    coupling = [
+        dict(
+            first=loops[row][0],
+            second=loops[column][0],
+            mutual_uH=float(mutual_plates[row, column] * 1e6),
+            self_first_uH=float(inductance[row] * 1e6),
+            self_second_uH=float(inductance[column] * 1e6),
+            coupling_coefficient=float(
+                mutual_plates[row, column]
+                / np.sqrt(inductance[row] * inductance[column])
+            ),
+        )
+        for row in range(len(loops))
+        for column in range(row + 1, len(loops))
+    ]
+    points = measure.probe_points({"probes": probes})
     eddy = {}
     for tau in EDDY_TIME_CONSTANTS_S:
         induced = -np.linalg.solve(mutual_plates, mutual_coils @ rate_vector * tau)
@@ -620,7 +622,7 @@ def eddy_field(probes, filaments, census, rates):
             bz_row, br_row = greens_bz_br(points[:, 0], points[:, 1], r, z)
             br = br + br_row * induced[row]
             bz = bz + bz_row * induced[row]
-        scalar = br * np.cos(angles) + bz * np.sin(angles)
+        scalar = measure.project(np.column_stack((br, bz)), {"probes": probes})
         eddy["tau_%d_ms" % (tau * 1e3)] = dict(
             currents_A=[float(value) for value in induced],
             rms_mT=float(np.sqrt(np.mean(scalar**2)) * 1e3),
@@ -629,7 +631,8 @@ def eddy_field(probes, filaments, census, rates):
     return dict(
         loops=[dict(name=name, radius=r, height=z) for name, r, z in loops],
         self_inductance_uH=[float(value * 1e6) for value in inductance],
-        mutual_symmetry_Wb_per_A=symmetric,
+        mutual_inductance_pairs=coupling,
+        mutual_matrix_asymmetry_Wb_per_A=symmetric,
         eddy=eddy,
         assumption=(
             "the passive description carries one point per plate and no section or "
@@ -647,9 +650,13 @@ def summarise(rows):
         [row["distance_to_divertor_m"] <= DIVERTOR_NEIGHBOURHOOD_M for row in rows]
     )
     return dict(
+        quantile_convention="linear interpolation (numpy.percentile default)",
         rms_mT=float(np.sqrt(np.mean(residual**2))),
         maximum_mT=float(np.abs(residual).max()),
+        median_residual_mT=float(np.median(residual)),
+        shift_q25_mm=float(np.percentile(shift, 25)),
         median_shift_mm=float(np.median(shift)),
+        shift_q75_mm=float(np.percentile(shift, 75)),
         p90_shift_mm=float(np.percentile(shift, 90)),
         max_shift_mm=float(shift.max()),
         median_abs_rotation_deg=float(np.median(rotation)),
@@ -694,14 +701,17 @@ def main():
         + " ".join(relative(argument) for argument in sys.argv[1:]),
         phase="reading",
     )
-    save(arguments.output / "receipt.json", record)
+    measure.save(arguments.output / "receipt.json", record)
 
     diagnostics = inputs.diagnostics()
     probes = poloidal_probes(diagnostics)
     filaments = inputs.filaments()
     census = inputs.coil_census()
     measured = np.array([probe["measured"] for probe in probes])
-    model = project(inputs.evaluate(points_of(probes), filaments), angles_of(probes))
+    model = measure.project(
+        inputs.evaluate(measure.probe_points({"probes": probes}), filaments),
+        {"probes": probes},
+    )
     rows = sensitivity(probes, filaments, measured, model)
     for row in rows:
         row["distance_to_divertor_m"] = float(
@@ -717,7 +727,7 @@ def main():
         probes=rows,
         summary=summarise(rows),
     )
-    save(arguments.output / "receipt.json", record)
+    measure.save(arguments.output / "receipt.json", record)
 
     # A block displacement is the fair test of a coherent array misalignment,
     # so every radial band and the whole set are fitted, not just single probes.
@@ -736,11 +746,13 @@ def main():
         "all probes": list(range(len(probes))),
     }
     record["conventions"] = conventions(
-        probes, measured, inputs.evaluate(points_of(probes), filaments)
+        probes,
+        measured,
+        inputs.evaluate(measure.probe_points({"probes": probes}), filaments),
     )
     record["block_fits"] = block_fit(probes, rows, measured, filaments, selections)
     record["coil_loading"] = coil_loading(probes, rows, filaments, census)
-    save(arguments.output / "receipt.json", record)
+    measure.save(arguments.output / "receipt.json", record)
 
     record["geometry_sources"] = geometry_sources()
     rate_record = coil_rates(diagnostics["time_s"])
@@ -753,7 +765,7 @@ def main():
         coils=rates,
         eddy=eddy,
     )
-    save(arguments.output / "receipt.json", record)
+    measure.save(arguments.output / "receipt.json", record)
 
     record["coil_sections"] = {
         coil["name"]: [coil["r"], coil["z"], coil["dr"], coil["dz"], coil["nturn"]]
@@ -761,11 +773,55 @@ def main():
         if "Divertor" in coil["name"]
     }
     summary = record["summary"]
+    # Every ruling below is turned by a measurement: the largest geometry
+    # difference in the sources, the displacement the divertor fit needs, and
+    # the array-wide fit.  All of them are written into the record so a reader
+    # can recompute the booleans instead of taking them on trust.
+    sources = record["geometry_sources"]
+    source_probe_shift_mm = max(
+        max(
+            source["max_radius_difference_mm"],
+            source["max_height_difference_mm"],
+        )
+        for source in sources["probes"].values()
+    )
+    source_probe_rotation_deg = max(
+        source["max_angle_difference_deg"] for source in sources["probes"].values()
+    )
+    source_coil_shift_mm = max(
+        max(
+            source["max_radius_difference_mm"],
+            source["max_height_difference_mm"],
+            source["max_width_difference_mm"],
+            source["max_depth_difference_mm"],
+        )
+        for source in sources["coils"].values()
+    )
+    source_turn_difference = max(
+        source["turn_differences"] for source in sources["coils"].values()
+    )
+    array_fit = record["block_fits"]["all probes"]
+    divertor_fit = record["coil_loading"]["displacement"]["divertor (8)"]
+    probe_geometry_ruled_out = summary["probes_within_plausible_shift"] < len(rows) / 2
+    divertor_geometry_ruled_out = (
+        source_coil_shift_mm == 0.0
+        and source_turn_difference == 0
+        and divertor_fit["shift_mm"] > PLAUSIBLE_SHIFT_MM
+    )
+    correction_found = (
+        array_fit["shift_mm"] <= PLAUSIBLE_SHIFT_MM
+        and abs(array_fit["rotation_deg"]) <= PLAUSIBLE_ROTATION_DEG
+    )
     record["conclusion"] = dict(
-        probe_geometry_ruled_out=summary["probes_within_plausible_shift"]
-        < len(rows) / 2,
-        divertor_coil_geometry_ruled_out=True,
-        remaining_candidate="an unmodelled current: the misfit is not geometry",
+        probe_geometry_ruled_out=probe_geometry_ruled_out,
+        divertor_coil_geometry_ruled_out=divertor_geometry_ruled_out,
+        remaining_candidate=(
+            "probe geometry"
+            if not probe_geometry_ruled_out
+            else "divertor-coil geometry"
+            if not divertor_geometry_ruled_out
+            else "an unmodelled current: the misfit is not geometry"
+        ),
         basis=(
             "the median probe needs a %.1f mm shift and a %.1f degree rotation to "
             "close its residual, and %d of %d probes lie within the plausible "
@@ -779,7 +835,23 @@ def main():
                 record["coil_loading"]["contributions"]["divertor (8)"]["maximum_mT"],
             )
         ),
-        correction_found=False,
+        correction_found=correction_found,
+        inputs=dict(
+            source_probe_shift_mm=float(source_probe_shift_mm),
+            source_probe_rotation_deg=float(source_probe_rotation_deg),
+            source_coil_shift_mm=float(source_coil_shift_mm),
+            source_turn_difference=int(source_turn_difference),
+            array_shift_mm=float(array_fit["shift_mm"]),
+            array_rotation_deg=float(array_fit["rotation_deg"]),
+            divertor_shift_mm=float(divertor_fit["shift_mm"]),
+            probes_within_plausible_shift=summary["probes_within_plausible_shift"],
+            probes_within_plausible_rotation=summary[
+                "probes_within_plausible_rotation"
+            ],
+            plausible_shift_mm=PLAUSIBLE_SHIFT_MM,
+            plausible_rotation_deg=PLAUSIBLE_ROTATION_DEG,
+            probe_count=len(rows),
+        ),
         rescore=(
             "not required: no correction exists to apply, so the air and "
             "limb-corrected iron arms keep the RMS the validation record reports"
@@ -796,17 +868,17 @@ def main():
         ),
     )
     record["runtime_seconds"] = float(perf_counter() - started)
-    save(arguments.output / "receipt.json", record)
+    measure.save(arguments.output / "receipt.json", record)
 
     if arguments.figure is not None:
         from scripts.west_measurement_validation import geometry_figure
 
         geometry_figure.draw(record, arguments.figure)
         record["figure"] = relative(arguments.figure)
-        save(arguments.output / "receipt.json", record)
+        measure.save(arguments.output / "receipt.json", record)
 
     record["phase"] = "complete"
-    save(arguments.output / "receipt.json", record)
+    measure.save(arguments.output / "receipt.json", record)
     print("SUMMARY " + json.dumps(summary), flush=True)
     print("CONVENTION " + json.dumps(record["block_fits"]["all probes"]), flush=True)
     print("DIVERTOR " + json.dumps(record["coil_loading"]["displacement"]), flush=True)

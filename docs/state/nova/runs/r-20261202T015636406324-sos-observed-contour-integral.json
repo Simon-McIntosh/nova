@@ -5312,6 +5312,25 @@
     "reason": "corrective-run:resume",
     "verdict": "exempt"
   },
+  "integrated_gate_check": {
+    "base_verdict": "passed",
+    "exit_status": 0,
+    "failure_ids": [],
+    "finding": null,
+    "gate_command": "PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q tests/test_equilibrium_constraint_protocol.py tests/test_constraint_residual_algebra.py tests/test_shafranov_observed_contour.py",
+    "integrated_revision": "962c066ffb6687f8e8d09716028b2456e55e108b",
+    "integrated_verdict": "passed",
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/archive/runs/r-20261202T015636406324-sos-observed-contour-integral/review-landing/gate-962c066ffb6687f8e8d09716028b2456e55e108b.log",
+    "measure_partition": "all_debug",
+    "ok": true,
+    "ran": true,
+    "reason": "",
+    "replayed_command": "sh -c 'PYTHONPATH=. JAX_PLATFORMS=cpu ./.venv/bin/python -m pytest -p no:cacheprovider -q tests/test_equilibrium_constraint_protocol.py tests/test_constraint_residual_algebra.py tests/test_shafranov_observed_contour.py'",
+    "timed_out": false,
+    "worktree_roots_rewritten": [
+      "/home/ITER/mcintos/Code/nova"
+    ]
+  },
   "lane": "codex",
   "lane_advisory": {
     "backend": "codex",

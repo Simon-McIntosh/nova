@@ -1,0 +1,40 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T04:57:54.529Z",
+  "dispatched_at": "2026-12-02T04:46:05Z",
+  "findings": [
+    {
+      "file": "benchmarks/shafranov_contour_receipt.py",
+      "line": 204,
+      "severity": "non-blocking",
+      "summary": "_contour_health re-implements the boundary construction of ForwardProfile.shafranov_observation (nova/equilibrium/forward.py:1184): the same 2001-angle linspace, n_ray=512, the same 'found & all(isfinite(radii))' completeness rule and the same axis+radii*cos/sin geometry are written twice with no shared helper, so a change to the observation's sampling or refusal rule silently leaves the receipt's health report describing a different contour."
+    },
+    {
+      "file": "tests/test_shafranov_observed_contour.py",
+      "line": 360,
+      "severity": "non-blocking",
+      "summary": "The test pins the shared _lcfs_polyline topology-only request to a zero-vertex result (shape (0,2), count 0, request (2,0)); _connectivity_read with angles=None passes an empty angle vector to _ray_radii (nova/equilibrium/connectivity_boundary.py:458, vmap over empty angles), so the labelling consumer receives no boundary. That is a pre-existing base degeneration the repair preserves deliberately, but encoding it as an expected value means a later repair of the shared labelling path will read as a regression here; the assertion should name it as a known base defect."
+    }
+  ],
+  "project": "nova",
+  "raw_text": "VERDICT goal: The node goal is that the constraint's observed side is the diagnostics contour integral of beta_p+l_i/2 on the solved boundary; the repair delta keeps that read confined to nova/equilibrium/forward.py:1179-1202 (shafranov_observation requests 2001 angles at 512 rays and refuses an incomplete set) while restoring the shared LCFS packing and media module to base.\nVERDICT done_when: The done_when's accuracy measure is asserted at tests/test_shafranov_observed_contour.py:166 (observed == certificate analytic_route_value within 1e-5) and the repair records the head arm 36 passed, EXIT=0 in after_suite-1796182445347572137.log plus bit-identical six-row observations (maximum gap 0) in contour-row-equivalence.log.\nVERDICT write_paths: The declared paths are nova/equilibrium/constraint.py, tests/test_shafranov_observed_contour.py, the evidence fragment and the figure directory; the repair delta touches those plus benchmarks/shafranov_contour_receipt.py, nova/equilibrium/forward.py, nova/equilibrium/stencil_mesh.py and nova/media/ink.py, the last two restored exactly to base and the first carrying the observation's support.\nVERDICT manifest: Read at its recorded path; it states status complete, the three-file focused gate (36 passed, EXIT=0), the per-file consumer audit (10 files, 193 cases per arm, zero added failure ids), the two negative controls with their EXIT=1 logs, the row-equivalence P100 job and unchanged figure hashes.\nVERDICT diff: Read commit by commit over 1990ff8e..779a0893 (three commits, 6 files, +220 -99): forward.py confines the complete-contour request to shafranov_observation, stencil_mesh.py and ink.py return to base, and the receipt driver moves its SVG text checks into its own _artifact.\nCALL_SITES: nova/equilibrium/constraint.py:1795, nova/equilibrium/forward.py:1668, nova/equilibrium/stencil_mesh.py:579, nova/equilibrium/forward_operator.py:2619\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: nova/equilibrium/constraint.py:1795 still reaches the observation at nova/equilibrium/forward.py:1162, and contour-row-equivalence.json records four finite values bit-identical to the pre-repair receipt with the two refusals preserved.\nSCORE evidence: 17\nJUSTIFICATION evidence: after_suite-1796182445347572137.log reads '36 passed in 95.40s' with EXIT=0 and contour-row-equivalence.log reads 'ROW_EQUIVALENCE_DONE rows=6 saved_artifacts_unchanged=true' with EXIT_STATUS=0, both verified against the run's own logs.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: The repair removes the earlier shared-module overreach (nova/media/ink.py has zero net diff from base and nova/equilibrium/stencil_mesh.py's shared_node_flux_stencil is base-identical per scope-restoration-proof.log), but the delta still edits files outside the node's declared write paths.\nSCORE durability: 18\nJUSTIFICATION durability: tests/test_shafranov_observed_contour.py:405 fails with 'assert 0 == 7' when shared packing is mutated to a complete-only count (scope_negative_control-1796182634541359234.log, EXIT=1), and the missing-ray refusal at line 380 fails if the observation stops refusing.\nSCORE fit: 18\nJUSTIFICATION fit: The changed source and test files pass ruff with the repository config (E,F) and the added code at benchmarks/shafranov_contour_receipt.py:39 follows the surrounding per-benchmark writer idiom with no forbidden plan or ticket names.\nSCORE reuse: 15\nJUSTIFICATION reuse: The repair removes the shared save_figure addition and reuses the existing media styles, but benchmarks/shafranov_contour_receipt.py:204 duplicates the observation's boundary construction and the 2001/512 sampling literals rather than sharing one owner with nova/equilibrium/forward.py:1184.\nFINDING benchmarks/shafranov_contour_receipt.py:204 non-blocking: _contour_health re-implements the boundary construction of ForwardProfile.shafranov_observation with the same 2001-angle linspace, n_ray=512 and completeness rule, so the receipt's health report can drift from the observation it is meant to explain.\nFINDING tests/test_shafranov_observed_contour.py:360 non-blocking: the test encodes the shared _lcfs_polyline's zero-vertex result as expected behaviour, pinning a pre-existing base degeneration at nova/equilibrium/connectivity_boundary.py:458 so that a later repair of the shared labelling path will read as a regression.",
+  "review_run_id": "r-20261202T044407848481-review-of-sos-observed-contour-integral-779a08932a62",
+  "reviewed_base_sha": "1990ff8e887df9234893a8a05e88b34406a4a8dd",
+  "reviewed_delta": "1990ff8e887df9234893a8a05e88b34406a4a8dd..779a08932a622c4e0ef6a658e456b9d2d58cc34f",
+  "reviewed_head_sha": "779a08932a622c4e0ef6a658e456b9d2d58cc34f",
+  "reviewed_node_base_sha": "c516e8dcba5af837730309ef590905f6ab8a4b59",
+  "reviewed_run_id": "r-20261202T015636406324-sos-observed-contour-integral",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 15,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T04:58:03.266483+00:00",
+  "total": 102
+}

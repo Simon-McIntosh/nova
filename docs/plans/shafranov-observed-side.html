@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
 <meta name="plan-north-star" content="ns-accurate-millisecond-gs">
-<meta name="plan-version" content="36">
+<meta name="plan-version" content="37">
 <meta name="plan-modified" content="2026-12-02">
 <meta name="plan-blocks" content="">
 <meta name="plan-standalone" content="The plan it unblocked, constraint-augmented-newton-krylov, is superseded; no open plan waits on the Shafranov observed side and it waits on none.">
@@ -207,6 +207,9 @@
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261202T044303683322-review-of-sos-observed-contour-integral-779a08932a62-figure" data-who="reckon-build" data-when="2026-12-02T04:54:01.650Z">
     <div class="r-comment-body"><p>figure review of r-20261202T015636406324-sos-observed-contour-integral at head 779a08932a622c4e0ef6a658e456b9d2d58cc34f: seven attached PNGs judged, six rubric items answered, status parsed, one non-blocking finding (pale flux contours), no blocking findings</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-run-r-20261202T044407848481-review-of-sos-observed-contour-integral-779a08932a62" data-who="reckon-build" data-when="2026-12-02T04:57:54.529Z">
+    <div class="r-comment-body"><p>Reviewed delta 1990ff8e887df9234893a8a05e88b34406a4a8dd..779a08932a622c4e0ef6a658e456b9d2d58cc34f of r-20261202T015636406324-sos-observed-contour-integral (node base c516e8dcba5af837730309ef590905f6ab8a4b59); stored a parsed review record at both declared write paths, six dimensions scored in 0..20, no blocking findings.</p></div>
 </div>
 <div class="r-comment" data-section="s4" data-id="c-s4-mast-solved-state-ruling" data-who="reckon-build" data-when="2026-11-23T05:40:00Z">
     <div class="r-comment-body"><p><strong>Lead ruling 2026-11-22.</strong> MAST carries no usable calibrated diamagnetic loop, so it falls to the toroidal-volume-term decision's 'elsewhere' branch: on MAST rows Z comes from the solved state, with provenance <code>solved-state</code>. The evidence: a 200-shot census of the MAST level1 store found the EFIT diamagnetic channel all zeros or NaN and never rated usable, and the raw <code>xma</code> loop signals uncalibrated amplifier outputs on a ±10 V rail with no loop area, turns or integrator gain published. The reader now stores calibrated loops with verified sign and source (run <code>sos-diamagnetic-source</code>, demonstrated on WEST 57410), so a machine that publishes a calibrated loop takes Z from it. Done-when (2) is therefore met by the census, not by a MAST reproduction.</p></div>

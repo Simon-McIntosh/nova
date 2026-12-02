@@ -1,0 +1,245 @@
+"""The constraint reads the diagnostic contour functional on the Biot image."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+import pytest
+
+from nova.equilibrium.constraint import ConstraintContext, ExternalShafranovConstraint
+from nova.equilibrium.conservation import FluxLattice
+from nova.equilibrium.diagnostics import (
+    beta_p_plus_half_internal_inductance,
+    shafranov_contour_integrals,
+)
+from nova.equilibrium.forward import ForwardProfile
+from nova.equilibrium.forward_operator import (
+    ForwardFluxOperator,
+    PrescribedCurrentField,
+)
+from nova.equilibrium.observation import ClippedIntegralMeasure
+from nova.equilibrium.stencil_mesh import StencilMesh
+from nova.geometry.hexstencil import hex_stencil
+from nova.jax.config import configure_dtypes
+from tests.test_equilibrium_diagnostics import (
+    _analytic_row,
+    cerfon_freidberg_single_null,
+)
+
+configure_dtypes()
+assert jax.config.jax_enable_x64 is True
+
+CERTIFICATE = Path(__file__).resolve().parents[1] / (
+    "docs/figures/constraint-augmented-newton-krylov/shafranov-integral/receipt.json"
+)
+
+
+def _profile(resolution=161):
+    """Image the certificate's analytic field through the production reader."""
+    case = cerfon_freidberg_single_null()
+    row = _analytic_row(case, sampling=501, resolution=401)
+    contour = np.asarray(case.separatrix(2001), dtype=np.float64)
+    lower, upper = row.contour.min(axis=0), row.contour.max(axis=0)
+    margin = 0.05 * (upper - lower)
+    lattice = FluxLattice(
+        np.linspace(lower[0] - margin[0], upper[0] + margin[0], resolution),
+        np.linspace(lower[1] - margin[1], upper[1] + margin[1], resolution),
+    )
+    coordinate = np.asarray(lattice.coordinate)
+    gradient = case.gradient(coordinate)
+    response = PrescribedCurrentField(
+        response=jnp.zeros((lattice.node_count, 1)),
+        current=jnp.ones(1),
+        radial_response=jnp.asarray((-gradient[:, 1] / coordinate[:, 0])[:, None]),
+        vertical_response=jnp.asarray((gradient[:, 0] / coordinate[:, 0])[:, None]),
+    )
+    mesh = StencilMesh(coordinate, hex_stencil(lattice.shape), lattice.cell_area)
+    source = SimpleNamespace(
+        boundary_field_function=1.0,
+        core=SimpleNamespace(
+            field_function_squared=lambda *args: jnp.full(
+                lattice.node_count,
+                row.toroidal_field_integral * row.major_radius**2 / row.volume,
+            )
+        ),
+    )
+    operator = SimpleNamespace(
+        source=source,
+        grid=SimpleNamespace(
+            node_number=lattice.node_count,
+            coordinate=coordinate,
+            null=SimpleNamespace(stencil=mesh.stencil),
+        ),
+        area=lattice.cell_area,
+        prescribed_current_field=response,
+        grid_poloidal_field=lambda *args, **kwargs: response.poloidal_field(),
+    )
+    operator.interpolate_grid_poloidal_field = lambda points, field: (
+        ForwardFluxOperator.interpolate_grid_poloidal_field(operator, points, field)
+    )
+    operator.boundary_poloidal_field = lambda *args, **kwargs: (
+        ForwardFluxOperator.boundary_poloidal_field(operator, *args, **kwargs)
+    )
+    profile = object.__new__(ForwardProfile)
+    profile.operator = operator
+    profile.lattice = lattice
+    # One nonzero volume element holds the certificate's independently
+    # integrated moments; zero-weight cells still carry the real field grid.
+    volume = jnp.zeros(lattice.node_count).at[0].set(row.volume)
+    field_squared = (
+        jnp.asarray(row.toroidal_field_integral / row.volume)
+        * jnp.asarray(lattice.node_radius) ** 2
+    )
+    source.core.field_function_squared = lambda *args: field_squared
+    measure = ClippedIntegralMeasure(
+        area=volume / (2 * jnp.pi * row.major_radius),
+        volume=volume,
+        radial_volume=volume * row.major_radius,
+        cell_current=volume * row.plasma_current / row.volume,
+        pressure_volume=volume * row.pressure_integral / row.volume,
+        field_volume=volume * row.poloidal_field_integral / row.volume,
+        masks=None,
+    )
+    masks = SimpleNamespace(
+        core=jnp.ones(lattice.node_count, dtype=bool),
+        psi_norm=jnp.zeros(lattice.node_count),
+    )
+    topology = SimpleNamespace(
+        flux_span=jnp.asarray(1.0), axis=jnp.asarray([case.major_radius, 0.0])
+    )
+    profile._integral_state = lambda *args, **kwargs: (
+        SimpleNamespace(cell_current=measure.cell_current),
+        measure,
+        masks,
+        topology,
+        None,
+    )
+    profile._lcfs_polyline = lambda *args: (
+        jnp.asarray(contour),
+        jnp.asarray(len(contour)),
+    )
+    profile.current_moment_observation = lambda *args, **kwargs: SimpleNamespace(
+        plasma_current=jnp.asarray(row.plasma_current),
+        centroid_r=jnp.asarray(row.major_radius),
+        centroid_z=jnp.asarray(0.0),
+    )
+    state = jnp.zeros(lattice.node_count)
+    return profile, state, row, contour, mesh
+
+
+def test_observed_matches_the_certificate_contour_route():
+    """The observed side reproduces the exact-field route within its grid error."""
+    certificate = json.loads(CERTIFICATE.read_text())
+    profile, state, row, contour, _mesh = _profile(certificate["grid_resolution"])
+    context = ConstraintContext(state, None, jnp.asarray(row.plasma_current), None)
+    observed = float(ExternalShafranovConstraint().observed(profile, context, None)[0])
+    exact_fields = cerfon_freidberg_single_null().gradient(contour)
+    integrals = shafranov_contour_integrals(
+        jnp.asarray(contour),
+        -exact_fields[:, 1] / contour[:, 0],
+        exact_fields[:, 0] / contour[:, 0],
+        1.0 / contour[:, 0],
+        len(contour),
+    )
+    expected = float(
+        beta_p_plus_half_internal_inductance(
+            integrals,
+            row.pressure_integral,
+            row.toroidal_field_integral,
+            row.major_radius,
+            row.plasma_current,
+        )
+    )
+    print(
+        f"observed={observed:.12g} exact_field_contour={expected:.12g} "
+        f"gap={abs(observed - expected):.6g} "
+        f"volume_definition={certificate['exact']:.12g} "
+        f"certificate_plateau={certificate['plateau_absolute']:.12g}"
+    )
+    assert expected == pytest.approx(certificate["analytic_route_value"], abs=1e-10)
+    assert observed == pytest.approx(expected, abs=1e-5)
+
+
+def test_moving_contour_reader_matches_the_fixed_stencil_and_differentiates():
+    """The JAX reader uses the shared-node polynomial and follows the boundary."""
+    profile, _state, _row, contour, mesh = _profile(21)
+    field = profile.operator.grid_poloidal_field(None)
+    points = jnp.asarray(contour[::200])
+    expected = mesh.shared_node_flux_stencil(np.asarray(points))(field.vertical)
+
+    def sampled(offset):
+        return profile.operator.interpolate_grid_poloidal_field(
+            points + jnp.stack((offset, jnp.asarray(0.0))), field
+        ).vertical
+
+    np.testing.assert_allclose(sampled(0.0), expected, atol=1e-14, rtol=1e-14)
+    derivative = jax.jacfwd(sampled)(jnp.asarray(0.0))
+    difference = (sampled(1e-6) - sampled(-1e-6)) / 2e-6
+    np.testing.assert_allclose(derivative, difference, atol=1e-9, rtol=1e-6)
+    assert np.max(np.abs(derivative)) > 1e-5
+
+
+def test_toroidal_volume_payload_replaces_the_solved_state_term():
+    """An external toroidal-volume measurement changes the actual functional."""
+    profile, state, row, _contour, _mesh = _profile(21)
+    context = ConstraintContext(state, None, jnp.asarray(row.plasma_current), None)
+    constraint = ExternalShafranovConstraint()
+    baseline = constraint.observed(profile, context, None)
+    external = constraint.observed(
+        profile, context, jnp.asarray(row.toroidal_field_integral)
+    )
+    np.testing.assert_allclose(external, baseline, atol=1e-10, rtol=1e-10)
+    dropped = constraint.observed(profile, context, jnp.asarray(0.0))
+    assert float(jnp.abs(dropped - baseline)[0]) > 1.0
+
+
+def test_packed_contour_count_wraps_inside_the_live_prefix():
+    """NaN padding does not enter the fourth-order tangent or its gradient."""
+    angles = jnp.linspace(0, 2 * jnp.pi, 65, endpoint=False)
+    contour = jnp.stack((2 + 0.4 * jnp.cos(angles), 0.6 * jnp.sin(angles)), axis=1)
+    radial, vertical, toroidal = jnp.sin(angles), jnp.cos(angles), 1 / contour[:, 0]
+    expected = shafranov_contour_integrals(contour, radial, vertical, toroidal, 65)
+    padded = [
+        jnp.pad(
+            value,
+            ((0, 7), (0, 0)) if value.ndim == 2 else ((0, 7),),
+            constant_values=jnp.nan,
+        )
+        for value in (contour, radial, vertical, toroidal)
+    ]
+    actual = jax.jit(
+        lambda *args: tuple(vars(shafranov_contour_integrals(*args)).values())
+    )(*padded, jnp.asarray(65))
+    for value, name in zip(actual, expected.__dataclass_fields__, strict=True):
+        np.testing.assert_allclose(
+            value, getattr(expected, name), rtol=1e-12, atol=1e-10
+        )
+
+
+def test_observed_follows_the_trial_boundary_under_autodiff():
+    """The constraint carries a nonzero boundary derivative through the integral."""
+    profile, state, row, contour, _mesh = _profile(21)
+    profile._lcfs_polyline = lambda flux, *args: (
+        jnp.asarray(contour) + jnp.stack((flux[0], jnp.asarray(0.0))),
+        jnp.asarray(len(contour)),
+    )
+
+    def observed(offset):
+        return ExternalShafranovConstraint().observed(
+            profile,
+            ConstraintContext(
+                state.at[0].set(offset), None, jnp.asarray(row.plasma_current), None
+            ),
+            None,
+        )[0]
+
+    derivative = float(jax.jacfwd(observed)(jnp.asarray(0.0)))
+    difference = float((observed(1e-6) - observed(-1e-6)) / 2e-6)
+    assert np.isfinite(derivative)
+    assert abs(derivative) > 1e-5
+    assert derivative == pytest.approx(difference, rel=1e-3)

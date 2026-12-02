@@ -4062,7 +4062,7 @@ class ForwardFluxOperator:
         self, contour, grid_field: PoloidalField
     ) -> PoloidalField:
         """Interpolate an imaged grid field to one boundary contour."""
-        points = np.asarray(contour, dtype=np.float64)
+        points = jnp.asarray(contour, dtype=jnp.float64)
         if points.ndim != 2 or points.shape[1] != 2:
             raise ValueError("boundary contour must have shape (points, 2)")
         expected = (self.grid.node_number,)
@@ -4076,8 +4076,10 @@ class ForwardFluxOperator:
             np.asarray(self.grid.null.stencil),
             np.asarray(self.area),
         )
-        stencil = mesh.shared_node_flux_stencil(points)
-        return PoloidalField(stencil(grid_field.radial), stencil(grid_field.vertical))
+        return PoloidalField(
+            mesh.sample_shared_field(points, grid_field.radial),
+            mesh.sample_shared_field(points, grid_field.vertical),
+        )
 
     def boundary_poloidal_field(
         self,

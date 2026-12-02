@@ -11,7 +11,6 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from nova.biot.greens import MU0
 from nova.equilibrium import fixed_point
 from nova.equilibrium.observation import CurrentMomentObservation
 from nova.equilibrium.constraint import (
@@ -611,7 +610,7 @@ def test_shafranov_row_requires_a_profile_amplitude_compensator() -> None:
         scale=jnp.asarray([1.0]),
         initial_unknown=jnp.asarray([0.0]),
     )
-    functional = ExternalShafranovConstraint(minor_radius=0.3)
+    functional = ExternalShafranovConstraint()
     with np.testing.assert_raises_regex(
         TypeError, "must be compensated by ProfileAmplitudeUnknown"
     ):
@@ -629,15 +628,8 @@ def test_shafranov_row_requires_a_profile_amplitude_compensator() -> None:
     assert functional.required_unknown is ProfileAmplitudeUnknown
 
 
-#: Reference minor radius of the synthetic Shafranov row [m].  It is eight
-#: times the imposed radius, so the row's logarithmic term is exactly zero at
-#: the imposed state: the achieved amplitude is then limited by the row's own
-#: floating-point rounding rather than by the magnitude of a term that the
-#: comparison would have to resolve.
-_SHAFRANOV_MINOR_RADIUS = 16.0
-#: Radial slope of the external flux image, so the sampled vertical field is
-#: ``slope / (2 pi R)`` exactly [Wb/m].
-_SHAFRANOV_EXTERNAL_SLOPE = 0.5
+#: Unit radius used to make the protocol fixture's observation dimensionless.
+_SHAFRANOV_REFERENCE_RADIUS = 1.0
 #: Plasma current the row divides the sampled field by [A].
 _SHAFRANOV_CURRENT = 1.0e6
 #: Current-ring radius of the synthetic plasma at zero state [m].  The row
@@ -716,13 +708,6 @@ class _ShafranovOperator(_LinearOperator):
         return image.at[self.image_component].set(jnp.sum(jnp.atleast_1d(amplitude)))
 
 
-def _shafranov_flux_image(lattice: _ShafranovLattice) -> jax.Array:
-    """Return an external flux image linear in the radial coordinate."""
-    rows, columns = lattice.shape
-    grid = _SHAFRANOV_EXTERNAL_SLOPE * jnp.asarray(lattice.radius)[:, None]
-    return jnp.broadcast_to(grid, (rows, columns)).reshape(-1)
-
-
 def _shafranov_profile(*, drivable: bool = True) -> ForwardProfile:
     """A profile whose row state and centroid response are both analytic."""
     profile = object.__new__(ForwardProfile)
@@ -757,16 +742,35 @@ def _shafranov_profile(*, drivable: bool = True) -> ForwardProfile:
         )
 
     profile.current_moment_observation = current_moment_observation
+
+    def shafranov_observation(
+        flux,
+        *,
+        support,
+        target_current=None,
+        requested_class=None,
+        toroidal_field_volume=None,
+    ):
+        """Supply the protocol fixture's scalar read through the contour API.
+
+        The physical contour arithmetic is covered by the analytic contour
+        tests; this fixture isolates the augmented solve's row and compensator.
+        """
+        del requested_class
+        assert toroidal_field_volume is None
+        observation = current_moment_observation(
+            flux, support=support, target_current=target_current
+        )
+        return observation.centroid_r / _SHAFRANOV_REFERENCE_RADIUS
+
+    profile.shafranov_observation = shafranov_observation
     profile._receipt = receipt
     return profile
 
 
 def _shafranov_observed(centroid_radius: float) -> float:
-    """The Shafranov combination a linear external flux image implies."""
-    force_factor = -2.0 * _SHAFRANOV_EXTERNAL_SLOPE / (MU0 * _SHAFRANOV_CURRENT)
-    return float(
-        force_factor - np.log(8.0 * centroid_radius / _SHAFRANOV_MINOR_RADIUS) + 1.5
-    )
+    """The protocol fixture's unit-normalised scalar observation."""
+    return centroid_radius / _SHAFRANOV_REFERENCE_RADIUS
 
 
 def _shafranov_amplitude(centroid_radius: float) -> float:
@@ -784,13 +788,10 @@ def _shafranov_amplitude(centroid_radius: float) -> float:
 
 def _shafranov_pair(profile, *, target):
     return _pair(
-        ExternalShafranovConstraint(minor_radius=jnp.asarray(_SHAFRANOV_MINOR_RADIUS)),
+        ExternalShafranovConstraint(),
         ProfileAmplitudeUnknown("pressure_gradient", jnp.asarray([1.0])),
         target=target,
-        payload=(
-            _shafranov_flux_image(profile.lattice),
-            jnp.asarray(_SHAFRANOV_MINOR_RADIUS),
-        ),
+        payload=None,
     )
 
 
@@ -823,13 +824,10 @@ def _shafranov_target_at(profile, centroid_radius: float) -> float:
 
 
 def test_shafranov_row_converges_to_the_imposed_profile_amplitude() -> None:
-    """The row inverts the external field onto the amplitude that implies it.
+    """The row API drives the profile amplitude to its known imposed value.
 
-    A target the external magnetics state is imposed and the solve has to find
-    the profile amplitude whose centroid implies exactly that combination.  A
-    sign, factor or stencil error in the row would move the fixed point off the
-    amplitude the target was built from, so the achieved amplitude is asserted
-    against it to the last few bits of the representation.
+    The contour observation is a scalar fixture read here, so this test isolates
+    the augmented solve and its compensator from physical contour accuracy.
     """
     configure_dtypes()
     centroid_radius = _SHAFRANOV_IMPOSED_RADIUS

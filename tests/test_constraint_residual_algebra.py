@@ -49,6 +49,7 @@ def residual_inputs():
         support=MomentIntegralSupport.ALL_DOMAIN,
     )
     profile.current_moment_observation = lambda *_args, **_kwargs: observation
+    profile.shafranov_observation = lambda *_args, **_kwargs: jnp.asarray(0.75)
     context = ConstraintContext(flux, None, None, None)
 
     cases = {
@@ -106,12 +107,12 @@ def residual_inputs():
             np.asarray([2.0]),
         ),
         "shafranov": (
-            ExternalShafranovConstraint(minor_radius=0.4),
+            ExternalShafranovConstraint(),
             jnp.zeros(1),
-            (jnp.asarray(0.6 * coordinates[:, 0]), jnp.asarray(0.4)),
+            None,
             jnp.asarray([-2.5]),
             jnp.asarray([0.4]),
-            np.asarray([-0.8903176005338165]),
+            np.asarray([8.125]),
         ),
     }
     return profile, context, cases

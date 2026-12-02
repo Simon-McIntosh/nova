@@ -25,7 +25,7 @@
   <title>Inverse Equilibrium Baseline | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="195">
+<meta name="plan-version" content="196">
 <meta name="plan-modified" content="2026-12-02">
 </head>
 <body>
@@ -358,7 +358,10 @@
     <div class="r-comment-body"><p>Figure review at head 743e6608 records a parsed six-item rubric over released-mastu, released-solovev and released-tcv: all six items pass on all three panels and 8 non-blocking findings are raised (narrow panels on all three, legend/caption vocabulary split on mastu and tcv, unresolved null pairing on mastu, and lighter, polygonal contours on solovev). No blocking finding.</p></div>
 </div>
 <div class="r-comment" data-section="s12" data-id="c-run-r-20261202T090807388296-review-of-solovev-step-cap-743e6608db07" data-who="reckon-build" data-when="2026-12-02T09:08:53.022Z">
-    <div class="r-comment-body"><p>Independent review of r-20261202T044449387789-solovev-step-cap read at base e617197f5271df9e881e60be40578597ae6768ed and head 743e6608db076533574f8799ce5fff32b2c03033 (the two commits gained since the e617197f review), stored as parsed with goal_fidelity 19, evidence 18, scope_discipline 20, durability 14, fit 19, reuse 20, added_failure_count 0; two non-blocking findings, both record reconciliation: the reviewed manifest still quotes the superseded wall-excluding-first column, and the table&#x27;s Total fit wall reports wall_last rather than the receipts&#x27; wall_seconds.</p></div>
+    <div class="r-comment-body"><p>Independent review of r-20261202T044449387789-solovev-step-cap read at base e617197f5271df9e881e60be40578597ae6768ed and head 743e6608db076533574f8799ce5fff32b2c03033 (the two commits gained since the e617197f review), stored as parsed with goal_fidelity 19, evidence 18, scope_discipline 20, durability 14, fit 19, reuse 20, added_failure_count 0; two non-blocking findings, both record reconciliation: the reviewed manifest still quotes the superseded wall-excluding-first column, and the table's Total fit wall reports wall_last rather than the receipts' wall_seconds.</p></div>
+</div>
+<div class="r-comment" data-section="s12" data-id="c-run-r-20261202T044449387789-solovev-step-cap" data-who="reckon-build" data-when="2026-12-02T04:45:34Z">
+    <div class="r-comment-body"><p>Enabled the settled whole-cycle Anderson release by default in FluxIterationFit (mixing_fraction_late=1.0, mixing_switch=0.05, the existing cap taking twice the cycle residual once the applied update falls below 5% of the span): the Solov&#x27;ev known state converges in 29 passes against 61 reverted, stored TCV in 49 against 83 and stored MAST-U in 33 against 39, with the MAST and ITER known states still one pass inside their bands; steady per-pass walls are 6.10/5.38/5.92 s against 6.23/5.15/6.06 s and wall to tolerance excluding each arm&#x27;s first pass is 178.3/406.9/189.3 s against 380.2/427.4/230.2 s on a P100, with the default arm&#x27;s first pass on the stored cases carrying a one-off of 143.2 s (TCV) and 632.3 s (MAST-U) attributed to arm order and not counted per pass; stored ITER converges in 34 passes at a terminal whitened misfit of 11.91 (reported, not scored); both suite arms carry the same two pre-existing test_fixed_point failures, so the failure delta is zero.</p></div>
 </div>
 <div class="r-comment" data-section="s13" data-id="c-run-r-20261130T092856027057-review-of-stored-case-built-once-89bf0e08ad4d" data-who="reckon-build" data-when="2026-11-30T09:35:51.883Z">
     <div class="r-comment-body"><p>nova:inverse-equilibrium-baseline §13 — independent review recorded: scored 16/15/14/11/17/19 over goal_fidelity/evidence/scope_discipline/durability/fit/reuse, added_failure_count 0, three non-blocking findings; the coordinator decides on the durability gap and the H200 clause.</p></div>

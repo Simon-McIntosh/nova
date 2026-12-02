@@ -167,30 +167,27 @@ def test_a_pooled_build_matches_a_serial_one(tmp_path):
 _STRIP_WIDTH = 0.009375
 _STRIP_LENGTH = 0.6096
 
-# The elongation ladder is measured against the demagnetisation bound on two
-# strip families.  On the single-column strip (one cell across, 8 to 1 cells
-# along the 609.6 mm length) the quotient stays at or below the bound at every
-# cell aspect from 16.3 to 130.  On the four-column strip (four cells across,
-# eight along, cell aspect set by the vertical size) it stays below the bound
-# from aspect 4 to 8.1 and within the margin below at 10.  Aspect 12 and above
-# is outside what the ladder holds and outside what this test asserts.
+# The span-scaled near-pair rule is measured against the demagnetisation bound
+# on two strip families.  On the single-column strip (one cell across, 8 to 1
+# cells along the 609.6 mm length) the quotient stays at or below the bound at
+# every cell aspect from 16.3 to 130.  On the four-column strip (four cells
+# across, eight along, cell aspect set by the vertical size) it stays at or
+# below the bound from aspect 4 to 12; aspect 16.3 and above is reported as
+# measured and is outside what this test asserts.
 # The sweeps are numerical measurements (each case costs a solve pair of 19 to
-# 120 s), so every case carries the slow marker except the cheapest
-# single-column one: aspect 32.5 runs in the default lane and is the case that
-# fails on the rule without the elongation ladder, so the default lane still
-# guards the repair.
+# 120 s), so every case carries the slow marker except the four-column
+# aspect-12 one.  That case uses a two-row strip, which keeps the cell aspect
+# and the breach at a third of the eight-row assembly cost, and it runs in the
+# default lane: it fails on the constant-2 rule, which asks for the base order
+# at that elongation, so the default lane guards the span-scaled count rather
+# than only the ladder.
 _SINGLE_COLUMN_ALONG = (
     pytest.param(8, marks=pytest.mark.slow),
     pytest.param(4, marks=pytest.mark.slow),
     pytest.param(1, marks=pytest.mark.slow),
-    pytest.param(2),
+    pytest.param(2, marks=pytest.mark.slow),
 )
 _FOUR_COLUMN_ASPECTS = (4.0, 6.0, 8.128, 10.0)
-
-# Measured excess of the ladder's quotient above the bound at aspect 10 on the
-# four-column strip is 3.1e-7; the case pins the stated margin rather than
-# claiming the bound is met exactly there.
-_FOUR_COLUMN_MARGIN = 1e-6
 
 
 def elongated_strip(along=8):
@@ -213,18 +210,20 @@ def elongated_strip(along=8):
     return _mesh(region, field)
 
 
-def four_column_strip(aspect):
-    """Return the wide strip family, four cells across by eight along.
+def four_column_strip(aspect, rows=8):
+    """Return the wide strip family, four cells across by ``rows`` along.
 
     Each cell is one strip width across and ``aspect`` widths tall, so the
     measured cell aspect is the argument.  This is the family on which the
-    ladder's quotient reaches the bound from above as the aspect grows.
+    ladder's quotient reaches the bound from above as the aspect grows.  A
+    shorter strip keeps the cell aspect and the breach while assembling faster
+    than the eight-row family, which is what the default lane needs.
     """
     shapely = pytest.importorskip("shapely")
     from nova.biot.magnetisation import CellSizeField, _mesh
 
     dz = _STRIP_WIDTH * aspect
-    region = shapely.box(4.9, 0.0, 4.9 + 4 * _STRIP_WIDTH, 8 * dz)
+    region = shapely.box(4.9, 0.0, 4.9 + 4 * _STRIP_WIDTH, rows * dz)
     field = CellSizeField(lambda radial: _STRIP_WIDTH, lambda vertical: dz)
     return _mesh(region, field)
 
@@ -249,16 +248,16 @@ def edge_bound(cells):
 
 
 @pytest.mark.parametrize("along", _SINGLE_COLUMN_ALONG)
-def test_the_ladder_holds_the_bound_on_single_column_strips(along, monkeypatch):
+def test_the_span_rule_holds_the_bound_on_single_column_strips(along, monkeypatch):
     """The affine interaction stays dissipative on cells whose atoms are long.
 
     A near atom pair is integrated at a node count chosen from the pair's
     elongation, so a cell whose facing span crosses many separations is resolved
-    rather than aliased. The rule before the change held one node count for
-    every near pair and reads above the demagnetisation bound here; the rule
-    after it reads below the bound by the margin the converged rule leaves.
-    Aspects run from 16.3 (eight cells along) to 130 (one cell along).  Only
-    aspect 32.5 runs in the default lane; the rest carry the slow marker.
+    rather than aliased. The rule that holds one node count for every near pair
+    reads above the demagnetisation bound here; the span-scaled rule reads below
+    the bound by the margin the converged rule leaves.  Aspects run from 16.3
+    (eight cells along) to 130 (one cell along).  Every case carries the slow
+    marker.
     """
     import shapely
 
@@ -288,13 +287,16 @@ def test_the_ladder_holds_the_bound_on_single_column_strips(along, monkeypatch):
 
 @pytest.mark.slow
 @pytest.mark.parametrize("aspect", _FOUR_COLUMN_ASPECTS)
-def test_the_ladder_holds_the_bound_on_four_column_strips(aspect):
-    """The ladder's quotient stays at the bound on the wide strip family.
+def test_the_span_rule_holds_the_bound_on_four_column_strips(aspect):
+    """The span-scaled rule holds the bound on the wide strip family.
 
     Four cells across by eight along, with the vertical cell size setting the
     aspect. This is the family where the quotient climbs through the bound as
-    the aspect grows, so the asserted range stops at 10: aspect 12 reads
-    1.0000159 and the aspects above it are outside what the ladder holds.
+    the aspect grows, so the asserted range stops at 12. Above it the single
+    count diverges and the measurement is reported rather than asserted: the
+    rule holds to aspect 65, where it reads 0.99999985, and exceeds the bound at
+    aspect 130, where the 408 nodes it asks for are capped by the ladder's
+    256-node top rung.
     """
     import shapely
 
@@ -310,4 +312,40 @@ def test_the_ladder_holds_the_bound_on_four_column_strips(aspect):
 
     spectrum, residual = edge_bound(cells)
     assert residual < 1e-9
-    assert spectrum["maximum"] <= 1.0 + _FOUR_COLUMN_MARGIN
+    assert spectrum["maximum"] <= 1.0 + residual
+
+
+def test_the_span_rule_holds_the_bound_at_four_column_aspect_12(monkeypatch):
+    """The rule engages where the base order and the constant-2 rule do not.
+
+    A four-column strip whose cells are twelve separations long asks the
+    constant-2 rule for twenty-four nodes, the base order, so no near pair is
+    raised and the operator reads above the demagnetisation bound.  The
+    span-scaled count asks for 38 nodes, taking the 48-node rung, and reads the
+    converged margin below the bound.  Two rows keep the cell aspect and the
+    breach at a third of the eight-row assembly cost, and the case carries no
+    slow marker because it is the one that fails on the constant-2 rule alone.
+    """
+    import shapely
+
+    from nova.biot import tiledassembly
+
+    aspect = 12.0
+    cells = four_column_strip(aspect, rows=2)
+    bodies = [shapely.Polygon(polygon) for polygon in cells.polygons]
+    assert len(bodies) >= 8
+    measured = [
+        max(body.bounds[2] - body.bounds[0], body.bounds[3] - body.bounds[1])
+        / min(body.bounds[2] - body.bounds[0], body.bounds[3] - body.bounds[1])
+        for body in bodies
+    ]
+    assert abs(np.median(measured) - aspect) < 1e-6
+
+    spectrum, residual = edge_bound(cells)
+    with monkeypatch.context() as patch:
+        patch.setattr(tiledassembly, "_EDGE_ATOM_RESOLUTION", 2.0)
+        constant_two, constant_two_residual = edge_bound(cells)
+    assert residual < 1e-9
+    assert constant_two_residual < 1e-9
+    assert spectrum["maximum"] <= 1.0 + residual
+    assert constant_two["maximum"] > 1.0 + constant_two_residual

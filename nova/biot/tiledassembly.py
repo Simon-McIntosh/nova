@@ -2068,33 +2068,30 @@ def _segment_separation(start_a, end_a, start_b, end_b):
 # computed per pair so the quadrature compiles once per rung.
 _EDGE_ATOM_NODE_LADDER = (24, 32, 48, 64, 96, 128, 192, 256)
 
-# Nodes the edge quadrature must place inside the span where two near atoms
-# face each other across their separation.  The pair's mutual flux is a ridge
-# of width equal to the separation along each atom, so a tensor Gauss rule of
-# n nodes along an atom of length L resolves it once n * separation / L exceeds
-# a few; below that the rule aliases the ridge and the assembled form gains
-# energy it does not have.  Two is the measured floor: on a 9.375 x 152.4 mm
-# strip (aspect 16.3) the delivered single rule at 24 nodes reads a quotient
-# 1.4e-3 above the demagnetisation bound, and the rule below picks 48 and 96
-# nodes on the elongated facing pairs and reads 2.0e-7 below it.  The ladder
-# carries rungs to 256 nodes because the demand grows with the aspect: a
-# 9.375 x 609.6 mm strip (aspect 65) needs about 130 nodes and reads above the
-# bound when the ladder stops at 96.  The top rung is a ceiling: a pair whose
-# span exceeds 128 separations keeps the 256-node rule, which is reported as the
-# rule's measured limit rather than claimed as resolved.
-_EDGE_ATOM_RESOLUTION = 2.0
-
-# Raising a subset of near pairs is not monotone towards the bound.  The
-# quotient follows how the quadrature error projects onto the mode that
-# maximises energy, not how large the error is: on a 9.375 mm x 112.5 mm strip
-# a rule raising 92 of 1409 near pairs to 32 nodes carries a smaller error form
-# than the single 24-node rule (norm 5.19e-6 against 8.39e-6 in the bound's
-# metric) and still reads 1.0000159 against 1.0000033, because its error at
-# the mode each rule maximises is 1.86e-5 against 5.28e-6.  Both forms are
-# exactly symmetric -- antisymmetric share 4e-17 -- so this is not a lost
-# reciprocity between (i, j) and (j, i): a pair raised at a different order
-# from its neighbours is integrated by a different rule than the couplings it
-# enters, and that mixture is not the error of any single rule.
+# Node intervals the edge quadrature must place inside the ridge two near atoms
+# form across their separation.  The pair's mutual flux is a ridge of width
+# equal to the separation along each atom, so a tensor Gauss rule of n nodes
+# along an atom of length L resolves it only when the node spacing at the ridge
+# is smaller than the ridge.  Gauss-Legendre's node density on the atom is
+# n / (pi sqrt(1 - x^2)), a spacing of pi L / (2 n) at the atom's centre;
+# requiring two such intervals inside a ridge of width s, so one node sits on
+# each shoulder and one on the crest, is pi L / (2 n) <= s / 2, or
+# n >= pi L / s.  The constant is therefore pi, and the rule engages above
+# L / s = n / pi, about 7.6 at the base order of 24.  The ladder carries rungs
+# to 256 nodes because the demand grows with elongation: at elongation 65
+# pi L / s asks for about 204 nodes.  The top rung is a ceiling, so a pair
+# whose span exceeds 256 separations keeps the 256-node rule and is reported as
+# the rule's measured limit rather than claimed as resolved.
+#
+# The count is a function of the pair's own elongation and of nothing else,
+# because raising a subset of a mesh's pairs is not monotone towards the bound:
+# the quotient follows how the quadrature error projects onto the energy mode,
+# not how large the error is.  A pair raised at a different order from its
+# neighbours is integrated by a different rule than the couplings it enters,
+# and that mixture is not the error of any single rule.  Every pair of one
+# elongation takes one rule, and the count never falls as the span grows or the
+# separation shrinks.
+_EDGE_ATOM_RESOLUTION = float(np.pi)
 
 
 def _near_edge_nodes(order, span, separation, ladder=_EDGE_ATOM_NODE_LADDER):
@@ -2103,10 +2100,13 @@ def _near_edge_nodes(order, span, separation, ladder=_EDGE_ATOM_NODE_LADDER):
     ``span`` is the longer atom of the pair and ``separation`` the distance
     between the two.  A pair whose atoms are compact relative to their
     separation is smooth at ``order`` and keeps it; a pair whose atoms span
-    many separations takes the first ladder rung that places
-    :data:`_EDGE_ATOM_RESOLUTION` nodes inside the facing span.  Zero
-    separation is a coincident or crossing pair, whose singularity the callers
-    handle through the Duffy classes, so a pair must be taken as it is.
+    many separations takes the smallest ladder rung at or above
+    :data:`_EDGE_ATOM_RESOLUTION` times span over separation, which puts two
+    node intervals inside the ridge the pair's mutual flux forms.  The count is
+    non-decreasing in span and non-increasing in separation, so it is monotone
+    in the pair's elongation.  Zero separation is a coincident or crossing pair,
+    whose singularity the callers handle through the Duffy classes, so a pair
+    must be taken as it is.
     """
     rungs = np.array(sorted(set(ladder) | {order}), dtype=float)
     span = np.asarray(span, dtype=float)

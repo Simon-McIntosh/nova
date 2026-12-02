@@ -1,0 +1,79 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's own baseline_suite and after_suite logs: baseline_suite-1796199372039669924.log at dd5fc5b21 records 2 failed, 61 passed and after_suite-1796199510759793741.log at 318790ac9 records 2 failed, 61 passed, both naming tests/test_fixed_point.py::test_newton_reports_active_set_exhaustion_with_live_receipts and ::test_real_operator_request_calls_inline_unless_they_share_a_scan, so the set difference is empty (0).",
+  "call_site_count": 5,
+  "call_sites": [
+    "nova/equilibrium/flux_iteration.py:137 FluxIterationFit",
+    "scripts/prototypes/fit_inside_iteration/compare_steps.py:170",
+    "scripts/prototypes/fit_inside_iteration/run.py:234",
+    "scripts/prototypes/drifting_sensor_sequences/probe_rows/iteration.py:167",
+    "scripts/prototypes/stored_case_build/run.py:72"
+  ],
+  "completed_at": "2026-12-02T08:25:11.296Z",
+  "dispatched_at": "2026-12-02T08:24:38Z",
+  "evidence_note": "commit 17a5b3622 (docs: report first-pass and steady walls separately) exists beyond the dispatched head and repairs the wall-reporting finding; it is not part of the reviewed diff dd5fc5b..fab16942.",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html",
+      "line": "55",
+      "severity": "non-blocking",
+      "text": "non-blocking: \"Wall / pass\" 25.12 s is the total 829.0/33 and charges the 638.2 s first-pass one-off, so clause (2)'s per-pass wall reads about four times the steady 5.92 s; the reviewed head is repaired by commit 17a5b3622, which tabulates first pass, steady per pass and wall excluding the first pass."
+    },
+    {
+      "file": "nova/equilibrium/flux_iteration.py",
+      "line": "448",
+      "severity": "non-blocking",
+      "text": "non-blocking: the added mixing_step_cap parameter is threaded and validated but no test sets it or asserts that an invalid value raises, so dropping the pass-through or the positive check would leave the suite green."
+    },
+    {
+      "file": "tests/test_flux_iteration.py",
+      "line": "565",
+      "severity": "non-blocking",
+      "text": "non-blocking: the guard pins a synthetic walk's pass ratio, not the done_when's real-case counts 29/49/33, so a regression in the stored or known-case walk would not redden any test."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 5 production call site(s)",
+    "diff": "read commits b270497fc..fab16942 against dd5fc5b; the net nine files (+501/-29) add the mixing_step_cap knob, the default release, per-arm measurement knobs and per-shard fixture directories, three SVG figures, and a record section spliced with zero deleted lines of existing content.",
+    "done_when": "read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T044449387789-solovev-step-cap/node.json's done_when; clause (1) and the reverted counts 61/83/39 are recorded in the arm receipts and negative-control.log, but clause (2) is answered only by 17a5b3622 -- at the reviewed head docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:55-62 reports 829.0/33 = 25.12 s as \"Wall / pass\", billing the 638.2 s first-pass one-off as a per-pass cost.",
+    "goal": "the node goal is to cut the Solov'ev walk to at most 39 passes while keeping TCV at or below 83 and MAST-U at or below 39 and the MAST/ITER known states at one pass; nova/equilibrium/flux_iteration.py:444-445 makes the settled whole-cycle release (mixing_fraction_late=1.0, mixing_switch=0.05) the default, and arms/out/{solovev,tcv,mastu,mast,iter}/*.json record 29/49/33/1/1 passes.",
+    "manifest": "read the reviewed run's manifest; it records status complete, the scoped gate at 318790ac9 as \"2 failed, 61 passed in 125.55s\", and the baseline and after arms each \"2 failed, 61 passed\" with identical failure ids, and it now names 17a5b3622 for the wall correction.",
+    "write_paths": "the declared paths are nova/equilibrium/flux_iteration.py, nova/equilibrium/fixed_point.py, tests/test_flux_iteration.py, tests/test_fixed_point.py, scripts/prototypes/fit_inside_iteration/, docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html and docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/; all 9 paths in dd5fc5b..fab16942 lie inside them, and fixed_point.py was declared but left untouched."
+  },
+  "justifications": {
+    "durability": "tests/test_flux_iteration.py:565 reddens with the default reverted as negative-control.log shows (assert (30 * 2) < 30), but no test pins the real-case 29/49/33 counts and no test exercises the new mixing_step_cap parameter at nova/equilibrium/flux_iteration.py:448.",
+    "evidence": "at the reviewed head docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:55 renders 829.0/33 as the per-pass wall, and the corrected first-pass/steady/excluding-first breakdown appears only in the later commit 17a5b3622.",
+    "fit": "nova/equilibrium/flux_iteration.py:448 follows the existing mixing_* keyword idiom and joins the validate-then-raise block at :513-516 rather than introducing a new convention.",
+    "goal_fidelity": "nova/equilibrium/flux_iteration.py:444-445 sets the settled release as the default and arms/out/solovev/solovev-default.json records 29 passes against the 61-pass reverted arm, meeting the 39 target with TCV 49 and MAST-U 33.",
+    "reuse": "the addition threads into the existing anderson_step step_cap owner at nova/equilibrium/fixed_point.py:3153 and :3201 rather than adding a second mixer.",
+    "scope_discipline": "every one of the nine changed paths in dd5fc5b..fab16942 lies under the declared write paths, with nova/equilibrium/fixed_point.py declared yet left untouched rather than unrelatedly edited."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is to cut the Solov'ev walk to at most 39 passes while keeping TCV at or below 83 and MAST-U at or below 39 and the MAST/ITER known states at one pass; nova/equilibrium/flux_iteration.py:444-445 makes the settled whole-cycle release (mixing_fraction_late=1.0, mixing_switch=0.05) the default, and arms/out/{solovev,tcv,mastu,mast,iter}/*.json record 29/49/33/1/1 passes.\nVERDICT done_when: read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T044449387789-solovev-step-cap/node.json's done_when; clause (1) and the reverted counts 61/83/39 are recorded in the arm receipts and negative-control.log, but clause (2) is answered only by 17a5b3622 -- at the reviewed head docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:55-62 reports 829.0/33 = 25.12 s as \"Wall / pass\", billing the 638.2 s first-pass one-off as a per-pass cost.\nVERDICT write_paths: the declared paths are nova/equilibrium/flux_iteration.py, nova/equilibrium/fixed_point.py, tests/test_flux_iteration.py, tests/test_fixed_point.py, scripts/prototypes/fit_inside_iteration/, docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html and docs/figures/inverse-equilibrium-baseline/fit-iteration-fewer-passes/; all 9 paths in dd5fc5b..fab16942 lie inside them, and fixed_point.py was declared but left untouched.\nVERDICT manifest: read the reviewed run's manifest; it records status complete, the scoped gate at 318790ac9 as \"2 failed, 61 passed in 125.55s\", and the baseline and after arms each \"2 failed, 61 passed\" with identical failure ids, and it now names 17a5b3622 for the wall correction.\nVERDICT diff: read commits b270497fc..fab16942 against dd5fc5b; the net nine files (+501/-29) add the mixing_step_cap knob, the default release, per-arm measurement knobs and per-shard fixture directories, three SVG figures, and a record section spliced with zero deleted lines of existing content.\nCALL_SITES: nova/equilibrium/flux_iteration.py:137 FluxIterationFit, scripts/prototypes/fit_inside_iteration/compare_steps.py:170, scripts/prototypes/fit_inside_iteration/run.py:234, scripts/prototypes/drifting_sensor_sequences/probe_rows/iteration.py:167, scripts/prototypes/stored_case_build/run.py:72\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: nova/equilibrium/flux_iteration.py:444-445 sets the settled release as the default and arms/out/solovev/solovev-default.json records 29 passes against the 61-pass reverted arm, meeting the 39 target with TCV 49 and MAST-U 33.\nSCORE evidence: 14\nJUSTIFICATION evidence: at the reviewed head docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:55 renders 829.0/33 as the per-pass wall, and the corrected first-pass/steady/excluding-first breakdown appears only in the later commit 17a5b3622.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: every one of the nine changed paths in dd5fc5b..fab16942 lies under the declared write paths, with nova/equilibrium/fixed_point.py declared yet left untouched rather than unrelatedly edited.\nSCORE durability: 14\nJUSTIFICATION durability: tests/test_flux_iteration.py:565 reddens with the default reverted as negative-control.log shows (assert (30 * 2) < 30), but no test pins the real-case 29/49/33 counts and no test exercises the new mixing_step_cap parameter at nova/equilibrium/flux_iteration.py:448.\nSCORE fit: 18\nJUSTIFICATION fit: nova/equilibrium/flux_iteration.py:448 follows the existing mixing_* keyword idiom and joins the validate-then-raise block at :513-516 rather than introducing a new convention.\nSCORE reuse: 20\nJUSTIFICATION reuse: the addition threads into the existing anderson_step step_cap owner at nova/equilibrium/fixed_point.py:3153 and :3201 rather than adding a second mixer.\nFINDING docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html:55 non-blocking: \"Wall / pass\" 25.12 s is the total 829.0/33 and charges the 638.2 s first-pass one-off, so clause (2)'s per-pass wall reads about four times the steady 5.92 s; the reviewed head is repaired by commit 17a5b3622, which tabulates first pass, steady per pass and wall excluding the first pass.\nFINDING nova/equilibrium/flux_iteration.py:448 non-blocking: the added mixing_step_cap parameter is threaded and validated but no test sets it or asserts that an invalid value raises, so dropping the pass-through or the positive check would leave the suite green.\nFINDING tests/test_flux_iteration.py:565 non-blocking: the guard pins a synthetic walk's pass ratio, not the done_when's real-case counts 29/49/33, so a regression in the stored or known-case walk would not redden any test.\n",
+  "review_node": "review-of-solovev-step-cap-fab16942c77a",
+  "review_run_id": "r-20261202T082403670142-review-of-solovev-step-cap-fab16942c77a",
+  "reviewed_base_sha": "dd5fc5b21bd7cfcae1550a0256510b1123a5a48d",
+  "reviewed_head_sha": "fab16942c77a6b9781cd661b6c1d9839c214131a",
+  "reviewed_run_id": "r-20261202T044449387789-solovev-step-cap",
+  "reviewer": {
+    "backend": "clive",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261202T082403670142-review-of-solovev-step-cap-fab16942c77a"
+  },
+  "scores": {
+    "durability": 14,
+    "evidence": 14,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T08:40:12.136904+00:00",
+  "total": 103
+}

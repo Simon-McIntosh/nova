@@ -1,0 +1,86 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 5,
+  "call_sites": [
+    "nova/imas/mast_geometry.py:555 (channel_drives)",
+    "nova/imas/mast_geometry.py:546 (electrical_records)",
+    "nova/scripts/mast_acquisition_sweep.py:180 (channel_drives)",
+    "nova/imas/machine_artifact.py:410 (DriveMap construction through validate at :519)",
+    "benchmarks/vertical_force_decomposition.py:48 (import of case_plate_channels)"
+  ],
+  "completed_at": "2026-12-02T13:45:56.514Z",
+  "dispatched_at": "2026-12-02T13:28:28Z",
+  "findings": [
+    {
+      "file": "nova/imas/machine_drive.py",
+      "line": "259",
+      "severity": "blocking",
+      "text": "blocking: DriveMap.validate no longer refuses a fitted or generated drive that carries no bound, and the refusal now lives only in DriveMap.create at :286, while nova/imas/machine_artifact.py:410 builds DriveMap(drives=self.channel_drive) and validates it at :519 and DriveMap.from_list at :357 does the same \u2014 so an artifact whose fitted drive lost its interval validates silently where the base revision raised, the fail-open the coordinator's audit of 059511654 named and which is still present at the reviewed head."
+    },
+    {
+      "file": "nova/imas/machine_drive.py",
+      "line": "339",
+      "severity": "non-blocking",
+      "text": "non-blocking: as_list and from_list do not round-trip the new absent tuple, so a drive map reloaded from its canonical JSON loses the declaration and, combined with the finding above, accepts unbounded drives silently."
+    },
+    {
+      "file": "tests/test_channel_drive.py",
+      "line": "158",
+      "severity": "non-blocking",
+      "text": "non-blocking: the assertion conductor / product == pytest.approx(ratio, rel=0.06) compares two values derived from the same turns fixture the drives were built from, and with product fixed at AMPERE_TURN_CHANNEL_WEIGHT = 1.0 and conductor set to the same turn count it holds whatever the drive weights do; the diff replaced the independent MEASURED_AMPERE_TURN_RATIOS constant with this fixture-derived ratio."
+    },
+    {
+      "file": "nova/imas/entry_quantities.py",
+      "line": "220",
+      "severity": "non-blocking",
+      "text": "non-blocking: read_coil_turns re-implements the interval collection and disagreement refusal of read_turn_uncertainties at :259 with the same message instead of calling it, leaving that function without a production caller."
+    },
+    {
+      "file": "nova/imas/channel_drive.py",
+      "line": "85",
+      "severity": "non-blocking",
+      "text": "non-blocking: AMPERE_TURN_RATIO_SHOTS = 15135 is a second copy of PUBLISHED_RATIO_SHOTS = 15135 at nova/imas/mast_fitted_parameters.py:429, reintroducing the two-copy drift the removed comment said the single definition avoided."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T053803942949-one-ids-seam-s8/manifest.md",
+      "line": "19",
+      "severity": "non-blocking",
+      "text": "non-blocking: the after_suite arm records revision 059511654 and omits tests/test_mast_artifact.py, so the gate never exercises the artifact construction path whose guard this change removes; the arm must be rerun with that file in both arms once the blocking finding is repaired."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "verified 5 production call site(s)",
+    "diff": "Read commit by commit from 29ba58fbb to fcd0cbe0b (later commit docs-only over 059511654); it renames mast_channel_drive.py to channel_drive.py, adds CoilTurns/read_coil_turns in entry_quantities.py, adds DriveMap.absent and moves the unbounded-weight check from ChannelDrive.validate into DriveMap.create, and rewires the call sites and tests accordingly.",
+    "done_when": "The section done_when asks for four modules rewired with per-module output identity and an absent-quantity list; against the narrowed channel-drive scope the manifest records the base/head suite pair (manifest.md:18-19) and the byte-identical 31-row drive dumps, and tests/test_channel_drive.py:462 asserts the stripped entry keeps identical weights and names the turn uncertainty as absent, but no committed test reproduces the base-vs-head identity itself.",
+    "goal": "The dispatched goal is \"\u00a78 \u2014 MAST analysis reads through the generic readers\"; the coordinator's resume-2 ruling narrowed this node to nova/imas/channel_drive.py, which landed as a machine-neutral module whose weights come from turn counts read out of the entry (nova/imas/channel_drive.py:355, :95), while the other three \u00a78 modules remain unwired and are recorded as follow-on nodes in the source manifest's outside_scope.",
+    "manifest": "Read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T053803942949-one-ids-seam-s8/manifest.md; it reports the channel drive as the whole scope, records both arms with exit_status 1 and the same single failure id, names the negative control log, and lists the three unwired modules under outside_scope, but its status now reads in-progress because the run was reopened at 13:28:24Z.",
+    "write_paths": "The declared write paths were docs/evidence/fragments/one-ids-seam/one-ids-seam-s8.html and docs/figures/one-ids-seam/one-ids-seam-s8; 11 of the 12 changed paths lie outside them, including nova/imas/channel_drive.py, tests/test_channel_drive.py and the module deletion they replace, which the narrow declared scope does not cover."
+  },
+  "justifications": {
+    "durability": "tests/test_channel_drive.py:462 and :392 guard the landed behaviour, but no test constructs DriveMap(drives=...) and no test round-trips the absent list, so the guard the diff removed from nova/imas/machine_drive.py:166 moved to a constructor path (machine_artifact.py:410) that the suite no longer covers.",
+    "evidence": "manifest.md:18-19 records both arms with real logs, an identical failing id and a zero added-failure delta, but the after_suite arm is at 059511654 rather than the reviewed head and omits tests/test_mast_artifact.py that resume-3 required in both arms.",
+    "fit": "nova/imas/channel_drive.py:41-68 follows the surrounding machine_drive.py idiom and carries no machine or plan label, but :85 restates a measured constant that mast_fitted_parameters.py:429 still owns.",
+    "goal_fidelity": "nova/imas/channel_drive.py:355 now takes turns read from the entry and publishes the same weights, but only one of the four modules the goal names was rewired and the omission is a coordinator ruling. The landed change does what the narrowed goal states.",
+    "reuse": "nova/imas/entry_quantities.py:220 duplicates the per-coil interval loop and identical refusal message of the same module's read_turn_uncertainties at :259, which now has no production caller, though the count reader itself composes the owned read_turn_uncertainty at :181.",
+    "scope_discipline": "nova/imas/channel_drive.py and tests/test_channel_drive.py are coherent with the change but sit outside the two declared write paths, which named only the docs/evidence fragment and a figures directory."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: The dispatched goal is \"\u00a78 \u2014 MAST analysis reads through the generic readers\"; the coordinator's resume-2 ruling narrowed this node to nova/imas/channel_drive.py, which landed as a machine-neutral module whose weights come from turn counts read out of the entry (nova/imas/channel_drive.py:355, :95), while the other three \u00a78 modules remain unwired and are recorded as follow-on nodes in the source manifest's outside_scope.\nVERDICT done_when: The section done_when asks for four modules rewired with per-module output identity and an absent-quantity list; against the narrowed channel-drive scope the manifest records the base/head suite pair (manifest.md:18-19) and the byte-identical 31-row drive dumps, and tests/test_channel_drive.py:462 asserts the stripped entry keeps identical weights and names the turn uncertainty as absent, but no committed test reproduces the base-vs-head identity itself.\nVERDICT write_paths: The declared write paths were docs/evidence/fragments/one-ids-seam/one-ids-seam-s8.html and docs/figures/one-ids-seam/one-ids-seam-s8; 11 of the 12 changed paths lie outside them, including nova/imas/channel_drive.py, tests/test_channel_drive.py and the module deletion they replace, which the narrow declared scope does not cover.\nVERDICT manifest: Read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T053803942949-one-ids-seam-s8/manifest.md; it reports the channel drive as the whole scope, records both arms with exit_status 1 and the same single failure id, names the negative control log, and lists the three unwired modules under outside_scope, but its status now reads in-progress because the run was reopened at 13:28:24Z.\nVERDICT diff: Read commit by commit from 29ba58fbb to fcd0cbe0b (later commit docs-only over 059511654); it renames mast_channel_drive.py to channel_drive.py, adds CoilTurns/read_coil_turns in entry_quantities.py, adds DriveMap.absent and moves the unbounded-weight check from ChannelDrive.validate into DriveMap.create, and rewires the call sites and tests accordingly.\nCALL_SITES: nova/imas/mast_geometry.py:555 (channel_drives), nova/imas/mast_geometry.py:546 (electrical_records), nova/scripts/mast_acquisition_sweep.py:180 (channel_drives), nova/imas/machine_artifact.py:410 (DriveMap construction through validate at :519), benchmarks/vertical_force_decomposition.py:48 (import of case_plate_channels)\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: nova/imas/channel_drive.py:355 now takes turns read from the entry and publishes the same weights, but only one of the four modules the goal names was rewired and the omission is a coordinator ruling. The landed change does what the narrowed goal states.\nSCORE evidence: 13\nJUSTIFICATION evidence: manifest.md:18-19 records both arms with real logs, an identical failing id and a zero added-failure delta, but the after_suite arm is at 059511654 rather than the reviewed head and omits tests/test_mast_artifact.py that resume-3 required in both arms.\nSCORE scope_discipline: 11\nJUSTIFICATION scope_discipline: nova/imas/channel_drive.py and tests/test_channel_drive.py are coherent with the change but sit outside the two declared write paths, which named only the docs/evidence fragment and a figures directory.\nSCORE durability: 12\nJUSTIFICATION durability: tests/test_channel_drive.py:462 and :392 guard the landed behaviour, but no test constructs DriveMap(drives=...) and no test round-trips the absent list, so the guard the diff removed from nova/imas/machine_drive.py:166 moved to a constructor path (machine_artifact.py:410) that the suite no longer covers.\nSCORE fit: 17\nJUSTIFICATION fit: nova/imas/channel_drive.py:41-68 follows the surrounding machine_drive.py idiom and carries no machine or plan label, but :85 restates a measured constant that mast_fitted_parameters.py:429 still owns.\nSCORE reuse: 13\nJUSTIFICATION reuse: nova/imas/entry_quantities.py:220 duplicates the per-coil interval loop and identical refusal message of the same module's read_turn_uncertainties at :259, which now has no production caller, though the count reader itself composes the owned read_turn_uncertainty at :181.\nFINDING nova/imas/machine_drive.py:259 blocking: DriveMap.validate no longer refuses a fitted or generated drive that carries no bound, and the refusal now lives only in DriveMap.create at :286, while nova/imas/machine_artifact.py:410 builds DriveMap(drives=self.channel_drive) and validates it at :519 and DriveMap.from_list at :357 does the same \u2014 so an artifact whose fitted drive lost its interval validates silently where the base revision raised, the fail-open the coordinator's audit of 059511654 named and which is still present at the reviewed head.\nFINDING nova/imas/machine_drive.py:339 non-blocking: as_list and from_list do not round-trip the new absent tuple, so a drive map reloaded from its canonical JSON loses the declaration and, combined with the finding above, accepts unbounded drives silently.\nFINDING tests/test_channel_drive.py:158 non-blocking: the assertion conductor / product == pytest.approx(ratio, rel=0.06) compares two values derived from the same turns fixture the drives were built from, and with product fixed at AMPERE_TURN_CHANNEL_WEIGHT = 1.0 and conductor set to the same turn count it holds whatever the drive weights do; the diff replaced the independent MEASURED_AMPERE_TURN_RATIOS constant with this fixture-derived ratio.\nFINDING nova/imas/entry_quantities.py:220 non-blocking: read_coil_turns re-implements the interval collection and disagreement refusal of read_turn_uncertainties at :259 with the same message instead of calling it, leaving that function without a production caller.\nFINDING nova/imas/channel_drive.py:85 non-blocking: AMPERE_TURN_RATIO_SHOTS = 15135 is a second copy of PUBLISHED_RATIO_SHOTS = 15135 at nova/imas/mast_fitted_parameters.py:429, reintroducing the two-copy drift the removed comment said the single definition avoided.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T053803942949-one-ids-seam-s8/manifest.md:19 non-blocking: the after_suite arm records revision 059511654 and omits tests/test_mast_artifact.py, so the gate never exercises the artifact construction path whose guard this change removes; the arm must be rerun with that file in both arms once the blocking finding is repaired.",
+  "review_run_id": "r-20261202T132734655949-review-of-one-ids-seam-s8-fcd0cbe0bebf",
+  "reviewed_base_sha": "29ba58fbb48ece3388d5dc71deb223892b6a9b2f",
+  "reviewed_head_sha": "fcd0cbe0bebfd8818389c855c60860ecfbe7ae6f",
+  "reviewed_run_id": "r-20261201T053803942949-one-ids-seam-s8",
+  "scores": {
+    "durability": 12,
+    "evidence": 13,
+    "fit": 17,
+    "goal_fidelity": 15,
+    "reuse": 13,
+    "scope_discipline": 11
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T13:46:05.203885+00:00",
+  "total": 81
+}

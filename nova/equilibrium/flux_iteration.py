@@ -293,6 +293,7 @@ class FluxIterationFit:
         depth: int = 3,
         relaxation: float = 0.5,
         ridge: float = 1.0e-10,
+        step_cap: float = 2.0,
         step_floor: float = 0.0,
     ) -> np.ndarray:
         """Return the next map of a fixed-point walk from the steps it has taken.
@@ -300,9 +301,10 @@ class FluxIterationFit:
         A plain damped step is what the walk takes until it has two steps to
         compare; after that the mixing coefficients are the least-squares
         combination of the recent steps whose images cancel the residual, which
-        is Anderson mixing. The shared mixer caps the step at twice the damped
-        step or the absolute ``step_floor`` allowance, whichever is larger,
-        and falls back to the damped step on a singular or non-finite mixture.
+        is Anderson mixing. The shared mixer caps the step at ``step_cap``
+        times the damped step or the absolute ``step_floor`` allowance,
+        whichever is larger, and falls back to the damped step on a singular or
+        non-finite mixture.
         """
         relaxed = state + relaxation * change
         if len(history) < 2:
@@ -321,6 +323,7 @@ class FluxIterationFit:
             relaxation=relaxation,
             ridge=ridge,
             ridge_depth=depth,
+            step_cap=step_cap,
             step_floor=step_floor,
         )
 
@@ -442,6 +445,7 @@ class FluxIterationFit:
         mixing_switch: float | None = None,
         history_depth: int | None = None,
         mixing_ridge: float = 1.0e-10,
+        mixing_step_cap: float = 2.0,
         mixing_step_floor: float = 0.05,
         on_pass: Callable[[int, float, float], None] | None = None,
         on_pass_flux: Callable[[int, np.ndarray, np.ndarray, np.ndarray, int], None]
@@ -478,10 +482,13 @@ class FluxIterationFit:
         ``mixing_fraction`` is the largest fraction of one cycle the mixed step
         is built from, ``history_depth`` the number of precedent steps the
         mixture reads, and ``mixing_ridge`` the relative ridge on the Gram
-        solve. ``mixing_step_floor`` allows the mixed step to travel up to this
-        fraction of the starting flux span even when twice the damped residual
-        is smaller. This preserves secant extrapolation of slow modes near the
-        fixed point. Zero selects a purely residual-relative cap.
+        solve. ``mixing_step_cap`` limits the mixed step to that multiple of the
+        damped step, so at the half-cycle fraction it is twice the cycle
+        residual the pass would otherwise lay down. ``mixing_step_floor`` allows
+        the mixed step to travel up to this fraction of the starting flux span
+        even when the capped damped residual is smaller. This preserves secant
+        extrapolation of slow modes near the fixed point. Zero selects a purely
+        residual-relative cap.
         ``on_pass_flux`` receives each coupled pass's held map, the step it laid
         down and the map it left, which is what a linearisation of the walk is
         built from.
@@ -500,6 +507,8 @@ class FluxIterationFit:
             or max_backtracks < 0
             or not 0.0 <= rcond < 1.0
             or not 0.0 < mixing_fraction <= 1.0
+            or not np.isfinite(mixing_step_cap)
+            or mixing_step_cap <= 0.0
             or not np.isfinite(mixing_step_floor)
             or mixing_step_floor < 0.0
             or (
@@ -653,6 +662,7 @@ class FluxIterationFit:
                     depth=depth,
                     relaxation=base,
                     ridge=mixing_ridge,
+                    step_cap=mixing_step_cap,
                     step_floor=mixing_step_floor * span,
                 )
                 travel = float(np.max(np.abs(candidate - flux)) / span)

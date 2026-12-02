@@ -441,8 +441,8 @@ class FluxIterationFit:
         max_backtracks: int = 3,
         step_rule: str = "coupled",
         mixing_fraction: float = 0.5,
-        mixing_fraction_late: float | None = None,
-        mixing_switch: float | None = None,
+        mixing_fraction_late: float | None = 1.0,
+        mixing_switch: float | None = 0.05,
         history_depth: int | None = None,
         mixing_ridge: float = 1.0e-10,
         mixing_step_cap: float = 2.0,
@@ -480,7 +480,11 @@ class FluxIterationFit:
         data never asked for.
 
         ``mixing_fraction`` is the largest fraction of one cycle the mixed step
-        is built from, ``history_depth`` the number of precedent steps the
+        is built from, ``mixing_fraction_late`` is the fraction once the
+        applied update has fallen to ``mixing_switch`` of the span: a half
+        cycle protects the transient, but near the fixed point the cap it
+        implies is what sets the rate, and the whole cycle releases it.
+        ``history_depth`` the number of precedent steps the
         mixture reads, and ``mixing_ridge`` the relative ridge on the Gram
         solve. ``mixing_step_cap`` limits the mixed step to that multiple of the
         damped step, so at the half-cycle fraction it is twice the cycle

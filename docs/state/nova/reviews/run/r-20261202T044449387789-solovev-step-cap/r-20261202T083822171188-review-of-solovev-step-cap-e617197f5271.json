@@ -15,6 +15,13 @@
   "completed_at": "2026-12-02T08:39:03.398Z",
   "dispatched_at": "2026-12-02T08:38:44Z",
   "evidence_note": "the landed product code is byte-identical from the measured revision 3550fd956 to the reviewed head e617197f5; commits fab16942c, 17a5b3622 and e617197f5 change only the evidence record and its figures.",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-solovev-step-cap-e617197f5271",
+      "recorded_at": "2026-12-02T09:07:54.440751+00:00"
+    }
+  },
   "findings": [
     {
       "file": "docs/evidence/fragments/inverse-equilibrium-baseline/fit-iteration-fewer-passes.html",

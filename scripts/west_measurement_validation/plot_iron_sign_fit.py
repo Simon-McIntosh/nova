@@ -25,10 +25,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa
 import numpy as np
 
+STYLE = Path.home() / ".config" / "matplotlib" / "stylelib" / "data-ink.mplstyle"
+
 AIR = "#929292"
-AS_BUILT = "#1f1f1f"
-FITTED = "#2e6fbb"
-LIMIT = "#b0322b"
+AS_BUILT = "#4d4d4d"
+FITTED = "#2e8b57"
+LIMIT = "#6e6e6e"
 
 
 def load(root, mesh):
@@ -38,7 +40,7 @@ def load(root, mesh):
 
 
 def style():
-    plt.style.use("data-ink")
+    plt.style.use(str(STYLE))
     plt.rcParams.update(
         {
             "font.size": 14,
@@ -109,17 +111,20 @@ def main():
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--mesh", default="uniform-0.08")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--raster", type=Path, default=None)
     args = parser.parse_args()
 
     style()
     receipt = load(args.root, args.mesh)
-    figure, (left, right) = plt.subplots(1, 2, figsize=(14, 7.2))
+    figure, (left, right) = plt.subplots(
+        1, 2, figsize=(14.0, 7.2), layout="constrained"
+    )
     measured, air, fitted, coefficient = parity(left, receipt, args.mesh)
     residuals(right, receipt)
     left.text(
         0.03,
         0.95,
-        f"c = {coefficient['slope']:+.3f} +- {coefficient['slope_error']:.3f}",
+        f"c = {coefficient['slope']:+.3f} ± {coefficient['slope_error']:.3f}",
         transform=left.transAxes,
         va="top",
         fontsize=14,
@@ -139,13 +144,14 @@ def main():
             ms=8,
             fillstyle="none",
             markeredgewidth=1.6,
-            label="air + c x iron",
+            label="air + c × iron",
         ),
     ]
-    figure.legend(handles=handles, loc="upper center", ncol=3, frameon=False)
-    figure.tight_layout(rect=(0, 0, 1, 0.93))
+    figure.legend(handles=handles, loc="outside upper center", ncols=3, frameon=False)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(args.output)
+    figure.savefig(args.output, format="svg", metadata={"Date": None})
+    if args.raster is not None:
+        figure.savefig(args.raster, format="png", dpi=200)
     print(f"wrote {args.output}")
 
 

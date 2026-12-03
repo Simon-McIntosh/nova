@@ -22,8 +22,8 @@
   2.6e&minus;6 of the excess, in the direction of increase. The 128-node
   rung&rsquo;s quadrature is therefore not what the 9e&minus;8 excess measures:
   the near-pair term at these cells has converged by rung 128, and the excess
-  it exposes is five orders of magnitude above the certificate&rsquo;s floor of
-  7.8e&minus;12. The patch path is sound &mdash; recomputing the same block
+  it exposes is four orders of magnitude above the certificate&rsquo;s floor of
+  7.8e&minus;12 &mdash; 1.3e4 times it. The patch path is sound &mdash; recomputing the same block
   under the published per-pair rule reproduces the published reading to
   2.4e&minus;15, a relative agreement of 2.7e&minus;8.</p>
   <table>
@@ -120,7 +120,11 @@
   <strong>324 times smaller</strong> than the change from the published rule to
   a constant 128; half of the entries the 128-to-256 step touches move by
   exactly zero. The near-pair quadrature at these cells has converged between
-  the two rungs.</p>
+  the two rungs. Every field in this table is emitted into
+  <code>block-differences.json</code> by
+  <code>scripts/iron_operator_bound/rung_receipts.py</code>, which calls the
+  probe&rsquo;s own <code>block_difference</code> on the cached arm blocks, so
+  no figure in the table comes from a command outside the committed code.</p>
 
   <h3 id="icm-span-rule-rung-probe-verdict">What the verdict is</h3>
   <p><strong>It is not quadrature error in the 128-node rung, and no rung on the
@@ -128,9 +132,9 @@
   pair to 256 would cut the excess by roughly the rung&rsquo;s convergence
   factor, or drop it below the certificate floor of 7.8e&minus;12. It does
   neither: the excess moves by 2.6e&minus;6 relative, upward, between the last
-  two rungs, and sits 1.3e&minus;4 above the floor. Even the most generous
-  geometric continuation puts the converged value within a few parts in a
-  million of 9.86e&minus;8, five orders of magnitude above the floor. There is
+  two rungs, and sits 1.3e4 times the floor. Even the most generous geometric
+  continuation puts the converged value within a few parts in a million of
+  9.86e&minus;8, four orders of magnitude above the floor. There is
   no top rung the rule would need, because the sequence of rung readings has
   already converged: the knob that would have to do the work is exhausted at
   128.</p>
@@ -143,10 +147,14 @@
   as far above the bound as it was.</p>
   <p>The witness moves once and then stops. Raising the background pairs from
   the published rule to rung 128 rotates the extremal direction by
-  1.5&deg; &mdash; the rung-128 witness overlaps the published one at
-  |cos|&nbsp;=&nbsp;0.9996688 &mdash; and raising it again to 256 changes the
-  direction by 1e&minus;12, so the rung-128 and rung-256 certificates are the
-  same direction. That converged direction is the published localisation&rsquo;s
+  <strong>1.475&deg;</strong> &mdash; the rung-128 witness overlaps the
+  published one at |cos|&nbsp;=&nbsp;<strong>0.9996688</strong> &mdash; and
+  raising it again to 256 turns it by a further
+  <strong>8.2e&minus;5&deg;</strong> (1&nbsp;&minus;&nbsp;|cos|&nbsp;=&nbsp;
+  <strong>1.0e&minus;12</strong>), so the rung-128 and rung-256 certificates
+  are the same direction. The overlaps are in
+  <code>witness-overlaps.json</code>, computed from the certificate witnesses
+  by <code>scripts/iron_operator_bound/rung_receipts.py</code>. That converged direction is the published localisation&rsquo;s
   geometry: its eight cells, led by <strong>cell 4626</strong>, carry 63&nbsp;%
   of the numerator, and cell 4626 is an <strong>80&nbsp;mm by 12&nbsp;mm</strong>
   face, aspect <strong>6.67</strong>, facing its neighbour across a
@@ -166,23 +174,31 @@
       alt="The certificate excess over the demagnetisation bound for the published operator, the patch control, and every witness pair raised to 128 and to 256, drawn as points against zero on an axis in units of 1e-8."
     />
     <figcaption>
-      Each certificate&rsquo;s excess over the demagnetisation bound of one, in
-      units of 1e&minus;8, for the published operator and the three arms the
-      probe certifies through the same patch path. The two grey marks are the
-      published reading and the patch control, which exists to show the patch
-      path returns the published operator&rsquo;s reading; the green marks are
-      the raised-rung measurement. Raising every witness pair to 128 moves the
-      excess up by ten per cent, and raising it again to 256 moves it by
-      2.6e&minus;6 of itself. A quadrature cause would have moved it down
-      between rungs. Eigen-residuals are in the table above, all within a
-      factor of two of 1e&minus;15.
+      Each certificate&rsquo;s excess over the demagnetisation bound of one,
+      read on an axis in units of 1e&minus;8, for the published operator and
+      the three arms the probe certifies through the same patch path. The two
+      grey marks are the published reading and the patch control, which exists
+      to show the patch path returns the published operator&rsquo;s reading;
+      the green marks are the raised-rung measurement, the 256-node arm drawn
+      as a ring because at this scale it lands on the same point as the filled
+      128-node mark. Raising every witness pair to 128 moves the excess up by
+      ten per cent, and raising it again to 256 moves it by only
+      2.5e&minus;13 (2.6e&minus;6 of itself), which is smaller than the
+      symbol; the figure states that difference beside the ring. A quadrature
+      cause would have moved the excess down between rungs.
+      Eigen-residuals are in the table above, all within a factor of two of
+      1e&minus;15.
     </figcaption>
   </figure>
 
   <h3 id="icm-span-rule-rung-probe-receipts">Receipts and compute</h3>
   <p>Every reading is a certificate receipt beside this fragment: the control,
-  rung-128 and rung-256 certificates and the block-difference summary are in
+  rung-128 and rung-256 certificates, the block-difference summary and the
+  witness overlaps are in
   <code>docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe/</code>.
+  The block-difference and overlap summaries are written by
+  <code>scripts/iron_operator_bound/rung_receipts.py</code> from the probe&rsquo;s
+  cached arms.
   The published certificate it is compared against is
   <code>operator-bound-graded/reassembly-span-rule/new/certify-graded-16-80.json</code>,
   and the operator

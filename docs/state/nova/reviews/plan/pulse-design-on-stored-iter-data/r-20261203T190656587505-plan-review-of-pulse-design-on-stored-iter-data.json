@@ -1,0 +1,88 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T19:12:43.725Z",
+  "dispatched_at": "2026-12-03T19:07:40Z",
+  "findings": [
+    {
+      "anchor": "nova/equilibrium/inverse.py:301",
+      "id": "reuse_search-1",
+      "reason": "the plan's \u00a72 tasks an implementer with behaviour the existing solver already provides, so it should say the endpoint extends `InverseDesign`'s constraint set rather than build a command layer.",
+      "text": "`InverseDesign.optimize_current` and `solve_current` (nova/equilibrium/inverse.py:286-320) already solve free coil currents from flux/field constraint rows under `scipy.optimize.LinearConstraint`, and `solve()` (nova/equilibrium/inverse.py:352) already iterates the coupled boundary fix; \u00a72's X-point command is a new constraint row set over the same solver, not new solve machinery",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "nova/imas/machine.py:1714",
+      "id": "reuse_search-2",
+      "reason": "the plan asks for a limit source that already exists, so an implementer would duplicate the read unless the plan states the limits are already on the frame.",
+      "text": "`update_current_limits` already reads `current_limit_max` from `pf_active` and writes symmetric `Imin`/`Imax` onto the frame subspace, and `nova/imas/pf_active.py:30` already reads the same field; \u00a72's \"each coil's current limit from the machine description\" is therefore an existing mechanism whose frame attributes should be enforced, not re-derived",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "nova/imas/dataset.py:768",
+      "id": "reuse_search-3",
+      "reason": "the plan's evidence premise partly predates a landed fix, so its \u00a71 work and its negative control should be scoped to the path/version-default defect that still reproduces, or the fix re-verified before being re-implemented.",
+      "text": "`Dataset.is_valid` was repaired at HEAD (commit 3d58093c8) to read lazily in the on-disk version (`get(..., lazy=True, autoconvert=False)`), so the \"tests are skipped because the version conversion refuses a version-3 entry\" half of the plan's premise is already addressed; what remains is the lower-case `machine` and the 4.x `dd_version` default in the URI/path",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "nova/imas/dataset.py:401",
+      "id": "duplicate_owner-1",
+      "reason": "a census of the duplicated literal shows the honest change is one resolution path in the owner, not edits scattered across the plan's four modules.",
+      "text": "the plan's \u00a71 write set (`nova/imas/dataset.py`, `nova/imas/test_utilities.py`, `nova/imas/machine.py`, `nova/imas/pulsedesign.py`) spans every place the `(machine, dd_version)` pair is pinned; that pair has one owner, `IdsBase.database_path` (nova/imas/dataset.py:289-298) and `Dataset.get_ids_attrs` (nova/imas/dataset.py:401). The `\"iter_md\"` literal is duplicated at 22 code sites \u2014 nova/imas/autocomplete.py:97, nova/imas/datasource.py:95, nova/imas/machine.py:1517, nova/imas/machine.py:1955, nova/imas/machine.py:2123, nova/imas/machine.py:2373-2374, nova/imas/extrapolate.py:255, nova/imas/extrapolate.py:519-521, nova/imas/connect.py:204, nova/imas/io_magnetics.py:274, nova/imas/pulsedesign.py:61, nova/imas/pulsedesign.py:63, nova/imas/test_utilities.py:15, nova/imas/test_utilities.py:19, nova/imas/test_utilities.py:20, nova/imas/test_utilities.py:22, nova/imas/matrix.py:19, nova/imas/scripts.py:120 \u2014 and a per-module patch of any subset leaves the rest resolving the same wrong path",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "nova/imas/machine_artifact.py:773",
+      "id": "duplicate_owner-2",
+      "reason": "a second machine-description resolution route drifts from the pinned-version contract the repo already documents, so the brief should route this source through the existing opening mechanism or record why the content-addressed artifact cannot serve the live shared database.",
+      "text": "`resolve_machine_artifact` and `pinned_dd_version` (nova/imas/machine_artifact.py:829) are the documented owner for locating a machine description and the exact DD version to open it with (nova/imas/AGENTS.md, \"Find the description before reading it\"), and `open_db_entry` (nova/imas/dataset.py:510) already accepts `dd_version`; \u00a71 instead hardcodes `/work/imas/shared/imasdb/ITER_MD/3` and the raw machine name as a second resolution path",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "nova/equilibrium/inverse.py:214",
+      "id": "thin_wrapper-1",
+      "reason": "the plan should state that the command extends the existing constraint points, or the wrapper will be a parallel interface to the same solve.",
+      "text": "\u00a72's commanded X-point and strike points duplicate the point vocabulary already carried by `ControlPoints`/`PlasmaPoints` (`strike` and `inner_strike`/`outer_strike`, nova/geometry/plasmapoints.py:148-320) and the constraint assembly in `Control.update_constraints`/`InverseDesign._constrain`; a \"command\" that merely maps an X-point to those rows adds a layer over the same machinery",
+      "type": "thin_wrapper",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/pulse-design-on-stored-iter-data.html#s2",
+      "id": "interface_budget-1",
+      "reason": "the section must account for the interface surface it adds, per the interface-budget rule (public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0).",
+      "text": "\u00a72 adds public surface (a commanded X-point solve plus a \"binding coil\" reported outcome, in nova/equilibrium/inverse.py and a new tests/test_pulsedesign_limits.py) and adds a refusal family (\"a command that cannot be met inside them is reported with the coil that binds\"), yet \u00a72 names nothing it retires or merges and does not say why nothing can be",
+      "type": "interface_budget",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "56c9b0710a5ed1bda3f772371c50e5910e9cfe58",
+  "plan_fingerprint": "46fa3d20d76c1549bfe162425165f59d36f4d81e2a784f431121913f7002f5fb",
+  "plan_slug": "pulse-design-on-stored-iter-data",
+  "plan_version": 0,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261203T190656587505-plan-review-of-pulse-design-on-stored-iter-data",
+  "reviewed_blob_sha": "aeb7eb2ccde5098f4e539b163a28e87fdef50a38",
+  "rubric": "design",
+  "rubric_items": {
+    "deep_module": "pass \u2014 the endpoint is already one deep interface, `PulseDesign(ids=...)` over `Machine`/`InverseDesign`, which hides the machine build, path resolution and solve behind a constructor and a `solve()`; the plan's work is to make that existing deep interface run, not to add a shallower one.",
+    "duplicate_owner": "a finding \u2014 machine-name and dictionary-version resolution is re-specified in the plan's write paths rather than extended at its single owner, `IdsBase.database_path` (nova/imas/dataset.py:289-298) and the `\"iter_md\"` dispatch at `Dataset.get_ids_attrs` (nova/imas/dataset.py:401); the `\"iter_md\"` literal is duplicated at 22 sites across 11 modules, and per-coil limits have a second owner in `nova/imas/machine.py:1714`.",
+    "interface_budget": "a finding \u2014 public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0; \u00a72 adds a public command and a \"binding coil\" refusal family without naming what it retires or merges, or why nothing can be.",
+    "reuse_search": "a finding \u2014 the endpoint's core machinery already exists: `InverseDesign.optimize_current`/`solve_current` (nova/equilibrium/inverse.py:286-320) already solve coil currents under `LinearConstraint` from boundary and strike-point targets, and `update_current_limits` (nova/imas/machine.py:1714) already loads per-coil `current_limit_max` into frame `Imin`/`Imax`; the plan does not show the endpoint reuses these.",
+    "thin_wrapper": "a finding \u2014 \u00a72's X-point command would sit as a thin layer over `InverseDesign`, which already accepts strike points and X-point/nearby control points through `ControlPoints` (nova/geometry/plasmapoints.py:143-320) and already solves under linear constraints; the plan does not say why `update_constraints`/`optimize_current` cannot be extended instead."
+  },
+  "section_digests": {
+    "_document": "72b58971ce1aa2ecddd0ed2e778f4919a58d102cfae972a47bba8a9e31b6b37b",
+    "s1": "9aa5c8812e502eaccc06418062358e88a9dbd813119abc908b2f17170bcc1812",
+    "s2": "db2955b65641ca1d9c8c8ac93805c94778f645d5e9fd34a8b9dd573c3cb50465"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T19:13:19.790333+00:00",
+  "total": null
+}

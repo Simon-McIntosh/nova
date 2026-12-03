@@ -1,0 +1,64 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "scripts/iron_operator_bound/block_quotient.py:621",
+    "scripts/iron_operator_bound/persisted.py:1135",
+    "scripts/iron_operator_bound/rung_receipts.py:main",
+    "scripts/iron_operator_bound/plot_rung_probe.py:main"
+  ],
+  "completed_at": "2026-12-03T16:37:36.768Z",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-12-03T16:20:13Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe/selection.json",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "its keys (interior_atoms, block_rows) are written by no committed code: rung_probe prints a differently keyed selection report to stdout and writes no selection.json, so the fragment's '496 interior atoms / 1,320 block' receipt cannot be regenerated from the landed tree"
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe/block-rung128.json",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "the per-arm block receipts carry the pre-repair key names (absolute, relative, entries) that the landed block_difference no longer emits (max_abs, block_relative, entries_changed), so they are not reproducible by the committed code and disagree in schema with block-differences.json; block-control.json and block-rung256.json have the same stale shape"
+    },
+    {
+      "file": "scripts/iron_operator_bound/test_persisted.py",
+      "line": 468,
+      "severity": "non-blocking",
+      "summary": "the raised-rung assertions only assert the block moved (max_abs>0, entries_changed>0), and the control arm never calls rewrite_pairs, so a scaling or transpose error in rewrite_pairs would leave both assertions green while corrupting the rung128 and rung256 readings"
+    },
+    {
+      "file": "scripts/iron_operator_bound/rung_probe.py",
+      "line": 207,
+      "severity": "non-blocking",
+      "summary": "fixed_blocks (and block_operator at :272) reproduce the cross/volume assembly body of nova/biot/tiledassembly.py:2492 linear_galerkin_cell_interaction over a cell subset rather than extending it; the exactness test proves equivalence but the mechanism is stated twice"
+    }
+  ],
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is to probe the eight witness cells' near-pair entries at the top ladder rung and say whether the 9e-8 excess is quadrature error or a near-pair defect; scripts/iron_operator_bound/rung_probe.py:290-303 certifies each arm through one patch path and docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe.html:14 states the verdict.\nVERDICT done_when: certify-rung256.json records 9.8571099e-8 at an eigen-residual of 1.7e-15 and certify-control.json reproduces 8.9638066e-8; the 'same path at rung 128 reproduces the published entries' is met by the published-per-pair control because only 4 of 5,821 witness pairs are published at rung 128, and the fragment states that substitution at line 104.\nVERDICT write_paths: the declared paths are scripts/iron_operator_bound, the fragment html and the figure directory; the 8 JSON receipts sit under docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe/ (the directory the run's own orientation declared) and every other changed path is inside a declared path.\nVERDICT manifest: read; status 'complete', it names the commits, the gate command and its logs, and lists all 16 changed paths this review covers.\nVERDICT diff: read the full diff 679e02f..277b6f393 and the three commits gained since the prior review (b23b14e4f, bee5e9deb, 277b6f393) commit by commit; three scripts added, three scripts changed, one fragment, nine receipts and one SVG, with no product code under nova/ and no operator written back.\nCALL_SITES: scripts/iron_operator_bound/block_quotient.py:621, scripts/iron_operator_bound/persisted.py:1135, scripts/iron_operator_bound/rung_receipts.py:main, scripts/iron_operator_bound/plot_rung_probe.py:main\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: rung_probe.py:290-303 certifies each arm through one patch path and the fragment at line 14 answers the quadrature-or-defect question with the excess and its eigen-residual.\nSCORE evidence: 15\nJUSTIFICATION evidence: certify-rung256.json records 9.8571099e-8 at eigen-residual 1.7e-15 and certify-control.json reproduces 8.9638066e-8, but selection.json and the per-arm block receipts are not emitted by the landed code (rung_probe.py:557 writes only block-<arm>.json with the new key set).\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: no path outside scripts/iron_operator_bound, the fragment and the figure directory is touched and no operator is written, though the eight JSON receipts lie under the fragment directory named in the declared list only as the .html.\nSCORE durability: 15\nJUSTIFICATION durability: test_persisted.py:430 compares the rebuilt block against iron.linear_galerkin_cell_interaction and test_persisted.py:464 compares the control arm to the owner, but the raised-rung assertion at test_persisted.py:468 only checks that the block moved, leaving rewrite_pairs unguarded.\nSCORE fit: 17\nJUSTIFICATION fit: rung_probe.py follows the staged-source, per-arm receipt idiom of persisted.py:178 and plot_rung_probe.py:70 calls figure.check_labels at figure.py:211; the added names are mechanism-based.\nSCORE reuse: 14\nJUSTIFICATION reuse: the eigenproblem routes through nova.biot.magnetisation.galerkin_block_spectrum, the near-pair rule through persisted.near_pairs and the canvas guard through figure.check_labels, but rung_probe.py:207 re-states the cross/volume assembly body of nova.biot.tiledassembly.py:2492.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe/selection.json:1 non-blocking: its keys (interior_atoms, block_rows) are written by no committed code: rung_probe prints a differently keyed selection report to stdout and writes no selection.json, so the fragment's '496 interior atoms / 1,320 block' receipt cannot be regenerated from the landed tree.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe/block-rung128.json:1 non-blocking: the per-arm block receipts carry the pre-repair key names (absolute, relative, entries) that the landed block_difference no longer emits (max_abs, block_relative, entries_changed), so they are not reproducible by the committed code and disagree in schema with block-differences.json; block-control.json and block-rung256.json have the same stale shape.\nFINDING scripts/iron_operator_bound/test_persisted.py:468 non-blocking: the raised-rung assertions only assert the block moved (max_abs>0, entries_changed>0), and the control arm never calls rewrite_pairs, so a scaling or transpose error in rewrite_pairs would leave both assertions green while corrupting the rung128 and rung256 readings.\nFINDING scripts/iron_operator_bound/rung_probe.py:207 non-blocking: fixed_blocks (and block_operator at :272) reproduce the cross/volume assembly body of nova/biot/tiledassembly.py:2492 linear_galerkin_cell_interaction over a cell subset rather than extending it; the exactness test proves equivalence but the mechanism is stated twice.\n",
+  "review_run_id": "r-20261203T161930040056-review-of-icm-span-rule-rung-probe-277b6f3937e7",
+  "reviewed_base_sha": "679e02f769daf9afa5a913e920efdb9c53da0dc6",
+  "reviewed_head_sha": "277b6f3937e7eeee3785f01da5826a1eee8c93c3",
+  "reviewed_run_id": "r-20261203T112851983627-icm-span-rule-rung-probe",
+  "scores": {
+    "durability": 15,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 14,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T16:37:58.194668+00:00",
+  "total": 96,
+  "verdicts": {
+    "diff": "read the full diff 679e02f..277b6f393 and the three commits gained since the prior review (b23b14e4f, bee5e9deb, 277b6f393) commit by commit; three scripts added, three scripts changed, one fragment, nine receipts and one SVG, with no product code under nova/ and no operator written back",
+    "done_when": "certify-rung256.json records 9.8571099e-8 at an eigen-residual of 1.7e-15 and certify-control.json reproduces 8.9638066e-8; the 'same path at rung 128 reproduces the published entries' is met by the published-per-pair control because only 4 of 5,821 witness pairs are published at rung 128, and the fragment states that substitution at line 104",
+    "goal": "the node goal is to probe the eight witness cells' near-pair entries at the top ladder rung and say whether the 9e-8 excess is quadrature error or a near-pair defect; scripts/iron_operator_bound/rung_probe.py:290-303 certifies each arm through one patch path and docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe.html:14 states the verdict",
+    "manifest": "read; status 'complete', it names the commits, the gate command and its logs, and lists all 16 changed paths this review covers",
+    "write_paths": "the declared paths are scripts/iron_operator_bound, the fragment html and the figure directory; the 8 JSON receipts sit under docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe/ (the directory the run's own orientation declared) and every other changed path is inside a declared path"
+  }
+}

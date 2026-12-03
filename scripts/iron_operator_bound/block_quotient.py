@@ -38,6 +38,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from scipy.linalg import eigh_tridiagonal
 
 from nova.jax.config import configure_dtypes
 
@@ -84,11 +85,16 @@ def reading(source, basis, diagonal, off, take):
     operator: the top value is a lower bound on the largest quotient and its
     residual bounds how far above it the true largest can be.
     """
-    tridiagonal = np.diag(diagonal) + np.diag(off, 1) + np.diag(off, -1)
-    values, vectors = np.linalg.eigh(tridiagonal)
-    order = np.argsort(values)[::-1][:take]
+    count = diagonal.size
+    top = min(take, count)
+    values, vectors = eigh_tridiagonal(
+        diagonal,
+        off,
+        select="i",
+        select_range=(count - top, count - 1),
+    )
     pairs = []
-    for index in order:
+    for index in range(top - 1, -1, -1):
         witness = source["deflate"](basis @ vectors[:, index])
         pairs.append(metric_reading(source, float(values[index]), witness))
     return pairs

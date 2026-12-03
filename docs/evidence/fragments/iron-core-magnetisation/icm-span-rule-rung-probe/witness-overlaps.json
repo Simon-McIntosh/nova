@@ -1,0 +1,36 @@
+{
+ "overlaps": [
+  {
+   "first": "published",
+   "second": "control",
+   "cosine": 0.9999999999955277,
+   "abs_cosine": 0.9999999999955277,
+   "angle_degrees": 0.0001713577094636191,
+   "relative_difference": 2.9909726885269687e-06
+  },
+  {
+   "first": "published",
+   "second": "rung128",
+   "cosine": 0.9996688006609481,
+   "abs_cosine": 0.9996688006609481,
+   "angle_degrees": 1.474668312180429,
+   "relative_difference": 0.026003215776950923
+  },
+  {
+   "first": "published",
+   "second": "rung256",
+   "cosine": 0.9996687932002833,
+   "abs_cosine": 0.9996687932002833,
+   "angle_degrees": 1.4746849223454168,
+   "relative_difference": 0.026003504881829204
+  },
+  {
+   "first": "rung128",
+   "second": "rung256",
+   "cosine": 0.9999999999989766,
+   "abs_cosine": 0.9999999999989766,
+   "angle_degrees": 8.197116303319222e-05,
+   "relative_difference": 1.4308407428420915e-06
+  }
+ ]
+}

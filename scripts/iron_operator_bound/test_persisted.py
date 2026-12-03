@@ -16,9 +16,11 @@ from types import SimpleNamespace
 import numpy as np
 
 from scripts.iron_operator_bound.persisted import (
+    block_matrix,
     layout,
     localise,
     numerator_matrix,
+    symmetric_square_root,
     to_cells,
     to_components,
 )
@@ -75,13 +77,22 @@ def cellwise(count, blocks, vector):
 
 
 def synthetic(*, block_diagonal=False, seed=11):
-    """Return a small dense source in the shape the instrument reads."""
+    """Return a small dense source in the shape the instrument reads.
+
+    The metric is the per-component repetition of a Gram block, which is what
+    ``persisted.gram_metric`` builds and what the generalised-spectrum owner
+    accepts, so the dense reference and the instrument are solved against the
+    same metric.
+    """
     generator = np.random.default_rng(seed)
     dimension = ENTRIES * CELLS
     metric = np.empty((CELLS, ENTRIES, ENTRIES))
     for cell in range(CELLS):
-        draw = generator.normal(size=(ENTRIES, ENTRIES))
-        metric[cell] = draw @ draw.T + 6.0 * np.eye(ENTRIES)
+        draw = generator.normal(size=(BASIS, BASIS))
+        block = draw @ draw.T + 6.0 * np.eye(BASIS)
+        metric[cell] = np.zeros((ENTRIES, ENTRIES))
+        metric[cell, :BASIS, :BASIS] = block
+        metric[cell, BASIS:, BASIS:] = block
     if block_diagonal:
         matrix = np.zeros((dimension, dimension))
         for cell in range(CELLS):
@@ -207,13 +218,11 @@ def test_the_monitored_solve_matches_the_dense_generalised_spectrum():
     matrix = np.asarray(data["operator"], dtype=np.float64)
     blocks = np.asarray(data["metric_blocks"], dtype=np.float64)
     dimension = data["dimension"]
-    metric = np.zeros((dimension, dimension))
-    for cell in range(CELLS):
-        place = np.asarray(place_of(cell, CELLS))
-        metric[np.ix_(place, place)] = blocks[cell]
-    values, vectors = np.linalg.eigh((metric + metric.T) / 2)
-    root = (vectors * np.sqrt(values)) @ vectors.T
-    inverse = (vectors * (1.0 / np.sqrt(values))) @ vectors.T
+    root_blocks = symmetric_square_root(blocks)
+    inverse_blocks = np.linalg.inv(root_blocks)
+    metric = block_matrix(blocks, CELLS)
+    root = block_matrix(root_blocks, CELLS)
+    inverse = block_matrix(inverse_blocks, CELLS)
 
     def symmetric_action(vector):
         left = root @ (matrix @ (inverse @ vector))
@@ -225,8 +234,9 @@ def test_the_monitored_solve_matches_the_dense_generalised_spectrum():
         right = matrix.T @ (metric @ vector)
         return (left + right) / 2
 
-    dense = np.column_stack([symmetric_action(row) for row in np.eye(dimension)])
-    reference = float(np.linalg.eigvalsh((dense + dense.T) / 2)[-1]) / iron._MU0
+    reference = float(
+        iron.galerkin_block_spectrum(blocks[:, :BASIS, :BASIS], matrix)["maximum"]
+    )
     source = dict(
         dimension=dimension,
         symmetric_action=symmetric_action,
@@ -259,19 +269,13 @@ def certificate_source(quotient):
     data = synthetic()
     matrix = np.asarray(data["operator"], dtype=np.float64)
     blocks = np.asarray(data["metric_blocks"], dtype=np.float64)
+    grams = blocks[:, :BASIS, :BASIS]
     dimension = data["dimension"]
-    metric = np.zeros((dimension, dimension))
-    root_blocks = np.empty_like(blocks)
-    inverse_blocks = np.empty_like(blocks)
-    for cell in range(CELLS):
-        place = np.asarray(place_of(cell, CELLS))
-        metric[np.ix_(place, place)] = blocks[cell]
-        values, vectors = np.linalg.eigh(blocks[cell])
-        root_blocks[cell] = (vectors * np.sqrt(values)) @ vectors.T
-        inverse_blocks[cell] = (vectors * (1.0 / np.sqrt(values))) @ vectors.T
-    values, vectors = np.linalg.eigh(metric)
-    root = (vectors * np.sqrt(values)) @ vectors.T
-    inverse = (vectors * (1.0 / np.sqrt(values))) @ vectors.T
+    root_blocks = symmetric_square_root(blocks)
+    inverse_blocks = np.linalg.inv(root_blocks)
+    metric = block_matrix(blocks, CELLS)
+    root = block_matrix(root_blocks, CELLS)
+    inverse = block_matrix(inverse_blocks, CELLS)
 
     def symmetric_action(vector):
         left = root @ (matrix @ (inverse @ vector))
@@ -283,11 +287,10 @@ def certificate_source(quotient):
         right = matrix.T @ (metric @ vector)
         return (left + right) / 2
 
-    dense = np.column_stack([symmetric_action(row) for row in np.eye(dimension)])
-    raw = float(np.linalg.eigvalsh((dense + dense.T) / 2)[-1])
-    matrix = matrix * (quotient * iron._MU0 / raw)
-    dense = np.column_stack([symmetric_action(row) for row in np.eye(dimension)])
-    reference = float(np.linalg.eigvalsh((dense + dense.T) / 2)[-1]) / iron._MU0
+    matrix = matrix * (
+        quotient / iron.galerkin_block_spectrum(grams, matrix)["maximum"]
+    )
+    reference = float(iron.galerkin_block_spectrum(grams, matrix)["maximum"])
     source = dict(
         dimension=dimension,
         position=data["position"],
@@ -318,7 +321,7 @@ def test_the_cholesky_certificate_recovers_the_dense_largest_quotient():
     from scripts.iron_operator_bound.block_quotient import certify
 
     source, reference = certificate_source(0.9)
-    result = certify(source, iterations=40, seed=7, label="synthetic")
+    result = certify(source, iterations=80, seed=7, label="synthetic")
     assert result["holds"]
     assert abs(result["maximum"] - reference) <= 1e-11 * abs(reference)
     assert np.isclose(
@@ -345,7 +348,7 @@ def test_the_shifted_certificate_measures_an_operator_above_the_bound():
     source, reference = certificate_source(1.0 + excess)
     result = certify(
         source,
-        iterations=40,
+        iterations=80,
         seed=7,
         label="synthetic-above",
         shift_high=4.0 * excess * iron._MU0,
@@ -365,7 +368,7 @@ def test_the_shifted_certificate_measures_an_operator_above_the_bound():
     # not for the bisection that found it.
     single = certify(
         source,
-        iterations=40,
+        iterations=80,
         seed=7,
         label="synthetic-above-single",
         shift_high=result["shift_bracket"][1],
@@ -374,3 +377,93 @@ def test_the_shifted_certificate_measures_an_operator_above_the_bound():
     assert not single["holds"]
     assert single["shift_bracket"] == [0.0, result["shift_bracket"][1]]
     assert abs(single["maximum"] - reference) <= 1e-11 * abs(reference)
+
+
+def probe_cells(rows=4):
+    """Return a column of four ``rows``-tall cells, tall relative to width."""
+    width = 0.1
+    height = 0.1 * rows
+    return [
+        np.asarray(
+            [
+                [0.0, cell * height],
+                [width, cell * height],
+                [width, (cell + 1) * height],
+                [0.0, (cell + 1) * height],
+            ]
+        )
+        for cell in range(4)
+    ]
+
+
+def test_the_patch_path_rebuilds_the_assembled_operator_exactly():
+    """A block rebuilt from the affected cells must equal the owner's block.
+
+    The patch path replaces the near-pair entries of a subset of cells in an
+    assembled operator, and it is exact only if the mutual, the edge-against-
+    volume moments and the volume potential are pairwise kernels that a
+    restricted evaluation reproduces.  The owner's assembly over a four-cell
+    column is rebuilt here for the whole column and for one cell alone, and
+    both must reproduce the operator the owner produced.
+    """
+    from nova.biot import magnetisation as iron
+
+    from scripts.iron_operator_bound import rung_probe as probe
+
+    polygons = probe_cells()
+    geometry = iron.linear_magnetisation_geometry(polygons)
+    owner, _ = iron.linear_galerkin_cell_interaction(
+        polygons, plan=iron._PLAN, order=probe.ORDER
+    )
+    count = len(polygons)
+    everywhere = np.arange(len(geometry["atoms"]))
+    fixed = probe.fixed_blocks(polygons, geometry, np.arange(count), everywhere)
+    mutual = probe.edge_mutual(np.asarray(geometry["atoms"])[everywhere])
+    whole = probe.block_operator(geometry, mutual, fixed)
+    assert np.allclose(whole, owner, rtol=1e-12, atol=1e-18 * np.abs(owner).max())
+
+    atom_cells, cell_atoms = probe.incidence(geometry, count)
+    one = np.asarray([0])
+    atoms = np.asarray(sorted(cell_atoms[0]))
+    fixed = probe.fixed_blocks(polygons, geometry, one, atoms)
+    mutual = probe.edge_mutual(np.asarray(geometry["atoms"])[atoms])
+    block = probe.block_operator(geometry, mutual, fixed)
+    rows = probe.operator_rows(count, one)
+    assert np.allclose(block, owner[np.ix_(rows, rows)], rtol=1e-12, atol=1e-18)
+    assert set(atom_cells[atoms[0]]) <= {0, 1}
+
+
+def test_the_control_arm_reproduces_the_published_rung_and_raising_it_moves_the_block():
+    """The control arm must equal the owner's block, and a raised rung must not.
+
+    The control recomputes every pair a witness cell takes part in at its own
+    published rung, so it is the positive control of the probe: if it does not
+    reproduce the assembled block to rounding, a reading from a new rung cannot
+    be attributed to the rung.  Raising the same pairs to 256 nodes must move
+    the block, because these cells are four times taller than their separation
+    and the span rule keeps their pairs well below the top rung.
+    """
+    from nova.biot import magnetisation as iron
+
+    from scripts.iron_operator_bound import rung_probe as probe
+
+    polygons = probe_cells()
+    geometry = iron.linear_magnetisation_geometry(polygons)
+    owner, _ = iron.linear_galerkin_cell_interaction(
+        polygons, plan=iron._PLAN, order=probe.ORDER
+    )
+    selection = probe.witness_selection(geometry, [0])
+    fixed = probe.fixed_blocks(
+        polygons, geometry, selection["cells"], selection["atoms"]
+    )
+    rows = fixed["rows"]
+    expected = owner[np.ix_(rows, rows)]
+    control = probe.arm_block(geometry, selection, fixed, "control")
+    assert np.allclose(
+        control, expected, rtol=1e-12, atol=1e-18 * np.abs(expected).max()
+    )
+    assert probe.tiled_nodes(selection).max() < 256
+    raised = probe.arm_block(geometry, selection, fixed, "rung256")
+    difference = probe.block_difference(raised, control)
+    assert difference["max_abs"] > 0.0
+    assert difference["entries_changed"] > 0

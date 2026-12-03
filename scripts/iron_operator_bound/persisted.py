@@ -530,14 +530,16 @@ def newton_identity(count=3, seed=7):
 
 
 def seed_relation(count=8, seed=11):
-    """Compare the closed-form seed minimum against the dense symmetric part.
+    """Compare the closed-form seed minimum against the dense generalised spectrum.
 
     A uniform differential ``A = alpha I`` makes the route write ``I -
     alpha Q^1/2 G Q^-1/2``, whose symmetric part is ``I - alpha S`` with ``S =
     Q^-1/2 sym(Q G) Q^-1/2``.  Its smallest element is ``1 - (alpha mu0) q`` at
-    the operator's largest quotient ``q``, so the closed form a witness row is
-    attributed against is checked here through the same block and action paths
-    that carry the measurement.
+    the operator's largest quotient ``q``.  The dense quotient is read from
+    :func:`nova.biot.magnetisation.galerkin_block_spectrum`, which owns the
+    generalised eigenproblem and its ``1/mu0`` normalisation, and the closed
+    form a witness row is attributed against is checked against the instrument's
+    own monitored route.
     """
     rng = np.random.default_rng(seed)
     gram = np.zeros((count, 3, 3))
@@ -563,14 +565,8 @@ def seed_relation(count=8, seed=11):
     stage(source)
     peak = bound(source, ncvec=min(24, 2 * count), seed=seed)
     alpha = 0.95 / (iron._MU0 * peak["quotient"])
-    differential = metric @ (alpha * np.eye(6))[None, :, :]
-    differential = (differential + differential.transpose(0, 2, 1)) / 2
-    root, _ = signed_root(differential)
-    transform = np.linalg.solve(metric, root)
-    dense = np.eye(dimension) - block_matrix(root, count) @ interaction @ block_matrix(
-        transform, count
-    )
-    minimum = float(np.linalg.eigvalsh((dense + dense.T) / 2)[0])
+    dense = iron.galerkin_block_spectrum(gram, interaction)
+    minimum = 1.0 - alpha * iron._MU0 * dense["maximum"]
     predicted = 1.0 - alpha * iron._MU0 * peak["quotient"]
     return abs(minimum - predicted) / abs(predicted)
 
@@ -1026,6 +1022,42 @@ def _cell_atoms(edge, count, cell):
     return columns // 2
 
 
+def near_pairs(atoms, lengths, centres, chosen, *, orderings=False):
+    """Return the regular near atom pairs incident to the ``chosen`` atoms.
+
+    The assembler integrates a pair at a near-pair node count when the atoms'
+    centres are closer than three times the sum of their lengths and neither
+    atom is the other nor shares a vertex with it.  That classification lives
+    here so a report over the witness cells and a patch that rebuilds their
+    pairs see the same pairs.  The default returns each pair once, lower index
+    first; ``orderings`` returns both directions, which a patch needs because
+    either atom of a pair may be the one whose cell changed.
+    """
+    chosen = np.asarray(chosen, dtype=np.int64)
+    reach = np.arange(len(atoms))
+    first = np.repeat(chosen, len(reach))
+    second = np.tile(reach, len(chosen))
+    keep = (first != second) if orderings else (first < second)
+    first, second = first[keep], second[keep]
+    if not len(first):
+        return first, second
+    shared = (
+        np.all(atoms[first, 0] == atoms[second, 0], axis=1)
+        | np.all(atoms[first, 0] == atoms[second, 1], axis=1)
+        | np.all(atoms[first, 1] == atoms[second, 0], axis=1)
+        | np.all(atoms[first, 1] == atoms[second, 1], axis=1)
+    )
+    near = np.linalg.norm(centres[first] - centres[second], axis=1) < 3 * (
+        lengths[first] + lengths[second]
+    )
+    regular = near & ~shared
+    first, second = first[regular], second[regular]
+    low = np.minimum(first, second)
+    high = np.maximum(first, second)
+    order = np.lexsort((high, low))
+    return low[order], high[order]
+
+
 def edge_atom_report(source, cells, order=24):
     """Report the near atom pairs incident to each witness-carrying cell.
 
@@ -1048,24 +1080,9 @@ def edge_atom_report(source, cells, order=24):
     rows = []
     for entry in cells:
         chosen = _cell_atoms(edge, count, entry["cell"])
-        reach = np.arange(len(atoms))
-        first = np.repeat(chosen, len(reach))
-        second = np.tile(reach, len(chosen))
-        keep = first < second
-        first, second = first[keep], second[keep]
+        first, second = near_pairs(atoms, lengths, centres, chosen)
         if not len(first):
             continue
-        shared = (
-            np.all(atoms[first, 0] == atoms[second, 0], axis=1)
-            | np.all(atoms[first, 0] == atoms[second, 1], axis=1)
-            | np.all(atoms[first, 1] == atoms[second, 0], axis=1)
-            | np.all(atoms[first, 1] == atoms[second, 1], axis=1)
-        )
-        near = np.linalg.norm(centres[first] - centres[second], axis=1) < 3 * (
-            lengths[first] + lengths[second]
-        )
-        regular = near & ~shared
-        first, second = first[regular], second[regular]
         separation = tiled._segment_separation(
             atoms[first, 0], atoms[first, 1], atoms[second, 0], atoms[second, 1]
         )

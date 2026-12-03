@@ -25,7 +25,30 @@
   "plan_slug": "pulse-design-on-stored-iter-data",
   "plan_version": 0,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "a1a6e2638b3b86aa41f230b19c5a1053642867be",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "plan-blocks link removed; the consuming plan declares the wait from its side",
+      "reason": "",
+      "when": "2026-12-03T19:28:35.590817+00:00"
+    }
+  ],
+  "responses": {
+    "wiring-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "a1a6e2638b3b86aa41f230b19c5a1053642867be",
+      "commit_basis": "edit",
+      "note": "plan-blocks link removed; the consuming plan declares the wait from its side",
+      "reason": "",
+      "when": "2026-12-03T19:28:35.590817+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/pulse-design-on-stored-iter-data/r-20261203T191818256698-plan-review-of-pulse-design-on-stored-iter-data.json",
   "review_run_id": "r-20261203T191818256698-plan-review-of-pulse-design-on-stored-iter-data",
   "reviewed_blob_sha": "98cc66c66b564a277a40fde076238f2488b8d78a",
   "rubric": "content",

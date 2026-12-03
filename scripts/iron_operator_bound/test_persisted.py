@@ -374,3 +374,93 @@ def test_the_shifted_certificate_measures_an_operator_above_the_bound():
     assert not single["holds"]
     assert single["shift_bracket"] == [0.0, result["shift_bracket"][1]]
     assert abs(single["maximum"] - reference) <= 1e-11 * abs(reference)
+
+
+def probe_cells(rows=4):
+    """Return a column of four ``rows``-tall cells, tall relative to width."""
+    width = 0.1
+    height = 0.1 * rows
+    return [
+        np.asarray(
+            [
+                [0.0, cell * height],
+                [width, cell * height],
+                [width, (cell + 1) * height],
+                [0.0, (cell + 1) * height],
+            ]
+        )
+        for cell in range(4)
+    ]
+
+
+def test_the_patch_path_rebuilds_the_assembled_operator_exactly():
+    """A block rebuilt from the affected cells must equal the owner's block.
+
+    The patch path replaces the near-pair entries of a subset of cells in an
+    assembled operator, and it is exact only if the mutual, the edge-against-
+    volume moments and the volume potential are pairwise kernels that a
+    restricted evaluation reproduces.  The owner's assembly over a four-cell
+    column is rebuilt here for the whole column and for one cell alone, and
+    both must reproduce the operator the owner produced.
+    """
+    from nova.biot import magnetisation as iron
+
+    from scripts.iron_operator_bound import rung_probe as probe
+
+    polygons = probe_cells()
+    geometry = iron.linear_magnetisation_geometry(polygons)
+    owner, _ = iron.linear_galerkin_cell_interaction(
+        polygons, plan=iron._PLAN, order=probe.ORDER
+    )
+    count = len(polygons)
+    everywhere = np.arange(len(geometry["atoms"]))
+    fixed = probe.fixed_blocks(polygons, geometry, np.arange(count), everywhere)
+    mutual = probe.edge_mutual(np.asarray(geometry["atoms"])[everywhere])
+    whole = probe.block_operator(geometry, mutual, fixed)
+    assert np.allclose(whole, owner, rtol=1e-12, atol=1e-18 * np.abs(owner).max())
+
+    atom_cells, cell_atoms = probe.incidence(geometry, count)
+    one = np.asarray([0])
+    atoms = np.asarray(sorted(cell_atoms[0]))
+    fixed = probe.fixed_blocks(polygons, geometry, one, atoms)
+    mutual = probe.edge_mutual(np.asarray(geometry["atoms"])[atoms])
+    block = probe.block_operator(geometry, mutual, fixed)
+    rows = probe.operator_rows(count, one)
+    assert np.allclose(block, owner[np.ix_(rows, rows)], rtol=1e-12, atol=1e-18)
+    assert set(atom_cells[atoms[0]]) <= {0, 1}
+
+
+def test_the_control_arm_reproduces_the_published_rung_and_raising_it_moves_the_block():
+    """The control arm must equal the owner's block, and a raised rung must not.
+
+    The control recomputes every pair a witness cell takes part in at its own
+    published rung, so it is the positive control of the probe: if it does not
+    reproduce the assembled block to rounding, a reading from a new rung cannot
+    be attributed to the rung.  Raising the same pairs to 256 nodes must move
+    the block, because these cells are four times taller than their separation
+    and the span rule keeps their pairs well below the top rung.
+    """
+    from nova.biot import magnetisation as iron
+
+    from scripts.iron_operator_bound import rung_probe as probe
+
+    polygons = probe_cells()
+    geometry = iron.linear_magnetisation_geometry(polygons)
+    owner, _ = iron.linear_galerkin_cell_interaction(
+        polygons, plan=iron._PLAN, order=probe.ORDER
+    )
+    selection = probe.witness_selection(geometry, [0])
+    fixed = probe.fixed_blocks(
+        polygons, geometry, selection["cells"], selection["atoms"]
+    )
+    rows = fixed["rows"]
+    expected = owner[np.ix_(rows, rows)]
+    control = probe.arm_block(geometry, selection, fixed, "control")
+    assert np.allclose(
+        control, expected, rtol=1e-12, atol=1e-18 * np.abs(expected).max()
+    )
+    assert probe.tiled_nodes(selection).max() < 256
+    raised = probe.arm_block(geometry, selection, fixed, "rung256")
+    difference = probe.block_difference(raised, control)
+    assert difference["absolute"] > 0.0
+    assert difference["entries"] > 0

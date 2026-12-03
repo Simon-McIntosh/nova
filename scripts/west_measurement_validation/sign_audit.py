@@ -131,27 +131,16 @@ def coefficient(measured, air, field, offset=True):
     return row
 
 
-def derangements(values, draws=200, seed=11):
-    """Yield derangements of ``values`` for the pairing control."""
-    generator = np.random.default_rng(seed)
-    identity = np.arange(len(values))
-    produced = 0
-    while produced < draws:
-        candidate = generator.permutation(len(values))
-        if np.any(candidate == identity):
-            continue
-        produced += 1
-        yield np.asarray(values)[candidate]
-
-
 def shuffle_control(measured, air, field, draws=200):
     """Fit c against deranged iron values, which must carry no signal."""
     measured = np.asarray(measured, dtype=np.float64)
     air = np.asarray(air, dtype=np.float64)
+    field = np.asarray(field, dtype=np.float64)
     residual = measured - air
     slopes = []
     rms = []
-    for shuffled in derangements(field, draws):
+    for order in measure.derangements(len(field), draws, seed=11):
+        shuffled = field[order]
         fit = affine_fit(shuffled, residual)
         prediction = air + fit["offset"] + fit["slope"] * shuffled
         slopes.append(fit["slope"])
@@ -257,11 +246,6 @@ def probe_set(diagnostics):
     )
 
 
-def projected(components, angles):
-    """Return the scalar each probe records from a modelled field."""
-    return components[:, 0] * np.cos(angles) + components[:, 1] * np.sin(angles)
-
-
 def solve_or_load(mesh, output, outline, region, b_field, permeability):
     """Return the solved iron, reusing the solution this run persisted."""
     path = output / "solution.pkl"
@@ -300,7 +284,9 @@ def group_currents(filaments, census):
     return rows, dict(selector)
 
 
-def group_iron(profile, mesh, region, b_field, permeability, outline, points, angles):
+def group_iron(
+    profile, mesh, region, b_field, permeability, outline, points, diagnostics
+):
     """Solve the iron for each energised group and project its field."""
     rows = {}
     for label, filaments in profile:
@@ -315,7 +301,9 @@ def group_iron(profile, mesh, region, b_field, permeability, outline, points, an
             20,
             filaments=filaments,
         )[0]
-        rows[label] = projected(iron_solution.bound_currents().field(points), angles)
+        rows[label] = measure.project(
+            iron_solution.bound_currents().field(points), diagnostics
+        )
     return rows
 
 
@@ -359,15 +347,22 @@ def shell_control(mu=1000.0, ratio=0.9):
     )
 
 
-def scratch_arms(measured, air, components, angles):
-    """Score the same field under each convention the path could have flipped."""
-    field = projected(components, angles)
-    swapped = projected(components[:, ::-1], angles)
+def scratch_arms(measured, air, components, diagnostics):
+    """Score the same field under each convention the path could have flipped.
+
+    Two of the conventions coincide on a projected scalar and so carry one arm,
+    not two: negating the field vector negates every component, and negating the
+    projection negates the scalar it produces, so the two give the same probe
+    values and no arm can tell them apart.  The component swap is the arm that
+    separates an orientation error from a sign error, because it is the only one
+    that changes the pattern rather than flipping it.
+    """
+    field = measure.project(components, diagnostics)
+    swapped = measure.project(components[:, ::-1], diagnostics)
     return dict(
         as_built=coefficient(measured, air, field),
-        field_sign_flipped=coefficient(measured, air, -field),
+        negated=coefficient(measured, air, -field),
         components_swapped=coefficient(measured, air, swapped),
-        projection_sign_flipped=coefficient(measured, air, -field),
         add_fixed=score_arm(measured, air + field),
         subtract_fixed=score_arm(measured, air - field),
     )
@@ -402,10 +397,10 @@ def main():
     save(args.output / "receipt.json", record)
 
     diagnostics = inputs.diagnostics()
-    points, angles, measured = probe_set(diagnostics)
+    points, _, measured = probe_set(diagnostics)
     filaments = inputs.filaments()
     air_components = inputs.evaluate(points, filaments)
-    air = projected(air_components, angles)
+    air = measure.project(air_components, diagnostics)
     raw = score_arm(measured, air)
     common = affine_fit(air, measured)
     record.update(
@@ -435,7 +430,7 @@ def main():
     save(args.output / "receipt.json", record)
 
     components = solution.bound_currents().field(points)
-    field = projected(components, angles)
+    field = measure.project(components, diagnostics)
     record["vectors"] = dict(
         measured=measured.tolist(),
         air=air.tolist(),
@@ -449,7 +444,7 @@ def main():
     )
     calibrated_air = common["offset"] + common["slope"] * air
     record["coefficient_common_air"] = coefficient(measured, calibrated_air, field)
-    record["scratch"] = scratch_arms(measured, air, components, angles)
+    record["scratch"] = scratch_arms(measured, air, components, diagnostics)
     record["shuffle"] = shuffle_control(measured, air, field, args.permutations)
     save(args.output / "receipt.json", record)
 
@@ -457,7 +452,14 @@ def main():
         census = inputs.coil_census()
         profile, names = group_currents(filaments, census)
         rows = group_iron(
-            profile, args.mesh, region, b_field, permeability, outline, points, angles
+            profile,
+            args.mesh,
+            region,
+            b_field,
+            permeability,
+            outline,
+            points,
+            diagnostics,
         )
         record["groups"] = dict(
             members=names,

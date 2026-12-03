@@ -37,6 +37,13 @@
     "after": [],
     "baseline": []
   },
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "one-ids-seam-s8-solve-reader",
+      "recorded_at": "2026-12-03T03:23:14.777542+00:00"
+    }
+  },
   "findings": [
     {
       "file": "nova/imas/machine_drive.py",

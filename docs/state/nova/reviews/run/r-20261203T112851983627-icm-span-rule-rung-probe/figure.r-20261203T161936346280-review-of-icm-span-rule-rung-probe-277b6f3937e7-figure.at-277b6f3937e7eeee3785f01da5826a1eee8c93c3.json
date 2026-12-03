@@ -1,0 +1,34 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T16:24:31.259Z",
+  "dispatched_at": "2026-12-03T16:20:10Z",
+  "findings": [
+    {
+      "disposition": "exempted",
+      "disposition_reason": "Caption wording only; the rendered figure and its values agree with the evidence table, and no reader is misled about the readings.",
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe.html",
+      "line": 183,
+      "severity": "non-blocking",
+      "summary": "The caption states the 256-node arm is drawn as a ring 'because at this scale it lands on the same point as the filled 128-node mark', but in the rendered PNG the two green marks occupy separate rows ('pairs at 128' and 'pairs at 256'); they align only in x and do not land on the same point. The row labels already distinguish the arms, so the ring's stated rationale is inaccurate but the figure remains readable."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261203T161936346280-review-of-icm-span-rule-rung-probe-277b6f3937e7-figure",
+  "reviewed_base_sha": "679e02f769daf9afa5a913e920efdb9c53da0dc6",
+  "reviewed_head_sha": "277b6f3937e7eeee3785f01da5826a1eee8c93c3",
+  "reviewed_run_id": "r-20261203T112851983627-icm-span-rule-rung-probe",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. Near-black row/value text and the green feature colour (#2e8b57, 4.25:1 on white) both clear the background and read legibly; grey marker edges measure 3.11:1 and are edges, not text.",
+    "data_ink": "Pass. The marks, the value labels and the thin grey span lines from zero are the only ink; each mark carries a number the text uses, and no series the text does not use.",
+    "decoration": "Pass. Plain white background, no gradient, no shaded bands, no gridlines; the only non-data element is the dotted vertical line at zero, which is the demagnetisation bound the axis is measured from.",
+    "label_collision": "Pass. No label is clipped at any canvas edge, no two labels overlap, and none sits on the data: the green labels sit 14 pt right of their marks, and the '+2.5e-13 vs 128 line' sits ~22 pt below the 256 label with clear separation from it and from the axis.",
+    "legibility": "Pass. Four labelled rows read at a glance on one white canvas: the arm names, the two-decimal values (8.96, 8.96, 9.86, 9.86) and the axis title are all clearly sized and separated; the reader can compare the four excesses and see the 128/256 split without effort.",
+    "table_form": "Pass. Four categorical arms with one number each could be tabulated, but the figure's point is spatial: every mark sits against the zero bound and the two raised-rung marks align in x, a comparison a table states only by arithmetic. The fragment already carries the full table, and this plot condenses the same relation rather than replacing it."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T16:24:59.289690+00:00",
+  "total": null
+}

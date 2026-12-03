@@ -25,7 +25,7 @@
   <title>Iron Core Magnetisation | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="179">
+<meta name="plan-version" content="180">
 <meta name="plan-modified" content="2026-12-03">
 </head>
 <body>
@@ -1101,6 +1101,9 @@ cent at the midplane and 1.75 per cent at 0.6 m.</p></div>
 </div>
 <div class="r-comment" data-section="s9" data-id="c-s9-west-57410-cannot-validate" data-who="reckon-build" data-when="2026-12-03T02:00:00Z">
     <div class="r-comment-body"><p><strong>WEST 57410 cannot validate the iron model.</strong> The lead ruled on 2026-12-03 to record this and hand the remaining question to imas-efit. Four attribution nodes stand behind it:</p><ul><li><strong>Input audit</strong> (<code>286972160</code>). The coil circuits, turns, currents, signs, units, COCOS, plasma (Ip = 0) and passive plate currents are correct. The iron geometry has no independent source, and the air preference survives every representable B-H rescale.</li><li><strong>Probe geometry</strong> (<code>68144a79c</code>). The probe and divertor coil geometry are not the cause: closing the residual would need a median shift of 127 mm. The stabilising-plate eddy field is 0.4 to 1.6 mT against a 13.26 mT misfit.</li><li><strong>Residual time history</strong>. The air-core residual scales with the coil currents (a median 0.999 of each probe's residual). Integrator offset, drift and eddy currents are negligible.</li><li><strong>Iron field sign</strong> (<code>r-20261202T230932580706</code>). There is no sign or orientation error: all six conventions are pinned, and a coefficient of −1 is excluded at more than 13 standard errors. With the coil field's gain free (0.685 ± 0.048), the probes ask for an iron coefficient of +0.003 ± 0.071, which is none.</li></ul><p>The dominant discrepancy is a coil response about 1.46 times too strong at the probes, against an input set that audits clean. That is a WEST magnetics calibration or coil-model question, handed to imas-efit. Clause (3) stays open, so §9 is not declared done. Validating the iron model needs data in which the iron's field at the probes is large compared with the calibration uncertainty.</p></div>
+</div>
+<div class="r-comment" data-section="s9" data-id="c-s9-flux-loop-sign-correction" data-who="reckon-build" data-when="2026-12-03T03:00:00Z">
+    <div class="r-comment-body"><p>Correction to the input audit (<code>286972160</code>, fragment <code>icm-west-input-audit.html</code>), which called the curated WEST 57410 flux loops a curation defect. They are not. imas-efit confirmed on 2026-12-03 that the archive is native DD 3.42.0 (COCOS 11) and the curated copy is DD 4.x (COCOS 17). <code>magnetics/flux_loop/flux</code> is ψ-like and changes sign between those conventions, while <code>b_field_pol_probe/field</code> does not. So the 17 flux loops at exactly −1 times the archive, with the 110 probes bit-identical, is the expected conversion.</p><p>Read the curated copy at DD 4.x with its stored sign. The probe-score results are unaffected, because the flux loops were not scored.</p><p>The 1.46× coil-response question is now imas-efit's investigation node <code>w57-probe-gain</code>, which will record to <code>docs/evidence/fragments/west-57410-probe-gain/w57-probe-gain.html</code> on imas-efit develop.</p></div>
 </div>
 </section>
 </main>

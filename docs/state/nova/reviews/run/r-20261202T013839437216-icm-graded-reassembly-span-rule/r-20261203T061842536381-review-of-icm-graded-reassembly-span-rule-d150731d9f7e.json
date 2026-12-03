@@ -1,0 +1,79 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "scripts/iron_operator_bound/reassembly.sh",
+    "scripts/iron_operator_bound/reassembly_span_rule_figure.py"
+  ],
+  "completed_at": "2026-12-03T06:28:33.741Z",
+  "dispatched_at": "2026-12-03T06:19:09Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",
+      "line": 62,
+      "severity": "non-blocking",
+      "summary": "The fragment states the smallest eigenvalue's margin over the rounding floor as '1.1e-4 over that floor', but new/certify-graded-16-80.json records margin = 11473.79, i.e. 1.1e4. The stated figure is eight orders too small and, taken literally, would say the sign is below the floor while the sentence concludes the opposite; the conclusion is right and the number is wrong."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",
+      "line": 67,
+      "severity": "non-blocking",
+      "summary": "The bisection bracket is reported as [1.0000000896339, 1.0000000896363], which does not contain the quoted quotient 1.0000000896380687 (its upper end is 1.8e-15 below it) and does not match the delivered receipt: certify-graded-16-80.json records shift_bracket [0.0, 1.126709e-13], i.e. quotients [1.0, 1.000000089660653]. A reader auditing the receipt finds a different bracket from the one the prose asserts."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",
+      "line": 146,
+      "severity": "non-blocking",
+      "summary": "The text says a ratio of 38.1 'at two nodes per separation ... asks for 76.2 nodes'; the rule's demand is pi*span/separation (nova/biot/tiledassembly.py:2097, _EDGE_ATOM_RESOLUTION = pi), so the demand is 119.7 nodes, not 2*38.1. The same confusion makes the ceiling threshold at line 151 read 'ratio above 64' where the 256-node rung is reached above 192/pi = 61.1. The rung of 128 and the conclusion are correct; the intermediate arithmetic is not."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",
+      "line": 27,
+      "severity": "non-blocking",
+      "summary": "The done_when requires 'one H200 job' to report all five readings, but the manifest checkpoint shows they came from at least four jobs: 1353745 (original and ladder bounds), 1355212/1355214 (new bound and control), 1355230 (certificate) and 1355231 (localise). The readings are still comparable because all three operators share one geometry digest and one instrument, but the single-allocation clause is not met and the fragment presents the table as one reading without disclosing the split."
+    },
+    {
+      "file": "scripts/iron_operator_bound/test_persisted.py",
+      "line": 375,
+      "severity": "non-blocking",
+      "summary": "`assert single['shift_bracket'] == [0.0, result['shift_bracket'][1]]` compares the second call's bracket against the shift_high the test itself passed in from the first call, so it holds whenever a single factor records bracket [0, shift_high] and says nothing about the reading. The load-bearing assertion in the same test (single['maximum'] against the independent dense reference) is sound; this line adds no guard and should not be counted as coverage."
+    },
+    {
+      "file": "scripts/iron_operator_bound/reassembly.sh",
+      "line": 69,
+      "severity": "non-blocking",
+      "summary": "`held()` skips a step purely on the presence of its receipt file, and the receipts record the module path and cwd but no revision or code fingerprint, so a resubmission after a repair to block_quotient.py silently reuses a receipt written by the older code. The resumption it enables is real, but staleness cannot be detected from the receipt it keys on."
+    },
+    {
+      "file": "scripts/iron_operator_bound/reassembly_span_rule_figure.py",
+      "line": 63,
+      "severity": "non-blocking",
+      "summary": "`bound_panel` re-implements the quotient-as-excess-over-bound panel owned by scripts/iron_operator_bound/reassembly_figure.py:47 (same symlog axis, zero line, per-series labels and open control marker) instead of extending it with a series list and a residual bar; the duplication is what caps the reuse score."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "pass \u2014 read commit by commit against c516e8dcb; six paths, all in scope; the Lanczos and Cholesky-certificate code is sound and reconciles with its receipts, with three evidence-prose numbers wrong and recorded as non-blocking findings.",
+    "done_when": "pass \u2014 every quantity the done_when names is recorded and reconciles with its receipt (new/certify-graded-16-80.json maximum 1.0000000896380687, eigen_residual 9.14e-16; old/bound-... 1.0255064121948245; ladder/bound-... 1.000026863249445; new-deep/control-... lift 0.050000000009644; new/localise-... witness cells with aspect and ratio); the 'one H200 job' clause is not met and is recorded as a non-blocking finding at docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:27.",
+    "goal": "pass \u2014 the landed change rebuilds the graded 16/80 operator under the span-scaled near-pair rule and answers the node question: the operator is still above the energy bound, at quotient 1.0000000896380687 with eigen-residual 9.1e-16, and the witness is localised (scripts/iron_operator_bound/block_quotient.py:1).",
+    "manifest": "pass \u2014 read; status complete; tests and test_logs named; the guard suite ran 9 passed EXIT=0 at d150731d9 (logs/gate-head.log) and 6 passed EXIT=0 at c516e8dcb (logs/suite-base.log).",
+    "write_paths": "pass \u2014 all six changed paths (scripts/iron_operator_bound/{block_quotient.py,reassembly.sh,reassembly_span_rule_figure.py,test_persisted.py}, the evidence fragment and the SVG) lie inside the three declared write paths."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is to report whether the graded 16/80 WEST operator keeps the energy bound under the span-scaled near-pair rule; scripts/iron_operator_bound/block_quotient.py:1 and the fragment answer it at 1.0000000896380687, still above 1.\nVERDICT done_when: the done_when names the quotient and eigen-residual for three operators, the 0.05 control lift and the witness's aspect and span/separation; each is recorded in a receipt that reconciles with the fragment, but the 'one H200 job' clause is unmet (docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:27).\nVERDICT write_paths: read the manifest's declared paths and the diff; all six changed paths lie inside scripts/iron_operator_bound, the evidence fragment and the figure directory.\nVERDICT manifest: read; status complete, tests and test_logs named, gate-head.log 9 passed EXIT=0 and suite-base.log 6 passed EXIT=0.\nVERDICT diff: read commit by commit from c516e8dcb to d150731d9; the Lanczos solve and Cholesky certificate are sound, and three evidence-prose numbers (margin, bracket, demand) are wrong.\nCALL_SITES: scripts/iron_operator_bound/reassembly.sh, scripts/iron_operator_bound/reassembly_span_rule_figure.py\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: scripts/iron_operator_bound/block_quotient.py:330 records the largest quotient and eigen-residual for the span-scaled, ladder and original operators and answers the node question.\nSCORE evidence: 14\nJUSTIFICATION evidence: the receipts reconcile with the fragment, but docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:62 and :67 state a margin and a bracket that contradict new/certify-graded-16-80.json.\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: every path in the diff (scripts/iron_operator_bound, the fragment, the SVG) is inside the declared write paths.\nSCORE durability: 16\nJUSTIFICATION durability: scripts/iron_operator_bound/test_persisted.py:290 and :308 compare the certificate against an independently computed dense eigensolver, so a wrong reduction or shift reddens them.\nSCORE fit: 17\nJUSTIFICATION fit: scripts/iron_operator_bound/block_quotient.py:44 follows the module's configure_dtypes/argparse/receipt idiom, though block_quotient's tests sit in test_persisted.py rather than a module-named file.\nSCORE reuse: 5\nJUSTIFICATION reuse: block_quotient.py extends scripts/iron_operator_bound/persisted.py, but reassembly_span_rule_figure.py:63 duplicates the panel owned by reassembly_figure.py:47.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:62 non-blocking: the margin over the rounding floor is stated as 1.1e-4 where new/certify-graded-16-80.json records 11473.79 (1.1e4).\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:67 non-blocking: the reported bracket [1.0000000896339, 1.0000000896363] excludes the quoted quotient and differs from the receipt's shift_bracket [0.0, 1.126709e-13].\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:146 non-blocking: 76.2 nodes is 2*38.1, but the rule's demand is pi*38.1 = 119.7 (nova/biot/tiledassembly.py:2097), and the ceiling threshold at :151 should be 61 not 64.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:27 non-blocking: the five readings came from at least four H200 jobs, not the one allocation the done_when names.\nFINDING scripts/iron_operator_bound/test_persisted.py:375 non-blocking: the bracket assertion compares against the shift_high the test passed in and holds whatever the code does.\nFINDING scripts/iron_operator_bound/reassembly.sh:69 non-blocking: held() keys on receipt presence with no revision fingerprint, so a rerun after a fix reuses a stale receipt.\nFINDING scripts/iron_operator_bound/reassembly_span_rule_figure.py:63 non-blocking: bound_panel duplicates scripts/iron_operator_bound/reassembly_figure.py:47 instead of extending it.",
+  "review_run_id": "r-20261203T061842536381-review-of-icm-graded-reassembly-span-rule-d150731d9f7e",
+  "reviewed_base_sha": "c516e8dcba5af837730309ef590905f6ab8a4b59",
+  "reviewed_head_sha": "d150731d9f7e664c1dece0f1d3e0a28cf1b2703d",
+  "reviewed_run_id": "r-20261202T013839437216-icm-graded-reassembly-span-rule",
+  "scores": {
+    "durability": 16,
+    "evidence": 14,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T06:29:01.558710+00:00",
+  "total": 88
+}

@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T15:20:04.002Z",
+  "dispatched_at": "2026-12-03T15:16:58Z",
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/plot_rung_probe.py",
+      "line": 150,
+      "severity": "non-blocking",
+      "summary": "The direct value labels are formatted with f\"{row['excess']:.2e}\" and render as '8.96e-08' / '9.86e-08' beside an x axis already titled '[1e-8]' whose ticks read 0.0 to 10.0. The scale is therefore stated twice, in two different forms, so a reader has to reconcile '8.96e-08' against the tick at 8.96 to be sure the mark sits where the label says. Formatting the label in the axis's own units ('8.96', '9.86') would state the value once and remove the conversion. Disposition: exempted - legibility is not impaired (both forms are correct and the marks sit at their stated positions), so this is recorded for the next edit. Non-blocking."
+    },
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-span-rule-rung-probe/excess-by-rung.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The run's verdict turns on the 2.5e-13 step between the 128 and 256 rungs, and at this scale the two right-hand labels both read '9.86e-08' and their markers coincide, so a reader seeing only the figure would read the two raised arms as identical rather than as 'the top rung moves it by 2.6e-6 of itself'. The figure's declared job is the absence of a fall, which it shows correctly; the step that makes 'converged' the verdict is carried by the caption and the block-difference table, not by the picture. Disposition: exempted - showing a 2.6e-6 relative step needs a zoomed inset or a second panel the section does not ask for, and the caption states the step and its sign. Non-blocking."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261203T151626738334-review-of-icm-span-rule-rung-probe-f39c00b79bc3-figure",
+  "reviewed_base_sha": "679e02f769daf9afa5a913e920efdb9c53da0dc6",
+  "reviewed_head_sha": "f39c00b79bc347d96cca3f860a7e4e7c88f2adff",
+  "reviewed_run_id": "r-20261203T112851983627-icm-span-rule-rung-probe",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Passes. Axis labels and tick labels are near-black on white, the two grey compare marks sit at about 3:1 against white, and the two raised readings are the same clean green used for the subject series.",
+    "data_ink": "Passes. Four lollipop stems, four markers, one dotted line at the bound and the direct labels carry all the ink; no stray series and no empty whitespace inside the plotted range is spent on anything but the readings against zero.",
+    "decoration": "Passes. No gradients, no background fill, no gridlines, no left spine and no y tick marks; the dotted vertical rule at x=0 marks the bound rather than decorating.",
+    "label_collision": "Passes. No label is clipped at any canvas edge; the right-hand value labels clear their markers and the canvas, and no two text artists overlap. The figure's own save-time guard refuses a write on either condition, and the rendered PNG shows neither, which is what was checked.",
+    "legibility": "Passes. Judged from the rendered PNG: four horizontal readings on labelled rows with right-hand value labels; the row names, the four values and the axis title at 1400x720 read at a glance without zoom.",
+    "table_form": "Passes. The four readings are quantities measured against a fixed bound, so their position relative to the x=0 bound is the message; the numeric table above the figure carries the exact values and the figure adds the comparison the table cannot show."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T15:20:46.636795+00:00",
+  "total": null
+}

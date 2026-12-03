@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="docs-project" content="nova">
+  <meta name="reckon-type" content="evidence">
+  <meta name="plan-slug" content="icm-graded-reassembly-span-rule">
+  <meta name="plan-evidence-for" content="iron-core-magnetisation">
+  <meta name="plan-verifies" content="iron-core-magnetisation#s11">
+  <title>The graded WEST operator under the span-scaled near-pair rule | nova</title>
+</head>
+<body>
+<main class="plan-doc">
+  <h2 id="icm-graded-reassembly-span-rule-result">The graded WEST operator under the span-scaled near-pair rule</h2>
+  <!-- measured-result -->
+  <p>The graded 16/80&nbsp;mm WEST operator was rebuilt with the near-pair
+  rule ordered by the facing span over the pair separation, and measured
+  against the demagnetisation energy bound
+  <code>0 &le; x<sup>T</sup>QGx &le; &mu;<sub>0</sub> x<sup>T</sup>Qx</code>.
+  The rule cuts the excess by another factor of three hundred, from
+  <strong>+2.69&eacute;&minus;5</strong> under the elongation ladder to
+  <strong>+8.96&eacute;&minus;8</strong>, and the operator is
+  <strong>still above the bound</strong>. The largest quotient is
+  <strong>1.0000000896380687</strong> with an eigen-residual of
+  9.1&eacute;&minus;16, so the excess is about eight orders of magnitude
+  larger than the residual that measures it
+  (8.96&eacute;&minus;8 / 9.1&eacute;&minus;16 = 9.8&eacute;7).</p>
+  <table>
+    <thead><tr><th>graded 16/80 operator</th><th>largest quotient</th>
+    <th>excess over the bound</th><th>eigen-residual</th><th>method</th></tr></thead>
+    <tbody>
+      <tr><td>before any near-pair rule (persisted)</td>
+      <td><strong>1.0255064121948245</strong></td><td>+2.55&eacute;&minus;2</td>
+      <td>2.9&eacute;&minus;10</td><td>Lanczos</td></tr>
+      <tr><td>elongation ladder (persisted)</td>
+      <td><strong>1.000026863249445</strong></td><td>+2.69&eacute;&minus;5</td>
+      <td>1.3&eacute;&minus;10</td><td>Lanczos</td></tr>
+      <tr><td>span-scaled rule (reassembled)</td>
+      <td><strong>1.0000000896380687</strong></td><td>+8.96&eacute;&minus;8</td>
+      <td>9.1&eacute;&minus;16</td><td>Cholesky certificate</td></tr>
+    </tbody>
+  </table>
+  <p>The span-scaled reading is not a Lanczos quotient and the difference
+  matters. The monitored solve could not decide this operator: at 600 steps it
+  read 0.9999996078203347 with a residual of 1.0&eacute;&minus;5, and at 5000
+  steps it read 0.9999999755308132 with a residual of 9.3&eacute;&minus;7,
+  which leaves the interval [0.9999990488, 1.0000009054] open across the bound.
+  A quotient is a lower bound whatever its residual, so both readings are
+  consistent with a value on either side of one, and no amount of iterating
+  closes a gap of 9&eacute;&minus;7 while the eigenvalues sit that close
+  together.</p>
+  <p>The certificate decides it a different way. The bound holds for every
+  vector exactly when <code>mu0 I &minus; Q<sup>&minus;1/2</sup>
+  sym(QG) Q<sup>&minus;1/2</sup></code> is positive semidefinite, and a
+  Cholesky factorization succeeds exactly when it is positive definite. The
+  quadratic form <code>x<sup>T</sup>QGx</code> depends only on
+  <code>sym(QG)</code>, so this is the operator the energy is a maximum over,
+  not an approximation of it: on a random symmetric pair the reduction
+  reproduces the pencil <code>(sym(QG), Q)</code> to
+  1.8&eacute;&minus;15. The factorization at zero failed, which is the
+  verdict that the quotient is above one. Rounding perturbs the factored
+  matrix by about <code>n eps mu0</code>, 9.8&eacute;&minus;18, and the
+  smallest eigenvalue it exposes is &minus;1.13&eacute;&minus;13, a margin of
+  1.1&eacute;4 over that floor, so the sign is not a rounding
+  artefact.</p>
+  <p>A failed factor does not say how far above one the quotient is, so the
+  shift was bisected in sixteen halvings from 2.0&eacute;&minus;12, ending
+  between 1.126404&eacute;&minus;13, which still fails, and
+  1.126709&eacute;&minus;13, which succeeds. The delivered certificate
+  re-factors once at the upper end, which is why its receipt records the
+  bracket [0, 1.126709&eacute;&minus;13] on the reduced operator, quotients
+  [1.0, 1.0000000896607], rather than the narrower interval the search found:
+  one factor at a measured shift costs one factorization, and the search stays
+  in the job log beside the receipt. Inverse iteration on that factor then read
+  the smallest eigenvalue directly, to
+  &minus;1.1264251944&eacute;&minus;13, because the shift sits
+  2.8&eacute;&minus;17 from the eigenvalue nearest zero while every other
+  eigenvalue is far away. Its quotient, 1.0000000896380687, lies inside the
+  receipt&rsquo;s bracket and inside the search&rsquo;s narrower interval
+  [1.0000000896364, 1.0000000896607]. Twelve iterations held it fixed from the
+  second on, and the witness&rsquo;s metric quadratic is 1.0000000000000009,
+  so the quotient is that of a unit-metric direction and not of a norm
+  artefact.</p>
+  <p>The instrument was exercised on this operator in the deep solve&rsquo;s
+  allocation. A rank-one term of 0.05 planted along the top direction raised the quotient
+  to 1.0499999755404574, a lift of <strong>0.050000000009644</strong> against
+  the 0.05 planted, with residual 2.0&eacute;&minus;12, so a violation of that
+  size is well inside what the instrument resolves. The certificate&rsquo;s
+  own arithmetic is checked against a dense eigensolver on a synthetic
+  operator placed one part in a million above the bound, where it must recover
+  the quotient to 1e&minus;11 relative from both a full bisection and a single
+  factor at the bracket the bisection found.</p>
+  <p>The operator was rebuilt on the same mesh and geometry as the one the
+  rule replaced: 5&thinsp;864 cells, 35&thinsp;184 unknowns,
+  9&thinsp;903&thinsp;310&thinsp;976&nbsp;bytes, geometry digest
+  <code>13fcda09e91b7a1e07ed334b2bdb3bc0443ad2b0ca522e9ccb6bf4a4bb124910</code>
+  on every sidecar. The digest is the mesh and geometry, not the matrix: the
+  three operators are the same size on the same mesh and return three
+  different quotients, so they are three different matrices. The reassembly
+  ran at revision <code>db0d1604e</code> on an H200&nbsp;NVL in
+  5&thinsp;969&nbsp;s, peaking at 32.2&nbsp;GB of host memory. Its receipt
+  carries <code>completed: false</code> because the stock driver sets that flag
+  only on its full-drive path; an assembly-only receipt never sets it.</p>
+  <p>Every reading here is persisted. The span-scaled operator is
+  <code>/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/linear-magnetisation/west-h200/graded-16-80-span-rule-operator.npy</code>
+  with its two sidecars beside it. The certificate, localisation, bound and
+  control receipts, the earlier monitored and deep readings they supersede,
+  the digest match and the logs are under
+  <code>/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/operator-bound-graded/reassembly-span-rule/</code>,
+  which carries the monitored set and the deep set in separate
+  subdirectories.
+  The two operators it is compared with are the persisted
+  <code>graded-16-80-operator.npy</code> and
+  <code>graded-16-80-elongated-rule-operator.npy</code> in the same
+  <code>west-h200</code> directory, opened read-only and not modified. Each
+  number quoted is the <code>maximum</code>, <code>lift</code> or
+  <code>eigen_residual</code> field of the named receipt.</p>
+  <p>The five readings came from five jobs rather than one: the original and
+  ladder bounds from job 1353745, the monitored bound from job 1355212 and the
+  deep bound with its planted control from job 1355214, the certificate from
+  job 1355230 and the witness localisation from job 1355231. Every
+  resubmission reused the same operator file, and all three operators were
+  assembled on one mesh and share the geometry digest quoted above, so the
+  readings are comparable; the split is recorded rather than presented as one
+  run, since a reader comparing the three quotients is entitled to know the
+  operators were not measured together.</p>
+
+  <h3 id="icm-graded-reassembly-span-rule-witness">Where the witness sits</h3>
+  <p>The certificate&rsquo;s witness was split with the same localisation
+  routine that reads <code>x<sub>i</sub><sup>T</sup>(QG)<sub>ij</sub>x<sub>j</sub></code>
+  from the materialised energy matrix, normalised by
+  <code>w<sup>T</sup>QGw</code>. Unlike the earlier readings, this witness is
+  <strong>concentrated</strong>: eight cells carry <strong>63&nbsp;%</strong>
+  of the numerator between them, and one cell carries <strong>41&nbsp;%</strong>
+  on its own. All eight sit in one cluster, around radial 4.8&nbsp;m and
+  vertical &minus;2.4&nbsp;m.</p>
+  <table>
+    <thead><tr><th>cell</th><th>sides [mm]</th><th>aspect</th><th>share</th>
+    <th>facing span / separation [mm]</th><th>ratio</th><th>node rung</th>
+    <th>pairs raised</th></tr></thead>
+    <tbody>
+      <tr><td>4626</td><td>80.00 &times; 12.00</td><td>6.67</td><td>0.408</td>
+      <td>80.00 / 2.10</td><td><strong>38.10</strong></td><td>128</td><td>24 of 1918</td></tr>
+      <tr><td>4699</td><td>12.00 &times; 9.38</td><td>1.28</td><td>0.055</td>
+      <td>39.78 / 2.10</td><td>18.94</td><td>64</td><td>2 of 1138</td></tr>
+      <tr><td>4625</td><td>80.00 &times; 60.00</td><td>1.33</td><td>0.048</td>
+      <td>80.00 / 9.38</td><td>8.53</td><td>32</td><td>12 of 2566</td></tr>
+      <tr><td>4698</td><td>60.00 &times; 9.38</td><td>6.40</td><td>0.047</td>
+      <td>80.00 / 12.00</td><td>6.67</td><td>24</td><td>0</td></tr>
+      <tr><td>4771</td><td>60.00 &times; 9.38</td><td>6.40</td><td>0.031</td>
+      <td>60.00 / 9.37</td><td>6.40</td><td>24</td><td>0</td></tr>
+      <tr><td>4772</td><td>12.00 &times; 9.38</td><td>1.28</td><td>0.021</td>
+      <td>60.00 / 9.37</td><td>6.40</td><td>24</td><td>0</td></tr>
+      <tr><td>4844</td><td>60.00 &times; 9.38</td><td>6.40</td><td>0.012</td>
+      <td>60.00 / 9.37</td><td>6.40</td><td>24</td><td>0</td></tr>
+      <tr><td>4624</td><td>80.00 &times; 60.00</td><td>1.33</td><td>0.012</td>
+      <td>80.00 / 9.38</td><td>8.53</td><td>32</td><td>12 of 2354</td></tr>
+    </tbody>
+  </table>
+  <p>The leading carrier is a coarse cell, 80&nbsp;mm by 12&nbsp;mm, with
+  aspect 6.67, and the pair that carries it faces across a
+  <strong>2.10&nbsp;mm</strong> separation over an <strong>80&nbsp;mm</strong>
+  span. That ratio, 38.1, is the highest in the operator and is what the
+  span-scaled rule is for: its demand is &pi; times the ratio, 119.7 nodes,
+  and the pair is raised from the base order of 24 to the next ladder rung,
+  <strong>128</strong>. The rule fired on the geometry that carries 41&nbsp;%
+  of the numerator and on the second carrier too, and the operator is still
+  9e&minus;8 above the bound. No carrier enters the rung above 128, which
+  needs a ratio above 128/&pi; &asymp; 40.7, and none reaches the ceiling of
+  256, entered above 192/&pi; &asymp; 61.1.</p>
+  <p>This supersedes the localisation recorded on the 600-step reading, where
+  eight cells carried 0.99&nbsp;% of the numerator and the largest ratio was
+  11.28. That witness had a residual of 1.0&eacute;&minus;5 and was not the
+  top eigenvector; the shares it reported describe a direction the solve had
+  not converged past, and no conclusion should be drawn from them. The
+  certificate witness replaces it because it is the converged direction, and
+  its residual is 9.1&eacute;&minus;16.</p>
+  <figure>
+    <img
+      src="/nova/figures/iron-core-magnetisation/icm-graded-reassembly-span-rule/three-rules.svg"
+      alt="Each operator's largest metric-weighted quotient drawn as its excess over the bound on a symmetric-log axis: the original operator at plus 2.55e-2 in grey, the elongation ladder at plus 2.69e-5, the span-scaled operator at plus 8.96e-8 in blue, and the planted control lift of 0.05 as an open square."
+    />
+    <figcaption>
+      Each rule&rsquo;s largest metric-weighted quotient of the demagnetisation
+      operator, drawn as its excess over the bound of one on a symmetric-log
+      axis, so 2.6&nbsp;% above the bound and 9&nbsp;parts in a hundred million
+      above it are legible against the same zero. The operator before any rule
+      is the single grey mark, the elongation ladder and the span-scaled
+      operator take their own colours, and the planted control is an open mark
+      because it tests the instrument rather than the operator. Each
+      reading&rsquo;s eigen-residual is given in the eigen-residual column of
+      the table above, where the span-scaled certificate&rsquo;s
+      9.1&eacute;&minus;16 sits eight orders below the
+      8.96&eacute;&minus;8 excess it measures.
+    </figcaption>
+  </figure>
+
+  <h3 id="icm-graded-reassembly-span-rule-implication">What this implies for the rule</h3>
+  <p>The span-scaled rule improves the operator by a factor of three hundred
+  over the elongation ladder, and it is the first rule that both fires on the
+  geometry carrying the energy and leaves an excess that a factorization can
+  still see. It does not close it. The pairs that carry the remaining
+  8.96&eacute;&minus;8 are the narrow-separation, long-span pairs the rule was
+  designed for, already raised to rung 128, so the next lever is not the
+  trigger but the resolution those pairs are given: closing this excess needs
+  either a floor above two nodes per separation, which would take the
+  38.1 ratio past 128 toward the 256 ceiling, or a treatment of the pair that
+  is not quadrature at the base order. Which of those closes it is a
+  measurement this evidence does not make.</p>
+  <p>What the evidence does establish is the size of the remaining problem. It
+  is 8.96e&minus;8 of the bound, on an operator whose top eigenvalue sits
+  1.1e&minus;13 below zero in the metric-weighted form, and it is decided by a
+  factorization rather than inferred from a residual. Any future rule can be
+  measured against this number the same way, and a residual of
+  1e&minus;6 &mdash; which is what the monitored solve reaches in an hour at
+  this size &mdash; will not distinguish a rule that closes the excess from
+  one that does not.</p>
+</main>
+</body>
+</html>

@@ -187,3 +187,190 @@ def test_localise_reports_cross_cell_energy_as_a_pair_rather_than_as_a_cell():
     shares = {entry["cell"]: entry["share"] for entry in split["cells"]}
     assert abs(sum(shares.values()) - 1.0) > 1.0e-3
     assert split["pairs"]
+
+
+def test_the_monitored_solve_matches_the_dense_generalised_spectrum():
+    """The monitored Lanczos must reproduce a dense generalised eigenvalue.
+
+    The solve works on the symmetric reduction ``Q^{1/2} G Q^{-1/2}`` and
+    reports the quotient of ``G`` in the cell metric, with the witness deflated
+    back to the state's own scaling. A small dense operator and metric are
+    solved both by the monitored Lanczos and by a dense eigensolver, and the
+    two largest quotients and the returned residual must agree, so a metric or
+    deflation error cannot pass as a converged solve.
+    """
+    from nova.biot import magnetisation as iron
+
+    from scripts.iron_operator_bound.block_quotient import solve
+
+    data = synthetic()
+    matrix = np.asarray(data["operator"], dtype=np.float64)
+    blocks = np.asarray(data["metric_blocks"], dtype=np.float64)
+    dimension = data["dimension"]
+    metric = np.zeros((dimension, dimension))
+    for cell in range(CELLS):
+        place = np.asarray(place_of(cell, CELLS))
+        metric[np.ix_(place, place)] = blocks[cell]
+    values, vectors = np.linalg.eigh((metric + metric.T) / 2)
+    root = (vectors * np.sqrt(values)) @ vectors.T
+    inverse = (vectors * (1.0 / np.sqrt(values))) @ vectors.T
+
+    def symmetric_action(vector):
+        left = root @ (matrix @ (inverse @ vector))
+        right = inverse @ (matrix.T @ (root @ vector))
+        return (left + right) / 2
+
+    def state_action(vector):
+        left = metric @ (matrix @ vector)
+        right = matrix.T @ (metric @ vector)
+        return (left + right) / 2
+
+    dense = np.column_stack([symmetric_action(row) for row in np.eye(dimension)])
+    reference = float(np.linalg.eigvalsh((dense + dense.T) / 2)[-1]) / iron._MU0
+    source = dict(
+        dimension=dimension,
+        symmetric_action=symmetric_action,
+        state_action=state_action,
+        metric_action=lambda vector: metric @ vector,
+        deflate=lambda vector: inverse @ vector,
+        action=lambda vector: matrix @ vector,
+    )
+    peak = solve(
+        source,
+        size=dimension,
+        tolerance=1e-12,
+        maxiter=dimension,
+        every=4,
+        cluster=2,
+        label="synthetic",
+    )
+    assert abs(peak["maximum"] - reference) <= 1e-10 * abs(reference)
+    assert peak["residual"] <= 1e-10
+
+
+def certificate_source(quotient):
+    """Return a synthetic source and its dense largest quotient.
+
+    The random operator is rescaled so its largest quotient is ``quotient``,
+    which lets a test place the operator on either side of the bound.
+    """
+    from nova.biot import magnetisation as iron
+
+    data = synthetic()
+    matrix = np.asarray(data["operator"], dtype=np.float64)
+    blocks = np.asarray(data["metric_blocks"], dtype=np.float64)
+    dimension = data["dimension"]
+    metric = np.zeros((dimension, dimension))
+    root_blocks = np.empty_like(blocks)
+    inverse_blocks = np.empty_like(blocks)
+    for cell in range(CELLS):
+        place = np.asarray(place_of(cell, CELLS))
+        metric[np.ix_(place, place)] = blocks[cell]
+        values, vectors = np.linalg.eigh(blocks[cell])
+        root_blocks[cell] = (vectors * np.sqrt(values)) @ vectors.T
+        inverse_blocks[cell] = (vectors * (1.0 / np.sqrt(values))) @ vectors.T
+    values, vectors = np.linalg.eigh(metric)
+    root = (vectors * np.sqrt(values)) @ vectors.T
+    inverse = (vectors * (1.0 / np.sqrt(values))) @ vectors.T
+
+    def symmetric_action(vector):
+        left = root @ (matrix @ (inverse @ vector))
+        right = inverse @ (matrix.T @ (root @ vector))
+        return (left + right) / 2
+
+    def state_action(vector):
+        left = metric @ (matrix @ vector)
+        right = matrix.T @ (metric @ vector)
+        return (left + right) / 2
+
+    dense = np.column_stack([symmetric_action(row) for row in np.eye(dimension)])
+    raw = float(np.linalg.eigvalsh((dense + dense.T) / 2)[-1])
+    matrix = matrix * (quotient * iron._MU0 / raw)
+    dense = np.column_stack([symmetric_action(row) for row in np.eye(dimension)])
+    reference = float(np.linalg.eigvalsh((dense + dense.T) / 2)[-1]) / iron._MU0
+    source = dict(
+        dimension=dimension,
+        position=data["position"],
+        root_blocks=root_blocks,
+        inverse_blocks=inverse_blocks,
+        operator=matrix,
+        symmetric_action=symmetric_action,
+        state_action=state_action,
+        metric_action=lambda vector: metric @ vector,
+        deflate=lambda vector: inverse @ vector,
+        action=lambda vector: matrix @ vector,
+    )
+    return source, reference
+
+
+def test_the_cholesky_certificate_recovers_the_dense_largest_quotient():
+    """The certificate must reproduce a dense generalised eigenvalue.
+
+    The bound holds exactly when ``mu0 I - Q^{1/2} G Q^{-1/2}`` is positive
+    semidefinite, and that is decided by a factorization rather than by a
+    residual that has to fall below the gap to one. A small dense problem is
+    solved both ways: the certificate's largest quotient must agree with the
+    dense eigensolver, and the smallest eigenvalue of the factored matrix must
+    be positive with the reciprocal relation ``lambda = mu0 (1 - quotient)``.
+    """
+    from nova.biot import magnetisation as iron
+
+    from scripts.iron_operator_bound.block_quotient import certify
+
+    source, reference = certificate_source(0.9)
+    result = certify(source, iterations=40, seed=7, label="synthetic")
+    assert result["holds"]
+    assert abs(result["maximum"] - reference) <= 1e-11 * abs(reference)
+    assert np.isclose(
+        result["lambda_min"], iron._MU0 * (1.0 - result["maximum"]), rtol=1e-12
+    )
+    assert result["eigen_residual"] <= 1e-11
+
+
+def test_the_shifted_certificate_measures_an_operator_above_the_bound():
+    """An indefinite reduced operator must yield the size of its excess.
+
+    A factorization that fails at zero says the bound is broken and nothing
+    more, which is why the certificate retries at positive shifts and halves
+    the interval between the largest shift that fails and the smallest that
+    succeeds. The operator is placed one part in a million above one here, so
+    the shift bracket is narrow and the reading is checked against the dense
+    eigensolver rather than against itself.
+    """
+    from nova.biot import magnetisation as iron
+
+    from scripts.iron_operator_bound.block_quotient import certify
+
+    excess = 1e-6
+    source, reference = certificate_source(1.0 + excess)
+    result = certify(
+        source,
+        iterations=40,
+        seed=7,
+        label="synthetic-above",
+        shift_high=4.0 * excess * iron._MU0,
+        bisections=30,
+    )
+    assert not result["holds"]
+    assert result["lambda_min"] < 0.0
+    assert abs(result["maximum"] - reference) <= 1e-11 * abs(reference)
+    assert (
+        result["shift_bracket"][0]
+        <= -result["lambda_min"]
+        <= result["shift_bracket"][1]
+    )
+    assert result["eigen_residual"] <= 1e-10
+    # A single factor at an already measured shift must return the same
+    # reading: a job recovering a written receipt pays for one factorization,
+    # not for the bisection that found it.
+    single = certify(
+        source,
+        iterations=40,
+        seed=7,
+        label="synthetic-above-single",
+        shift_high=result["shift_bracket"][1],
+        bisections=0,
+    )
+    assert not single["holds"]
+    assert single["shift_bracket"] == [0.0, result["shift_bracket"][1]]
+    assert abs(single["maximum"] - reference) <= 1e-11 * abs(reference)

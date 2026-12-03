@@ -18,7 +18,6 @@
   <meta name="plan-owner" content="Simon McIntosh">
   <meta name="plan-tags" content="pulse-design,imas">
   <meta name="plan-section-depends-on" content="{&quot;s2&quot;: [&quot;pulse-design-on-stored-iter-data#s1&quot;]}">
-  <meta name="plan-blocks" content="temporary-divertor:strike-sweep-reach">
   <meta name="plan-section-declarations" content="{&quot;s1&quot;: &quot;implementable&quot;, &quot;s2&quot;: &quot;implementable&quot;}">
   <title>Pulse Design On Stored ITER Data | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
@@ -29,7 +28,7 @@
     <header>
       <p class="eyebrow">Inverse design &middot; ITER</p>
       <h1>Pulse Design On Stored ITER Data</h1>
-      <p class="lead">The pulse-design inverse solver cannot be run on ITER today. Every ITER scenario and machine-description entry on the shared database is stored under data dictionary 3. The validity check now reads such an entry in its own version, but the solver's defaults still look under version 4 and a lower-case database name, so its tests are skipped, and when handed the stored entries directly its machine build fails while storing the coil frame. A first consumer is waiting: the temporary-divertor study needs strike-point reach at 15 MA and has only a linear stand-in.</p>
+      <p class="lead">The pulse-design inverse solver cannot be run on ITER today. Every ITER scenario and machine-description entry on the shared database is stored under data dictionary 3. The validity check now reads such an entry in its own version, but the solver's defaults still look under version 4, and for the public user under a root that does not hold the shared database, so its tests are skipped, and when handed the stored entries directly its machine build fails while storing the coil frame. A first consumer is waiting: the temporary-divertor study needs strike-point reach at 15 MA and has only a linear stand-in.</p>
     </header>
 
     <h2 id="s1">&sect;1 &mdash; The solver builds and solves on the stored entries</h2>
@@ -38,7 +37,7 @@
     <ul>
       <li><strong>Entries:</strong> active coils, wall and a 15 MA DINA scenario, each read in the dictionary version it was written in.</li>
       <li><strong>No silent skip:</strong> the tests that cover this run on the cluster; where an entry is truly absent the skip names the path it looked for.</li>
-      <li><strong>One resolution:</strong> where a machine description or scenario is found, and the dictionary version it is opened in, is settled once by the dataset's own path resolution and the machine-description resolver, not at each place a database name is written.</li>
+      <li><strong>One resolution:</strong> where a machine description or scenario is found, and the dictionary version it is opened in, is settled once by the dataset's own path resolution and the machine-description resolver, not at each place a database name is written. That includes which root the public user resolves to on this cluster.</li>
     </ul>
     <p><strong>Done when</strong> a test builds the machine and solves the instant, and the solved coil currents match the scenario's own to 10 % of each coil's limit in every coil. <strong>Negative control:</strong> the same test pointed at a pulse number that does not exist must fail with the path it looked for, not skip.</p>
     <p><strong>Comparison:</strong> the solved separatrix against the scenario's stored boundary outline, largest distance below 3 cm.</p>

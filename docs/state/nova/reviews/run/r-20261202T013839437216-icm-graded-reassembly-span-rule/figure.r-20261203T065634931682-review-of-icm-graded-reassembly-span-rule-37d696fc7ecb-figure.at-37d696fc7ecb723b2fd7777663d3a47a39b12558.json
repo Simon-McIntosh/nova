@@ -1,0 +1,44 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T07:02:30.033Z",
+  "dispatched_at": "2026-12-03T06:58:08Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",
+      "line": 191,
+      "severity": "non-blocking",
+      "summary": "The figcaption says each reading's eigen-residual 'is given in the eigen-residual column of the table above', but that table carries three rows (original, elongation ladder, span-scaled) and omits the planted control the figure draws as the fourth row; the control's 2.0e-12 residual is stated only in the body prose. A reader told every drawn reading has a table residual looks for the control there and does not find it; the row's own label and value still make the figure readable."
+    },
+    {
+      "file": "scripts/iron_operator_bound/reassembly_figure.py",
+      "line": 98,
+      "severity": "non-blocking",
+      "summary": "The zero-excess bound line is drawn in CONTROL (#1d1d1d, near-black) rather than a neutral grey, so it shares its colour with the planted-control mark and takes a near-black weight the house plot style reserves for a model line; it stays distinguishable as a thin dotted line, so no reading is lost."
+    },
+    {
+      "file": "scripts/iron_operator_bound/reassembly_figure.py",
+      "line": 43,
+      "severity": "non-blocking",
+      "summary": "The elongation ladder (#5b7fa6, measured 91,127,166) and the span-scaled operator (#3b6ea5, measured 59,110,165) are near-identical blues, while the caption says the two rules 'take their own colours'; colour therefore does not identify either rule in the render and a reader must use the row label, which is present, so the figure stays readable but the caption overstates the encoding."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261203T065634931682-review-of-icm-graded-reassembly-span-rule-37d696fc7ecb-figure",
+  "reviewed_base_sha": "c516e8dcba5af837730309ef590905f6ab8a4b59",
+  "reviewed_head_sha": "37d696fc7ecb723b2fd7777663d3a47a39b12558",
+  "reviewed_run_id": "r-20261202T013839437216-icm-graded-reassembly-span-rule",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes: value labels render #333333 on white (12.6:1), axis and tick text near-black, the grey marker #929292 at 3.1:1 and the blue marker #3b6ea5 at 5.3:1, all clearing the 3:1 mark floor.",
+    "data_ink": "passes: four markers and one dotted zero line carry all the ink, with no bar, fill or gridline, and the negative half is trimmed to about 43 px of the 1148-px plot (the refactor set the left limit to half the symlog threshold), so the blank left band the earlier render spent 42% of its width on is gone.",
+    "decoration": "passes: no gradient, background fill, gridline, legend box or shading; the only non-data mark is the dotted vertical line at zero excess, which is the bound the caption names.",
+    "label_collision": "passes: inspected at 3x zoom, the four y labels sit right-aligned with clear space to the spine, each value label sits above its marker rather than on it, and the right-most label +5.00e-02 ends about 77 px inside the 1400-px canvas, so nothing is clipped or overlapping.",
+    "legibility": "passes: four named rows on one 1400x720 symlog axis, each marker carrying its exact excess label above it, so the original at +2.55e-02, the elongation ladder at +2.69e-05, the span-scaled operator at +8.96e-08 and the planted control at +5.00e-02 read at a glance against the same zero.",
+    "table_form": "passes: the figure's job is one magnitude per row spanning six orders of magnitude against a shared zero, which the log axis shows at a glance and a four-row table of numbers does not; the table above it carries exact quotients and residuals but not the ratio between rules."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T07:02:58.739761+00:00",
+  "total": null
+}

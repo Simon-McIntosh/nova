@@ -16,6 +16,12 @@
       "recorded_at": "2026-12-03T02:25:13.134645+00:00",
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261202T230932580706-icm-west-iron-field-sign-audit"
+    },
+    "2": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-03T02:25:13.134645+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261202T230932580706-icm-west-iron-field-sign-audit"
     }
   },
   "findings": [

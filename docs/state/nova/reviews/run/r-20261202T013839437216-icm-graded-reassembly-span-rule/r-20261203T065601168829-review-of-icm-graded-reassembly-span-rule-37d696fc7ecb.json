@@ -1,0 +1,49 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "scripts/iron_operator_bound/reassembly.sh",
+    "scripts/iron_operator_bound/reassembly_figure.py:main"
+  ],
+  "completed_at": "2026-12-03T07:02:58.287Z",
+  "dispatched_at": "2026-12-03T06:56:47Z",
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/block_quotient.py",
+      "line": 88,
+      "severity": "non-blocking",
+      "summary": "np.linalg.eigh on the Lanczos tridiagonal trips scripts/iron_operator_bound/reuse_check.py's SOLVE rule, so the repository's own reuse guard exits 1 at head with three findings against one at the base, the two new ones block_quotient.py and test_persisted.py; the eigh here is a Krylov tridiagonal rather than the generalised block eigenproblem, so the repair is to narrow the check or annotate the call, but as landed the guard is red."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",
+      "line": 190,
+      "severity": "non-blocking",
+      "summary": "The caption says \"Each reading's eigen-residual is given in the eigen-residual column of the table above\", but the table holds three operator rows while the figure draws four, the planted control's 2.0e-12 residual appearing only in the body prose at line 87, so the change from \"row\" to \"reading\" narrows the mismatch without removing it."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read 6d584bf22..37d696fc7 commit by commit, the five paths the goal names, and read the full c516e8dcb..37d696fc7 range for the reuse judgement; the forked figure module is deleted and its capability folded into reassembly_figure.py:149 rule_series, block_quotient's private write() is gone in favour of instrument.write at its five call sites, the control is now drawn open at reassembly_figure.py:143, and the fragment's residual ratio now reads eight orders at lines 25 and 193.",
+    "done_when": "every quantity the done_when names is recorded and reconciles with its published receipt (old 1.0255064121948245 residual 2.9e-10; ladder 1.000026863249445 residual 1.27e-10; certify 1.0000000896380687 residual 9.14e-16 with margin 11473.79 and lambda_min -1.1264251944e-13; control lift 0.050000000009644 against plant 0.05; localise eight cells summing 0.631836 with cell 4626 at 80x12 mm, aspect 6.67, ratio 38.10, rung 128), and the fragment's 'one H200 job' clause is disclosed as five jobs at line 118.",
+    "goal": "the node goal is to report whether the graded 16/80 WEST operator keeps the demagnetisation bound under the span-scaled near-pair rule; scripts/iron_operator_bound/block_quotient.py:387 records holds=false at maximum 1.0000000896380687 and the fragment states at docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:23 that the operator is still above the bound.",
+    "manifest": "read; status complete, the baseline_suite (6 passed EXIT=0 at c516e8dcb, logs/gate-base.log) and after_suite (9 passed EXIT=0 at 37d696fc7, logs/gate-head.log) agree with the logs, and the head log carries the regenerated-figure inspection line.",
+    "write_paths": "read the three declared paths (scripts/iron_operator_bound, the span-rule fragment, docs/figures/iron-core-magnetisation/icm-graded-reassembly-span-rule); every path in c516e8dcb..37d696fc7 and every path in the reviewed delta 6d584bf22..37d696fc7 lies inside them."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is to report whether the graded 16/80 WEST operator keeps the demagnetisation bound under the span-scaled near-pair rule; scripts/iron_operator_bound/block_quotient.py:387 records holds=false at maximum 1.0000000896380687 and the fragment states at docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:23 that the operator is still above the bound.\nVERDICT done_when: every quantity the done_when names is recorded and reconciles with its published receipt (old 1.0255064121948245 residual 2.9e-10; ladder 1.000026863249445 residual 1.27e-10; certify 1.0000000896380687 residual 9.14e-16 with margin 11473.79 and lambda_min -1.1264251944e-13; control lift 0.050000000009644 against plant 0.05; localise eight cells summing 0.631836 with cell 4626 at 80x12 mm, aspect 6.67, ratio 38.10, rung 128), and the fragment's 'one H200 job' clause is disclosed as five jobs at line 118.\nVERDICT write_paths: read the three declared paths (scripts/iron_operator_bound, the span-rule fragment, docs/figures/iron-core-magnetisation/icm-graded-reassembly-span-rule); every path in c516e8dcb..37d696fc7 and every path in the reviewed delta 6d584bf22..37d696fc7 lies inside them.\nVERDICT manifest: read; status complete, the baseline_suite (6 passed EXIT=0 at c516e8dcb, logs/gate-base.log) and after_suite (9 passed EXIT=0 at 37d696fc7, logs/gate-head.log) agree with the logs, and the head log carries the regenerated-figure inspection line.\nVERDICT diff: read 6d584bf22..37d696fc7 commit by commit, the five paths the goal names, and read the full c516e8dcb..37d696fc7 range for the reuse judgement; the forked figure module is deleted and its capability folded into reassembly_figure.py:149 rule_series, block_quotient's private write() is gone in favour of instrument.write at its five call sites, the control is now drawn open at reassembly_figure.py:143, and the fragment's residual ratio now reads eight orders at lines 25 and 193.\nCALL_SITES: scripts/iron_operator_bound/reassembly.sh, scripts/iron_operator_bound/reassembly_figure.py:main\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: scripts/iron_operator_bound/block_quotient.py:387 returns holds=false at 1.0000000896380687 and docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:23 states the operator remains above the bound.\nSCORE evidence: 15\nJUSTIFICATION evidence: logs/gate-head.log records 9 passed EXIT=0 for test_persisted.py and every quoted number reconciles with the published receipts, but the gate exercises the instrument's arithmetic on synthetic operators rather than the done_when's three readings.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: all five paths in 6d584bf22..37d696fc7 (fragment, SVG, block_quotient.py, reassembly_figure.py, the deleted reassembly_span_rule_figure.py) lie inside the three declared write paths.\nSCORE durability: 15\nJUSTIFICATION durability: scripts/iron_operator_bound/test_persisted.py:247 and :323 compare solve() and certify() against dense eigensolvers built in the test so a metric or certificate regression reddens them, while the delta's own invariants (one writer, an open control mark, eight orders in the caption) are guarded by no committed test.\nSCORE fit: 17\nJUSTIFICATION fit: reassembly_figure.py:149 rule_series follows the module's Series/bound_panel idiom and the docstring promise at :72 is now met by the marker rule at :100 with the control's marker \"s\" at :143.\nSCORE reuse: 15\nJUSTIFICATION reuse: the delta deletes scripts/iron_operator_bound/reassembly_span_rule_figure.py and routes every receipt through persisted.write, but scripts/iron_operator_bound/block_quotient.py:497-545 still parallels persisted.py's record_* family and the repository's own reuse_check.py exits 1 at head with block_quotient.py and test_persisted.py as new findings.\nFINDING scripts/iron_operator_bound/block_quotient.py:88 non-blocking: np.linalg.eigh on the Lanczos tridiagonal trips scripts/iron_operator_bound/reuse_check.py's SOLVE rule, so the repository's own reuse guard exits 1 at head with three findings against one at the base, the two new ones block_quotient.py and test_persisted.py; the eigh here is a Krylov tridiagonal rather than the generalised block eigenproblem, so the repair is to narrow the check or annotate the call, but as landed the guard is red.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:190 non-blocking: the caption says \"Each reading's eigen-residual is given in the eigen-residual column of the table above\", but the table holds three operator rows while the figure draws four, the planted control's 2.0e-12 residual appearing only in the body prose at line 87, so the change from \"row\" to \"reading\" narrows the mismatch without removing it.",
+  "review_run_id": "r-20261203T065601168829-review-of-icm-graded-reassembly-span-rule-37d696fc7ecb",
+  "reviewed_base_sha": "c516e8dcba5af837730309ef590905f6ab8a4b59",
+  "reviewed_head_sha": "37d696fc7ecb723b2fd7777663d3a47a39b12558",
+  "reviewed_run_id": "r-20261202T013839437216-icm-graded-reassembly-span-rule",
+  "scores": {
+    "durability": 15,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 15,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T07:03:19.994685+00:00",
+  "total": 99
+}

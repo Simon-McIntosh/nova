@@ -53,13 +53,6 @@ assert jax.config.jax_enable_x64
 METHOD = "lanczos-full-reorthogonalised"
 
 
-def write(path, row):
-    """Write a receipt and print its scalar fields."""
-    path.write_text(json.dumps(row, indent=1) + "\n")
-    scalars = {key: value for key, value in row.items() if np.isscalar(value)}
-    print(json.dumps(scalars), flush=True)
-
-
 def metric_reading(source, value, witness):
     """Return one eigenpair's quotient and metric-weighted residual.
 
@@ -508,7 +501,7 @@ def record_bound(label, inputs, output, *, operator, size, tolerance, maxiter):
     def note(checkpoint):
         # A job cancelled at its time limit still leaves the largest value it
         # reached on disk, not only in the log.
-        write(
+        instrument.write(
             output / f"partial-bound-{label}.json",
             dict(
                 method=METHOD,
@@ -545,7 +538,7 @@ def record_bound(label, inputs, output, *, operator, size, tolerance, maxiter):
         history=peak["history"],
         eigen_seconds=peak["seconds"],
     )
-    write(output / f"bound-{label}.json", row)
+    instrument.write(output / f"bound-{label}.json", row)
     return source, peak
 
 
@@ -564,7 +557,7 @@ def record_certify(
 
     def note(checkpoint):
         # A job cancelled at its time limit keeps the trajectory it reached.
-        write(
+        instrument.write(
             output / f"partial-certify-{label}.json",
             dict(
                 method=CERTIFY_METHOD,
@@ -588,7 +581,7 @@ def record_certify(
     )
     if "witness" in result:
         np.save(output / f"certify-{label}-witness.npy", result["witness"])
-    write(output / f"certify-{label}.json", row)
+    instrument.write(output / f"certify-{label}.json", row)
     return row
 
 
@@ -621,7 +614,7 @@ def record_localise(label, inputs, output, *, operator, size, tolerance, maxiter
         carrying=instrument.cell_aspects(source["cells"], carrying),
         pairs=instrument.edge_atom_report(source, split["cells"]),
     )
-    write(output / f"localise-{label}.json", row)
+    instrument.write(output / f"localise-{label}.json", row)
     return row
 
 
@@ -676,7 +669,7 @@ def record_control(
         cluster=peak["cluster"],
         history=peak["history"],
     )
-    write(output / f"control-{label}.json", row)
+    instrument.write(output / f"control-{label}.json", row)
     return row
 
 
@@ -705,7 +698,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     if args.mode == "check":
         row = gate_check()
-        write(args.output / "block-check.json", row)
+        instrument.write(args.output / "block-check.json", row)
         if not row["passes"]:
             raise SystemExit(
                 "the monitored solve disagrees with the owner's dense spectrum: "

@@ -5,9 +5,15 @@ excess over the bound, so a change from one part in forty to one part in a
 million is visible on one axis.  The right panel maps the cells carrying the
 reassembled operator's witness over the iron cross-section with its boundary
 drawn, so the region the excess sits on is visible rather than only tabulated.
+Passing ``--ladder`` adds a third operator to the comparison, and
+``--panel quotient`` writes the quotient panel alone, which is what the
+figure comparing the three near-pair rules uses.
 
     python scripts/iron_operator_bound/reassembly_figure.py --old <dir> \
         --new <dir> --figure <docs/figures/.../operator-bound.svg>
+    python scripts/iron_operator_bound/reassembly_figure.py --old <dir> \
+        --ladder <dir> --new <dir> --panel quotient \
+        --figure <docs/figures/.../three-rules.svg>
 """
 
 from __future__ import annotations
@@ -34,6 +40,7 @@ from scripts.iron_operator_bound.figure import check_labels, style  # noqa: E402
 
 BOUND = 1.0
 SUBJECT = "#3b6ea5"
+LADDER = "#5b7fa6"
 PRIOR = "#929292"
 PRIOR_LABEL = "#666666"
 LABEL = "#333333"
@@ -72,8 +79,11 @@ def bound_panel(axis, series):
     excess = np.asarray([row.value - BOUND for row in series])
     position = np.arange(len(series))
     scale = max(float(np.max(np.abs(excess))), 1e-12)
-    axis.set_xscale("symlog", linthresh=min(1e-9, scale), linscale=0.6)
-    axis.set_xlim(-0.02 * scale, 1.25 * scale)
+    linthresh = min(1e-9, scale)
+    axis.set_xscale("symlog", linthresh=linthresh, linscale=0.6)
+    # Every reading lies above the bound, so the axis opens just left of zero
+    # rather than spending half its width on an empty negative half.
+    axis.set_xlim(-0.5 * linthresh, 1.25 * scale)
     decade = int(np.floor(np.log10(scale)))
     steps = [10.0**power for power in (decade, decade - 2, decade - 4, decade - 6)]
     ticks = sorted({0.0} | {step for step in steps if step >= 1e-9})
@@ -134,6 +144,44 @@ def bound_series(old, new):
             )
         )
     return series
+
+
+def rule_series(old, ladder, new):
+    """Return the three near-pair rules' readings and their planted control.
+
+    The span-scaled quotient is taken from the certificate when one is present:
+    the Cholesky factorization decides the bound and inverse iteration through
+    the factor returns the quotient to near machine precision, where the
+    monitored solve's residual cannot settle it. The control is an open mark
+    because it tests the instrument rather than the operator.
+    """
+    readings = [
+        (receipt(old, "bound-graded-16-80.json"), "original", PRIOR, "o"),
+        (
+            receipt(ladder, "bound-graded-16-80.json"),
+            "elongation ladder",
+            LADDER,
+            "o",
+        ),
+        (
+            receipt(new, "certify-graded-16-80.json")
+            or receipt(new, "bound-graded-16-80.json"),
+            "span-scaled",
+            SUBJECT,
+            "o",
+        ),
+        (
+            receipt(new, "control-graded-16-80.json"),
+            "planted control",
+            CONTROL,
+            "s",
+        ),
+    ]
+    return [
+        Series(name, float(row["maximum"]), colour, marker)
+        for row, name, colour, marker in readings
+        if row is not None
+    ]
 
 
 def witness_panel(axis, new, inputs):
@@ -214,17 +262,37 @@ def witness_panel(axis, new, inputs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--old", type=Path, required=True)
+    parser.add_argument(
+        "--ladder",
+        type=Path,
+        help="second operator compared against --old and --new",
+    )
     parser.add_argument("--new", type=Path, required=True)
+    parser.add_argument(
+        "--panel",
+        choices=("both", "quotient"),
+        default="both",
+        help="draw the witness map beside the quotient panel, or the quotient alone",
+    )
     parser.add_argument("--figure", type=Path, required=True)
     args = parser.parse_args()
     style()
-    from scripts.iron_graded_refinement.measure import west_inputs
+    series = (
+        rule_series(args.old, args.ladder, args.new)
+        if args.ladder is not None
+        else bound_series(args.old, args.new)
+    )
+    if args.panel == "quotient":
+        figure, axis = plt.subplots(figsize=(14, 7.2))
+        bound_panel(axis, series)
+    else:
+        from scripts.iron_graded_refinement.measure import west_inputs
 
-    inputs = west_inputs()
-    figure, (left, right) = plt.subplots(1, 2, figsize=(14, 7.2))
-    bound_panel(left, bound_series(args.old, args.new))
-    carrying = witness_panel(right, args.new, inputs)
-    print(f"{carrying} cells carry at least {SHARE:.0%} of the witness")
+        inputs = west_inputs()
+        figure, (left, right) = plt.subplots(1, 2, figsize=(14, 7.2))
+        bound_panel(left, series)
+        carrying = witness_panel(right, args.new, inputs)
+        print(f"{carrying} cells carry at least {SHARE:.0%} of the witness")
     figure.tight_layout()
     check_labels(figure)
     args.figure.parent.mkdir(parents=True, exist_ok=True)

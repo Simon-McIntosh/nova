@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +36,19 @@ BOUND = 1.0
 SUBJECT = "#3b6ea5"
 PRIOR = "#929292"
 PRIOR_LABEL = "#666666"
+LABEL = "#333333"
+CONTROL = "#1d1d1d"
 SHARE = 0.01
+
+
+@dataclass(frozen=True)
+class Series:
+    """One operator's reading in the quotient panel."""
+
+    name: str
+    value: float
+    colour: str
+    marker: str = "o"
 
 
 def receipt(directory, name):
@@ -44,37 +57,26 @@ def receipt(directory, name):
     return json.loads(path.read_text()) if path.exists() else None
 
 
-def bound_panel(axis, old, new):
+def bound_panel(axis, series):
     """Draw each assembly's largest quotient as its excess over the bound.
 
     The axis is symmetric-log so a reading one part in forty above the bound and
-    one part in a million above it are both legible against the same zero.  The
-    operator the near-pair rule replaced is the neutral population, the
-    reassembled operator takes the subject colour, and the planted control is an
-    open mark because it tests the instrument rather than the operator.  A value
-    label takes its series colour except on the prior's grey, which recedes at
-    about 3:1 and is too light for 13 pt text, so that one label is drawn in a
-    darker neutral while its mark keeps the population grey.
+    one part in a hundred million above it are both legible against the same
+    zero.  Each series carries its own colour and marker, the planted controls
+    are open marks because they test the instrument rather than the operator,
+    and every value label is drawn in a neutral dark that reads at better than
+    4.5:1 on white: the marks carry the series identity, the words only have to
+    be legible.
     """
-    rows = []
-    prior = receipt(old, "bound-graded-16-80.json")
-    after = receipt(new, "bound-graded-16-80.json")
-    control = receipt(new, "control-graded-16-80.json")
-    if prior is not None:
-        rows.append(("before the rule", PRIOR, "o", float(prior["maximum"])))
-    if after is not None:
-        rows.append(("after the rule", SUBJECT, "o", float(after["maximum"])))
-    if control is not None:
-        rows.append(("planted control", "#1d1d1d", "s", float(control["maximum"])))
-    names = [row[0] for row in rows]
-    excess = np.asarray([row[3] - BOUND for row in rows])
-    position = np.arange(len(rows))
+    names = [row.name for row in series]
+    excess = np.asarray([row.value - BOUND for row in series])
+    position = np.arange(len(series))
     scale = max(float(np.max(np.abs(excess))), 1e-12)
-    axis.set_xscale("symlog", linthresh=min(1e-7, scale), linscale=0.6)
-    axis.set_xlim(-0.04 * scale, 6.0 * scale)
+    axis.set_xscale("symlog", linthresh=min(1e-9, scale), linscale=0.6)
+    axis.set_xlim(-0.02 * scale, 1.25 * scale)
     decade = int(np.floor(np.log10(scale)))
-    steps = [10.0**power for power in (decade, decade - 2, decade - 4) if power >= -8]
-    ticks = sorted({0.0} | set(steps))
+    steps = [10.0**power for power in (decade, decade - 2, decade - 4, decade - 6)]
+    ticks = sorted({0.0} | {step for step in steps if step >= 1e-9})
     axis.set_xticks(ticks)
     axis.xaxis.set_minor_locator(NullLocator())
     axis.set_xticklabels(
@@ -83,17 +85,16 @@ def bound_panel(axis, old, new):
             for tick in ticks
         ]
     )
-    axis.axvline(0.0, color="#1d1d1d", linewidth=1.2, linestyle=":", zorder=1)
-    for index, offset, row in zip(position, excess, rows):
-        _, colour, marker, _ = row
-        face = colour if marker == "o" else "none"
+    axis.axvline(0.0, color=CONTROL, linewidth=1.2, linestyle=":", zorder=1)
+    for index, offset, row in zip(position, excess, series):
+        face = row.colour if row.marker == "o" else "none"
         axis.plot(
             [offset],
             [index],
-            marker=marker,
+            marker=row.marker,
             markersize=10,
             markerfacecolor=face,
-            markeredgecolor=colour,
+            markeredgecolor=row.colour,
             markeredgewidth=1.4,
             linestyle="none",
             zorder=3,
@@ -105,12 +106,34 @@ def bound_panel(axis, old, new):
             ha="center",
             va="bottom",
             fontsize=13,
-            color=PRIOR_LABEL if colour == PRIOR else colour,
+            color=LABEL,
         )
     axis.set_yticks(position)
     axis.set_yticklabels(names)
-    axis.set_xlabel("largest $x^{T}QGx\\,/\\,(\\mu_0\\,x^{T}Qx)$ minus the bound")
-    axis.set_ylim(len(rows) - 0.6, -0.9)
+    axis.set_xlabel("largest $x^{T}QGx\\;/\\;(\\mu_0\\;x^{T}Qx)$ minus the bound")
+    axis.set_ylim(len(series) - 0.55, -0.9)
+
+
+def bound_series(old, new):
+    """Return the before-and-after series for one reassembly comparison."""
+    series = []
+    prior = receipt(old, "bound-graded-16-80.json")
+    after = receipt(new, "bound-graded-16-80.json")
+    control = receipt(new, "control-graded-16-80.json")
+    if prior is not None:
+        series.append(Series("before the rule", float(prior["maximum"]), PRIOR))
+    if after is not None:
+        series.append(Series("after the rule", float(after["maximum"]), SUBJECT))
+    if control is not None:
+        series.append(
+            Series(
+                "planted control",
+                float(control["maximum"]),
+                CONTROL,
+                marker="s",
+            )
+        )
+    return series
 
 
 def witness_panel(axis, new, inputs):
@@ -199,7 +222,7 @@ def main():
 
     inputs = west_inputs()
     figure, (left, right) = plt.subplots(1, 2, figsize=(14, 7.2))
-    bound_panel(left, args.old, args.new)
+    bound_panel(left, bound_series(args.old, args.new))
     carrying = witness_panel(right, args.new, inputs)
     print(f"{carrying} cells carry at least {SHARE:.0%} of the witness")
     figure.tight_layout()

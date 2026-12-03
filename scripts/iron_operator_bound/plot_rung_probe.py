@@ -45,7 +45,7 @@ def probe_readings(run_dir, published):
         (
             "pairs at 128",
             reading(run_dir / "certify-rung128.json"),
-            "compare",
+            "measured",
         ),
         (
             "pairs at 256",

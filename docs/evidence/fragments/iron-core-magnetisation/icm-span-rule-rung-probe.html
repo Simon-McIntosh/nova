@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="docs-project" content="nova">
+  <meta name="reckon-type" content="evidence">
+  <meta name="plan-slug" content="icm-span-rule-rung-probe">
+  <meta name="plan-evidence-for" content="iron-core-magnetisation">
+  <meta name="plan-verifies" content="iron-core-magnetisation#s11">
+  <title>Does raising the witness pairs to the 256-node rung move the 9e-8 excess? | nova</title>
+</head>
+<body>
+<main class="plan-doc">
+  <h2 id="icm-span-rule-rung-probe-result">Does raising the witness pairs to the 256-node rung move the 9e-8 excess?</h2>
+  <!-- measured-result -->
+  <p><strong>No. The excess does not fall; it rises slightly, and the top rung
+  moves it by less than a part in a million.</strong> Raising every near pair
+  that touches the eight witness cells from the published per-pair rule to a
+  constant 128 nodes raises the largest quotient&rsquo;s excess from
+  <strong>8.96e&minus;8 to 9.86e&minus;8</strong>, and raising it again to the
+  top of the ladder, 256, moves it by <strong>2.5e&minus;13</strong> &mdash;
+  2.6e&minus;6 of the excess, in the direction of increase. The 128-node
+  rung&rsquo;s quadrature is therefore not what the 9e&minus;8 excess measures:
+  the near-pair term at these cells has converged by rung 128, and the excess
+  it exposes is five orders of magnitude above the certificate&rsquo;s floor of
+  7.8e&minus;12. The patch path is sound &mdash; recomputing the same block
+  under the published per-pair rule reproduces the published reading to
+  2.4e&minus;15, a relative agreement of 2.7e&minus;8.</p>
+  <table>
+    <thead><tr><th>arm</th><th>witness pairs&rsquo; node rung</th>
+    <th>largest quotient</th><th>excess over the bound</th>
+    <th>eigen-residual</th><th>lambda<sub>min</sub></th></tr></thead>
+    <tbody>
+      <tr><td>published operator</td><td>per-pair span rule</td>
+      <td>1.0000000896380687</td><td>+8.9638069e&minus;8</td>
+      <td>9.1e&minus;16</td><td>&minus;1.1264251944e&minus;13</td></tr>
+      <tr><td>patch control (published rule)</td><td>per-pair span rule</td>
+      <td>1.0000000896380663</td><td>+8.9638066e&minus;8</td>
+      <td>1.0e&minus;15</td><td>&minus;1.1264251624e&minus;13</td></tr>
+      <tr><td>all witness pairs raised</td><td>128</td>
+      <td>1.0000000985708473</td><td>+9.8570847e&minus;8</td>
+      <td>1.6e&minus;15</td><td>&minus;1.2386777996e&minus;13</td></tr>
+      <tr><td>all witness pairs raised</td><td><strong>256</strong></td>
+      <td>1.0000000985710993</td><td><strong>+9.8571099e&minus;8</strong>
+      <td>1.7e&minus;15</td><td>&minus;1.2386809663e&minus;13</td></tr>
+    </tbody>
+  </table>
+  <p>The four marks sit within ten per cent of one another and the two raised
+  rungs within 2.6e&minus;6 of each other. A quadrature cause would move the
+  excess <em>down</em> between rungs by something like the rung&rsquo;s
+  convergence factor; instead the step from the published rule to 128 moves it
+  up by 10&nbsp;%, and the step from 128 to 256 barely moves it at all.</p>
+
+  <h3 id="icm-span-rule-rung-probe-patch">The patch path, and what it can and cannot reproduce</h3>
+  <p>The eight witness cells of the published certificate carry 63&nbsp;% of its
+  numerator. Every near pair that touches one of them was recomputed on the same
+  geometry: <strong>5&thinsp;821</strong> pairs over <strong>220</strong> affected
+  cells and 496 interior atoms, rewriting the <strong>1&thinsp;320 &times;
+  1&thinsp;320</strong> block of the published operator spanned by the witness
+  cells&rsquo; basis functions. The rest of the 35&thinsp;184-square operator is
+  untouched. The rung arms are a scratch override of the pair order in
+  <code>scripts/iron_operator_bound/rung_probe.py</code>; no rule under
+  <code>nova/</code> is changed, and no operator is written back.</p>
+  <p>The patch path is exercised on a synthetic operator before it is trusted:
+  <code>test_the_patch_path_rebuilds_the_assembled_operator_exactly</code>
+  rebuilds an assembled operator through the same block-and-patch route and
+  requires exact equality, and
+  <code>test_the_control_arm_reproduces_the_published_rung_and_raising_it_moves_the_block</code>
+  requires the control arm to leave the published block in place while the
+  raised arm moves it. The restricted-kernel argument is exact rather than
+  approximate: pair classification in the rule is purely pairwise, so
+  recomputing a pair&rsquo;s entry cannot depend on which other pairs were
+  selected.</p>
+  <p>Recomputing the witness block under the <em>published</em> per-pair rule
+  through this path reproduces the published block to
+  <strong>1.85e&minus;15 absolute</strong>, which is 1.5e&minus;9 of the
+  block&rsquo;s largest entry (1.2287e&minus;6) and 8.0e&minus;10 in Frobenius
+  norm, with a median entry difference of 1.6e&minus;20. Over the entries above
+  one per cent of the block maximum &mdash; the entries that carry its magnitude
+  &mdash; the largest relative difference is <strong>6.7e&minus;8</strong>.
+  That floor is not rounding of the patch alone: the block is
+  <code>blockdiag(inv(gram)) &middot; energy</code>, and an ill-conditioned Gram
+  inverse amplifies the rounding of an assembly run on a different machine into
+  the ninth digit of the block scale. Whatever its origin, it projects onto the
+  quotient at 2.4e&minus;15, and the control certificate is what closes the
+  question: it returns the published excess to 2.4e&minus;15, which is
+  3.7e&minus;7 of the reading under test.</p>
+  <p><strong>The rung-128 recomputation is not a control of the published
+  entries.</strong> The span rule orders each pair by its own span over its own
+  separation, and most witness pairs are not on the leading pair&rsquo;s
+  geometry: the published operator assigns <strong>rung 24 to 5&thinsp;795</strong>
+  of the 5&thinsp;821 pairs, 32 to twenty, 64 to two, and 128 to four.
+  Recomputing all of them at a constant 128 is therefore a rule change, not a
+  re-run, and it does not reproduce the published block: it differs by
+  <strong>1.77e&minus;13 absolute</strong>, 1.4e&minus;7 of the block scale and
+  1.2e&minus;8 in Frobenius norm &mdash; nearly a hundred times the patch-path
+  floor at the block scale, fifteen times in Frobenius norm. Its certificate,
+  not its block, is what answers whether those background pairs matter: they do,
+  and they push the excess up by 10&nbsp;%. The rung-128 arm is therefore a
+  measurement in its own right, and the patch-path control is the published-rule
+  arm.</p>
+  <table>
+    <thead><tr><th>block difference</th><th>largest absolute</th>
+    <th>of the block&rsquo;s largest entry</th><th>Frobenius relative</th>
+    <th>median absolute</th><th>entries changed</th></tr></thead>
+    <tbody>
+      <tr><td>control vs published</td><td>1.85e&minus;15</td><td>1.5e&minus;9</td>
+      <td>8.0e&minus;10</td><td>1.6e&minus;20</td><td>1&thinsp;716&thinsp;559 of 1&thinsp;742&thinsp;400</td></tr>
+      <tr><td>all at 128 vs published</td><td>1.77e&minus;13</td><td>1.4e&minus;7</td>
+      <td>1.24e&minus;8</td><td>1.7e&minus;20</td><td>1&thinsp;717&thinsp;249</td></tr>
+      <tr><td>all at 256 vs published</td><td>1.77e&minus;13</td><td>1.4e&minus;7</td>
+      <td>1.24e&minus;8</td><td>1.8e&minus;20</td><td>1&thinsp;717&thinsp;320</td></tr>
+      <tr><td><strong>all at 256 vs all at 128</strong></td><td><strong>8.6e&minus;16</strong></td>
+      <td>7.0e&minus;10</td><td><strong>3.8e&minus;11</strong></td><td>0</td><td>115&thinsp;175</td></tr>
+    </tbody>
+  </table>
+  <p>The last row is the block evidence behind the certificate reading. Raising
+  every witness pair from 128 to 256 changes the block by 8.6e&minus;16 at the
+  largest entry and 3.8e&minus;11 in Frobenius norm, which is
+  <strong>324 times smaller</strong> than the change from the published rule to
+  a constant 128; half of the entries the 128-to-256 step touches move by
+  exactly zero. The near-pair quadrature at these cells has converged between
+  the two rungs.</p>
+
+  <h3 id="icm-span-rule-rung-probe-verdict">What the verdict is</h3>
+  <p><strong>It is not quadrature error in the 128-node rung, and no rung on the
+  ladder closes it.</strong> The test the question set was whether raising the
+  pair to 256 would cut the excess by roughly the rung&rsquo;s convergence
+  factor, or drop it below the certificate floor of 7.8e&minus;12. It does
+  neither: the excess moves by 2.6e&minus;6 relative, upward, between the last
+  two rungs, and sits 1.3e&minus;4 above the floor. Even the most generous
+  geometric continuation puts the converged value within a few parts in a
+  million of 9.86e&minus;8, five orders of magnitude above the floor. There is
+  no top rung the rule would need, because the sequence of rung readings has
+  already converged: the knob that would have to do the work is exhausted at
+  128.</p>
+  <p>The published rule&rsquo;s own choice of rung is not innocent, but it is
+  not the culprit either. Replacing its rung-24 background assignment with a
+  constant 128 moves the excess by 10&nbsp;%, which is large enough to show that
+  near-pair quadrature does reach the quotient at this operator&rsquo;s scale.
+  It moves the excess the <em>wrong way</em>. A rule change that refines every
+  witness pair to the top of the ladder therefore leaves the operator at least
+  as far above the bound as it was.</p>
+  <p>The witness moves once and then stops. Raising the background pairs from
+  the published rule to rung 128 rotates the extremal direction by
+  1.5&deg; &mdash; the rung-128 witness overlaps the published one at
+  |cos|&nbsp;=&nbsp;0.9996688 &mdash; and raising it again to 256 changes the
+  direction by 1e&minus;12, so the rung-128 and rung-256 certificates are the
+  same direction. That converged direction is the published localisation&rsquo;s
+  geometry: its eight cells, led by <strong>cell 4626</strong>, carry 63&nbsp;%
+  of the numerator, and cell 4626 is an <strong>80&nbsp;mm by 12&nbsp;mm</strong>
+  face, aspect <strong>6.67</strong>, facing its neighbour across a
+  <strong>2.10&nbsp;mm</strong> separation over an <strong>80&nbsp;mm</strong>
+  span, a ratio of <strong>38.10</strong>. The rule already fires on it: its
+  demand of &pi;&nbsp;&times;&nbsp;38.10&nbsp;=&nbsp;119.7 nodes is met by rung
+  128, and that pair is one of the four the published operator raises to 128.
+  So the excess does not sit on an under-resolved edge: it sits on a pair the
+  rule has resolved and whose further refinement moves nothing. Whatever
+  produces it lies outside the witness cells&rsquo; near-pair term &mdash; in
+  the far pairs at order 8, the demagnetisation energy assembly, or the metric
+  &mdash; and this probe does not separate those from one another.</p>
+
+  <figure>
+    <img
+      src="/nova/figures/iron-core-magnetisation/icm-span-rule-rung-probe/excess-by-rung.svg"
+      alt="The certificate excess over the demagnetisation bound for the published operator, the patch control, and every witness pair raised to 128 and to 256, drawn as points against zero on an axis in units of 1e-8."
+    />
+    <figcaption>
+      Each certificate&rsquo;s excess over the demagnetisation bound of one, in
+      units of 1e&minus;8, for the published operator and the three arms the
+      probe certifies through the same patch path. The two grey marks are the
+      published reading and the patch control, which exists to show the patch
+      path returns the published operator&rsquo;s reading; the green marks are
+      the raised-rung measurement. Raising every witness pair to 128 moves the
+      excess up by ten per cent, and raising it again to 256 moves it by
+      2.6e&minus;6 of itself. A quadrature cause would have moved it down
+      between rungs. Eigen-residuals are in the table above, all within a
+      factor of two of 1e&minus;15.
+    </figcaption>
+  </figure>
+
+  <h3 id="icm-span-rule-rung-probe-receipts">Receipts and compute</h3>
+  <p>Every reading is a certificate receipt beside this fragment: the control,
+  rung-128 and rung-256 certificates and the block-difference summary are in
+  <code>docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe/</code>.
+  The published certificate it is compared against is
+  <code>operator-bound-graded/reassembly-span-rule/new/certify-graded-16-80.json</code>,
+  and the operator
+  <code>linear-magnetisation/west-h200/graded-16-80-span-rule-operator.npy</code>,
+  both under
+  <code>/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/</code>
+  and both opened read-only. The operator&rsquo;s geometry digest is
+  <code>13fcda09e91b7a1e07ed334b2bdb3bc0443ad2b0ca522e9ccb6bf4a4bb124910</code>,
+  the same mesh and geometry as the certificate it carries.</p>
+  <p>The certificates ran as three jobs on the <code>rigel</code> CPU
+  partition, one arm each, because the work is a dense Cholesky factorisation
+  at dimension 35&thinsp;184 with no GPU step: the H200 reservation, which
+  admits four cards and 650&nbsp;GB under its own QoS, was held by the serving
+  lane (four cards, 600&nbsp;GB), and a CPU-only factorisation gains nothing
+  from a card. Each job requests eight cores and 100&nbsp;GB and sets
+  <code>OPENBLAS_NUM_THREADS=1</code>, because the threaded factorisation
+  segfaulted at this dimension in an earlier node; the single factor costs about
+  six minutes and each arm&rsquo;s two factors about twelve, with the
+  factorization reported at 746&nbsp;s, 731&nbsp;s and 744&nbsp;s for the
+  control, 128 and 256 arms. The assembly runs under
+  <code>JAX_PLATFORMS=cpu</code>; every job&rsquo;s log records the host, the
+  job id and the shift trace.</p>
+  <p>One reading was discarded on the way to these numbers and the reason is
+  worth keeping. A first certificate run bisected the shift in three halvings
+  and ran eight inverse iterations, and the shift it settled on sat
+  2.5e&minus;13 above the eigenvalue, far enough that eight iterations left it
+  at an eigen-residual of 4.0e&minus;8 &mdash; the same size as the excess it
+  was measuring &mdash; and read 5.79e&minus;8 instead of the published
+  8.96e&minus;8. The control is what caught it. The delivered runs place the
+  shift at 1.3e&minus;13, within 1.7e&minus;14 of the eigenvalue, and iterate to
+  convergence at an eigen-residual near 1e&minus;15; a reading whose
+  eigen-residual is not orders of magnitude below the excess is not a reading.</p>
+</main>
+</body>
+</html>

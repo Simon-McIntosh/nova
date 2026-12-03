@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T06:25:10.775Z",
+  "dispatched_at": "2026-12-03T06:20:50Z",
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/reassembly_span_rule_figure.py",
+      "line": 107,
+      "severity": "non-blocking",
+      "summary": "Each value label is drawn in its series colour, so the grey '+2.55e-02' label renders at 3.11:1 against white and the lighter-blue '+2.69e-05' at 4.17:1, both under the 4.5:1 text floor. A reader on a dim projector loses the two labels the axis contrast was lowest for; the markers themselves remain readable and the numbers also appear in the evidence table, so this does not stop the figure being read."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",
+      "line": 171,
+      "severity": "non-blocking",
+      "summary": "The caption says 'Every bar runs from its marker to marker plus eigen-residual' and singles out only 'the span-scaled bar' as 'shorter than the marker is thick'. In the render no bar is visible at any of the four markers: the residuals are 2.9e-10, 1.3e-10, 9.1e-16 and 2.0e-12 against an axis 0.05 wide, so every bar is at most 6e-9 of the panel's width. A reader is told to look for a mark only one series is said to lack, and the same caption calls a single grey point 'the grey population'."
+    },
+    {
+      "file": "scripts/iron_operator_bound/reassembly_span_rule_figure.py",
+      "line": 63,
+      "severity": "non-blocking",
+      "summary": "The x-limits run from -0.02*scale to 6*scale on a symmetric-log axis whose linthresh is 1e-8, so the zero reference sits at 41% of the panel width (x=683 of the 198-1378 px plot) and the left 484 px carries no data at all, since every reading is positive. The negative half buys a centred zero and costs the plot two-fifths of its width in which nothing is drawn."
+    },
+    {
+      "file": "scripts/iron_operator_bound/reassembly_span_rule_figure.py",
+      "line": 112,
+      "severity": "non-blocking",
+      "summary": "The axis label sets a thin space before the slash and none after it, rendering as 'x^T QGx /(mu_0 x^T Qx)': the denominator is jammed against the slash while the numerator is spaced away from it, which reads as a typographic slip in the one label a reader meets first."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261203T061854811663-review-of-icm-graded-reassembly-span-rule-d150731d9f7e-figure",
+  "reviewed_base_sha": "c516e8dcba5af837730309ef590905f6ab8a4b59",
+  "reviewed_head_sha": "d150731d9f7e664c1dece0f1d3e0a28cf1b2703d",
+  "reviewed_run_id": "r-20261202T013839437216-icm-graded-reassembly-span-rule",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "fails: the grey value label '+2.55e-02' measures 3.11:1 against white and the elongation ladder label at '+2.69e-05' measures 4.17:1, both below the 4.5:1 floor for text of this size, while the black axis text (21:1) and the span-scaled label (5.3:1) clear it.",
+    "data_ink": "passes with a note: four markers and one dotted zero reference line on white, with no bar visible anywhere; 484 of the panel's 1180 px (41%) is the negative half of the symlog axis, where no reading lies.",
+    "decoration": "passes: no gradient, background fill, gridline, legend box or shading; the only non-data mark is the dotted line at zero excess, which is the bound the figcaption names.",
+    "label_collision": "passes: no text touches an image edge (0 dark pixels in the outer 8 px of either side), no label overlaps another, and each value label sits above its marker rather than on it.",
+    "legibility": "passes: the four readings sit on one symlog axis at 1400x720, each on its own named row, and the span-scaled excess 8.96e-8 is the smallest mark and still carries its own numeric label, so a reader takes the three-hundred-fold improvement at a glance.",
+    "table_form": "passes: the figure's job is magnitude across six orders on one zero, which a table cannot show; the same numbers in the evidence table are not a substitute for the log-axis comparison."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T06:25:37.661694+00:00",
+  "total": null
+}

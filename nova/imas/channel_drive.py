@@ -1,7 +1,7 @@
-"""What one ampere of each published MAST current channel drives.
+"""What one ampere of each published current channel drives.
 
-The catalog fixes the conductors, the vacuum cohort fixes their turn counts, and
-neither says how the archive's current channels reach them.  That last step is
+The machine description fixes the conductors and their turn counts, and it does
+not say how the archive's current channels reach them.  That last step is
 where a forward operator is silently lost, because the store publishes four
 kinds of current channel side by side and they are not interchangeable.
 
@@ -44,16 +44,12 @@ from nova.imas.machine_drive import (
     ChannelDrive,
     DriveMap,
 )
+from nova.imas.entry_quantities import CoilTurns
 from nova.imas.machine_evidence import (
     EvidenceRecord,
     FieldEvidence,
     SourceReference,
     Uncertainty,
-)
-from nova.imas.mast_fitted_parameters import (
-    PUBLISHED_RATIO_SHOTS,
-    PUBLISHED_TURN_RATIOS,
-    fitted_turns,
 )
 from nova.imas.mast_passive_response import (
     CASE_FAMILY,
@@ -75,26 +71,50 @@ AMPERE_TURN_CHANNEL_WEIGHT = 1.0
 CASE_TURNS = 1.0
 """Turns a shorted axisymmetric coil case carries: it closes on itself once."""
 
-MEASURED_AMPERE_TURN_RATIOS = {
-    family: float(turns) for family, turns in PUBLISHED_TURN_RATIOS.items()
-}
-"""Constant the archive multiplies each conductor-current channel by.
+TURN_UNCERTAINTY = "pf_active coil element turns_with_sign_error_upper/lower"
+"""The fitted turn interval, named by the field pair that carries it.
 
-Measured, not fitted: the store publishes both channels of the pair for these ten
-coils, and their ratio is the same exact integer on every shot that carries both.
-That is what makes the ampere-turn channel usable at unit weight -- the
-multiplication has already happened, and this is the number that happened.
-
-The same ratio does double duty, and the two readings must not be confused.  Read
-as a property of the CHANNEL it says one ampere already drives one ampere turn,
-which is what this table is for.  Read as a property of the COIL it states the turn
-count, which is what promotes ten of the thirteen counts in
-:mod:`nova.imas.mast_fitted_parameters` -- so the two live in one place rather than
-being written down twice and allowed to drift apart.
+A turn count is part of the machine description, so an entry without one cannot
+describe the machine any map can be built from.  The interval the cohort fitted
+around the count is optional: most sources state a count and no uncertainty, and
+an entry that omits it still publishes every weight.  Where it is omitted the
+drive map names this quantity as absent rather than substituting a zero interval,
+which would assert an agreement nobody measured.
 """
 
-AMPERE_TURN_RATIO_SHOTS = PUBLISHED_RATIO_SHOTS
-"""Shots the constant ratio holds on, for the least-carried of the ten pairs."""
+AMPERE_TURN_RATIO_SHOTS = 15135
+"""Shots the constant ampere-turn ratio holds on, for its least-carried pair.
+
+A statement about the source, not about the machine: the archive publishes both
+channels of each pair on at least this many shots and the ratio is the same exact
+integer on every one, which is what makes the ampere-turn channel usable at unit
+weight.  It is corroboration for the record, not an input to any weight.
+"""
+
+
+def measured_ampere_turn_ratios(
+    turns: Mapping[str, CoilTurns],
+) -> dict[str, float]:
+    """Return the count each derived channel pair already carries.
+
+    The ratio the archive multiplies a conductor current by is the coil's own turn
+    count, so it is read from the entry rather than stated twice.  A coil with
+    both channel kinds whose count the entry does not carry has no ratio, and is
+    named rather than given a default.
+    """
+
+    missing = sorted(
+        family
+        for family in DERIVED_TURN_CHANNELS
+        if family not in turns or turns[family].turns is None
+    )
+    if missing:
+        raise KeyError(
+            f"the entry carries no turn count for derived channels {missing}, so "
+            "the ratio the archive multiplied by is not stated"
+        )
+    return {family: abs(float(turns[family].turns)) for family in DERIVED_TURN_CHANNELS}
+
 
 _TWO_TERMINAL_CIRCUITS = frozenset({"P3", "P4", "P5", "P6"})
 """Circuits whose whole published relation is a junction between two coils.
@@ -197,7 +217,45 @@ def _case_drive_path(coil_set: str, channel: str) -> str:
     return f"pf_passive/loop({CASE_FAMILY}_{coil_set})/current({channel})"
 
 
-def _parallel_feed_drive(geometry: Mapping[str, Any], drive: Any) -> ChannelDrive:
+def _turns_of(turns: Mapping[str, CoilTurns], family: str) -> CoilTurns:
+    """Return one conductor's turn count from the entry, refusing an absent one."""
+
+    try:
+        row = turns[family]
+    except KeyError:
+        raise KeyError(
+            "the entry carries no pf_active coil element turns_with_sign for "
+            f"conductor {family!r}, so one ampere of its channel drives no stated "
+            "number of ampere turns"
+        ) from None
+    if row.turns is None:
+        raise KeyError(
+            "the entry leaves pf_active coil element turns_with_sign unset for "
+            f"conductor {family!r}, so one ampere of its channel drives no stated "
+            "number of ampere turns"
+        )
+    return row
+
+
+def _scaled_interval(row: CoilTurns, split: float) -> Uncertainty | None:
+    """Return one conductor's turn interval scaled by its feed split, or ``None``.
+
+    The interval is optional, so a description that omits it still publishes the
+    same weight; only the bound beside it goes unstated.
+    """
+
+    if row.interval is None:
+        return None
+    return Uncertainty(
+        lower=row.interval.lower * split,
+        upper=row.interval.upper * split,
+        unit="A.turn/A",
+    )
+
+
+def _parallel_feed_drive(
+    geometry: Mapping[str, Any], drive: Any, turns: Mapping[str, CoilTurns]
+) -> ChannelDrive:
     """Return a split-feed channel's weight: the turn count times the split.
 
     A winding fed as several parallel circuits carries a fraction of the feed
@@ -207,7 +265,7 @@ def _parallel_feed_drive(geometry: Mapping[str, Any], drive: Any) -> ChannelDriv
     apart if the count is ever re-authored.
     """
 
-    row = fitted_turns(drive.family)
+    row = _turns_of(turns, drive.family)
     split = float(drive.turn_to_channel_current_ratio)
     elements = tuple(range(_element_count(geometry, "active_components", drive.family)))
     return ChannelDrive(
@@ -220,11 +278,7 @@ def _parallel_feed_drive(geometry: Mapping[str, Any], drive: Any) -> ChannelDriv
         distribution=SINGLE_ELEMENT if len(elements) == 1 else SECTION_AREA,
         evidence=FieldEvidence.FITTED,
         path=_active_drive_path(drive.family, drive.channel),
-        uncertainty=Uncertainty(
-            lower=float(row.interval.lower) * split,
-            upper=float(row.interval.upper) * split,
-            unit="A.turn/A",
-        ),
+        uncertainty=_scaled_interval(row, split),
     )
 
 
@@ -250,10 +304,12 @@ def _ampere_turn_drive(
     )
 
 
-def _conductor_drive(geometry: Mapping[str, Any], drive: Any) -> ChannelDrive:
-    """Return a conductor-current channel's weight: the coil's fitted turn count."""
+def _conductor_drive(
+    geometry: Mapping[str, Any], drive: Any, turns: Mapping[str, CoilTurns]
+) -> ChannelDrive:
+    """Return a conductor-current channel's weight: the coil's authored turn count."""
 
-    row = fitted_turns(drive.family)
+    row = _turns_of(turns, drive.family)
     elements = tuple(range(_element_count(geometry, "active_components", drive.family)))
     return ChannelDrive(
         channel=drive.channel,
@@ -296,13 +352,25 @@ def _case_drives(geometry: Mapping[str, Any]) -> list[ChannelDrive]:
     return drives
 
 
-def channel_drives(geometry: Mapping[str, Any]) -> DriveMap:
+def channel_drives(
+    geometry: Mapping[str, Any],
+    turns: Mapping[str, CoilTurns],
+) -> DriveMap:
     """Return every published channel that drives a described conductor.
 
     An active coil whose archive publishes both channel kinds gets both, because
     which one a campaign holds is the campaign's business and the conversion is
     different for each.  The map is keyed by channel for exactly that reason: a
-    consumer selects the channels it has and reads the weight beside each.
+    consumer selects the channels it has and reads the weight beside each.  The
+    turn counts come from the entry, so the same description read from an IDS
+    stands as the one the authoring wrote.
+
+    A conductor's signed turn count is part of the description, so an entry
+    without one is refused, naming the conductor and the field that carries it.
+    The fitted turn interval is optional: where the entry omits it the map
+    completes with the same weights and names the uncertainty as absent, and
+    where the entry states it every weight carries its bound and nothing is
+    named as absent.
     """
 
     drives: list[ChannelDrive] = []
@@ -313,7 +381,7 @@ def channel_drives(geometry: Mapping[str, Any]) -> DriveMap:
         pair = DERIVED_TURN_CHANNELS.get(drive.family)
         if pair is not None:
             drives.append(_ampere_turn_drive(geometry, drive, pair[0]))
-            drives.append(_conductor_drive(geometry, drive))
+            drives.append(_conductor_drive(geometry, drive, turns))
             continue
         if drive.turn_to_channel_current_ratio == 1.0:
             raise KeyError(
@@ -321,9 +389,17 @@ def channel_drives(geometry: Mapping[str, Any]) -> DriveMap:
                 "and the archive publishes no ampere-turn partner, so what one of its "
                 "amperes drives is not stated anywhere"
             )
-        drives.append(_parallel_feed_drive(geometry, drive))
+        drives.append(_parallel_feed_drive(geometry, drive, turns))
     drives += _case_drives(geometry)
-    return DriveMap.create(drives)
+    absent = (
+        (TURN_UNCERTAINTY,)
+        if any(
+            drive.evidence is FieldEvidence.FITTED and drive.uncertainty is None
+            for drive in drives
+        )
+        else ()
+    )
+    return DriveMap.create(drives, absent=absent)
 
 
 def circuit_connections(geometry: Mapping[str, Any]) -> dict[str, np.ndarray]:
@@ -439,13 +515,25 @@ def _connection_records(first_shot: int, last_shot: int) -> list[EvidenceRecord]
     return records
 
 
+def _support_text(support: Mapping[str, int] | None, family: str) -> str:
+    """Return the isolating-shot support for one count, or a neutral phrase."""
+
+    if support is None or family not in support:
+        return "the isolating shots the count was measured on"
+    return f"{int(support[family])} isolating shots"
+
+
 def _active_drive_records(
     geometry: Mapping[str, Any],
+    turns: Mapping[str, CoilTurns],
+    *,
     first_shot: int,
     last_shot: int,
+    support: Mapping[str, int] | None = None,
 ) -> list[EvidenceRecord]:
     """Record what one ampere of each active channel drives, and on what evidence."""
 
+    ratios = measured_ampere_turn_ratios(turns)
     records: list[EvidenceRecord] = []
     for drive in COIL_DRIVES:
         if drive.reports_ampere_turns:
@@ -464,9 +552,9 @@ def _active_drive_records(
                 )
             )
             continue
+        row = _turns_of(turns, drive.family)
         pair = DERIVED_TURN_CHANNELS.get(drive.family)
         if pair is None:
-            row = fitted_turns(drive.family)
             split = float(drive.turn_to_channel_current_ratio)
             records.append(
                 EvidenceRecord(
@@ -476,8 +564,9 @@ def _active_drive_records(
                     last_shot=last_shot,
                     statement=(
                         f"one ampere of {drive.channel} drives "
-                        f"{row.turns * split:.3f} ampere turns: the winding carries "
-                        f"{row.turns:.3f} turns and each takes {split:g} of the feed "
+                        f"{float(row.turns) * split:.3f} ampere turns: the winding "
+                        f"carries {float(row.turns):.3f} turns and each takes "
+                        f"{split:g} of the feed "
                         "current, because the feed splits between parallel circuits"
                     ),
                     assumptions=(
@@ -489,19 +578,15 @@ def _active_drive_records(
                         "other and never their product",
                     ),
                     source=_shot_store(
-                        f"{row.shot_count} isolating shots, channel {drive.channel}"
+                        f"{_support_text(support, drive.family)}, "
+                        f"channel {drive.channel}"
                     ),
-                    uncertainty=Uncertainty(
-                        lower=float(row.interval.lower) * split,
-                        upper=float(row.interval.upper) * split,
-                        unit="A.turn/A",
-                    ),
+                    uncertainty=_scaled_interval(row, split),
                 )
             )
             continue
         ampere_turn_channel, feed_channel = pair
-        ratio = MEASURED_AMPERE_TURN_RATIOS[drive.family]
-        row = fitted_turns(drive.family)
+        ratio = ratios[drive.family]
         records.append(
             EvidenceRecord(
                 path=_active_drive_path(drive.family, ampere_turn_channel),
@@ -527,7 +612,7 @@ def _active_drive_records(
                 last_shot=last_shot,
                 statement=(
                     f"one ampere of {feed_channel} is one ampere in one conductor, so "
-                    f"it drives the coil's {row.turns:.3f} ampere turns"
+                    f"it drives the coil's {float(row.turns):.3f} ampere turns"
                 ),
                 assumptions=(
                     "the weight is the coil's own fitted turn count, so it agrees "
@@ -538,7 +623,7 @@ def _active_drive_records(
                     "two weights for this coil must never both be applied",
                 ),
                 source=_shot_store(
-                    f"{row.shot_count} isolating shots, channel {feed_channel}"
+                    f"{_support_text(support, drive.family)}, channel {feed_channel}"
                 ),
                 uncertainty=row.interval,
             )
@@ -612,14 +697,22 @@ def _case_drive_records(
 
 def electrical_records(
     geometry: Mapping[str, Any],
+    turns: Mapping[str, CoilTurns],
     *,
     first_shot: int,
     last_shot: int,
+    support: Mapping[str, int] | None = None,
 ) -> list[EvidenceRecord]:
     """Return every record the artifact's electrical drive semantics contribute."""
 
     return [
         *_connection_records(first_shot, last_shot),
-        *_active_drive_records(geometry, first_shot, last_shot),
+        *_active_drive_records(
+            geometry,
+            turns,
+            first_shot=first_shot,
+            last_shot=last_shot,
+            support=support,
+        ),
         *_case_drive_records(geometry, first_shot, last_shot),
     ]

@@ -45,7 +45,7 @@ from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
 from nova.equilibrium.observation import MomentIntegralSupport
 from nova.equilibrium.solve_request import ExplicitSolveSeed, ForwardSolveRequest
 from nova.equilibrium.wall_mask import inside_polygon
-from nova.imas.mast_channel_drive import case_plate_channels
+from nova.imas.channel_drive import case_plate_channels
 from nova.imas.mast_solve_inputs import SHOT_STORE
 from nova.imas.mast_vacuum_cohort import CASE_CURRENT_CHANNELS
 from nova.imas.mast_passive_response import passive_sections

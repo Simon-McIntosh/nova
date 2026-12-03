@@ -851,6 +851,17 @@ def authored_turns() -> dict[str, float]:
     return {row.family: row.turns for row in VACUUM_FITTED_TURNS if row.identified}
 
 
+def authored_turn_support() -> dict[str, int]:
+    """Return how many isolating shots establish each authored turn count.
+
+    The count and the support behind it are one statement, so a reader assembling
+    the electrical evidence from the entry is told how strongly each written count
+    was measured rather than stating the provenance generically.
+    """
+
+    return {row.family: row.shot_count for row in VACUUM_FITTED_TURNS if row.identified}
+
+
 def authored_turn_uncertainties() -> dict[str, Uncertainty]:
     """Return the interval each authored turn count is supported to.
 

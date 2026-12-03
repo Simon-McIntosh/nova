@@ -41,12 +41,7 @@ from scripts.west_measurement_validation import inputs, measure, sign_audit  # n
 def gain_fit(measured, air, field):
     """Fit measured = offset + g air + c field and report the pair's errors."""
     design = np.column_stack((np.ones(len(measured)), air, field))
-    coefficients, _, _, _ = np.linalg.lstsq(design, measured, rcond=None)
-    residual = measured - design @ coefficients
-    degrees = len(measured) - design.shape[1]
-    variance = float(residual @ residual) / degrees
-    covariance = variance * np.linalg.inv(design.T @ design)
-    error = np.sqrt(np.diag(covariance))
+    coefficients, error, residual = sign_audit.least_squares(design, measured)
     return dict(
         offset=float(coefficients[0]),
         gain=float(coefficients[1]),

@@ -81,21 +81,33 @@ def save(path, record):
     temporary.replace(path)
 
 
-def affine_fit(prediction, measured):
-    """Return the offset, slope and their covariance for measured = a + b p."""
-    prediction = np.asarray(prediction, dtype=np.float64)
+def least_squares(design, measured):
+    """Return the coefficients, their errors and the residual of a linear model.
+
+    One estimator for every fit in the audit: the two-parameter arm fit and the
+    three-parameter group fit differ only in the design matrix they pass.
+    """
+    design = np.asarray(design, dtype=np.float64)
     measured = np.asarray(measured, dtype=np.float64)
-    design = np.column_stack((np.ones(len(measured)), prediction))
     coefficients, _, _, _ = np.linalg.lstsq(design, measured, rcond=None)
     residual = measured - design @ coefficients
     degrees = len(measured) - design.shape[1]
     variance = float(residual @ residual) / degrees
     covariance = variance * np.linalg.inv(design.T @ design)
+    return coefficients, np.sqrt(np.diag(covariance)), residual
+
+
+def affine_fit(prediction, measured):
+    """Return the offset, slope and their covariance for measured = a + b p."""
+    prediction = np.asarray(prediction, dtype=np.float64)
+    coefficients, error, _ = least_squares(
+        np.column_stack((np.ones(len(prediction)), prediction)), measured
+    )
     return dict(
         offset=float(coefficients[0]),
         slope=float(coefficients[1]),
-        offset_error=float(np.sqrt(covariance[0, 0])),
-        slope_error=float(np.sqrt(covariance[1, 1])),
+        offset_error=float(error[0]),
+        slope_error=float(error[1]),
     )
 
 

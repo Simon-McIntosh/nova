@@ -1,40 +1,35 @@
 {
   "added_failure_count": 0,
   "added_failure_ids": [],
-  "completed_at": "",
+  "completed_at": "2026-12-03T06:46:51.516Z",
   "dispatched_at": "2026-12-03T06:40:53Z",
   "findings": [
     {
       "file": "scripts/iron_operator_bound/reassembly_span_rule_figure.py",
-      "id": "f7969b07b3f",
       "line": 89,
       "severity": "non-blocking",
       "summary": "The planted control is built with the default filled 'o' marker, so the render shows a solid near-black disc. The module docstring at lines 9-10 and the bound_panel docstring at line 66 both say the planted control is drawn as an open mark to separate an instrument test from a reading, and the caption and alt text repeat that claim; the figure therefore lacks the encoding its own text promises, and the control is told apart from the readings only by its colour."
     },
     {
       "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",
-      "id": "f58ec62ed5c",
       "line": 188,
       "severity": "non-blocking",
       "summary": "The figcaption says 'the planted control is an open mark', and the alt text at line 180 says the planted control lift is 'an open square', but the rendered PNG draws it as a filled solid black circle. A reader told to identify the control by an open square looks for a mark that is not in the picture; the row's own y label still names it, so the figure stays readable."
     },
     {
       "file": "scripts/iron_operator_bound/reassembly_figure.py",
-      "id": "fb063250db6",
       "line": 76,
       "severity": "non-blocking",
       "summary": "The x-limits run from -0.02*scale to 1.25*scale while every reading is positive, so the left 485 px of the 1140-px plot (about 42%) is blank: pixel measurement found zero non-white pixels in that band. The negative half places zero at roughly 44% of the plot width and spends two-fifths of the panel on nothing."
     },
     {
       "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",
-      "id": "f9d0c5b9b39",
       "line": 190,
       "severity": "non-blocking",
       "summary": "The caption says 'Each row's eigen-residual is smaller than the marker drawing it and is given in the table above', but the table above lists only the three operator rows (original, elongation ladder, span-scaled). The fourth row the figure draws, the planted control, has its residual 2.0e-12 stated only in the body prose, so 'each row' overstates what the table carries."
     },
     {
       "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",
-      "id": "f11add08831",
       "line": 187,
       "severity": "non-blocking",
       "summary": "The caption calls a single grey reading, the original operator, 'the grey population'; population language for one mark invites a reader to look for a cloud of grey points the figure does not contain."
@@ -56,6 +51,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-03T06:46:56.854990+00:00",
+  "timestamp": "2026-12-03T06:47:07.819458+00:00",
   "total": null
 }

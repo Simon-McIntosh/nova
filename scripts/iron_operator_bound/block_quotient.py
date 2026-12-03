@@ -341,9 +341,9 @@ def certify(
         bracket = [low, high]
         cholesky_seconds = time.monotonic() - factored
         print(
-            f"# {label} smallest eigenvalue lies in"
-            f" [{-high / omega + 1.0:.15f}, {-low / omega + 1.0:.15f}]"
-            " as a largest quotient",
+            f"# {label} the largest quotient lies in"
+            f" [{1.0 + low / omega:.15f}, {1.0 + high / omega:.15f}]:"
+            " shifts below the smallest eigenvalue fail to factor",
             flush=True,
         )
     else:
@@ -581,7 +581,7 @@ def record_certify(
     )
     row = dict(source["row"])
     row.update(
-        iterations=iterations,
+        iteration_limit=iterations,
         **{key: value for key, value in result.items() if key != "witness"},
     )
     if "witness" in result:

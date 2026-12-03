@@ -41,9 +41,16 @@ def receipt(directory, name):
 
 
 def bound_panel(axis, rows):
-    """Draw each rule's largest quotient as its excess over the bound."""
-    names = [name for name, _, _, _ in rows]
-    values = np.asarray([value for _, value, _, _ in rows])
+    """Draw each rule's largest quotient as its excess over the bound.
+
+    The marker is the Rayleigh quotient, a lower bound on the largest
+    eigenvalue; the bar runs from it to the quotient plus the eigen-residual,
+    which bounds how far above the marker the true value can sit. A bar that
+    reaches past zero is a reading the solve has not yet separated from the
+    bound itself.
+    """
+    names = [name for name, _, _, _, _ in rows]
+    values = np.asarray([value for _, value, _, _, _ in rows])
     excess = values - BOUND
     position = np.arange(len(rows))
     scale = max(float(np.max(np.abs(excess))), 1e-12)
@@ -63,8 +70,17 @@ def bound_panel(axis, rows):
     axis.set_xticklabels([tick_label(tick) for tick in ticks])
     axis.axvline(0.0, color=CONTROL, linewidth=1.2, linestyle=":", zorder=1)
     for index, offset, row in zip(position, excess, rows):
-        _, _, colour, marker = row
+        _, _, residual, colour, marker = row
         face = colour if marker == "o" else "none"
+        if residual is not None and np.isfinite(residual):
+            axis.plot(
+                [offset, offset + residual],
+                [index, index],
+                color=colour,
+                linewidth=2.2,
+                solid_capstyle="butt",
+                zorder=2,
+            )
         axis.plot(
             [offset],
             [index],
@@ -105,13 +121,45 @@ def main():
     span = receipt(args.new, "bound-graded-16-80.json")
     control = receipt(args.new, "control-graded-16-80.json")
     if original is not None:
-        rows.append(("original", float(original["maximum"]), PRIOR, "o"))
+        rows.append(
+            (
+                "original",
+                float(original["maximum"]),
+                float(original["eigen_residual"]),
+                PRIOR,
+                "o",
+            )
+        )
     if ladder is not None:
-        rows.append(("elongation ladder", float(ladder["maximum"]), LADDER, "o"))
+        rows.append(
+            (
+                "elongation ladder",
+                float(ladder["maximum"]),
+                float(ladder["eigen_residual"]),
+                LADDER,
+                "o",
+            )
+        )
     if span is not None:
-        rows.append(("span-scaled", float(span["maximum"]), SUBJECT, "o"))
+        rows.append(
+            (
+                "span-scaled",
+                float(span["maximum"]),
+                float(span["eigen_residual"]),
+                SUBJECT,
+                "o",
+            )
+        )
     if control is not None:
-        rows.append(("planted control", float(control["maximum"]), CONTROL, "s"))
+        rows.append(
+            (
+                "planted control",
+                float(control["maximum"]),
+                float(control["eigen_residual"]),
+                CONTROL,
+                "s",
+            )
+        )
     figure, axis = plt.subplots(figsize=(14, 7.2))
     bound_panel(axis, rows)
     figure.tight_layout()

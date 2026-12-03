@@ -10,6 +10,7 @@ import pytest
 
 import nova.database.content_store as content_store
 import nova.imas.machine_artifact as machine_artifact_module
+from nova.imas.channel_drive import TURN_UNCERTAINTY
 from nova.imas.machine_drive import SINGLE_ELEMENT, ChannelDrive, DriveError
 from nova.imas.machine_evidence import (
     EvidenceError,
@@ -104,6 +105,7 @@ def _manifest(
     complete: bool = False,
     field_evidence=(MEASURED_FIELD,),
     channel_drive=(),
+    channel_drive_absent=(),
 ) -> MachineArtifactManifest:
     gaps = () if complete else ("toroidal probe orientation is unresolved",)
     return create_machine_artifact_manifest(
@@ -124,6 +126,7 @@ def _manifest(
         unresolved_gaps=gaps,
         field_evidence=field_evidence,
         channel_drive=channel_drive,
+        channel_drive_absent=channel_drive_absent,
     )
 
 
@@ -667,15 +670,77 @@ def test_a_drive_weight_cannot_outrun_its_provenance(tmp_path: Path) -> None:
         _manifest(source, field_evidence=(MEASURED_FIELD,), channel_drive=(DRIVE,))
 
 
+BASE_MANIFEST_DIGEST = (
+    "sha256:b8ff3d46f0b1f001fd5f8392f4fff4076a28fb3ab1ed43b687f17903615746d6"
+)
+"""The digest a driven manifest published before the absent list existed."""
+
+
+def test_an_empty_absent_list_keeps_the_published_bytes_and_digest(
+    tmp_path: Path,
+) -> None:
+    """A map needing nothing optional publishes exactly what it published before.
+
+    The absent names ride outside every content address, so an artifact that
+    names none keeps both its digest and its canonical bytes; the pinned digest
+    is the one this fixture produced before the field was added.
+    """
+
+    source = tmp_path / "source"
+    _write_bundle(source)
+    manifest = _manifest(
+        source,
+        field_evidence=(DRIVEN_FIELD, MEASURED_FIELD),
+        channel_drive=(DRIVE,),
+    )
+
+    assert manifest.digest == BASE_MANIFEST_DIGEST
+    assert b"channel_drive_absent" not in manifest.canonical_bytes()
+    assert MachineArtifactManifest.from_bytes(manifest.canonical_bytes()) == manifest
+
+
+def test_an_absent_drive_quantity_survives_publication(tmp_path: Path) -> None:
+    """A fitted weight without an interval publishes and reloads with its name."""
+
+    source = tmp_path / "source"
+    _write_bundle(source)
+    manifest = _manifest(
+        source,
+        field_evidence=(FITTED_DRIVEN_FIELD, MEASURED_FIELD),
+        channel_drive=(FITTED_DRIVE,),
+        channel_drive_absent=(TURN_UNCERTAINTY,),
+    )
+
+    assert manifest.channel_drive_absent == (TURN_UNCERTAINTY,)
+    assert manifest.drive_map.absent == (TURN_UNCERTAINTY,)
+    assert json.loads(manifest.canonical_bytes())["channel_drive_absent"] == [
+        TURN_UNCERTAINTY
+    ]
+
+    restored = MachineArtifactManifest.from_bytes(manifest.canonical_bytes())
+    assert restored == manifest
+    assert restored.drive_map.absent == (TURN_UNCERTAINTY,)
+    assert restored.digest == manifest.digest
+
+    stored = materialize_machine_artifact(source, tmp_path / "cache", manifest)
+    reloaded = resolve_machine_artifact(
+        tmp_path / "cache",
+        stored.digest,
+        allow_incomplete=True,
+    ).manifest
+    assert reloaded.channel_drive_absent == (TURN_UNCERTAINTY,)
+    assert reloaded.drive_map.absent == (TURN_UNCERTAINTY,)
+
+
 def test_an_unbounded_fitted_drive_stays_refused_by_the_artifact(
     tmp_path: Path,
 ) -> None:
     """The manifest construction path enforces the bound the map must name.
 
-    The manifest builds its drive map from the constructor and validates it, so
-    the bound rule has to live in validation rather than in the constructor: the
-    artifact schema carries no absent list, so a fitted driver without an
-    interval must be refused here exactly as the map builder refuses it.
+    The artifact stores an absent list, but saying a weight went without its
+    interval is the map's statement to make: a fitted driver published with no
+    name for the missing quantity is refused here exactly as the map builder
+    refuses it.
     """
 
     source = tmp_path / "source"

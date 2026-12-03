@@ -43,12 +43,28 @@ import json
 from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
+import numpy as np
 from imas.ids_defs import EMPTY_FLOAT, EMPTY_INT
 
 from nova.imas.machine_evidence import Uncertainty
 
 REFERENCE_PREFIX = "nova:entry-quantity:"
 """Every reference this module writes begins with this token."""
+
+TURN_UNCERTAINTY = "pf_active coil element turns_with_sign_error_upper/lower"
+"""The fitted turn interval, named by the field pair that carries it.
+
+A turn count is part of the machine description, so an entry without one cannot
+describe the machine any map can be built from.  The interval the cohort fitted
+around the count is optional: most sources state a count and no uncertainty, and
+an entry that omits it still publishes every weight.  Where it is omitted the
+quantity is named absent rather than given a zero-width interval, so a consumer
+can list what it lacked instead of reading an agreement nobody measured.
+
+One name, shared by the entry reader and the drive map, because a quantity a
+consumer must reconcile between the two is one quantity however many modules
+state it.
+"""
 
 KIND_DISPOSITIONS = "dispositions"
 KIND_ACQUISITION_SCALES = "acquisition-scales"
@@ -506,6 +522,32 @@ def read_absent_coil_columns(ids: Any) -> dict[str, str] | None:
     for record in _records_of_kind(ids, KIND_ABSENT_COLUMNS):
         merged.update({str(k): str(v) for k, v in record["columns"].items()})
     return merged or None
+
+
+def interpolate_onto(
+    time: np.ndarray,
+    source_time: np.ndarray,
+    values: np.ndarray,
+) -> np.ndarray:
+    """Put one channel's samples on another clock by linear interpolation.
+
+    Excitation and response are routinely acquired on different clocks, so a
+    coil current or a plasma current is read at the field sample times.  A
+    sample outside the channel's own recorded span is marked with a not-a-number
+    rather than holding the end value, because a flat hold would assert a
+    measurement that was never recorded.  This is the arithmetic the archive
+    read performs, so a value read back from an entry reproduces the value the
+    archive reader served.
+    """
+
+    finite = np.isfinite(source_time) & np.isfinite(values)
+    if int(np.count_nonzero(finite)) < 2:
+        return np.full(time.shape, np.nan)
+    order = np.argsort(source_time[finite], kind="stable")
+    source = source_time[finite][order]
+    samples = values[finite][order]
+    result = np.interp(time, source, samples, left=np.nan, right=np.nan)
+    return np.where((time >= source[0]) & (time <= source[-1]), result, np.nan)
 
 
 def read_candidate_settings(ids: Any) -> None:

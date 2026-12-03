@@ -33,7 +33,9 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 
 from nova.imas.entry_quantities import (
+    TURN_UNCERTAINTY,
     EntrySource,
+    interpolate_onto,
     read_acquisition_scales,
     read_channel_dispositions,
     read_channel_nodes,
@@ -58,8 +60,15 @@ ABSENT_PLASMA_CURRENT = "plasma-current"
 ABSENT_SOURCE_PROVENANCE = "source-provenance"
 """Where each group of values came from, when the entry does not record it."""
 
-ABSENT_TURN_UNCERTAINTY = "coil-turn-uncertainty-intervals"
-"""The turn-count interval of every conductor, when the entry carries none."""
+ABSENT_TURN_UNCERTAINTY = TURN_UNCERTAINTY
+"""The turn-count interval of every conductor, when the entry carries none.
+
+The name is the drive map's own, imported rather than restated, so a consumer
+reconciling the two absent lists compares one quantity and not two spellings.
+"""
+
+ABSENT_DISPOSITION_PREFIX = "sensor-disposition:"
+"""The prefix naming one sensor whose correction disposition the entry lacks."""
 
 _PROBE_FIELD_SUFFIX = "/field"
 """The field node of a poloidal-field probe, whose samples are in tesla."""
@@ -132,31 +141,6 @@ class EntrySolveInputs:
         return int(total // self.slice_count)
 
 
-def _interpolate_onto(
-    time: np.ndarray,
-    source_time: np.ndarray,
-    values: np.ndarray,
-) -> np.ndarray:
-    """Put one channel's samples on the field clock by linear interpolation.
-
-    The excitation and the response are acquired on different clocks, so a coil
-    current is read at the field sample times.  A sample outside the channel's own
-    recorded span is marked with a not-a-number rather than holding the end value,
-    because a flat hold would assert a drive that was never recorded.  This is the
-    same arithmetic the archive read performs, so a value read back from an entry
-    reproduces the value the archive reader served.
-    """
-
-    finite = np.isfinite(source_time) & np.isfinite(values)
-    if int(np.count_nonzero(finite)) < 2:
-        return np.full(time.shape, np.nan)
-    order = np.argsort(source_time[finite], kind="stable")
-    source = source_time[finite][order]
-    samples = values[finite][order]
-    result = np.interp(time, source, samples, left=np.nan, right=np.nan)
-    return np.where((time >= source[0]) & (time <= source[-1]), result, np.nan)
-
-
 def _unit_for(node_path: str) -> str:
     """Return the unit a sensor node's samples are stated in."""
 
@@ -172,10 +156,12 @@ def _unit_for(node_path: str) -> str:
 def _sensor_nodes(ids: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
     """Return each sensor node and the IDS path that holds it, keyed by channel.
 
-    The entry states the mapping when the authoring recorded it.  When it did not,
-    every probe field and flux-loop flux the entry carries samples for is read
-    under its own described name, so a consumer still receives the signals and can
-    see from ``absent`` that their source identity was not stated.
+    The entry states the mapping when the authoring recorded it, and a recorded
+    channel is read under the source name it carries.  Every sampled probe and
+    flux loop the record does not reach is read under its own described name, so
+    a partial record narrows the source identity of the channels it lost rather
+    than dropping the channels themselves: the reader still returns their
+    signals, and their missing disposition is named in ``absent``.
     """
 
     magnetics = ids["magnetics"]
@@ -188,20 +174,23 @@ def _sensor_nodes(ids: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, str
             continue
         nodes[channel] = node
         paths[channel] = path
-    if recorded:
-        return nodes, paths
+    covered = set(paths.values())
     for index, probe in enumerate(magnetics.b_field_pol_probe):
         if len(probe.field.data) == 0:
             continue
-        name = str(probe.name)
-        nodes[name] = probe.field
-        paths[name] = f"magnetics/b_field_pol_probe({index})/field"
+        path = f"magnetics/b_field_pol_probe({index})/field"
+        if path in covered:
+            continue
+        nodes[str(probe.name)] = probe.field
+        paths[str(probe.name)] = path
     for index, loop in enumerate(magnetics.flux_loop):
         if len(loop.flux.data) == 0:
             continue
-        name = str(loop.name)
-        nodes[name] = loop.flux
-        paths[name] = f"magnetics/flux_loop({index})/flux"
+        path = f"magnetics/flux_loop({index})/flux"
+        if path in covered:
+            continue
+        nodes[str(loop.name)] = loop.flux
+        paths[str(loop.name)] = path
     return nodes, paths
 
 
@@ -264,7 +253,7 @@ def _coil_columns(
         if measured.shape == time.shape and np.array_equal(measured_time, time):
             column = measured
         else:
-            column = _interpolate_onto(time, measured_time, measured)
+            column = interpolate_onto(time, measured_time, measured)
         currents.append(column * float(feed.get(name, 1.0)))
     block = np.column_stack(currents) if currents else np.empty((time.size, 0))
     return names, block, dict(columns.absent)
@@ -282,7 +271,7 @@ def _plasma_current(magnetics: Any, time: np.ndarray) -> np.ndarray | None:
     clock = np.asarray(node.time, dtype=float)
     if values.shape == time.shape and np.array_equal(clock, time):
         return values
-    return _interpolate_onto(time, clock, values)
+    return interpolate_onto(time, clock, values)
 
 
 def _corrections(
@@ -290,14 +279,20 @@ def _corrections(
     channels: Sequence[str],
     *,
     shot: int,
-) -> tuple[ChannelCorrection, ...]:
-    """Return one correction statement per sensor, from the entry's records."""
+) -> tuple[tuple[ChannelCorrection, ...], tuple[str, ...]]:
+    """Return each sensor's correction statement and each sensor that has none.
+
+    A sensor the entry carries no disposition for is named in the second half
+    rather than dropped, because a correction list missing one channel silently
+    reads as a channel that needed no correction -- which is a different claim
+    from one nobody recorded a disposition for.
+    """
 
     dispositions = read_channel_dispositions(magnetics) or {}
     scales = read_acquisition_scales(magnetics) or {}
     sources = read_source_provenance(magnetics) or ()
     source_shot = sources[0].shot if sources else int(shot)
-    return tuple(
+    corrections = tuple(
         ChannelCorrection(
             channel=channel,
             shot=int(source_shot),
@@ -307,6 +302,8 @@ def _corrections(
         for channel in channels
         if channel in dispositions
     )
+    unrecorded = tuple(channel for channel in channels if channel not in dispositions)
+    return corrections, unrecorded
 
 
 def read_corrected_solve_inputs_from_entry(
@@ -348,15 +345,20 @@ def read_corrected_solve_inputs_from_entry(
     if plasma is None:
         absent.append(ABSENT_PLASMA_CURRENT)
 
+    corrections, unrecorded = _corrections(magnetics, channels, shot=shot)
     if read_channel_dispositions(magnetics) is None:
         absent.append(ABSENT_DISPOSITIONS)
+    else:
+        absent.extend(ABSENT_DISPOSITION_PREFIX + channel for channel in unrecorded)
     if read_channel_nodes(magnetics) is None:
         absent.append(ABSENT_CHANNEL_IDENTITY)
     sources = read_source_provenance(magnetics)
     if sources is None:
         absent.append(ABSENT_SOURCE_PROVENANCE)
     turns = read_coil_turns(pf_active) or {}
-    if any(row.interval is None for row in turns.values()):
+    # A conductor with no turn count makes no interval claim at all, so only a
+    # stated count without its interval is the absent quantity.
+    if any(row.turns is not None and row.interval is None for row in turns.values()):
         absent.append(ABSENT_TURN_UNCERTAINTY)
     if channels:
         absent.append(ABSENT_CANDIDATE_SETTINGS)
@@ -370,7 +372,7 @@ def read_corrected_solve_inputs_from_entry(
         sensor_signals=signals,
         sensor_units=units,
         plasma_current_a=plasma,
-        corrections=_corrections(magnetics, channels, shot=shot),
+        corrections=corrections,
         provenance=tuple(sources or ()),
         absent=tuple(sorted(absent)),
         absent_reasons=reasons,

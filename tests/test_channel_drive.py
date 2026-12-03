@@ -308,11 +308,14 @@ def test_a_named_absent_quantity_round_trips_through_canonical_json(drives):
     """A map that names a quantity absent keeps that statement when it reloads."""
 
     named = DriveMap.create(drives.drives, absent=(TURN_UNCERTAINTY,))
-    restored = DriveMap.from_list(json.loads(named.canonical_bytes()))
+    payload = json.loads(named.canonical_bytes())
+    restored = DriveMap.from_list(payload)
+    assert payload["absent"] == [TURN_UNCERTAINTY]
     assert restored == named
     assert restored.absent == (TURN_UNCERTAINTY,)
     assert restored.digest == named.digest
-    assert restored.as_list() == drives.as_list()
+    # A bare drive array is the older payload shape and states no absent name.
+    assert DriveMap.from_list(payload["drives"]) == drives
 
 
 def test_a_zero_weight_is_not_a_drive():

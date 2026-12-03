@@ -13,13 +13,17 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from imas.ids_defs import EMPTY_FLOAT
 
 from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova.imas.channel_drive import TURN_UNCERTAINTY
 from nova.imas.entry_solve_inputs import (
     ABSENT_CANDIDATE_SETTINGS,
     ABSENT_CHANNEL_IDENTITY,
+    ABSENT_DISPOSITION_PREFIX,
     ABSENT_DISPOSITIONS,
     ABSENT_SOURCE_PROVENANCE,
+    ABSENT_TURN_UNCERTAINTY,
     read_corrected_solve_inputs_from_entry,
 )
 from nova.imas.machine_quantities import RECONSTRUCTION_OCCURRENCE
@@ -95,7 +99,7 @@ def test_the_reader_reproduces_the_corrected_payload(served_shot):
     columns = [
         payload.sensor_channels.index(channel) for channel in inputs.sensor_channels
     ]
-    assert set(inputs.sensor_channels) <= set(payload.sensor_channels)
+    assert set(inputs.sensor_channels) == set(payload.sensor_channels) - {"fl_p6u_1"}
     assert np.array_equal(inputs.sensor_signals, payload.sensor_signals[:, columns])
     assert inputs.sensor_units == tuple(
         payload.sensor_units[index] for index in columns
@@ -161,6 +165,71 @@ def test_an_entry_without_the_optional_quantities_still_completes(
         assert name in inputs.absent, name
     assert inputs.corrections == ()
     assert inputs.provenance == ()
+
+
+@_needs_store
+def test_the_turn_interval_quantity_is_the_drive_maps_own_name(tmp_path):
+    """The entry's absent name is the drive map's, and it tracks the intervals.
+
+    The reference authoring writes an interval beside every turn count, so the
+    quantity is not named.  Removing the bounds leaves counts with no interval,
+    which the entry must name under the same constant the drive map uses rather
+    than read as a zero-width agreement.
+    """
+
+    reopened = _serve(tmp_path)
+    inputs = read_corrected_solve_inputs_from_entry(reopened, shot=REFERENCE_SHOT)
+
+    assert ABSENT_TURN_UNCERTAINTY == TURN_UNCERTAINTY
+    assert ABSENT_TURN_UNCERTAINTY not in inputs.absent
+
+    for coil in reopened["pf_active"].coil:
+        for element in coil.element:
+            element.turns_with_sign_error_upper = EMPTY_FLOAT
+            element.turns_with_sign_error_lower = EMPTY_FLOAT
+    stripped = read_corrected_solve_inputs_from_entry(reopened, shot=REFERENCE_SHOT)
+    assert ABSENT_TURN_UNCERTAINTY in stripped.absent
+
+
+@_needs_store
+def test_a_sensor_without_a_recorded_disposition_is_named(tmp_path, monkeypatch):
+    """A partial disposition record names the channels it did not reach.
+
+    Dropping such a channel from the correction list silently would read as a
+    channel that needed no correction, so the reader names each one instead.
+    """
+
+    import nova.imas.mast_solve_input_ids as authoring
+    import nova.imas.entry_quantities as quantities
+
+    original = quantities.write_dispositions
+    written: list[str] = []
+
+    def half(ids, *, path, dispositions, nodes=None):
+        ordered = sorted(dispositions.items())
+        kept = dict(ordered[: len(ordered) // 2])
+        written.extend(kept)
+        original(
+            ids,
+            path=path,
+            dispositions=kept,
+            nodes=None
+            if nodes is None
+            else {k: v for k, v in nodes.items() if k in kept},
+        )
+
+    monkeypatch.setattr(authoring, "write_dispositions", half)
+    reopened = _serve(tmp_path)
+    inputs = read_corrected_solve_inputs_from_entry(reopened, shot=REFERENCE_SHOT)
+
+    recorded = set(written)
+    channels = set(inputs.sensor_channels)
+    assert recorded
+    assert {row.channel for row in inputs.corrections} == recorded & channels
+    unrecorded = channels - recorded
+    assert unrecorded
+    for channel in unrecorded:
+        assert ABSENT_DISPOSITION_PREFIX + channel in inputs.absent
 
 
 @_needs_store

@@ -36,16 +36,23 @@
 <p>The negative control draws the same fit on 200 derangements of the probe
   pairing, so the iron vector is shuffled against the measurement while every
   marginal stays fixed. The shuffled slope has mean 0.0011 and standard
-  deviation 0.0916, matching the fitted standard error, and the best shuffled
-  residual (11.307 mT) is lower than the true pairing's (11.479 mT). So the
-  reported <code>c</code> is real for the pairing but carries no information
-  the offset does not: the iron term is not what the measurement is asking
-  for at the solved amplitude.</p>
+  deviation 0.0916, matching the fitted standard error, and the shuffled
+  residual has mean 12.11 mT with a minimum of 11.31 mT. The true pairing's
+  +0.239 is 2.6 shuffle standard deviations above the shuffled mean, and its
+  11.48 mT sits between the shuffled mean and the best of 200 shuffles. So the
+  iron vector carries a small positive signal on its own, but nothing a
+  random re-pairing of the same numbers cannot roughly reproduce, and the gain
+  fit below removes even that.</p>
 <p>The iron field at the probes is not a small term: its RMS is 17.5 mT
-  against the air field's 26.4 mT, and it is anti-correlated with the air field at
-  <code>r = &minus;0.50</code>. That is why adding it hurts a fit that is
-  already too large: the air arm overpredicts by a factor of about
-  1/0.686, and the solved iron subtracts from it again.</p>
+  against the air field's 26.4 mT, and it is anti-correlated with the air field
+  at <code>r = &minus;0.50</code>. That combination explains the sign of the
+  coefficient. The air arm overpredicts by about 1/0.686, so a term that
+  opposes it improves the fit while it stays small, which is why
+  <code>c = +0.24</code> beats air. The solved amplitude is far too large: at
+  <code>c = 1</code> the arm overshoots to 18.11 mT and at <code>c = &minus;1</code>
+  to 25.24 mT. So the measurement asks for roughly a quarter of the solved
+  iron, in the direction that opposes the air arm's excess, and the air gain
+  cancels even that.</p>
 
 <figure>
   <img src="/nova/figures/iron-core-magnetisation/icm-west-iron-field-sign-audit/west-probe-arms.svg"

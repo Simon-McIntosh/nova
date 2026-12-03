@@ -128,6 +128,25 @@
     "reason": "brief-names-no-plan",
     "verdict": "exempt"
   },
+  "integrated_gate_check": {
+    "base_verdict": "passed",
+    "exit_status": 0,
+    "failure_ids": [],
+    "finding": null,
+    "gate_command": "PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q scripts/west_measurement_validation/test_geometry_audit.py scripts/west_measurement_validation/test_input_audit.py scripts/west_measurement_validation/test_residual_history.py scripts/west_measurement_validation/test_sign_audit.py",
+    "integrated_revision": "5f7455292b2bbee93e6254e453877f99295aa113",
+    "integrated_verdict": "passed",
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/archive/runs/r-20261202T230932580706-icm-west-iron-field-sign-audit/review-landing/gate-5f7455292b2bbee93e6254e453877f99295aa113.log",
+    "measure_partition": "all_debug",
+    "ok": true,
+    "ran": true,
+    "reason": "",
+    "replayed_command": "sh -c 'PYTHONPATH=. JAX_PLATFORMS=cpu ./.venv/bin/python -m pytest -p no:cacheprovider -q scripts/west_measurement_validation/test_geometry_audit.py scripts/west_measurement_validation/test_input_audit.py scripts/west_measurement_validation/test_residual_history.py scripts/west_measurement_validation/test_sign_audit.py'",
+    "timed_out": false,
+    "worktree_roots_rewritten": [
+      "/home/ITER/mcintos/Code/nova"
+    ]
+  },
   "lane": "clive",
   "lane_advisory": {
     "backend": "clive",

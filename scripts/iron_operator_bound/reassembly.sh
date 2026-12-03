@@ -151,12 +151,5 @@ held "$out/new/localise-graded-16-80.json" localise-new ||
 held "$out/new/certify-graded-16-80.json" certify-new ||
     step certify-new scripts/iron_operator_bound/block_quotient.py \
         --mode certify --label graded-16-80 --operator "$graded" --output "$out/new" --iterations 12
-held "$out/new/witness-graded-16-80.json" witness-new ||
-    step witness-new scripts/iron_operator_bound/persisted.py \
-        --mode witness --label graded-16-80 --operator "$graded" --output "$out/new"
-held "$out/new/region-graded-16-80.json" region-new ||
-    step region-new scripts/iron_operator_bound/persisted.py \
-        --mode region --operator "$graded" --label graded-16-80 --output "$out/new"
-
 printf '# commands\n' > "$logs/commands.txt"
 echo "EXIT=0"

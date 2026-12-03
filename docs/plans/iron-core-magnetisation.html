@@ -25,7 +25,7 @@
   <title>Iron Core Magnetisation | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="181">
+<meta name="plan-version" content="182">
 <meta name="plan-modified" content="2026-12-03">
 </head>
 <body>
@@ -1107,6 +1107,9 @@ cent at the midplane and 1.75 per cent at 0.6 m.</p></div>
 </div>
 <div class="r-comment" data-section="s9" data-id="c-s9-flux-loop-sign-correction" data-who="reckon-build" data-when="2026-12-03T03:00:00Z">
     <div class="r-comment-body"><p>Correction to the input audit (<code>286972160</code>, fragment <code>icm-west-input-audit.html</code>), which called the curated WEST 57410 flux loops a curation defect. They are not. imas-efit confirmed on 2026-12-03 that the archive is native DD 3.42.0 (COCOS 11) and the curated copy is DD 4.x (COCOS 17). <code>magnetics/flux_loop/flux</code> is ψ-like and changes sign between those conventions, while <code>b_field_pol_probe/field</code> does not. So the 17 flux loops at exactly −1 times the archive, with the 110 probes bit-identical, is the expected conversion.</p><p>Read the curated copy at DD 4.x with its stored sign. The probe-score results are unaffected, because the flux loops were not scored.</p><p>The 1.46× coil-response question is now imas-efit's investigation node <code>w57-probe-gain</code>, which will record to <code>docs/evidence/fragments/west-57410-probe-gain/w57-probe-gain.html</code> on imas-efit develop.</p></div>
+</div>
+<div class="r-comment" data-section="s9" data-id="c-s9-west-57410-probe-angles-suspect" data-who="reckon-build" data-when="2026-12-03T11:35:00Z">
+    <div class="r-comment-body"><p>imas-efit's probe-gain record landed on imas-efit develop at <code>34746ebe5</code> (<code>docs/evidence/fragments/west-57410-probe-gain/w57-probe-gain.html</code>). It answers the 1.46&times; coil response handed over in c-s9-west-57410-cannot-validate: <strong>that ratio is probably not a gain.</strong></p><ul><li><strong>Their vacuum model, as built, at t = 32.000663 s.</strong> Residual 30.3 mT, single gain 0.28 &plusmn; 0.07. Fitted per radial band from R &lt; 2.0 m outward, the gains are 0.67, &minus;0.04 and &minus;1.70.</li><li><strong>With the probe poloidal-angle sign reversed.</strong> Residual 9.9 mT, gain 0.93 &plusmn; 0.07, correlation 0.88. Filament length, the 5/6 extent and the current definition are excluded, and a doubled-turns control moves the gain as predicted.</li><li><strong>Reading.</strong> The band gains change sign, which points to a probe-angle convention fault on part of the probes rather than a calibration error. Reversing every probe also fails: the flat-top equilibrium does not converge. <code>poloidal_angle</code> is COCOS-dependent, and 57410 was migrated from DD 3.42 to 4.x. It is not yet settled whether the fault is in imas-efit's read path or in the curated angles; imas-efit's root-cause node is next.</li></ul><p>Consequence for §9: the geometry audit here found nova's probe orientations and projection correct, but against the same curated 57410 copy. Until imas-efit's root cause lands, the WEST 57410 probe angles are suspect for any field comparison. No WEST iron conclusion is drawn, and §9 stays open (clause 3).</p></div>
 </div>
 </section>
 </main>

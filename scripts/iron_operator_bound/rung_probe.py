@@ -91,39 +91,6 @@ def incidence(geometry, count):
     return atom_cells, cell_atoms
 
 
-def near_pairs(atoms, lengths, centres, chosen):
-    """Return every regular near pair an atom of ``chosen`` takes part in.
-
-    The classes repeat :func:`nova.biot.tiledassembly._linear_edge_mutual` so a
-    pair returned here is one the assembler integrates at a near-pair node
-    count: near by centre distance, neither the same atom nor a pair sharing a
-    vertex.  Both orderings are kept, because the witness atom may be either
-    member of a pair.
-    """
-    reach = np.arange(len(atoms))
-    first = np.repeat(chosen, len(reach))
-    second = np.tile(reach, len(chosen))
-    keep = first != second
-    first, second = first[keep], second[keep]
-    if not len(first):
-        return first, second
-    shared = (
-        np.all(atoms[first, 0] == atoms[second, 0], axis=1)
-        | np.all(atoms[first, 0] == atoms[second, 1], axis=1)
-        | np.all(atoms[first, 1] == atoms[second, 0], axis=1)
-        | np.all(atoms[first, 1] == atoms[second, 1], axis=1)
-    )
-    near = np.linalg.norm(centres[first] - centres[second], axis=1) < 3 * (
-        lengths[first] + lengths[second]
-    )
-    selected = near & ~shared
-    first, second = first[selected], second[selected]
-    low = np.minimum(first, second)
-    high = np.maximum(first, second)
-    order = np.lexsort((high, low))
-    return low[order], high[order]
-
-
 def witness_selection(geometry, witness):
     """Return the pairs, atoms and cells a patch on ``witness`` must rebuild.
 
@@ -142,7 +109,9 @@ def witness_selection(geometry, witness):
     centres = atoms.mean(axis=1)
     atom_cells, cell_atoms = incidence(geometry, count)
     touched = sorted({int(atom) for cell in witness for atom in cell_atoms[int(cell)]})
-    first, second = near_pairs(atoms, lengths, centres, np.asarray(touched))
+    first, second = instrument.near_pairs(
+        atoms, lengths, centres, np.asarray(touched), orderings=True
+    )
     seed = np.unique(np.concatenate((first, second)))
     cells = sorted({cell for atom in seed for cell in atom_cells[int(atom)]})
     cells = np.asarray(sorted(set(cells) | {int(cell) for cell in witness}))
@@ -335,32 +304,53 @@ def arm_block(geometry, selection, fixed, arm):
 
 
 def block_difference(left, right):
-    """Return the largest absolute and relative entry difference of two blocks.
+    """Return the entry differences of two blocks, at several scales.
 
-    ``relative`` is the largest difference against the block's own largest
+    ``block_relative`` is the largest difference against the block's own largest
     entry, which is the scale a perturbation of this block is read against: a
     per-entry ratio is not defined at all fractional entries, and on the
     assembled operator a single entry near zero drives that ratio to any size
-    while the block agrees to the last bit.  ``relative_entry`` keeps the
-    per-entry maximum over the entries that carry the block's own magnitude, so
-    the reading records both what a reader wants and what the strict ratio says
-    on the entries where it is meaningful.
+    while the block agrees to the last bit.  ``relative_entry`` keeps that
+    strict per-entry maximum over the entries that carry the block's own
+    magnitude.  ``frobenius_relative`` and ``median_abs`` describe the whole
+    matrix rather than its worst entry, and the per-threshold maxima say how
+    far the entries that carry the block's magnitude moved, so a change
+    confined to rounding-sized entries is distinguishable from one that moves
+    the entries a reader sees.
     """
-    difference = np.abs(np.asarray(left) - np.asarray(right))
-    published = np.abs(np.asarray(right))
+    difference = np.abs(
+        np.asarray(left, dtype=np.float64) - np.asarray(right, dtype=np.float64)
+    )
+    published = np.abs(np.asarray(right, dtype=np.float64))
     magnitude = float(published.max())
-    carried = published > 1.0e-9 * magnitude
-    return dict(
-        absolute=float(difference.max()),
-        relative=float(difference.max() / magnitude) if magnitude else None,
-        relative_entry=(
+    column = dict(
+        max_abs=float(difference.max()),
+        block_relative=float(difference.max() / magnitude) if magnitude else None,
+        frobenius=float(np.linalg.norm(difference)),
+        frobenius_relative=float(
+            np.linalg.norm(difference) / np.linalg.norm(published)
+        ),
+        median_abs=float(np.median(difference)),
+        magnitude=magnitude,
+        block_frobenius=float(np.linalg.norm(published)),
+        entries_changed=int(np.count_nonzero(difference)),
+        entries_total=int(published.size),
+    )
+    for label, threshold in (("1e-2", 1.0e-2), ("1e-3", 1.0e-3), ("1e-4", 1.0e-4)):
+        carried = published > threshold * magnitude
+        column[f"max_relative_over_{label}_max"] = (
             float((difference[carried] / published[carried]).max())
             if carried.any()
             else None
-        ),
-        magnitude=magnitude,
-        entries=int(np.count_nonzero(difference)),
+        )
+        column[f"entries_over_{label}_max"] = int(np.count_nonzero(carried))
+    carried = published > 1.0e-9 * magnitude
+    column["relative_entry"] = (
+        float((difference[carried] / published[carried]).max())
+        if carried.any()
+        else None
     )
+    return column
 
 
 def patched(operator, rows, block):
@@ -586,7 +576,7 @@ def main():
         report(dict(arm="control", difference_vs_published=control))
     if args.blocks_only:
         return
-    if control is not None and control["relative"] > args.control_tolerance:
+    if control is not None and control["block_relative"] > args.control_tolerance:
         print(
             "# the control arm does not rebuild the published block: the patch"
             " path is not exact here, so a new rung's reading is withheld",

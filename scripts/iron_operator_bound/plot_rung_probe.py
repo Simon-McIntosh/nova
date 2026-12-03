@@ -17,10 +17,13 @@ import argparse
 import json
 from pathlib import Path
 
-import matplotlib.pyplot as plt
-from matplotlib.ticker import MaxNLocator
+import matplotlib
 
-STYLE = Path.home() / ".config" / "matplotlib" / "stylelib" / "data-ink.mplstyle"
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import MaxNLocator  # noqa: E402
+
+from scripts.iron_operator_bound.figure import check_labels, style  # noqa: E402
 
 
 def reading(path):
@@ -50,57 +53,10 @@ def probe_readings(run_dir, published):
         (
             "pairs at 256",
             reading(run_dir / "certify-rung256.json"),
-            "measured",
+            "top",
         ),
     ]
     return [entry for entry in arms if entry[1] is not None]
-
-
-def text_artists(axes):
-    """Return ``(name, artist)`` for every text element the figure draws itself.
-
-    The tick labels, the two axis labels and the direct labels are the only
-    text the figure composes; walking them by name avoids the duplicate
-    placeholders an unfiltered figure search returns.
-    """
-    found = [(f"xtick:{label.get_text()}", label) for label in axes.get_xticklabels()]
-    found += [(f"ytick:{label.get_text()}", label) for label in axes.get_yticklabels()]
-    found.append(("xlabel", axes.xaxis.label))
-    found.append(("ylabel", axes.yaxis.label))
-    found += [(f"label:{text.get_text()}", text) for text in axes.texts]
-    return [(name, artist) for name, artist in found if artist.get_text()]
-
-
-def guard(figure, axes):
-    """Refuse to write a figure whose text overruns the canvas or overlaps.
-
-    Every text artist must lie inside the figure and no two may overlap, so a
-    clipped unit or a direct label landing on its neighbour fails here rather
-    than reaching a reader.
-    """
-    figure.canvas.draw()
-    renderer = figure.canvas.get_renderer()
-    canvas = figure.bbox
-    boxes = []
-    for name, artist in text_artists(axes):
-        if not artist.get_visible():
-            continue
-        box = artist.get_window_extent(renderer)
-        if box.width <= 1.0 or box.width >= canvas.width:
-            continue
-        if (
-            box.x0 < canvas.x0
-            or box.y0 < canvas.y0
-            or box.x1 > canvas.x1
-            or box.y1 > canvas.y1
-        ):
-            raise SystemExit(f"text outside the canvas: {name}")
-        boxes.append((name, box))
-    for index in range(len(boxes)):
-        left, box = boxes[index]
-        for right, other in boxes[index + 1 :]:
-            if box.overlaps(other):
-                raise SystemExit(f"text artists overlap: {left} and {right}")
 
 
 def main():
@@ -115,12 +71,13 @@ def main():
     if not arms:
         raise SystemExit("no certificate receipt to plot")
 
-    plt.style.use(str(STYLE))
+    style()
     feature = "#2e8b57"
     grey = "#929292"
     bound = "#52514e"
     scale = 1.0e-8
     values = [row["excess"] / scale for _, row, _ in arms]
+    raised = [row["excess"] for _, row, role in arms if role != "compare"]
     low = min(0.0, min(values)) - 0.7
     high = max(values) * 1.18 + 0.3
 
@@ -141,20 +98,32 @@ def main():
             [value],
             [position],
             marker="o",
-            markersize=10 if role == "measured" else 8,
-            color=feature if role == "measured" else grey,
+            markersize={"measured": 10, "top": 13}.get(role, 8),
+            markerfacecolor=feature if role == "measured" else "none",
+            markeredgecolor=feature if role != "compare" else grey,
+            markeredgewidth=2.0,
             linestyle="none",
             zorder=3 if role == "measured" else 2,
         )
         axes.annotate(
-            f"{row['excess']:.2e}",
+            f"{value:.2f}",
             xy=(value, position),
             xytext=(14, 0),
             textcoords="offset points",
             va="center",
             ha="left",
-            color=feature if role == "measured" else "#0b0b0b",
+            color=feature if role != "compare" else "#0b0b0b",
         )
+        if role == "top" and len(raised) >= 2:
+            axes.annotate(
+                f"{raised[-1] - raised[-2]:+.1e} vs 128",
+                xy=(value, position),
+                xytext=(14, -22),
+                textcoords="offset points",
+                va="center",
+                ha="left",
+                color=feature,
+            )
 
     axes.axvline(0.0, color=bound, linewidth=1.2, linestyle=(0, (1, 3)), zorder=0)
     axes.set_yticks(positions)
@@ -166,7 +135,7 @@ def main():
     axes.spines["left"].set_visible(False)
     axes.tick_params(axis="y", length=0)
 
-    guard(figure, axes)
+    check_labels(figure)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(args.output, format="svg", metadata={"Date": None})

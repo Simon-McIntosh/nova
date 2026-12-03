@@ -24,7 +24,7 @@
 <meta name="plan-sprint" content="S30">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s12&quot;:&quot;deferred&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;,&quot;one-ids-seam#s11&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;,&quot;one-ids-seam#s4&quot;],&quot;s11&quot;:[&quot;one-ids-seam#s9&quot;],&quot;s12&quot;:[&quot;one-ids-seam#s8&quot;]}">
-<meta name="plan-version" content="63">
+<meta name="plan-version" content="64">
 <meta name="plan-modified" content="2026-12-03">
 </head>
 <body>
@@ -297,6 +297,9 @@
 </div>
 <div class="r-comment" data-section="s8" data-id="c-run-r-20261203T030953156750-review-of-one-ids-seam-s8-solve-reader-67b18454efa7" data-who="reckon-build" data-when="2026-12-03T03:18:39.857Z">
     <div class="r-comment-body"><p>Independent review of r-20261203T023708787301-one-ids-seam-s8-solve-reader read ae0ef74d4..67b18454e: scores goal_fidelity 15, evidence 13, scope_discipline 19, durability 13, fit 17, reuse 12; added_failure_count 0 (both gate arms record 0 failures and EXIT=0); one blocking finding (DriveMap.as_list still drops the absent tuple, so a named-absent map persisted through machine_artifact.py:533 loses it on reload at :642) and five non-blocking findings recorded in the review record.</p></div>
+</div>
+<div class="r-comment" data-section="s8" data-id="c-run-r-20261203T042021107899-review-of-one-ids-seam-s8-solve-reader-f29bfdd890e8" data-who="reckon-build" data-when="2026-12-03T04:28:04.467Z">
+    <div class="r-comment-body"><p>Reviewed r-20261203T023708787301-one-ids-seam-s8-solve-reader at f29bfdd89 against base 67b18454 (the previously reviewed head): the prior blocking finding is resolved — MachineArtifactManifest now serializes channel_drive_absent at machine_artifact.py:561 and reloads it at :677, so the production artifact path preserves the drive map&#x27;s absent names; scores goal_fidelity 18, evidence 17, scope_discipline 19, durability 18, fit 17, reuse 5, with three non-blocking findings (interpolate_onto duplicates mast_vacuum_cohort._resample, as_list still omits the absent tuple, and the artifact docstring overstates digest invariance).</p></div>
 </div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261130T052020433412-review-of-one-ids-seam-s9-66281eac4124" data-who="reckon-build" data-when="2026-11-30T05:36:47.272Z">
     <div class="r-comment-body"><p>review record filed for r-20261130T035512249827-one-ids-seam-s9 at head 66281eac4124c434240516d619589458e1bc2508, scores goal_fidelity 17, evidence 14, scope_discipline 11, durability 13, fit 18, reuse 17, total 90, one blocking finding on nova/imas/entry_quantities.py:202</p></div>

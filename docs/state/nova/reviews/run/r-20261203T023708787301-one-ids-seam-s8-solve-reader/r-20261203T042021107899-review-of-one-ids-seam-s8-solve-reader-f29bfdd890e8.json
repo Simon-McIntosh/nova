@@ -1,0 +1,108 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "assertion_review": [
+    {
+      "conditions_for_failure": "Fails if the reader returns any sensor set other than the payload's minus fl_p6u_1, closing the prior subset tolerance; it moves with the archive payload read through read_corrected_solve_inputs, an independent path.",
+      "limit": "It still names fl_p6u_1 literally rather than deriving the expected difference, so a second undescribed channel would redden it as a diff rather than a single named absence.",
+      "location": "tests/test_entry_solve_inputs.py:102"
+    },
+    {
+      "conditions_for_failure": "Fails if the reader stops naming ABSENT_TURN_UNCERTAINTY after the interval bounds are stripped, or if its name diverges from TURN_UNCERTAINTY; the pre-strip assertion proves the quantity was not named unconditionally.",
+      "limit": "It mutates the reopened entry in memory, so it exercises the reader, not the writer's serialization of an interval-free turn count.",
+      "location": "tests/test_entry_solve_inputs.py:170-186"
+    },
+    {
+      "conditions_for_failure": "Fails if a sensor the half-written disposition record did not reach is dropped from corrections without a sensor-disposition: absent name; the recorded/unrecorded separation proves the partial write took effect.",
+      "limit": "The monkeypatch intercepts the authoring module, so the real writer's nodes payload is exercised only through the unpatched path at :_serve.",
+      "location": "tests/test_entry_solve_inputs.py:189-233"
+    },
+    {
+      "conditions_for_failure": "Fails if canonical_bytes stops emitting the absent key, if from_list reloads it as empty, or if the digest moves; the bare-array assertion keeps the older payload shape readable.",
+      "limit": "It exercises DriveMap.canonical_bytes, not the manifest serializer that is the production persistence path covered by tests/test_mast_artifact.py:702.",
+      "location": "tests/test_channel_drive.py:307-316"
+    },
+    {
+      "conditions_for_failure": "Fails if an empty absent list is serialized into the canonical payload, changing either the pinned BASE_MANIFEST_DIGEST or the absence of the key.",
+      "limit": "The pinned digest is a literal; its provenance as the pre-change digest was not re-derived at the base revision within this review's bound.",
+      "location": "tests/test_mast_artifact.py:679-699"
+    },
+    {
+      "conditions_for_failure": "Fails if the manifest drops channel_drive_absent on round trip, if drive_map.absent reloads empty, or if materialize/resolve loses the name; this is the direct guard for the prior blocking finding.",
+      "limit": "It does not assert the manifest digest is invariant to a non-empty absent list, which is the claim the docstring at :399 makes.",
+      "location": "tests/test_mast_artifact.py:702-731"
+    }
+  ],
+  "call_site_count": 5,
+  "call_sites": [
+    "nova/imas/mast_solve_input_ids.py:151",
+    "nova/imas/machine_artifact.py:420",
+    "nova/imas/machine_artifact.py:539",
+    "nova/imas/machine_artifact.py:606",
+    "nova/imas/mast_geometry.py:605"
+  ],
+  "completed_at": "2026-12-03T04:28:04.467Z",
+  "dispatched_at": "2026-12-03T04:20:55Z",
+  "failure_ids": {
+    "after": [],
+    "baseline": []
+  },
+  "finding_dispositions": {},
+  "findings": [
+    {
+      "file": "nova/imas/entry_quantities.py",
+      "line": "527",
+      "severity": "non-blocking",
+      "text": "non-blocking: interpolate_onto repeats nova/imas/mast_vacuum_cohort.py:1013 _resample nearly verbatim (same finite mask, nan-outside-span rule and np.interp core), so the repository still owns two implementations of one interpolation capability; the fix relocated the prior duplicate into a generic module but did not rewire the original owner, which nova/imas/mast_error_field_screen.py:257 still imports."
+    },
+    {
+      "file": "nova/imas/machine_drive.py",
+      "line": "339",
+      "severity": "non-blocking",
+      "text": "non-blocking: the done_when says as_list and from_list carry the absent tuple, but as_list still returns only the drives and the tuple travels in as_dict; the round-trip requirement is met and the production artifact path now persists the name at nova/imas/machine_artifact.py:561/:677, so this is a literal wording deviation, not the silent loss the prior review found."
+    },
+    {
+      "file": "nova/imas/machine_artifact.py",
+      "line": "399",
+      "severity": "non-blocking",
+      "text": "non-blocking: the channel_drive_absent docstring says the field stays outside every content address, yet a non-empty list is written into the canonical payload at :561 and the manifest digest at :571 hashes that payload, so adding an absent name does change the manifest's content address; only the empty list leaves the digest unmoved."
+    }
+  ],
+  "item_aggregate": "6/6",
+  "item_verdicts": {
+    "call_sites": "Verified against nova/imas/mast_solve_input_ids.py:151 (drive_map now carries the absent tuple), nova/imas/machine_artifact.py:420 (drive_map property feeding mast_solve_input_ids.py:151), :539/:571 (canonical payload and digest), :606 (from_bytes reload) and nova/imas/mast_geometry.py:605/:658 (create_machine_artifact_manifest callers, whose new kwarg defaults to empty).",
+    "diff": "Read the one gained commit f29bfdd89 against 67b18454: it moves the shared turn-interval name and interpolation helper into entry_quantities, makes a partial disposition record name every unreached sensor, and carries channel_drive_absent through the machine artifact with a separate serialized field.",
+    "done_when": "The done_when asks for entry-vs-archive equality on 21978, a full absent list on a stripped entry, a DriveMap absent round trip, and a no-added-failure gate pair; tests/test_entry_solve_inputs.py:87/:135/:170 and tests/test_mast_artifact.py:697/:702 assert the first three and logs/gate-base.log plus logs/gate-head.log record the fourth, though as_list itself still carries no absent tuple.",
+    "goal": "The goal is one machine-neutral reader returning the corrected solve-input payload plus the optional quantities the entry lacked; nova/imas/entry_solve_inputs.py:312 delivers it and names no machine, opening no archive.",
+    "manifest": "Read; it records status complete, commits 67b18454e and f29bfdd89, baseline_suite 182 passed/1 skipped/0 failed and after_suite 192 passed/1 skipped/0 failed, with both log paths resolving on disk and each ending in a bare EXIT=0.",
+    "write_paths": "Declared paths are nova/imas, tests, docs/research/imas-seam-census.html and the evidence/figure directories; every path in 67b18454e..f29bfdd89 lies inside them."
+  },
+  "justifications": {
+    "durability": "tests/test_entry_solve_inputs.py:102 now pins the sensor set to the payload minus fl_p6u_1, :170 and :189 are genuine mutation tests, and tests/test_mast_artifact.py:702 fails if the artifact stops persisting channel_drive_absent.",
+    "evidence": "The rigel gate pair at logs/gate-base.log and logs/gate-head.log records 182 passed/1 skipped/0 failed at ae0ef74d4 and 192 passed/1 skipped/0 failed at f29bfdd89 with EXIT=0 in both, so added_failure_count is 0, and the head arm ran the entry tests rather than skipping them.",
+    "fit": "nova/imas/entry_solve_inputs.py follows the frozen-dataclass and absent-name idiom of nova/imas/entry_quantities.py:90 and carries no plan or machine label, but nova/imas/machine_artifact.py:399 states an invariant the manifest digest does not keep.",
+    "goal_fidelity": "nova/imas/entry_solve_inputs.py:312 read_corrected_solve_inputs_from_entry returns the corrected solve-input payload plus its absent list from the entry alone and names no machine, though the drive-map absent statement lives in as_dict rather than as_list.",
+    "reuse": "nova/imas/entry_quantities.py:527 interpolate_onto duplicates nova/imas/mast_vacuum_cohort.py:1013 _resample without extending or rewiring that owner, which still serves nova/imas/mast_error_field_screen.py:257.",
+    "scope_discipline": "Every one of the eight changed paths is inside nova/imas, tests or docs/research/imas-seam-census.html declared by the node, and the census regeneration is the one the brief requires."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: read nova/imas/entry_solve_inputs.py:312; it returns the corrected solve-input payload from the entry alone plus absent, names no machine and opens no archive.\nVERDICT done_when: read the done_when against tests/test_entry_solve_inputs.py:87,135,170 and tests/test_mast_artifact.py:697,702; the entry-vs-archive equality, the stripped-entry absent list, the absent round trip and the rigel gate pair are all asserted and recorded, though as_list itself carries no absent tuple.\nVERDICT write_paths: read the manifest's declared paths and the gained diff; all eight changed paths lie inside nova/imas, tests or docs/research/imas-seam-census.html.\nVERDICT manifest: read; it records a complete rigel gate pair with 0 failures in each arm (base 182 passed/1 skipped, head 192 passed/1 skipped), both log paths present on disk and ending EXIT=0, and commits 67b18454e and f29bfdd89.\nVERDICT diff: read the single gained commit f29bfdd89 against 67b18454; it moves the turn-interval name and interpolation helper to entry_quantities, names every sensor a partial disposition record missed, and carries channel_drive_absent through the machine artifact in a separate serialized field.\nCALL_SITES: nova/imas/mast_solve_input_ids.py:151, nova/imas/machine_artifact.py:420, nova/imas/machine_artifact.py:539, nova/imas/machine_artifact.py:606, nova/imas/mast_geometry.py:605\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: nova/imas/entry_solve_inputs.py:312 delivers the payload and absent list from the entry alone; the drive-map absent statement lives in as_dict rather than as_list.\nSCORE evidence: 17\nJUSTIFICATION evidence: logs/gate-base.log and logs/gate-head.log record 0 failures and EXIT=0 in both arms, and the head arm ran the entry tests that assert the measure.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: every path in 67b18454e..f29bfdd89 is inside the declared write paths, and the census regeneration is the one the brief requires.\nSCORE durability: 18\nJUSTIFICATION durability: tests/test_entry_solve_inputs.py:102 pins the exact sensor set, :170 and :189 are mutation tests, and tests/test_mast_artifact.py:702 fails if the artifact stops persisting channel_drive_absent.\nSCORE fit: 17\nJUSTIFICATION fit: nova/imas/entry_solve_inputs.py follows the entry_quantities idiom and carries no plan label, but nova/imas/machine_artifact.py:399 states an invariant the manifest digest does not keep.\nSCORE reuse: 5\nJUSTIFICATION reuse: nova/imas/entry_quantities.py:527 duplicates nova/imas/mast_vacuum_cohort.py:1013 without extending that owner, which nova/imas/mast_error_field_screen.py:257 still uses.\nFINDING nova/imas/entry_quantities.py:527 non-blocking: interpolate_onto repeats nova/imas/mast_vacuum_cohort.py:1013 _resample nearly verbatim, leaving two implementations of one interpolation capability after the fix relocated rather than consolidated the duplicate.\nFINDING nova/imas/machine_drive.py:339 non-blocking: as_list still returns only the drives and the absent tuple travels in as_dict, so the done_when's literal as_list wording is unmet even though the artifact path now persists the name.\nFINDING nova/imas/machine_artifact.py:399 non-blocking: the channel_drive_absent docstring claims the field stays outside every content address, but a non-empty list enters the canonical payload at :561 and the manifest digest at :571 hashes it.\n",
+  "review_run_id": "r-20261203T042021107899-review-of-one-ids-seam-s8-solve-reader-f29bfdd890e8",
+  "reviewed_base_sha": "67b18454efa733b51d01402622cd4c3b5ce5050f",
+  "reviewed_head_sha": "f29bfdd890e8e4d5c857b4a08ed631a3142fb518",
+  "reviewed_run_id": "r-20261203T023708787301-one-ids-seam-s8-solve-reader",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T04:28:25.492028+00:00",
+  "total": 94
+}

@@ -7,6 +7,11 @@ span-scaled assembly at whatever it reads are all visible against one zero. The
 planted control on the span-scaled operator is an open mark, because it tests
 the instrument rather than the operator.
 
+The span-scaled reading is taken from the certificate when one is present: the
+Cholesky factorization decides the bound and inverse iteration through the
+factor returns the quotient to near machine precision, so its bar is its own
+residual rather than the monitored solve's much wider interval.
+
     python scripts/iron_operator_bound/reassembly_span_rule_figure.py \
         --old <dir> --ladder <dir> --new <dir> \
         --figure docs/figures/.../three-rules.svg
@@ -118,7 +123,11 @@ def main():
     rows = []
     original = receipt(args.old, "bound-graded-16-80.json")
     ladder = receipt(args.ladder, "bound-graded-16-80.json")
-    span = receipt(args.new, "bound-graded-16-80.json")
+    # The certificate settles the span-scaled quotient where the monitored
+    # solve's residual cannot, so it is the reading drawn when it exists.
+    span = receipt(args.new, "certify-graded-16-80.json")
+    if span is None:
+        span = receipt(args.new, "bound-graded-16-80.json")
     control = receipt(args.new, "control-graded-16-80.json")
     if original is not None:
         rows.append(

@@ -1,0 +1,42 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T02:14:56.737Z",
+  "dispatched_at": "2026-12-03T02:10:44Z",
+  "figures_reviewed": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T020853710293-review-of-icm-west-iron-field-sign-audit-b10ea06ee6e3-figure/image-0.png",
+    "docs/figures/iron-core-magnetisation/icm-west-iron-field-sign-audit/west-probe-arms.svg"
+  ],
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/plot_iron_sign_fit.py",
+      "line": 131,
+      "severity": "non-blocking",
+      "summary": "The coefficient annotation 'c = +0.239 +/- 0.090' is drawn at 14 pt in the series green #2e8b57 (color=FITTED at this line), which measures 4.25:1 against the white canvas in the rendered PNG (core stroke pixel 46, 139, 87). It is legible at this size, but it is the faintest text in the figure while carrying the one number the figure exists to report, against near-black axis, tick and legend text at roughly 8:1 or better. A darker green, or the annotation in near-black with the green reserved for the marks, would clear the 4.5:1 normal-text bar without disturbing the series colour."
+    },
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-west-iron-field-sign-audit/west-probe-arms.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "In the dense central band of the left parity panel (roughly -25 to +20 mT) neighbouring probes' marks overlap, so a reader sees the arms' envelope there but cannot count or separate individual probes, and a filled square can cover the grey air dot of a probe whose iron contribution is small. The design mitigates this deliberately: the right panel places every probe on its own x index, so no residual is hidden, which is why this does not block. An author wanting the core countable probe by probe would need smaller marks or a light alpha on the air arm."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261203T020853710293-review-of-icm-west-iron-field-sign-audit-b10ea06ee6e3-figure",
+  "reviewed_base_sha": "b1a1b7b2c650fdf3f27b4462679dca87d4e86b3a",
+  "reviewed_head_sha": "b10ea06ee6e316d3c77edb73af85988b001619ca",
+  "reviewed_run_id": "r-20261202T230932580706-icm-west-iron-field-sign-audit",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Axis, tick and legend text is near-black and clears the white canvas comfortably (the tick text sampled in the render reads about 8:1; the core strokes are darker still). The air population grey (#929292) sits at about 3:1, the level the repository style sanctions for a population rather than for text. One text element is marginal: the green coefficient annotation is drawn in #2e8b57, measured at 4.25:1 against white in this render (core stroke pixel 46, 139, 87), just under the 4.5:1 bar for 14 pt normal-weight text. It remains legible; recorded as a non-blocking finding.",
+    "data_ink": "The data carry the figure. Apart from axis furniture the ink is 275 marks (55 probes x 3 arms on the left, 55 x 2 on the right), one dotted identity line, one dotted zero line and one frameless legend. The subject is drawn on top: the fitted arm sits at zorder 4 above the filled squares at 3 and the grey air dots at 2, so the green series reads along its whole length.",
+    "decoration": "No decoration: no gridlines, no background fill, no gradient or shading, no frame, no drop shadow and no in-figure title. Top and right spines are hidden on both panels. The identity and zero lines carry reference data rather than ornament, and the single in-panel annotation is a direct label of the reported coefficient.",
+    "label_collision": "No label is clipped or overlapping. The figure-level legend occupies x 478-930 in the band y 17-32, entirely above both panels and clearing the right panel's top tick label. The coefficient annotation sits in empty upper-left space clear of the identity line and of all data. Dark pixels span x 4-1396 and y 17-714 of the 1400x720 canvas with none in the outer three-pixel border, so no text touches an edge. The left panel's rotated y label sits close to the canvas edge but is intact in this render; the only per-panel crowding is data-on-data in the central band, recorded under legibility, not a label collision.",
+    "legibility": "Legible at the rendered size (1400x720 px): 16 pt axis labels and 14 pt tick and legend text read at a glance, and the three arms are distinguishable by both shape and lightness (grey filled dots for air, dark filled squares for air + iron, green open circles for air + c x iron). The left parity panel shows immediately that the green fitted arm tracks the identity line more closely than either grey arm, which is the one comparison the figure exists to make. One limitation, recorded as a non-blocking finding: in the dense central band of the left panel neighbouring probes' marks overlap, so individual probes cannot be counted there; the right panel places every probe on its own x index, so the per-probe information is not lost (image-0.png).",
+    "table_form": "Not a table: the left panel is a parity scatter of three model arms against the measurement and the right panel a residual-by-probe-index scatter, both spatial comparisons an image carries better than rows. The arm scores themselves (RMS per arm and mesh) live in the evidence fragment's HTML tables, not in the image."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T02:15:02.481213+00:00",
+  "total": null
+}

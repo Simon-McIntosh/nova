@@ -60,18 +60,26 @@
   verdict that the quotient is above one. Rounding perturbs the factored
   matrix by about <code>n eps mu0</code>, 9.8&eacute;&minus;18, and the
   smallest eigenvalue it exposes is &minus;1.13&eacute;&minus;13, a margin of
-  1.1&eacute;&minus;4 over that floor, so the sign is not a rounding
+  1.1&eacute;4 over that floor, so the sign is not a rounding
   artefact.</p>
   <p>A failed factor does not say how far above one the quotient is, so the
-  shift was bisected in sixteen halvings from 2.0&eacute;&minus;12, which
-  bracketed the largest quotient between 1.0000000896339 and
-  1.0000000896363. Inverse iteration on the factor at the bracket&rsquo;s upper
-  end then read the smallest eigenvalue directly, to
-  &minus;1.1264251944&eacute;&minus;13, because the shift sits within 1e-17 of
-  the eigenvalue nearest zero while every other eigenvalue is far away. Twelve
-  iterations held the quotient fixed at 1.0000000896380687 from the third on,
-  and the witness&rsquo;s metric quadratic is 1.0000000000000009, so the
-  quotient is that of a unit-metric direction and not of a norm artefact.</p>
+  shift was bisected in sixteen halvings from 2.0&eacute;&minus;12, ending
+  between 1.126404&eacute;&minus;13, which still fails, and
+  1.126709&eacute;&minus;13, which succeeds. The delivered certificate
+  re-factors once at the upper end, which is why its receipt records the
+  bracket [0, 1.126709&eacute;&minus;13] on the reduced operator, quotients
+  [1.0, 1.0000000896607], rather than the narrower interval the search found:
+  one factor at a measured shift costs one factorization, and the search stays
+  in the job log beside the receipt. Inverse iteration on that factor then read
+  the smallest eigenvalue directly, to
+  &minus;1.1264251944&eacute;&minus;13, because the shift sits
+  2.8&eacute;&minus;17 from the eigenvalue nearest zero while every other
+  eigenvalue is far away. Its quotient, 1.0000000896380687, lies inside the
+  receipt&rsquo;s bracket and inside the search&rsquo;s narrower interval
+  [1.0000000896364, 1.0000000896607]. Twelve iterations held it fixed from the
+  second on, and the witness&rsquo;s metric quadratic is 1.0000000000000009,
+  so the quotient is that of a unit-metric direction and not of a norm
+  artefact.</p>
   <p>The instrument was exercised on this operator in the deep solve&rsquo;s
   allocation. A rank-one term of 0.05 planted along the top direction raised the quotient
   to 1.0499999755404574, a lift of <strong>0.050000000009644</strong> against
@@ -106,6 +114,15 @@
   <code>west-h200</code> directory, opened read-only and not modified. Each
   number quoted is the <code>maximum</code>, <code>lift</code> or
   <code>eigen_residual</code> field of the named receipt.</p>
+  <p>The five readings came from five jobs rather than one: the original and
+  ladder bounds from job 1353745, the monitored bound from job 1355212 and the
+  deep bound with its planted control from job 1355214, the certificate from
+  job 1355230 and the witness localisation from job 1355231. Every
+  resubmission reused the same operator file, and all three operators were
+  assembled on one mesh and share the geometry digest quoted above, so the
+  readings are comparable; the split is recorded rather than presented as one
+  run, since a reader comparing the three quotients is entitled to know the
+  operators were not measured together.</p>
 
   <h3 id="icm-graded-reassembly-span-rule-witness">Where the witness sits</h3>
   <p>The certificate&rsquo;s witness was split with the same localisation
@@ -143,12 +160,13 @@
   aspect 6.67, and the pair that carries it faces across a
   <strong>2.10&nbsp;mm</strong> separation over an <strong>80&nbsp;mm</strong>
   span. That ratio, 38.1, is the highest in the operator and is what the
-  span-scaled rule is for: at two nodes per separation it asks for 76.2 nodes
-  and the pair is raised from the base order of 24 to rung
+  span-scaled rule is for: its demand is &pi; times the ratio, 119.7 nodes,
+  and the pair is raised from the base order of 24 to the next ladder rung,
   <strong>128</strong>. The rule fired on the geometry that carries 41&nbsp;%
   of the numerator and on the second carrier too, and the operator is still
-  9e&minus;8 above the bound. No carrier reaches the ladder ceiling of 256,
-  which would need a ratio above 64.</p>
+  9e&minus;8 above the bound. No carrier enters the rung above 128, which
+  needs a ratio above 128/&pi; &asymp; 40.7, and none reaches the ceiling of
+  256, entered above 192/&pi; &asymp; 61.1.</p>
   <p>This supersedes the localisation recorded on the 600-step reading, where
   eight cells carried 0.99&nbsp;% of the numerator and the largest ratio was
   11.28. That witness had a residual of 1.0&eacute;&minus;5 and was not the
@@ -168,9 +186,10 @@
       above it are legible against the same zero. The operator before any rule
       is the grey population, the elongation ladder and the span-scaled
       operator take their own colours, and the planted control is an open mark
-      because it tests the instrument rather than the operator. Every bar runs
-      from its marker to marker plus eigen-residual; the span-scaled bar is
-      shorter than the marker is thick, which is the point of the certificate.
+      because it tests the instrument rather than the operator. Each row&rsquo;s
+      eigen-residual is smaller than the marker drawing it and is given in the
+      table above, where the span-scaled certificate&rsquo;s 9.1&eacute;&minus;16
+      sits twelve orders below the excess it measures.
     </figcaption>
   </figure>
 

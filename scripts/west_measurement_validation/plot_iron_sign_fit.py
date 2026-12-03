@@ -59,7 +59,7 @@ def parity(axis, receipt, mesh):
     air = np.array(vectors["air"]) * 1e3
     iron = np.array(vectors["iron"]) * 1e3
     coefficient = receipt["coefficient"]
-    fitted = air + coefficient["slope"] * iron
+    fitted = air + coefficient["offset"] * 1e3 + coefficient["slope"] * iron
     low = min(air.min(), measured.min()) - 1
     high = max(air.max(), measured.max()) + 1
     axis.plot([low, high], [low, high], color="0.55", lw=1.2, ls=":", zorder=1)
@@ -88,7 +88,7 @@ def residuals(axis, receipt):
     air = np.array(vectors["air"]) * 1e3
     iron = np.array(vectors["iron"]) * 1e3
     coefficient = receipt["coefficient"]
-    fitted = air + coefficient["slope"] * iron
+    fitted = air + coefficient["offset"] * 1e3 + coefficient["slope"] * iron
     index = np.arange(len(measured))
     axis.axhline(0.0, color="0.55", lw=1.2, ls=":", zorder=1)
     axis.scatter(index, air - measured, s=40, color=AIR, edgecolor="none", zorder=2)

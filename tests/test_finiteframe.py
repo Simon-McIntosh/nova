@@ -242,3 +242,12 @@ def test_tube_keeps_its_polar_moment():
     ff = finiteframe(frame="3D")
     ff.add_shape("circ", r=0.02, ro=0.01)
     assert np.isclose(ff.section["J"], np.pi / 2 * (0.02**4 - 0.01**4))
+
+
+def test_part_mass_is_density_times_volume():
+    """A part's mass sums each element's own length."""
+    nel, length, b, h = 6, 1.2, 0.03, 0.08
+    ff = _straight_beam(nel, length, b, h)
+    ff.add_bc(["fix"], 0)
+    ff.solve()
+    assert np.isclose(ff.part["bar"]["mass"], 7850 * b * h * length)

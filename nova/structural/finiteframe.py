@@ -959,9 +959,13 @@ class finiteframe(secondmoment):
     def update_mass(self):
         for part in self.part:
             mass = 0
-            for el, Lel in zip(self.part[part]["el"], self.part[part]["Lel"]):
+            for el in self.part[part]["el"]:
                 nm = self.el["mat"][el]  # material index
-                mass += self.mat["mat_o"]["rho"][nm] * self.mat["mat_o"]["A"][nm] * Lel
+                mass += (
+                    self.mat["mat_o"]["rho"][nm]
+                    * self.mat["mat_o"]["A"][nm]
+                    * self.el["dl"][el]
+                )
             self.part[part]["mass"] = mass
 
     def add_weight(self, g=[0, 0, -1]):

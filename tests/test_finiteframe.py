@@ -91,7 +91,13 @@ def test_catenary(plot=False):
     if plot:
         cat.plot(scale_factor=-0.2, projection="xy")
         cat.plot_moment()
-    assert np.max(np.abs(cat.part["chain"]["d2u"][:, 1])) < 1e-6
+    # the chain is drawn as straight elements, and each carries its own
+    # weight in bending between nodes: w dl^2 / (12 EI) at the element ends
+    area, modulus, density = cat.extract_section()
+    stiffness = modulus * cat.mat[0]["mat_o"]["I"][1]
+    weight = density * cat.g * area
+    element_bending = weight * np.max(cat.el["dl"]) ** 2 / (12 * stiffness)
+    assert np.max(np.abs(cat.part["chain"]["d2u"][:, 1])) < 1.5 * element_bending
 
 
 def test_xy_plane_3D(plot=False):
@@ -167,3 +173,72 @@ def test_displacment_constraints(plot=False):
 
 if __name__ == "__main__":
     pytest.main([__file__])
+
+
+def _straight_beam(nel, length=1.2, b=0.03, h=0.08):
+    """Return a 3D frame holding one straight rectangular beam along x."""
+    ff = finiteframe(frame="3D")
+    ff.add_shape("rect", b=b, h=h)
+    ff.add_mat("bar", ["steel_forged"], [ff.section])
+    X = np.zeros((nel + 1, 3))
+    X[:, 0] = np.linspace(0, length, nel + 1)
+    ff.add_nodes(X)
+    ff.add_elements(nmat="bar", part_name="bar")
+    return ff
+
+
+@pytest.mark.parametrize("axis", ["y", "z"])
+def test_uniform_load_is_exact_on_a_coarse_mesh(axis):
+    """A uniform load gives the closed-form midspan sag from four elements."""
+    nel, length, b, h, w = 4, 1.2, 0.03, 0.08, 5e4
+    ff = _straight_beam(nel, length, b, h)
+    ff.add_bc(["pin"], 0)
+    ff.add_bc(["pin"], nel)
+    ff.add_bc(["rx"], 0)
+    ff.update_rotation()
+    load = [0, -w, 0] if axis == "y" else [0, 0, -w]
+    for el in range(nel):
+        ff.add_load(el=el, W=load)
+    ff.solve()
+    second_moment = h * b**3 / 12 if axis == "y" else b * h**3 / 12
+    sag = -5 * w * length**4 / (384 * 205e9 * second_moment)
+    assert np.isclose(ff.D[axis][nel // 2], sag, rtol=1e-9)
+    # lumping the load without end moments leaves this 5% short
+
+
+def test_reaction_includes_load_applied_at_a_support():
+    """Support reactions balance the whole applied load."""
+    nel, length, w = 4, 1.2, 5e4
+    ff = _straight_beam(nel, length)
+    ff.add_bc(["pin"], 0)
+    ff.add_bc(["pin"], nel)
+    ff.add_bc(["rx"], 0)
+    ff.update_rotation()
+    for el in range(nel):
+        ff.add_load(el=el, W=[0, 0, -w])
+    ff.solve()
+    assert np.isclose(ff.Fr["fz"][0], w * length / 2, rtol=1e-9)
+    assert np.isclose(ff.Fr["fz"][0] + ff.Fr["fz"][nel], w * length, rtol=1e-9)
+    assert np.allclose(ff.Fr["fz"][1:nel], 0, atol=1e-6 * w * length)
+
+
+def test_rectangle_twists_on_its_st_venant_constant():
+    """A solid rectangle twists far more than its polar moment predicts."""
+    nel, length, b, h, torque = 4, 1.2, 0.03, 0.08, 500.0
+    ff = _straight_beam(nel, length, b, h)
+    ff.add_bc(["fix"], 0)
+    ff.add_nodal_load(nel, "mx", torque)
+    ff.solve()
+    shear_modulus = 205e9 / (2 * 1.29)
+    constant = h * b**3 * (1 / 3 - 0.21 * b / h * (1 - b**4 / (12 * h**4)))
+    twist = torque * length / (shear_modulus * constant)
+    polar = torque * length / (shear_modulus * (b * h**3 + h * b**3) / 12)
+    assert np.isclose(ff.D["tx"][nel], twist, rtol=1e-9)
+    assert ff.D["tx"][nel] > 2.5 * polar
+
+
+def test_tube_keeps_its_polar_moment():
+    """A circular tube does not warp, so its torsion constant is polar."""
+    ff = finiteframe(frame="3D")
+    ff.add_shape("circ", r=0.02, ro=0.01)
+    assert np.isclose(ff.section["J"], np.pi / 2 * (0.02**4 - 0.01**4))

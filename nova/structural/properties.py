@@ -11,6 +11,8 @@ class secondmoment(object):
         self.C = {"y": 0, "z": 0}
         self.I = {"yy": 0, "zz": 0, "xx": 0}
         self.A = 0
+        self.J = 0  # torsion constant, summed over the added shapes
+        self._torsion = "sum"  # sum | polar | set
 
     def translate(self, C, I, A, poly, dy, dz, append=True):  # parrallel axis
         C["y"] += dy
@@ -110,18 +112,39 @@ class secondmoment(object):
         C, I, A, hole = gen(**kwargs)
         C, I = self.translate(C, I, A, hole, dy, dz, append=False)
         self.downdate(C, I, A)  # update properties
+        if self._torsion == "sum":
+            # a cut-out may close the section, where a sum over its
+            # walls no longer applies; set_torsion gives the closed value
+            self._torsion = "polar"
 
     def add_shape(self, shape, dy=0, dz=0, **kwargs):
         gen = self.get_shape(shape)
         C, I, A, patch = gen(**kwargs)
+        self.J += self.shape_torsion(shape, I, **kwargs)
         C, I = self.translate(C, I, A, patch, dy, dz)
         self.update(C, I, A)  # update properties
+
+    @staticmethod
+    def shape_torsion(shape, moments, **kwargs):
+        """Return the St Venant torsion constant of one shape.
+
+        A solid rectangle warps, so its constant is well below its polar
+        moment: a b^3 (1/3 - 0.21 b/a (1 - b^4 / (12 a^4))) with a the
+        long side. A circle or tube does not warp and keeps its polar
+        moment. An open section built from rectangles sums its walls.
+        """
+        if shape == "rect":
+            a, b = abs(kwargs.get("b", 1)), abs(kwargs.get("h", 1))
+            if b > a:
+                a, b = b, a
+            return a * b**3 * (1 / 3 - 0.21 * b / a * (1 - b**4 / (12 * a**4)))
+        return moments["xx"]
 
     def set_torsion(self, b, t, circular=False):
         if circular:  # b == r
             ro = b + t / 2
             ri = b - t / 2
-            self.J = np.pi(ro**4 - ri**4) / 2
+            self.J = np.pi * (ro**4 - ri**4) / 2
         else:
             if not isinstance(b, list) or not isinstance(t, list):
                 errtxt = "inputs b and t required as list "
@@ -133,6 +156,10 @@ class secondmoment(object):
             for i in range(3):
                 b_mp[i] = b[i] - (t[i + 1] + t[i - 1]) / 2
             b_mp[-1] = b[-1] - (t[0] + t[2]) / 2
+            # closed thin-walled box (Bredt): 4 A^2 / sum(wall length / thickness)
+            enclosed = (b_mp[0] + b_mp[2]) / 2 * (b_mp[1] + b_mp[3]) / 2
+            self.J = 4 * enclosed**2 / np.sum(b_mp / np.array(t, dtype=float))
+        self._torsion = "set"
 
     def report(self):
         return self.C, self.I, self.A
@@ -160,7 +187,7 @@ class secondmoment(object):
             "C": self.C,
             "I": self.I,
             "A": self.A,
-            "J": self.I["xx"],
+            "J": self.I["xx"] if self._torsion == "polar" else self.J,
             "pnt": self.get_pnt(),
         }
 

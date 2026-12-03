@@ -401,7 +401,7 @@ class finiteframe(secondmoment):
         self.S["Nv"][:, 0] = 1 - 3 * self.S["s"] ** 2 + 2 * self.S["s"] ** 3
         self.S["Nv"][:, 1] = self.S["s"] - 2 * self.S["s"] ** 2 + self.S["s"] ** 3
         self.S["Nv"][:, 2] = 3 * self.S["s"] ** 2 - 2 * self.S["s"] ** 3
-        self.S["Nv"][:, 3] = -self.S["s"] ** 2 + self.S["s"] ** 3
+        self.S["Nv"][:, 3] = -(self.S["s"] ** 2) + self.S["s"] ** 3
         self.S["Nv_dL"] = np.zeros((self.nShape, 2))
         self.S["Nv_dL"][:, 0] = np.copy(self.S["Nv"][:, 1])
         self.S["Nv_dL"][:, 1] = np.copy(self.S["Nv"][:, 3])
@@ -479,7 +479,8 @@ class finiteframe(secondmoment):
         self.shape["u"][el, 1] = v[:, 0]  # displacment
         self.shape["u"][el, 2] = v[:, 1]
         self.shape["U"][el] = np.dot(
-            self.T3[:, :, el].T, self.shape["u"][el, :, :]  # to global
+            self.T3[:, :, el].T,
+            self.shape["u"][el, :, :],  # to global
         )
         self.shape["d2u"][el, 1] = d2v[:, 0]  # curvature
         self.shape["d2u"][el, 2] = d2v[:, 1]
@@ -923,11 +924,16 @@ class finiteframe(secondmoment):
                 else:  # fy,fz
                     fn[i, 0] = (1 - s) ** 2 * (1 + 2 * s) * f[i]
                     fn[i, 1] = s**2 * (3 - 2 * s) * f[i]
-                    mi = 5 if label == "fy" else 4  # moment index
-                    # fn[mi, 0] = f[i] * (1 - s)**2 * s * self.el['dl'][el]
-                    # fn[mi, 1] = -f[i] * s**2 * (1 - s) * self.el['dl'][el]
+                    # fixed-end moments: a transverse load in local y
+                    # turns the element about +z, one in local z about -y
+                    mi, sign = (5, 1) if label == "fy" else (4, -1)
+                    if f"m{'xyz'[mi - 3]}" in self.load:
+                        dl = self.el["dl"][el]
+                        fn[mi, 0] = sign * f[i] * (1 - s) ** 2 * s * dl
+                        fn[mi, 1] = -sign * f[i] * s**2 * (1 - s) * dl
                     if load_type == "dist":
-                        # reduce moment for distributed load
+                        # a uniform load carries w L^2 / 12, two thirds of
+                        # the moment of its resultant placed at midspan
                         fn[mi, :] *= 8 / 12
             else:
                 if abs(f[i]) > 1e-12:
@@ -985,9 +991,7 @@ class finiteframe(secondmoment):
                 point = self.el["X"][el]  # element midpoint
                 w = ff.topple(
                     point, cage.Iturn * self.el["dx"][el], cage, Bpoint, method=method
-                )[
-                    0
-                ]  # body force
+                )[0]  # body force
                 self.add_load(el=el, W=w)  # bursting/toppling load
 
     def check_part(self, part):
@@ -1315,7 +1319,8 @@ class finiteframe(secondmoment):
             self.Tc, self.Dn[self.nd["dr"]]
         )  # patch constrained DOFs
         self.Dn[self.BCindex["nd"]] = self.BCindex["d"]  # patch displacments
-        self.Fn = np.dot(self.Ko, self.Dn)  # reaction forces
+        # nodal force balance less the applied loads leaves the reactions
+        self.Fn = np.dot(self.Ko, self.Dn) - self.Fo
         for i, disp in enumerate(self.disp):
             self.D[disp] = self.Dn[i :: self.ndof]
         for i, load in enumerate(self.load):

@@ -1,0 +1,65 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-03T01:40:26.560Z",
+  "dispatched_at": "2026-12-03T01:31:35Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html",
+      "line": 99,
+      "severity": "blocking",
+      "text": "the \"c without gain\" column reports a no-air fit measured = offset + c x iron, not the document's stated model measured = air + offset + c x iron; work/sign/groups-0.08/receipt.json stores +0.2165 +- 0.1009 (solenoid), +3.2025 +- 1.9473 (divertor) and +0.2576 +- 0.1445 (other PF), so the table flips the sign of every group's iron response and contradicts the receipt it cites."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html",
+      "line": 93,
+      "severity": "blocking",
+      "text": "\"none is distinguishable from -1 either\" is false in the fitted-gain column for the central solenoid (+0.003 +- 0.087, -1 is 11.5 standard errors away) and other PF (+0.036 +- 0.117, 8.8 standard errors)."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html",
+      "line": 193,
+      "severity": "non-blocking",
+      "text": "the swapped and negated air-arm values (60.19 mT and 44.89 mT) appear in no receipt or log, so the projection-convention pin is asserted rather than recorded; the values were reproduced here (60.192 mT / -0.029 and 44.893 mT / -0.891) and the repair is to record the arm in a receipt."
+    },
+    {
+      "file": "scripts/west_measurement_validation/sign_audit.py",
+      "line": 134,
+      "severity": "non-blocking",
+      "text": "derangements re-implements scripts/west_measurement_validation/measure.py:251 and projected (:260) re-implements measure.py:118 in a package the module already imports, duplicating an existing owner."
+    },
+    {
+      "file": "scripts/west_measurement_validation/sign_audit.py",
+      "line": 362,
+      "severity": "non-blocking",
+      "text": "scratch_arms records field_sign_flipped and projection_sign_flipped as separate arms though both are -field, so those two rows cannot distinguish a field-sign error from a projection-sign error."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "pass \u2014 no production call site reaches the added scripts; the fragment references the figure only.",
+    "diff": "fail \u2014 the delivered fragment carries a per-group table contradicting its own receipt and a false -1 claim.",
+    "done_when": "fail \u2014 the per-coil-group c is reported under an unstated no-air model that contradicts the receipt and the document's own model.",
+    "goal": "pass \u2014 c with uncertainty and RMS is reported on both meshes and the six conventions are traced in the fragment.",
+    "manifest": "pass \u2014 status complete, gate command and log recorded, six commits and six rubric lines present.",
+    "write_paths": "pass \u2014 all five delivered paths lie inside the three declared write paths."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: pass \u2014 the node goal is a fitted coefficient c on the solved iron field with its uncertainty and residual RMS on 40 mm and 80 mm plus a per-convention sign check; docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:8-46 reports c = +0.2392 +- 0.0901 at 11.479 mT (80 mm) and 11.478 mT (40 mm), and the six conventions are traced in the table at :120-186.\nVERDICT done_when: fail \u2014 the third clause (\"if none, c is reported per coil group\") is reported under an unstated no-air model at docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:99-101, whose \"c without gain\" values contradict the receipt that stores them under the document's own model (measured = air + offset + c x iron).\nVERDICT write_paths: pass \u2014 the five delivered paths (three modules in scripts/west_measurement_validation, the fragment, the figure) are all inside the three declared write paths; git diff b1a1b7b..62c4c39d contains nothing else.\nVERDICT manifest: pass \u2014 the manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T230932580706-icm-west-iron-field-sign-audit/manifest.md records status complete, the gate command, its log, six commits and six rubric lines; work/logs/gate-final.log reads 6 passed, 1 deselected, EXIT=0.\nVERDICT diff: fail \u2014 read commit by commit; all six commits stay in scope, but the fragment they deliver carries a per-group table (docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:99-101) whose values contradict the run's own receipt, and a sentence at :93-94 that is false for two of the three groups.\nCALL_SITES: none\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: the decisive fit and the convention audit are delivered at docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:8-46, but the per-group clause of the goal is misreported at :99-101.\nSCORE evidence: 13\nJUSTIFICATION evidence: work/sign/uniform-0.08/receipt.json and work/sign/uniform-0.04g/receipt.json record revision, module and cwd with c and RMS on both meshes, yet the group table at docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:99-101 contradicts work/sign/groups-0.08/receipt.json and the swapped/negated air numbers at :193-195 are recorded in no receipt or log.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every path in the diff (scripts/west_measurement_validation/sign_audit.py, test_sign_audit.py, plot_iron_sign_fit.py, the fragment and the figure) lies inside the three declared write paths.\nSCORE durability: 16\nJUSTIFICATION durability: scripts/west_measurement_validation/test_sign_audit.py:35 reddens when projected() is swapped, as work/logs/negative-control-derangement.log records (1 failed, EXIT=1), and :22-33 fails if affine_fit regresses; the measured coefficients themselves rest on receipts rather than a test.\nSCORE fit: 17\nJUSTIFICATION fit: ruff passes on the three extracted modules, the naming carries no plan or ticket labels, and the module docstring style matches scripts/west_measurement_validation/measure.py:1-30.\nSCORE reuse: 5\nJUSTIFICATION reuse: scripts/west_measurement_validation/sign_audit.py:260 re-implements measure.project (scripts/west_measurement_validation/measure.py:118) and :134 re-implements measure.derangements (measure.py:251) in a package the module already imports, instead of extending the owner.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:99 blocking: the \"c without gain\" column reports a no-air fit measured = offset + c x iron, not the document's stated model measured = air + offset + c x iron; the receipt work/sign/groups-0.08/receipt.json stores +0.2165 +- 0.1009 (solenoid), +3.2025 +- 1.9473 (divertor) and +0.2576 +- 0.1445 (other PF) for those cells, so the table flips the sign of every group's iron response and contradicts the receipt it cites.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:93 blocking: \"none is distinguishable from -1 either\" is false in the fitted-gain column for the central solenoid (+0.003 +- 0.087, where -1 is 11.5 standard errors away) and other PF (+0.036 +- 0.117, 8.8 standard errors), so the sentence misstates the reported numbers.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:193 non-blocking: the swapped and negated air-arm values (60.19 mT at -0.03 and 44.89 mT at -0.891) appear in no receipt or log, so the projection-convention pin is asserted rather than recorded; the values are correct (reproduced here as 60.192 mT / -0.029 and 44.893 mT / -0.891) and the repair is to record the arm in a receipt and cite it.\nFINDING scripts/west_measurement_validation/sign_audit.py:134 non-blocking: derangements re-implements scripts/west_measurement_validation/measure.py:251 in the same package the module already imports, and projected at :260 re-implements measure.py:118; both duplicate an existing owner rather than extending it.\nFINDING scripts/west_measurement_validation/sign_audit.py:362 non-blocking: scratch_arms records field_sign_flipped and projection_sign_flipped as separate arms though both are -field, so those two rows cannot distinguish a field-sign error from a projection-sign error; the fragment pins projection through the air arm instead.\n",
+  "review_run_id": "r-20261203T013056800701-review-of-icm-west-iron-field-sign-audit-62c4c39d62e0",
+  "reviewed_base_sha": "b1a1b7b2c650fdf3f27b4462679dca87d4e86b3a",
+  "reviewed_head_sha": "62c4c39d62e041c8ddb14f07ae2a014e101bade8",
+  "reviewed_run_id": "r-20261202T230932580706-icm-west-iron-field-sign-audit",
+  "scores": {
+    "durability": 16,
+    "evidence": 13,
+    "fit": 17,
+    "goal_fidelity": 15,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T01:41:06.487527+00:00",
+  "total": 86
+}

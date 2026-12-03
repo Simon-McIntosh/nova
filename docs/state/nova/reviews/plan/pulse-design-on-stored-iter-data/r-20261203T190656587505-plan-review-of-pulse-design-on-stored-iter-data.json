@@ -115,6 +115,16 @@
       "note": "s1 routes the machine description through the machine-description resolver; machine_artifact.py is a write path",
       "reason": "",
       "when": "2026-12-03T19:16:14.633276+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "4f96115326e468825317d4d5fb5a1fb03b1c0e6d",
+      "commit_basis": "edit",
+      "finding": "thin_wrapper-1",
+      "note": "s2 moves the existing X-point and strike control points; no command layer",
+      "reason": "",
+      "when": "2026-12-03T19:16:25.027948+00:00"
     }
   ],
   "responses": {
@@ -162,6 +172,15 @@
       "note": "lead rewritten: the validity check is repaired; what remains is the version and database-name defaults and the frame build failure",
       "reason": "",
       "when": "2026-12-03T19:15:52.513649+00:00"
+    },
+    "thin_wrapper-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "4f96115326e468825317d4d5fb5a1fb03b1c0e6d",
+      "commit_basis": "edit",
+      "note": "s2 moves the existing X-point and strike control points; no command layer",
+      "reason": "",
+      "when": "2026-12-03T19:16:25.027948+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/pulse-design-on-stored-iter-data/r-20261203T190656587505-plan-review-of-pulse-design-on-stored-iter-data.json",

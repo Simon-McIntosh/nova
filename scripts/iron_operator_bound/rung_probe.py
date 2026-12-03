@@ -405,6 +405,14 @@ def main():
         action="store_true",
         help="build and compare the affected blocks without certifying",
     )
+    parser.add_argument(
+        "--control-tolerance",
+        type=float,
+        default=1.0e-9,
+        help="largest relative entry difference the control may show\n"
+        "before the patch path stops rather than certifying a block it cannot "
+        "rebuild from the published rule",
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
 
@@ -471,6 +479,13 @@ def main():
     report(dict(arm="control", difference_vs_published=control))
     if args.blocks_only:
         return
+    if control["relative"] > args.control_tolerance:
+        print(
+            "# the control arm does not rebuild the published block: the patch"
+            " path is not exact here, so a new rung's reading is withheld",
+            flush=True,
+        )
+        raise SystemExit(2)
 
     for arm in args.arms:
         stamp = time.monotonic()

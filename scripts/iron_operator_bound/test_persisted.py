@@ -225,9 +225,7 @@ def test_the_monitored_solve_matches_the_dense_generalised_spectrum():
         right = matrix.T @ (metric @ vector)
         return (left + right) / 2
 
-    dense = np.column_stack(
-        [symmetric_action(row) for row in np.eye(dimension)]
-    )
+    dense = np.column_stack([symmetric_action(row) for row in np.eye(dimension)])
     reference = float(np.linalg.eigvalsh((dense + dense.T) / 2)[-1]) / iron._MU0
     source = dict(
         dimension=dimension,
@@ -248,3 +246,72 @@ def test_the_monitored_solve_matches_the_dense_generalised_spectrum():
     )
     assert abs(peak["maximum"] - reference) <= 1e-10 * abs(reference)
     assert peak["residual"] <= 1e-10
+
+
+def test_the_cholesky_certificate_recovers_the_dense_largest_quotient():
+    """The certificate must reproduce a dense generalised eigenvalue.
+
+    The bound holds exactly when ``mu0 I - Q^{1/2} G Q^{-1/2}`` is positive
+    semidefinite, and that is decided by a factorization rather than by a
+    residual that has to fall below the gap to one. A small dense problem is
+    solved both ways: the certificate's largest quotient must agree with the
+    dense eigensolver, and the smallest eigenvalue of the factored matrix must
+    be positive with the reciprocal relation ``lambda = mu0 (1 - quotient)``.
+    """
+    from nova.biot import magnetisation as iron
+
+    from scripts.iron_operator_bound.block_quotient import certify
+
+    data = synthetic()
+    matrix = np.asarray(data["operator"], dtype=np.float64)
+    blocks = np.asarray(data["metric_blocks"], dtype=np.float64)
+    dimension = data["dimension"]
+    metric = np.zeros((dimension, dimension))
+    root_blocks = np.empty_like(blocks)
+    inverse_blocks = np.empty_like(blocks)
+    for cell in range(CELLS):
+        place = np.asarray(place_of(cell, CELLS))
+        metric[np.ix_(place, place)] = blocks[cell]
+        values, vectors = np.linalg.eigh(blocks[cell])
+        root_blocks[cell] = (vectors * np.sqrt(values)) @ vectors.T
+        inverse_blocks[cell] = (vectors * (1.0 / np.sqrt(values))) @ vectors.T
+    values, vectors = np.linalg.eigh(metric)
+    root = (vectors * np.sqrt(values)) @ vectors.T
+    inverse = (vectors * (1.0 / np.sqrt(values))) @ vectors.T
+
+    def symmetric_action(vector):
+        left = root @ (matrix @ (inverse @ vector))
+        right = inverse @ (matrix.T @ (root @ vector))
+        return (left + right) / 2
+
+    def state_action(vector):
+        left = metric @ (matrix @ vector)
+        right = matrix.T @ (metric @ vector)
+        return (left + right) / 2
+
+    dense = np.column_stack([symmetric_action(row) for row in np.eye(dimension)])
+    raw = float(np.linalg.eigvalsh((dense + dense.T) / 2)[-1])
+    # The certificate is only meaningful on an operator whose largest quotient
+    # sits under the bound, so scale the random problem to nine tenths of it.
+    matrix = matrix * (0.9 * iron._MU0 / raw)
+    dense = np.column_stack([symmetric_action(row) for row in np.eye(dimension)])
+    reference = float(np.linalg.eigvalsh((dense + dense.T) / 2)[-1]) / iron._MU0
+    source = dict(
+        dimension=dimension,
+        position=data["position"],
+        root_blocks=root_blocks,
+        inverse_blocks=inverse_blocks,
+        operator=matrix,
+        symmetric_action=symmetric_action,
+        state_action=state_action,
+        metric_action=lambda vector: metric @ vector,
+        deflate=lambda vector: inverse @ vector,
+        action=lambda vector: matrix @ vector,
+    )
+    result = certify(source, iterations=40, seed=7, label="synthetic")
+    assert result["holds"]
+    assert abs(result["maximum"] - reference) <= 1e-11 * abs(reference)
+    assert np.isclose(
+        result["lambda_min"], iron._MU0 * (1.0 - result["maximum"]), rtol=1e-12
+    )
+    assert result["eigen_residual"] <= 1e-11

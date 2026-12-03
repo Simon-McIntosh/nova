@@ -142,6 +142,15 @@ held "$out/old/localise-graded-16-80.json" localise-old ||
 held "$out/new/localise-graded-16-80.json" localise-new ||
     step localise-new scripts/iron_operator_bound/block_quotient.py \
         --mode localise --label graded-16-80 --operator "$graded" --output "$out/new" $solve
+# The bound is decided exactly by whether mu0 I - Q^{1/2} G Q^{-1/2} is
+# positive definite, which a Cholesky factorization settles and a residual
+# only approaches: the largest eigenvalues here sit within 1e-7 of the bound,
+# so the monitored solve's interval stays open while this certificate closes
+# it. Inverse iteration through the factor then reads the largest quotient to
+# near machine precision.
+held "$out/new/certify-graded-16-80.json" certify-new ||
+    step certify-new scripts/iron_operator_bound/block_quotient.py \
+        --mode certify --label graded-16-80 --operator "$graded" --output "$out/new" --iterations 12
 held "$out/new/witness-graded-16-80.json" witness-new ||
     step witness-new scripts/iron_operator_bound/persisted.py \
         --mode witness --label graded-16-80 --operator "$graded" --output "$out/new"

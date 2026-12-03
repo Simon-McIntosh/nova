@@ -242,7 +242,16 @@ def reduced_matrix(source):
     return (product + product.T) / 2
 
 
-def certify(source, *, iterations=10, seed=20261203, label="certify", record=None):
+def certify(
+    source,
+    *,
+    iterations=10,
+    seed=20261203,
+    label="certify",
+    record=None,
+    shift_high=None,
+    bisections=0,
+):
     """Decide the bound by factoring ``mu0 I - Q^{1/2} G Q^{-1/2}``.
 
     The largest quotient is at or below one exactly when that matrix is
@@ -254,6 +263,14 @@ def certify(source, *, iterations=10, seed=20261203, label="certify", record=Non
     to the bound. Inverse iteration through the factor then gives the smallest
     eigenvalue to near machine precision, and hence the largest quotient
     ``1 - lambda_min / mu0`` with the witness and its metric residual.
+
+    A matrix that fails at zero says the bound is broken but not by how much,
+    so ``shift_high`` and ``bisections`` bound the magnitude: the factor is
+    retried at positive shifts, halving the interval between the largest shift
+    that still fails and the smallest that succeeds. That interval brackets
+    ``-lambda_min``, and inverse iteration on the final shifted factor reads it
+    precisely, because the shift now sits within the bracket of the eigenvalue
+    nearest zero and every other eigenvalue is far away.
     """
     from scipy.linalg import cho_solve
 
@@ -264,31 +281,79 @@ def certify(source, *, iterations=10, seed=20261203, label="certify", record=Non
     np.multiply(reduced, -1.0, out=reduced)
     diagonal = np.arange(dimension)
     reduced[diagonal, diagonal] += omega
-    del diagonal
     build_seconds = time.monotonic() - began
     print(f"# {label} reduced operator built in {build_seconds:.1f} s", flush=True)
+    shifted = reduced
+    shift = 0.0
+    bracket = None
     factored = time.monotonic()
     try:
-        factor = np.linalg.cholesky(reduced)
+        factor = np.linalg.cholesky(shifted)
     except np.linalg.LinAlgError as error:
         print(
             f"# {label} the reduced operator is not positive definite: {error}",
             flush=True,
         )
-        return dict(
-            method=CERTIFY_METHOD,
-            holds=False,
-            detail=str(error),
-            dimension=dimension,
-            build_seconds=build_seconds,
-            cholesky_seconds=time.monotonic() - factored,
-            seconds=time.monotonic() - began,
+        if not (bisections and shift_high is not None):
+            return dict(
+                method=CERTIFY_METHOD,
+                holds=False,
+                detail=str(error),
+                dimension=dimension,
+                build_seconds=build_seconds,
+                cholesky_seconds=time.monotonic() - factored,
+                seconds=time.monotonic() - began,
+            )
+        low, high = 0.0, float(shift_high)
+        while True:
+            shifted[diagonal, diagonal] += high - shift
+            shift = high
+            try:
+                factor = np.linalg.cholesky(shifted)
+                break
+            except np.linalg.LinAlgError:
+                print(
+                    f"# {label} shift {high:.6e} is not positive definite either;"
+                    " doubling it",
+                    flush=True,
+                )
+                low = high
+                high *= 2.0
+        print(f"# {label} shift {shift:.6e} is positive definite", flush=True)
+        for probe in range(1, bisections + 1):
+            middle = 0.5 * (low + high)
+            shifted[diagonal, diagonal] += middle - shift
+            shift = middle
+            try:
+                factor = np.linalg.cholesky(shifted)
+                high = middle
+                verdict = "positive definite"
+            except np.linalg.LinAlgError:
+                low = middle
+                verdict = "not positive definite"
+            print(
+                f"# {label} bisection {probe}: shift {middle:.6e} {verdict}",
+                flush=True,
+            )
+        shifted[diagonal, diagonal] += high - shift
+        shift = high
+        factor = np.linalg.cholesky(shifted)
+        bracket = [low, high]
+        cholesky_seconds = time.monotonic() - factored
+        print(
+            f"# {label} smallest eigenvalue lies in"
+            f" [{-high / omega + 1.0:.15f}, {-low / omega + 1.0:.15f}]"
+            " as a largest quotient",
+            flush=True,
         )
-    cholesky_seconds = time.monotonic() - factored
-    print(
-        f"# {label} cholesky succeeded in {cholesky_seconds:.1f} s: the bound holds",
-        flush=True,
-    )
+    else:
+        cholesky_seconds = time.monotonic() - factored
+        print(
+            f"# {label} cholesky succeeded in {cholesky_seconds:.1f} s:"
+            " the bound holds",
+            flush=True,
+        )
+    del diagonal
     rng = np.random.default_rng(seed)
     vector = rng.normal(size=dimension)
     vector /= np.linalg.norm(vector)
@@ -299,38 +364,43 @@ def certify(source, *, iterations=10, seed=20261203, label="certify", record=Non
     for step in range(1, iterations + 1):
         vector = cho_solve((factor, True), vector)
         vector /= np.linalg.norm(vector)
-        acted = reduced @ vector
+        acted = shifted @ vector
         value = float(vector @ acted)
         residual = float(np.linalg.norm(acted - value * vector))
+        smallest = value - shift
         history.append(
             dict(
                 iteration=step,
-                lambda_min=value,
-                quotient=1.0 - value / omega,
+                lambda_min=smallest,
+                quotient=1.0 - smallest / omega,
                 residual=residual,
                 seconds=round(time.monotonic() - began, 1),
             )
         )
         print(
-            f"# {label} iteration {step}: lambda {value:.9e} "
-            f"quotient {1.0 - value / omega:.15f} residual {residual:.3e}",
+            f"# {label} iteration {step}: lambda {smallest:.9e} "
+            f"quotient {1.0 - smallest / omega:.15f} residual {residual:.3e}",
             flush=True,
         )
         if record is not None:
             record(history[-1])
         if residual <= 1e-13 * abs(value):
             break
-    pair = metric_reading(source, omega - value, source["deflate"](vector))
+    pair = metric_reading(source, omega - smallest, source["deflate"](vector))
     row = dict(
         method=CERTIFY_METHOD,
-        holds=bool(value > 0.0),
-        detail="the reduced operator is positive definite",
+        holds=bool(smallest > 0.0),
+        detail="the reduced operator is positive definite"
+        if smallest > 0.0
+        else "the reduced operator is indefinite: the largest quotient is above one",
         dimension=dimension,
-        lambda_min=value,
+        lambda_min=smallest,
         lambda_min_residual=residual,
+        shift=shift,
+        shift_bracket=bracket,
         roundoff_floor=floor,
-        margin=value / floor,
-        maximum=1.0 - value / omega,
+        margin=abs(smallest) / floor,
+        maximum=1.0 - smallest / omega,
         rayleigh=instrument.quotient(source, pair["witness"]),
         eigen_residual=pair["residual"],
         metric_quadratic=pair["metric_quadratic"],
@@ -472,7 +542,16 @@ def record_bound(label, inputs, output, *, operator, size, tolerance, maxiter):
     return source, peak
 
 
-def record_certify(label, inputs, output, *, operator, iterations):
+def record_certify(
+    label,
+    inputs,
+    output,
+    *,
+    operator,
+    iterations,
+    shift_high=None,
+    bisections=0,
+):
     """Write the Cholesky certificate and the largest quotient it yields."""
     source = instrument.stage(instrument.load(label, inputs, operator))
 
@@ -488,7 +567,12 @@ def record_certify(label, inputs, output, *, operator, iterations):
         )
 
     result = certify(
-        source, iterations=iterations, label=f"certify-{label}", record=note
+        source,
+        iterations=iterations,
+        label=f"certify-{label}",
+        record=note,
+        shift_high=shift_high,
+        bisections=bisections,
     )
     row = dict(source["row"])
     row.update(
@@ -604,6 +688,12 @@ def main():
     parser.add_argument("--maxiter", type=int, default=800)
     parser.add_argument("--every", type=int, default=20)
     parser.add_argument("--iterations", type=int, default=10)
+    parser.add_argument(
+        "--shift-high",
+        type=float,
+        help="a positive shift at which the reduced operator is expected to factor",
+    )
+    parser.add_argument("--bisections", type=int, default=0)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     if args.mode == "check":
@@ -636,6 +726,8 @@ def main():
             args.output,
             operator=args.operator,
             iterations=args.iterations,
+            shift_high=args.shift_high,
+            bisections=args.bisections,
         )
     elif args.mode == "localise":
         record_localise(

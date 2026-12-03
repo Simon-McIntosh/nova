@@ -154,9 +154,18 @@ held "$out/new/localise-graded-16-80.json" localise-new ||
 # 120 GB request and in a fresh process that never loads the CUDA runtime; on
 # one thread the same array factors in 154 s. The assignment covers the
 # factorization's own process and leaves the rest of the script multi-threaded.
+#
+# The operator is expected to fall on the failing side, where a factorization
+# at zero is silent about the size of the excess, so the certificate is also
+# asked to bisect a positive shift. Its upper end is twice the largest excess
+# the 5000-step solve allows, 9.3e-07 of the bound, and each halving refines
+# the smallest eigenvalue until the shift is within 1e-17 of it; inverse
+# iteration on that factor then returns the quotient above one with its
+# residual.
 held "$out/new/certify-graded-16-80.json" certify-new ||
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
         step certify-new scripts/iron_operator_bound/block_quotient.py \
-            --mode certify --label graded-16-80 --operator "$graded" --output "$out/new" --iterations 12
+            --mode certify --label graded-16-80 --operator "$graded" --output "$out/new" \
+            --iterations 12 --shift-high 2.0e-12 --bisections 16
 printf '# commands\n' > "$logs/commands.txt"
 echo "EXIT=0"

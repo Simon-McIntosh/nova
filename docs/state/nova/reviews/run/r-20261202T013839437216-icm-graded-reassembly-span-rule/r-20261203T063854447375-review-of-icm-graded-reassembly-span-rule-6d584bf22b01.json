@@ -7,6 +7,13 @@
   ],
   "completed_at": "2026-12-03T06:46:50.759Z",
   "dispatched_at": "2026-12-03T06:39:20Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-icm-graded-reassembly-span-rule-6d584bf22b01",
+      "recorded_at": "2026-12-03T06:55:24.097484+00:00"
+    }
+  },
   "findings": [
     {
       "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",

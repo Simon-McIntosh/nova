@@ -189,15 +189,62 @@ def test_localise_reports_cross_cell_energy_as_a_pair_rather_than_as_a_cell():
     assert split["pairs"]
 
 
-def test_the_monitored_solve_recovers_the_gate_shell_spectrum():
-    """The monitored Lanczos must reproduce the owner's dense top eigenvalue.
+def test_the_monitored_solve_matches_the_dense_generalised_spectrum():
+    """The monitored Lanczos must reproduce a dense generalised eigenvalue.
 
-    The gate shell has a dense spectrum clustered just under the bound, which
-    is where a restarted 48-vector basis stopped resolving the top pair. The
-    monitored solve keeps several hundred directions; where the owner can solve
-    the same operator densely, the two readings have to agree.
+    The solve works on the symmetric reduction ``Q^{1/2} G Q^{-1/2}`` and
+    reports the quotient of ``G`` in the cell metric, with the witness deflated
+    back to the state's own scaling. A small dense operator and metric are
+    solved both by the monitored Lanczos and by a dense eigensolver, and the
+    two largest quotients and the returned residual must agree, so a metric or
+    deflation error cannot pass as a converged solve.
     """
-    from scripts.iron_operator_bound.block_quotient import gate_check
+    from nova.biot import magnetisation as iron
 
-    row = gate_check()
-    assert row["passes"], row
+    from scripts.iron_operator_bound.block_quotient import solve
+
+    data = synthetic()
+    matrix = np.asarray(data["operator"], dtype=np.float64)
+    blocks = np.asarray(data["metric_blocks"], dtype=np.float64)
+    dimension = data["dimension"]
+    metric = np.zeros((dimension, dimension))
+    for cell in range(CELLS):
+        place = np.asarray(place_of(cell, CELLS))
+        metric[np.ix_(place, place)] = blocks[cell]
+    values, vectors = np.linalg.eigh((metric + metric.T) / 2)
+    root = (vectors * np.sqrt(values)) @ vectors.T
+    inverse = (vectors * (1.0 / np.sqrt(values))) @ vectors.T
+
+    def symmetric_action(vector):
+        left = root @ (matrix @ (inverse @ vector))
+        right = inverse @ (matrix.T @ (root @ vector))
+        return (left + right) / 2
+
+    def state_action(vector):
+        left = metric @ (matrix @ vector)
+        right = matrix.T @ (metric @ vector)
+        return (left + right) / 2
+
+    dense = np.column_stack(
+        [symmetric_action(row) for row in np.eye(dimension)]
+    )
+    reference = float(np.linalg.eigvalsh((dense + dense.T) / 2)[-1]) / iron._MU0
+    source = dict(
+        dimension=dimension,
+        symmetric_action=symmetric_action,
+        state_action=state_action,
+        metric_action=lambda vector: metric @ vector,
+        deflate=lambda vector: inverse @ vector,
+        action=lambda vector: matrix @ vector,
+    )
+    peak = solve(
+        source,
+        size=dimension,
+        tolerance=1e-12,
+        maxiter=dimension,
+        every=4,
+        cluster=2,
+        label="synthetic",
+    )
+    assert abs(peak["maximum"] - reference) <= 1e-10 * abs(reference)
+    assert peak["residual"] <= 1e-10

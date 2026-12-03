@@ -485,12 +485,17 @@ def gate_check(size=0.04, *, seed=4, basis=500, tolerance=1e-10):
 
 
 def carrying_bound(output, label):
-    """Return the bound receipt and witness already on disk, if both are there."""
-    receipt = output / f"bound-{label}.json"
-    witness = output / f"bound-{label}-witness.npy"
-    if receipt.exists() and witness.exists():
-        row = json.loads(receipt.read_text())
-        return row, np.load(witness)
+    """Return the most converged receipt and witness on disk, if there is one.
+
+    A certificate's witness comes through a factorization and inverse
+    iteration, so it carries a far smaller residual than the monitored solve's
+    and is the one a localisation should split when both readings exist.
+    """
+    for prefix in ("certify", "bound"):
+        receipt = output / f"{prefix}-{label}.json"
+        witness = output / f"{prefix}-{label}-witness.npy"
+        if receipt.exists() and witness.exists():
+            return json.loads(receipt.read_text()), np.load(witness)
     return None, None
 
 

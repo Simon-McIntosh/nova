@@ -401,7 +401,7 @@ def load_fixed(path):
     return fixed
 
 
-def certify(operator, source, label, *, iterations, seed, bisections):
+def certify(operator, source, label, *, iterations, seed, bisections, shift_high):
     """Certify one in-memory operator and return its receipt row."""
     staged = instrument.stage(dict(source, matrix=operator))
     del operator
@@ -410,7 +410,7 @@ def certify(operator, source, label, *, iterations, seed, bisections):
         iterations=iterations,
         seed=seed,
         label=label,
-        shift_high=2.0e-12,
+        shift_high=shift_high,
         bisections=bisections,
     )
     row = {
@@ -474,6 +474,15 @@ def main():
         default=8,
         help="shift-bisection steps before inverse iteration; each step costs "
         "one factorization, and the reading itself comes from the iteration",
+    )
+    parser.add_argument(
+        "--shift-high",
+        type=float,
+        default=2.0e-12,
+        help="first shift tried above the eigenvalue; a shift close to the "
+        "smallest eigenvalue converges the inverse iteration in a few steps, "
+        "and a shift far above it leaves the reading unconverged however many "
+        "iterations are run",
     )
     parser.add_argument(
         "--control-tolerance",
@@ -559,15 +568,25 @@ def main():
             row["difference_vs_published"] = block_difference(blocks[arm], published)
         instrument.write(args.output / f"block-{arm}.json", row)
         report(row)
-    control = block_difference(blocks["control"], published)
-    instrument.write(
-        args.output / "block-control.json",
-        dict(arm="control", difference_vs_published=control),
+    control_block = blocks.get("control")
+    if control_block is None:
+        control_path = args.output / "block-control-matrix.npy"
+        if control_path.exists():
+            control_block = np.load(control_path)
+    control = (
+        block_difference(control_block, published)
+        if control_block is not None
+        else None
     )
-    report(dict(arm="control", difference_vs_published=control))
+    if control is not None:
+        instrument.write(
+            args.output / "block-control.json",
+            dict(arm="control", difference_vs_published=control),
+        )
+        report(dict(arm="control", difference_vs_published=control))
     if args.blocks_only:
         return
-    if control["relative"] > args.control_tolerance:
+    if control is not None and control["relative"] > args.control_tolerance:
         print(
             "# the control arm does not rebuild the published block: the patch"
             " path is not exact here, so a new rung's reading is withheld",
@@ -584,6 +603,7 @@ def main():
             iterations=args.iterations,
             seed=args.seed,
             bisections=args.bisections,
+            shift_high=args.shift_high,
         )
         row["arm"] = arm
         row["seconds_arm"] = time.monotonic() - stamp

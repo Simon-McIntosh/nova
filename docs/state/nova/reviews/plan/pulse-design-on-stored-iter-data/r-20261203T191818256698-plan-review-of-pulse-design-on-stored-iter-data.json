@@ -1,0 +1,50 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T19:25:29.166Z",
+  "dispatched_at": "2026-12-03T19:19:07Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/pulse-design-on-stored-iter-data.html:21",
+      "id": "wiring-1",
+      "reason": "a blocks edge that names nothing is read as a real ordering constraint by the queue and by any consumer looking for the plan it unblocks, so it must be corrected to an existing plan or dropped.",
+      "text": "`plan-blocks` declares `temporary-divertor:strike-sweep-reach`, but `docs/plans/temporary-divertor.html` does not exist, no plan slug or section id matching `temporary-divertor` or `strike-sweep-reach` appears among the 100 plan files, and the only textual hit is this plan's own meta \u2014 so the blocks edge is dangling (the S24 sprint entry records the temporary-divertor study as prose only)",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/pulse-design-on-stored-iter-data.html:32",
+      "id": "reasoning-1",
+      "reason": "a node told the blockers are version and case will fix those and still see every test skip, so \u00a71's \"one resolution\" must also settle which root the public user resolves to, or its done-when is unreachable.",
+      "text": "the lead paragraph blames \"version 4 and a lower-case database name\" for the skipped tests, but the lower-case name is not a failure cause: at the shared root `/work/imas/shared/imasdb/iter` is a symlink to `ITER` (and same for `iter_md`), and at the user public root the directory is genuinely lower-case `iter`; further, the actual read from a version-3 entry still fails after both are set right \u2014 reproduced: `Database(pulse=135013, run=2, name='equilibrium', dd_version='3.42.0')` resolves to `/home/ITER/mcintos/public/shared/imasdb/iter/3/135013/2` with `is_valid False`, because `Dataset.home` for `user='public'` is `$IMAS_HOME/shared` while this host's `.bashrc` sets `IMAS_HOME=/home/ITER/mcintos/public` and the tree sits at `$IMAS_HOME/imasdb`; the same entry reads `valid True` only with `IMAS_HOME=/work/imas`",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "4f96115326e468825317d4d5fb5a1fb03b1c0e6d",
+  "plan_fingerprint": "5ff7ed4c8ed216a438a2799f59d71f0b8b737415c3db4c805a142d540b48239b",
+  "plan_slug": "pulse-design-on-stored-iter-data",
+  "plan_version": 0,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261203T191818256698-plan-review-of-pulse-design-on-stored-iter-data",
+  "reviewed_blob_sha": "98cc66c66b564a277a40fde076238f2488b8d78a",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 every cited write path resolves (`nova/imas/pulsedesign.py`, `machine.py`, `machine_artifact.py`, `dataset.py`, `test_utilities.py`, `nova/frame`, `tests/test_pulsedesign.py`, `nova/equilibrium/inverse.py`, `nova/geometry/plasmapoints.py`), both read roots exist (`/work/imas/shared/imasdb/ITER/3` holding pulse 135013 run 2, `/work/imas/shared/imasdb/ITER_MD/3`), and `s2`'s depends-on points at the existing `s1`.",
+    "done_when": "pass \u2014 each node states a measurable outcome and a declared negative control (s1: a missing pulse must fail naming its path, not skip; s2: a coil pinned at its baseline current must be reported as binding).",
+    "evidence_paths": "pass \u2014 both nodes write under `docs/evidence/fragments/pulse-design-on-stored-iter-data`, a durable in-git path, and place gate logs on GPFS rather than a scratchpad.",
+    "naming": "pass \u2014 no plan labels, ticket numbers, version tags or changelog prose reach a symbol or comment; the write paths and section text name mechanisms.",
+    "reasoning": "a finding \u2014 the stated root cause (\"defaults still look under version 4 and a lower-case database name, so its tests are skipped\") is only half supported by the evidence: the lower-case name resolves, and the version-3 read my probe performed still fails through a different cause the plan does not name.",
+    "single_goal": "pass \u2014 s1 delivers one solved stored instant, s2 delivers one bounded X-point move; neither node carries a second deliverable.",
+    "wiring": "a finding \u2014 the `plan-blocks` meta names `temporary-divertor:strike-sweep-reach`, but no such plan or node exists in the repository."
+  },
+  "section_digests": {
+    "_document": "4e29720a2b6a011490fc019d40997f08d6660bab2d3c965ac07843a97d05f4ed",
+    "s1": "dfbed0e399b9f9855868959c3c93397124d246d290fb9bca8983ebf0d79f8d0c",
+    "s2": "5134f2f30528e872e62f651fce08e1d1c62a09afa90e63cbb145de990f698c64"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T19:25:43.504065+00:00",
+  "total": null
+}

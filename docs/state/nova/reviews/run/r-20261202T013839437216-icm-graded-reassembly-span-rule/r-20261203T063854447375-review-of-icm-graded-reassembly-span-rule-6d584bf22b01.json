@@ -1,0 +1,55 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "scripts/iron_operator_bound/reassembly.sh",
+    "scripts/iron_operator_bound/reassembly_span_rule_figure.py"
+  ],
+  "completed_at": "2026-12-03T06:46:50.759Z",
+  "dispatched_at": "2026-12-03T06:39:20Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html",
+      "line": 192,
+      "severity": "blocking",
+      "summary": "The caption sentence added at 6d584bf22 says the certificate's 9.1e-16 eigen-residual 'sits twelve orders below the excess it measures' (the same claim stands at line 25 for the quotient sentence), but the excess is 8.9638e-8 and 8.9638e-8 / 9.141e-16 = 9.8e7, i.e. eight orders. The stated margin is four orders too large and cannot be reconciled with the two numbers the sentence itself is about."
+    },
+    {
+      "file": "scripts/iron_operator_bound/reassembly_span_rule_figure.py",
+      "line": 89,
+      "severity": "non-blocking",
+      "summary": "The planted-control Series is built with the default marker 'o', and bound_panel fills any 'o' mark (face = colour when marker == 'o'), so the span-rule figure draws the control as a filled circle while the module docstring at line 9 and the fragment caption at line 188 both say it is an open mark. The mark meant to identify an instrument test is drawn identically to a data series."
+    },
+    {
+      "file": "scripts/iron_operator_bound/block_quotient.py",
+      "line": 56,
+      "severity": "non-blocking",
+      "summary": "write() is byte-identical to persisted.py:915 and the module already imports persisted as instrument, so instrument.write was available; the same file also trips the repository's own scripts/iron_operator_bound/reuse_check.py, which reports block_quotient.py as building the block metric that magnetisation.galerkin_block_spectrum owns (the check goes from one finding at the base, on pre-existing persisted.py, to three at the head)."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "pass \u2014 read commit by commit from c516e8dcb to 6d584bf22; seven paths, all in scope; the Lanczos solve and Cholesky certificate reconcile with their receipts, with one false order-of-magnitude in the caption added at 6d584bf22 and one unfixed duplicate of persisted.write.",
+    "done_when": "pass \u2014 every quantity the done_when names is recorded and reconciles with its receipt (old/bound-graded-16-80.json 1.0255064121948245; ladder/bound 1.000026863249445; new/certify 1.0000000896380687 with eigen_residual 9.14e-16; new-deep/control lift 0.050000000009644 against plant 0.05; new/localise cell 4626 aspect 6.67 at ratio 38.10); its 'one H200 job' clause was not met \u2014 five jobs produced the readings \u2014 and the fragment now records that split at line 118.",
+    "goal": "pass \u2014 the node goal is to report whether the graded 16/80 WEST operator keeps the demagnetisation bound under the span-scaled near-pair rule; scripts/iron_operator_bound/block_quotient.py:245 certify returns holds=false at maximum 1.0000000896380687, and the fragment states the operator is still above the bound.",
+    "manifest": "pass \u2014 read; status complete; tests and test_logs named; baseline_suite 6 passed EXIT=0 at c516e8dcb (logs/gate-base.log) and after_suite 9 passed EXIT=0 at 6d584bf22 (logs/gate-head.log), whose figure-inspection line is present.",
+    "write_paths": "pass \u2014 all seven changed paths (scripts/iron_operator_bound/{block_quotient.py,reassembly.sh,reassembly_figure.py,reassembly_span_rule_figure.py,test_persisted.py}, the evidence fragment, the SVG) lie inside the three declared write paths."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is to report whether the graded 16/80 WEST operator keeps the demagnetisation bound under the span-scaled near-pair rule; scripts/iron_operator_bound/block_quotient.py:245 certify returns holds=false at maximum 1.0000000896380687 and the fragment states it is still above the bound.\nVERDICT done_when: the done_when's three quotients with eigen-residuals, the 0.05 control lift and the witness aspect and span/separation are all recorded and reconcile with receipts (old/bound 1.0255064121948245; ladder/bound 1.000026863249445; new/certify 1.0000000896380687 with eigen_residual 9.14e-16; new-deep/control lift 0.050000000009644; new/localise cell 4626 aspect 6.67 at ratio 38.10); the 'one H200 job' clause is not met \u2014 five jobs produced the readings \u2014 and the fragment records that split.\nVERDICT write_paths: read the manifest's declared paths (scripts/iron_operator_bound, the fragment, docs/figures/iron-core-magnetisation/icm-graded-reassembly-span-rule); all seven changed paths lie inside them.\nVERDICT manifest: read; status complete, tests and test_logs named, baseline_suite 6 passed EXIT=0 at c516e8dcb and after_suite 9 passed EXIT=0 at 6d584bf22 with the figure-inspection line in logs/gate-head.log.\nVERDICT diff: read commit by commit from c516e8dcb to 6d584bf22; seven paths, all in scope; the Lanczos solve and Cholesky certificate reconcile with their receipts, with a false order-of-magnitude added to the caption at 6d584bf22 and an unfixed duplicate of persisted.write.\nCALL_SITES: scripts/iron_operator_bound/reassembly.sh, scripts/iron_operator_bound/reassembly_span_rule_figure.py\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: block_quotient.py:245 returns holds=false at maximum 1.0000000896380687, and the fragment answers the node question at docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:22.\nSCORE evidence: 13\nJUSTIFICATION evidence: the gate scripts/iron_operator_bound/test_persisted.py exercises the instrument's arithmetic rather than the done_when's readings, which live in receipts that do reconcile, and the newly added caption sentence at the fragment's line 192 states a ratio four orders wrong.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: every path in git diff c516e8dcb..6d584bf22 lies within the three declared write paths.\nSCORE durability: 16\nJUSTIFICATION durability: test_persisted.py:236 compares solve() against a dense generalised eigensolver computed in the test, so a metric or deflation regression reddens it; the shift-bracket equality at test_persisted.py:375 is self-referential and adds no guard.\nSCORE fit: 16\nJUSTIFICATION fit: block_quotient.py:56 follows the study's receipt idiom, but reassembly_span_rule_figure.py:89 draws the control with the default 'o' marker while its own docstring at line 9 and the fragment caption at line 188 call it an open mark.\nSCORE reuse: 5\nJUSTIFICATION reuse: block_quotient.py:56 reproduces persisted.py:915 verbatim rather than calling instrument.write, and reuse_check.py:83 reports block_quotient.py as building the block metric galerkin_block_spectrum owns.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html:192 blocking: the caption sentence added at 6d584bf22 says the 9.1e-16 residual 'sits twelve orders below the excess it measures' (repeated at line 25), but 8.9638e-8 / 9.141e-16 = 9.8e7, eight orders; the margin is overstated four orders and contradicts the two numbers quoted beside it.\nFINDING scripts/iron_operator_bound/reassembly_span_rule_figure.py:89 non-blocking: the planted-control Series uses the default marker 'o', so bound_panel fills it while the module docstring at line 9 and the fragment caption at line 188 say the control is an open mark; the instrument-test mark is drawn identically to data.\nFINDING scripts/iron_operator_bound/block_quotient.py:56 non-blocking: write() duplicates persisted.py:915 verbatim although the module already imports persisted as instrument, and reuse_check.py goes from one finding at the base to three at the head, adding block_quotient.py and test_persisted.py.",
+  "review_run_id": "r-20261203T063854447375-review-of-icm-graded-reassembly-span-rule-6d584bf22b01",
+  "reviewed_base_sha": "c516e8dcba5af837730309ef590905f6ab8a4b59",
+  "reviewed_head_sha": "6d584bf22b01f996b505f0dad5459a0dff869691",
+  "reviewed_run_id": "r-20261202T013839437216-icm-graded-reassembly-span-rule",
+  "scores": {
+    "durability": 16,
+    "evidence": 13,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T06:46:59.686680+00:00",
+  "total": 87
+}

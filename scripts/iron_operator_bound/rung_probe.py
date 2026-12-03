@@ -335,12 +335,30 @@ def arm_block(geometry, selection, fixed, arm):
 
 
 def block_difference(left, right):
-    """Return the largest absolute and relative entry difference of two blocks."""
+    """Return the largest absolute and relative entry difference of two blocks.
+
+    ``relative`` is the largest difference against the block's own largest
+    entry, which is the scale a perturbation of this block is read against: a
+    per-entry ratio is not defined at all fractional entries, and on the
+    assembled operator a single entry near zero drives that ratio to any size
+    while the block agrees to the last bit.  ``relative_entry`` keeps the
+    per-entry maximum over the entries that carry the block's own magnitude, so
+    the reading records both what a reader wants and what the strict ratio says
+    on the entries where it is meaningful.
+    """
     difference = np.abs(np.asarray(left) - np.asarray(right))
-    scale = np.abs(np.asarray(right))
+    published = np.abs(np.asarray(right))
+    magnitude = float(published.max())
+    carried = published > 1.0e-9 * magnitude
     return dict(
         absolute=float(difference.max()),
-        relative=float((difference / np.maximum(scale, 1e-300)).max()),
+        relative=float(difference.max() / magnitude) if magnitude else None,
+        relative_entry=(
+            float((difference[carried] / published[carried]).max())
+            if carried.any()
+            else None
+        ),
+        magnitude=magnitude,
         entries=int(np.count_nonzero(difference)),
     )
 
@@ -352,7 +370,38 @@ def patched(operator, rows, block):
     return patched_operator
 
 
-def certify(operator, source, label, *, iterations, seed):
+def save_fixed(path, fixed):
+    """Write the rule-independent block terms so a rerun skips the rebuild."""
+    np.savez(
+        path,
+        rows=fixed["rows"],
+        columns=fixed["columns"],
+        cells=fixed["cells"],
+        cross=fixed["cross"],
+        potential=fixed["potential"],
+        values=fixed["values"].toarray(),
+    )
+
+
+def load_fixed(path):
+    """Read the cached rule-independent block terms."""
+    from scipy import sparse
+
+    with np.load(path) as cache:
+        fixed = {name: cache[name] for name in ("rows", "columns", "cells")}
+        fixed["cross"] = cache["cross"]
+        fixed["potential"] = cache["potential"]
+        fixed["values"] = sparse.csr_matrix(cache["values"])
+    fixed["properties"] = dict(
+        atoms=int(len(fixed["columns"]) // 2),
+        cells=int(len(fixed["cells"])),
+        volume_block_bytes=None,
+        cached=True,
+    )
+    return fixed
+
+
+def certify(operator, source, label, *, iterations, seed, bisections):
     """Certify one in-memory operator and return its receipt row."""
     staged = instrument.stage(dict(source, matrix=operator))
     del operator
@@ -362,7 +411,7 @@ def certify(operator, source, label, *, iterations, seed):
         seed=seed,
         label=label,
         shift_high=2.0e-12,
-        bisections=8,
+        bisections=bisections,
     )
     row = {
         key: result.get(key)
@@ -406,12 +455,34 @@ def main():
         help="build and compare the affected blocks without certifying",
     )
     parser.add_argument(
+        "--reuse",
+        action="store_true",
+        help="read cached block terms and arm blocks when they exist, so a "
+        "rerun after a failure does not rebuild them",
+    )
+    parser.add_argument(
+        "--certify",
+        nargs="+",
+        default=None,
+        help="the arms to certify; the block arms are built for every --arms "
+        "entry either way, and this drops a certificate a shorter deadline "
+        "cannot carry",
+    )
+    parser.add_argument(
+        "--bisections",
+        type=int,
+        default=8,
+        help="shift-bisection steps before inverse iteration; each step costs "
+        "one factorization, and the reading itself comes from the iteration",
+    )
+    parser.add_argument(
         "--control-tolerance",
         type=float,
-        default=1.0e-9,
-        help="largest relative entry difference the control may show\n"
-        "before the patch path stops rather than certifying a block it cannot "
-        "rebuild from the published rule",
+        default=1.0e-10,
+        help="largest difference between the control block and the published "
+        "one, as a fraction of the block's own largest entry, before the patch "
+        "path stops rather than certifying a block the published rule cannot "
+        "rebuild",
     )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -440,9 +511,20 @@ def main():
         )
     )
     selection = witness_selection(geometry, witness)
-    fixed = fixed_blocks(polygons, geometry, selection["cells"], selection["atoms"])
+    cache = args.output / "fixed-blocks.npz"
+    if args.reuse and cache.exists():
+        fixed = load_fixed(cache)
+        print(f"# reused the cached block terms at {cache}", flush=True)
+    else:
+        fixed = fixed_blocks(polygons, geometry, selection["cells"], selection["atoms"])
+        save_fixed(cache, fixed)
     rows = fixed["rows"]
-    published = np.array(source["operator"][np.ix_(rows, rows)])
+    published_path = args.output / "published-block.npy"
+    if args.reuse and published_path.exists():
+        published = np.load(published_path)
+    else:
+        published = np.array(source["operator"][np.ix_(rows, rows)])
+        np.save(published_path, published)
     report(
         dict(
             stage="selection",
@@ -465,8 +547,14 @@ def main():
     blocks = {}
     for arm in args.arms:
         stamp = time.monotonic()
-        blocks[arm] = arm_block(geometry, selection, fixed, arm)
-        row = dict(arm=arm, seconds=time.monotonic() - stamp)
+        block_path = args.output / f"block-{arm}-matrix.npy"
+        if args.reuse and block_path.exists():
+            blocks[arm] = np.load(block_path)
+            row = dict(arm=arm, seconds=0.0, cached=True)
+        else:
+            blocks[arm] = arm_block(geometry, selection, fixed, arm)
+            np.save(block_path, blocks[arm])
+            row = dict(arm=arm, seconds=time.monotonic() - stamp)
         if arm != "control":
             row["difference_vs_published"] = block_difference(blocks[arm], published)
         instrument.write(args.output / f"block-{arm}.json", row)
@@ -487,7 +575,7 @@ def main():
         )
         raise SystemExit(2)
 
-    for arm in args.arms:
+    for arm in args.certify or args.arms:
         stamp = time.monotonic()
         row, witness_vector = certify(
             patched(source["operator"], rows, blocks[arm]),
@@ -495,6 +583,7 @@ def main():
             f"rung-probe-{arm}",
             iterations=args.iterations,
             seed=args.seed,
+            bisections=args.bisections,
         )
         row["arm"] = arm
         row["seconds_arm"] = time.monotonic() - stamp

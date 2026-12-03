@@ -105,6 +105,16 @@
       "note": "s1 settles database name and version once in the dataset's path resolution",
       "reason": "",
       "when": "2026-12-03T19:16:03.110577+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "4f96115326e468825317d4d5fb5a1fb03b1c0e6d",
+      "commit_basis": "edit",
+      "finding": "duplicate_owner-2",
+      "note": "s1 routes the machine description through the machine-description resolver; machine_artifact.py is a write path",
+      "reason": "",
+      "when": "2026-12-03T19:16:14.633276+00:00"
     }
   ],
   "responses": {
@@ -116,6 +126,15 @@
       "note": "s1 settles database name and version once in the dataset's path resolution",
       "reason": "",
       "when": "2026-12-03T19:16:03.110577+00:00"
+    },
+    "duplicate_owner-2": {
+      "action": "acted",
+      "by": "",
+      "commit": "4f96115326e468825317d4d5fb5a1fb03b1c0e6d",
+      "commit_basis": "edit",
+      "note": "s1 routes the machine description through the machine-description resolver; machine_artifact.py is a write path",
+      "reason": "",
+      "when": "2026-12-03T19:16:14.633276+00:00"
     },
     "reuse_search-1": {
       "action": "acted",

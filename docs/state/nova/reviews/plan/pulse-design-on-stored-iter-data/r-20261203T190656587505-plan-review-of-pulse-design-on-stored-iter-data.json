@@ -125,6 +125,16 @@
       "note": "s2 moves the existing X-point and strike control points; no command layer",
       "reason": "",
       "when": "2026-12-03T19:16:25.027948+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "4f96115326e468825317d4d5fb5a1fb03b1c0e6d",
+      "commit_basis": "edit",
+      "finding": "interface_budget-1",
+      "note": "s2 adds no entry point and no new test file; the binding coil is read from the existing solve result",
+      "reason": "",
+      "when": "2026-12-03T19:16:35.474336+00:00"
     }
   ],
   "responses": {
@@ -145,6 +155,15 @@
       "note": "s1 routes the machine description through the machine-description resolver; machine_artifact.py is a write path",
       "reason": "",
       "when": "2026-12-03T19:16:14.633276+00:00"
+    },
+    "interface_budget-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "4f96115326e468825317d4d5fb5a1fb03b1c0e6d",
+      "commit_basis": "edit",
+      "note": "s2 adds no entry point and no new test file; the binding coil is read from the existing solve result",
+      "reason": "",
+      "when": "2026-12-03T19:16:35.474336+00:00"
     },
     "reuse_search-1": {
       "action": "acted",

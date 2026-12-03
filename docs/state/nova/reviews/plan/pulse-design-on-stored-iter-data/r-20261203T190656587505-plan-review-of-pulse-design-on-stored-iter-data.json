@@ -65,7 +65,30 @@
   "plan_slug": "pulse-design-on-stored-iter-data",
   "plan_version": 0,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "4f96115326e468825317d4d5fb5a1fb03b1c0e6d",
+      "commit_basis": "edit",
+      "finding": "reuse_search-1",
+      "note": "s2 states the command is solved by the solver's existing bounded solve over its existing control points",
+      "reason": "",
+      "when": "2026-12-03T19:15:30.726774+00:00"
+    }
+  ],
+  "responses": {
+    "reuse_search-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "4f96115326e468825317d4d5fb5a1fb03b1c0e6d",
+      "commit_basis": "edit",
+      "note": "s2 states the command is solved by the solver's existing bounded solve over its existing control points",
+      "reason": "",
+      "when": "2026-12-03T19:15:30.726774+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/pulse-design-on-stored-iter-data/r-20261203T190656587505-plan-review-of-pulse-design-on-stored-iter-data.json",
   "review_run_id": "r-20261203T190656587505-plan-review-of-pulse-design-on-stored-iter-data",
   "reviewed_blob_sha": "aeb7eb2ccde5098f4e539b163a28e87fdef50a38",
   "rubric": "design",

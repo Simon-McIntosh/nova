@@ -9,7 +9,8 @@
   alone, projected onto each probe's stored orientation, and <code>c</code> is
   fitted with a common offset by ordinary least squares. On the 80 mm mesh the
   fit returns <code>c = +0.239 &plusmn; 0.090</code> with a residual RMS of
-  11.48 mT against air's 13.26 mT. The sign that was suspected is excluded: a
+  11.48 mT against air's 13.26 mT, and the 40 mm mesh returns the same
+  coefficient and the same residual. The sign that was suspected is excluded: a
   coefficient near &minus;1 lies more than 13 standard errors from the
   estimate.</p>
 <p>The instructive number is a second fit. The air arm needs a common gain, and
@@ -55,13 +56,32 @@
   iron, in the direction that opposes the air arm's excess, and the air gain
   cancels even that.</p>
 
+<h4>Both meshes, and what the agreement rules out</h4>
+<table>
+  <thead><tr><th>iron mesh</th><th>cells</th><th>c with offset only</th><th>RMS [mT]</th><th>c beside the calibrated air</th><th>RMS [mT]</th></tr></thead>
+  <tbody>
+    <tr><td>80 mm</td><td>1,695</td><td>+0.2392 &plusmn; 0.0901</td><td>11.479</td><td>+0.0033 &plusmn; 0.0712</td><td>9.0644</td></tr>
+    <tr><td>40 mm</td><td>6,632</td><td>+0.2392 &plusmn; 0.0901</td><td>11.478</td><td>+0.0033 &plusmn; 0.0712</td><td>9.0644</td></tr>
+  </tbody>
+</table>
+<p>The 40 mm solve is 3.9 times larger than the 80 mm one in unknowns
+  (39,792 against 10,170) and converged in the same 18 iterations. It returns
+  the same coefficient to four decimal places, because the solved iron field at
+  the probes moves by 0.0063 mT RMS between the two meshes (0.036 percent, with
+  a correlation above 1 &minus; 4e-8). So the coefficient is not a
+  discretisation artefact and refining the mesh does not reduce it, which is
+  what an under-resolved mesh would have produced. It also means the 80 mm mesh
+  is adequate for this probe set: the coarse solve already carries the iron
+  field to better than a tenth of a per mille at the probes.</p>
 <figure>
   <img src="/nova/figures/iron-core-magnetisation/icm-west-iron-field-sign-audit/west-probe-arms.svg"
        alt="Parity of the three arms against the measurement, and the probe-by-probe residual of the air and fitted arms">
   <figcaption>WEST 57410, 55 poloidal <code>WEST_BPOL</code> probes at 32.000663 s,
     80 mm iron mesh. Left: measured against modelled probe field in mT for the
     air arm, the as-built air-plus-iron arm, and the arm with a free
-    coefficient (<code>c = +0.239 &plusmn; 0.090</code>). Right: predicted minus
+    coefficient (<code>c = +0.239 &plusmn; 0.090</code>), drawn with the
+    fitted common offset of &minus;4.97 mT that the reported residual
+    includes; the 40 mm mesh returns the same arm. Right: predicted minus
     measured by probe index for the air arm and the fitted arm, so a sign error
     confined to some probes cannot hide in the aggregate RMS (air 13.26 mT,
     as-built air plus iron 18.11 mT, fitted 11.48 mT).</figcaption>
@@ -168,6 +188,13 @@
   confirming that the iron subtracts from an external drive in that geometry.
   That is the geometry the WEST probes sit in: in-vessel, with the iron
   outboard.</p>
+<p>The projection convention is pinned by the air arm rather than by the iron
+  term, which is too small to discriminate on its own. Applying the component
+  swap to the air field raises its residual from 13.27 mT to 60.19 mT and drops
+  its correlation from +0.891 to &minus;0.03; negating the whole projection
+  gives 44.89 mT at &minus;0.891. Both the air and the iron fields pass through
+  that one projection, so a swap or sign flip there could not have survived the
+  air arm, which carries the larger part of the measured field.</p>
 
 <h4>The analytic controls, solved through the same path</h4>
 <p>Both controls are the landed tests in
@@ -197,4 +224,36 @@
   sense. The shell's field never exceeded its two-knot linear-table bound
   (1.4e-8 T against a 10 T limit), so the control exercises the linear law it
   is meant to test.</p>
+<h4>Conclusion</h4>
+<p>No sign or orientation error survives. Every convention between the driven
+  iron and a probe checks against a value that does not come from the code: the
+  magnetisation law against a sphere's known interior amplification, the
+  bound-current kernel against a closed-form dipole, the passive frame against
+  the air-core identity, and the projection against the air arm, where a
+  component swap would have destroyed a 0.891 correlation. The free coefficient
+  is positive on both meshes and a value near &minus;1 lies more than 13
+  standard errors from it, so the landed arm's worse-than-air score is not a
+  reversed sign.</p>
+<p>What the fit does say is that the solved iron is too strong. The data ask
+  for about a quarter of it (<code>c = +0.239</code>), and that fraction is
+  identical at 40 mm and 80 mm, where the solved iron field at the probes
+  itself moves by 0.036 percent. The discrepancy is therefore in the iron
+  model's amplitude rather than in its resolution or its sign.</p>
+<p>It is not the largest discrepancy. The air arm needs a uniform gain of
+  <code>0.6847 &plusmn; 0.0479</code>, so the uncalibrated air field is 1.46
+  times too strong, and with that gain in place the iron coefficient is zero to
+  within its error (<code>+0.003 &plusmn; 0.071</code>) at a residual
+  indistinguishable from the gain alone. A uniform amplitude in the coil
+  response is the larger and simpler explanation of the residual; the iron term
+  absorbs a little of it only while the gain is left at one.</p>
+<p>Nothing in product code, the solver, the law, the machine description or a
+  curated datum is changed here, because there is no sign error to correct. Two
+  questions remain for separate nodes. The coil response's uniform amplitude is
+  the first: the 0.6847 gain is a property of the air arm the input audit also
+  measured, and it needs its own attribution. The iron model's amplitude is the
+  second: the probes ask for a quarter of the field the solved iron produces,
+  and this audit does not tell whether that is an over-strong magnetisation, an
+  over-large iron volume, or a shape the probe geometry weights too heavily.
+  The group fits do not resolve it either, since with the gain fitted no
+  group's iron response is distinguishable from zero.</p>
 </section>

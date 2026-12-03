@@ -75,6 +75,16 @@
       "note": "s2 states the command is solved by the solver's existing bounded solve over its existing control points",
       "reason": "",
       "when": "2026-12-03T19:15:30.726774+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "4f96115326e468825317d4d5fb5a1fb03b1c0e6d",
+      "commit_basis": "edit",
+      "finding": "reuse_search-2",
+      "note": "s2 bounds are the limits the machine frame already carries",
+      "reason": "",
+      "when": "2026-12-03T19:15:42.361234+00:00"
     }
   ],
   "responses": {
@@ -86,6 +96,15 @@
       "note": "s2 states the command is solved by the solver's existing bounded solve over its existing control points",
       "reason": "",
       "when": "2026-12-03T19:15:30.726774+00:00"
+    },
+    "reuse_search-2": {
+      "action": "acted",
+      "by": "",
+      "commit": "4f96115326e468825317d4d5fb5a1fb03b1c0e6d",
+      "commit_basis": "edit",
+      "note": "s2 bounds are the limits the machine frame already carries",
+      "reason": "",
+      "when": "2026-12-03T19:15:42.361234+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/pulse-design-on-stored-iter-data/r-20261203T190656587505-plan-review-of-pulse-design-on-stored-iter-data.json",

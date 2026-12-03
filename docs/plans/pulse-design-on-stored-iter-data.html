@@ -29,7 +29,7 @@
     <header>
       <p class="eyebrow">Inverse design &middot; ITER</p>
       <h1>Pulse Design On Stored ITER Data</h1>
-      <p class="lead">The pulse-design inverse solver cannot be run on ITER today. Every ITER scenario and machine-description entry on the shared database is stored under data dictionary 3; the solver's defaults look under version 4 and a lower-case database name, so its tests are skipped, and when handed the stored entries directly its machine build fails while storing the coil frame. A first consumer is waiting: the temporary-divertor study needs strike-point reach at 15 MA and has only a linear stand-in.</p>
+      <p class="lead">The pulse-design inverse solver cannot be run on ITER today. Every ITER scenario and machine-description entry on the shared database is stored under data dictionary 3. The validity check now reads such an entry in its own version, but the solver's defaults still look under version 4 and a lower-case database name, so its tests are skipped, and when handed the stored entries directly its machine build fails while storing the coil frame. A first consumer is waiting: the temporary-divertor study needs strike-point reach at 15 MA and has only a linear stand-in.</p>
     </header>
 
     <h2 id="s1">&sect;1 &mdash; The solver builds and solves on the stored entries</h2>
@@ -38,10 +38,11 @@
     <ul>
       <li><strong>Entries:</strong> active coils, wall and a 15 MA DINA scenario, each read in the dictionary version it was written in.</li>
       <li><strong>No silent skip:</strong> the tests that cover this run on the cluster; where an entry is truly absent the skip names the path it looked for.</li>
+      <li><strong>One resolution:</strong> where a machine description or scenario is found, and the dictionary version it is opened in, is settled once by the dataset's own path resolution and the machine-description resolver, not at each place a database name is written.</li>
     </ul>
     <p><strong>Done when</strong> a test builds the machine and solves the instant, and the solved coil currents match the scenario's own to 10 % of each coil's limit in every coil. <strong>Negative control:</strong> the same test pointed at a pulse number that does not exist must fail with the path it looked for, not skip.</p>
     <p><strong>Comparison:</strong> the solved separatrix against the scenario's stored boundary outline, largest distance below 3 cm.</p>
-    <p><strong>Write paths:</strong> <code>nova/imas/pulsedesign.py</code>, <code>nova/imas/machine.py</code>, <code>nova/imas/dataset.py</code>, <code>nova/imas/test_utilities.py</code>, <code>nova/frame</code>, <code>tests/test_pulsedesign.py</code>, <code>docs/evidence/pulse-design-on-stored-iter-data</code>.</p>
+    <p><strong>Write paths:</strong> <code>nova/imas/pulsedesign.py</code>, <code>nova/imas/machine.py</code>, <code>nova/imas/machine_artifact.py</code>, <code>nova/imas/dataset.py</code>, <code>nova/imas/test_utilities.py</code>, <code>nova/frame</code>, <code>tests/test_pulsedesign.py</code>, <code>docs/evidence/fragments/pulse-design-on-stored-iter-data</code>.</p>
     <p><strong>Reads:</strong> <code>/work/imas/shared/imasdb/ITER/3</code>, <code>/work/imas/shared/imasdb/ITER_MD/3</code>.</p>
     <p><strong>Compute:</strong> Every solve and every test that builds the machine runs as its own job on <code>rigel</code>, with its log on GPFS.</p>
 
@@ -50,11 +51,12 @@
     <p>The solver takes a commanded X-point and strike points and returns coil currents that stay inside each coil's current limit, with the achieved null and boundary reported.</p>
     <ul>
       <li><strong>Command:</strong> the X-point moved radially from a stored flat-top instant, the main boundary held.</li>
-      <li><strong>Bounds:</strong> each coil's current limit from the machine description; a command that cannot be met inside them is reported with the coil that binds.</li>
+      <li><strong>Bounds:</strong> the current limits the machine frame already carries from the machine description; a command that cannot be met inside them is reported with the coil that binds.</li>
+      <li><strong>No new entry point:</strong> the command is the solver's existing X-point and strike control points, moved; it is solved by the solver's existing bounded solve, and the binding coil is read from that solve's result.</li>
     </ul>
     <p><strong>Done when</strong> for radial X-point moves of 5 and 10 cm each way about one stored instant, a test finds the achieved null within 1 cm of the command with every current inside its limit, or the binding coil named. <strong>Negative control:</strong> with one coil's limit set to its baseline current, a move that needed that coil must report it as binding.</p>
     <p><strong>Comparison:</strong> the current changes for a 5 cm move against a frozen-plasma linear solution of the same rows, to 30 % in the three most used coils.</p>
-    <p><strong>Write paths:</strong> <code>nova/equilibrium/inverse.py</code>, <code>nova/imas/pulsedesign.py</code>, <code>tests/test_pulsedesign.py</code>, <code>tests/test_pulsedesign_limits.py</code>, <code>docs/evidence/pulse-design-on-stored-iter-data</code>.</p>
+    <p><strong>Write paths:</strong> <code>nova/equilibrium/inverse.py</code>, <code>nova/geometry/plasmapoints.py</code>, <code>nova/imas/pulsedesign.py</code>, <code>tests/test_pulsedesign.py</code>, <code>docs/evidence/fragments/pulse-design-on-stored-iter-data</code>.</p>
     <p><strong>Reads:</strong> <code>/work/imas/shared/imasdb/ITER/3</code>, <code>/work/imas/shared/imasdb/ITER_MD/3</code>.</p>
     <p><strong>Compute:</strong> Every solve runs as its own job on <code>rigel</code>, with its log on GPFS.</p>
 

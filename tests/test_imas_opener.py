@@ -110,3 +110,20 @@ def test_db_entry_property_passes_the_dataset_dd_version(monkeypatch):
 
     assert record["args"][1] == Version("3.39.0")
     assert record["args"][0] == "r"
+
+
+def test_is_valid_accepts_an_entry_written_under_another_major_version(tmp_path):
+    """An entry stored under dictionary 3 is valid; an IDS it lacks is not."""
+    import imas
+
+    uri = f"imas:hdf5?path={tmp_path}"
+    with imas.DBEntry(uri, "w", dd_version="3.39.0") as entry:
+        ids = entry.factory.new("pf_active")
+        ids.ids_properties.homogeneous_time = 2
+        ids.ids_properties.comment = "validity check"
+        entry.put(ids)
+
+    held = SimpleNamespace(uri=uri, name="pf_active", occurrence=0)
+    absent = SimpleNamespace(uri=uri, name="equilibrium", occurrence=0)
+    assert dataset_module.Dataset.is_valid.fget(held) is True
+    assert dataset_module.Dataset.is_valid.fget(absent) is False

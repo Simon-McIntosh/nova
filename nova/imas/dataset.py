@@ -769,7 +769,10 @@ mode='r', lazy=True, ids=None)
         """Return database entry validity flag."""
         try:
             db_entry = open_db_entry(self.uri, "r")
-            db_entry.get(self.name, self.occurrence)
+            # the check asks only whether the entry holds this IDS, so it reads
+            # lazily in the version on disk; converting here would refuse every
+            # entry written under another major version of the dictionary
+            db_entry.get(self.name, self.occurrence, lazy=True, autoconvert=False)
             db_entry.close()  # win32
             return True
         except imas.exception.ALException, imas.exception.DataEntryException:

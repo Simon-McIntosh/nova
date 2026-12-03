@@ -89,23 +89,34 @@
 
 <h4>Each coil group separately</h4>
 <p>Energising one coil group at a time and re-solving the iron for that drive
-  gives the iron response to each source. None of the three carries a
-  coefficient distinguishable from zero once the air gain is fitted, and none
-  is distinguishable from &minus;1 either, because the group drives are small
-  relative to the residual.</p>
+  gives the iron response to each source. Both columns use the document's model
+  <code>measured = air + offset + c &times; iron</code>: the first with the air
+  arm as built (the receipt's own <code>groups.coefficients</code>), the second
+  with a free gain on that air arm, a three-parameter fit of
+  <code>measured = offset + g &times; air + c &times; iron</code>. The two fits
+  and the projection arms below are written by
+  <code>scripts/west_measurement_validation/audit_tables.py</code> to the run's
+  <code>audit-tables.json</code> receipt, and the driver refuses to write it if
+  its recomputed as-built coefficient disagrees with the group receipt.</p>
 <table>
-  <thead><tr><th>group</th><th>c without gain</th><th>c with gain</th><th>gain</th></tr></thead>
+  <thead><tr><th>group</th><th>c, air as built</th><th>c, gain fitted</th><th>gain</th></tr></thead>
   <tbody>
-    <tr><td>central solenoid</td><td>&minus;0.461 &plusmn; 0.160</td><td>+0.003 &plusmn; 0.087</td><td>0.686 &plusmn; 0.053</td></tr>
-    <tr><td>divertor</td><td>&minus;9.356 &plusmn; 2.998</td><td>&minus;0.908 &plusmn; 1.632</td><td>0.673 &plusmn; 0.053</td></tr>
-    <tr><td>other PF</td><td>&minus;0.458 &plusmn; 0.235</td><td>+0.036 &plusmn; 0.117</td><td>0.689 &plusmn; 0.056</td></tr>
+    <tr><td>central solenoid</td><td>+0.216 &plusmn; 0.101</td><td>+0.003 &plusmn; 0.087</td><td>0.686 &plusmn; 0.053</td></tr>
+    <tr><td>divertor</td><td>+3.203 &plusmn; 1.947</td><td>&minus;0.908 &plusmn; 1.632</td><td>0.673 &plusmn; 0.053</td></tr>
+    <tr><td>other PF</td><td>+0.258 &plusmn; 0.145</td><td>+0.036 &plusmn; 0.117</td><td>0.689 &plusmn; 0.051</td></tr>
   </tbody>
 </table>
-<p>The divertor's coefficient is the least constrained because its eight coils
-  carry 430 A over 4 turns each at this sample, an MMF of 1.7 kA-turns against
-  the 5.7 MA-turns of the central solenoid, so its iron drive is the weakest of
-  the three. Its standard error is the honest statement: the data neither needs
-  nor excludes an iron response to the divertor at the solved amplitude.</p>
+<p>No group asks for an iron response: the largest coefficient is 2.1 standard
+  errors from zero (the central solenoid, air as built), and once the gain is
+  free all three sit on the global <code>+0.003</code>. A coefficient of
+  &minus;1 is excluded for the central solenoid and the other PF coils at 8.7 to
+  12.1 standard errors in both columns. Only the divertor leaves &minus;1 inside
+  its error — 2.2 standard errors as built and 0.1 with the gain fitted —
+  because its eight coils carry 430 A over 4 turns each at this sample, an MMF
+  of 1.7 kA-turns against the 5.7 MA-turns of the central solenoid, so its iron
+  drive is the weakest of the three. Its standard error is the honest statement:
+  the data neither needs nor excludes an iron response to the divertor at the
+  solved amplitude.</p>
 
 <h4>Each convention in the path, and what pins it</h4>
 <p>Six conventions could produce a sign error between the driven iron and a
@@ -192,9 +203,14 @@
   term, which is too small to discriminate on its own. Applying the component
   swap to the air field raises its residual from 13.27 mT to 60.19 mT and drops
   its correlation from +0.891 to &minus;0.03; negating the whole projection
-  gives 44.89 mT at &minus;0.891. Both the air and the iron fields pass through
-  that one projection, so a swap or sign flip there could not have survived the
-  air arm, which carries the larger part of the measured field.</p>
+  gives 44.89 mT at &minus;0.891. Those three arms are recorded in the run's
+  <code>audit-tables.json</code> receipt under <code>projection</code>, written
+  by the same driver as the group fits, so the convention is pinned by a stored
+  number rather than by an assertion. Both the air and the iron fields pass
+  through that one projection, so a swap or sign flip there could not have
+  survived the air arm, which carries the larger part of the measured field. A
+  field-sign flip and a projection-sign flip produce the same probe values and
+  are therefore one arm, not two; only the swap changes the pattern.</p>
 
 <h4>The analytic controls, solved through the same path</h4>
 <p>Both controls are the landed tests in

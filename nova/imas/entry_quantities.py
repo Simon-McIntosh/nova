@@ -370,15 +370,21 @@ def write_dispositions(
     *,
     path: str,
     dispositions: Mapping[str, str],
+    nodes: Mapping[str, str] | None = None,
 ) -> None:
-    """Record every sensor channel's disposition, keyed by its archive channel."""
+    """Record every sensor channel's disposition, keyed by its archive channel.
 
-    _append_reference(
-        ids,
-        path,
-        KIND_DISPOSITIONS,
-        {"dispositions": {str(k): str(v) for k, v in sorted(dispositions.items())}},
-    )
+    ``nodes`` names the IDS node each channel reached, so a reader that knows only
+    the entry can recover which described sensor a source channel filled.  It is
+    a statement about the data and rides beside the disposition it belongs to.
+    """
+
+    body: dict[str, Any] = {
+        "dispositions": {str(k): str(v) for k, v in sorted(dispositions.items())}
+    }
+    if nodes:
+        body["nodes"] = {str(k): str(v) for k, v in sorted(nodes.items())}
+    _append_reference(ids, path, KIND_DISPOSITIONS, body)
 
 
 def write_acquisition_scales(
@@ -410,6 +416,15 @@ def read_channel_dispositions(ids: Any) -> dict[str, str] | None:
     merged: dict[str, str] = {}
     for record in _records_of_kind(ids, KIND_DISPOSITIONS):
         merged.update({str(k): str(v) for k, v in record["dispositions"].items()})
+    return merged or None
+
+
+def read_channel_nodes(ids: Any) -> dict[str, str] | None:
+    """Return the IDS node each recorded sensor channel reached, or ``None``."""
+
+    merged: dict[str, str] = {}
+    for record in _records_of_kind(ids, KIND_DISPOSITIONS):
+        merged.update({str(k): str(v) for k, v in record.get("nodes", {}).items()})
     return merged or None
 
 

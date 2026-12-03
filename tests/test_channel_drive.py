@@ -10,6 +10,8 @@ a measured conductor out of the model altogether.
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pytest
 from imas.ids_defs import EMPTY_FLOAT
@@ -300,6 +302,17 @@ def test_a_drive_map_round_trips_through_canonical_json(drives):
     restored = DriveMap.from_list(drives.as_list())
     assert restored == drives
     assert restored.digest == drives.digest
+
+
+def test_a_named_absent_quantity_round_trips_through_canonical_json(drives):
+    """A map that names a quantity absent keeps that statement when it reloads."""
+
+    named = DriveMap.create(drives.drives, absent=(TURN_UNCERTAINTY,))
+    restored = DriveMap.from_list(json.loads(named.canonical_bytes()))
+    assert restored == named
+    assert restored.absent == (TURN_UNCERTAINTY,)
+    assert restored.digest == named.digest
+    assert restored.as_list() == drives.as_list()
 
 
 def test_a_zero_weight_is_not_a_drive():

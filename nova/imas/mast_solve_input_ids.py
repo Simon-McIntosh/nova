@@ -259,6 +259,7 @@ def fill_solve_inputs(
     if plasma_rows:
         magnetics.ip.resize(len(plasma_rows))
     sensor_nodes: dict[str, Any] = {}
+    sensor_paths: dict[str, str] = {}
     for signal in written:
         clock = signals.clocks[signal.time_base]
         values = _column(signals.dataset, signal)
@@ -277,9 +278,14 @@ def fill_solve_inputs(
             )
         if signal.standard_name in (PROBE_FIELD_NAME, LOOP_FLUX_NAME):
             sensor_nodes[signal.source_channel] = node
+            sensor_paths[signal.source_channel] = _SENSOR_NODE_PATHS[
+                signal.standard_name
+            ].format(signal.target_index)
         node.data = values
         node.time = clock
-    _write_correction_quantities(magnetics, pf_active, signals, sensor_nodes)
+    _write_correction_quantities(
+        magnetics, pf_active, signals, sensor_nodes, sensor_paths
+    )
     _write_coil_columns(pf_active, written, source_map)
     for name in DYNAMIC_IDS:
         ids[name].validate()
@@ -351,11 +357,19 @@ def _write_coil_columns(
     write_absent_coil_columns(pf_active, path="pf_active", columns=absent)
 
 
+_SENSOR_NODE_PATHS = {
+    PROBE_FIELD_NAME: "magnetics/b_field_pol_probe({})/field",
+    LOOP_FLUX_NAME: "magnetics/flux_loop({})/flux",
+}
+"""The IDS node each sensor structure's samples are written to."""
+
+
 def _write_correction_quantities(
     magnetics: Any,
     pf_active: Any,
     signals: ShotSignals,
     sensor_nodes: Mapping[str, Any],
+    sensor_paths: Mapping[str, str],
 ) -> None:
     """Record each sensor's disposition, its applied setting, and where it reaches.
 
@@ -379,7 +393,16 @@ def _write_correction_quantities(
         write_channel_validity(node, correction.disposition)
         dispositions[channel] = correction.disposition
     if dispositions:
-        write_dispositions(magnetics, path="magnetics", dispositions=dispositions)
+        write_dispositions(
+            magnetics,
+            path="magnetics",
+            dispositions=dispositions,
+            nodes={
+                channel: sensor_paths[channel]
+                for channel in dispositions
+                if channel in sensor_paths
+            },
+        )
         scales = {
             channel: correction.scale
             for channel, correction in corrections.items()

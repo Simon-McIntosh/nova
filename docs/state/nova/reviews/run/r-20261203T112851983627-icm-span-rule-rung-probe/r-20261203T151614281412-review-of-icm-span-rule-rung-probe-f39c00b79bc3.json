@@ -1,0 +1,75 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T15:32:21.626Z",
+  "dispatched_at": "2026-12-03T15:18:22Z",
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/plot_rung_probe.py",
+      "line": 74,
+      "severity": "non-blocking",
+      "summary": "guard() and text_artists() re-implement the save-time clipping and overlap check that scripts/iron_operator_bound/figure.py:211 check_labels() already owns in the same directory. The addition neither calls nor extends the owner, so a figure can now pass one guard and fail the other, and a fix to one is invisible to the other. Non-blocking."
+    },
+    {
+      "file": "scripts/iron_operator_bound/rung_probe.py",
+      "line": 94,
+      "severity": "non-blocking",
+      "summary": "near_pairs() re-implements the regular-near-pair classification that scripts/iron_operator_bound/persisted.py:1029 edge_atom_report() already performs inline (the same shared-vertex test and the same 3*(lengths[first]+lengths[second]) proximity test), whose rule nova/biot/tiledassembly.py:_linear_edge_mutual owns. It keeps both orderings where the owner keeps first<second, so it is a variant rather than a call, but the rule is now stated in a third place and a change to it must be mirrored here. Non-blocking."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe.html",
+      "line": 25,
+      "severity": "non-blocking",
+      "summary": "The verdict paragraph states the excess 'is five orders of magnitude above the certificate's floor of 7.8e-12', but 9.86e-8 / 7.8e-12 is 1.26e4, four orders; and line 131 at the same paragraph says the excess 'sits 1.3e-4 above the floor' where the ratio is 1.3e4. The conclusion does not depend on either number, but a reader who checks the arithmetic finds two inverted magnitudes in the load-bearing paragraph. Non-blocking."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe/block-differences.json",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "The Frobenius-relative, median-absolute and entries-over-threshold figures that the fragment quotes (including the '324 times smaller' comparison) are emitted by no committed code: rung_probe.block_difference at scripts/iron_operator_bound/rung_probe.py:337 writes only absolute, relative, relative_entry, magnitude and entries, and selection.json's interior_atoms/block_rows keys likewise match no writer. The headline certificate numbers are reproducible from the committed probe, but these secondary claims are not regenerable from the landed tree. Non-blocking."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe.html",
+      "line": 146,
+      "severity": "non-blocking",
+      "summary": "The witness-direction claim (a 1.5 degree rotation, |cos| = 0.9996688 between the published and rung-128 witnesses, and a 1e-12 change at 256) has no receipt: no committed JSON records an overlap, and the certify-*-witness.npy vectors the probe writes are not committed. The claim supports the 'converged direction' part of the verdict but cannot be checked from the artefacts. Non-blocking."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T112851983627-icm-span-rule-rung-probe/manifest.md",
+      "line": 17,
+      "severity": "non-blocking",
+      "summary": "changed_paths lists ten paths while the delivered diff adds thirteen: block-control.json, block-rung128.json and block-rung256.json are missing from the manifest even though the fragment and the certificates depend on them. A coordinator auditing the manifest against the diff sees three unexplained files. Non-blocking."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe.html",
+      "line": 195,
+      "severity": "non-blocking",
+      "summary": "The done_when names 'one H200 job' and the brief requires one job carrying both arms, but the three certificate readings came from three separate rigel CPU jobs. The substitution is documented in the fragment (the H200 reservation was held by the serving lane and the work is a CPU-only dense factorization), and the numbers are CPU-deterministic, but the reading's provenance differs from the compute form the node was dispatched with and the manifest records no deviation. Non-blocking."
+    }
+  ],
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node's goal is to probe the eight witness cells' near-pair entries at the top ladder rung and say whether the 9e-8 excess is quadrature error or a near-pair defect; scripts/iron_operator_bound/rung_probe.py:412 runs the probe and docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe.html:14 states the verdict.\nVERDICT done_when: the done_when's rung-256 excess with eigen-residual is recorded in certify-rung256.json (9.8571099e-8, residual 1.7e-15) and its 8.96e-8 control in certify-control.json (8.9638066e-8); no arm is literally 'at rung 128' and reproducing the published entries, because 5795 of 5821 witness pairs are published at rung 24, and the fragment at line 104 states that substitution plainly instead of hiding it.\nVERDICT write_paths: the declared paths are scripts/iron_operator_bound, the fragment html, the fragment receipt directory and the figure directory; all 13 changed paths in the diff lie inside those four, the eight receipts under the declared receipt directory rather than outside it.\nVERDICT manifest: read; it names the eight commits, the gate command, the log and the verdict, and its status is 'complete'; its changed_paths list omits the three block-{control,rung128,rung256}.json receipts the diff adds.\nVERDICT diff: read all eight commits from 679e02f76 to f39c00b79: three scripts, one fragment html, eight receipts and one SVG, no product code under nova/ touched and no production operator written back.\nCALL_SITES: none\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: rung_probe.py:412 certifies the patched operator and the fragment at line 14 answers the quadrature-or-defect question, with the only shortfall being the compute form the done_when named.\nSCORE evidence: 14\nJUSTIFICATION evidence: certify-rung256.json records 9.8571099e-8 at an eigen-residual of 1.7e-15 and certify-control.json reproduces 8.9638066e-8, but block-differences.json:1 and selection.json carry metrics no committed code emits and the readings ran on rigel rather than the named H200.\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: every path in the diff is inside the four declared write paths, and the only scope defect is the manifest's incomplete changed_paths list at manifest.md:17.\nSCORE durability: 13\nJUSTIFICATION durability: test_persisted.py:395 compares the rebuilt block against iron.linear_galerkin_cell_interaction, an independent owner, but the raised-rung assertion at test_persisted.py:447 only checks the block moved, and neither a830287ed's per-entry-normalisation refusal nor 0c9003318's single-arm crash has a regression test.\nSCORE fit: 16\nJUSTIFICATION fit: rung_probe.py follows the sibling instrument idiom of persisted.py:178 (configure_dtypes before jax, staged source, per-arm receipts), but plot_rung_probe.py:31 hardcodes the style path where figure_span_rule.py:41 uses plt.style.use('data-ink').\nSCORE reuse: 4\nJUSTIFICATION reuse: plot_rung_probe.py:74 duplicates figure.py:211 check_labels and rung_probe.py:94 duplicates persisted.py:1029 edge_atom_report, each without extending or calling the owner.\nFINDING scripts/iron_operator_bound/plot_rung_probe.py:74 non-blocking: guard()/text_artists() re-implement figure.py:211 check_labels(), so two copies of the save-time clipping guard now exist in one directory.\nFINDING scripts/iron_operator_bound/rung_probe.py:94 non-blocking: near_pairs() re-implements the near-pair classification already in persisted.py:1029 edge_atom_report(), a third statement of the rule tiledassembly owns.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe.html:25 non-blocking: 'five orders of magnitude above the floor' and '1.3e-4 above the floor' at line 131 are both inverted; the ratio is 1.3e4.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe/block-differences.json:1 non-blocking: its Frobenius, median and threshold metrics (and selection.json's keys) are produced by no committed code.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe.html:146 non-blocking: the 1.5 degree / |cos|=0.9996688 witness overlap has no committed receipt.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T112851983627-icm-span-rule-rung-probe/manifest.md:17 non-blocking: changed_paths omits the three block-*.json receipts the diff adds.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe.html:195 non-blocking: three rigel CPU jobs produced the readings where the done_when named one H200 job.\n",
+  "review_run_id": "r-20261203T151614281412-review-of-icm-span-rule-rung-probe-f39c00b79bc3",
+  "reviewed_base_sha": "679e02f769daf9afa5a913e920efdb9c53da0dc6",
+  "reviewed_head_sha": "f39c00b79bc347d96cca3f860a7e4e7c88f2adff",
+  "reviewed_run_id": "r-20261203T112851983627-icm-span-rule-rung-probe",
+  "scores": {
+    "durability": 13,
+    "evidence": 14,
+    "fit": 16,
+    "goal_fidelity": 17,
+    "reuse": 4,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T15:34:04.940075+00:00",
+  "total": 82,
+  "verdicts": {
+    "diff": "read all eight commits from 679e02f76 to f39c00b79: three scripts, one fragment html, eight receipts and one SVG, no product code under nova/ touched and no operator written back.",
+    "done_when": "the done_when's rung-256 excess with eigen-residual is recorded in certify-rung256.json (9.8571099e-8, residual 1.7e-15) and its 8.96e-8 control in certify-control.json (8.9638066e-8); no arm is literally 'at rung 128' and reproducing the published entries, because 5795 of 5821 witness pairs are published at rung 24, and the fragment at line 104 states that substitution plainly instead of hiding it.",
+    "goal": "the node's goal is to probe the eight witness cells' near-pair entries at the top ladder rung and say whether the 9e-8 excess is quadrature error or a near-pair defect; scripts/iron_operator_bound/rung_probe.py:412 runs the probe and docs/evidence/fragments/iron-core-magnetisation/icm-span-rule-rung-probe.html:14 states the verdict.",
+    "manifest": "read; it names the eight commits, the gate command, the log and the verdict, and its status is 'complete'; its changed_paths list omits the three block-{control,rung128,rung256}.json receipts the diff adds.",
+    "write_paths": "the declared paths are scripts/iron_operator_bound, the fragment html, the fragment receipt directory and the figure directory; all 13 changed paths in the diff lie inside those four, the eight receipts under the declared receipt directory rather than outside it."
+  }
+}

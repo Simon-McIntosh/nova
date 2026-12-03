@@ -1,0 +1,59 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-03T02:20:03.934Z",
+  "dispatched_at": "2026-12-03T02:09:05Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html",
+      "line": 111,
+      "severity": "non-blocking",
+      "text": "\"once the gain is free all three sit on the global +0.003\" reads as equality but the table two lines above reports the divertor at -0.908 +- 1.632 and other PF at +0.036 +- 0.117; all three are consistent with +0.003 within their errors, which is what the arithmetic supports, so the sentence should say \"are consistent with\" rather than \"sit on\"."
+    },
+    {
+      "file": "scripts/west_measurement_validation/audit_tables.py",
+      "line": 78,
+      "severity": "non-blocking",
+      "text": "the as-built column computes sigma_to_minus_one as (-1 - c)/err while gain_fit at :53 computes it as (c + 1)/err, so the same named quantity carries opposite signs between the two columns of one receipt row (solenoid -12.05 beside +11.58); the fragment quotes magnitudes so its prose is right, but a consumer of audit-tables.json reads inconsistent signs."
+    },
+    {
+      "file": "scripts/west_measurement_validation/test_sign_audit.py",
+      "line": 138,
+      "severity": "non-blocking",
+      "text": "the replacement slow test does not exercise sign_audit.sphere_control (sign_audit.py:205), which now has no test, and its docstring says the check runs \"as the audit's own control and as the landed tests/test_magnetisation.py sphere test\" although that landed test is slow-marked and tests nova.biot.magnetisation rather than the audit's wrapper; the physics is covered elsewhere, but the wrapper's own coverage is gone."
+    },
+    {
+      "file": "scripts/west_measurement_validation/audit_tables.py",
+      "line": 88,
+      "severity": "non-blocking",
+      "text": "the driver checks the recomputed measured vector against the receipt at :107 but never checks the air vector it recomputes here, so a drift in inputs.evaluate would silently produce projection arms scored against a different air arm than the group table uses; comparing the recomputed air to record[\"vectors\"][\"air\"] would close it."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "pass \u2014 no production runtime code outside the changed scripts reaches the change.",
+    "diff": "pass",
+    "done_when": "pass",
+    "goal": "pass",
+    "manifest": "pass",
+    "write_paths": "pass"
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: pass \u2014 the node goal is a fitted c on the solved iron with its uncertainty and residual RMS on 40 mm and 80 mm plus a per-group report and a per-convention sign trace; docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:11-15 and :59-66 give the decisive fit on both meshes, :90-119 the per-group table, and :121-213 the convention trace.\nVERDICT done_when: pass \u2014 the per-group clause is now reported under the document's own model measured = air + offset + c x iron at docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:90-108, and every cell matches work/sign/groups-0.08/receipt.json, which audit_tables.group_table recomputes and refuses to write on any mismatch (scripts/west_measurement_validation/audit_tables.py:67-72).\nVERDICT write_paths: pass \u2014 the four increment paths (sign_audit.py, audit_tables.py, test_sign_audit.py and the fragment) and all six delivered paths lie inside the three declared write paths; git diff 62c4c39d6..b10ea06ee touches nothing else.\nVERDICT manifest: pass \u2014 the manifest records status complete, the gate command and both suite logs; work/logs/suite-base.log reads 28 passed EXIT=0 at b1a1b7b2 and work/logs/suite-after.log reads 38 passed EXIT=0 at b10ea06ee, the 38 including the slow-marked cheap test because an explicit path clears the default fast filter (conftest.py:44-59).\nVERDICT diff: pass \u2014 read bd8d64817, 3f7b46a3a, 4e56ece1f and b10ea06ee against 62c4c39d6; they repair the prior review's two blocking findings (:99 no-air column, :93 -1 claim), record the projection arms in a receipt, and remove the duplicated projection/derangement helpers and the identical negation arm.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:104-106 now reports the per-group c under the stated model with the receipt's own values, so the goal's per-group clause is answered rather than contradicted.\nSCORE evidence: 18\nJUSTIFICATION evidence: work/sign/audit-tables.json records the group fits and the three projection arms, scripts/west_measurement_validation/audit_tables.py:67-72 refuses a write that disagrees with the group receipt, and work/logs/suite-after.log records 38 passed EXIT=0 at b10ea06ee.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every path in git diff 62c4c39d6..b10ea06ee is inside scripts/west_measurement_validation or the fragment path the node declared.\nSCORE durability: 15\nJUSTIFICATION durability: scripts/west_measurement_validation/test_sign_audit.py:69-116 guards the reuse and the scratch-arm semantics and :118-124 recovers a planted gain, and work/logs/negative-control-repair.log shows those two tests failing at 62c4c39d6 while group_table's receipt refusal and sign_audit.sphere_control (sign_audit.py:205) are left untested.\nSCORE fit: 17\nJUSTIFICATION fit: the added modules follow the docstring-and-configure_dtypes idiom of scripts/west_measurement_validation/measure.py:1-40 and pass ruff, and the naming checks find no plan, ticket or attribution label.\nSCORE reuse: 18\nJUSTIFICATION reuse: scripts/west_measurement_validation/audit_tables.py:44 and :65 route every fit through sign_audit.least_squares (sign_audit.py:84) and coefficient (sign_audit.py:128), and the increment removed the local copies of measure.project (measure.py:118) and measure.derangements (measure.py:251).\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-field-sign-audit.html:111 non-blocking: \"once the gain is free all three sit on the global +0.003\" reads as equality but the table two lines above reports the divertor at -0.908 +- 1.632 and other PF at +0.036 +- 0.117; all three are consistent with +0.003 within their errors, which is what the arithmetic supports, so the sentence should say \"are consistent with\" rather than \"sit on\".\nFINDING scripts/west_measurement_validation/audit_tables.py:78 non-blocking: the as-built column computes sigma_to_minus_one as (-1 - c)/err while gain_fit at :53 computes it as (c + 1)/err, so the same named quantity carries opposite signs between the two columns of one receipt row (solenoid -12.05 beside +11.58); the fragment quotes magnitudes so its prose is right, but a consumer of audit-tables.json reads inconsistent signs.\nFINDING scripts/west_measurement_validation/test_sign_audit.py:138 non-blocking: the replacement slow test does not exercise sign_audit.sphere_control (sign_audit.py:205), which now has no test, and its docstring says the check runs \"as the audit's own control and as the landed tests/test_magnetisation.py sphere test\" although that landed test is slow-marked and tests nova.biot.magnetisation rather than the audit's wrapper; the physics is covered elsewhere, but the wrapper's own coverage is gone.\nFINDING scripts/west_measurement_validation/audit_tables.py:88 non-blocking: the driver checks the recomputed measured vector against the receipt at :107 but never checks the air vector it recomputes here, so a drift in inputs.evaluate would silently produce projection arms scored against a different air arm than the group table uses; comparing the recomputed air to record[\"vectors\"][\"air\"] would close it.\n",
+  "review_run_id": "r-20261203T020837943855-review-of-icm-west-iron-field-sign-audit-b10ea06ee6e3",
+  "reviewed_base_sha": "62c4c39d62e041c8ddb14f07ae2a014e101bade8",
+  "reviewed_head_sha": "b10ea06ee6e316d3c77edb73af85988b001619ca",
+  "reviewed_run_id": "r-20261202T230932580706-icm-west-iron-field-sign-audit",
+  "scores": {
+    "durability": 15,
+    "evidence": 18,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 18,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T02:20:33.126525+00:00",
+  "total": 106
+}

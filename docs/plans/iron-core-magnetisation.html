@@ -25,8 +25,8 @@
   <title>Iron Core Magnetisation | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="178">
-<meta name="plan-modified" content="2026-12-02">
+<meta name="plan-version" content="179">
+<meta name="plan-modified" content="2026-12-03">
 </head>
 <body>
   <main class="plan-doc">
@@ -1098,6 +1098,9 @@ cent at the midplane and 1.75 per cent at 0.6 m.</p></div>
 </div>
 <div class="r-comment" data-section="s9" data-id="c-s9-measurement-comparison-correction" data-who="reckon-build" data-when="2026-12-01T12:10:00Z">
     <div class="r-comment-body"><p>Correction to <code>c-s9-measurement-comparison</code>: the comparison is against WEST pulse <strong>57410</strong> (imas-efit's curated <code>tests/data/imas/WEST/57410</code> at DD 4.1.0), not 62751.</p><p>Two further facts from the same record bear on the interpretation.</p><ul><li><strong>The source field is too strong.</strong> Fitting the probes gives gain 0.685 for the air arm and 0.586 for the iron arm, so the modelled source field is 1.5 to 1.7 times too strong. That is the same order as the iron's own field.</li><li><strong>Two inputs are curated rather than archived.</strong> The archived pulse has no iron core, so the dataset carries one from WEST 63159 run 4 (curation step <code>synthesised_iron_core</code>). The B-H table is CEA FEEQS.M <code>CEDRES_28points.txt</code>, whose measured status the curation record does not state.</li></ul><p>Node <code>icm-west-input-audit</code> audits all three inputs (the iron geometry, the B-H table and the source field) before the iron model is used to explain WEST data.</p></div>
+</div>
+<div class="r-comment" data-section="s9" data-id="c-s9-west-57410-cannot-validate" data-who="reckon-build" data-when="2026-12-03T02:00:00Z">
+    <div class="r-comment-body"><p><strong>WEST 57410 cannot validate the iron model.</strong> The lead ruled on 2026-12-03 to record this and hand the remaining question to imas-efit. Four attribution nodes stand behind it:</p><ul><li><strong>Input audit</strong> (<code>286972160</code>). The coil circuits, turns, currents, signs, units, COCOS, plasma (Ip = 0) and passive plate currents are correct. The iron geometry has no independent source, and the air preference survives every representable B-H rescale.</li><li><strong>Probe geometry</strong> (<code>68144a79c</code>). The probe and divertor coil geometry are not the cause: closing the residual would need a median shift of 127 mm. The stabilising-plate eddy field is 0.4 to 1.6 mT against a 13.26 mT misfit.</li><li><strong>Residual time history</strong>. The air-core residual scales with the coil currents (a median 0.999 of each probe's residual). Integrator offset, drift and eddy currents are negligible.</li><li><strong>Iron field sign</strong> (<code>r-20261202T230932580706</code>). There is no sign or orientation error: all six conventions are pinned, and a coefficient of −1 is excluded at more than 13 standard errors. With the coil field's gain free (0.685 ± 0.048), the probes ask for an iron coefficient of +0.003 ± 0.071, which is none.</li></ul><p>The dominant discrepancy is a coil response about 1.46 times too strong at the probes, against an input set that audits clean. That is a WEST magnetics calibration or coil-model question, handed to imas-efit. Clause (3) stays open, so §9 is not declared done. Validating the iron model needs data in which the iron's field at the probes is large compared with the calibration uncertainty.</p></div>
 </div>
 </section>
 </main>

@@ -1,0 +1,113 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "assertion_review": [
+    {
+      "conditions_for_failure": "Fails if the entry's clock differs from the archive clock, if the coil column set is not the payload's minus p6_lower/p6_upper, if any coil column diverges after interpolation or feed scaling, or if the plasma current differs; it does not fail on a shrunken sensor set because :98 is a subset test.",
+      "limit": "The archive payload is read through read_corrected_solve_inputs, an independent path, so the coil/time/plasma clauses are not self-comparisons.",
+      "location": "tests/test_entry_solve_inputs.py:87-103"
+    },
+    {
+      "conditions_for_failure": "Fails if the reader raises on an entry stripped of the four optional records, or if any of the four absent names plus both p6 columns is missing; the corrections==() and provenance==() assertions prove the strip took effect.",
+      "limit": "Only the four monkeypatched writers are stripped; ABSENT_TURN_UNCERTAINTY and ABSENT_PLASMA_CURRENT are not exercised here.",
+      "location": "tests/test_entry_solve_inputs.py:135-163"
+    },
+    {
+      "conditions_for_failure": "Fails if the reader copied the payload rather than reading the entry, or if the perturbed sample did not reach plasma_current_a; it is the negative control for the equality above.",
+      "limit": "It perturbs the plasma current only, not a coil or sensor sample.",
+      "location": "tests/test_entry_solve_inputs.py:167-181"
+    },
+    {
+      "conditions_for_failure": "Fails if canonical_bytes stops carrying the absent tuple, since from_list would then reload with absent=() and restored != named; it would also fail if the digest moved.",
+      "limit": "It exercises DriveMap.canonical_bytes, not the MachineArtifact serializer that actually persists as_list.",
+      "location": "tests/test_channel_drive.py:307-316"
+    }
+  ],
+  "call_site_count": 3,
+  "call_sites": [
+    "nova/imas/mast_solve_input_ids.py:633",
+    "nova/imas/machine_artifact.py:533",
+    "nova/imas/machine_artifact.py:642"
+  ],
+  "completed_at": "2026-12-03T03:18:39.857Z",
+  "dispatched_at": "2026-12-03T03:11:52Z",
+  "failure_ids": {
+    "after": [],
+    "baseline": []
+  },
+  "findings": [
+    {
+      "file": "nova/imas/machine_drive.py",
+      "line": "339",
+      "severity": "blocking",
+      "text": "blocking: as_list still returns only the drives, so the brief's requirement that as_list and from_list carry the absent tuple is met only by the new as_dict; the production artifact path serializes drive_map.as_list() at nova/imas/machine_artifact.py:533 and reloads DriveMap.from_list(row['channel_drive']).drives at :642, so a named-absent map persisted in an artifact still loses its absence silently even though canonical_bytes round-trips it."
+    },
+    {
+      "file": "tests/test_channel_drive.py",
+      "line": "315",
+      "severity": "non-blocking",
+      "text": "non-blocking: assert restored.as_list() == drives.as_list() pins as_list to the absent-free drives, so the assertion would redden if as_list were repaired to carry the absent tuple; the test encodes the open defect it was written to close."
+    },
+    {
+      "file": "tests/test_entry_solve_inputs.py",
+      "line": "98",
+      "severity": "non-blocking",
+      "text": "non-blocking: set(inputs.sensor_channels) <= set(payload.sensor_channels) with the column-indexed signal and unit comparisons tolerates any subset, so a regression that resolved a fraction of the 99 sensors would leave this test green; the equality wanted is the explicit set difference for the one archive channel the entry cannot carry."
+    },
+    {
+      "file": "nova/imas/entry_solve_inputs.py",
+      "line": "300",
+      "severity": "non-blocking",
+      "text": "non-blocking: _corrections drops any sensor whose channel has no recorded disposition without naming it absent, so on an entry that records dispositions for only some sensors the correction list is silently shorter than sensor_channels and a missing disposition reads as no correction rather than as an unstated quantity."
+    },
+    {
+      "file": "nova/imas/entry_solve_inputs.py",
+      "line": "61",
+      "severity": "non-blocking",
+      "text": "non-blocking: ABSENT_TURN_UNCERTAINTY is 'coil-turn-uncertainty-intervals' while the same quantity is named 'pf_active coil element turns_with_sign_error_upper/lower' at nova/imas/channel_drive.py:74, so a consumer comparing the two absent lists will not match the quantity; no test covers this branch either."
+    },
+    {
+      "file": "nova/imas/entry_solve_inputs.py",
+      "line": "135",
+      "severity": "non-blocking",
+      "text": "non-blocking: _interpolate_onto re-implements nova/imas/mast_vacuum_cohort.py:1013 _resample nearly verbatim; the existing owner is machine-named and so not importable from a generalised module, but the shared helper belongs in entry_quantities rather than in a second copy."
+    }
+  ],
+  "item_aggregate": "6/6",
+  "item_verdicts": {
+    "call_sites": "Verified against nova/imas/mast_solve_input_ids.py:633 (fill_solve_inputs writing the node map), nova/imas/machine_artifact.py:533 (drive_map.as_list persisted) and :642 (DriveMap.from_list on reload); read_corrected_solve_inputs_from_entry has no production caller yet.",
+    "diff": "Read commit by commit (one commit, 67b18454e) against ae0ef74d4: a new 377-line reader, node-path recording in entry_quantities and mast_solve_input_ids, an as_dict/from_list absent payload on DriveMap with digest kept over the drives alone, two test files and a regenerated census.",
+    "done_when": "The done_when asks for entry-vs-archive equality on 21978, completion with a full absent list on a stripped entry, a DriveMap absent round trip, and a no-added-failure gate pair; tests/test_entry_solve_inputs.py:81/:135/:167 and tests/test_channel_drive.py:307 assert the first three and the rigel pair records the fourth, but as_list itself still does not carry the absent tuple the brief names.",
+    "goal": "The goal is one machine-neutral reader returning the corrected solve-input payload plus the list of optional quantities the entry lacked; nova/imas/entry_solve_inputs.py:312 read_corrected_solve_inputs_from_entry returns time_s, coil_channels/coil_currents_a, sensor_channels/sensor_signals/sensor_units, plasma_current_a, corrections, provenance and absent, matching CorrectedSolveInputs at nova/imas/mast_solve_inputs.py:1104 while adding absent/absent_reasons.",
+    "manifest": "Read; it records status complete, commits 67b18454e, baseline_suite ae0ef74d4 168 passed/1 skipped/0 failed and after_suite 67b18454e 174 passed/1 skipped/0 failed, with both log paths resolving on disk and each ending in a bare EXIT=0.",
+    "write_paths": "Declared paths are nova/imas, tests, docs/research/imas-seam-census.html and the evidence/figure directories; the diff touches only nova/imas/{entry_quantities,entry_solve_inputs,machine_drive,mast_solve_input_ids}.py, tests/test_{channel_drive,entry_solve_inputs}.py and docs/research/imas-seam-census.html, all inside them."
+  },
+  "justifications": {
+    "durability": "tests/test_entry_solve_inputs.py:87-103 fails if the entry's clock, coil columns or plasma current diverge from the archive payload and :167-181 is a real negative control, but :98 accepts any subset of the 99 sensors so a shrunken sensor set stays green.",
+    "evidence": "The gate pair at logs/gate-base.log and logs/gate-head.log records 168 passed/0 failed and 174 passed/0 failed with EXIT=0, so added_failure_count is 0; the as_list claim the brief names is measured only indirectly through canonical_bytes.",
+    "fit": "nova/imas/entry_solve_inputs.py follows the frozen-dataclass and absent-name idiom of nova/imas/entry_quantities.py:90 and carries no plan or machine label, though :61 names turn uncertainty differently from nova/imas/channel_drive.py:74.",
+    "goal_fidelity": "nova/imas/entry_solve_inputs.py:312 returns every CorrectedSolveInputs field plus absent, and names no machine, but the absent statement DriveMap carries reaches only canonical_bytes, not as_list.",
+    "reuse": "The reader extends entry_quantities and machine_quantities as the brief directs, but nova/imas/entry_solve_inputs.py:135 _interpolate_onto repeats nova/imas/mast_vacuum_cohort.py:1013 _resample and :75 ChannelCorrection restates nova/imas/mast_block_scale.py:368 ScaleCorrection.",
+    "scope_discipline": "Every changed path is inside the declared write paths and the census was regenerated for the new module as the brief requires."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: read nova/imas/entry_solve_inputs.py:312; it returns the CorrectedSolveInputs content (clock, coil columns, sensor signals, units, plasma current, corrections, provenance) from the entry alone plus absent, and names no machine.\nVERDICT done_when: read the done_when against tests/test_entry_solve_inputs.py:81,135,167 and tests/test_channel_drive.py:307; the entry-vs-archive equality, the stripped-entry absent list and the canonical-bytes round trip are asserted, but as_list does not carry the absent tuple the brief names.\nVERDICT write_paths: read the manifest's declared paths and the diff; all seven changed paths lie inside nova/imas, tests or docs/research/imas-seam-census.html.\nVERDICT manifest: read; it records a complete rigel gate pair with 0 failures in each arm, both log paths present on disk and ending EXIT=0, and commits 67b18454e.\nVERDICT diff: read the single commit 67b18454e against ae0ef74d4; it adds the reader, records sensor node paths, adds a canonical absent payload to DriveMap, and adds tests plus a regenerated census.\nCALL_SITES: nova/imas/mast_solve_input_ids.py:633, nova/imas/machine_artifact.py:533, nova/imas/machine_artifact.py:642\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: nova/imas/entry_solve_inputs.py:312 delivers the payload and absent list but the DriveMap absent statement reaches only canonical_bytes, not as_list.\nSCORE evidence: 13\nJUSTIFICATION evidence: the gate logs logs/gate-base.log and logs/gate-head.log record 0 failures and EXIT=0, but the as_list measure the brief names is only measured through canonical_bytes.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: every path in the diff is inside the declared write paths, and the census regeneration is the one the brief requires.\nSCORE durability: 13\nJUSTIFICATION durability: tests/test_entry_solve_inputs.py:167 is a real perturbed-sample control, yet :98 accepts any sensor subset and tests/test_channel_drive.py:315 pins as_list to the absent-free drives.\nSCORE fit: 17\nJUSTIFICATION fit: nova/imas/entry_solve_inputs.py follows the entry_quantities idiom and carries no plan label, but :61 duplicates the turn-uncertainty name differently from nova/imas/channel_drive.py:74.\nSCORE reuse: 12\nJUSTIFICATION reuse: nova/imas/entry_solve_inputs.py:135 repeats nova/imas/mast_vacuum_cohort.py:1013 and :75 restates nova/imas/mast_block_scale.py:368.\nFINDING nova/imas/machine_drive.py:339 blocking: as_list still returns only the drives, so a named-absent map persisted by nova/imas/machine_artifact.py:533 loses its absence on reload at :642.\nFINDING tests/test_channel_drive.py:315 non-blocking: the assertion pins as_list to the absent-free drives and would redden if the defect were repaired.\nFINDING tests/test_entry_solve_inputs.py:98 non-blocking: the subset comparison lets a shrunken sensor set pass the reader-vs-payload equality.\nFINDING nova/imas/entry_solve_inputs.py:300 non-blocking: a sensor with no recorded disposition is dropped without being named absent.\nFINDING nova/imas/entry_solve_inputs.py:61 non-blocking: the turn-uncertainty absent name differs from nova/imas/channel_drive.py:74 and its branch is untested.\nFINDING nova/imas/entry_solve_inputs.py:135 non-blocking: the resample idiom is duplicated from nova/imas/mast_vacuum_cohort.py:1013 instead of lifted into entry_quantities.\n",
+  "review_run_id": "r-20261203T030953156750-review-of-one-ids-seam-s8-solve-reader-67b18454efa7",
+  "reviewed_base_sha": "ae0ef74d4297e080fe70c7cf22c969e25743df66",
+  "reviewed_head_sha": "67b18454efa733b51d01402622cd4c3b5ce5050f",
+  "reviewed_run_id": "r-20261203T023708787301-one-ids-seam-s8-solve-reader",
+  "scores": {
+    "durability": 13,
+    "evidence": 13,
+    "fit": 17,
+    "goal_fidelity": 15,
+    "reuse": 12,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T03:18:55.452188+00:00",
+  "total": 89
+}

@@ -1,7 +1,7 @@
 {
   "added_failure_count": 0,
   "added_failure_ids": [],
-  "completed_at": "",
+  "completed_at": "2026-12-03T01:40:17.914Z",
   "dispatched_at": "2026-12-03T01:32:58Z",
   "figures_reviewed": [
     "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T013120441148-review-of-icm-west-iron-field-sign-audit-62c4c39d62e0-figure/image-0.png",
@@ -10,14 +10,12 @@
   "findings": [
     {
       "file": "scripts/west_measurement_validation/plot_iron_sign_fit.py",
-      "id": "f7e56d98310",
       "line": 131,
       "severity": "non-blocking",
       "summary": "The coefficient annotation 'c = +0.239 \u00b1 0.090' is drawn at 14 pt in the series green #2e8b57 (color=FITTED), which renders at about 4.2:1 against the white canvas - sampled from the PNG's core stroke pixels at (46, 139, 87), with antialiased edges reading lighter still. That is legible at this size, but it is the faintest text in the figure and it carries the one number the figure exists to report, while the axis, tick and legend text around it is near-black at about 20:1. A darker green, or the annotation in near-black with the green reserved for the marks, would clear the 4.5:1 normal-text bar without disturbing the series colour."
     },
     {
       "file": "docs/figures/iron-core-magnetisation/icm-west-iron-field-sign-audit/west-probe-arms.svg",
-      "id": "f1ebad20ea4",
       "line": null,
       "severity": "non-blocking",
       "summary": "In the dense core of the left parity panel (roughly -30 to +40 mT) neighbouring probes' marks overlap: measured from the receipt backing the figure, 28 of the 55 air-arm marks have a nearest neighbour within one marker diameter (about 2.46 mT at the panel's 4.27 px/mT) and 8 within half of one, so in that region the reader can see the arm's envelope but cannot count or separate individual probes; a filled square also covers its own air dot for the 4 probes whose |iron| is under one marker width. The design mitigates this deliberately - the right panel places every probe on its own x index, so no residual is hidden - which is why this does not block. An author wanting the core countable probe by probe would need smaller marks or a light alpha on the air arm."
@@ -39,6 +37,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-03T01:40:20.294919+00:00",
+  "timestamp": "2026-12-03T01:41:22.230703+00:00",
   "total": null
 }

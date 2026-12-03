@@ -33,7 +33,7 @@ rm -f "$probe"
 export TMPDIR=/tmp PYTHONPATH="$tree"
 unset UV_NO_SYNC UV_RUN_RECURSION_DEPTH
 export JAX_PLATFORMS=cuda XLA_PYTHON_CLIENT_PREALLOCATE=false
-export XLA_FLAGS=--xla_gpu_autotune_level=0 OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4
+export XLA_FLAGS=--xla_gpu_autotune_level=0 OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8
 # Home is read-only under the worker fence, so every cache a library would keep
 # there is redirected into the checkout.
 export NOVA_COMPILATION_CACHE_ROOT=$root/jax-cache

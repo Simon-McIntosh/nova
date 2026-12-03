@@ -148,8 +148,15 @@ held "$out/new/localise-graded-16-80.json" localise-new ||
 # so the monitored solve's interval stays open while this certificate closes
 # it. Inverse iteration through the factor then reads the largest quotient to
 # near machine precision.
+#
+# The factorization runs on one BLAS thread. At this dimension the threaded
+# OpenBLAS path dies with SIGSEGV inside dpotrf, with 31 GB resident against a
+# 120 GB request and in a fresh process that never loads the CUDA runtime; on
+# one thread the same array factors in 154 s. The assignment covers the
+# factorization's own process and leaves the rest of the script multi-threaded.
 held "$out/new/certify-graded-16-80.json" certify-new ||
-    step certify-new scripts/iron_operator_bound/block_quotient.py \
-        --mode certify --label graded-16-80 --operator "$graded" --output "$out/new" --iterations 12
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+        step certify-new scripts/iron_operator_bound/block_quotient.py \
+            --mode certify --label graded-16-80 --operator "$graded" --output "$out/new" --iterations 12
 printf '# commands\n' > "$logs/commands.txt"
 echo "EXIT=0"

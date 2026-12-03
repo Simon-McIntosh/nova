@@ -187,3 +187,17 @@ def test_localise_reports_cross_cell_energy_as_a_pair_rather_than_as_a_cell():
     shares = {entry["cell"]: entry["share"] for entry in split["cells"]}
     assert abs(sum(shares.values()) - 1.0) > 1.0e-3
     assert split["pairs"]
+
+
+def test_the_monitored_solve_recovers_the_gate_shell_spectrum():
+    """The monitored Lanczos must reproduce the owner's dense top eigenvalue.
+
+    The gate shell has a dense spectrum clustered just under the bound, which
+    is where a restarted 48-vector basis stopped resolving the top pair. The
+    monitored solve keeps several hundred directions; where the owner can solve
+    the same operator densely, the two readings have to agree.
+    """
+    from scripts.iron_operator_bound.block_quotient import gate_check
+
+    row = gate_check()
+    assert row["passes"], row

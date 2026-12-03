@@ -1,0 +1,466 @@
+"""Solve the largest metric-weighted quotient with a monitored Lanczos solve.
+
+The persisted instrument calls ARPACK with a 48-vector basis and stops only when
+the eigenpair reaches its tolerance. On the span-scaled operator that call ran
+for eight hours without a reading: the largest eigenvalues sit in a cluster of
+near-equal values, so separating the top one from its neighbours needs far more
+Krylov directions than the restarted basis keeps. A LOBPCG block was tried
+first and stalled too, at a metric residual near 1e-4, because the block loses
+orthogonality in the cell metric, whose scale varies by many orders across the
+mesh.
+
+This module keeps one unreduced Lanczos basis of several hundred directions,
+reorthogonalises every step so the basis orthogonality does not degrade, and
+reports the top Ritz value, the metric-weighted residual and the iteration count
+after every checkpoint. The iteration cap and the tolerance are arguments and
+are recorded beside the answer. A solve that reaches the cap without meeting
+the tolerance still reports the largest value it reached with that value's
+residual: the Rayleigh quotient is a lower bound on the largest eigenvalue and
+the residual bounds the gap to it, so a value whose residual fits under the
+bound is the answer.
+
+    python scripts/iron_operator_bound/block_quotient.py --mode bound \
+        --label graded-16-80 --operator <operator.npy> --output <dir>
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+
+from nova.jax.config import configure_dtypes
+
+configure_dtypes()
+
+import jax  # noqa: E402
+
+from nova.biot import magnetisation as iron  # noqa: E402
+from scripts.iron_operator_bound import persisted as instrument  # noqa: E402
+
+assert jax.config.jax_enable_x64
+
+METHOD = "lanczos-full-reorthogonalised"
+
+
+def write(path, row):
+    """Write a receipt and print its scalar fields."""
+    path.write_text(json.dumps(row, indent=1) + "\n")
+    scalars = {key: value for key, value in row.items() if np.isscalar(value)}
+    print(json.dumps(scalars), flush=True)
+
+
+def reading(source, basis, diagonal, off, take):
+    """Return the largest ``take`` Ritz pairs of the current Krylov space.
+
+    Each Ritz pair is returned in the state's own scaling, so the quotient and
+    the residual are the numbers the persisted instrument reports for the same
+    operator: the top value is a lower bound on the largest quotient and its
+    residual bounds how far above it the true largest can be.
+    """
+    tridiagonal = np.diag(diagonal) + np.diag(off, 1) + np.diag(off, -1)
+    values, vectors = np.linalg.eigh(tridiagonal)
+    order = np.argsort(values)[::-1][:take]
+    pairs = []
+    for index in order:
+        witness = source["deflate"](basis @ vectors[:, index])
+        value = float(values[index])
+        weighted = source["metric_action"](witness)
+        action = source["state_action"](witness)
+        pairs.append(
+            dict(
+                quotient=value / iron._MU0,
+                residual=float(
+                    np.linalg.norm(action - value * weighted)
+                    / (abs(value) * np.linalg.norm(weighted))
+                ),
+                witness=witness,
+                value=value,
+                metric_quadratic=float(weighted @ witness),
+            )
+        )
+    return pairs
+
+
+def solve(
+    source,
+    *,
+    size=400,
+    tolerance=1e-8,
+    maxiter=800,
+    every=20,
+    cluster=8,
+    seed=20261203,
+    label="solve",
+    record=None,
+):
+    """Return the largest eigenpair of the symmetric action, monitored.
+
+    The basis grows by one direction per iteration until the cap is reached or
+    the top Ritz pair meets ``tolerance``; no restart discards accumulated
+    directions. A checkpoint every ``every`` iterations prints the top Ritz
+    value, its metric residual, the iteration count and the elapsed seconds, so
+    a solve that is converging slowly is visible in its own log rather than
+    silent.
+    """
+    dimension = source["dimension"]
+    action = source["symmetric_action"]
+    rng = np.random.default_rng(seed)
+    capacity = max(size, 2, cluster + 1)
+    basis = np.empty((dimension, capacity), dtype=np.float64)
+    basis[:, 0] = rng.normal(size=dimension)
+    basis[:, 0] /= np.linalg.norm(basis[:, 0])
+    diagonal = np.zeros(capacity)
+    off = np.zeros(capacity)
+    history = []
+    top = None
+    total = 0
+    began = time.monotonic()
+    while total < maxiter and total < capacity - 1:
+        step = total
+        moved = action(basis[:, step])
+        alpha = float(basis[:, step] @ moved)
+        diagonal[step] = alpha
+        moved -= alpha * basis[:, step]
+        if step > 0:
+            moved -= off[step - 1] * basis[:, step - 1]
+        # Full reorthogonalisation, twice: the cell metric is badly scaled, so
+        # a loss of orthogonality in the basis would fabricate Ritz values.
+        active = basis[:, : step + 1]
+        for _ in range(2):
+            moved -= active @ (active.T @ moved)
+        beta = float(np.linalg.norm(moved))
+        off[step] = beta
+        total = step + 1
+        if beta <= 1e-14 * max(abs(alpha), 1.0):
+            print(f"# {label} invariant subspace at {total}", flush=True)
+            break
+        basis[:, step + 1] = moved / beta
+        if total % every == 0:
+            top = reading(
+                source, basis[:, :total], diagonal[:total], off[: total - 1], 1
+            )[0]
+            history.append(
+                dict(
+                    iteration=total,
+                    ritz=top["quotient"],
+                    residual=top["residual"],
+                    seconds=round(time.monotonic() - began, 1),
+                )
+            )
+            print(
+                f"# {label} iteration {total}: ritz {top['quotient']:.12f} "
+                f"residual {top['residual']:.3e} seconds "
+                f"{history[-1]['seconds']}",
+                flush=True,
+            )
+            if record is not None:
+                record(history[-1])
+            if top["residual"] <= tolerance:
+                break
+    span = total
+    pairs = reading(
+        source, basis[:, :span], diagonal[:span], off[: span - 1], min(cluster, span)
+    )
+    top = pairs[0]
+    history.append(
+        dict(
+            iteration=total,
+            ritz=top["quotient"],
+            residual=top["residual"],
+            seconds=round(time.monotonic() - began, 1),
+        )
+    )
+    print(
+        f"# {label} final iteration {total}: ritz {top['quotient']:.12f} "
+        f"residual {top['residual']:.3e}",
+        flush=True,
+    )
+    return dict(
+        value=top["value"],
+        maximum=top["quotient"],
+        rayleigh=instrument.quotient(source, top["witness"]),
+        witness=top["witness"],
+        metric_quadratic=top["metric_quadratic"],
+        residual=top["residual"],
+        converged=bool(top["residual"] <= tolerance),
+        iterations=total,
+        size=size,
+        tolerance=tolerance,
+        maxiter=maxiter,
+        history=history,
+        cluster=[dict(quotient=pair["quotient"], residual=pair["residual"]) for pair in pairs],
+        seconds=time.monotonic() - began,
+    )
+
+
+GATE_TOLERANCE = 1e-8
+
+
+def gate_check(size=0.04, *, seed=4, basis=500, tolerance=1e-10):
+    """Compare the monitored solve against the owner's dense spectrum.
+
+    The gate shell is small enough for the owner's dense solve, so a reading
+    that disagrees with it means the solver, not the operator, is what moved.
+    """
+    region = iron.gate_shell()
+    cells = iron._mesh(region, size)
+    geometry = iron.linear_magnetisation_geometry(cells.polygons)
+    operator, _ = iron.linear_galerkin_cell_interaction(cells.polygons, plan=iron._PLAN)
+    owner = iron.galerkin_spectrum(cells, operator, basis="linear", witness=True)
+    gram = np.asarray(geometry["gram"])
+    metric = instrument.gram_metric(gram)
+    count = len(cells.polygons)
+    source = dict(
+        label="gate-shell",
+        cells=cells,
+        geometry=geometry,
+        count=count,
+        dimension=6 * count,
+        gram=gram,
+        metric=metric,
+        position=instrument.layout(count),
+        root=instrument.symmetric_square_root(metric),
+        matrix=np.asarray(operator),
+        geometry_digest="gate-shell",
+        load_seconds=0.0,
+    )
+    source["inverse"] = np.linalg.inv(source["root"])
+    instrument.stage(source)
+    peak = solve(
+        source,
+        size=basis,
+        tolerance=tolerance,
+        maxiter=basis,
+        every=10,
+        seed=seed,
+        label="gate-shell",
+    )
+    row = dict(
+        cells=count,
+        unknowns=source["dimension"],
+        owner_maximum=owner["maximum"],
+        block_maximum=peak["maximum"],
+        block_residual=peak["residual"],
+        relative_difference=abs(peak["maximum"] - owner["maximum"])
+        / abs(owner["maximum"]),
+        converged=peak["converged"],
+        iterations=peak["iterations"],
+    )
+    row["passes"] = bool(
+        row["relative_difference"] <= GATE_TOLERANCE
+        and row["block_residual"] <= GATE_TOLERANCE
+    )
+    return row
+
+
+def carrying_bound(output, label):
+    """Return the bound receipt and witness already on disk, if both are there."""
+    receipt = output / f"bound-{label}.json"
+    witness = output / f"bound-{label}-witness.npy"
+    if receipt.exists() and witness.exists():
+        row = json.loads(receipt.read_text())
+        return row, np.load(witness)
+    return None, None
+
+
+def record_bound(label, inputs, output, *, operator, size, tolerance, maxiter):
+    """Write one operator's largest quotient and the solve's own record."""
+    source = instrument.stage(instrument.load(label, inputs, operator))
+
+    def note(checkpoint):
+        # A job cancelled at its time limit still leaves the largest value it
+        # reached on disk, not only in the log.
+        write(
+            output / f"partial-bound-{label}.json",
+            dict(
+                method=METHOD,
+                size=size,
+                tolerance=tolerance,
+                maxiter=maxiter,
+                operator_path=str(operator),
+                **checkpoint,
+            ),
+        )
+
+    peak = solve(
+        source,
+        size=size,
+        tolerance=tolerance,
+        maxiter=maxiter,
+        label=f"bound-{label}",
+        record=note,
+    )
+    np.save(output / f"bound-{label}-witness.npy", peak["witness"])
+    row = dict(source["row"])
+    row.update(
+        method=METHOD,
+        size=size,
+        tolerance=tolerance,
+        maxiter=maxiter,
+        iterations=peak["iterations"],
+        converged=peak["converged"],
+        maximum=peak["maximum"],
+        rayleigh=peak["rayleigh"],
+        eigen_residual=peak["residual"],
+        metric_quadratic=peak["metric_quadratic"],
+        cluster=peak["cluster"],
+        history=peak["history"],
+        eigen_seconds=peak["seconds"],
+    )
+    write(output / f"bound-{label}.json", row)
+    return source, peak
+
+
+def record_localise(label, inputs, output, *, operator, size, tolerance, maxiter):
+    """Write the cells and near pairs carrying the bound's witness.
+
+    The witness is read from the bound receipt rather than re-solved: the same
+    operator and the same instrument produced it, and a second solve would
+    spend the job's time to reproduce the number it already has.
+    """
+    bound_row, witness = carrying_bound(output, label)
+    if bound_row is None:
+        _, peak = record_bound(
+            label,
+            inputs,
+            output,
+            operator=operator,
+            size=size,
+            tolerance=tolerance,
+            maxiter=maxiter,
+        )
+        bound_row, witness = carrying_bound(output, label)
+    source = instrument.stage(instrument.load(label, inputs, operator))
+    split = instrument.localise(source, witness)
+    carrying = [entry["cell"] for entry in split["cells"]]
+    row = dict(bound_row)
+    row.update(
+        method=METHOD,
+        localisation=split,
+        carrying=instrument.cell_aspects(source["cells"], carrying),
+        pairs=instrument.edge_atom_report(source, split["cells"]),
+    )
+    write(output / f"localise-{label}.json", row)
+    return row
+
+
+def record_control(label, inputs, output, *, operator, size, tolerance, maxiter, plant=0.05):
+    """Write the planted control's lift, solved by the same monitored method.
+
+    The baseline is the bound solve already on disk: planting a term along its
+    witness is only meaningful against the pair the solve returned, so reusing
+    that pair keeps the control and the measurement on one eigenvector.
+    """
+    bound_row, witness = carrying_bound(output, label)
+    if bound_row is None:
+        record_bound(
+            label,
+            inputs,
+            output,
+            operator=operator,
+            size=size,
+            tolerance=tolerance,
+            maxiter=maxiter,
+        )
+        bound_row, witness = carrying_bound(output, label)
+    source = instrument.stage(instrument.load(label, inputs, operator))
+    baseline = float(bound_row["maximum"])
+    planted = instrument.plant(np.asarray(source["operator"]), source, witness)
+    perturbed = instrument.stage(dict(source, matrix=planted))
+    peak = solve(
+        perturbed,
+        size=size,
+        tolerance=tolerance,
+        maxiter=maxiter,
+        label=f"control-planted-{label}",
+    )
+    row = dict(perturbed["row"])
+    row.update(
+        method=METHOD,
+        size=size,
+        tolerance=tolerance,
+        maxiter=maxiter,
+        iterations=peak["iterations"],
+        converged=peak["converged"],
+        control="rank-one term planted along the operator's top direction",
+        plant=plant,
+        baseline=baseline,
+        maximum=peak["maximum"],
+        lift=peak["maximum"] - baseline,
+        lift_expected=plant,
+        eigen_residual=peak["residual"],
+        baseline_residual=bound_row.get("eigen_residual"),
+        cluster=peak["cluster"],
+        history=peak["history"],
+    )
+    write(output / f"control-{label}.json", row)
+    return row
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--mode",
+        choices=("check", "bound", "localise", "control"),
+        required=True,
+    )
+    parser.add_argument("--label", default="graded-16-80")
+    parser.add_argument("--operator", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--size", type=int, default=400)
+    parser.add_argument("--tolerance", type=float, default=1e-8)
+    parser.add_argument("--maxiter", type=int, default=800)
+    parser.add_argument("--every", type=int, default=20)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    if args.mode == "check":
+        row = gate_check()
+        write(args.output / "block-check.json", row)
+        if not row["passes"]:
+            raise SystemExit(
+                "the monitored solve disagrees with the owner's dense spectrum: "
+                f"relative difference {row['relative_difference']:.3e}, "
+                f"residual {row['block_residual']:.3e}"
+            )
+        return
+    from scripts.iron_graded_refinement.measure import west_inputs
+
+    inputs = west_inputs()
+    if args.mode == "bound":
+        record_bound(
+            args.label,
+            inputs,
+            args.output,
+            operator=args.operator,
+            size=args.size,
+            tolerance=args.tolerance,
+            maxiter=args.maxiter,
+        )
+    elif args.mode == "localise":
+        record_localise(
+            args.label,
+            inputs,
+            args.output,
+            operator=args.operator,
+            size=args.size,
+            tolerance=args.tolerance,
+            maxiter=args.maxiter,
+        )
+    else:
+        record_control(
+            args.label,
+            inputs,
+            args.output,
+            operator=args.operator,
+            size=args.size,
+            tolerance=args.tolerance,
+            maxiter=args.maxiter,
+        )
+
+
+if __name__ == "__main__":
+    main()

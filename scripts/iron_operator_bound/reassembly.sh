@@ -123,18 +123,25 @@ held "$out/old/bound-graded-16-80.json" bound-old ||
 held "$out/ladder/bound-graded-16-80.json" bound-ladder ||
     step bound-ladder scripts/iron_operator_bound/persisted.py \
         --mode bound --label graded-16-80 --operator "$ladder" --output "$out/ladder"
+# The span-scaled operator's largest eigenvalues sit in a cluster of near-equal
+# values that a 48-vector restarted basis did not separate in eight hours, so
+# the new-operator steps keep an unreduced basis of several hundred directions
+# and print the Ritz value, the residual and the iteration count as they go.
+# The control and the localisation read the bound's witness rather than solving
+# the same operator again.
+solve="--size 600 --tolerance 1e-8 --maxiter 600 --every 20"
 held "$out/new/bound-graded-16-80.json" bound-new ||
-    step bound-new scripts/iron_operator_bound/persisted.py \
-        --mode bound --label graded-16-80 --operator "$graded" --output "$out/new"
+    step bound-new scripts/iron_operator_bound/block_quotient.py \
+        --mode bound --label graded-16-80 --operator "$graded" --output "$out/new" $solve
 held "$out/new/control-graded-16-80.json" control-new ||
-    step control-new scripts/iron_operator_bound/persisted.py \
-        --mode control --label graded-16-80 --operator "$graded" --output "$out/new"
+    step control-new scripts/iron_operator_bound/block_quotient.py \
+        --mode control --label graded-16-80 --operator "$graded" --output "$out/new" $solve
 held "$out/old/localise-graded-16-80.json" localise-old ||
     step localise-old scripts/iron_operator_bound/persisted.py \
         --mode localise --label graded-16-80 --output "$out/old"
 held "$out/new/localise-graded-16-80.json" localise-new ||
-    step localise-new scripts/iron_operator_bound/persisted.py \
-        --mode localise --label graded-16-80 --operator "$graded" --output "$out/new"
+    step localise-new scripts/iron_operator_bound/block_quotient.py \
+        --mode localise --label graded-16-80 --operator "$graded" --output "$out/new" $solve
 held "$out/new/witness-graded-16-80.json" witness-new ||
     step witness-new scripts/iron_operator_bound/persisted.py \
         --mode witness --label graded-16-80 --operator "$graded" --output "$out/new"

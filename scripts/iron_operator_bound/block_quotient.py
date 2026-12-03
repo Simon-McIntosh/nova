@@ -294,7 +294,7 @@ def certify(
             f"# {label} the reduced operator is not positive definite: {error}",
             flush=True,
         )
-        if not (bisections and shift_high is not None):
+        if shift_high is None:
             return dict(
                 method=CERTIFY_METHOD,
                 holds=False,
@@ -335,9 +335,11 @@ def certify(
                 f"# {label} bisection {probe}: shift {middle:.6e} {verdict}",
                 flush=True,
             )
-        shifted[diagonal, diagonal] += high - shift
-        shift = high
-        factor = np.linalg.cholesky(shifted)
+        if shift != high:
+            # With no bisection the factor above already sits at this shift.
+            shifted[diagonal, diagonal] += high - shift
+            shift = high
+            factor = np.linalg.cholesky(shifted)
         bracket = [low, high]
         cholesky_seconds = time.monotonic() - factored
         print(

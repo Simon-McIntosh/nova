@@ -360,3 +360,17 @@ def test_the_shifted_certificate_measures_an_operator_above_the_bound():
         <= result["shift_bracket"][1]
     )
     assert result["eigen_residual"] <= 1e-10
+    # A single factor at an already measured shift must return the same
+    # reading: a job recovering a written receipt pays for one factorization,
+    # not for the bisection that found it.
+    single = certify(
+        source,
+        iterations=40,
+        seed=7,
+        label="synthetic-above-single",
+        shift_high=result["shift_bracket"][1],
+        bisections=0,
+    )
+    assert not single["holds"]
+    assert single["shift_bracket"] == [0.0, result["shift_bracket"][1]]
+    assert abs(single["maximum"] - reference) <= 1e-11 * abs(reference)

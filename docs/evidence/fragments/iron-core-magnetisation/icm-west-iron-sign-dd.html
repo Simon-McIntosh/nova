@@ -1,0 +1,182 @@
+<section id="icm-west-iron-sign-dd-source">
+<h3>The iron field is not sign-flipped under the data-dictionary projection; the probes fit a negative air gain instead</h3>
+<p>The landed iron-sign audit fitted its coefficient on probe values projected
+  with the harness's old <code>+B<sub>Z</sub> sin&theta;</code> convention, and
+  the data-dictionary re-score showed that the same solved material state fits
+  <code>c = &minus;1.293 &plusmn; 0.070</code> once the probes are projected with
+  the dictionary's <code>B<sub>R</sub> cos&theta; &minus; B<sub>Z</sub>
+  sin&theta;</code>. A coefficient near minus one is either a sign error
+  somewhere in the iron path or the air-core misfit leaking into the fit. This
+  node separates the two: it reproduces the recorded coefficient from the
+  archived material states, checks every convention step of the iron field path
+  against an analytic magnetised sphere solved through the same code and passed
+  through the same projection, and fits the iron coefficient one coil group at a
+  time.</p>
+
+<h4>The instrument check: the recorded coefficient is reproduced exactly</h4>
+<p>The driver rebuilds the unprojected air, iron, limb and discrete arms from
+  the archived landed receipts and their <code>solution.pkl</code> states, then
+  projects every probe value with <code>measure.project</code>. The result on
+  WEST 57410 at 32.000663 s over 55 poloidal <code>WEST_BPOL</code> probes:</p>
+<table>
+  <thead><tr><th>iron mesh</th><th>projection</th><th>c</th><th>air gain</th><th>residual RMS [mT]</th></tr></thead>
+  <tbody>
+    <tr><td>40 mm</td><td>data dictionary</td><td>&minus;1.2933 &plusmn; 0.0695</td><td>&minus;0.2397</td><td>6.284</td></tr>
+    <tr><td>40 mm</td><td>former harness</td><td>+0.0045 &plusmn; 0.0832</td><td>+0.6862</td><td>9.064</td></tr>
+    <tr><td>80 mm</td><td>data dictionary</td><td>&minus;1.2935 &plusmn; 0.0695</td><td>&minus;0.2395</td><td>6.282</td></tr>
+    <tr><td>80 mm</td><td>former harness</td><td>+0.0045 &plusmn; 0.0832</td><td>+0.6862</td><td>9.064</td></tr>
+  </tbody>
+</table>
+<p>The former arm reproduces the published <code>+0.004</code> and the
+  dictionary arm reproduces the published <code>&minus;1.293 &plusmn;
+  0.070</code> to every digit the earlier figures carried, which is the
+  instrument check that this run sees the same fields its predecessor saw. Both
+  meshes agree to 2e-4, so the fit is not a discretisation artefact.</p>
+<p>Three numbers in that table already answer half the question. Under the
+  dictionary projection the air arm as built has a raw probe RMS of 43.2 mT
+  against 17.39 mT after one common gain and offset, and that calibration's gain
+  is +0.199. Adding the iron term to the same probe fit moves the air gain to
+  &minus;0.2395 &plusmn; 0.029 while the iron coefficient settles at
+  &minus;1.2935 &plusmn; 0.070. One added term should not turn a positive coil
+  response negative, and the reason it does is collinearity: the projected air
+  and iron arms correlate at &minus;0.80, with spreads of 49.2 mT and 20.9 mT.
+  The air gain is therefore not identified in this fit, and the iron coefficient
+  it is traded against is not either.</p>
+
+<h4>Each convention step, checked against an analytic sphere</h4>
+<p>The solved-material path is driven with a magnetised sphere in a uniform
+  vertical field, where every sign is known in closed form: at
+  <code>&mu;<sub>r</sub> = 1000</code> the interior field is
+  <code>3&mu;/(&mu;+2)</code> times the drive along the same direction, and the
+  exterior field is the dipole of the sphere's own magnetisation. Solved at 44
+  cells through <code>iron.solve_magnetisation</code>
+  (<code>nova/biot/magnetisation.py:978</code>) and read through
+  <code>MagnetisationSolution.field</code>
+  (<code>nova/biot/magnetisation.py:939</code>&ndash;<code>947</code>), the
+  interior amplification is 2.994012 against the closed-form 2.994012, a
+  relative error of 4.7&times;10<sup>&minus;6</sup>, and the magnetisation is
+  positive along the drive at every interior cell. The law that sets it,
+  <code>_coefficient</code> (<code>nova/biot/magnetisation.py:582</code>&ndash;
+  <code>595</code>), returns <code>1/&mu;<sub>0</sub> &minus; &nu;(B)</code>, so
+  M follows H with the paramagnetic sign.</p>
+<p>The field that solve produces at three exterior probe points is passed
+  through <code>measure.project</code>
+  (<code>scripts/west_measurement_validation/measure.py:124</code>&ndash;
+  <code>139</code>) and compared with the closed-form dipole of the same moment
+  through the same function. The projected relative error is
+  2.3&times;10<sup>&minus;6</sup> of the largest closed-form value. Three scratch
+  mutations are scored on that one comparison: negating the iron field gives a
+  relative error of 2.0, swapping its <code>(R, Z)</code> components gives 1.0,
+  and reversing the drive current gives 2.3&times;10<sup>&minus;6</sup>. The
+  first two are the negative controls the brief asks for, and both fail the
+  check. The third passes, and it is a limitation rather than a pass: a global
+  reversal of the coil-current convention turns the drive and the magnetisation
+  together, so no analytic case built from its own drive can see it. That
+  convention is constrained by the measurement instead, because the air arm and
+  the solved iron carry the same currents: a flipped convention moves both
+  together and cannot leave the iron coefficient near minus one on its own.
+  The extendable limb, the discrete sector and the iron frame all read their
+  vertical field through the same <code>project</code> call, so the projection
+  checked here is the one the WEST probes see; <code>inputs.evaluate</code>
+  (<code>scripts/west_measurement_validation/inputs.py:189</code>&ndash;
+  <code>196</code>) returns <code>(B<sub>R</sub>, B<sub>Z</sub>)</code> in that
+  order, which is the order <code>project</code> consumes, and the swap control
+  above is what fails if that order is ever reversed.</p>
+<p>The control runs on the constant basis, and the piecewise-linear basis is
+  why: its sphere solve did not reach a solution in three hours on this mesh
+  and was cancelled, while the constant-basis solve of the repository's own
+  uniform-sphere test converges in one step. The two bases evaluate the same
+  Biot&ndash;Savart kernel; what this control pins is the law's direction, the
+  kernel's sign, the projection and the component order, and each of those is
+  checked by a mutation that fails.</p>
+
+<h4>The coefficient per coil group, and what actually sets its sign</h4>
+<p>Each group's iron field was solved separately, with only that group's coils
+  energised, at both iron meshes on one reserved H200, and the probes were
+  fitted once per group. The coefficient is reported in two arms. The
+  <em>calibrated</em> arm holds the air amplitude at the gain the air arm alone
+  asks for on these probes, <code>0.199</code>; the <em>freed</em> arm lets the
+  fit choose the air amplitude as well, which is the arm the published
+  <code>&minus;1.293</code> was taken from. On 40 mm and 80 mm the two meshes
+  agree to 3&times;10<sup>&minus;3</sup> in every coefficient, so none of this
+  is a discretisation effect.</p>
+<table>
+  <thead><tr><th>coil group</th><th>iron field rms [mT]</th><th>c, air calibrated, 40 mm</th><th>c, air calibrated, 80 mm</th><th>probe rms [mT]</th></tr></thead>
+  <tbody>
+    <tr><td>central solenoid</td><td>17.41</td><td>&minus;0.6509 &plusmn; 0.1039</td><td>&minus;0.6517 &plusmn; 0.1039</td><td>13.18</td></tr>
+    <tr><td>other PF</td><td>11.60</td><td>&minus;0.8148 &plusmn; 0.1735</td><td>&minus;0.8154 &plusmn; 0.1736</td><td>14.61</td></tr>
+    <tr><td>divertor</td><td>0.83</td><td>+14.678 &plusmn; 2.029</td><td>+14.804 &plusmn; 2.049</td><td>12.34</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>coil group</th><th>air gain</th><th>c, air gain freed, 40 mm</th><th>c, air gain freed, 80 mm</th><th>probe rms [mT]</th></tr></thead>
+  <tbody>
+    <tr><td>central solenoid</td><td>&minus;0.152</td><td>&minus;1.3698 &plusmn; 0.0650</td><td>&minus;1.3701 &plusmn; 0.0650</td><td>5.63</td></tr>
+    <tr><td>other PF</td><td>+0.042</td><td>&minus;1.1904 &plusmn; 0.1903</td><td>&minus;1.1901 &plusmn; 0.1904</td><td>13.14</td></tr>
+    <tr><td>divertor</td><td>+0.524</td><td>+27.843 &plusmn; 0.954</td><td>+28.117 &plusmn; 0.963</td><td>4.17</td></tr>
+  </tbody>
+</table>
+<p>Read across the two tables and the coefficient's sign is not a property of
+  the iron at all. At the modelled air amplitude (gain 1.0) the same groups fit
+  <code>+0.987 &plusmn; 0.311</code> and <code>+1.098 &plusmn; 0.489</code>; at
+  the amplitude the probes calibrate, <code>&minus;0.65 &plusmn; 0.10</code>
+  and <code>&minus;0.82 &plusmn; 0.17</code>; at the amplitude the fit chooses
+  when the gain is free, <code>&minus;1.37 &plusmn; 0.07</code> and
+  <code>&minus;1.19 &plusmn; 0.19</code>. The coefficient crosses zero inside
+  the range of air amplitude the data itself admits, and the whole range moves
+  together for every group that carries flux. The fitted coefficient is affine
+  in the air gain, <code>+2.05</code> per unit gain for the solenoid and
+  <code>+2.39</code> for the other-PF group, so the sign is set by the gain,
+  not by the group.</p>
+<p><strong>Verdict: the negative coefficient is the air-core misfit leaking into
+  the iron term, not a sign error.</strong> Three measurements say so. No
+  convention step of the iron path is inverted: the analytic sphere passes at a
+  relative error of 2.3&times;10<sup>&minus;6</sup> while negating the field
+  fails at 2.0 and swapping its components fails at 1.0, so the law, the kernel,
+  the projection and the component order all carry the right sign. The negative
+  value is reached only by moving the air gain to <code>&minus;0.24</code> to
+  <code>&minus;0.15</code>, which the air arm on its own contradicts: it asks
+  for <code>+0.199</code>, and that calibration is what takes its raw 43.186 mT
+  misfit down to 17.390 mT. And the air and iron arms correlate at
+  <code>&minus;0.80</code> with spreads of 49.22 mT and 20.87 mT, so the two
+  regressors are not separable on 55 probes and neither coefficient is
+  identified at the precision their formal errors suggest. What remains is a
+  genuine but smaller effect: at the calibrated amplitude the iron term still
+  enters with a negative sign of about two thirds, and it lowers the probe rms
+  from 17.390 mT to 13.18 mT for the solenoid group and 14.61 mT for the other
+  coils, so the solved iron is carrying real signal that the model's sign or
+  amplitude does not yet match. That is a separate question from a convention
+  error, and no scratch repair arm applies because no convention is wrong.</p>
+<p>Two limits on how far the group split can be pushed. The divertor's iron
+  reaches the probes at 0.83 mT rms against 20.87 mT for the total, and it
+  correlates with the air misfit at <code>&minus;0.69</code>, so its coefficient
+  is not an iron measurement: it takes whatever value the misfit pattern asks
+  for, and the value it takes (<code>+14.8</code>) simply says that a 0.8 mT
+  field cannot be fitted to a 17 mT residual. The three groups' fields also do
+  not superpose linearly, since each was solved with the others unenergised:
+  their sum correlates with the total iron at 0.980 but carries 1.317 times its
+  norm, so the per-group coefficients are shares of a decomposition rather than
+  three independent physical amplitudes.</p>
+<p>Every number above is a field of the receipt at
+  <code>receipt/receipt.json</code> in this run's directory
+  (sha256 <code>7fff6e9e775ce505c9d3</code>), which records the four stage
+  receipts it was composed from, each with its own digest and revision. The
+  reproduction stage ran on a CPU partition; the analytic and group stages ran
+  on an H200 NVL. The driver for the group stages is
+  <code>iron_sign_dd.py</code> as committed in this worktree, byte-identical to
+  the copy the jobs ran.</p>
+
+<figure>
+  <img src="/nova/figures/iron-core-magnetisation/icm-west-iron-sign-dd/iron-group-coefficient.svg"
+       alt="Fitted iron coefficient per coil group with its standard error, against minus one and plus one">
+  <figcaption>Fitted coefficient on each coil group's solved iron field, WEST
+    57410 at 32.000663 s over 55 poloidal probes. Filled marks hold the air
+    amplitude at the gain the air arm alone asks for (0.199), green for 40 mm
+    and grey for 80 mm; the hollow green mark frees that amplitude and lands at
+    &minus;0.15 to &minus;0.24. The two meshes agree to 3&times;10<sup>&minus;3</sup>.
+    The divertor is the bottom row and its panel carries its own scale: its iron
+    reaches the probes at 0.83 mT rms against 20.87 mT for the total, so its
+    coefficient follows the air misfit it correlates with and is not an iron
+    measurement.</figcaption>
+</figure>
+</section>

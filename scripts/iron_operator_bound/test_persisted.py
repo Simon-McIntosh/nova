@@ -467,3 +467,64 @@ def test_the_control_arm_reproduces_the_published_rung_and_raising_it_moves_the_
     difference = probe.block_difference(raised, control)
     assert difference["max_abs"] > 0.0
     assert difference["entries_changed"] > 0
+
+
+def test_the_class_split_sums_to_the_whole_quadratic_form():
+    """The four class sums must rebuild ``w.T Q G w`` from the cell blocks.
+
+    The split reads ``Q G`` a row block at a time and then partitions the
+    resulting cell-pair matrix.  The reference weights the operator by the same
+    metric and takes the whole quadratic form in one product, so this fails if
+    either the row-block product or the class sum departs from it.
+    """
+    from scripts.iron_operator_bound import term_split
+
+    data = synthetic(seed=19)
+    witness = np.random.default_rng(5).normal(size=data["dimension"])
+    pairs = term_split.pair_quadratic(data, witness)
+    weighted = cellwise(CELLS, data["metric_blocks"], witness)
+    total = float(weighted @ data["action"](witness))
+    assert np.isclose(pairs.sum(), total, rtol=1e-13, atol=0.0)
+    klass = np.asarray(
+        [[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]], dtype=np.int8
+    )
+    split = term_split.class_excess(pairs, klass, witness, data)
+    assert np.isclose(sum(split["numerator"]), total, rtol=1e-13, atol=0.0)
+    assert np.isclose(
+        sum(split["excess"]), split["total_excess"], rtol=1e-12, atol=1e-18
+    )
+    for index in range(4):
+        assert np.isclose(
+            split["numerator"][index],
+            float(pairs[klass == index].sum()),
+            rtol=1e-14,
+            atol=0.0,
+        )
+    metric = float(witness @ data["metric_action"](witness))
+    assert np.isclose(split["metric_total"], metric, rtol=1e-15, atol=0.0)
+
+
+def test_the_recomputed_pair_blocks_reproduce_the_assembler():
+    """A pair re-integrated here must reproduce the owner's own entry.
+
+    The replacement arms add a *difference* to the published operator, so a
+    pair whose orientation or kind this module reads differently from
+    ``_linear_edge_mutual`` would move an entry the assembler never wrote.  The
+    reference is the owner's mutual on the same atoms.
+    """
+    from scripts.iron_operator_bound import term_split
+
+    atoms = np.asarray(
+        [
+            [[0.0, 0.0], [1.0, 0.0]],
+            [[1.0, 0.0], [2.0, 0.0]],
+            [[2.0, 0.0], [2.0, -1.0]],
+            [[2.0, -1.0], [5.0, -1.0]],
+            [[9.0, 4.0], [9.5, 4.0]],
+        ]
+    )
+    first = np.asarray([0, 0, 0, 1, 2, 2, 0])
+    second = np.asarray([1, 2, 3, 3, 3, 4, 4])
+    check = term_split.check_against_owner(atoms, first, second)
+    assert check["pairs"] == len(first)
+    assert check["relative"] < 1e-13, check

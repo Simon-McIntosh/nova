@@ -18,6 +18,7 @@ import numpy as np
 import pytest
 
 from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova.imas.dataset import open_db_entry
 from nova.imas.channel_drive import DERIVED_TURN_CHANNELS, channel_drives
 from nova.imas.entry_quantities import read_coil_turns
 from nova.imas.entry_solve_inputs import (
@@ -39,7 +40,6 @@ from nova.imas.mast_solve_input_ids import (
     build_solve_input_map,
     fill_solve_inputs,
     open_verified_description,
-    write_and_reopen,
 )
 from nova.imas.mast_solve_inputs import (
     SHOT_STORE,
@@ -52,6 +52,28 @@ REFERENCE_SHOT = 21978
 _needs_store = pytest.mark.skipif(
     not Path(SHOT_STORE).is_dir(), reason=f"no MAST store at {SHOT_STORE}"
 )
+
+
+def _write_entry(ids, path, *, dd_version, extra_occurrences=()):
+    """Write a whole description beside the requested occurrences and reopen it."""
+
+    uri = f"imas:hdf5?path={Path(path)}"
+    entry = open_db_entry(uri, "x", dd_version=dd_version)
+    try:
+        for name, node in ids.items():
+            entry.put(node)
+        for name, occurrence, node in extra_occurrences:
+            entry.put(node, occurrence)
+    finally:
+        entry.close()
+    reopened = open_db_entry(uri, "r", dd_version=dd_version)
+    try:
+        result = {name: reopened.get(name) for name in ids}
+        for name, occurrence, _ in extra_occurrences:
+            result[(name, occurrence)] = reopened.get(name, occurrence)
+    finally:
+        reopened.close()
+    return result
 
 
 def _serve(reference: Path, *, perturb_family: str | None = None):
@@ -78,7 +100,7 @@ def _serve(reference: Path, *, perturb_family: str | None = None):
     signals = read_solve_inputs(source_map, REFERENCE_SHOT)
     fill = fill_solve_inputs(description.ids, signals, signals.source_map)
     assert fill.reconstruction is not None
-    reopened = write_and_reopen(
+    reopened = _write_entry(
         description.ids,
         reference / "served",
         dd_version=description.dd_version,

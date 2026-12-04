@@ -428,6 +428,18 @@ def _described_loops(magnetics: Any) -> list[list[float]]:
     return loops
 
 
+def _required(ids: Mapping[Any, Any], name: str) -> Any:
+    """Return one IDS the description cannot do without, or refuse by name."""
+
+    node = ids.get(name) if hasattr(ids, "get") else None
+    if node is None:
+        raise LoopAdjudicationError(
+            f"the entry carries no {name!r} IDS, so its outlined conductors are "
+            "not described and no flux response can be formed"
+        )
+    return node
+
+
 def read_flux_loop_inputs(ids: Mapping[Any, Any], *, shot: int) -> FluxLoopInputs:
     """Return a served entry's description and solve inputs, and what it lacked.
 
@@ -440,8 +452,9 @@ def read_flux_loop_inputs(ids: Mapping[Any, Any], *, shot: int) -> FluxLoopInput
     zero.
     """
 
-    magnetics = ids["magnetics"]
-    pf_active = ids["pf_active"]
+    magnetics = _required(ids, "magnetics")
+    pf_active = _required(ids, "pf_active")
+    pf_passive = _required(ids, "pf_passive")
     geometry = {
         "active_components": {
             str(coil.name): _outline_hex(str(coil.name), coil.element)
@@ -449,7 +462,7 @@ def read_flux_loop_inputs(ids: Mapping[Any, Any], *, shot: int) -> FluxLoopInput
         },
         "passive_components": {
             str(loop.name): _outline_hex(str(loop.name), loop.element)
-            for loop in ids["pf_passive"].loop
+            for loop in pf_passive.loop
         },
         "magnetics": {"flux_loops": _described_loops(magnetics)},
     }

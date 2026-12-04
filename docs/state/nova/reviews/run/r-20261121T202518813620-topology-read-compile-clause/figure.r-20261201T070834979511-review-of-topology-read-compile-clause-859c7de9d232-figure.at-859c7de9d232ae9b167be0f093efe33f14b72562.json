@@ -1,7 +1,7 @@
 {
   "added_failure_count": 0,
   "added_failure_ids": [],
-  "completed_at": "",
+  "completed_at": "2026-12-04T17:41:39.247Z",
   "dispatched_at": "2026-12-04T17:30:37Z",
   "figures": {
     "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-blocking-demand.svg": {
@@ -40,21 +40,18 @@
   "findings": [
     {
       "file": "scripts/prototypes/topology_read_compile_clause/plot_blocking_demand.py",
-      "id": "ff205207a10",
       "line": 55,
       "severity": "non-blocking",
       "summary": "The x-axis is set to a log scale but is labelled plainly 'carrier cells' with only the 24/132/300 ticks and no log cue; in the rendered PNG the ticks sit at logarithmic positions, so the apparent slope between 24->132 and 132->300 misrepresents demand growth, which is the figure's central claim. A reader comparing slopes reads a distorted relationship. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-blocking-demand.svg."
     },
     {
       "file": "scripts/prototypes/topology_read_compile_clause/plot_compile_ceiling.py",
-      "id": "fa08e054fb7",
       "line": 88,
       "severity": "non-blocking",
       "summary": "The right-panel x-axis is in seconds ('wall to compile or cross the ceiling [s]') yet its last tick relabels 3600 s as '1 h'; mixing a human time unit into a seconds axis forces the reader to convert before comparing the three bars. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-compile-ceiling.svg."
     },
     {
       "file": "scripts/prototypes/topology_read_compile_clause/plot_compile_ceiling.py",
-      "id": "f0602cf82c8",
       "line": 100,
       "severity": "non-blocking",
       "summary": "The 'clause ceiling' annotation is centred on x=64, the same x as the dotted ceiling line, so in the rendered PNG the dotted line runs between the two words ('clause:ceiling'). The words remain legible, so this does not block reading, but the label and the line it names are superimposed; shifting the label would separate them. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-compile-ceiling.svg."
@@ -76,6 +73,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-04T17:41:44.492769+00:00",
+  "timestamp": "2026-12-04T19:53:32.499146+00:00",
   "total": null
 }

@@ -131,6 +131,25 @@ def test_affine_fit_reports_the_covariance_of_a_noiseless_fit():
     assert fit["slope_error"] < 1e-12
 
 
+def test_the_group_selectors_partition_the_census():
+    """Every census coil lands in exactly one group, whatever its case.
+
+    The divertor exclusion is compared lowercased, so a mixed-case divertor name
+    is excluded from the other-PF group; a comparison against original-case
+    names would put every divertor drive into that group as well and change
+    every per-group coefficient without announcing it.
+    """
+    names = ["A", "Bh", "Db", "Divertor_top1_HFS", "divertor_low", "Fh"]
+    selector = sign_audit.group_selector(names)
+    members = [name for group in selector.values() for name in group]
+    assert sorted(members) == sorted(names)
+    assert len(members) == len(set(members))
+    assert selector["solenoid"] == ["A"]
+    assert set(selector["divertor"]) == {"Divertor_top1_HFS", "divertor_low"}
+    assert "Divertor_top1_HFS" not in selector["other"]
+    assert "divertor_low" not in selector["other"]
+
+
 @pytest.mark.slow
 def test_the_paramagnetic_direction_is_the_sign_of_the_coefficient():
     """The direction claim, tested where it can fail in milliseconds.

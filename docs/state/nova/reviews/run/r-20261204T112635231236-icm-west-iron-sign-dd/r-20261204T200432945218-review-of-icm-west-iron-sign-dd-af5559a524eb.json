@@ -1,0 +1,83 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 4,
+  "call_sites": [
+    "scripts/west_measurement_validation/iron_sign_dd.py:main",
+    "scripts/west_measurement_validation/sign_audit.py:main",
+    "scripts/west_measurement_validation/plot_iron_group_fit.py:main",
+    "scripts/west_measurement_validation/assemble_iron_sign_receipt.py:main"
+  ],
+  "completed_at": "2026-12-04T20:22:39.485Z",
+  "dispatched_at": "2026-12-04T20:05:13Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-sign-dd.html",
+      "line": "179",
+      "severity": "non-blocking",
+      "text": "the paragraph says \"each stage record carries the sha256 of the five source files that produced it\", but the carried 40 mm stage receipt-04h/receipt.json has no `sources` key (only the three re-run stages do), so the code that H200 job ran still cannot be checked and it is the stage whose provenance is weakest."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-sign-dd.html",
+      "line": "173",
+      "severity": "non-blocking",
+      "text": "the sentence says the composed receipt records each stage \"with its own path, digest, command and revision\", but receipt/receipt.json `composed_from` entries carry only path, sha256 and revision, so the named command is not in the record a reader is pointed at."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-sign-dd.html",
+      "line": "188",
+      "severity": "non-blocking",
+      "text": "the agreement ratios 9.4e-13, 3.8e-11 and 8.6e-13 are prose, not fields of any committed receipt, contrary to the brief's requirement that every fragment number is a receipt field; 3.8e-11 reproduces exactly over the 80 mm coefficient block, while the reproduce subtree's full maximum is 2.2e-12 and 9.4e-13 appears only after excluding the raw per-probe `values` arrays, so the scope of \"every scored quantity\" is undefined."
+    },
+    {
+      "file": "scripts/west_measurement_validation/iron_sign_dd.py",
+      "line": "201",
+      "severity": "non-blocking",
+      "text": "the new `drive_reversed_solve` record names its convergence `converge` while every other solve record in the folder uses `converged` (sign_audit.py:247,274,380), so a consumer indexing `[\"converged\"]` gets a KeyError and no test pins the key."
+    },
+    {
+      "file": "scripts/west_measurement_validation/iron_sign_dd.py",
+      "line": "80",
+      "severity": "non-blocking",
+      "text": "source_digests() re-implements the single-file sha256 helper that assemble_iron_sign_receipt.py:58 already owns in the same folder, rather than calling it, leaving two hashing implementations to diverge."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 4 production call site(s)",
+    "diff": "read the four commits one at a time against e384a5beb: 4517c5a4a replaces the tautological projection assertion with an independently written closed-form expectation and a planted second-solve test, merges sphere_state/group_iron/save/group_selector into the audit and imports the sign figure's palette; 653f387f4 renames the magnetisation flag to what it measures; f4c58d64f and af5559a52 rewrite the provenance paragraph to name each stage's revision and source digests.",
+    "done_when": "the done_when demands each convention step checked under the DD projection against an analytic sphere or slab, a per-group coefficient with uncertainty on 40 mm and 80 mm, and a stated verdict on the sign; the repair leaves that measure intact (sign_audit.py:205 sphere_state, iron_sign_dd.py:241 group_solves) and its gate at the landed head exercises the changed guards, recorded as 54 passed, EXIT=0 in logs/gate-after-repair4.log against 44 passed, EXIT=0 in logs/gate-base-repair.log.",
+    "goal": "the source node's goal, stated in its brief, is to decide whether the solved iron field's sign is wrong at the WEST probes under the DD projection; the gained commits 4517c5a4a..af5559a52 repair that audit's guards and provenance, and scripts/west_measurement_validation/iron_sign_dd.py:161-165 now asks for a genuinely separate reversed-drive sphere solve instead of negating the forward field.",
+    "manifest": "read manifest.md; status complete, changed_paths names all seven delivered paths, `tests` carries the literal six-file gate command, test_logs names the base and after gate logs, negative_control_log names logs/negative-control-mutation.log (a restored +B_Z sin(theta) project, 1 failed, EXIT=1), and the suite arm keys are legitimately absent because the brief declares no product code changed.",
+    "write_paths": "the reviewed run declared three grants (scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-sign-dd.html, docs/figures/iron-core-magnetisation/icm-west-iron-sign-dd); `git diff --stat e384a5beb..af5559a52` shows seven paths, every one inside those grants, and nothing under nova/ changes."
+  },
+  "justifications": {
+    "durability": "test_iron_sign_dd.py:66-85 fails on a sign reversal, and logs/negative-control-mutation.log shows it failing at EXIT=1 under a restored +B_Z sin(theta) project; test_iron_sign_dd.py:131-168 fails if sphere_case stops calling sphere_state with drive=-1.0, shown by logs/negative-controls.log.",
+    "evidence": "the gate result is recorded at both arms (logs/gate-base-repair.log 44 passed, logs/gate-after-repair4.log 54 passed, both EXIT=0) and the negative controls show the repaired guards red, but docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-sign-dd.html:173,179 claim a command and source digests the composed record does not carry for every stage.",
+    "fit": "the repair follows the folder's driver-plus-receipt idiom and carries no plan label, but iron_sign_dd.py:201 names the new record's convergence `converge` where every other solve record in the folder uses `converged`.",
+    "goal_fidelity": "scripts/west_measurement_validation/iron_sign_dd.py:161-165 now drives a second solve with drive=-1.0 and records its own iterations and antisymmetry, so the reversed-drive step is measured rather than negated, though the fragment's provenance paragraph still carries two inaccurate statements.",
+    "reuse": "sphere_state, group_iron and save are now single definitions in scripts/west_measurement_validation/sign_audit.py:205,346,77 and the group figure imports the sign figure's palette, though iron_sign_dd.py:80 re-implements the file-hashing that assemble_iron_sign_receipt.py:58 already owns.",
+    "scope_discipline": "every path in `git diff --stat e384a5beb..af5559a52` (seven files under scripts/west_measurement_validation and the fragment) is inside the three declared grants, and no product code, solver or machine description is touched."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the source node's goal, stated in its brief, is to decide whether the solved iron field's sign is wrong at the WEST probes under the DD projection; the gained commits 4517c5a4a..af5559a52 repair that audit's guards and provenance, and scripts/west_measurement_validation/iron_sign_dd.py:161-165 now asks for a genuinely separate reversed-drive sphere solve instead of negating the forward field.\nVERDICT done_when: the done_when demands each convention step checked under the DD projection against an analytic sphere or slab, a per-group coefficient with uncertainty on 40 mm and 80 mm, and a stated verdict on the sign; the repair leaves that measure intact (sign_audit.py:205 sphere_state, iron_sign_dd.py:241 group_solves) and its gate at the landed head exercises the changed guards, recorded as 54 passed, EXIT=0 in logs/gate-after-repair4.log against 44 passed, EXIT=0 in logs/gate-base-repair.log.\nVERDICT write_paths: the reviewed run declared three grants (scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-sign-dd.html, docs/figures/iron-core-magnetisation/icm-west-iron-sign-dd); `git diff --stat e384a5beb..af5559a52` shows seven paths, every one inside those grants, and nothing under nova/ changes.\nVERDICT manifest: read manifest.md; status complete, changed_paths names all seven delivered paths, `tests` carries the literal six-file gate command, test_logs names the base and after gate logs, negative_control_log names logs/negative-control-mutation.log (a restored +B_Z sin(theta) project, 1 failed, EXIT=1), and the suite arm keys are legitimately absent because the brief declares no product code changed.\nVERDICT diff: read the four commits one at a time against e384a5beb: 4517c5a4a replaces the tautological projection assertion with an independently written closed-form expectation and a planted second-solve test, merges sphere_state/group_iron/save/group_selector into the audit and imports the sign figure's palette; 653f387f4 renames the magnetisation flag to what it measures; f4c58d64f and af5559a52 rewrite the provenance paragraph to name each stage's revision and source digests.\nCALL_SITES: scripts/west_measurement_validation/iron_sign_dd.py:main, scripts/west_measurement_validation/sign_audit.py:main, scripts/west_measurement_validation/plot_iron_group_fit.py:main, scripts/west_measurement_validation/assemble_iron_sign_receipt.py:main\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: scripts/west_measurement_validation/iron_sign_dd.py:161-165 now drives a second solve with drive=-1.0 and records its own iterations and antisymmetry, so the reversed-drive step is measured rather than negated, though the fragment's provenance paragraph still carries two inaccurate statements.\nSCORE evidence: 16\nJUSTIFICATION evidence: the gate result is recorded at both arms (logs/gate-base-repair.log 44 passed, logs/gate-after-repair4.log 54 passed, both EXIT=0) and the negative controls show the repaired guards red, but docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-sign-dd.html:173,179 claim a command and source digests the composed record does not carry for every stage.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every path in `git diff --stat e384a5beb..af5559a52` (seven files under scripts/west_measurement_validation and the fragment) is inside the three declared grants, and no product code, solver or machine description is touched.\nSCORE durability: 18\nJUSTIFICATION durability: test_iron_sign_dd.py:66-85 fails on a sign reversal, and logs/negative-control-mutation.log shows it failing at EXIT=1 under a restored +B_Z sin(theta) project; test_iron_sign_dd.py:131-168 fails if sphere_case stops calling sphere_state with drive=-1.0, shown by logs/negative-controls.log.\nSCORE fit: 17\nJUSTIFICATION fit: the repair follows the folder's driver-plus-receipt idiom and carries no plan label, but iron_sign_dd.py:201 names the new record's convergence `converge` where every other solve record in the folder uses `converged`.\nSCORE reuse: 17\nJUSTIFICATION reuse: sphere_state, group_iron and save are now single definitions in scripts/west_measurement_validation/sign_audit.py:205,346,77 and the group figure imports the sign figure's palette, though iron_sign_dd.py:80 re-implements the file-hashing that assemble_iron_sign_receipt.py:58 already owns.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-sign-dd.html:179 non-blocking: the paragraph says \"each stage record carries the sha256 of the five source files that produced it\", but the carried 40 mm stage receipt-04h/receipt.json has no `sources` key (only the three re-run stages do), so the code that H200 job ran still cannot be checked and it is the stage whose provenance is weakest.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-sign-dd.html:173 non-blocking: the sentence says the composed receipt records each stage \"with its own path, digest, command and revision\", but receipt/receipt.json `composed_from` entries carry only path, sha256 and revision, so the named command is not in the record a reader is pointed at.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-sign-dd.html:188 non-blocking: the agreement ratios 9.4e-13, 3.8e-11 and 8.6e-13 are prose, not fields of any committed receipt, contrary to the brief's requirement that every fragment number is a receipt field; 3.8e-11 reproduces exactly over the 80 mm coefficient block, while the reproduce subtree's full maximum is 2.2e-12 and 9.4e-13 appears only after excluding the raw per-probe `values` arrays, so the scope of \"every scored quantity\" is undefined.\nFINDING scripts/west_measurement_validation/iron_sign_dd.py:201 non-blocking: the new `drive_reversed_solve` record names its convergence `converge` while every other solve record in the folder uses `converged` (sign_audit.py:247,274,380), so a consumer indexing `[\"converged\"]` gets a KeyError and no test pins the key.\nFINDING scripts/west_measurement_validation/iron_sign_dd.py:80 non-blocking: source_digests() re-implements the single-file sha256 helper that assemble_iron_sign_receipt.py:58 already owns in the same folder, rather than calling it, leaving two hashing implementations to diverge.\n",
+  "review_run_id": "r-20261204T200432945218-review-of-icm-west-iron-sign-dd-af5559a524eb",
+  "reviewed_base_sha": "e384a5beb9f9d27bd691dcd2c1cef6a8cee5a150",
+  "reviewed_head_sha": "af5559a524ebf3287a81a09b7a0d5a9b03f81b62",
+  "reviewed_run_id": "r-20261204T112635231236-icm-west-iron-sign-dd",
+  "rubric": "run-review",
+  "scores": {
+    "durability": 18,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 17,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T20:31:48.063149+00:00",
+  "total": 106
+}

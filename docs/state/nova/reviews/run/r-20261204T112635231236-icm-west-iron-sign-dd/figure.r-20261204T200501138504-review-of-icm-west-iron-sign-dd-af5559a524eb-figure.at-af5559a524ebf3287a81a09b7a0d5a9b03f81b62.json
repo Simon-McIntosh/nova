@@ -1,0 +1,47 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-04T20:07:14Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/plot_iron_group_fit.py",
+      "id": "fd4e79d04d7",
+      "line": 114,
+      "severity": "non-blocking",
+      "summary": "The three reference-line labels are drawn at y=1.01 in axes coordinates (the left panel's -1 and +1 labels at lines 114-125, the right panel's +1 label at lines 136-145) while the figure legend is placed at 'outside upper left', so in the rendered PNG they form a second text row immediately beneath the legend entries. Measured spans at 1400x720: 'inverted iron' occupies x 305-425, sitting under legend entry 2's diamond (305-338) and the start of '80 mm, air calibrated' (361-568); 'iron as built' occupies x 691-803, directly under '40 mm, air gain freed' (656-865); 'as built' occupies x 1029-1098, clear of the legend text. The first two therefore read as sub-lines of those legend entries, associating the -1 reference line with the 80 mm series and the +1 reference line with the 40 mm gain-freed series, which is wrong: both label vertical reference rules, not data series, and the misreading inverts the side-by-side encoding the figure depends on."
+    },
+    {
+      "file": "scripts/west_measurement_validation/plot_iron_group_fit.py",
+      "id": "f805adfdb25",
+      "line": 112,
+      "severity": "non-blocking",
+      "summary": "The groups are split across panels by scale: the left panel draws only 'other' and 'solenoid' (line 112) while set_yticks still labels all three rows including 'divertor' (line 129), and the right panel draws only the divertor (line 134) with no y tick labels. In the render the left panel carries a labelled 'divertor' row with no marks, and the right panel carries three tick marks with no labels over two empty rows. A reader can take the empty divertor row for missing data rather than a change of scale. The caption does state that the divertor is the bottom row and carries its own panel and scale, which mitigates it to a comprehension delay rather than a factual error."
+    },
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-west-iron-sign-dd/iron-group-coefficient.svg",
+      "id": "f4edad61132",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The right panel is 1.15/4.15 of the figure width and the full plot height but carries three marks confined to one row, so most of its area holds no data and the two rows above the divertor spend vertical space on nothing. It keeps the divertor's order-of-magnitude-larger coefficient readable on its own scale, which is why the split exists, but the panel is wider than the three marks need."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261204T200501138504-review-of-icm-west-iron-sign-dd-af5559a524eb-figure",
+  "reviewed_base_sha": "2893cddfe0c76543b144ca6c727ce6f4e49b8716",
+  "reviewed_head_sha": "af5559a524ebf3287a81a09b7a0d5a9b03f81b62",
+  "reviewed_run_id": "r-20261204T112635231236-icm-west-iron-sign-dd",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass - legend and axis text render near-black (#0b0b0b) and #52514e on white; the grey reference labels measure #6e6e6e, about 5.1:1 on white; the green #2e8b57 and grey #929292 marks clear the 3:1 non-text threshold.",
+    "data_ink": "pass - the nine marks and their error bars plus three reference rules carry all the ink; there are no gradients, background fills or shaded bands. The 40 mm and 80 mm calibrated marks are vertically dodged, not superposed: measured centres in the central-solenoid row are x 431.3 y 210.3 (green filled circle) and x 431.5 y 181.5 (grey diamond), 29 px apart vertically, so neither occludes the other and neither error bar hides the other.",
+    "decoration": "pass - no gradient, fill or decorative styling; the top and right spines are hidden, ticks are minimal, and the only non-data lines are the dotted -1 and +1 references, the dotted +1 in the right panel, and one light-grey zero rule in the left panel.",
+    "label_collision": "defect (non-blocking) - nothing is clipped (the outermost two rows and columns of the canvas are pure white) and no glyph overlaps another glyph or the plotted data, but the three reference-line labels occupy the band directly beneath the legend and two of them sit under legend entries, so they read as a wrapped second legend line attributing the reference lines to the wrong series (finding 1).",
+    "legibility": "pass - at 1400x720 the two panels, the three coil-group rows and the nine coefficients with horizontal error bars read at a glance; the one cost to a first read is the reference-line labels forming a second text row under the legend, recorded as the non-blocking finding below.",
+    "table_form": "pass - nine coefficients with uncertainties could be tabulated, but the figure's question is where each group's coefficient sits against -1 and +1 on one axis, which a table does not show; the accompanying evidence tables carry the numeric values, so the plotted form is the right one."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T20:20:48.253569+00:00",
+  "total": null
+}

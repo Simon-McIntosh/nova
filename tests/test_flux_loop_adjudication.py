@@ -23,7 +23,7 @@ import numpy as np
 import pytest
 
 from nova.catalog.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_flux_loop_adjudication import (
+from nova.imas.flux_loop_adjudication import (
     DECISION_MARGIN,
     MINIMUM_HELD_OUT_SHOTS,
     MIRROR_TOLERANCE,
@@ -43,8 +43,11 @@ from nova.imas.mast_flux_loop_adjudication import (
     fit_candidate_positions,
     loop_flux_response,
     mirror_pairs,
+    reconstruction_loop_rows,
 )
-from nova.imas.mast_solve_inputs import reconstruction_loop_rows
+from nova.imas.mast_solve_inputs import (
+    reconstruction_loop_rows as archive_loop_rows,
+)
 from nova.imas.mast_vacuum_response import ResponseError, current_space_resolution
 
 REPRESENTATIVE_SHOT = 11766
@@ -263,6 +266,7 @@ def test_the_resolved_join_is_a_bijection_over_the_channel_blocks():
     """Every channel names one reconstruction row and no row is named twice."""
 
     rows = reconstruction_loop_rows()
+    assert rows == archive_loop_rows()
     assert len(set(rows.values())) == len(rows)
     assert min(rows.values()) == 0
     assert max(rows.values()) == len(rows) - 1

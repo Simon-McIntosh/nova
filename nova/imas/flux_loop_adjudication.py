@@ -37,12 +37,14 @@ closes the question.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
+import shapely
 
 from nova.calibrate.gain import (
     MINIMUM_SHAPE_AGREEMENT,
@@ -51,17 +53,73 @@ from nova.calibrate.gain import (
     pool_scalar_gains,
     through_origin_fit,
 )
-from nova.catalog.mast_geometry import loop_mount, position_mounts
-from nova.imas.mast_solve_inputs import (
-    LOOP_POSITION_TOLERANCE,
-    RECONSTRUCTION_GROUP,
-    SolveInputError,
-    parse_loop_channel,
-    reconstruction_loop_positions,
-    reconstruction_loop_rows,
+from nova.imas.channel_drive import channel_drives
+from nova.imas.entry_quantities import read_coil_turns
+from nova.imas.entry_solve_inputs import (
+    EntrySolveInputs,
+    read_corrected_solve_inputs_from_entry,
+)
+from nova.imas.machine_drive import DriveMap
+from nova.imas.machine_quantities import (
+    RECONSTRUCTION_OCCURRENCE,
+    ReconstructionLoop,
+    read_reconstruction_loop_table,
 )
 from nova.imas.mast_vacuum_cohort import SHOT_STORE, read_shot_waveforms
 from nova.imas.mast_vacuum_response import loop_response_matrix
+
+FULL_LOOP_TYPE = 1
+"""Dictionary loop-type index of a toroidally closed flux loop."""
+
+RECONSTRUCTION_GROUP = "efm"
+"""Store group carrying a reconstruction's own fitted loop inputs.
+
+The reconstruction names the group in its own store; the entry states the loop
+table under a dedicated magnetics occurrence instead, which is what the reader
+below consumes.  This name remains for the archive-side corroboration route,
+which reads the fitted forward flux the entry does not carry.
+"""
+
+LOOP_POSITION_TOLERANCE = 0.015
+"""Metres a reconstruction loop may sit from a described one and still be it.
+
+The description's own diagnostic position tolerance, set by the spread between
+the static setup variants rather than chosen here.  A reconstruction loop
+further than this from every described loop is a loop the description does not
+carry, which is a gap to report and not a match to loosen a threshold for.
+"""
+
+LOOP_FAMILY_SIZES: tuple[tuple[str, int], ...] = (
+    ("cc", 10),
+    ("p2u", 4),
+    ("p3u", 4),
+    ("p4u", 4),
+    ("p5u", 4),
+    ("p6u", 2),
+    ("p2l", 4),
+    ("p3l", 4),
+    ("p4l", 4),
+    ("p5l", 4),
+    ("p6l", 2),
+)
+"""How many loops each named family contributes, in reconstruction index order.
+
+The reconstruction numbers its own loop table in contiguous family blocks and a
+channel's row is its family's block start plus its own number less one, which is
+a bijection.  The sizes are what those blocks are, read from the table the entry
+carries; an entry whose table disagrees with them is refused by the reader.
+"""
+
+_LOOP_CHANNEL_PATTERN = re.compile(r"^fl_(?:(cc)(\d{2})|(p\d[ul])_(\d))$")
+"""Every published flux-loop channel name, in the archive's two numberings."""
+
+_LOOP_NAME_PATTERN = re.compile(r"^FL_(?:CC0?(\d+)|(P\d)([UL])_(\d+))$")
+"""A described loop's own name, which states the coil it is mounted on."""
+
+_COMPONENT_MOUNT_PATTERN = re.compile(r"^(p\d)_(?:.*_)?(upper|lower)$")
+
+CENTRE_COLUMN_MOUNT = "sol"
+"""Active component the centre-column loops encircle."""
 
 MIRROR_TOLERANCE = 1.0e-6
 """Metres two loops may miss being exact reflections of each other by.
@@ -150,7 +208,7 @@ the same size is the channel and one only either sees is a model error.
 """
 
 
-class LoopAdjudicationError(SolveInputError):
+class LoopAdjudicationError(ValueError):
     """Raised when a loop position cannot be compared or dispositioned."""
 
 
@@ -169,6 +227,287 @@ def described_loop_positions(geometry: Mapping[str, Any]) -> np.ndarray:
 
     loops = geometry["magnetics"]["flux_loops"]
     return np.asarray([[float(row[0]), float(row[1])] for row in loops], dtype=float)
+
+
+def _parse_loop_name(name: str) -> tuple[str, int]:
+    """Split a described loop's name into its mounting coil and its number."""
+
+    match = _LOOP_NAME_PATTERN.match(str(name))
+    if match is None:
+        raise LoopAdjudicationError(f"unrecognised flux-loop name {name!r}")
+    if match[1] is not None:
+        return CENTRE_COLUMN_MOUNT, int(match[1])
+    side = "upper" if match[3] == "U" else "lower"
+    return f"{match[2].lower()}_{side}", int(match[4])
+
+
+def loop_mount(name: str) -> str:
+    """Return the coil a flux loop's own name says it is mounted on."""
+
+    return _parse_loop_name(name)[0]
+
+
+def component_mount(component: str) -> str:
+    """Return the coil set an active component belongs to.
+
+    A loop encircles a coil set rather than one winding pack, so the two packs of
+    a P2 half share a mounting: a loop around P2 upper links both of them and
+    cannot be said to sit on either alone.
+    """
+
+    match = _COMPONENT_MOUNT_PATTERN.match(component)
+    return component if match is None else f"{match[1]}_{match[2]}"
+
+
+def _mount_outlines(outlines: Mapping[str, Any]) -> dict[str, list[Any]]:
+    """Group the active outlines by the coil set a loop would be mounted on."""
+
+    grouped: dict[str, list[Any]] = {}
+    for component, outline in sorted(outlines.items()):
+        geometry = (
+            shapely.from_wkb(bytes.fromhex(outline))
+            if isinstance(outline, str)
+            else shapely.geometry.shape(outline)
+        )
+        grouped.setdefault(component_mount(component), []).append(geometry)
+    return grouped
+
+
+def _nearest_mount(r: float, z: float, grouped: Mapping[str, list[Any]]) -> str:
+    """Return the coil set a point sits nearest, or nothing when none is described."""
+
+    point = shapely.Point(float(r), float(z))
+    ranked = sorted(
+        (min(geometry.distance(point) for geometry in group), mount)
+        for mount, group in grouped.items()
+    )
+    return ranked[0][1] if ranked else ""
+
+
+def position_mounts(
+    positions: np.ndarray,
+    outlines: Mapping[str, Any],
+) -> tuple[str, ...]:
+    """Return the coil set each position in the poloidal plane sits nearest."""
+
+    grouped = _mount_outlines(outlines)
+    points = np.asarray(positions, dtype=float).reshape(-1, 2)
+    return tuple(_nearest_mount(r, z, grouped) for r, z in points)
+
+
+def parse_loop_channel(channel: str) -> tuple[str, int]:
+    """Split a published flux-loop channel into its family and its number."""
+
+    match = _LOOP_CHANNEL_PATTERN.match(str(channel))
+    if match is None:
+        raise LoopAdjudicationError(f"unrecognised flux-loop channel {channel!r}")
+    family = match[1] or match[3]
+    return family, int(match[2] or match[4])
+
+
+def loop_channel_name(family: str, number: int) -> str:
+    """Return the published channel a family and number name.
+
+    The centre-column family numbers its channels with two digits and the
+    coil-mounted families with one, which is the archive's own convention.
+    """
+
+    if family == "cc":
+        return f"fl_{family}{number:02d}"
+    return f"fl_{family}_{number}"
+
+
+def reconstruction_loop_rows() -> dict[str, int]:
+    """Return the reconstruction loop index each flux-loop channel reads."""
+
+    rows: dict[str, int] = {}
+    start = 0
+    for family, size in LOOP_FAMILY_SIZES:
+        for number in range(1, size + 1):
+            rows[loop_channel_name(family, number)] = start + number - 1
+        start += size
+    return rows
+
+
+ABSENT_RECONSTRUCTION_LOOP_TABLE = "reconstruction-loop-table"
+"""The reconstruction's own loop table, when the entry carries no occurrence."""
+
+
+@dataclass(frozen=True)
+class FluxLoopInputs:
+    """The description and solve inputs a flux-loop check consumes, and its gaps.
+
+    ``geometry`` states exactly the two payloads every function here reads: the
+    described toroidally-closed loops and each active and passive component's
+    winding-pack outline, keyed as the description registry keys them.  The
+    reconstruction's own table travels separately, in its own row order, so a
+    channel's row is read from the table rather than from an assumed layout.
+    ``drives`` is the ampere-turn map the description and the entry's turn counts
+    fix, and ``absent`` names every optional quantity the entry did not carry.
+    """
+
+    shot: int
+    geometry: Mapping[str, Any]
+    loop_table: tuple[ReconstructionLoop, ...]
+    drives: DriveMap
+    solve_inputs: EntrySolveInputs
+    absent: tuple[str, ...] = ()
+    absent_reasons: Mapping[str, str] = field(default_factory=dict)
+
+    @property
+    def loop_rows(self) -> dict[str, int]:
+        """Return each channel's row in the reconstruction's own table."""
+
+        return {row.name: index for index, row in enumerate(self.loop_table)}
+
+    @property
+    def loop_positions(self) -> np.ndarray:
+        """Return the reconstruction positions in the table's own row order."""
+
+        return np.asarray(
+            [[row.radius, row.height] for row in self.loop_table], dtype=float
+        )
+
+    def as_dict(self) -> dict[str, Any]:
+        """Return the canonical JSON representation, without the arrays."""
+
+        return {
+            "absent": list(self.absent),
+            "drive_map": self.drives.as_list(),
+            "absent_reasons": dict(sorted(self.absent_reasons.items())),
+            "loop_rows": dict(sorted(self.loop_rows.items())),
+            "shot": self.shot,
+        }
+
+
+def _outline_hex(name: str, elements: Any) -> str:
+    """Return one component's winding-pack outline as a WKB hex record.
+
+    Each element states one polygon of the component's cross-section, in the
+    order the authoring wrote them, so the reader rebuilds the same multipolygon
+    a registry outline carries.  A component with no stated outline is refused
+    rather than given a zero-area section, because a response row built on one
+    would read as a coil that links no flux.
+    """
+
+    polygons = []
+    for element in elements:
+        outline = element.geometry.outline
+        radius = np.asarray(outline.r, dtype=float).reshape(-1)
+        height = np.asarray(outline.z, dtype=float).reshape(-1)
+        if radius.size < 3 or radius.size != height.size:
+            continue
+        polygons.append(shapely.Polygon(np.column_stack([radius, height])))
+    if not polygons:
+        raise LoopAdjudicationError(
+            f"component {name!r} carries no geometry outline, so its flux response "
+            "has no cross-section to weight"
+        )
+    geometry = polygons[0] if len(polygons) == 1 else shapely.MultiPolygon(polygons)
+    return shapely.to_wkb(geometry).hex()
+
+
+def _described_loops(magnetics: Any) -> list[list[float]]:
+    """Return each described toroidally-closed loop's radius, height and span."""
+
+    loops = []
+    for loop in magnetics.flux_loop:
+        if int(loop.type.index) != FULL_LOOP_TYPE:
+            continue
+        if len(loop.position) == 0:
+            continue
+        first = loop.position[0]
+        last = loop.position[-1]
+        loops.append(
+            [
+                float(first.r),
+                float(first.z),
+                float(last.phi) - float(first.phi),
+            ]
+        )
+    return loops
+
+
+def _required(ids: Mapping[Any, Any], name: str) -> Any:
+    """Return one IDS the description cannot do without, or refuse by name."""
+
+    node = ids.get(name) if hasattr(ids, "get") else None
+    if node is None:
+        raise LoopAdjudicationError(
+            f"the entry carries no {name!r} IDS, so its outlined conductors are "
+            "not described and no flux response can be formed"
+        )
+    return node
+
+
+def read_flux_loop_inputs(ids: Mapping[Any, Any], *, shot: int) -> FluxLoopInputs:
+    """Return a served entry's description and solve inputs, and what it lacked.
+
+    The description is read from its own fields: each active and passive
+    component's outline, and each toroidally-closed flux loop's position.  The
+    reconstruction's loop table is read from its dedicated occurrence and the
+    solve-input payload from :func:`read_corrected_solve_inputs_from_entry`, so
+    no quantity here reaches the archive.  A required quantity the entry lacks is
+    refused by name; an optional one is named in ``absent`` rather than read as a
+    zero.
+    """
+
+    magnetics = _required(ids, "magnetics")
+    pf_active = _required(ids, "pf_active")
+    pf_passive = _required(ids, "pf_passive")
+    geometry = {
+        "active_components": {
+            str(coil.name): _outline_hex(str(coil.name), coil.element)
+            for coil in pf_active.coil
+        },
+        "passive_components": {
+            str(loop.name): _outline_hex(str(loop.name), loop.element)
+            for loop in pf_passive.loop
+        },
+        "magnetics": {"flux_loops": _described_loops(magnetics)},
+    }
+    absent: list[str] = []
+    reasons: dict[str, str] = {}
+    try:
+        table_occurrence = ids[("magnetics", RECONSTRUCTION_OCCURRENCE)]
+    except KeyError, TypeError:
+        table_occurrence = None
+    loop_table = (
+        read_reconstruction_loop_table(table_occurrence)
+        if table_occurrence is not None
+        else None
+    )
+    if loop_table:
+        stated = {row.name: index for index, row in enumerate(loop_table)}
+        expected = reconstruction_loop_rows()
+        if stated != expected:
+            raise LoopAdjudicationError(
+                "the entry's reconstruction loop table does not carry the channel "
+                "layout the solve inputs are numbered by: "
+                f"{sorted(set(stated) ^ set(expected))}"
+            )
+    else:
+        loop_table = ()
+        absent.append(ABSENT_RECONSTRUCTION_LOOP_TABLE)
+        reasons[ABSENT_RECONSTRUCTION_LOOP_TABLE] = (
+            "the entry carries no reconstruction loop-table occurrence, so a "
+            "channel has no measured reconstruction position to compare against"
+        )
+
+    turns = read_coil_turns(pf_active) or {}
+    drives = channel_drives(geometry, turns)
+    solve_inputs = read_corrected_solve_inputs_from_entry(ids, shot=shot)
+    absent.extend(solve_inputs.absent)
+    absent.extend(drives.absent)
+    return FluxLoopInputs(
+        shot=int(shot),
+        geometry=geometry,
+        loop_table=tuple(loop_table),
+        drives=drives,
+        solve_inputs=solve_inputs,
+        absent=tuple(sorted(set(absent))),
+        absent_reasons={**solve_inputs.absent_reasons, **reasons},
+    )
 
 
 def mirror_pairs(positions: np.ndarray) -> dict[int, int]:
@@ -438,25 +777,27 @@ class LoopComparison:
 
 def compare_loop_positions(
     geometry: Mapping[str, Any],
-    shot: int,
+    positions: np.ndarray,
     scatter: Mapping[str, float],
     *,
     drive_currents: Mapping[str, float] | None = None,
-    store: Path | str = SHOT_STORE,
+    rows: Mapping[str, int] | None = None,
     tolerance: float = LOOP_POSITION_TOLERANCE,
 ) -> tuple[LoopComparison, ...]:
     """Compare both sources' position for every channel the join resolves.
 
-    ``drive_currents`` scales each active component's flux contribution when the
-    two candidates' separation is computed, so the separation answers for the
-    excitations the archive actually drove rather than for one ampere-turn.  Left
-    out, every coil is given one ampere-turn and the separation is a per-unit
-    number.
+    ``positions`` is the reconstruction's own loop table, in the row order the
+    channel layout names; ``rows`` overrides that layout when a caller holds a
+    table whose members are ordered differently.  ``drive_currents`` scales each
+    active component's flux contribution when the two candidates' separation is
+    computed, so the separation answers for the excitations the archive actually
+    drove rather than for one ampere-turn.  Left out, every coil is given one
+    ampere-turn and the separation is a per-unit number.
     """
 
     described = described_loop_positions(geometry)
-    reconstruction = reconstruction_loop_positions(shot, store=store)
-    rows = reconstruction_loop_rows()
+    reconstruction = np.asarray(positions, dtype=float)
+    rows = reconstruction_loop_rows() if rows is None else dict(rows)
     mirrors = mirror_pairs(described)
     families = sorted(geometry["active_components"])
     weights = np.asarray(
@@ -917,7 +1258,7 @@ def measure_loop_scatter(
         for channel in sorted(fields.keys()):
             try:
                 parse_loop_channel(channel)
-            except SolveInputError:
+            except LoopAdjudicationError:
                 continue
             values = np.asarray(fields[channel], dtype=float)
             if values.shape != time.shape:

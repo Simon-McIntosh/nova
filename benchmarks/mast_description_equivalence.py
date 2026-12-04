@@ -16,7 +16,7 @@ from nova.catalog.mast_geometry import (
     MachineGeometryRegistry,
     active_component_geometry,
 )
-from nova.imas.mast_flux_loop_adjudication import join_accounting
+from nova.imas.flux_loop_adjudication import join_accounting
 from nova.imas.mast_solve_inputs import reconstruction_loop_positions
 
 SHOT = 11766

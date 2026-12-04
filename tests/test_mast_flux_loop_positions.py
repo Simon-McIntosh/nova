@@ -34,7 +34,7 @@ from nova.catalog.mast_geometry import (
     placed_loop_positions,
     shot_loop_placements,
 )
-from nova.imas.mast_flux_loop_adjudication import join_accounting
+from nova.imas.flux_loop_adjudication import join_accounting
 from nova.imas.mast_solve_inputs import reconstruction_loop_positions
 
 REPRESENTATIVE_SHOT = 11766

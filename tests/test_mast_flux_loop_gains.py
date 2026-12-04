@@ -23,7 +23,7 @@ import numpy as np
 import pytest
 
 from nova.catalog.mast_geometry import physical_snapshot
-from nova.imas.mast_flux_loop_adjudication import (
+from nova.imas.flux_loop_adjudication import (
     DESCRIPTION_AGREEMENT,
     MAXIMUM_GAIN_SCATTER,
     MINIMUM_GAIN_SHOTS,

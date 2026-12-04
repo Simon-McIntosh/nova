@@ -25,6 +25,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 from scripts.iron_operator_bound.figure import check_labels, style  # noqa: E402
@@ -92,7 +93,7 @@ def main():
     scale = 1.0e-8
     drawn = values / scale
     figure, axes = plt.subplots(figsize=(14.0, 7.2))
-    figure.subplots_adjust(left=0.26, right=0.965, top=0.93, bottom=0.13)
+    figure.subplots_adjust(left=0.26, right=0.965, top=0.93, bottom=0.19)
     positions = list(range(len(rows)))[::-1]
 
     low = min(float(np.min(drawn)), 0.0) - 0.7
@@ -138,6 +139,39 @@ def main():
     axes.spines["left"].set_visible(False)
     axes.tick_params(axis="y", length=0)
     axes.xaxis.set_major_locator(MaxNLocator(nbins=6, prune="both"))
+
+    handles = [
+        Line2D(
+            [],
+            [],
+            linestyle="none",
+            marker="o",
+            markersize=8.0,
+            markerfacecolor="none",
+            markeredgecolor=POPULATION,
+            markeredgewidth=1.8,
+            label="published and control readings",
+        ),
+        Line2D(
+            [],
+            [],
+            linestyle="none",
+            marker="o",
+            markersize=11.0,
+            markerfacecolor=SUBJECT,
+            markeredgecolor=SUBJECT,
+            markeredgewidth=1.8,
+            label="class arm certificate",
+        ),
+    ]
+    figure.legend(
+        handles=handles,
+        frameon=False,
+        fontsize=14,
+        loc="lower center",
+        ncol=2,
+        bbox_to_anchor=(0.5, 0.012),
+    )
 
     check_labels(figure)
 

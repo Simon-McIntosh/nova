@@ -121,7 +121,8 @@ def cell_vertices(geometry, count):
     The assembler's adjacency test compares atom endpoints, so the atoms'
     endpoints are mapped to shared vertex identifiers and a cell pair sharing
     one is adjacent.  A shared edge implies two shared vertices and a corner
-    touch one, which is the classification the brief names.
+    touch one, and taking that vertex incidence rather than a distance
+    threshold is what keeps a touching pair out of the regular-near class.
     """
     from scipy.sparse import csr_matrix
 

@@ -173,7 +173,9 @@ def main():
     loops = np.array(
         [[loop["radius"], loop["height"]] for loop in diagnostics["loops"]]
     )
-    air_probe = measure.project(inputs.evaluate(points, filaments), diagnostics)
+    air_probe = measure.project(
+        inputs.evaluate(points, filaments), measure.probe_angles(diagnostics)
+    )
     air_loop = inputs.flux(loops, filaments)
     measured_probe = np.array(
         [probe["measured"] for probe in diagnostics["probes"] if not probe["toroidal"]]
@@ -272,7 +274,9 @@ def main():
         )
         elapsed = perf_counter() - started
         full = solution.bound_currents()
-        iron_probe = measure.project(full.field(points, order=args.order), diagnostics)
+        iron_probe = measure.project(
+            full.field(points, order=args.order), measure.probe_angles(diagnostics)
+        )
         iron_loop = full.psi(loops, order=args.order)
         row = dict(
             name=variant["name"],

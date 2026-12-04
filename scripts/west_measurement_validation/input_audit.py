@@ -287,7 +287,9 @@ def main():
     angles = np.array([probe["angle"] for probe in sel])
     measured_probe = np.array([probe["measured"] for probe in sel])
     measured_loop = np.array([loop["measured"] for loop in diagnostics["loops"]])
-    air_probe = measure.project(inputs.evaluate(points, filaments), diagnostics)
+    air_probe = measure.project(
+        inputs.evaluate(points, filaments), measure.probe_angles(diagnostics)
+    )
     air_loop = inputs.flux(loops, filaments)
 
     record = dict(
@@ -394,9 +396,10 @@ def main():
     bz_passive, br_passive = greens_bz_br(
         points[:, 0, None], points[:, 1, None], passive_radius, passive_height
     )
-    passive_field = (br_passive @ passive_current) * np.cos(angles) + (
-        bz_passive @ passive_current
-    ) * np.sin(angles)
+    passive_components = np.column_stack(
+        (br_passive @ passive_current, bz_passive @ passive_current)
+    )
+    passive_field = measure.project(passive_components, angles)
     with_passive = air_probe + passive_field
     residual = air_probe - measured_probe
     projection = np.dot(passive_field, residual) / np.dot(passive_field, passive_field)
@@ -480,13 +483,13 @@ def main():
         points[:, 0, None], points[:, 1, None], filaments[0], filaments[1]
     )
     per_coil_size = filaments[0].size // len(census)
-    cos, sin = np.cos(angles), np.sin(angles)
     columns = []
     coil_names = []
     for k, coil in enumerate(census):
         span = slice(k * per_coil_size, (k + 1) * per_coil_size)
         current = filaments[2][span]
-        columns.append((br[:, span] @ current) * cos + (bz[:, span] @ current) * sin)
+        components = np.column_stack((br[:, span] @ current, bz[:, span] @ current))
+        columns.append(measure.project(components, angles))
         coil_names.append(coil["name"])
 
     bands = []

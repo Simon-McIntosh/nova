@@ -314,7 +314,8 @@ def group_iron(
             filaments=filaments,
         )[0]
         rows[label] = measure.project(
-            iron_solution.bound_currents().field(points), diagnostics
+            iron_solution.bound_currents().field(points),
+            measure.probe_angles(diagnostics),
         )
     return rows
 
@@ -369,8 +370,8 @@ def scratch_arms(measured, air, components, diagnostics):
     separates an orientation error from a sign error, because it is the only one
     that changes the pattern rather than flipping it.
     """
-    field = measure.project(components, diagnostics)
-    swapped = measure.project(components[:, ::-1], diagnostics)
+    field = measure.project(components, measure.probe_angles(diagnostics))
+    swapped = measure.project(components[:, ::-1], measure.probe_angles(diagnostics))
     return dict(
         as_built=coefficient(measured, air, field),
         negated=coefficient(measured, air, -field),
@@ -412,7 +413,7 @@ def main():
     points, _, measured = probe_set(diagnostics)
     filaments = inputs.filaments()
     air_components = inputs.evaluate(points, filaments)
-    air = measure.project(air_components, diagnostics)
+    air = measure.project(air_components, measure.probe_angles(diagnostics))
     raw = score_arm(measured, air)
     common = affine_fit(air, measured)
     record.update(
@@ -442,7 +443,7 @@ def main():
     save(args.output / "receipt.json", record)
 
     components = solution.bound_currents().field(points)
-    field = measure.project(components, diagnostics)
+    field = measure.project(components, measure.probe_angles(diagnostics))
     record["vectors"] = dict(
         measured=measured.tolist(),
         air=air.tolist(),

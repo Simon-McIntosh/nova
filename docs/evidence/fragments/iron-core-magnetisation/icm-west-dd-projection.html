@@ -1,0 +1,202 @@
+<section id="icm-west-dd-projection-source">
+<h3>The measurement harness projected the vertical field with the opposite sign to the data dictionary</h3>
+<p>The IMAS data dictionary defines <code>magnetics/b_field_pol_probe/field</code>
+  as the field along the probe normal</p>
+<p style="margin-left:2em"><code>n = cos(poloidal_angle) cos(toroidal_angle) grad(R)
+  &minus; sin(poloidal_angle) grad(Z)
+  + cos(poloidal_angle) sin(toroidal_angle) grad(Phi)/norm(grad(Phi))</code>,</p>
+<p>and <code>poloidal_angle</code> as "angle of the sensor normal vector ... with
+  respect to horizontal plane (clockwise theta-like angle). Zero if sensor normal
+  vector fully in the horizontal plane and oriented towards increasing major
+  radius." Every WEST poloidal probe sits at <code>toroidal_angle = 0</code>, so
+  the recorded component is</p>
+<p style="margin-left:2em"><code>B_n = B_R cos(theta) &minus; B_Z sin(theta)</code>.</p>
+<p>The harness carried the opposite sign on the vertical term,
+  <code>B_R cos(theta) + B_Z sin(theta)</code>, at every call site: the air arm,
+  the solved axisymmetric iron, the limb-corrected iron and the discrete limb
+  sector. The two expressions differ by <code>2 B_Z sin(theta)</code>, which is
+  zero on the four radially oriented probes and reaches 45.1 mT rms and 119.3 mT
+  maximum on the other 51 of the 55 channels. That is not a detail of the iron
+  question: it is the same order as the whole residual the iron comparison was
+  asked to resolve.</p>
+<p><code>measure.project</code> now carries the dictionary expression and its
+  documentation string, and <code>measure.probe_angles</code> selects the
+  poloidal channels so every caller passes angles rather than a diagnostics
+  record. <code>iron_predictions</code> was rewritten to call that one
+  projection for the axisymmetric iron, the limb term and the discrete sector;
+  a private inline projection at any one of them would be a second convention
+  that no test can see. <code>test_projection</code> pins the definition on
+  known angles (zero angle records <code>B_R</code>, a right angle records
+  <code>&minus;B_Z</code>, and a general angle agrees with the independent
+  expression), cites the dictionary path and the quotation above, and fails when
+  the vertical term returns to the plus sign. With that mutation applied, 3 of
+  the file's 7 tests fail and the rest of the focused gate stays green; the
+  control is logged beside this record.</p>
+<p>The comparison therefore had to be rerun, because a projected scalar cannot
+  be re-projected from itself: the coordinate that would supply the missing
+  <code>B_Z</code> has already been summed away. The rerun rebuilds the
+  unprojected vector arms from the landed solves and re-scores them under both
+  conventions in one code path. No solver, law, machine description or curated
+  datum changes, and the earlier fragments' tables are superseded by the numbers
+  below rather than edited.</p>
+</section>
+
+<section id="icm-west-dd-projection-method">
+<h3>The landed solve is reused; only the projection and the score are re-formed</h3>
+<p>Both meshes are read from the receipts of the landed comparison: the archived
+  uniform 40 mm and uniform 80 mm solutions, which are converged and carry their
+  linear geometry, so nothing is re-solved. The air arm is re-evaluated from the
+  receipt's own coil currents. The axisymmetric iron, the limb term and the
+  discrete sector come from the saved solution through the same
+  <code>measure.iron_predictions</code> the landed run used.</p>
+<p>Each arm is then projected twice, and the two projections are the same
+  function: the dictionary arm is <code>project(field, angles)</code> and the
+  former arm is <code>project(field, &minus;angles)</code>. Negating the angle is
+  exactly the old plus sign, because the cosine is even and the sine is odd, so
+  the comparison isolates the convention and nothing else.</p>
+<p>The control is that the former arm must reproduce the published receipt to
+  round-off. It does: on the 40 mm mesh the largest difference is
+  <code>0.0 T</code> on the air probe values, <code>2.6e-14 T</code> on the iron
+  probes, <code>5.0e-13 Wb</code> on the iron loop values and below
+  <code>1e-16</code> on the discrete sector. That is the instrument check that
+  the rebuild sees the same fields the landed job saw. Both arms are scored with
+  the landed <code>measure.score</code>, including the 200-draw derangement
+  null on the 40 mm mesh and the 20-draw null the 80 mm receipt carries.</p>
+</section>
+
+<section id="icm-west-dd-projection-scores">
+<h3>Under the dictionary projection the air arm fits worse, and the iron coefficient is not zero</h3>
+<p>WEST 57410 at 32.000663 s, 55 <code>WEST_BPOL</code> probes, the same model
+  and calibration as the landed comparison. RMS is in mT. <em>Raw</em> applies
+  no calibration, <em>common</em> applies one offset and gain fitted to the air
+  arm, and <em>own</em> fits each arm its own offset and gain.</p>
+<table>
+  <thead><tr><th>mesh</th><th>arm</th><th>raw</th><th>common</th><th>own</th><th>own gain</th></tr></thead>
+  <tbody>
+    <tr><td>40 mm</td><td>air</td><td>43.186</td><td>17.390</td><td>17.390</td><td>0.199</td></tr>
+    <tr><td>40 mm</td><td>air + iron</td><td>37.301</td><td>20.017</td><td>19.685</td><td>0.095</td></tr>
+    <tr><td>40 mm</td><td>air + limbs</td><td>36.935</td><td>19.950</td><td>19.656</td><td>0.101</td></tr>
+    <tr><td>80 mm</td><td>air</td><td>43.186</td><td>17.390</td><td>17.390</td><td>0.199</td></tr>
+    <tr><td>80 mm</td><td>air + iron</td><td>37.308</td><td>20.016</td><td>19.685</td><td>0.095</td></tr>
+    <tr><td>80 mm</td><td>air + limbs</td><td>36.942</td><td>19.949</td><td>19.656</td><td>0.101</td></tr>
+    <tr><td>40 mm, former plus sign</td><td>air</td><td>13.265</td><td>9.065</td><td>9.065</td><td>0.685</td></tr>
+    <tr><td>40 mm, former plus sign</td><td>air + iron</td><td>18.109</td><td>14.985</td><td>14.803</td><td>0.586</td></tr>
+    <tr><td>40 mm, former plus sign</td><td>air + limbs</td><td>17.942</td><td>14.905</td><td>14.751</td><td>0.593</td></tr>
+  </tbody>
+</table>
+<p>The dictionary projection triples the air arm's raw misfit and roughly doubles
+  its common-calibrated misfit. The ordering within the dictionary arm also
+  changes: raw, the iron arms now fit <em>better</em> than air, because the iron
+  term supplies part of the vertical field the projection sign has displaced;
+  after the common calibration air is again the best arm, by 2.63 mT, which sits
+  far outside the derangement null (permutation mean +1.22 mT, sigma 0.46 mT,
+  200 draws). The 80 mm mesh agrees with the 40 mm to 0.017 per cent on the
+  iron arm (37.308 against 37.301 mT raw), and its 20-draw null gives the same
+  reading: the air-minus-iron preference is &minus;2.626 mT against a
+  permutation mean of +1.021 mT with sigma 0.498 mT. The own-gain fits collapse
+  toward zero because the common calibration has already absorbed most of the
+  scale.</p>
+<p>The fitted iron coefficient is the sharpest change. Fitting</p>
+<p style="margin-left:2em"><code>measured = offset + gain &middot; air + c &middot; iron</code></p>
+<p>over the 55 probes, with sigma from <code>(X'X)^-1</code>, gives</p>
+<table>
+  <thead><tr><th>projection</th><th>c</th><th>sigma(c)</th><th>gain</th><th>offset [mT]</th><th>fit RMS [mT]</th></tr></thead>
+  <tbody>
+    <tr><td>data dictionary, 40 mm</td><td>&minus;1.293</td><td>0.070</td><td>&minus;0.240</td><td>0.19</td><td>6.28</td></tr>
+    <tr><td>data dictionary, 80 mm</td><td>&minus;1.294</td><td>0.069</td><td>&minus;0.239</td><td>0.20</td><td>6.28</td></tr>
+    <tr><td>former plus sign, 40 mm</td><td>+0.004</td><td>0.083</td><td>+0.686</td><td>&minus;3.68</td><td>9.06</td></tr>
+    <tr><td>former plus sign, 80 mm</td><td>+0.004</td><td>0.083</td><td>+0.686</td><td>&minus;3.68</td><td>9.06</td></tr>
+  </tbody>
+</table>
+<p>Under the former convention the iron coefficient was zero to within its
+  uncertainty, which is what the landed section reported. Under the dictionary
+  convention it is <code>&minus;1.29 &plusmn; 0.07</code>: the probes prefer the
+  iron term with its sign reversed, at a magnitude comparable to the iron
+  field's own size, and the free fit's RMS falls below the common-calibrated
+  air arm. A negative coefficient of that size is not evidence for the iron
+  model; it is evidence that at this sample the probe data and the dictionary
+  projection of the coil field disagree in a way the iron term can partly
+  absorb only by inverting.</p>
+</section>
+
+<section id="icm-west-dd-projection-history">
+<h3>The residual still follows the coil currents; the full history could not be rerun</h3>
+<p>The landed residual-history node attributed the 13.26 mT air-core misfit to
+  the coil-current structure over the whole archived pulse. That rerun needs the
+  archived 3.42.0 pulse at
+  <code>/home/ITER/tauleil/Public/imasdb/WEST/57410/0</code>, which is now
+  permission-denied, so its pre-pulse window and its quiet-time iron solves are
+  not reproducible from the accessible data. That is recorded as a blocker
+  rather than approximated.</p>
+<p>What is reproducible is the coil-scaling half. imas-efit carries an
+  accessible pre-plasma slice, <code>57410-fp</code>, with 36 magnetics samples
+  from 30.671 to 46.384 s, <code>ip</code> within 2 kA of zero and 11 grouped
+  current circuits whose largest coil swings 47.9 kA. On that window, with the
+  same design and sequence code as the landed node but a 47-sample smoothing
+  window suited to its sampling:</p>
+<table>
+  <thead><tr><th>projection</th><th>mean residual RMS [mT]</th><th>reverse-order structure share, median</th><th>probes with share &gt; 0.5</th></tr></thead>
+  <tbody>
+    <tr><td>data dictionary</td><td>46.86</td><td>0.99998</td><td>55</td></tr>
+    <tr><td>former plus sign</td><td>104.93</td><td>0.99999</td><td>55</td></tr>
+  </tbody>
+</table>
+<p>The dictionary projection leaves the residual <strong>2.2 times smaller</strong>
+  on this window, and the structure share is unchanged at essentially one for
+  every probe. The reason is structural rather than numerical: every unit
+  response is a projection of a field that the coil currents generate, so the
+  air arm lies in the span of the current columns under either convention, and
+  the structure block absorbs it either way. The air residual's coil
+  proportionality therefore does not depend on the corrected sign. What the
+  sign changes is the magnitude of the residual and how much of it the offset
+  and drift terms can claim. The offset and drift cannot be anchored on this
+  window because the coils are already energised at its first sample; that part
+  of the landed attribution is not remeasured here.</p>
+<p>The quiet-time iron scores the earlier node reported at 28.1175 s are in the
+  pre-pulse window of the inaccessible archive, so they carry the same blocker
+  and are not restated as if remeasured.</p>
+</section>
+
+<section id="icm-west-dd-projection-conclusions">
+<h3>What this changes in the measurement section</h3>
+<ul>
+  <li><strong>The landed numbers were produced under a projection the data
+    dictionary does not define.</strong> The 9.06 mT air-core common RMS and the
+    14.99 mT iron number describe the plus-sign convention. Under the dictionary
+    convention the same solve and the same probes give 17.39 mT for air and
+    20.02 mT for iron on the 40 mm mesh.</li>
+  <li><strong>"Iron fits worse" survives, with a smaller margin.</strong> After
+    the common calibration air is still the best arm, by 2.63 mT against 5.84 mT
+    before, and the preference is still outside the derangement null. Raw, the
+    ordering reverses: the iron arms fit better than air because they supply
+    part of the displaced vertical field.</li>
+  <li><strong>"The iron coefficient is zero" does not survive.</strong> It was
+    <code>+0.004 &plusmn; 0.083</code> under the former sign; under the
+    dictionary sign it is <code>&minus;1.293 &plusmn; 0.070</code>. The probes
+    demand the iron term inverted, which is not a statement about the iron
+    model.</li>
+  <li><strong>"The missing response is coil-proportional" survives.</strong> The
+    structure share is 0.99998 median, 55 of 55 probes, on the accessible
+    pre-plasma window under the dictionary projection. The full pre-pulse
+    attribution and the quiet-time scores remain unreproduced because the
+    archive is unreadable.</li>
+  <li><strong>The startup-gap cause is left alone.</strong> The pre-magnetisation
+    slice prefers the plus-sign projection while the flat-top slices prefer the
+    dictionary one, which is the anomaly the imas-efit record already measured.
+    That is reported here, not fitted away: no angle, sign or gain was tuned to
+    make this sample agree.</li>
+</ul>
+<p>The figure below plots the measured probe field against the air and
+  air-plus-iron arms on the 40 mm mesh, both panels on one scale, so the
+  convention's effect is read as the spread of the points away from the
+  identity line rather than as a change of axis range.</p>
+<figure>
+  <img src="/nova/figures/iron-core-magnetisation/icm-west-dd-projection/probe-fit-projection.svg"
+    alt="Measured probe field against the air and air-plus-iron arms under the data-dictionary and former plus-sign projections">
+  <figcaption>WEST 57410 at 32.000663 s, 55 poloidal probes, 40 mm mesh. Grey
+    filled markers are the air arm, green open markers air plus iron, and the
+    dashed line is where a perfect model would lie. Left: the data-dictionary
+    projection. Right: the former plus-sign projection. The two panels share one
+    field scale.</figcaption>
+</figure>
+</section>

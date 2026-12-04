@@ -62,8 +62,6 @@ def score(prediction, measured):
 def columns(points, filaments, census, angles):
     """Return ``(names, columns)``: each coil's projected field at the probes."""
     per_coil = filaments[0].size // len(census)
-    cosine = np.cos(angles)
-    sine = np.sin(angles)
     names = []
     values = []
     for index, coil in enumerate(census):
@@ -75,7 +73,8 @@ def columns(points, filaments, census, angles):
             filaments[1][span][None],
         )
         current = filaments[2][span]
-        values.append((br @ current) * cosine + (bz @ current) * sine)
+        components = np.column_stack((br @ current, bz @ current))
+        values.append(measure.project(components, angles))
         names.append(str(coil["name"]))
     return names, values
 
@@ -119,7 +118,9 @@ def attribution_record(diagnostics, filaments, census, points, selected):
     names = [probe["name"] for probe in selected]
     angles = np.array([probe["angle"] for probe in selected])
     measured = np.array([probe["measured"] for probe in selected])
-    air = measure.project(inputs.evaluate(points, filaments), diagnostics)
+    air = measure.project(
+        inputs.evaluate(points, filaments), measure.probe_angles(diagnostics)
+    )
     coil_names, coil_fields = columns(points, filaments, census, angles)
     residual = np.sum(coil_fields, axis=0) - air
     if np.max(np.abs(residual)) > 1e-12 * np.max(np.abs(air)):
@@ -174,7 +175,9 @@ def attribution_record(diagnostics, filaments, census, points, selected):
 
     declared = inputs.coil_extents(inputs.DATA, inputs.DD_VERSION)
     restored = restored_filaments(filaments, census, declared)
-    restored_probe = measure.project(inputs.evaluate(points, restored), diagnostics)
+    restored_probe = measure.project(
+        inputs.evaluate(points, restored), measure.probe_angles(diagnostics)
+    )
     record["extent"] = dict(
         as_built=nominal,
         restored=score(restored_probe, measured),

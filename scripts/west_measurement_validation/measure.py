@@ -115,12 +115,30 @@ def probe_points(diagnostics):
     )
 
 
-def project(field, diagnostics):
-    """Return the scalar a poloidal probe records from a modelled field."""
-    angles = np.array(
+def probe_angles(diagnostics):
+    """Return the poloidal angle of every non-toroidal probe, in radians."""
+    return np.array(
         [probe["angle"] for probe in diagnostics["probes"] if not probe["toroidal"]]
     )
-    return field[:, 0] * np.cos(angles) + field[:, 1] * np.sin(angles)
+
+
+def project(field, angles):
+    """Return the field component a poloidal probe records along its normal.
+
+    The IMAS data dictionary defines ``magnetics/b_field_pol_probe/field`` as
+    the field along
+
+    ``n = cos(poloidal_angle) cos(toroidal_angle) grad(R)
+    - sin(poloidal_angle) grad(Z)
+    + cos(poloidal_angle) sin(toroidal_angle) grad(Phi)/norm(grad(Phi))``
+
+    Every WEST poloidal probe sits at ``toroidal_angle = 0``, so this reduces to
+    ``B_n = B_R cos(theta) - B_Z sin(theta)``.  ``field`` carries ``(B_R, B_Z)``
+    in its first two columns.
+    """
+    cosine = np.cos(angles)
+    sine = np.sin(angles)
+    return field[:, 0] * cosine - field[:, 1] * sine
 
 
 def residual(prediction, measured):
@@ -212,7 +230,8 @@ def iron_predictions(diagnostics, points, loops, solution, limb, outline, brick,
     """
     coefficients = np.asarray(solution.linear_coefficients)
     full = solution.bound_currents()
-    iron_probe = project(full.field(points, order=order), diagnostics)
+    angles = probe_angles(diagnostics)
+    iron_probe = project(full.field(points, order=order), angles)
     iron_loop = full.psi(loops, order=order)
     mask = limb.covered(np.asarray(solution._mesh.centroids))
     if not mask.any():
@@ -220,12 +239,9 @@ def iron_predictions(diagnostics, points, loops, solution, limb, outline, brick,
     limb_coefficients = coefficients.copy()
     limb_coefficients[:, ~mask, :] = 0.0
     limb_currents = full.set_currents(limb_coefficients.reshape(-1))
-    limb_probe = project(limb_currents.field(points, order=order), diagnostics)
+    limb_probe = project(limb_currents.field(points, order=order), angles)
     limb_loop = limb_currents.psi(loops, order=order)
     model = LimbModel(solution, limb, outline.limb_width, brick)
-    angles = np.array(
-        [probe["angle"] for probe in diagnostics["probes"] if not probe["toroidal"]]
-    )
     azimuth = np.array(
         [
             probe["toroidal_angle"]
@@ -234,7 +250,8 @@ def iron_predictions(diagnostics, points, loops, solution, limb, outline, brick,
         ]
     )
     discrete = model.cylindrical(points[:, 0], points[:, 1], azimuth)
-    discrete_probe = discrete[:, 0] * np.cos(angles) + discrete[:, 2] * np.sin(angles)
+    # ``cylindrical`` returns (B_R, B_phi, B_Z); the probe sees B_R and B_Z.
+    discrete_probe = project(discrete[:, [0, 2]], angles)
     discrete_loop = model.averaged_flux(loops[:, 0], loops[:, 1], step=0.15, count=12)
     return dict(
         cells=int(mask.sum()),
@@ -468,7 +485,7 @@ def main():
     loops = np.array(
         [[loop["radius"], loop["height"]] for loop in diagnostics["loops"]]
     )
-    air_probe = project(inputs.evaluate(points, filaments), diagnostics)
+    air_probe = project(inputs.evaluate(points, filaments), probe_angles(diagnostics))
     air_loop = inputs.flux(loops, filaments)
     measured_probe = np.array(
         [probe["measured"] for probe in diagnostics["probes"] if not probe["toroidal"]]

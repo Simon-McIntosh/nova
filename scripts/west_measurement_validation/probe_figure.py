@@ -82,7 +82,9 @@ def main():
     measured = np.array([probe["measured"] for probe in selected])
     height = np.array([probe["height"] for probe in selected])
 
-    air = measure.project(inputs.evaluate(points, filaments), diagnostics)
+    air = measure.project(
+        inputs.evaluate(points, filaments), measure.probe_angles(diagnostics)
+    )
     iron = nominal_iron(args.receipt)
     calibration = measure.affine(air, measured)
     air_fit = measure.mapped(air, calibration)

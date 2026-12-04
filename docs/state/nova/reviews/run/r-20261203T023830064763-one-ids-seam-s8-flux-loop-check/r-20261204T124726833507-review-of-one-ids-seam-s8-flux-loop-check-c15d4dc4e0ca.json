@@ -23,6 +23,13 @@
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261203T023830064763-one-ids-seam-s8-flux-loop-check",
       "section": "\u00a78"
+    },
+    "2": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-04T17:37:32.801774+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261203T023830064763-one-ids-seam-s8-flux-loop-check",
+      "section": "\u00a78"
     }
   },
   "findings": [

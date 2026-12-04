@@ -284,10 +284,15 @@ def group_currents(filaments, census):
     currents = filaments[3]
     names = [str(coil["name"]) for coil in census]
     divertor = [name for name in names if name.lower().startswith("divertor")]
+    # The census carries mixed case, so every exclusion is compared lowercased:
+    # a set holding original-case names never matches a lowercased lookup, and
+    # the divertor coils then fall into the other-PF group as well, which makes
+    # that group the union of two drives rather than the rest of the PF set.
+    excluded = {"a", *(name.lower() for name in divertor)}
     selector = dict(
-        solenoid=[name for name in names if name == "A"],
+        solenoid=[name for name in names if name.lower() == "a"],
         divertor=divertor,
-        other=[name for name in names if name.lower() not in {"a", *divertor}],
+        other=[name for name in names if name.lower() not in excluded],
     )
     rows = []
     for label, members in selector.items():

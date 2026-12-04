@@ -38,7 +38,7 @@
     <p>On the SDCC cluster, the pulse-design solver builds its ITER machine from the stored machine description and solves one flat-top instant of a stored 15 MA scenario.</p>
     <ul>
       <li><strong>Entries:</strong> active coils, wall and a 15 MA DINA scenario, each read in the dictionary version it was written in.</li>
-      <li><strong>No silent skip:</strong> the tests that cover this run on the cluster; where an entry is truly absent the skip names the path it looked for.</li>
+      <li><strong>No silent skip:</strong> the tests that cover this run on the cluster; they skip only where the database root itself is not mounted on the host, and the skip names the root it looked for. With the root mounted, an entry that is not found is a failure.</li>
       <li><strong>One resolution:</strong> where a machine description or scenario is found, and the dictionary version it is opened in, is settled once by the dataset's own path resolution and the machine-description resolver, not at each place a database name is written. That includes which root the public user resolves to on this cluster.</li>
     </ul>
     <p><strong>Done when</strong> a test builds the machine and solves the instant, and the solved coil currents match the scenario's own to 10 % of each coil's limit in every coil. <strong>Negative control:</strong> the same test pointed at a pulse number that does not exist must fail with the path it looked for, not skip.</p>

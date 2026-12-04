@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="docs-project" content="nova">
+  <meta name="reckon-type" content="evidence">
+  <meta name="plan-slug" content="icm-witness-energy-split">
+  <meta name="plan-evidence-for" content="iron-core-magnetisation">
+  <meta name="plan-verifies" content="iron-core-magnetisation#s11">
+  <title>Which energy term carries the 9e-8 excess? | nova</title>
+</head>
+<body>
+<main class="plan-doc">
+  <h2 id="icm-witness-energy-split-result">Which energy term carries the 9e-8 excess?</h2>
+  <!-- measured-result -->
+  <p><strong>The metric is exact and the energy is not.</strong> Splitting the
+  certificate&rsquo;s witness <em>w</em> by energy component gives
+  <strong>w<sup>T</sup>QGw = 1.2566371740784362e&minus;6</strong> against
+  <strong>&mu;<sub>0</sub>w<sup>T</sup>Qw = 1.2566370614359183e&minus;6</strong>,
+  a difference of <strong>1.1264252e&minus;13</strong> that is the whole excess
+  of <strong>8.963807e&minus;8</strong> over the bound. The skew part of
+  <em>QG</em> contributes exactly zero to a quadratic form, and its
+  antisymmetry measured through two probe pairs is
+  <strong>8.3e&minus;15</strong> relative, so <em>QG</em> is symmetric to
+  roundoff. The metric is not the weak side: every witness cell&rsquo;s
+  delivered Gram diagonal matches a converged section rule&rsquo;s integral of
+  the same basis product to <strong>9.3e&minus;15</strong> of its total and
+  <strong>1.1e&minus;14</strong> of the block&rsquo;s largest entry, so the
+  excess is <strong><em>QG</em> too large, not <em>Q</em> too small</strong>.
+  The assembled operator is <em>G = Q</em><sup>&minus;1</sup><em>E</em> over the
+  same basis, the same six-node section rule and the same
+  <strong>2&pi;r</strong> measure that build <em>Q</em>, so the discrete
+  identity the bound rests on is exactly
+  <strong>&mu;<sub>0</sub>Q &minus; E &#x2AB; 0</strong>.
+  On the 115-cell gate shell, assembled through the same committed route, the
+  delivered quadrature certifies
+  <strong>0.9999999960363705</strong>, which holds the bound by
+  <strong>3.96e&minus;9</strong>; refining the affine-boundary quadrature from
+  12 to 24 nodes moves it up by <strong>8.86e&minus;10</strong>, so the
+  delivered boundary rule under-integrates the cross energy. The
+  volume-potential arms are still running and are recorded below.</p>
+
+  <h3 id="icm-witness-energy-split-split">The split: the metric is exact, the energy is not</h3>
+  <p>The bound is <strong>0 &le; x<sup>T</sup>QGx &le;
+  &mu;<sub>0</sub>x<sup>T</sup>Qx</strong>. The certificate&rsquo;s witness
+  carries the quotient at <strong>1.0000000896380676</strong>, which agrees with
+  the published <strong>1.0000000896380687</strong> to
+  <strong>1.1e&minus;15</strong>. Because the operator is assembled as
+  <em>G = Q</em><sup>&minus;1</sup><em>E</em> with <em>E</em> symmetric, the
+  product <em>QG</em> is <em>E</em> itself, so the quotient is the largest
+  generalised eigenpair of <em>E</em> against &mu;<sub>0</sub><em>Q</em> and the
+  skew part vanishes identically. The measurement confirms both: the skew
+  quadratic is <strong>0</strong>, and the antisymmetry of <em>QG</em> seen
+  through two independent probe pairs is <strong>4.3e&minus;21</strong>
+  absolute, <strong>8.3e&minus;15</strong> of the pairing it is measured
+  against.</p>
+  <p>The two energies are built by one call.
+  <code>linear_magnetisation_geometry</code>
+  (<code>nova/biot/tiledassembly.py:1969</code>) integrates the affine basis
+  product over each cell with <code>section_nodes(polygon, 6)</code> at
+  <code>nova/biot/tiledassembly.py:2022</code> and the axisymmetric measure
+  <code>2&pi;r</code> at line 2026, producing both the Gram blocks the metric
+  repeats and the coefficient maps. The interaction is then contracted through
+  the same Gram:
+  <code>inverse = np.tile(np.linalg.inv(blocks), (2, 1, 1))</code> at
+  <code>nova/biot/tiledassembly.py:2549</code> and the operator at 2550&ndash;2553.
+  The metric and the energy therefore share the basis, the quadrature of the
+  basis product and the cell volumes by construction, and the comparison below
+  tests whether the Gram the metric is built from is the integral the
+  continuous identity uses.</p>
+  <p>For each of the eight cells the localisation names, the delivered diagonal
+  is compared with a twenty-node section rule&rsquo;s integral of the same
+  basis product over the same polygon (<code>analytic_gram</code> in
+  <code>scripts/iron_operator_bound/energy_split.py</code>); the product of a
+  degree-one basis with itself times <code>2&pi;r</code> is a cubic, so the
+  twenty-node rule is converged and its value is the integral.</p>
+  <table>
+    <thead>
+      <tr><th>cell</th><th>delivered diagonal [m<sup>4</sup>]</th><th>analytic integral [m<sup>4</sup>]</th><th>ratio &minus; 1</th><th>largest block entry over its block [&mdash;]</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>4626</strong></td><td>0.045364625447417</td><td>0.045364625447417</td><td>-5.22&thinsp;&times;&thinsp;10<sup>-15</sup></td><td>8.27&thinsp;&times;&thinsp;10<sup>-15</sup></td></tr>
+      <tr><td><strong>4699</strong></td><td>0.004009659492595</td><td>0.004009659492595</td><td>9.33&thinsp;&times;&thinsp;10<sup>-15</sup></td><td>1.13&thinsp;&times;&thinsp;10<sup>-14</sup></td></tr>
+      <tr><td><strong>4625</strong></td><td>0.169765759535297</td><td>0.169765759535297</td><td>8.88&thinsp;&times;&thinsp;10<sup>-16</sup></td><td>7.2&thinsp;&times;&thinsp;10<sup>-16</sup></td></tr>
+      <tr><td><strong>4698</strong></td><td>0.026457194047281</td><td>0.026457194047281</td><td>4.66&thinsp;&times;&thinsp;10<sup>-15</sup></td><td>6.49&thinsp;&times;&thinsp;10<sup>-15</sup></td></tr>
+      <tr><td><strong>4771</strong></td><td>0.026508430923072</td><td>0.026508430923072</td><td>4&thinsp;&times;&thinsp;10<sup>-15</sup></td><td>6.38&thinsp;&times;&thinsp;10<sup>-15</sup></td></tr>
+      <tr><td><strong>4772</strong></td><td>0.004017424580042</td><td>0.004017424580042</td><td>9.33&thinsp;&times;&thinsp;10<sup>-15</sup></td><td>1.12&thinsp;&times;&thinsp;10<sup>-14</sup></td></tr>
+      <tr><td><strong>4844</strong></td><td>0.026559667798864</td><td>0.026559667798864</td><td>4.44&thinsp;&times;&thinsp;10<sup>-15</sup></td><td>6.16&thinsp;&times;&thinsp;10<sup>-15</sup></td></tr>
+      <tr><td><strong>4624</strong></td><td>0.169765759535297</td><td>0.169765759535297</td><td>8.88&thinsp;&times;&thinsp;10<sup>-16</sup></td><td>5.88&thinsp;&times;&thinsp;10<sup>-16</sup></td></tr>
+    </tbody>
+  </table>
+  <p>No cell is under-integrated: the eight ratios span
+  <strong>0.9999999999999948</strong> to <strong>1.0000000000000093</strong>,
+  and the largest single diagonal entry&rsquo;s departure is
+  <strong>1.7e&minus;13</strong> relative. A metric that supplied the excess
+  would need to sit <strong>9e&minus;8</strong> low, six orders of magnitude
+  further out than anything measured here. The excess is therefore in the
+  numerator: the assembled energy <em>E</em> is too large by 9e&minus;8 in the
+  witness direction.</p>
+
+  <h3 id="icm-witness-energy-split-identity">The identity, and its discrete counterpart term by term</h3>
+  <p>The continuous statement is the demagnetising energy
+  <strong>&int; M&middot;B<sub>demag</sub> dV
+  = &mu;<sub>0</sub>(&int;|M|<sup>2</sup> dV &minus; &int;|H|<sup>2</sup> dV)</strong>
+  with <strong>H = B<sub>demag</sub>/&mu;<sub>0</sub> &minus; M</strong>. It
+  holds because &#x2207;&times;H = 0 in the iron in the absence of free current,
+  so &int;B&middot;H dV = 0, and it makes the quotient at most one because
+  &int;|H|<sup>2</sup> is a square. No discrete form of <em>H</em> is ever
+  assembled; the assembler writes the left side term by term and the right side
+  as the local Gram, so the identity survives only if the two are the same
+  quadrature of the same test space.</p>
+  <p>As <code>linear_galerkin_cell_interaction</code>
+  (<code>nova/biot/tiledassembly.py:2492</code>) assembles it, with
+  <em>x</em> the affine coefficients and the boundary and volume coefficient
+  maps <em>C<sub>e</sub></em> and <em>C<sub>v</sub></em>:</p>
+  <ol>
+    <li><strong>&mu;<sub>0</sub>&int;|M|<sup>2</sup> &rarr;
+    &mu;<sub>0</sub>x<sup>T</sup>Qx</strong>, with
+    <code>Q = geometry["gram"]</code> built at
+    <code>section_nodes(polygon, 6)</code> and measure <code>2&pi;r</code>
+    (<code>nova/biot/tiledassembly.py:2022&ndash;2027</code>);</li>
+    <li><strong>the affine edge sheets&rsquo; mutual energy &rarr;
+    C<sub>e</sub>M<sub>ee</sub>C<sub>e</sub><sup>T</sup></strong>, with the
+    segment mutual <code>_linear_edge_mutual(atoms, plan, order)</code> at
+    <code>nova/biot/tiledassembly.py:2505</code> and order 24 Gauss nodes along
+    each atom;</li>
+    <li><strong>edge sheet against volume current &rarr;
+    C<sub>e</sub>M<sub>ev</sub>C<sub>v</sub><sup>T</sup></strong>, the uniform
+    polygon flux sampled at
+    <code>boundary_order = max(6, order // 2) = 12</code> Gauss nodes along each
+    atom (<code>nova/biot/tiledassembly.py:2508&ndash;2533</code>);</li>
+    <li><strong>volume current potential &rarr;
+    C<sub>v</sub>M<sub>vv</sub>C<sub>v</sub><sup>T</sup></strong>, whose target
+    points are a section rule of order
+    <code>_volume_section_order(24) = 6</code> for distant pairs and
+    <code>_volume_near_section_order(24) = 12</code> for near pairs
+    (<code>nova/biot/tiledassembly.py:2539&ndash;2546</code>, the order helpers
+    at 2337 and 2354, the owner <code>volume_mutual</code> at 2425);</li>
+    <li><strong>E = E<sub>edge</sub> + E<sub>cross</sub> +
+    E<sub>cross</sub><sup>T</sup> + E<sub>volume</sub></strong>, symmetrised at
+    <code>nova/biot/tiledassembly.py:2547</code>.</li>
+  </ol>
+  <p>The bound holds exactly when
+  <strong>&mu;<sub>0</sub>Q &minus; E</strong>, the discrete
+  &mu;<sub>0</sub>&int;|H|<sup>2</sup>, is positive semidefinite. Terms 2 and 3
+  are already cleared by the class split: replacing the edge mutual with a
+  refined reference left the excess where it was or pushed it up. Term 4 has
+  never been tested on its own &mdash; every earlier arm rebuilt only the
+  mutual &mdash; and it is the only term whose quadrature differs from the one
+  the metric uses for its target quadrature rather than only in order.
+  The first term at which the discrete form departs from the continuous one is
+  the volume potential&rsquo;s distant-pair section rule: <code>volume_mutual</code>
+  called with <code>section_order=_volume_section_order(24) = 6</code> at
+  <code>nova/biot/tiledassembly.py:2539&ndash;2544</code>, with the order helper
+  at 2337. The owner&rsquo;s own docstring states why that is a departure rather
+  than a resolution choice: six nodes per triangle &ldquo;is not converged where
+  that self-term is near-singular&rdquo;, and twelve is &ldquo;the first rule
+  that resolves the logarithmic self-term far enough to keep every measured
+  gate shell below the demagnetisation bound&rdquo;. The delivered assembly
+  therefore refines the near pairs to twelve and leaves the distant pairs at
+  six; the discrete identity needs one rule to be the same square on both
+  sides, and this is the term where it is not.</p>
+
+  <h3 id="icm-witness-energy-split-shell">The departure on a small assembled mesh</h3>
+  <p>The published operator retains no component blocks, so the composition is
+  measured on the gate shell: the &mu;<sub>r</sub> = 1000 shell meshed at the
+  same graded 16/80 span rule, 115 cells and 690 unknowns, assembled
+  term-by-term through the committed route with each term&rsquo;s quadrature
+  replaced in turn and the rest left at the delivered order. The arm is
+  replaced by a converged rule of the same kind, and the largest generalised
+  quotient is re-certified against the delivered Gram.</p>
+  <table>
+    <thead>
+      <tr><th>arm</th><th>largest quotient</th><th>excess over the bound</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>delivered</td><td><strong>0.9999999960363705</strong></td><td><strong>&minus;3.9636295e&minus;9</strong></td></tr>
+      <tr><td>affine boundary at 24</td><td>0.9999999969219472</td><td>&minus;3.0780528e&minus;9</td></tr>
+      <tr><td>volume potential at 24 (dispatched, running)</td><td>&mdash;</td><td>&mdash;</td></tr>
+    </tbody>
+  </table>
+  <p>The delivered quadrature holds the bound on the shell by
+  <strong>3.96e&minus;9</strong>, so the departure does not break the bound
+  there. Refining the affine boundary&rsquo;s rule from twelve to twenty-four
+  nodes moves the largest quotient up by <strong>8.86e&minus;10</strong>, a
+  fifth of the shell&rsquo;s margin, and the move is toward the bound: on this
+  mesh the delivered boundary rule makes the cross energy too small, the
+  opposite sign to the published excess. That is consistent with the class
+  split, which cleared the edge mutual, and it leaves the volume potential as
+  the term whose rule is not converged by its own owner&rsquo;s account. The
+  arm that refines it is running and is not reported here; the two measured
+  arms are the ones the committed receipt carries.</p>
+
+  <figure>
+    <img
+      src="/nova/figures/iron-core-magnetisation/icm-witness-energy-split/energy-split.svg"
+      alt="Left: each quadrature arm's excess over the demagnetisation bound for the gate shell, drawn as points against the bound on an axis in units of 1e-9. Right: each of the eight witness cells' delivered metric diagonal over the analytic integral of the same basis product, minus one, in units of 1e-15."
+    />
+    <figcaption>
+      Left: the gate shell&rsquo;s largest certified quotient under the
+      delivered quadrature and under one refined rule at a time, drawn as the
+      excess over the bound on an axis anchored at the bound. Right: each of
+      the eight witness cells&rsquo; delivered Gram diagonal over the
+      twenty-node integral of the same basis product, minus one; every cell
+      sits within 1e&minus;14 of its integral, which is the roundoff of the
+      section rule rather than any shortfall of the metric. The left panel is
+      the operator-bound measurement on the one mesh whose components can be
+      re-assembled; the right panel is the published operator&rsquo;s own
+      metric, read cell by cell.
+    </figcaption>
+  </figure>
+
+  <h3 id="icm-witness-energy-split-receipts">Receipts and compute</h3>
+  <p>Every number in this fragment is a field of a committed receipt beside it,
+  under
+  <code>docs/evidence/fragments/iron-core-magnetisation/icm-witness-energy-split/</code>:
+  <code>witness-split.json</code> carries the sym, skew and metric energies, the
+  antisymmetry probe and each witness cell&rsquo;s metric ratio;
+  <code>shell-arms.json</code> carries the delivered shell certificate, each
+  term&rsquo;s quadratic in the delivered witness direction, and every arm.
+  The published operator is
+  <code>linear-magnetisation/west-h200/graded-16-80-span-rule-operator.npy</code>
+  and the certificate witness beside its localisation under
+  <code>operator-bound-graded/reassembly-span-rule/new/</code>, both under
+  <code>/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/</code>
+  and opened read-only. The operator&rsquo;s geometry digest is
+  <code>13fcda09e91b7a1e07ed334b2bdb3bc0443ad2b0ca522e9ccb6bf4a4bb124910</code>.
+  The split and the shell arms are carried by
+  <code>scripts/iron_operator_bound/energy_split.py</code>, guarded in
+  <code>scripts/iron_operator_bound/test_persisted.py</code>, and the figure is
+  drawn from the receipts alone by
+  <code>scripts/iron_operator_bound/energy_split_figure.py</code>. No operator
+  was republished or overwritten and no rule, kernel, solver or law under
+  <code>nova/</code> was changed; the refined arms exist only inside this
+  script.</p>
+  <p>The witness split ran as one job on the <code>rigel</code> CPU partition at
+  eight cores and 64&nbsp;GB, with <code>OPENBLAS_NUM_THREADS=1</code> and
+  <code>JAX_PLATFORMS=cpu</code>: the operator is a 9.9&nbsp;GB record at
+  dimension 35&thinsp;184, the split is three operator&ndash;vector products and
+  two probe pairs, and the receipt measures <strong>50.1&nbsp;s</strong> of work
+  after the load. The shell arms ran the same way, one job carrying every arm;
+  each arm recompiles the polygon-current kernel at its own quadrature shape, so
+  the first two arms together take <strong>2&thinsp;708.5&nbsp;s</strong> in
+  the committed receipt, and the receipt is rewritten after every arm so an
+  expiry loses one arm rather than the run. The volume-potential arms at two
+  rules are still running when this record is written; the fragment reports the
+  two arms the receipt carries and says so where the rest belongs.</p>
+</main>
+</body>
+</html>

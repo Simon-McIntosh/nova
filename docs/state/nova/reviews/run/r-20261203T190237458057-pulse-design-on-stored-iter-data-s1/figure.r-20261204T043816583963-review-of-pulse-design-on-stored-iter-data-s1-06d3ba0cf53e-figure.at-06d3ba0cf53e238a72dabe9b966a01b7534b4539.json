@@ -1,0 +1,44 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-04T04:46:15.681Z",
+  "dispatched_at": "2026-12-04T04:39:03Z",
+  "findings": [
+    {
+      "file": "docs/figures/pulse-design-on-stored-iter-data/pulse-design-on-stored-iter-data-s1/pulse-comparison.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The single figure-level legend reuses blue for two different meanings: 'solved' in the poloidal panel and the below-tolerance bars in the right panel. Only 'above tolerance' is keyed for the bars, so a reader can read the blue bars as showing solved currents rather than errors inside tolerance. The bar-chart keys ('10 % limit', 'above tolerance') also sit above the poloidal panel, away from the bars they annotate."
+    },
+    {
+      "file": "docs/figures/pulse-design-on-stored-iter-data/pulse-design-on-stored-iter-data-s1/stored-wall-domain.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The legend's second line, 'vessel envelope' and 'open limiter ends', is offset beneath the text of two first-line entries but carries no marker of its own, so at a glance it reads as two unkeyed series rather than as continuation of 'selected inner shell' and 'stored endpoints'."
+    },
+    {
+      "file": "docs/figures/pulse-design-on-stored-iter-data/pulse-design-on-stored-iter-data-s1/stored-wall-domain.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The right-hand panel magnifies the limiter endpoints but the left-hand panel draws no locator rectangle or callout connecting the two, so a reader cannot tell which part of the vessel outline the close view corresponds to."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261204T043816583963-review-of-pulse-design-on-stored-iter-data-s1-06d3ba0cf53e-figure",
+  "reviewed_base_sha": "b58e3625814cc216afc37e92d70300a4cb998a8f",
+  "reviewed_head_sha": "06d3ba0cf53e238a72dabe9b966a01b7534b4539",
+  "reviewed_run_id": "r-20261203T190237458057-pulse-design-on-stored-iter-data-s1",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Both figures: all text is near-black on white and clears contrast comfortably; the light-grey outer shell and the grey dotted 10 % limit remain visible against the white background.",
+    "data_ink": "Both figures: the data carry the visual weight. No fills, gradients, gridlines or shaded bands; the only non-data ink is the legend and the coil names.",
+    "decoration": "Both figures: no gradient, background fill or decorative styling. The red marks exist because they encode above-tolerance current and the largest boundary gap, both named in the legend.",
+    "label_collision": "Both figures: no label is clipped, no two labels overlap, and no label sits over data. The 266.6 cm annotation sits in clear space at the lower left, and every legend entry has clear margin.",
+    "legibility": "pulse-comparison: readable at a glance -- the poloidal contours, the 266.6 cm red annotation, the coefficient labels and the bar axis all read cleanly. stored-wall-domain: readable, with one narrowing: the right panel is a zoom but the left panel draws no locator rectangle, so a reader cannot tell which region of the vessel outline is magnified, and the legend's second line ('vessel envelope', 'open limiter ends') sits under the first line with no marker of its own (finding).",
+    "table_form": "Neither figure depicts information that is naturally a table. The right panel of pulse-comparison is a bar chart of twelve coil errors whose numeric values the evidence fragment already carries as a table, which is the correct division of work."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T04:55:55.508847+00:00",
+  "total": null
+}

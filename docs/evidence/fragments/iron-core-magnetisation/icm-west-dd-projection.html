@@ -76,6 +76,9 @@
     <tr><td>40 mm</td><td>air</td><td>43.186</td><td>17.390</td><td>17.390</td><td>0.199</td></tr>
     <tr><td>40 mm</td><td>air + iron</td><td>37.301</td><td>20.017</td><td>19.685</td><td>0.095</td></tr>
     <tr><td>40 mm</td><td>air + limbs</td><td>36.935</td><td>19.950</td><td>19.656</td><td>0.101</td></tr>
+    <tr><td>80 mm</td><td>air</td><td>43.186</td><td>17.390</td><td>17.390</td><td>0.199</td></tr>
+    <tr><td>80 mm</td><td>air + iron</td><td>37.308</td><td>20.016</td><td>19.685</td><td>0.095</td></tr>
+    <tr><td>80 mm</td><td>air + limbs</td><td>36.942</td><td>19.949</td><td>19.656</td><td>0.101</td></tr>
     <tr><td>40 mm, former plus sign</td><td>air</td><td>13.265</td><td>9.065</td><td>9.065</td><td>0.685</td></tr>
     <tr><td>40 mm, former plus sign</td><td>air + iron</td><td>18.109</td><td>14.985</td><td>14.803</td><td>0.586</td></tr>
     <tr><td>40 mm, former plus sign</td><td>air + limbs</td><td>17.942</td><td>14.905</td><td>14.751</td><td>0.593</td></tr>
@@ -87,16 +90,22 @@
   term supplies part of the vertical field the projection sign has displaced;
   after the common calibration air is again the best arm, by 2.63 mT, which sits
   far outside the derangement null (permutation mean +1.22 mT, sigma 0.46 mT,
-  200 draws). The own-gain fits collapse toward zero because the common
-  calibration has already absorbed most of the scale.</p>
+  200 draws). The 80 mm mesh agrees with the 40 mm to 0.017 per cent on the
+  iron arm (37.308 against 37.301 mT raw), and its 20-draw null gives the same
+  reading: the air-minus-iron preference is &minus;2.626 mT against a
+  permutation mean of +1.021 mT with sigma 0.498 mT. The own-gain fits collapse
+  toward zero because the common calibration has already absorbed most of the
+  scale.</p>
 <p>The fitted iron coefficient is the sharpest change. Fitting</p>
 <p style="margin-left:2em"><code>measured = offset + gain &middot; air + c &middot; iron</code></p>
 <p>over the 55 probes, with sigma from <code>(X'X)^-1</code>, gives</p>
 <table>
   <thead><tr><th>projection</th><th>c</th><th>sigma(c)</th><th>gain</th><th>offset [mT]</th><th>fit RMS [mT]</th></tr></thead>
   <tbody>
-    <tr><td>data dictionary</td><td>&minus;1.293</td><td>0.070</td><td>&minus;0.240</td><td>0.19</td><td>6.28</td></tr>
-    <tr><td>former plus sign</td><td>+0.004</td><td>0.083</td><td>+0.686</td><td>&minus;3.68</td><td>9.06</td></tr>
+    <tr><td>data dictionary, 40 mm</td><td>&minus;1.293</td><td>0.070</td><td>&minus;0.240</td><td>0.19</td><td>6.28</td></tr>
+    <tr><td>data dictionary, 80 mm</td><td>&minus;1.294</td><td>0.069</td><td>&minus;0.239</td><td>0.20</td><td>6.28</td></tr>
+    <tr><td>former plus sign, 40 mm</td><td>+0.004</td><td>0.083</td><td>+0.686</td><td>&minus;3.68</td><td>9.06</td></tr>
+    <tr><td>former plus sign, 80 mm</td><td>+0.004</td><td>0.083</td><td>+0.686</td><td>&minus;3.68</td><td>9.06</td></tr>
   </tbody>
 </table>
 <p>Under the former convention the iron coefficient was zero to within its

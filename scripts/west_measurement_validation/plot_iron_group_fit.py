@@ -2,12 +2,14 @@
 
 One point per coil group with its fitted uncertainty, against the two values a
 sign question cares about: minus one (the iron field is inverted) and plus one
-(the solved iron is applied as built).  The as-built arm keeps the air arm at
-its modelled amplitude; the gain arm frees the coil response, so the pair shows
-how much of a group's coefficient is the air arm's amplitude.
+(the solved iron is applied as built).  The calibrated arm holds the air
+amplitude at the gain the air arm alone asks for on the probes; the freed arm
+lets the fit choose the amplitude, so the pair shows how much of a group's
+coefficient is set by the air arm's amplitude rather than by the iron.
 
-The divertor's iron field is 4 % of the total, so its coefficient is an order of
-magnitude larger than the other groups' and carries its own panel and scale.
+The divertor's iron field is 0.83 mT rms against 20.9 mT for the total, so its
+coefficient is an order of magnitude larger than the other groups' and carries
+its own panel and scale.
 """
 
 from __future__ import annotations
@@ -55,10 +57,19 @@ def style():
     )
 
 
-def draw(axis, meshes, group, position):
+def draw(axis, record, group, position):
+    meshes = record["groups"]["meshes"]
     style_series = (
-        ("uniform-0.04", "as_built", SUBJECT, True, -0.16, "o", "40 mm, air as built"),
-        ("uniform-0.08", "as_built", SECOND, False, 0.0, "D", "80 mm, air as built"),
+        (
+            "uniform-0.04",
+            "calibrated",
+            SUBJECT,
+            True,
+            -0.16,
+            "o",
+            "40 mm, air calibrated",
+        ),
+        ("uniform-0.08", "calibrated", SECOND, True, 0.0, "D", "80 mm, air calibrated"),
         (
             "uniform-0.04",
             "gain_fitted",
@@ -72,7 +83,10 @@ def draw(axis, meshes, group, position):
     for mesh, key, colour, filled, offset, marker, label in style_series:
         if mesh not in meshes or group not in meshes[mesh]["coefficients"]:
             continue
-        row = meshes[mesh]["coefficients"][group][key]
+        if key == "calibrated":
+            row = record["groups"]["calibrated_gain"][mesh]["groups"][group]
+        else:
+            row = meshes[mesh]["coefficients"][group][key]
         axis.errorbar(
             [row["slope"]],
             [position + offset],
@@ -98,7 +112,6 @@ def main():
     args = parser.parse_args()
 
     record = load(args.receipt)
-    meshes = record["groups"]["meshes"]
 
     style()
     figure, (left, right) = plt.subplots(
@@ -107,7 +120,7 @@ def main():
     order = ["divertor", "other", "solenoid"]
     positions = list(range(len(order)))
     for group, position in zip(order[1:], positions[1:]):
-        draw(left, meshes, group, position)
+        draw(left, record, group, position)
     for value, text in ((-1.0, "inverted iron"), (1.0, "iron as built")):
         left.axvline(value, color=REFERENCE, lw=1.2, ls=":", zorder=1)
         left.text(
@@ -128,7 +141,7 @@ def main():
     left.set_xlabel("coefficient on the group's iron field")
     left.spines[["top", "right"]].set_visible(False)
 
-    draw(right, meshes, "divertor", 0)
+    draw(right, record, "divertor", 0)
     right.axvline(1.0, color=REFERENCE, lw=1.2, ls=":", zorder=1)
     right.text(
         1.0,

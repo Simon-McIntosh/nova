@@ -86,8 +86,8 @@ def projection_arms(measured, diagnostics):
     """Score the air arm under the stored orientation, a swap and a negation."""
     points, _, _ = sign_audit.probe_set(diagnostics)
     components = inputs.evaluate(points, inputs.filaments())
-    as_built = measure.project(components, diagnostics)
-    swapped = measure.project(components[:, ::-1], diagnostics)
+    as_built = measure.project(components, measure.probe_angles(diagnostics))
+    swapped = measure.project(components[:, ::-1], measure.probe_angles(diagnostics))
     return {
         "stored": sign_audit.score_arm(measured, as_built),
         "components_swapped": sign_audit.score_arm(measured, swapped),

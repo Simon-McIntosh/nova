@@ -64,13 +64,13 @@ def diagnostics_for(angles):
     }
 
 
-def test_projection_is_the_stored_orientation_convention():
+def test_projection_is_the_data_dictionary_convention():
     components = np.array([[1.0, 0.0], [0.0, 1.0], [3.0, 4.0]])
     angles = np.array([0.0, np.pi / 2, np.arctan2(4.0, 3.0)])
-    projected = measure.project(components, diagnostics_for(angles))
+    projected = measure.project(components, angles)
     np.testing.assert_allclose(projected[0], 1.0)
-    np.testing.assert_allclose(projected[1], 1.0)
-    np.testing.assert_allclose(projected[2], 5.0)
+    np.testing.assert_allclose(projected[1], -1.0)
+    np.testing.assert_allclose(projected[2], -1.4)
 
 
 def test_the_audit_reuses_the_measurement_projection_and_derangements():

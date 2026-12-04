@@ -85,7 +85,6 @@ def group_columns(names, currents, atol=1e-6):
 
 def unit_response(points, angles):
     """Return each coil's modelled probe field per ampere, in T/A."""
-    cosine, sine = np.cos(angles), np.sin(angles)
     census = inputs.coil_census()
     response = np.zeros((len(census), len(points)))
     for row, coil in enumerate(census):
@@ -93,7 +92,7 @@ def unit_response(points, angles):
         currents[coil["name"]] = 1.0
         radius, height, amps, _ = inputs.filaments_from(currents)
         field = inputs.evaluate(points, (radius, height, amps))
-        response[row] = field[:, 0] * cosine + field[:, 1] * sine
+        response[row] = measure.project(field, angles)
     return response
 
 
@@ -423,7 +422,9 @@ def iron_arm(record, index, options):
         options.brick,
         options.order,
     )
-    air = measure.project(inputs.evaluate(points, filaments), diagnostics)
+    air = measure.project(
+        inputs.evaluate(points, filaments), measure.probe_angles(diagnostics)
+    )
     arms = {
         "air": air,
         "iron": air + prediction["iron_probe"],
@@ -488,7 +489,8 @@ def main():
     filaments = inputs.filaments_from(coil_currents_at(record, landing))
     diagnostics = inputs.diagnostics()
     direct = measure.project(
-        inputs.evaluate(measure.probe_points(diagnostics), filaments), diagnostics
+        inputs.evaluate(measure.probe_points(diagnostics), filaments),
+        measure.probe_angles(diagnostics),
     )
     identity = float(np.max(np.abs(1e3 * (direct - record["air"][:, landing]))))
     receipt = dict(

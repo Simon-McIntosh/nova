@@ -118,8 +118,11 @@ def perturbation(probes, filaments):
         plus[:, axis] += step
         minus[:, axis] -= step
         difference = measure.project(
-            inputs.evaluate(plus, filaments), {"probes": probes}
-        ) - measure.project(inputs.evaluate(minus, filaments), {"probes": probes})
+            inputs.evaluate(plus, filaments), measure.probe_angles({"probes": probes})
+        ) - measure.project(
+            inputs.evaluate(minus, filaments),
+            measure.probe_angles({"probes": probes}),
+        )
         gradients.append(difference / (2 * step))
     return np.column_stack([gradients[0], gradients[1], tangential(probes, filaments)])
 
@@ -194,7 +197,8 @@ def coil_loading(probes, rows, filaments, census):
 
     def projected(radius, height, amps):
         return measure.project(
-            inputs.evaluate(points, (radius, height, amps)), {"probes": probes}
+            inputs.evaluate(points, (radius, height, amps)),
+            measure.probe_angles({"probes": probes}),
         )
 
     contributions = {}
@@ -622,7 +626,9 @@ def eddy_field(probes, filaments, census, rates):
             bz_row, br_row = greens_bz_br(points[:, 0], points[:, 1], r, z)
             br = br + br_row * induced[row]
             bz = bz + bz_row * induced[row]
-        scalar = measure.project(np.column_stack((br, bz)), {"probes": probes})
+        scalar = measure.project(
+            np.column_stack((br, bz)), measure.probe_angles({"probes": probes})
+        )
         eddy["tau_%d_ms" % (tau * 1e3)] = dict(
             currents_A=[float(value) for value in induced],
             rms_mT=float(np.sqrt(np.mean(scalar**2)) * 1e3),
@@ -710,7 +716,7 @@ def main():
     measured = np.array([probe["measured"] for probe in probes])
     model = measure.project(
         inputs.evaluate(measure.probe_points({"probes": probes}), filaments),
-        {"probes": probes},
+        measure.probe_angles({"probes": probes}),
     )
     rows = sensitivity(probes, filaments, measured, model)
     for row in rows:

@@ -4,9 +4,10 @@ The patch control rebuilds every class through the same patch path at
 production settings and must land on the published excess; each class arm
 replaces only that class with a refined reference.  A class whose replacement
 moves the excess is the one carrying the defect; a class whose replacement
-leaves it in place is cleared.  The axis carries the excess over the bound on a
-symmetric-log scale, so an arm that moves the reading by one part in ten
-million and an arm that moves it by a tenth are legible together.
+leaves it in place is cleared.  The axis carries the excess over the bound in
+units of one part in a hundred million, anchored on the bound, so an arm that
+moves the reading by a part in a hundred million and an arm that moves it by a
+tenth are legible together.
 
     python scripts/iron_operator_bound/plot_term_split.py \
         --run-dir <arm output> --control <control certify json> \
@@ -24,7 +25,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.ticker import NullLocator  # noqa: E402
+from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 from scripts.iron_operator_bound.figure import check_labels, style  # noqa: E402
 
@@ -94,8 +95,8 @@ def main():
     figure.subplots_adjust(left=0.26, right=0.965, top=0.93, bottom=0.13)
     positions = list(range(len(rows)))[::-1]
 
-    low = min(float(np.min(drawn)), 0.0) - 0.12
-    high = float(np.max(drawn)) + 0.30
+    low = min(float(np.min(drawn)), 0.0) - 0.7
+    high = float(np.max(drawn)) * 1.15 + 0.4
     axes.axvline(0.0, color=BOUND, linewidth=1.2, linestyle=(0, (1, 3)), zorder=0)
 
     for position, (label, value, role) in zip(positions, rows, strict=True):
@@ -120,13 +121,12 @@ def main():
             zorder=3,
         )
         axes.annotate(
-            f"{value:+.3e}",
+            f"{drawn_value:.2f}",
             xy=(drawn_value, position),
-            xytext=(12, 0),
+            xytext=(14, 0),
             textcoords="offset points",
             va="center",
             ha="left",
-            fontsize=13,
             color=SUBJECT if role == "measured" else "#0b0b0b",
         )
 
@@ -137,7 +137,7 @@ def main():
     axes.set_xlabel("excess over the demagnetisation bound [1e-8]")
     axes.spines["left"].set_visible(False)
     axes.tick_params(axis="y", length=0)
-    axes.xaxis.set_minor_locator(NullLocator())
+    axes.xaxis.set_major_locator(MaxNLocator(nbins=6, prune="both"))
 
     check_labels(figure)
 

@@ -1,0 +1,67 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 1,
+  "call_sites": [
+    "benchmarks/mast_description_equivalence.py:19"
+  ],
+  "completed_at": "2026-12-04T13:07:16.654Z",
+  "dispatched_at": "2026-12-04T12:48:05Z",
+  "findings": [
+    {
+      "file": "nova/imas/flux_loop_adjudication.py",
+      "line": "244",
+      "severity": "non-blocking",
+      "text": "non-blocking: the mount and loop-layout helpers duplicate their owners in nova/catalog/mast_geometry.py:837-911 and nova/imas/mast_solve_inputs.py:204-231 rather than extending or relocating them, and the census's own duplicate-implementations column at docs/research/imas-seam-census.html now names these lines, so the two copies will drift when either owner changes."
+    },
+    {
+      "file": "tests/test_flux_loop_entry.py",
+      "line": "150",
+      "severity": "non-blocking",
+      "text": "non-blocking: the assertion applies the same described_loop_positions extractor to both the entry-derived geometry and the registry geometry, so a defect inside the extractor passes both sides; only the entry-side row construction is actually guarded by this comparison."
+    },
+    {
+      "file": "nova/calibrate/corrections/mast/magnetics.yaml",
+      "line": "2608",
+      "severity": "non-blocking",
+      "text": "non-blocking: 33 fitted_by entries still name nova.imas.mast_flux_loop_adjudication, a module this node removed; the file is outside the node's declared write paths, so the rename did not reach the corrections catalogue."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 1 production call site(s)",
+    "diff": "read all five commits against 2893cddfe0c7; the reader, its two test files, the regenerated census and the evidence fragment land, and the old module and its test leave by rename, with no other source file touched.",
+    "done_when": "read the node's done_when against tests/test_flux_loop_entry.py:134-231; the archive identity, the exact absent set, the stripped-entry completion and the perturbed-turn control are each asserted, and the rigel gate pair is recorded in logs/baseline-suite.log (92 passed, EXIT=0) and logs/after-suite.log (98 passed, EXIT=0).",
+    "goal": "read nova/imas/flux_loop_adjudication.py at c15d4dc4e; it is the renamed module that reads the description and solve inputs through entry_quantities, machine_quantities and entry_solve_inputs, and its imports at :56-70 name neither catalog.mast_geometry nor mast_solve_inputs.",
+    "manifest": "read; it states status complete, commits 92a69d5a8 to c15d4dc4e, and both gate arms green with no added failure, and the logs it cites carry those summaries and their EXIT lines.",
+    "write_paths": "read the manifest's declared paths against the diff; nine of the ten paths are declared, and the tenth, benchmarks/mast_description_equivalence.py:19, is the one-line import rename the goal's \"update its importers\" implies."
+  },
+  "justifications": {
+    "durability": "tests/test_flux_loop_entry.py:215-231 fails if the entry's stated turn count does not reach the drive map, but :134-153 anchor on the same archive table and registry the entry was written from, so a reader reverted to reading those directly would leave them green.",
+    "evidence": "tests/test_flux_loop_entry.py:134-143 hold the loop positions to the archive at rtol 1e-12 and :156-170 hold every weight at rel 1e-12, but no test compares downstream adjudication outputs, so the done_when's \"outputs equal base\" rests on those pure functions being unchanged rather than being measured.",
+    "fit": "nova/imas/flux_loop_adjudication.py:443 follows the module's own dataclass-and-docstring idiom and the module name carries neither a machine name nor a plan label.",
+    "goal_fidelity": "nova/imas/flux_loop_adjudication.py:443 reads every payload from the entry and its import block at :56-70 names no module the census sends to the member, though the module body still carries MAST loop-family constants such as LOOP_FAMILY_SIZES at :105.",
+    "reuse": "nova/imas/flux_loop_adjudication.py:244-295 copies loop_mount, component_mount, _mount_outlines, _nearest_mount and position_mounts from nova/catalog/mast_geometry.py:837-911, and :298-330 copies parse_loop_channel, loop_channel_name and reconstruction_loop_rows from nova/imas/mast_solve_inputs.py:204-231, instead of lifting them into a neutral owner both sides import.",
+    "scope_discipline": "benchmarks/mast_description_equivalence.py:19 is the only path outside the declared write paths, and its single changed line is the module rename the goal requires."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: read nova/imas/flux_loop_adjudication.py at c15d4dc4e; it is the renamed module that reads the description and solve inputs through entry_quantities, machine_quantities and entry_solve_inputs, and its imports at :56-70 name neither catalog.mast_geometry nor mast_solve_inputs.\nVERDICT done_when: read the node's done_when against tests/test_flux_loop_entry.py:134-231; the archive identity, the exact absent set, the stripped-entry completion and the perturbed-turn control are each asserted, and the rigel gate pair is recorded in logs/baseline-suite.log (92 passed, EXIT=0) and logs/after-suite.log (98 passed, EXIT=0).\nVERDICT write_paths: read the manifest's declared paths against the diff; nine of the ten paths are declared, and the tenth, benchmarks/mast_description_equivalence.py:19, is the one-line import rename the goal's \"update its importers\" implies.\nVERDICT manifest: read; it states status complete, commits 92a69d5a8 to c15d4dc4e, and both gate arms green with no added failure, and the logs it cites carry those summaries and their EXIT lines.\nVERDICT diff: read all five commits against 2893cddfe0c7; the reader, its two test files, the regenerated census and the evidence fragment land, and the old module and its test leave by rename, with no other source file touched.\nCALL_SITES: benchmarks/mast_description_equivalence.py:19\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: nova/imas/flux_loop_adjudication.py:443 reads every payload from the entry and its import block at :56-70 names no module the census sends to the member, though the module body still carries MAST loop-family constants such as LOOP_FAMILY_SIZES at :105.\nSCORE evidence: 16\nJUSTIFICATION evidence: tests/test_flux_loop_entry.py:134-143 hold the loop positions to the archive at rtol 1e-12 and :156-170 hold every weight at rel 1e-12, but no test compares downstream adjudication outputs, so the done_when's \"outputs equal base\" rests on those pure functions being unchanged rather than being measured.\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: benchmarks/mast_description_equivalence.py:19 is the only path outside the declared write paths, and its single changed line is the module rename the goal requires.\nSCORE durability: 15\nJUSTIFICATION durability: tests/test_flux_loop_entry.py:215-231 fails if the entry's stated turn count does not reach the drive map, but :134-153 anchor on the same archive table and registry the entry was written from, so a reader reverted to reading those directly would leave them green.\nSCORE fit: 18\nJUSTIFICATION fit: nova/imas/flux_loop_adjudication.py:443 follows the module's own dataclass-and-docstring idiom and the module name carries neither a machine name nor a plan label.\nSCORE reuse: 5\nJUSTIFICATION reuse: nova/imas/flux_loop_adjudication.py:244-295 copies loop_mount, component_mount, _mount_outlines, _nearest_mount and position_mounts from nova/catalog/mast_geometry.py:837-911, and :298-330 copies parse_loop_channel, loop_channel_name and reconstruction_loop_rows from nova/imas/mast_solve_inputs.py:204-231, instead of lifting them into a neutral owner both sides import.\nFINDING nova/imas/flux_loop_adjudication.py:244 non-blocking: the mount and loop-layout helpers duplicate their owners in nova/catalog/mast_geometry.py:837-911 and nova/imas/mast_solve_inputs.py:204-231 rather than extending or relocating them, and the census's own duplicate-implementations column at docs/research/imas-seam-census.html now names these lines, so the two copies will drift when either owner changes.\nFINDING tests/test_flux_loop_entry.py:150 non-blocking: the assertion applies the same described_loop_positions extractor to both the entry-derived geometry and the registry geometry, so a defect inside the extractor passes both sides; only the entry-side row construction is actually guarded by this comparison.\nFINDING nova/calibrate/corrections/mast/magnetics.yaml:2608 non-blocking: 33 fitted_by entries still name nova.imas.mast_flux_loop_adjudication, a module this node removed; the file is outside the node's declared write paths, so the rename did not reach the corrections catalogue.",
+  "review_run_id": "r-20261204T124726833507-review-of-one-ids-seam-s8-flux-loop-check-c15d4dc4e0ca",
+  "reviewed_base_sha": "2893cddfe0c76543b144ca6c727ce6f4e49b8716",
+  "reviewed_head_sha": "c15d4dc4e0ca116f922645d1514b515beb168bcf",
+  "reviewed_run_id": "r-20261203T023830064763-one-ids-seam-s8-flux-loop-check",
+  "scores": {
+    "durability": 15,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T13:57:40.535050+00:00",
+  "total": 89
+}

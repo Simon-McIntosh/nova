@@ -1,0 +1,42 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T03:57:44.744Z",
+  "dispatched_at": "2026-12-04T03:46:04Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/pulse-design-on-stored-iter-data.html:40",
+      "id": "reasoning-1",
+      "reason": "a worker reading the clause as \"the root is already settled by path resolution\" leaves the tests skipping, and one that implements a one-place resolution can land on the user's private copy and still meet every stated measure, so the section must pin the root to the shared tree its own Reads name.",
+      "text": "\u00a71's new clause \"That includes which root the public user resolves to on this cluster\" attributes the root to \"the dataset's own path resolution\", but the resolution is `os.path.join(os.environ[\"IMAS_HOME\"], \"shared\")` reading an environment value: measured in this worktree, the host's exported `IMAS_HOME=/home/ITER/mcintos/public` (.bashrc:94) yields `/home/ITER/mcintos/public/shared/imasdb/{iter,iter_md}/3`, which does not exist (valid False for both, checked with 135013/2 and 111001/203), while the same entries resolve valid True only under `IMAS_HOME=/work/imas`; the user's tree also carries a complete `/home/ITER/mcintos/public/imasdb/iter/3/135013/2` and `/home/ITER/mcintos/public/imasdb/iter_md/3/111001/203`, so a fallback root settles on a different copy of the same pulse numbers while the coil-current tolerance, the 3 cm separatrix distance and the non-existent-pulse control all pass unchanged",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "a1a6e2638b3b86aa41f230b19c5a1053642867be",
+  "plan_fingerprint": "3d591825207cc5067fb49ba7d14bd537087a9a34400a4b124b35629c6b46ef0b",
+  "plan_slug": "pulse-design-on-stored-iter-data",
+  "plan_version": 0,
+  "project": "nova",
+  "responses": {},
+  "review_run_id": "r-20261204T034347586252-plan-review-of-pulse-design-on-stored-iter-data",
+  "reviewed_blob_sha": "d8ac8d1ba672b797c49ea93409e4d20172e85e95",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 every write path and read path in both sections resolves in the tree and on the filesystem (`/work/imas/shared/imasdb/ITER/3` holds 949 entries, `ITER_MD/3` holds 111001 and 116000, and 135013/2 opens at DD 3.42.0 with 990 time slices peaking at 15.028 MA), and the plan cites no extensionless href to be checked against the plan slug's root.",
+    "done_when": "pass \u2014 \u00a71's done-when compares solved coil currents to 10 % of each coil's limit and names a control (a non-existent pulse must fail, not skip) that the present skip marker cannot satisfy; \u00a72's done-when names the 1 cm null error and a binding-coil control that can fail.",
+    "evidence_paths": "pass \u2014 both sections write to `docs/evidence/fragments/pulse-design-on-stored-iter-data`, a durable repository path, and place their compute logs on GPFS rather than a session scratchpad or node-local `/tmp`.",
+    "naming": "pass \u2014 neither section carries a plan label, stage name, ticket number or changelog prose, and no symbol or comment is asked for.",
+    "reasoning": "a finding \u2014 the sentence added to \u00a71 asserts that the root the public user resolves to is settled by the dataset's own path resolution, but the resolution is an environment value, the host's exported value yields a path that does not exist, and the user's own tree holds complete copies of the same pulse numbers, so the statement is not the mechanism and the section's measures pass identically on the copy it did not name.",
+    "single_goal": "pass \u2014 \u00a71 carries one deliverable (build the ITER machine and solve one stored flat-top instant) and \u00a72 carries one (an X-point command resolved inside the coil limits).",
+    "wiring": "pass \u2014 \u00a72 declares `depends-on` `pulse-design-on-stored-iter-data#s1`, \u00a71 exists at `docs/plans/pulse-design-on-stored-iter-data.html:34`, and no declared relationship points at a node or plan that does not exist."
+  },
+  "section_digests": {
+    "_document": "80026aa283392e04af3d55832550a29b91f3e71acc9fa9fd65e0ec69c82716ba",
+    "s1": "9cc655d07b881a0a9a69c54b5a252e15a65aa2f5b84c1798eb8061b8c4a57265",
+    "s2": "5134f2f30528e872e62f651fce08e1d1c62a09afa90e63cbb145de990f698c64"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T04:38:06.691561+00:00",
+  "total": null
+}

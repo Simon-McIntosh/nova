@@ -169,24 +169,37 @@
   norm, so the per-group coefficients are shares of a decomposition rather than
   three independent physical amplitudes.</p>
 <p>Every number above is a field of the receipt at
-  <code>receipt/receipt.json</code> in this run's directory
-  which records the stage receipts it was composed from, each with its own path,
-  digest and the revision it ran at. Every stage of it ran at commit
-  <code>653f387f4</code> from this worktree, and each stage record carries the
-  sha256 of the five source files that produced it:
+  <code>receipt/receipt.json</code> in this run's directory, which records the
+  four stage receipts it was composed from, each with its own path, digest,
+  command and revision. The reproduction of both meshes ran in this pass at
+  commit <code>f4c58d64f</code>, and the analytic sphere and the 80 mm group
+  stage at <code>653f387f4</code>, all on CPU partitions; the 40 mm group stage
+  is carried from the delivered pass, where it ran on an H200 NVL at
+  <code>beea22137</code>. The only difference between <code>653f387f4</code> and
+  <code>f4c58d64f</code> is the text of this page, and each stage record carries
+  the sha256 of the five source files that produced it:
   <code>iron_sign_dd.py</code> <code>f9df753c53a399e3</code>,
   <code>sign_audit.py</code> <code>b5199b9b84c5fc6e</code>,
   <code>measure.py</code> <code>a61ce2877680426b</code>,
   <code>inputs.py</code> <code>97f517fe20f3dfa5</code> and
-  <code>rescore_projection.py</code> <code>a8d0ed07ab804eff</code>. Those
-  digests are of the committed files at that commit, so a reader can check the
-  code a job ran instead of taking a revision on trust. The reproduction,
-  analytic and group stages all ran on CPU partitions in this pass; the two
-  group stages had run on an H200 NVL for the first receipt, and re-solving them
-  at the repaired commit reproduces those coefficients to 4&times;10<sup>&minus;11</sup>
-  relative or better, so the device enters none of the numbers above. The H200
-  stage receipts are preserved beside this one as
-  <code>receipt/receipt-as-delivered.json</code>.</p>
+  <code>rescore_projection.py</code> <code>a8d0ed07ab804eff</code>, which are the
+  digests of the committed files at both commits. A reader can therefore check
+  the code a job ran instead of taking a revision on trust.</p>
+<p>Re-solving at the repaired commit reproduces the delivered numbers. The
+  reproduction stage agrees with the delivered one to
+  9.4&times;10<sup>&minus;13</sup> relative over every scored quantity on both
+  meshes, and the re-solved 80 mm group stage to
+  3.8&times;10<sup>&minus;11</sup> relative over every fitted quantity and to
+  8.6&times;10<sup>&minus;13</sup> in the coefficients quoted above. The 40 mm
+  group stage could not be re-solved on CPU inside a one-hour partition wall: one
+  attempt ran out of memory at 64 GB, and a second, given 110 GB, was still
+  inside its first group when its hour expired (jobs 1360206 and 1360313). Its
+  row above is therefore the H200 record's, at the revision that record names,
+  while the 80 mm mesh, re-solved here on CPU and agreeing with its own H200
+  numbers, is what shows the device does not enter the fit. The receipt as it
+  stood before this pass is preserved beside this one as
+  <code>receipt/receipt-as-delivered.json</code>, sha256
+  <code>7fff6e9e775ce505c9d3</code>.</p>
 
 <figure>
   <img src="/nova/figures/iron-core-magnetisation/icm-west-iron-sign-dd/iron-group-coefficient.svg"

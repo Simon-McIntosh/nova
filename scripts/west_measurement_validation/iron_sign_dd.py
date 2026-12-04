@@ -45,6 +45,7 @@ Run one CPU allocation::
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import pickle
@@ -76,11 +77,23 @@ ARCHIVE = Path(
 MESH = {"uniform-0.04": "uniform-0.04", "uniform-0.08": "true-80mm"}
 
 
-def save(path, record):
-    """Persist a completed row before the next stage starts."""
-    temporary = path.with_suffix(".pending")
-    temporary.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
-    temporary.replace(path)
+def source_digests():
+    """Return the digest of every source this driver imports or is."""
+    here = Path(__file__).resolve()
+    package = here.parent
+    paths = [
+        here,
+        package / "sign_audit.py",
+        package / "measure.py",
+        package / "inputs.py",
+        package / "rescore_projection.py",
+    ]
+    return {
+        str(path.relative_to(package.parents[1])): hashlib.sha256(
+            path.read_bytes()
+        ).hexdigest()
+        for path in paths
+    }
 
 
 def load_landed(label):
@@ -143,50 +156,33 @@ def sphere_case(
     same projection.  A sign-flipped field is scored through the same check and
     must fail it.
     """
-    result = iron.solve_magnetisation(
-        sign_audit.sphere_region(),
-        sign_audit.uniform,
-        [0.0, 10.0],
-        [mu, mu],
-        cell_size=cells,
-        basis=basis,
-        tolerance=tolerance,
-        max_iterations=iterations,
-    )
-    if not result.converged:
-        raise SystemExit(f"the sphere control did not converge: {result.termination}")
-    centroids = np.asarray(result._mesh.centroids)
-    inside = np.linalg.norm(centroids, axis=1) < 0.3
-    total = sign_audit.uniform(centroids) + result.field(centroids)
-    expected = 3 * mu / (mu + 2) * sign_audit.SPHERE_FIELD_T
-    magnetisation = np.asarray(result.iron_magnetisation)[inside]
-    moment = (
-        4
-        * np.pi
-        * sign_audit.SPHERE_RADIUS_M**3
-        / 3
-        * float(np.mean(magnetisation[:, 1]))
-    )
     points = np.array([[0.0, 1.0], [1.0, 0.0], [1.5, 0.5]])
     angles = np.array([np.pi / 2, 0.0, 0.4])
-    bound = np.asarray(result.field(points))
-    exact = sign_audit.dipole_exact(points, moment)
+    state = sign_audit.sphere_state(points, mu, cells, tolerance, iterations, basis)
+    reversed_state = sign_audit.sphere_state(
+        points, mu, cells, tolerance, iterations, basis, drive=-1.0
+    )
+    bound = state["field"]
     solved = measure.project(bound, angles)
-    reference = measure.project(exact, angles)
+    reference = measure.project(state["exact"], angles)
     flipped = measure.project(-bound, angles)
     swapped = measure.project(bound[:, ::-1], angles)
+    reversed_projected = measure.project(reversed_state["field"], angles)
+    reversed_reference = measure.project(reversed_state["exact"], angles)
     scale = np.max(np.abs(reference))
     return dict(
-        mu=mu,
-        converged=bool(result.converged),
-        cells=int(result.cell_count),
-        interior_amplification=float(
-            np.mean(total[inside, 1]) / sign_audit.SPHERE_FIELD_T
-        ),
-        interior_exact_amplification=float(3 * mu / (mu + 2)),
-        interior_relative_error=float(np.max(np.abs(total[inside, 1] / expected - 1))),
-        magnetisation_parallel_to_drive=bool(np.all(magnetisation[:, 1] > 0)),
-        dipole_moment_A_m2=float(moment),
+        mu=state["mu"],
+        drive=state["drive"],
+        basis=state["basis"],
+        converged=state["converged"],
+        termination=state["termination"],
+        iterations=state["iterations"],
+        cells=state["cells"],
+        interior_amplification=state["interior_amplification"],
+        interior_exact_amplification=state["interior_exact_amplification"],
+        interior_relative_error=state["interior_relative_error"],
+        magnetisation_parallel_to_drive=state["magnetisation_positive"],
+        dipole_moment_A_m2=state["dipole_moment_A_m2"],
         probe_points=points.tolist(),
         probe_angles=angles.tolist(),
         error_normalisation="max |exact projection| over the probes",
@@ -199,7 +195,18 @@ def sphere_case(
             np.max(np.abs(swapped - reference)) / scale
         ),
         drive_reversed_relative_error=float(
-            np.max(np.abs(flipped + np.asarray(reference))) / scale
+            np.max(np.abs(reversed_projected - reversed_reference)) / scale
+        ),
+        drive_reversed_solve=dict(
+            converge=reversed_state["converged"],
+            iterations=reversed_state["iterations"],
+            magnetisation_antiparallel_to_original=(
+                not reversed_state["magnetisation_positive"]
+            ),
+            interior_amplification=reversed_state["interior_amplification"],
+            field_antisymmetry_error=float(
+                np.max(np.abs(reversed_state["field"] + bound)) / np.max(np.abs(bound))
+            ),
         ),
     )
 
@@ -236,34 +243,19 @@ def group_solves(label, profile, diagnostics):
     outline, _ = measure.iron_outline()
     region, b_field, permeability, _ = measure.iron_problem(outline)
     points = measure.probe_points(diagnostics)
-    angles = measure.probe_angles(diagnostics)
-    rows = {}
-    for name, filaments in profile:
-        solution, row = measure.solve(
-            label,
-            region,
-            b_field,
-            permeability,
-            outline.fill,
-            outline.cross_field,
-            1e-8,
-            20,
-            filaments=filaments,
-        )
-        components = solution.bound_currents().field(points)
-        rows[name] = dict(
-            solve=dict(
-                converged=bool(solution.converged),
-                termination=solution.termination,
-                iterations=int(solution.iterations),
-                load_seconds=row["load_seconds"],
-                solve_seconds=row["solve_seconds"],
-                mu_range=row["mu_range"],
-            ),
-            components=components.tolist(),
-            projected=measure.project(components, angles).tolist(),
-        )
-        print(f"GROUP {label} {name} " + json.dumps(rows[name]["solve"]), flush=True)
+    rows = sign_audit.group_iron(
+        profile,
+        label,
+        region,
+        b_field,
+        permeability,
+        outline,
+        points,
+        diagnostics,
+        with_diagnostics=True,
+    )
+    for name, row in rows.items():
+        print(f"GROUP {label} {name} " + json.dumps(row["solve"]), flush=True)
     return rows
 
 
@@ -292,9 +284,10 @@ def main():
         cwd=str(Path.cwd().resolve()),
         command=" ".join([sys.executable, *sys.argv]),
         device=jax.devices()[0].device_kind,
+        sources=source_digests(),
         phase="reproduce",
     )
-    save(args.output / "receipt.json", record)
+    sign_audit.save(args.output / "receipt.json", record)
 
     if args.analytic_only:
         record["analytic"] = dict(
@@ -307,7 +300,7 @@ def main():
             )
         )
         record["phase"] = "complete"
-        save(args.output / "receipt.json", record)
+        sign_audit.save(args.output / "receipt.json", record)
         print("SPHERE " + json.dumps(record["analytic"]["sphere"]), flush=True)
         return
 
@@ -318,7 +311,7 @@ def main():
     record["probes"] = len(measured)
     record["time_s"] = float(diagnostics["time_s"])
     record["reproduce"] = {label: reproduce(label) for label in args.meshes}
-    save(args.output / "receipt.json", record)
+    sign_audit.save(args.output / "receipt.json", record)
 
     if not args.skip_analytic:
         record["analytic"] = dict(
@@ -330,12 +323,12 @@ def main():
                 args.sphere_basis,
             )
         )
-        save(args.output / "receipt.json", record)
+        sign_audit.save(args.output / "receipt.json", record)
 
     if not args.skip_groups:
         profile, names = group_profile()
         record["groups"] = dict(members=names, meshes={})
-        save(args.output / "receipt.json", record)
+        sign_audit.save(args.output / "receipt.json", record)
         for label in args.meshes:
             rows = group_solves(label, profile, diagnostics)
             air = np.asarray(record["reproduce"][label]["projected"]["air"])
@@ -347,11 +340,11 @@ def main():
                 coefficients=coefficients,
                 rows=rows,
             )
-            save(args.output / "receipt.json", record)
+            sign_audit.save(args.output / "receipt.json", record)
             print(f"GROUPS {label} " + json.dumps(coefficients), flush=True)
 
     record["phase"] = "complete"
-    save(args.output / "receipt.json", record)
+    sign_audit.save(args.output / "receipt.json", record)
     print(
         "SUMMARY " + json.dumps(record["reproduce"][args.meshes[0]]["iron_size"]),
         flush=True,

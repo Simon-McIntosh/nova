@@ -202,49 +202,84 @@ def dipole_exact(points, moment):
     )
 
 
-def sphere_control(mu=1000.0):
-    """Score the paramagnetic direction and the bound-current kernel sign."""
+def sphere_state(
+    probes,
+    mu=1000.0,
+    cells=SPHERE_CELL_M,
+    tolerance=1e-10,
+    iterations=30,
+    basis="linear",
+    drive=1.0,
+):
+    """Solve the analytic sphere and return its interior check and probe field.
+
+    One solve serves every analytic arm in the audit: the driver's projective
+    control and this module's own control differ in the probe set, the basis
+    and how the exterior field is scored, not in what is solved.
+    """
+    probes = np.asarray(probes, dtype=np.float64)
+
+    def applied(points):
+        return drive * uniform(points)
+
     result = iron.solve_magnetisation(
         sphere_region(),
-        uniform,
+        applied,
         [0.0, 10.0],
         [mu, mu],
-        cell_size=SPHERE_CELL_M,
-        basis="linear",
-        tolerance=1e-10,
-        max_iterations=30,
+        cell_size=cells,
+        basis=basis,
+        tolerance=tolerance,
+        max_iterations=iterations,
     )
     if not result.converged:
         raise SystemExit(f"the sphere control did not converge: {result.termination}")
     centroids = np.asarray(result._mesh.centroids)
     inside = np.linalg.norm(centroids, axis=1) < 0.3
-    total = uniform(centroids) + result.field(centroids)
-    expected = 3 * mu / (mu + 2) * SPHERE_FIELD_T
+    total = applied(centroids) + result.field(centroids)
+    expected = 3 * mu / (mu + 2) * SPHERE_FIELD_T * drive
     magnetisation = np.asarray(result.iron_magnetisation)[inside]
-    probes = np.array([[0.0, 1.0], [0.0, -1.0], [1.0, 0.0], [2.0, 0.0], [0.0, 2.0]])
-    field = result.bound_currents().field(probes)
     moment = 4 * np.pi * SPHERE_RADIUS_M**3 / 3 * float(np.mean(magnetisation[:, 1]))
-    exact = dipole_exact(probes, moment)
-    exterior = np.array([True, True, True, True, True])
     return dict(
-        mu=mu,
+        mu=float(mu),
+        drive=float(drive),
+        basis=basis,
         converged=bool(result.converged),
+        termination=str(result.termination),
+        iterations=int(result.iterations),
         cells=int(result.cell_count),
         interior_amplification=float(np.mean(total[inside, 1]) / SPHERE_FIELD_T),
-        interior_exact_amplification=float(3 * mu / (mu + 2)),
+        interior_exact_amplification=float(3 * mu / (mu + 2) * drive),
         interior_relative_error=float(
             np.max(np.abs(total[inside, 1] / expected - 1)),
         ),
-        interior_magnetisation_positive=bool(np.all(magnetisation[:, 1] > 0)),
-        interior_magnetisation_mean=float(np.mean(magnetisation[:, 1])),
-        dipole_ratio=float(
-            np.mean(
-                field[exterior, 1] / exact[exterior, 1],
-            )
-        ),
-        dipole_relative_error=float(
-            np.max(np.abs(field[exterior] / exact[exterior] - 1)),
-        ),
+        magnetisation_positive=bool(np.all(magnetisation[:, 1] * drive > 0)),
+        magnetisation_mean=float(np.mean(magnetisation[:, 1])),
+        dipole_moment_A_m2=float(moment),
+        field=np.asarray(result.field(probes)),
+        exact=dipole_exact(probes, moment),
+    )
+
+
+SPHERE_PROBES = np.array([[0.0, 1.0], [0.0, -1.0], [1.0, 0.0], [2.0, 0.0], [0.0, 2.0]])
+
+
+def sphere_control(mu=1000.0):
+    """Score the paramagnetic direction and the bound-current kernel sign."""
+    state = sphere_state(SPHERE_PROBES, mu=mu)
+    field = state["field"]
+    exact = state["exact"]
+    return dict(
+        mu=state["mu"],
+        converged=state["converged"],
+        cells=state["cells"],
+        interior_amplification=state["interior_amplification"],
+        interior_exact_amplification=state["interior_exact_amplification"],
+        interior_relative_error=state["interior_relative_error"],
+        interior_magnetisation_positive=state["magnetisation_positive"],
+        interior_magnetisation_mean=state["magnetisation_mean"],
+        dipole_ratio=float(np.mean(field[:, 1] / exact[:, 1])),
+        dipole_relative_error=float(np.max(np.abs(field / exact - 1))),
     )
 
 
@@ -279,21 +314,26 @@ def solve_or_load(mesh, output, outline, region, b_field, permeability):
     return solution, row
 
 
-def group_currents(filaments, census):
-    """Return ``[(name, filaments)]`` with only one coil group energised."""
-    currents = filaments[3]
-    names = [str(coil["name"]) for coil in census]
+def group_selector(names):
+    """Partition the census names into the solenoid, divertor and other-PF groups."""
     divertor = [name for name in names if name.lower().startswith("divertor")]
     # The census carries mixed case, so every exclusion is compared lowercased:
     # a set holding original-case names never matches a lowercased lookup, and
     # the divertor coils then fall into the other-PF group as well, which makes
     # that group the union of two drives rather than the rest of the PF set.
     excluded = {"a", *(name.lower() for name in divertor)}
-    selector = dict(
+    return dict(
         solenoid=[name for name in names if name.lower() == "a"],
         divertor=divertor,
         other=[name for name in names if name.lower() not in excluded],
     )
+
+
+def group_currents(filaments, census):
+    """Return ``[(name, filaments)]`` with only one coil group energised."""
+    currents = filaments[3]
+    names = [str(coil["name"]) for coil in census]
+    selector = group_selector(names)
     rows = []
     for label, members in selector.items():
         subset = {name: (currents[name] if name in members else 0.0) for name in names}
@@ -302,12 +342,20 @@ def group_currents(filaments, census):
 
 
 def group_iron(
-    profile, mesh, region, b_field, permeability, outline, points, diagnostics
+    profile,
+    mesh,
+    region,
+    b_field,
+    permeability,
+    outline,
+    points,
+    diagnostics,
+    with_diagnostics=False,
 ):
     """Solve the iron for each energised group and project its field."""
     rows = {}
     for label, filaments in profile:
-        iron_solution = measure.solve(
+        iron_solution, row = measure.solve(
             mesh,
             region,
             b_field,
@@ -317,10 +365,23 @@ def group_iron(
             1e-8,
             20,
             filaments=filaments,
-        )[0]
-        rows[label] = measure.project(
-            iron_solution.bound_currents().field(points),
-            measure.probe_angles(diagnostics),
+        )
+        components = iron_solution.bound_currents().field(points)
+        projected = measure.project(components, measure.probe_angles(diagnostics))
+        if not with_diagnostics:
+            rows[label] = projected
+            continue
+        rows[label] = dict(
+            projected=projected.tolist(),
+            components=components.tolist(),
+            solve=dict(
+                converged=bool(iron_solution.converged),
+                termination=str(iron_solution.termination),
+                iterations=int(iron_solution.iterations),
+                load_seconds=row["load_seconds"],
+                solve_seconds=row["solve_seconds"],
+                mu_range=row["mu_range"],
+            ),
         )
     return rows
 

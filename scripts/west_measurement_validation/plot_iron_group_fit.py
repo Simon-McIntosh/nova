@@ -15,7 +15,6 @@ its own panel and scale.
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 import matplotlib
@@ -23,10 +22,17 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-STYLE = Path.home() / ".config" / "matplotlib" / "stylelib" / "data-ink.mplstyle"
-SUBJECT = "#2e8b57"
-SECOND = "#929292"
-REFERENCE = "#6e6e6e"
+from scripts.west_measurement_validation.plot_iron_sign_fit import (  # noqa: E402
+    AIR,
+    FITTED,
+    LIMIT,
+    read_receipt,
+    style,
+)
+
+SUBJECT = FITTED
+SECOND = AIR
+REFERENCE = LIMIT
 LABEL = {
     "solenoid": "central\nsolenoid",
     "other": "other PF",
@@ -35,26 +41,10 @@ LABEL = {
 
 
 def load(path):
-    with path.open() as stream:
-        record = json.load(stream)
+    record = read_receipt(path)
     if record.get("phase") != "complete":
         raise SystemExit(f"{path} is not complete")
     return record
-
-
-def style():
-    plt.style.use(str(STYLE))
-    plt.rcParams.update(
-        {
-            "font.size": 14,
-            "axes.linewidth": 1.2,
-            "axes.labelsize": 16,
-            "xtick.labelsize": 14,
-            "ytick.labelsize": 14,
-            "legend.fontsize": 14,
-            "figure.figsize": (14, 7.2),
-        }
-    )
 
 
 def draw(axis, record, group, position):

@@ -33,10 +33,13 @@ FITTED = "#2e8b57"
 LIMIT = "#6e6e6e"
 
 
-def load(root, mesh):
-    path = Path(root) / mesh / "receipt.json"
-    with path.open() as stream:
+def read_receipt(path):
+    with Path(path).open() as stream:
         return json.load(stream)
+
+
+def load(root, mesh):
+    return read_receipt(Path(root) / mesh / "receipt.json")
 
 
 def style():
@@ -44,6 +47,7 @@ def style():
     plt.rcParams.update(
         {
             "font.size": 14,
+            "axes.linewidth": 1.2,
             "axes.labelsize": 16,
             "xtick.labelsize": 14,
             "ytick.labelsize": 14,

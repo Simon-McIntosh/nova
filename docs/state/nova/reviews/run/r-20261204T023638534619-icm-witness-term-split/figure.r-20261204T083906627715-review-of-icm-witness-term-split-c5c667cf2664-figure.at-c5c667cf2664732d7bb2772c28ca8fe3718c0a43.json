@@ -1,0 +1,48 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-04T08:39:32Z",
+  "figures_reviewed": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T083906627715-review-of-icm-witness-term-split-c5c667cf2664-figure/image-0.png",
+    "docs/figures/iron-core-magnetisation/icm-witness-term-split/excess-by-class.svg"
+  ],
+  "findings": [
+    {
+      "disposition": "exempted",
+      "disposition_note": "Read-only review: no figure or caption may be changed here. The caption already states what the two mark styles mean, so the defect does not hold the node; recorded for a later redraw.",
+      "file": "scripts/iron_operator_bound/plot_term_split.py",
+      "id": "fe92c152f87",
+      "line": 103,
+      "severity": "non-blocking",
+      "summary": "The control/arm distinction is encoded only as marker style (hollow grey for the published reading and patch control, filled green for the four class arms) and no legend or in-figure key names either group. The caption decodes it (evidence fragment lines 233-236), and every row carries its own label and printed value, so the figure is readable; the cost is that the same green marks also record the far arm, whose value is identical to the controls, so a reader who meets the image without the caption can read green as 'in error', not as 'arm measured'. A one-line key, or a legend with two entries, would carry the provenance the colour currently implies."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_note": "Read-only review: captions are not edited here. The rendered figure and the printed values are correct; only the caption's pointer is ambiguous.",
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-witness-term-split.html",
+      "id": "fe1bd5aa9f6",
+      "line": 240,
+      "severity": "non-blocking",
+      "summary": "The caption says the far arm 'lands on the control's reading' and that 'its mark is the green one beside the control's label', but the rendered PNG draws the far arm on its own row labelled 'far replaced', directly below the control's row, not beside the patch control's label. A reader who follows the caption looks on the control row for a green mark and finds a hollow grey one there; the green mark at 8.96 is one row lower. The value is correct and visible, so the figure still reads, but the pointing text misdirectly guides the eye."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261204T083906627715-review-of-icm-witness-term-split-c5c667cf2664-figure",
+  "reviewed_base_sha": "e3a271ddf065c2c32385f6276d9a84591e1eec8b",
+  "reviewed_head_sha": "c5c667cf2664732d7bb2772c28ca8fe3718c0a43",
+  "reviewed_run_id": "r-20261204T023638534619-icm-witness-term-split",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Text clears its background: the row labels and the control value labels are near-black on white; the green subject labels and markers (#2e8b57, plot_term_split.py:39) measure about 4.3:1 against white; the hollow control marker strokes (#929292) measure about 3.0:1, the level the repository style sanctions for a reference series, and each hollow marker has its value printed in near-black beside it so the number never rests on grey.",
+    "data_ink": "Data carry the figure: six markers and six thin rules running from the bound are the only ink over a white field. Each rule is the measured distance from the bound, so it is the datum, not decoration; the dotted vertical is the bound itself. Nothing competes with the marks.",
+    "decoration": "No decoration: no gridlines, background fill, gradient, shading, frame or drop shadow. The left spine is hidden and the y ticks are removed, leaving only the bottom axis, its ticks and the dotted bound, all of which carry scale or reference.",
+    "label_collision": "No collision and nothing clipped: the six value labels sit 14 pt to the right of their markers with no overlap, the longest row label ends at x 357 against the bound line at x 417-418, leaving a 60 px gap, and the rightmost ink is the '10.20' label ending at x 1351 inside the 1400 px canvas.",
+    "legibility": "Legible at a glance: six rows named by left-aligned labels ('published span rule', 'patch control', 'self-cell replaced', 'adjacent replaced', 'regular-near replaced', 'far replaced'), each carrying a marker joined to the dotted bound at 0.0, with the value printed to two decimals beside every marker (8.96, 8.96, 9.61, 10.20, 8.99, 8.96). Rendered canvas 1400x720 px with content inside x 151-1351, y 51-682, so no label runs to an edge. The four class arms are visibly to the right of the bound and the two controls sit together, which is the comparison the caption draws (image-0.png).",
+    "table_form": "Not a table: the content is each reading's signed distance from a shared bound at 0.0, and a lollipop plot shows that relation as position in a way a column of six numbers would not. The values are also printed, so no numeric information is withheld by the picture."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T08:45:14.415733+00:00",
+  "total": null
+}

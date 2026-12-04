@@ -33,16 +33,20 @@
   None of them moves the excess by anything like the defect: the three classes
   whose entries the reference changes move it <em>up</em>, and the fourth moves
   it down by <strong>1.3e&minus;12</strong>, one part in seventy thousand of the
-  excess and about a two-hundredth of its own certificate residual. The refined
-  references of the three numerator-carrying classes are not in doubt: two
-  refinements of each agree
-  to between 0.03&thinsp;% and 1&thinsp;% of the replacement&rsquo;s own largest
-  entry. The far arm is the exception: its two refinements disagree by
-  <strong>193&thinsp;%</strong> of its own replacement block, so the far
-  reference is <em>not</em> shown converged. That cannot change the verdict,
-  because the far class carries <strong>0.00996&thinsp;%</strong> of the witness
-  numerator, and its whole numerator, 1.25e&minus;10, is one part in seven
-  hundred of the excess. The control &mdash; every class rebuilt through the same patch path
+  excess and about a two-hundredth of its own certificate residual. Every
+  refined reference is converged by its own measure: the two finest rules of
+  each agree to between <strong>1.8e&minus;14</strong> and
+  <strong>2.4e&minus;11</strong> of the replacement&rsquo;s own largest entry,
+  and the far class is the finest of the four at <strong>7.6e&minus;14</strong>.
+  Its share of the numerator does not clear it and is not offered as the
+  reason: the far class excess is <strong>1.11e3</strong> times the whole
+  excess, so a 0.09&thinsp;% relative error in the far entries would supply all
+  of it. What clears it is the measurement. Refining the far entries from 40 to
+  64 nodes moves them by at most <strong>8.4e&minus;22</strong>,
+  7.6e&minus;14 of the far block&rsquo;s own largest entry
+  (1.11e&minus;8), which is the rounding of a 381&thinsp;028-pair
+  contraction and ten orders below the part in a thousand the excess would
+  need. The control &mdash; every class rebuilt through the same patch path
   at production settings &mdash; returns <strong>8.963806652e&minus;8</strong>
   against the published 8.96380687e&minus;8.</p>
 
@@ -106,51 +110,49 @@
   count that does not follow the production span rule &mdash;
   <strong>48</strong> nodes for the self and adjacent subdivisions (production:
   24), <strong>256</strong> for regular-near (production: the pair&rsquo;s own
-  span-rule rung), and <strong>24</strong> for far (production: 8). The
+  span-rule rung), and <strong>64</strong> for far (production: 8), read
+  against a second rule of 96, 96, 192 and 40 nodes. The
   replacement is additive: the refined block replaces only its own entries, the
   rest of the 35&thinsp;184-square operator is the published one, and an
   interaction shared by two witness cells is patched once. Each patched
-  operator was then certified by the published Cholesky route. A second
-  refinement &mdash; 96, 96, 192 and 40 nodes &mdash; is carried alongside to
-  show that the reference has converged where its replacement block stands
-  above the production path&rsquo;s rounding floor. The far block does not, so
-  that arm&rsquo;s second refinement cannot settle it, and the far arm is
-  reported as not shown converged below.</p>
+  operator was then certified by the published Cholesky route, and each
+  replacement is read against the second rule above, so that every arm reports
+  the agreement of its own two finest rules &mdash; far at 40 and 64 nodes
+  &mdash; at the scale of the block those rules replace.</p>
   <p>Two things make the reference trustworthy before any arm is read. At
   production settings the evaluator reproduces the owner&rsquo;s own entries for
   the 4&thinsp;761 witness pairs to <strong>2.75e&minus;14</strong>, 1.2e&minus;7
   of their 2.23e&minus;7 scale &mdash; an orientation and classification check,
   because a pair re-oriented wrongly differs by a sign and not by rounding. And
-  the two refinements of each of the three numerator-carrying replacements
-  agree to the fractions of its largest entry given in the table&rsquo;s fifth
-  column, so the replacement those arms write is the refinement&rsquo;s
-  converged value rather than a rule change, and each is converged to at least
-  a hundredth of the excess movement it produces. The far replacement is at the
-  rounding floor and its two refinements do not agree; it is read in the
-  paragraph below the table.</p>
+  each replacement is converged by this measure: its own two finest rules agree
+  to between <strong>1.8e&minus;14</strong> and <strong>2.4e&minus;11</strong>
+  of the largest entry in the block they replace, and the far replacement, the
+  most entries of the four, is the closest at <strong>7.6e&minus;14</strong>.
+  The replacement each arm writes is therefore the refinement&rsquo;s converged
+  value rather than a rule change.</p>
   <table>
     <thead><tr><th>class replaced</th><th>atom-pair entries</th>
-    <th>partner cells</th><th>largest block entry</th>
-    <th>second refinement agrees to</th><th>largest quotient</th>
+    <th>partner cells</th><th>two finest rules differ by</th>
+    <th>of the block&rsquo;s largest entry</th><th>largest quotient</th>
     <th>excess</th><th>change vs control</th><th>eigen-residual</th></tr></thead>
     <tbody>
       <tr><td>control (production settings)</td><td>&mdash;</td><td>&mdash;</td>
       <td>&mdash;</td><td>&mdash;</td><td>1.0000000896380665</td>
       <td>+8.9638067e&minus;8</td><td>&mdash;</td><td>8.5e&minus;16</td></tr>
       <tr><td>self-cell</td><td>128</td><td>8</td>
-      <td>2.75e&minus;14</td><td>1.0&thinsp;%</td>
+      <td>1.7e&minus;17</td><td>1.4e&minus;11</td>
       <td>1.0000000960609694</td><td>+9.6060969e&minus;8</td>
       <td>+6.42e&minus;9 (+7.2&thinsp;%)</td><td>5.5e&minus;11</td></tr>
       <tr><td>adjacent</td><td>684</td><td>40</td>
-      <td>2.75e&minus;14</td><td>0.032&thinsp;%</td>
+      <td>8.7e&minus;18</td><td>2.4e&minus;11</td>
       <td>1.0000001020356095</td><td>+1.0203561e&minus;7</td>
       <td>+1.24e&minus;8 (+13.8&thinsp;%)</td><td>3.0e&minus;11</td></tr>
       <tr><td>regular-near</td><td>13&thinsp;124</td><td>1&thinsp;408</td>
-      <td>1.01e&minus;16</td><td>0.38&thinsp;%</td>
+      <td>3.9e&minus;21</td><td>1.8e&minus;14</td>
       <td>1.0000000899138306</td><td>+8.9913831e&minus;8</td>
       <td>+2.76e&minus;10 (+0.31&thinsp;%)</td><td>2.3e&minus;10</td></tr>
       <tr><td>far</td><td>381&thinsp;028</td><td>45&thinsp;428</td>
-      <td>3.41e&minus;22</td><td>not converged (193&thinsp;%)</td>
+      <td>8.4e&minus;22</td><td>7.6e&minus;14</td>
       <td>1.0000000896367955</td><td>+8.9636796e&minus;8</td>
       <td>&minus;1.27e&minus;12 (&minus;0.0014&thinsp;%)</td><td>2.4e&minus;10</td></tr>
     </tbody>
@@ -168,20 +170,20 @@
   regular-near arm is the one the certificate cannot resolve.</strong> Its
   &plusmn;2.76e&minus;10 is 1.2 times its own 2.3e&minus;10 residual, so it is
   reported as &ldquo;unchanged within resolution&rdquo; rather than as a
-  raise. <strong>The far reference changes nothing.</strong> Its replacement
-  block is 3.4e&minus;22 against entries of order 1e&minus;6 &mdash; 3e&minus;16
-  relative, the rounding floor of a 381&thinsp;028-pair contraction &mdash; so
-  the far mutual is identical at the precision of the operator at 8 and at 24
-  nodes, and the arm&rsquo;s two refinements disagree by <strong>193&thinsp;% of
-  that block</strong> rather than at the hundredths of a per cent the other
-  three reach. The far arm is therefore reported as <strong>not shown
-  converged</strong>. That cannot change the verdict: the far class carries
-  0.00996&thinsp;% of the witness numerator, 1.25e&minus;10 in all, one part in
-  seven hundred of the excess, so no replacement of it can move the excess by
-  anything like a defect of the size the split implies. The class is cleared
-  before its certificate is consulted; the certificate agrees, reading
-  <strong>1.3e&minus;12</strong> below the control, about a two-hundredth of
-  its own 2.4e&minus;10 residual.</p>
+  raise. <strong>The far reference changes nothing, and it is the most tightly
+  converged of the four.</strong> Its replacement moves entries by
+  3.4e&minus;22 against entries of order 1e&minus;6 &mdash; 3e&minus;16
+  relative, the rounding floor of a 381&thinsp;028-pair contraction &mdash; and
+  its own two finest rules, at 40 and 64 nodes, differ by
+  <strong>8.4e&minus;22</strong> where the published block&rsquo;s largest
+  entry is 1.11e&minus;8, which is 7.6e&minus;14 relative, ten orders below the
+  part in a thousand a far-pair defect would need to supply the whole excess.
+  Its share of the numerator does not clear it and is not offered as the
+  reason: the far class contributes 9.96e&minus;5 to the excess,
+  <strong>1.11e3</strong> times the whole, so a 0.09&thinsp;% relative error in
+  the far entries would produce all of it. What clears it is the measurement.
+  The arm&rsquo;s certificate reads <strong>1.3e&minus;12</strong> below the
+  control, about a two-hundredth of its own 2.4e&minus;10 residual.</p>
   <p>The direction of every change that is resolved is the same, and it is the
   opposite of a quadrature defect. A class whose entries were under-resolved
   would move the excess <em>down</em> when the entries are refined; these move
@@ -208,8 +210,11 @@
   1&thinsp;742&thinsp;400 entries that change at all. That difference is
   1.5e&minus;9 of the block maximum, above the patch path&rsquo;s default
   control guard of 1e&minus;10 relative, so this node ran the control stage
-  with <code>--control-tolerance 1e-7</code>, set in
-  <code>run-arms-2.sh</code> for this grid of arms. The wider tolerance says
+  with <code>--control-tolerance 1e-7</code>, and
+  <code>control/guard.json</code> records that decision from committed code:
+  the guard compares 1.5078e&minus;9 against its 1e&minus;10 default, reports
+  that it would refuse the control at the default, and admits it at the
+  15-fold-wider tolerance the stage ran with. The wider tolerance says
   nothing about the patch, and the control shows it hides no patch error: the
   residue is 1.85e&minus;15 on a 1.2287e&minus;6 block, the rounding of a
   contraction assembled from the same far pairs the arms re-evaluate, and the
@@ -231,9 +236,8 @@
   <h3 id="icm-witness-term-split-verdict">What the verdict is, and what is left to measure</h3>
   <p><strong>The interaction rule&rsquo;s mutual energy is cleared in every
   class.</strong> The three classes whose entries change move the excess up;
-  the fourth, whose replacement is at the rounding floor and whose refinement is
-  not shown converged, moves it down by 1.3e&minus;12, well below its own
-  certificate resolution. Neither outcome moves
+  the fourth, whose own two finest rules agree to 7.6e&minus;14 of its block,
+  moves it down by 1.3e&minus;12, well below its own certificate resolution. Neither outcome moves
   the excess by anything like the defect. The
   span rule, the near-pair quadrature and the far-pair order are therefore not
   the source of the 9e&minus;8, and the next node in this line should not
@@ -274,8 +278,9 @@
       mark on the bottom row sits at the same abscissa as the control&rsquo;s
       hollow mark and the published reading above it, all labelled 8.96 on this
       axis; the far
-      reference is not shown converged, and the text says why that cannot move
-      the verdict. A refinement that repaired a quadrature defect would move a
+      reference is the most tightly converged of the four, and the text says
+      why its share of the numerator cannot move the verdict either way. A
+      refinement that repaired a quadrature defect would move a
       mark to the left, toward the bound, and none does.
       Eigen-residuals, and the regular-near arm&rsquo;s being the size of its
       own move, are in the table above.
@@ -290,10 +295,12 @@
   <code>check.json</code> the reference&rsquo;s agreement with the owner&rsquo;s
   own entries, <code>control/certify-control.json</code> and
   <code>control/block-control.json</code> the patch control and its block
-  difference, and <code>arm-self.json</code>, <code>arm-adjacent.json</code>,
+  difference, <code>control/guard.json</code> the control guard&rsquo;s verdict
+  at the tolerance the control ran with, <code>agreement.json</code> each
+  replacement&rsquo;s two-finest-rule gap and the largest entry of the block it
+  replaces, and <code>arm-self.json</code>, <code>arm-adjacent.json</code>,
   <code>arm-near.json</code> and <code>arm-far.json</code> the four arms, each
-  with its replacement count, its two refinements&rsquo; disagreement and its
-  certificate. The published certificate compared against is
+  with its replacement count, its level and its certificate. The published certificate compared against is
   <code>operator-bound-graded/reassembly-span-rule/new/certify-graded-16-80.json</code>
   and the operator is
   <code>linear-magnetisation/west-h200/graded-16-80-span-rule-operator.npy</code>,

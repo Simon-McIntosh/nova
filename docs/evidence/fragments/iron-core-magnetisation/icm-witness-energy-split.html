@@ -37,8 +37,13 @@
   <strong>0.9999999960363705</strong>, which holds the bound by
   <strong>3.96e&minus;9</strong>; refining the affine-boundary quadrature from
   12 to 24 nodes moves it up by <strong>8.86e&minus;10</strong>, so the
-  delivered boundary rule under-integrates the cross energy. The
-  volume-potential arms are still running and are recorded below.</p>
+  delivered boundary rule under-integrates the cross energy. Refining the
+  volume potential&rsquo;s distant-pair section rule from 6 to 24 moves it the
+  other way, to <strong>0.9999999960028979</strong>
+  (<strong>&minus;4.00e&minus;9</strong>), so the volume departure alone
+  <strong>does not break the bound</strong>: every arm holds it, and none
+  approaches the <strong>+8.96e&minus;8</strong> the graded operator
+  carries.</p>
 
   <h3 id="icm-witness-energy-split-split">The split: the metric is exact, the energy is not</h3>
   <p>The bound is <strong>0 &le; x<sup>T</sup>QGx &le;
@@ -176,7 +181,7 @@
     <tbody>
       <tr><td>delivered</td><td><strong>0.9999999960363705</strong></td><td><strong>&minus;3.9636295e&minus;9</strong></td></tr>
       <tr><td>affine boundary at 24</td><td>0.9999999969219472</td><td>&minus;3.0780528e&minus;9</td></tr>
-      <tr><td>volume potential at 24 (dispatched, running)</td><td>&mdash;</td><td>&mdash;</td></tr>
+      <tr><td>volume potential at 24 (distant pairs 6 &rarr; 24)</td><td>0.9999999960028979</td><td>&minus;3.9971021e&minus;9</td></tr>
     </tbody>
   </table>
   <p>The delivered quadrature holds the bound on the shell by
@@ -186,10 +191,18 @@
   fifth of the shell&rsquo;s margin, and the move is toward the bound: on this
   mesh the delivered boundary rule makes the cross energy too small, the
   opposite sign to the published excess. That is consistent with the class
-  split, which cleared the edge mutual, and it leaves the volume potential as
-  the term whose rule is not converged by its own owner&rsquo;s account. The
-  arm that refines it is running and is not reported here; the two measured
-  arms are the ones the committed receipt carries.</p>
+  split, which cleared the edge mutual. The volume potential is the term whose
+  rule is not converged by its own owner&rsquo;s account, and refining its
+  distant-pair section rule from six to twenty-four nodes moves the quotient
+  the other way again, to <strong>0.9999999960028979</strong>
+  (<strong>&minus;4.00e&minus;9</strong>): the delivered rule slightly
+  over-integrates that term on this mesh, and the refined arm sits
+  <strong>3.3e&minus;9</strong> further below the bound than the delivered one.
+  So on an exactly assembled mesh the departure <strong>does not break the
+  the bound, and none of the three arms approaches the
+  <strong>+8.96e&minus;8</strong> the graded operator carries. Whatever carries
+  that excess is not reproduced by a mesh this size; the departure is real and
+  named, and it is not sufficient.</p>
 
   <figure>
     <img
@@ -240,11 +253,13 @@
   two probe pairs, and the receipt measures <strong>50.1&nbsp;s</strong> of work
   after the load. The shell arms ran the same way, one job carrying every arm;
   each arm recompiles the polygon-current kernel at its own quadrature shape, so
-  the first two arms together take <strong>2&thinsp;708.5&nbsp;s</strong> in
-  the committed receipt, and the receipt is rewritten after every arm so an
-  expiry loses one arm rather than the run. The volume-potential arms at two
-  rules are still running when this record is written; the fragment reports the
-  two arms the receipt carries and says so where the rest belongs.</p>
+  the delivered and affine-boundary arms together take
+  <strong>2&thinsp;708.5&nbsp;s</strong> and the delivered, affine-boundary and
+  volume-potential arms together take <strong>8&thinsp;260.5&nbsp;s</strong> in
+  the committed receipt, which is rewritten after every arm so an expiry loses
+  one arm rather than the run. A combined arm that refines the boundary and the
+  volume rule at once is still running; the three arms the receipt carries are
+  the ones this record reports.</p>
 </main>
 </body>
 </html>

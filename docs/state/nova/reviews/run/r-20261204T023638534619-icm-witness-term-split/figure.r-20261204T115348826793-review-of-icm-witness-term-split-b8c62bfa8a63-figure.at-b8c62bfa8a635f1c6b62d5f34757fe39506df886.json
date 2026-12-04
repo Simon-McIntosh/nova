@@ -1,0 +1,55 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-04T12:07:03.855Z",
+  "dispatched_at": "2026-12-04T11:56:16Z",
+  "figures_reviewed": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T115348826793-review-of-icm-witness-term-split-b8c62bfa8a63-figure/image-0.png"
+  ],
+  "findings": [
+    {
+      "disposition": "exempted",
+      "disposition_note": "Read-only review: no figure, script or caption may be changed here. Two decimals across a 8.96-10.20 axis is a deliberate legibility choice for the arms that move, and the exact far-arm reading is in the caption; recorded for a later redraw if finer resolution is wanted.",
+      "file": "scripts/iron_operator_bound/plot_term_split.py",
+      "line": 125,
+      "severity": "non-blocking",
+      "summary": "The value label is formatted to two decimals, so the far arm's 8.9637e-8 and the control's 8.96e-8 both print '8.96' and the published reading above them prints '8.96' as well; three rows carry an identical number and the picture cannot show the 1.3e-12 difference the caption reports. A reader who takes the printed numbers alone would read the far arm as exactly reproducing the control rather than as 1.3e-12 below it. The caption states the exact figure, so the reader is not misled, but the image itself cannot resolve it."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_note": "Read-only review: no figure may be changed here. The axis title names the bound and the position of 0.0 on an excess-over-the-bound axis is unambiguous; recorded so a later redraw can label the rule directly.",
+      "file": "scripts/iron_operator_bound/plot_term_split.py",
+      "line": 101,
+      "severity": "non-blocking",
+      "summary": "The dotted vertical rule at 0.0 marks the demagnetisation bound, which is the anchor of the whole chart, but it carries no in-figure label or legend entry; the only thing that tells a reader what it is is the axis title 'excess over the demagnetisation bound'. A reader scanning the marks before the axis title has to infer the reference. The axis title makes it recoverable, so the figure still reads."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_note": "Read-only review: colours may not be changed here, and the shortfall is marginal against a readable label; recorded for the repository style owner.",
+      "file": "scripts/iron_operator_bound/plot_term_split.py",
+      "line": 40,
+      "severity": "non-blocking",
+      "summary": "The subject green (#2e8b57) used for the four class-arm value labels measures about 4.25:1 against white, a little under the 4.5:1 AA floor for normal-size text at the 14 pt the labels are set in. The labels are legible in the rendered PNG and the same datum is also carried by marker position, so nothing is unreadable; the shortfall is marginal and worth noting only if the figure is later restyled."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261204T115348826793-review-of-icm-witness-term-split-b8c62bfa8a63-figure",
+  "reviewed_base_commit": "e3a271ddf065c2c32385f6276d9a84591e1eec8b",
+  "reviewed_base_sha": "e3a271ddf065c2c32385f6276d9a84591e1eec8b",
+  "reviewed_head_commit": "b8c62bfa8a635f1c6b62d5f34757fe39506df886",
+  "reviewed_head_sha": "b8c62bfa8a635f1c6b62d5f34757fe39506df886",
+  "reviewed_run_id": "r-20261204T023638534619-icm-witness-term-split",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Text clears its background: row labels and the two control value labels are near-black on white; the green subject markers and their value labels (#2e8b57, plot_term_split.py:40) measure about 4.25:1 against white; the hollow control marker strokes (#929292) are about 3.0:1, the level the repository style sanctions for a reference series, and each hollow marker has its value printed in near-black beside it so no number rests on grey.",
+    "data_ink": "Data carry the figure: six markers and six thin rules running from the bound are the only ink on a white field. Each rule is the measured distance from the bound, so it is the datum and not decoration; the dotted vertical at 0 is the bound itself. Nothing competes with the marks and there is one shared legend rather than a per-panel key.",
+    "decoration": "No decoration: no gridlines, background fill, gradient, shading, frame or drop shadow. The left spine is hidden and the y ticks carry no tick marks, leaving only the bottom axis, its ticks and the dotted bound, each of which carries scale or reference.",
+    "label_collision": "No collision and nothing clipped: the six value labels sit 14 pt to the right of their markers with clear separation, rows are spaced about 70 px apart, the longest row label ends at x 357 against the bound rule at x 417-418 leaving a 60 px gap, and the rightmost ink, the '10.20' label, ends at x 1351 inside the 1400 px canvas.",
+    "legibility": "Legible at a glance: six rows named by left-aligned labels ('published span rule', 'patch control', 'self-cell replaced', 'adjacent replaced', 'regular-near replaced', 'far replaced'), each carrying a marker joined by a thin rule to the dotted bound at 0.0, with a value printed beside every marker (8.96, 8.96, 9.61, 10.20, 8.99, 8.96). The rendered canvas is 1400x720 px and all ink lies between x 151-1351 and y 55-693, so no text runs to an edge. A single two-entry legend under the axis decodes the hollow and filled marks, which the fragment's caption also describes.",
+    "table_form": "Not a table: the content is each reading's signed distance from a shared bound at 0.0, and a lollipop plot shows that relation as position in a way a column of six numbers would not. Every value is also printed, so the picture withholds no numeric information."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T12:09:11.019511+00:00",
+  "total": null
+}

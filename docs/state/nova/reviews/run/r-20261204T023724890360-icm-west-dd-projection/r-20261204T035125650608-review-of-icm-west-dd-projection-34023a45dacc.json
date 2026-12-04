@@ -1,0 +1,61 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "scripts/west_measurement_validation/measure.py:iron_predictions, measure.py:main, sign_audit.py:group_iron, residual_history.py:unit_response, input_audit.py:main, geometry_audit.py:coil_loading, field_attribution.py:columns, audit_tables.py:projection_arms, material_sensitivity.py:main, probe_figure.py:main, rescore_projection.py:projected, residual_scaling.py:convention",
+  "completed_at": "2026-12-04T04:02:39.725Z",
+  "dispatched_at": "2026-12-04T03:52:04Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-dd-projection.html",
+      "line": 169,
+      "severity": "non-blocking",
+      "text": "the margin '2.63 mT against 5.84 mT before' compares unlike arms: 5.84 mT is air vs the limb-corrected iron (14.905 - 9.065) while 2.63 mT is air vs the plain iron arm (20.017 - 17.390); the like-for-like limb margin under the dictionary sign is 2.56 mT, so the before/after sentence mixes the two iron arms even though no conclusion depends on it."
+    },
+    {
+      "file": "scripts/west_measurement_validation/test_projection.py",
+      "line": 45,
+      "severity": "non-blocking",
+      "text": "test_the_dictionary_defines_a_minus_sign_on_the_vertical_term asserts a substring of DD_FIELD_DOCUMENTATION, a constant defined in the same test file, so it never reaches measure.project and stays green whichever sign the implementation carries; it is a documentation echo counted in the 7-test file, not a guard."
+    },
+    {
+      "file": "scripts/west_measurement_validation/projection_figure.py",
+      "line": 55,
+      "severity": "non-blocking",
+      "text": "panel() repeats the identity-line plus grey-air plus green-open-air+iron scatter block already written in probe_figure.py:104-125 with the same colours, marker sizes and zorder; a shared drawing helper would keep the two probe figures from drifting apart."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read commit by commit: 28951486a corrects measure.project to the DD sign and rewrites iron_predictions plus nine call sites, db5df621e adds rescore_projection.py, residual_scaling.py, projection_figure.py, test_projection.py and the fragment, and 34023a45d adds the 80 mm rows.",
+    "done_when": "node.json:11 asserts the DD projection in one function pinned by a test and the three arms rescored at t=32.000663 s on both meshes with the conclusions named; evidence/focused-gate.log records 45 passed EXIT=0 and evidence/40mm/rescore.json carries the three arms, but the residual-history clause is only half-met: the full pre-pulse attribution and the quiet-time scores at 28.1175 s are blocked, and /home/ITER/tauleil/Public/imasdb/WEST/57410/0 is verified permission-denied.",
+    "goal": "node.json:12 states the goal as making the DD form B_R cos(theta) minus B_Z sin(theta) the single projection pinned by a committed test, rescoring the air/air+iron/air+c*iron arms on 40 and 80 mm, and rerunning the residual history; scripts/west_measurement_validation/measure.py:118-140 now carries that form and test_projection.py pins it.",
+    "manifest": "read; it reports the projection correction, the 40 mm and 80 mm re-scores, the coil-scaling rerun, 45 passed EXIT=0 on the gate, a negative control with 3 of 7 tests failing, and records the 3.42.0 archive blocker that ls confirms.",
+    "write_paths": "the manifest and dispatch declare scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-dd-projection.html and docs/figures/iron-core-magnetisation/icm-west-dd-projection; all 16 changed paths in git diff a58787f5d..34023a45d lie inside them, and no nova/ file is touched."
+  },
+  "justifications": {
+    "durability": "test_projection.py:54 refuses the plus sign (negative-control.log shows -7.0 against 7.0 and EXIT=1), so the core regression reddens; test_projection.py:45 is a tautology that guards nothing.",
+    "evidence": "evidence/40mm/rescore.json rebuild_control_max_abs_T reproduces the published receipt to 2.6e-14 T and its derangement null carries 200 draws, so the gate is an instrument check rather than a claim, though the receipt is not committed.",
+    "fit": "projection_figure.py:70-106 reuses nova.media.ink.trace_axes and the data-ink style, and the module names carry no plan label or version suffix.",
+    "goal_fidelity": "measure.py:118-140 makes project the one projection and iron_predictions at measure.py:258 calls it, so the core deliverable lands, but the quiet-time iron scores the brief asked for are not produced (fragment line 150 records them blocked).",
+    "reuse": "rescore_projection.py:217 reuses measure.score and residual_scaling.py:76 reuses residual_history.unit_response rather than forking them, but projection_figure.py:55 duplicates probe_figure.py:104-125's scatter block.",
+    "scope_discipline": "every one of the 16 paths in git diff a58787f5d..34023a45d is inside the three declared write paths and no nova/ product file changes."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: node.json:12 states the goal as making the DD form B_R cos(theta) minus B_Z sin(theta) the single projection pinned by a committed test, rescoring the air/air+iron/air+c*iron arms on 40 and 80 mm, and rerunning the residual history; scripts/west_measurement_validation/measure.py:118-140 now carries that form and test_projection.py pins it.\nVERDICT done_when: node.json:11 asserts the DD projection in one function pinned by a test and the three arms rescored at t=32.000663 s on both meshes with the conclusions named; evidence/focused-gate.log records 45 passed EXIT=0 and evidence/40mm/rescore.json carries the three arms, but the residual-history clause is only half-met: the full pre-pulse attribution and the quiet-time scores at 28.1175 s are blocked, and /home/ITER/tauleil/Public/imasdb/WEST/57410/0 is verified permission-denied.\nVERDICT write_paths: the manifest and dispatch declare scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-dd-projection.html and docs/figures/iron-core-magnetisation/icm-west-dd-projection; all 16 changed paths in git diff a58787f5d..34023a45d lie inside them, and no nova/ file is touched.\nVERDICT manifest: read; it reports the projection correction, the 40 mm and 80 mm re-scores, the coil-scaling rerun, 45 passed EXIT=0 on the gate, a negative control with 3 of 7 tests failing, and records the 3.42.0 archive blocker that ls confirms.\nVERDICT diff: read commit by commit: 28951486a corrects measure.project to the DD sign and rewrites iron_predictions plus nine call sites, db5df621e adds rescore_projection.py, residual_scaling.py, projection_figure.py, test_projection.py and the fragment, and 34023a45d adds the 80 mm rows.\nCALL_SITES: scripts/west_measurement_validation/measure.py:258 iron_predictions, scripts/west_measurement_validation/measure.py:488 main, scripts/west_measurement_validation/sign_audit.py:316 group_iron, scripts/west_measurement_validation/residual_history.py:95 unit_response, scripts/west_measurement_validation/input_audit.py:290 main, scripts/west_measurement_validation/geometry_audit.py:199 coil_loading, scripts/west_measurement_validation/field_attribution.py:77 columns, scripts/west_measurement_validation/audit_tables.py:89 projection_arms, scripts/west_measurement_validation/material_sensitivity.py:176 main, scripts/west_measurement_validation/probe_figure.py:85 main, scripts/west_measurement_validation/rescore_projection.py:126 projected, scripts/west_measurement_validation/residual_scaling.py:88 convention\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: measure.py:118-140 makes project the one projection and iron_predictions at measure.py:258 calls it, so the core deliverable lands, but the quiet-time iron scores the brief asked for are not produced (fragment line 150 records them blocked).\nSCORE evidence: 16\nJUSTIFICATION evidence: evidence/40mm/rescore.json rebuild_control_max_abs_T reproduces the published receipt to 2.6e-14 T and its derangement null carries 200 draws, so the gate is an instrument check rather than a claim, though the receipt is not committed.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every one of the 16 paths in git diff a58787f5d..34023a45d is inside the three declared write paths and no nova/ product file changes.\nSCORE durability: 18\nJUSTIFICATION durability: test_projection.py:54 refuses the plus sign (negative-control.log shows -7.0 against 7.0 and EXIT=1), so the core regression reddens; test_projection.py:45 is a tautology that guards nothing.\nSCORE fit: 18\nJUSTIFICATION fit: projection_figure.py:70-106 reuses nova.media.ink.trace_axes and the data-ink style, and the module names carry no plan label or version suffix.\nSCORE reuse: 16\nJUSTIFICATION reuse: rescore_projection.py:217 reuses measure.score and residual_scaling.py:76 reuses residual_history.unit_response rather than forking them, but projection_figure.py:55 duplicates probe_figure.py:104-125's scatter block.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-dd-projection.html:169 non-blocking: the margin '2.63 mT against 5.84 mT before' compares unlike arms: 5.84 mT is air vs the limb-corrected iron (14.905 - 9.065) while 2.63 mT is air vs the plain iron arm (20.017 - 17.390); the like-for-like limb margin under the dictionary sign is 2.56 mT, so the before/after sentence mixes the two iron arms even though no conclusion depends on it.\nFINDING scripts/west_measurement_validation/test_projection.py:45 non-blocking: test_the_dictionary_defines_a_minus_sign_on_the_vertical_term asserts a substring of DD_FIELD_DOCUMENTATION, a constant defined in the same test file, so it never reaches measure.project and stays green whichever sign the implementation carries; it is a documentation echo counted in the 7-test file, not a guard.\nFINDING scripts/west_measurement_validation/projection_figure.py:55 non-blocking: panel() repeats the identity-line plus grey-air plus green-open-air+iron scatter block already written in probe_figure.py:104-125 with the same colours, marker sizes and zorder; a shared drawing helper would keep the two probe figures from drifting apart.",
+  "review_run_id": "r-20261204T035125650608-review-of-icm-west-dd-projection-34023a45dacc",
+  "reviewed_base_sha": "a58787f5d526e9146c52fb113c89f50715d79cdd",
+  "reviewed_head_sha": "34023a45dacc7985b2b9779b39733cc6ca19cf27",
+  "reviewed_run_id": "r-20261204T023724890360-icm-west-dd-projection",
+  "rubric": "review",
+  "scores": {
+    "durability": 18,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 16,
+    "reuse": 16,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T04:20:04.834273+00:00",
+  "total": 104
+}

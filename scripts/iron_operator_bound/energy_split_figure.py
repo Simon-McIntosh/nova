@@ -191,7 +191,7 @@ def main():
             markerfacecolor="none",
             markeredgecolor=POPULATION,
             markeredgewidth=1.8,
-            label="one term refined",
+            label="refined quadrature",
         ),
     ]
     figure.legend(

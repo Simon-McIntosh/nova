@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="docs-project" content="nova">
+  <meta name="plan-slug" content="one-ids-seam">
+  <title>Flux-loop check reads its inputs from the entry | nova</title>
+</head>
+<body>
+  <main class="plan-doc">
+    <h2 id="one-ids-seam-s8-flux-loop-check-summary">§8 — the flux-loop check reads its description and solve inputs from the entry</h2>
+
+    <p>Node <code>one-ids-seam-s8-flux-loop-check</code> renames
+    <code>nova/imas/mast_flux_loop_adjudication.py</code> to
+    <code>nova/imas/flux_loop_adjudication.py</code> and takes every quantity it
+    previously read from the machine authoring registry or the machine solve-input
+    reader out of the served entry instead. <code>read_flux_loop_inputs</code>
+    returns a <code>FluxLoopInputs</code> carrying the two payloads the check
+    reads: the described toroidally-closed loops and each active and passive
+    component's winding-pack outline from the entry's own IDSs, the turns each
+    conductor states through the generic quantity reader, the ampere-turn drive
+    map built from those, the reconstruction's own loop table from its dedicated
+    magnetics occurrence, and the corrected solve inputs through the entry reader
+    the seam landed. The module imports neither the authoring registry nor
+    <code>mast_solve_inputs</code>; both are left to the member.</p>
+
+    <p>The outlines are rebuilt from the per-element polygons in the order the
+    authoring wrote them, so the cross-section the flux response weights is the
+    registry's own rather than an approximation of it. A description missing one
+    of the three IDSs it outlines is refused by name instead of raising a bare
+    key error.</p>
+
+    <p>Every optional quantity the entry does not carry is named in the returned
+    <code>absent</code> tuple rather than read as a zero: the two <code>p6</code>
+    coil columns the source cannot supply, the correction-candidate ladder, and
+    any sensor whose disposition, source channel identity or provenance record
+    the entry does not hold. A missing reconstruction occurrence is named
+    <code>reconstruction-loop-table</code> so a caller knows no measured position
+    is available.</p>
+
+    <dl>
+      <dt id="one-ids-seam-s8-flux-loop-check-parity">identity</dt>
+      <dd>On the shot-21978 entry, the reconstruction loop table is the archive's
+      46 positions in the archive's row order, the described loops are the
+      registry's 44 positions, and every ampere-turn weight equals the
+      description's within 1e-12 relative. The absent list is exactly
+      <code>{p6_lower, p6_upper, correction-candidate-settings}</code>.</dd>
+
+      <dt id="one-ids-seam-s8-flux-loop-check-stripped">stripped entry</dt>
+      <dd>With the disposition, acquisition-scale and provenance records left
+      unwritten, the reader completes and names each of them, plus the candidate
+      ladder, the two <code>p6</code> columns and the per-sensor gap the
+      disposition record no longer reaches.</dd>
+
+      <dt id="one-ids-seam-s8-flux-loop-check-control">negative control</dt>
+      <dd><code>p4_lower</code>'s stated turn count is raised by one in the written
+      entry; the reopened entry's feed-channel weight moves by exactly one turn,
+      so the equality above fails when the entry states a different count.</dd>
+
+      <dt id="one-ids-seam-s8-flux-loop-check-gate">gate</dt>
+      <dd>Both arms as one job on <code>rigel</code>, from archive trees of the
+      base revision and this node's head. Baseline: <code>92 passed</code>,
+      exit 0. After: <code>98 passed</code>, exit 0 (the six added tests are this
+      node's entry reader).</dd>
+
+      <dt id="one-ids-seam-s8-flux-loop-check-scope">remaining</dt>
+      <dd>The gain and archive corroboration routes still read shot waveforms and
+      responses through <code>mast_vacuum_cohort</code> and
+      <code>mast_vacuum_response</code>, which the census classes as machine
+      analysis that moves when its machine's authoring moves rather than to the
+      ingest member, so those imports stay.</dd>
+    </dl>
+  </main>
+</body>
+</html>

@@ -467,3 +467,168 @@ def test_the_control_arm_reproduces_the_published_rung_and_raising_it_moves_the_
     difference = probe.block_difference(raised, control)
     assert difference["max_abs"] > 0.0
     assert difference["entries_changed"] > 0
+
+
+def test_the_class_split_sums_to_the_whole_quadratic_form():
+    """The four class sums must rebuild ``w.T Q G w`` from the cell blocks.
+
+    The split reads ``Q G`` a row block at a time and then partitions the
+    resulting cell-pair matrix.  The reference weights the operator by the same
+    metric and takes the whole quadratic form in one product, so this fails if
+    either the row-block product or the class sum departs from it.
+    """
+    from scripts.iron_operator_bound import term_split
+
+    data = synthetic(seed=19)
+    witness = np.random.default_rng(5).normal(size=data["dimension"])
+    pairs = term_split.pair_quadratic(data, witness)
+    weighted = cellwise(CELLS, data["metric_blocks"], witness)
+    total = float(weighted @ data["action"](witness))
+    assert np.isclose(pairs.sum(), total, rtol=1e-13, atol=0.0)
+    klass = np.asarray(
+        [[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]], dtype=np.int8
+    )
+    split = term_split.class_excess(pairs, klass, witness, data)
+    assert np.isclose(sum(split["numerator"]), total, rtol=1e-13, atol=0.0)
+    assert np.isclose(
+        sum(split["excess"]), split["total_excess"], rtol=1e-12, atol=1e-18
+    )
+    for index in range(4):
+        assert np.isclose(
+            split["numerator"][index],
+            float(pairs[klass == index].sum()),
+            rtol=1e-14,
+            atol=0.0,
+        )
+    metric = float(witness @ data["metric_action"](witness))
+    assert np.isclose(split["metric_total"], metric, rtol=1e-15, atol=0.0)
+
+
+def test_the_recomputed_pair_blocks_reproduce_the_assembler():
+    """A pair re-integrated here must reproduce the owner's own entry.
+
+    The replacement arms add a *difference* to the published operator, so a
+    pair whose orientation or kind this module reads differently from
+    ``_linear_edge_mutual`` would move an entry the assembler never wrote.  The
+    reference is the owner's mutual on the same atoms.
+    """
+    from scripts.iron_operator_bound import term_split
+
+    atoms = np.asarray(
+        [
+            [[0.0, 0.0], [1.0, 0.0]],
+            [[1.0, 0.0], [2.0, 0.0]],
+            [[2.0, 0.0], [2.0, -1.0]],
+            [[2.0, -1.0], [5.0, -1.0]],
+            [[9.0, 4.0], [9.5, 4.0]],
+        ]
+    )
+    first = np.asarray([0, 0, 0, 1, 2, 2, 0])
+    second = np.asarray([1, 2, 3, 3, 3, 4, 4])
+    check = term_split.check_against_owner(atoms, first, second)
+    assert check["pairs"] == len(first)
+    assert check["relative"] < 1e-13, check
+
+
+def test_each_class_arm_patches_its_own_entries_and_no_others():
+    """A class arm must move exactly the witness rows for that class.
+
+    The operator is assembled here from the production mutual, and the arm is
+    compared with a full reassembly whose class entries come from the refined
+    mutual.  Three cells are placed to exercise every class at once: one shares
+    an edge with the witness, one faces it across a gap, and one is far away.
+    """
+    from nova.biot import magnetisation as iron
+    from scripts.iron_operator_bound import rung_probe
+    from scripts.iron_operator_bound import term_split
+
+    side = 0.9
+    gap = 0.1
+
+    def square(x):
+        return np.asarray([[x, 0.0], [x + side, 0.0], [x + side, side], [x, side]])
+
+    polygons = [square(0.0), square(side), square(2 * side + gap), square(20.0)]
+    count = len(polygons)
+    geometry = iron.linear_magnetisation_geometry(polygons)
+    atoms = np.asarray(geometry["atoms"], dtype=np.float64)
+    metric = term_split.instrument.gram_metric(np.asarray(geometry["gram"]))
+    edge = geometry["edge_coefficient"].tocsr()
+    index = np.arange(len(atoms))
+    first = np.repeat(index, len(index))
+    second = np.tile(index, len(index))
+
+    def mutual(level):
+        total = len(atoms)
+        blocks = term_split.evaluate(atoms, first, second, level)
+        matrix = np.zeros((2 * total, 2 * total))
+        for pair, (one, other) in enumerate(zip(first, second, strict=True)):
+            matrix[2 * one : 2 * one + 2, 2 * other : 2 * other + 2] = blocks[pair]
+        return matrix
+
+    def assemble(mutual_matrix):
+        energy = np.asarray(edge @ mutual_matrix @ edge.T).reshape(count, 6, count, 6)
+        inverse = np.linalg.inv(metric)
+        return np.einsum("cij,cjkl->cikl", inverse, energy).reshape(
+            6 * count, 6 * count
+        )
+
+    production = mutual(term_split.PRODUCTION)
+    refined = mutual(term_split.REFINE_LEVELS["refined"])
+    published = assemble(production)
+    klass = term_split.classify(geometry, count)
+    assert set(np.unique(klass)) == set(range(4))
+    # A membership check alone cannot distinguish an adjacent/near precedence
+    # inversion: both classes are present on this mesh, so every arm would
+    # still replace something.  The four cells are placed one per class, so the
+    # whole 4x4 matrix is known from their geometry and is asserted directly.
+    SELF, ADJACENT, NEAR, FAR = range(4)
+    expected_classes = np.asarray(
+        [
+            [SELF, ADJACENT, NEAR, FAR],
+            [ADJACENT, SELF, NEAR, FAR],
+            [NEAR, NEAR, SELF, FAR],
+            [FAR, FAR, FAR, SELF],
+        ]
+    )
+    assert np.array_equal(klass, expected_classes), klass
+    # Cells 0 and 1 share an edge and also hold a near-qualified atom pair,
+    # so their label is the precedence rule itself: this fails if ``near`` is
+    # applied after ``adjacent``, whichever of the two wins the other pairs.
+    near_pairs = term_split.near_cell_pairs(geometry, count)
+    assert near_pairs[0, 1] and near_pairs[1, 0]
+    assert klass[0, 1] == ADJACENT and klass[1, 0] == ADJACENT
+    cells_of_atom, _ = rung_probe.incidence(geometry, count)
+    witness = [0]
+    source = dict(
+        count=count,
+        dimension=6 * count,
+        operator=published,
+        geometry=geometry,
+        metric_blocks=metric,
+        position=np.arange(6 * count),
+    )
+    rows = np.concatenate([np.arange(3), 3 * count + np.arange(3)])
+    touched = np.zeros((6 * count, 6 * count), dtype=bool)
+    touched[np.ix_(rows, np.arange(6 * count))] = True
+    touched[np.ix_(np.arange(6 * count), rows)] = True
+    for name in term_split.CLASSES:
+        operator, receipt = term_split.replacement(
+            source, geometry, witness, klass, name, "refined"
+        )
+        assert receipt["pairs"] > 0, name
+        others = production.copy()
+        wanted = term_split.CLASSES.index(name)
+        for one in range(len(atoms)):
+            for other in range(len(atoms)):
+                if any(klass[0, owner] == wanted for owner in cells_of_atom[other]):
+                    others[2 * one : 2 * one + 2, 2 * other : 2 * other + 2] = refined[
+                        2 * one : 2 * one + 2, 2 * other : 2 * other + 2
+                    ]
+        expected = assemble(others)
+        relative = np.abs(operator - expected).max() / max(
+            np.abs(expected).max(), 1e-300
+        )
+        assert relative < 1e-6, (name, relative)
+        outside = np.abs(operator - published)[~touched].max()
+        assert outside < 1e-10 * max(np.abs(published).max(), 1e-300), (name, outside)

@@ -1,0 +1,89 @@
+{
+ "stamp": "2026-12-04T02:58:42.231794+00:00",
+ "cells": 5864,
+ "unknowns": 35184,
+ "geometry_digest": "13fcda09e91b7a1e07ed334b2bdb3bc0443ad2b0ca522e9ccb6bf4a4bb124910",
+ "witness_cells": [
+  4626,
+  4699,
+  4625,
+  4698,
+  4771,
+  4772,
+  4844,
+  4624
+ ],
+ "witness_norm": 11.21740137980724,
+ "operator_path": "/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/linear-magnetisation/west-h200/graded-16-80-span-rule-operator.npy",
+ "quotients": {
+  "pair_total": 1.0000000896380667,
+  "metric_quadratic": 1.0000000000000036
+ },
+ "classes": {
+  "self": {
+   "cell_pairs": 5864,
+   "cell_pair_share": 0.00017053206002728513,
+   "numerator": 8.405243942562131e-07,
+   "numerator_share": 0.6688680007199501,
+   "excess": -0.33113193932401663,
+   "excess_share": -3694099.5197790745,
+   "touching": {
+    "numerator": 7.93988365590279e-07,
+    "numerator_share": 0.6685002821704742,
+    "excess": -0.29286392996698596,
+    "excess_share": -14.31787383934067
+   }
+  },
+  "adjacent": {
+   "cell_pairs": 43994,
+   "cell_pair_share": 0.0012793975867735985,
+   "numerator": 2.872845032039353e-07,
+   "numerator_share": 0.22861372330053573,
+   "excess": 0.22861374379302873,
+   "excess_share": 2550409.129619927,
+   "touching": {
+    "numerator": 2.745058756779046e-07,
+    "numerator_share": 0.23112083665320027,
+    "excess": 0.21844483510953902,
+    "excess_share": 10.67958621707539
+   }
+  },
+  "near": {
+   "cell_pairs": 1242152,
+   "cell_pair_share": 0.03612325024335134,
+   "numerator": 1.287031111647796e-07,
+   "numerator_share": 0.10241867248528973,
+   "excess": 0.10241868166590189,
+   "excess_share": 1142580.2160032622,
+   "touching": {
+    "numerator": 1.1912851574710283e-07,
+    "numerator_share": 0.10030052056528904,
+    "excess": 0.09479946072176054,
+    "excess_share": 4.634666750544213
+   }
+  },
+  "far": {
+   "cell_pairs": 33094486,
+   "cell_pair_share": 0.9624268201098478,
+   "numerator": 1.2516545351086044e-10,
+   "numerator_share": 9.96034942246963e-05,
+   "excess": 9.960350315296133e-05,
+   "excess_share": 1111.174155887237,
+   "touching": {
+    "numerator": 9.307013795357226e-11,
+    "numerator_share": 7.836061103660303e-05,
+    "excess": 7.406286254777821e-05,
+    "excess_share": 0.003620871721072162
+   }
+  }
+ },
+ "total": {
+  "numerator": 1.2566371740784386e-06,
+  "numerator_over_mu0": 1.0000000896380703,
+  "metric": 1.0000000000000036,
+  "excess": 8.963806674699981e-08,
+  "touching_numerator": 1.18771582715324e-06,
+  "touching_excess": 0.020454428726861318
+ },
+ "seconds": 43.67670750617981
+}

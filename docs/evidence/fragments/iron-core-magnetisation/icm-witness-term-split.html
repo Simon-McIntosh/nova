@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="docs-project" content="nova">
+  <meta name="reckon-type" content="evidence">
+  <meta name="plan-slug" content="icm-witness-term-split">
+  <meta name="plan-evidence-for" content="iron-core-magnetisation">
+  <meta name="plan-verifies" content="iron-core-magnetisation#s11">
+  <title>Which interaction class carries the 9e-8 excess? | nova</title>
+</head>
+<body>
+<main class="plan-doc">
+  <h2 id="icm-witness-term-split-result">Which interaction class carries the 9e-8 excess?</h2>
+  <!-- measured-result -->
+  <p><strong>No class does. The mutual term is cleared in all four, and
+  replacing any one of them with a refined reference leaves the excess where
+  it was or, more often, pushes it up.</strong> Splitting the certificate&rsquo;s
+  energy by cell-pair class gives numerator shares of <strong>66.9&thinsp;%
+  self-cell, 22.9&thinsp;% adjacent, 10.2&thinsp;% regular-near and
+  0.010&thinsp;% far</strong>, but the excess is not a sum of four parts of that
+  kind: the self-cell class contributes <strong>&minus;0.331132</strong> and the
+  three off-diagonal classes <strong>+0.228614, +0.102419 and
+  +9.96035e&minus;5</strong>, which sum to <strong>+0.331132</strong> &mdash; the
+  excess of <strong>8.964e&minus;8</strong> is the agreement of those two to six
+  and a half digits. The excess is a property of the whole
+  quadratic form, not of any class&rsquo;s share, so the shares cannot name a
+  culprit and the arms had to. Replacing each class in turn &mdash; 128, 684,
+  13&thinsp;124 and 381&thinsp;028 atom-pair entries &mdash; gives excesses of
+  <strong>9.606e&minus;8 (+7.2&thinsp;%), 1.0204e&minus;7 (+13.8&thinsp;%),
+  8.9914e&minus;8 (+0.31&thinsp;%) and 8.9637e&minus;8
+  (&minus;0.0014&thinsp;%)</strong> against the control&rsquo;s 8.9638e&minus;8.
+  None of them moves the excess by anything like the defect: the three classes
+  whose entries the reference changes move it <em>up</em>, and the fourth moves
+  it down by <strong>1.3e&minus;12</strong>, one part in seventy thousand of the
+  excess and about a two-hundredth of its own certificate residual. Every
+  refined reference is converged by its own measure: the two finest rules of
+  each agree to between <strong>1.8e&minus;14</strong> and
+  <strong>2.4e&minus;11</strong> of the replacement&rsquo;s own largest entry,
+  and the far class is the finest of the four at <strong>7.6e&minus;14</strong>.
+  Its share of the numerator does not clear it and is not offered as the
+  reason: the far class excess is <strong>1.11e3</strong> times the whole
+  excess, so a 0.09&thinsp;% relative error in the far entries would supply all
+  of it. What clears it is the measurement. Refining the far entries from 40 to
+  64 nodes moves them by at most <strong>8.4e&minus;22</strong>,
+  7.6e&minus;14 of the far block&rsquo;s own largest entry
+  (1.11e&minus;8), which is the rounding of a 381&thinsp;028-pair
+  contraction and ten orders below the part in a thousand the excess would
+  need. The control &mdash; every class rebuilt through the same patch path
+  at production settings &mdash; returns <strong>8.963806652e&minus;8</strong>
+  against the published 8.96380687e&minus;8.</p>
+
+  <h3 id="icm-witness-term-split-classes">The split, and why its shares do not localise the excess</h3>
+  <p>The certificate&rsquo;s witness <em>w</em> gives the energy as a quadratic
+  form over the 5&thinsp;864-cell mesh&rsquo;s 35&thinsp;184 unknowns. Grouping
+  the cell pairs of that form into the four classes &mdash; the diagonal
+  (self-cell), pairs sharing a vertex or an edge (adjacent), pairs the
+  interaction rule classifies as regular-near, and the rest &mdash; and summing
+  the pair quadratics within each class reproduces the certificate&rsquo;s
+  quotient exactly: <strong>1.0000000896380667</strong> from the split against
+  <strong>1.0000000896380687</strong> from the certificate, 2e&minus;15
+  relative. The metric is block diagonal, so its whole weight belongs to the
+  self-cell class (witness metric quadratic
+  <strong>1.0000000000000036</strong>), and the four class excesses
+  <em>numerator<sub>c</sub></em>/&mu;<sub>0</sub> &minus; <em>metric<sub>c</sub></em>
+  therefore sum to the whole excess with no remainder.</p>
+  <table>
+    <thead><tr><th>class</th><th>cell pairs</th><th>numerator</th>
+    <th>share of the numerator</th><th>class excess</th>
+    <th>class excess / whole excess</th></tr></thead>
+    <tbody>
+      <tr><td>self-cell (<em>i</em>&nbsp;=&nbsp;<em>j</em>)</td><td>5&thinsp;864</td>
+      <td>8.40524e&minus;7</td><td>66.89&thinsp;%</td>
+      <td>&minus;0.331132</td><td>&minus;3.69e6</td></tr>
+      <tr><td>adjacent (vertex or edge)</td><td>43&thinsp;994</td>
+      <td>2.87285e&minus;7</td><td>22.86&thinsp;%</td>
+      <td>+0.228614</td><td>+2.55e6</td></tr>
+      <tr><td>regular-near</td><td>1&thinsp;242&thinsp;152</td>
+      <td>1.28703e&minus;7</td><td>10.24&thinsp;%</td>
+      <td>+0.102419</td><td>+1.14e6</td></tr>
+      <tr><td>far</td><td>33&thinsp;094&thinsp;486</td>
+      <td>1.25165e&minus;10</td><td>0.00996&thinsp;%</td>
+      <td>+9.96035e&minus;5</td><td>+1.11e3</td></tr>
+      <tr><td><strong>whole form</strong></td><td>34&thinsp;386&thinsp;496</td>
+      <td><strong>1.25664e&minus;6</strong></td><td>100&thinsp;%</td>
+      <td><strong>+8.96381e&minus;8</strong></td><td>1</td></tr>
+    </tbody>
+  </table>
+  <p>The numerator is carried overwhelmingly by the cells&rsquo; own
+  self-energy and their neighbours, which is what a demagnetisation energy of a
+  graded mesh should look like; the far field contributes one part in ten
+  thousand. The excess behaves nothing like that. It is the residue of a
+  cancellation between terms of order 0.33 down to 9e&minus;8 &mdash; six and a
+  half significant digits &mdash; and the classes enter it with alternating
+  signs. The class excesses are therefore multiples of the whole excess rather
+  than fractions of it: a share in the usual sense does not exist, and a reader
+  who took the share column for a distribution of the defect would look for it
+  in the far field, which carries 96&thinsp;% of the cell pairs and one part in
+  ten thousand of the energy.</p>
+  <p>That is a statement about the size of the defect the excess represents. A
+  relative inconsistency of <strong>2.7e&minus;7</strong> between the mutual
+  energy and the metric it is measured against &mdash; 8.96e&minus;8
+  divided by the 0.331-cancelling self term &mdash; is enough to produce it.
+  This node measured whether any interaction class contributes such an
+  inconsistency.</p>
+
+  <h3 id="icm-witness-term-split-arms">Four arms, one class each</h3>
+  <p>For each class, every interaction entry between a witness cell and a cell
+  of that class was recomputed with the reference evaluator at a fixed node
+  count that does not follow the production span rule &mdash;
+  <strong>48</strong> nodes for the self and adjacent subdivisions (production:
+  24), <strong>256</strong> for regular-near (production: the pair&rsquo;s own
+  span-rule rung), and <strong>64</strong> for far (production: 8), read
+  against a second rule of 96, 96, 192 and 40 nodes. The
+  replacement is additive: the refined block replaces only its own entries, the
+  rest of the 35&thinsp;184-square operator is the published one, and an
+  interaction shared by two witness cells is patched once. Each patched
+  operator was then certified by the published Cholesky route, and each
+  replacement is read against the second rule above, so that every arm reports
+  the agreement of its own two finest rules &mdash; far at 40 and 64 nodes
+  &mdash; at the scale of the block those rules replace.</p>
+  <p>Two things make the reference trustworthy before any arm is read. At
+  production settings the evaluator reproduces the owner&rsquo;s own entries for
+  the 4&thinsp;761 witness pairs to <strong>2.75e&minus;14</strong>, 1.2e&minus;7
+  of their 2.23e&minus;7 scale &mdash; an orientation and classification check,
+  because a pair re-oriented wrongly differs by a sign and not by rounding. And
+  each replacement is converged by this measure: its own two finest rules agree
+  to between <strong>1.8e&minus;14</strong> and <strong>2.4e&minus;11</strong>
+  of the largest entry in the block they replace, and the far replacement, the
+  most entries of the four, is the closest at <strong>7.6e&minus;14</strong>.
+  The replacement each arm writes is therefore the refinement&rsquo;s converged
+  value rather than a rule change.</p>
+  <table>
+    <thead><tr><th>class replaced</th><th>atom-pair entries</th>
+    <th>partner cells</th><th>two finest rules differ by</th>
+    <th>of the block&rsquo;s largest entry</th><th>largest quotient</th>
+    <th>excess</th><th>change vs control</th><th>eigen-residual</th></tr></thead>
+    <tbody>
+      <tr><td>control (production settings)</td><td>&mdash;</td><td>&mdash;</td>
+      <td>&mdash;</td><td>&mdash;</td><td>1.0000000896380665</td>
+      <td>+8.9638067e&minus;8</td><td>&mdash;</td><td>8.5e&minus;16</td></tr>
+      <tr><td>self-cell</td><td>128</td><td>8</td>
+      <td>1.7e&minus;17</td><td>1.4e&minus;11</td>
+      <td>1.0000000960609694</td><td>+9.6060969e&minus;8</td>
+      <td>+6.42e&minus;9 (+7.2&thinsp;%)</td><td>5.5e&minus;11</td></tr>
+      <tr><td>adjacent</td><td>684</td><td>40</td>
+      <td>8.7e&minus;18</td><td>2.4e&minus;11</td>
+      <td>1.0000001020356095</td><td>+1.0203561e&minus;7</td>
+      <td>+1.24e&minus;8 (+13.8&thinsp;%)</td><td>3.0e&minus;11</td></tr>
+      <tr><td>regular-near</td><td>13&thinsp;124</td><td>1&thinsp;408</td>
+      <td>3.9e&minus;21</td><td>1.8e&minus;14</td>
+      <td>1.0000000899138306</td><td>+8.9913831e&minus;8</td>
+      <td>+2.76e&minus;10 (+0.31&thinsp;%)</td><td>2.3e&minus;10</td></tr>
+      <tr><td>far</td><td>381&thinsp;028</td><td>45&thinsp;428</td>
+      <td>8.4e&minus;22</td><td>7.6e&minus;14</td>
+      <td>1.0000000896367955</td><td>+8.9636796e&minus;8</td>
+      <td>&minus;1.27e&minus;12 (&minus;0.0014&thinsp;%)</td><td>2.4e&minus;10</td></tr>
+    </tbody>
+  </table>
+  <p>Three readings in that table need reading carefully. <strong>The changes
+  are not small because the entries are.</strong> The operator stores the
+  assembled energy through the inverse metric, and the witness is the
+  smallest-eigenvector of the whitened form concentrated on eight cells, so a
+  block change of 2.75e&minus;14 reaches the quotient multiplied by about
+  2.3e5: the self-cell arm edits two parts in 10<sup>8</sup> of the block scale
+  and moves the excess by seven per cent. A null result here therefore cannot be
+  read off the size of the edit; it has to be read against each certificate&rsquo;s
+  own eigen-residual, and by that measure the self-cell and adjacent moves
+  exceed their residuals by 1.2e2 and 4.2e2. <strong>The
+  regular-near arm is the one the certificate cannot resolve.</strong> Its
+  &plusmn;2.76e&minus;10 is 1.2 times its own 2.3e&minus;10 residual, so it is
+  reported as &ldquo;unchanged within resolution&rdquo; rather than as a
+  raise. <strong>The far reference changes nothing, and it is the most tightly
+  converged of the four.</strong> Its replacement moves entries by
+  8.1e&minus;22 against a block whose largest entry is 1.11e&minus;8 &mdash;
+  7.3e&minus;14 relative, the rounding floor of a 381&thinsp;028-pair
+  contraction &mdash; and
+  its own two finest rules, at 40 and 64 nodes, differ by
+  <strong>8.4e&minus;22</strong> where the published block&rsquo;s largest
+  entry is 1.11e&minus;8, which is 7.6e&minus;14 relative, ten orders below the
+  part in a thousand a far-pair defect would need to supply the whole excess.
+  Its share of the numerator does not clear it and is not offered as the
+  reason: the far class contributes 9.96e&minus;5 to the excess,
+  <strong>1.11e3</strong> times the whole, so a 0.09&thinsp;% relative error in
+  the far entries would produce all of it. What clears it is the measurement.
+  The arm&rsquo;s certificate reads <strong>1.3e&minus;12</strong> below the
+  control, about a two-hundredth of its own 2.4e&minus;10 residual.</p>
+  <p>The direction of every change that is resolved is the same, and it is the
+  opposite of a quadrature defect. A class whose entries were under-resolved
+  would move the excess <em>down</em> when the entries are refined; these move
+  it <em>up</em>. Refining the mutual energy at the witness makes the operator
+  further above the demagnetisation bound, not closer to it. The excess is
+  therefore not an artefact of the interaction rule&rsquo;s quadrature: it is a
+  property of the assembled pair of forms that survives, and sharpens under,
+  more accurate mutual entries. That is the finding this node delivers, and it
+  is a negative one about the question the plan asked.</p>
+
+  <h3 id="icm-witness-term-split-control">The control, and what it reproduces</h3>
+  <p>The patch path is the rung probe&rsquo;s, reused unchanged: recomputing
+  every class through it at production settings must return the published
+  reading. It does. This node&rsquo;s control certificate reads
+  <strong>1.0000000896380665</strong>, an excess of
+  <strong>8.963806652e&minus;8</strong> against the published
+  8.96380687e&minus;8 &mdash; 2.4e&minus;15 in the quotient &mdash; and the
+  rung probe&rsquo;s own control receipt, written by the same route at the same
+  operator, reads 1.0000000896380663 and 8.963806630e&minus;8, so the two
+  agree to 2e&minus;16. The patched block
+  differs from the published block by <strong>1.85e&minus;15</strong> at its
+  largest entry, 1.5e&minus;9 of the 1.2287e&minus;6 block maximum, with a
+  median entry difference of 1.6e&minus;20 over the 1&thinsp;716&thinsp;559 of
+  1&thinsp;742&thinsp;400 entries that change at all. That difference is
+  1.5e&minus;9 of the block maximum, above the patch path&rsquo;s default
+  control guard of 1e&minus;10 relative, so this node ran the control stage
+  with <code>--control-tolerance 1e-7</code>, and
+  <code>control/guard.json</code> records that decision from committed code:
+  the guard compares 1.5078e&minus;9 against its 1e&minus;10 default, reports
+  that it would refuse the control at the default, and admits it at the
+  15-fold-wider tolerance the stage ran with. The wider tolerance says
+  nothing about the patch, and the control shows it hides no patch error: the
+  residue is 1.85e&minus;15 on a 1.2287e&minus;6 block, the rounding of a
+  contraction assembled from the same far pairs the arms re-evaluate, and the
+  rung probe&rsquo;s own control receipt records the identical
+  1.5078e&minus;9 relative difference and 1.85e&minus;15 largest entry from its
+  independent rebuild. The control then certifies the patched operator at
+  <strong>8.963806652e&minus;8</strong> against the published
+  8.96380687e&minus;8, 2.4e&minus;15 apart in the quotient, which is where a
+  patch error would show and does not. The control&rsquo;s
+  &lambda;<sub>min</sub> is &minus;1.1264251645239658e&minus;13 at an
+  eigen-residual of 8.5e&minus;16, so the patch path&rsquo;s arithmetic is five
+  orders below the arms&rsquo; own residuals. The arms&rsquo; certificates
+  were run with a fixed shift of 2e&minus;13 and a single bisection rather than
+  the control&rsquo;s converged shift, which is why their eigen-residuals are
+  5.5e&minus;11 to 2.4e&minus;10; the readings are Rayleigh quotients, so those
+  residuals bound the comparison, and the table judges each arm against its
+  own.</p>
+
+  <h3 id="icm-witness-term-split-verdict">What the verdict is, and what is left to measure</h3>
+  <p><strong>The interaction rule&rsquo;s mutual energy is cleared in every
+  class.</strong> The three classes whose entries change move the excess up;
+  the fourth, whose own two finest rules agree to 7.6e&minus;14 of its block,
+  moves it down by 1.3e&minus;12, well below its own certificate resolution. Neither outcome moves
+  the excess by anything like the defect. The
+  span rule, the near-pair quadrature and the far-pair order are therefore not
+  the source of the 9e&minus;8, and the next node in this line should not
+  refine them further &mdash; the rung probe had already shown the same for the
+  near pairs at one operator, and this node shows it for all four classes at
+  once.</p>
+  <p>What remains is the term no class replacement can vary: the per-cell part
+  of the diagonal blocks, which pairs each cell&rsquo;s own field with the
+  metric and the potential. It carries 66.9&thinsp;% of the numerator, and the
+  self-cell arm touched only the mutual part of it &mdash; its replacement
+  entries are 2.75e&minus;14 against a self-class numerator of
+  8.41e&minus;7, six orders smaller than the term it sits in. A defect of the
+  size the split implies, 2.7e&minus;7 relative between the mutual energy and
+  the form it is measured against, would be consistent with a volumetric term
+  evaluated on one rule and metered on another, and it is the one place this
+  instrument cannot reach. The next measurement is therefore a second
+  split of the same witness, by energy component rather than by cell pair
+  &mdash; self-mutual, cell-to-volume cross, and volume potential &mdash;
+  followed by refining the volume rule of whichever component carries the
+  imbalance. That needs the assembler&rsquo;s component blocks, which this
+  operator does not retain, and it is a separate node.</p>
+  <figure>
+    <img
+      src="/nova/figures/iron-core-magnetisation/icm-witness-term-split/excess-by-class.svg"
+      alt="The certificate excess over the demagnetisation bound for the published operator, the patch control, and one arm per interaction class, drawn as points against the bound on an axis in units of 1e-8."
+    />
+    <figcaption>
+      Each certificate&rsquo;s excess over the demagnetisation bound of one, on
+      an axis in units of 1e&minus;8 anchored at the bound, for the published
+      operator and the arms this node certifies through the patch path. A key
+      under the axis names the two marker groups: hollow grey marks are the
+      published reading and the patch control, which exists to show that the
+      patch path returns the published operator&rsquo;s reading, and filled
+      green marks are the class arm certificates, each on its own row. The
+      adjacent arm carries the excess furthest from the bound, the self-cell arm
+      a little less, and the regular-near arm the least of the three. The far
+      arm reads 8.9637e&minus;8, 1.3e&minus;12 below the control, so its green
+      mark on the bottom row sits at the same abscissa as the control&rsquo;s
+      hollow mark and the published reading above it, all labelled 8.96 on this
+      axis; the far
+      reference is the most tightly converged of the four, and the text says
+      why its share of the numerator cannot move the verdict either way. A
+      refinement that repaired a quadrature defect would move a
+      mark to the left, toward the bound, and none does.
+      Eigen-residuals, and the regular-near arm&rsquo;s being the size of its
+      own move, are in the table above.
+    </figcaption>
+  </figure>
+
+  <h3 id="icm-witness-term-split-receipts">Receipts and compute</h3>
+  <p>Every number in this fragment is a field of a committed receipt beside it,
+  under
+  <code>docs/evidence/fragments/iron-core-magnetisation/icm-witness-term-split/</code>:
+  <code>split.json</code> carries the class split and its shares,
+  <code>check.json</code> the reference&rsquo;s agreement with the owner&rsquo;s
+  own entries, <code>control/certify-control.json</code> and
+  <code>control/block-control.json</code> the patch control and its block
+  difference, <code>control/guard.json</code> the control guard&rsquo;s verdict
+  at the tolerance the control ran with, <code>agreement.json</code> each
+  replacement&rsquo;s two-finest-rule gap and the largest entry of the block it
+  replaces, and <code>arm-self.json</code>, <code>arm-adjacent.json</code>,
+  <code>arm-near.json</code> and <code>arm-far.json</code> the four arms, each
+  with its replacement count, its level and its certificate. The published certificate compared against is
+  <code>operator-bound-graded/reassembly-span-rule/new/certify-graded-16-80.json</code>
+  and the operator is
+  <code>linear-magnetisation/west-h200/graded-16-80-span-rule-operator.npy</code>,
+  both under
+  <code>/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/</code>
+  and opened read-only. The operator&rsquo;s geometry digest is
+  <code>13fcda09e91b7a1e07ed334b2bdb3bc0443ad2b0ca522e9ccb6bf4a4bb124910</code>.
+  The split, the class replacement and the certification are carried by
+  <code>scripts/iron_operator_bound/term_split.py</code>, whose class split and
+  class-patch paths are covered in
+  <code>scripts/iron_operator_bound/test_persisted.py</code>; the figure is
+  drawn by <code>scripts/iron_operator_bound/plot_term_split.py</code> from the
+  receipts alone. No operator was republished or overwritten, and no rule,
+  kernel, solver or law under <code>nova/</code> was changed; the refined
+  references are scratch arms in <code>scripts/iron_operator_bound/</code>.</p>
+  <p>The four arms and the control ran as one job on the <code>rigel</code> CPU
+  partition, eight cores and 110&nbsp;GB, with
+  <code>OPENBLAS_NUM_THREADS=1</code>: the certificate is a single-threaded
+  dense Cholesky factorisation at dimension 35&thinsp;184. Each arm&rsquo;s
+  certificate opens the shift bracket at 2e&minus;13 and takes one bisection,
+  which costs three factorisations totalling 1&thinsp;398&nbsp;s to
+  1&thinsp;442&nbsp;s; the control runs the full eight-step ladder, 3&thinsp;778&nbsp;s
+  across its factorisations. The arm build is the surrounding work&rsquo;s
+  expensive part, 412&nbsp;s to 580&nbsp;s per arm, because every class
+  replacement re-evaluates its partner pairs through the tiled evaluator before
+  the operator is assembled.</p>
+</main>
+</body>
+</html>

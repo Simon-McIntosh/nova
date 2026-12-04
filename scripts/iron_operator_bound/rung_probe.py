@@ -148,33 +148,133 @@ def tiled_nodes(selection):
     return tiled._near_edge_nodes(ORDER, selection["span"], selection["separation"])
 
 
+CLASSES = ("self", "adjacent", "near", "far")
+SELF, ADJACENT, NEAR, FAR = range(4)
+TRANSFORM = np.array([[1.0, 1.0], [0.0, -1.0]])
+
+
+def pair_geometry(atoms, first, second):
+    """Return each pair's kind, orientation flips and own-rung node count.
+
+    This reads ``tiledassembly._linear_edge_mutual``'s classification and
+    orientation: a coincident pair is ``self``, a pair sharing an endpoint is
+    ``adjacent`` and is re-oriented so the shared point leads, a pair inside
+    three summed lengths is ``near`` at its span-rule rung, and the rest are
+    ``far`` at eight nodes.  Reproducing the orientation is what lets a
+    recomputed pair be compared with the published entry at all.
+    """
+    from nova.biot import tiledassembly as tiled
+
+    a, b = atoms[first, 0].copy(), atoms[first, 1].copy()
+    c, d = atoms[second, 0].copy(), atoms[second, 1].copy()
+    same = first == second
+    adjacent = np.zeros(len(first), dtype=bool)
+    flip_left = np.zeros(len(first), dtype=bool)
+    flip_right = np.zeros(len(first), dtype=bool)
+    for left, right in ((0, 1), (1, 0), (1, 1)):
+        shared = np.all(atoms[first, left] == atoms[second, right], axis=1) & ~same
+        adjacent |= shared
+        flip_left |= shared & bool(left)
+        flip_right |= shared & bool(right)
+    a[flip_left], b[flip_left] = b[flip_left].copy(), a[flip_left].copy()
+    c[flip_right], d[flip_right] = d[flip_right].copy(), c[flip_right].copy()
+    lengths = np.linalg.norm(atoms[:, 1] - atoms[:, 0], axis=1)
+    centres = atoms.mean(axis=1)
+    near = np.linalg.norm(centres[first] - centres[second], axis=1) < 3 * (
+        lengths[first] + lengths[second]
+    )
+    regular = near & ~same & ~adjacent
+    kind = np.full(len(first), FAR, dtype=np.int8)
+    kind[same] = SELF
+    kind[adjacent] = ADJACENT
+    kind[regular] = NEAR
+    ladder = tiled._near_edge_nodes(
+        ORDER,
+        np.maximum(lengths[first], lengths[second]),
+        tiled._segment_separation(a, b, c, d),
+    )
+    nodes = np.full(len(first), 0, dtype=np.int64)
+    nodes[kind == SELF] = ORDER
+    nodes[kind == ADJACENT] = ORDER
+    nodes[kind == NEAR] = ladder[kind == NEAR]
+    nodes[kind == FAR] = 8
+    return dict(
+        a=a,
+        b=b,
+        c=c,
+        d=d,
+        kind=kind,
+        nodes=nodes,
+        flip_left=flip_left,
+        flip_right=flip_right,
+        scale=lengths[first] * lengths[second],
+    )
+
+
+def pair_blocks(atoms, first, second, level=None, nodes=None):
+    """Return the ``(2, 2)`` mutual block of every pair at its node count.
+
+    ``level`` names the node count of each kind; a ``None`` entry keeps the
+    pair's own span-rule rung.  ``nodes`` overrides the node count of every
+    pair directly, which is what :func:`rewrite_pairs` passes; it wins over
+    ``level``.  The kind sets the evaluator family, so self and adjacent pairs
+    take their own, and the rest are the smooth ``regular`` family.
+    """
+    from nova.biot import tiledassembly as tiled
+
+    geometry = pair_geometry(atoms, first, second)
+    kind = geometry["kind"]
+    if nodes is None:
+        chosen = geometry["nodes"].copy()
+    else:
+        chosen = np.asarray(nodes, dtype=np.int64).copy()
+    for index, name in enumerate(CLASSES):
+        if nodes is not None:
+            break
+        if level is not None and level.get(name) is not None:
+            chosen[kind == index] = int(level[name])
+    families = {SELF: "self", ADJACENT: "adjacent", NEAR: "regular", FAR: "regular"}
+    blocks = np.empty((len(first), 2, 2))
+    for index in range(4):
+        for value in np.unique(chosen[kind == index]):
+            selected = np.flatnonzero((kind == index) & (chosen == value))
+            evaluator = tiled._mutual_edge_evaluator(int(value), families[index], True)
+            for offset in range(0, len(selected), PAD):
+                batch = selected[offset : offset + PAD]
+                padded = np.pad(batch, (0, PAD - len(batch)), mode="edge")
+                entry = np.array(
+                    evaluator(
+                        geometry["a"][padded],
+                        geometry["b"][padded],
+                        geometry["c"][padded],
+                        geometry["d"][padded],
+                    )
+                )[: len(batch)]
+                entry[geometry["flip_left"][batch]] = (
+                    TRANSFORM.T @ entry[geometry["flip_left"][batch]]
+                )
+                entry[geometry["flip_right"][batch]] = (
+                    entry[geometry["flip_right"][batch]] @ TRANSFORM
+                )
+                entry *= geometry["scale"][batch][:, None, None]
+                blocks[batch] = entry
+    return blocks
+
+
 def rewrite_pairs(mutual, atoms, lengths, first, second, nodes):
     """Overwrite selected regular near pairs' mutual blocks at ``nodes``.
 
     ``mutual`` is the owner's edge mutual over the affected atoms, and the
-    blocks written here are the same evaluator the assembler calls with the
-    same length product, so a pair rewritten at its own rung reproduces the
-    owner's entry and a pair rewritten at a new rung is exactly what the owner
-    would produce with the rule changed.
+    blocks written here are :func:`pair_blocks`' evaluation at each pair's own
+    node count, so a pair rewritten at its own rung reproduces the owner's
+    entry and a
+    pair rewritten at a new rung is exactly what the owner would produce with
+    the rule changed.
     """
-    from nova.biot import tiledassembly as tiled
-
-    a, b = atoms[first, 0], atoms[first, 1]
-    c, d = atoms[second, 0], atoms[second, 1]
-    scale = lengths[first] * lengths[second]
-    blocks = mutual.reshape(len(atoms), 2, len(atoms), 2)
-    for value in np.unique(nodes):
-        selected = np.flatnonzero(nodes == value)
-        evaluator = tiled._mutual_edge_evaluator(int(value), "regular", True)
-        for offset in range(0, len(selected), PAD):
-            chosen = selected[offset : offset + PAD]
-            padded = np.pad(chosen, (0, PAD - len(chosen)), mode="edge")
-            entry = np.array(evaluator(a[padded], b[padded], c[padded], d[padded]))[
-                : len(chosen)
-            ]
-            entry *= scale[chosen][:, None, None]
-            blocks[first[chosen], :, second[chosen], :] = entry
-            blocks[second[chosen], :, first[chosen], :] = entry.transpose(0, 2, 1)
+    blocks = pair_blocks(atoms, first, second, nodes=nodes)
+    written = mutual.reshape(len(atoms), 2, len(atoms), 2)
+    written[first, :, second, :] = blocks
+    written[second, :, first, :] = blocks.transpose(0, 2, 1)
     return mutual
 
 
@@ -431,9 +531,46 @@ def certify(operator, source, label, *, iterations, seed, bisections, shift_high
     return row, result.get("witness")
 
 
+DEFAULT_CONTROL_TOLERANCE = 1.0e-10
+
+
+def control_guard(control, tolerance, default_tolerance):
+    """Return the admission record for one control block difference.
+
+    The control arm rebuilds the published block through the patch path, so it
+    is the path's check on itself: a new rung's reading is withheld when the
+    control cannot reproduce the published entries.  ``block_relative`` is the
+    largest entry difference measured against the block's own largest entry,
+    which is the scale a perturbation of the block is read against.  A control
+    whose difference is set by the published block's own rounding is admitted by
+    raising the tolerance explicitly, and this record carries both figures, so
+    the relaxation is a field of a committed receipt rather than a flag in the
+    launcher that produced it.
+    """
+    relative = float(control["difference_vs_published"]["block_relative"])
+    return dict(
+        arm=control.get("arm"),
+        source="block-control.json",
+        block_relative=relative,
+        tolerance=float(tolerance),
+        default_tolerance=float(default_tolerance),
+        would_refuse_at_default=bool(relative > default_tolerance),
+        admitted=bool(relative <= tolerance),
+        factor_over_default=float(relative / default_tolerance),
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--mode",
+        choices=("probe", "guard"),
+        default="probe",
+        help="probe runs the arms and prints the readings; guard re-applies the "
+        "control tolerance to an existing control receipt and writes the "
+        "admission record beside it",
+    )
     parser.add_argument("--operator", type=Path, default=OPERATOR)
     parser.add_argument("--localise", type=Path, default=LOCALISE)
     parser.add_argument("--iterations", type=int, default=8)
@@ -477,7 +614,7 @@ def main():
     parser.add_argument(
         "--control-tolerance",
         type=float,
-        default=1.0e-10,
+        default=DEFAULT_CONTROL_TOLERANCE,
         help="largest difference between the control block and the published "
         "one, as a fraction of the block's own largest entry, before the patch "
         "path stops rather than certifying a block the published rule cannot "
@@ -485,6 +622,17 @@ def main():
     )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
+
+    if args.mode == "guard":
+        control = json.loads((args.output / "block-control.json").read_text())
+        record = control_guard(
+            control,
+            args.control_tolerance,
+            DEFAULT_CONTROL_TOLERANCE,
+        )
+        instrument.write(args.output / "guard.json", record)
+        print(json.dumps(record, default=float), flush=True)
+        return
 
     began = time.monotonic()
 

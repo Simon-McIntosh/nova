@@ -1,0 +1,38 @@
+{
+ "self": {
+  "level": "refined",
+  "pairs": 128,
+  "partner_cells": 8,
+  "refinement_gap": 1.7440778960880468e-17,
+  "block_scale": 1.2117489176575606e-06,
+  "agreement_relative": 1.4393063370417814e-11,
+  "build_seconds": 444.44664246961474
+ },
+ "adjacent": {
+  "level": "refined",
+  "pairs": 684,
+  "partner_cells": 40,
+  "refinement_gap": 8.720124614613689e-18,
+  "block_scale": 3.630532320299563e-07,
+  "agreement_relative": 2.4018859619721474e-11,
+  "build_seconds": 478.39530621655285
+ },
+ "near": {
+  "level": "refined",
+  "pairs": 13124,
+  "partner_cells": 1408,
+  "refinement_gap": 3.895686599890596e-21,
+  "block_scale": 2.220987506938903e-07,
+  "agreement_relative": 1.754033549364653e-14,
+  "build_seconds": 598.322963885963
+ },
+ "far": {
+  "level": "third",
+  "pairs": 381028,
+  "partner_cells": 45428,
+  "refinement_gap": 8.398090811112734e-22,
+  "block_scale": 1.105725668951541e-08,
+  "agreement_relative": 7.595094377320442e-14,
+  "build_seconds": 698.25352467224
+ }
+}

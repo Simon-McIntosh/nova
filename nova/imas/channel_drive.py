@@ -44,7 +44,7 @@ from nova.imas.machine_drive import (
     ChannelDrive,
     DriveMap,
 )
-from nova.imas.entry_quantities import CoilTurns
+from nova.imas.entry_quantities import TURN_UNCERTAINTY, CoilTurns
 from nova.imas.machine_evidence import (
     EvidenceRecord,
     FieldEvidence,
@@ -70,17 +70,6 @@ AMPERE_TURN_CHANNEL_WEIGHT = 1.0
 
 CASE_TURNS = 1.0
 """Turns a shorted axisymmetric coil case carries: it closes on itself once."""
-
-TURN_UNCERTAINTY = "pf_active coil element turns_with_sign_error_upper/lower"
-"""The fitted turn interval, named by the field pair that carries it.
-
-A turn count is part of the machine description, so an entry without one cannot
-describe the machine any map can be built from.  The interval the cohort fitted
-around the count is optional: most sources state a count and no uncertainty, and
-an entry that omits it still publishes every weight.  Where it is omitted the
-drive map names this quantity as absent rather than substituting a zero interval,
-which would assert an agreement nobody measured.
-"""
 
 AMPERE_TURN_RATIO_SHOTS = 15135
 """Shots the constant ampere-turn ratio holds on, for its least-carried pair.

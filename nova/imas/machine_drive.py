@@ -337,35 +337,70 @@ class DriveMap:
         )
 
     def as_list(self) -> list[dict[str, Any]]:
-        """Return the canonical JSON representation."""
+        """Return the canonical JSON representation of the drives."""
 
         return [drive.as_dict() for drive in self.drives]
+
+    def as_dict(self) -> dict[str, Any]:
+        """Return the canonical payload, the absent tuple carried beside the drives.
+
+        The drives alone cannot say which optional quantity went unmeasured, so a
+        named-absent drive would lose that statement on a round trip unless the
+        payload carries it.  The digest is taken over the drives alone, so the
+        content address does not move when an absent quantity is added.
+        """
+
+        return {"absent": list(self.absent), "drives": self.as_list()}
 
     def canonical_bytes(self) -> bytes:
         """Serialize the validated drive map to byte-stable JSON."""
 
         self.validate()
-        return canonical_json({"drives": self.as_list()})
+        return canonical_json(self.as_dict())
 
     @property
     def digest(self) -> str:
-        """Return the content address of the canonical drive map."""
+        """Return the content address of the drives, outside any absent statement."""
 
-        return hashlib.sha256(self.canonical_bytes()).hexdigest()[:16]
+        self.validate()
+        return hashlib.sha256(canonical_json({"drives": self.as_list()})).hexdigest()[
+            :16
+        ]
 
     @classmethod
     def from_list(cls, rows: Any) -> DriveMap:
-        """Parse a canonical drive array into a validated map."""
+        """Parse a canonical payload into a validated map.
+
+        ``rows`` is either the map's canonical payload, which carries the absent
+        tuple beside the drives, or a bare drive array, which states no absent
+        quantity.  Accepting both keeps a stored payload that predates the absent
+        tuple readable.
+        """
 
         if isinstance(rows, str) or not isinstance(rows, Iterable):
+            raise DriveError("channel drives must be an array")
+        if isinstance(rows, Mapping):
+            absent = rows.get("absent", ())
+            if isinstance(absent, str) or not isinstance(absent, Iterable):
+                raise DriveError("absent quantities must be an array of names")
+            drives = rows.get("drives")
+        else:
+            absent = ()
+            drives = rows
+        if (
+            drives is None
+            or isinstance(drives, str)
+            or not isinstance(drives, Iterable)
+        ):
             raise DriveError("channel drives must be an array")
         drive_map = cls(
             drives=tuple(
                 ChannelDrive.from_dict(row)
                 if isinstance(row, Mapping)
                 else _raise_drive_error()
-                for row in rows
-            )
+                for row in drives
+            ),
+            absent=tuple(str(name) for name in absent),
         )
         drive_map.validate()
         return drive_map

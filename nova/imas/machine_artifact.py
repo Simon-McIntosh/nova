@@ -390,6 +390,16 @@ class MachineArtifactManifest:
     oci: OciArtifactConvention
     field_evidence: tuple[EvidenceRecord, ...] = ()
     channel_drive: tuple[ChannelDrive, ...] = ()
+    channel_drive_absent: tuple[str, ...] = ()
+    """Optional quantities the drive map names absent, kept beside its drives.
+
+    A drive whose weight is fitted or generated may arrive without the interval
+    it is supported to, and the map says so by naming the quantity.  That
+    statement has to survive publication, because an artifact reloaded with the
+    name dropped would refuse its own drives.  It stays outside every content
+    address: an artifact whose absent list is empty publishes the payload and
+    digest it published before the field existed.
+    """
 
     @property
     def machine(self) -> str:
@@ -407,7 +417,7 @@ class MachineArtifactManifest:
     def drive_map(self) -> DriveMap:
         """Return which measured channel drives which conductor, and how hard."""
 
-        return DriveMap(drives=self.channel_drive)
+        return DriveMap(drives=self.channel_drive, absent=self.channel_drive_absent)
 
     def driven_columns(self) -> tuple[tuple[str, str], ...]:
         """Return the conductors a campaign's channels can drive."""
@@ -527,9 +537,14 @@ class MachineArtifactManifest:
             )
 
     def as_dict(self) -> dict[str, Any]:
-        """Return the complete canonical manifest payload."""
+        """Return the complete canonical manifest payload.
 
-        return {
+        The absent names are written only when the map carries one, so a
+        manifest whose drives needed nothing optional publishes exactly the
+        bytes and digest it published before this field existed.
+        """
+
+        payload: dict[str, Any] = {
             "channel_drive": self.drive_map.as_list(),
             "complete": self.complete,
             "dd_version": self.dd_version,
@@ -542,6 +557,9 @@ class MachineArtifactManifest:
             "shot_ranges": [shot_range.as_dict() for shot_range in self.shot_ranges],
             "unresolved_gaps": list(self.unresolved_gaps),
         }
+        if self.drive_map.absent:
+            payload["channel_drive_absent"] = list(self.drive_map.absent)
+        return payload
 
     def canonical_bytes(self) -> bytes:
         """Serialize to timestamp-free, byte-stable JSON."""
@@ -590,6 +608,7 @@ class MachineArtifactManifest:
         """Parse strict canonical JSON into a validated manifest."""
 
         row = _decode_json(data)
+        optional = {"channel_drive_absent"}
         expected = {
             "channel_drive",
             "complete",
@@ -603,7 +622,22 @@ class MachineArtifactManifest:
             "shot_ranges",
             "unresolved_gaps",
         }
-        _require_exact_keys(row, expected, "manifest")
+        actual = set(row)
+        missing = sorted(expected - actual)
+        unexpected = sorted(actual - expected - optional)
+        if missing or unexpected:
+            raise MachineArtifactError(
+                f"manifest fields differ: missing={missing}, unexpected={unexpected}"
+            )
+        absent = row.get("channel_drive_absent", [])
+        if isinstance(absent, str) or not isinstance(absent, list):
+            raise MachineArtifactError("channel drive absent names must be an array")
+        drive_payload = (
+            {"absent": list(absent), "drives": row["channel_drive"]}
+            if absent
+            else row["channel_drive"]
+        )
+        drive_map = DriveMap.from_list(drive_payload)
         files = row["files"]
         shot_ranges = row["shot_ranges"]
         gaps = row["unresolved_gaps"]
@@ -639,7 +673,8 @@ class MachineArtifactManifest:
             ),
             oci=OciArtifactConvention.from_dict(oci),
             field_evidence=EvidenceLedger.from_list(row["field_evidence"]).records,
-            channel_drive=DriveMap.from_list(row["channel_drive"]).drives,
+            channel_drive=drive_map.drives,
+            channel_drive_absent=drive_map.absent,
         )
         result.validate()
         if result.canonical_bytes() != data:
@@ -704,6 +739,7 @@ def create_machine_artifact_manifest(
     unresolved_gaps: Iterable[str],
     field_evidence: Iterable[EvidenceRecord] = (),
     channel_drive: Iterable[ChannelDrive] = (),
+    channel_drive_absent: Iterable[str] = (),
 ) -> MachineArtifactManifest:
     """Hash an authored IDS directory into a canonical manifest."""
 
@@ -719,6 +755,7 @@ def create_machine_artifact_manifest(
             ]
         )
     )
+    drives = DriveMap.create(channel_drive, absent=channel_drive_absent)
     manifest = MachineArtifactManifest(
         schema=manifest_schema(machine),
         dd_version=dd_version,
@@ -730,7 +767,8 @@ def create_machine_artifact_manifest(
         files=files,
         oci=OciArtifactConvention.create(machine, dd_version, physical_digest),
         field_evidence=EvidenceLedger.create(field_evidence).records,
-        channel_drive=DriveMap.create(channel_drive).drives,
+        channel_drive=drives.drives,
+        channel_drive_absent=drives.absent,
     )
     manifest.validate()
     return manifest

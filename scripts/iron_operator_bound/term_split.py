@@ -432,19 +432,30 @@ def replacement(source, geometry, witness, klass, name, level):
         production = evaluate(atoms, first, second, PRODUCTION)
         refined = evaluate(atoms, first, second, REFINE_LEVELS[level])
         checked = evaluate(atoms, first, second, REFINE_LEVELS["check"])
+        # The class is a property of the cell pair, so the cell itself is a
+        # partner of the self-cell class and is not excluded here: the diagonal
+        # block is where the metric weight sits, and an arm that skipped it
+        # would replace nothing at all.
         member = np.zeros(len(first), dtype=bool)
         for atom_index, atom in enumerate(second):
             for owner in cells_of_atom[int(atom)]:
-                if owner != cell and klass[cell, owner] == index:
+                if klass[cell, owner] == index:
                     member[atom_index] = True
         if not member.any():
             continue
+        # An interaction entry belongs to one unordered cell pair, so a pair
+        # whose two cells are both in the witness is patched by the lower cell
+        # id alone.  Patching it from both sides would add the same refined
+        # delta twice and double the class being measured.  A partner outside
+        # the witness is reached from the witness side only and is patched
+        # once.
         partners = sorted(
             {
                 int(owner)
                 for atom in second[member]
                 for owner in cells_of_atom[int(atom)]
-                if owner != cell and klass[cell, owner] == index
+                if klass[cell, owner] == index
+                and (owner not in witness or int(owner) >= int(cell))
             }
         )
         columns = np.sort(
@@ -531,7 +542,7 @@ def replacement(source, geometry, witness, klass, name, level):
 REFINE_LEVELS = {"refined": REFINED, "check": CHECKED}
 
 
-def certify(source, operator, label):
+def certify(source, operator, label, *, shift_high=2.0e-12, bisections=8):
     """Certify an in-memory operator and return its receipt row and witness."""
     staged = instrument.stage(dict(source, matrix=operator))
     del operator
@@ -540,8 +551,8 @@ def certify(source, operator, label):
         iterations=12,
         seed=20261203,
         label=label,
-        shift_high=2.0e-12,
-        bisections=8,
+        shift_high=shift_high,
+        bisections=bisections,
     )
     row = {
         key: result.get(key)
@@ -658,6 +669,21 @@ def main():
     parser.add_argument("--mode", choices=("split", "arm", "check"), default="split")
     parser.add_argument("--arms", nargs="+", default=list(CLASSES))
     parser.add_argument(
+        "--shift-high",
+        type=float,
+        default=2.0e-12,
+        help="first positive shift tried when the zero shift fails to factor; "
+        "each factorization of the reduced operator costs about six minutes "
+        "on a CPU partition, so a shift near the measured eigenvalue saves "
+        "most of the certificate's wall clock",
+    )
+    parser.add_argument(
+        "--bisections",
+        type=int,
+        default=8,
+        help="halvings of the shift bracket; each costs one factorization",
+    )
+    parser.add_argument(
         "--reuse",
         action="store_true",
         help="read a class receipt that already exists, so a rerun after a "
@@ -728,6 +754,11 @@ def main():
         receipt["convergence"] = abs(
             receipt["check_delta"] - receipt["reference_delta"]
         ) / max(receipt["reference_delta"], 1e-300)
+        if receipt["pairs"] == 0:
+            raise SystemExit(
+                f"the {name} arm replaced no interaction, so it certifies the "
+                "published operator and measures nothing"
+            )
         receipt["build_seconds"] = time.monotonic() - began
         report(
             dict(
@@ -747,7 +778,13 @@ def main():
                 },
             )
         )
-        row, vector = certify(source, operator, f"term-split-{name}")
+        row, vector = certify(
+            source,
+            operator,
+            f"term-split-{name}",
+            shift_high=args.shift_high,
+            bisections=args.bisections,
+        )
         receipt["certificate"] = row
         if vector is not None:
             np.save(args.output / f"arm-{name}-witness.npy", vector)

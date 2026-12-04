@@ -1,26 +1,23 @@
 {
   "added_failure_count": 0,
   "added_failure_ids": [],
-  "completed_at": "",
+  "completed_at": "2026-12-04T20:20:44.285Z",
   "dispatched_at": "2026-12-04T20:07:14Z",
   "findings": [
     {
       "file": "scripts/west_measurement_validation/plot_iron_group_fit.py",
-      "id": "fd4e79d04d7",
       "line": 114,
       "severity": "non-blocking",
       "summary": "The three reference-line labels are drawn at y=1.01 in axes coordinates (the left panel's -1 and +1 labels at lines 114-125, the right panel's +1 label at lines 136-145) while the figure legend is placed at 'outside upper left', so in the rendered PNG they form a second text row immediately beneath the legend entries. Measured spans at 1400x720: 'inverted iron' occupies x 305-425, sitting under legend entry 2's diamond (305-338) and the start of '80 mm, air calibrated' (361-568); 'iron as built' occupies x 691-803, directly under '40 mm, air gain freed' (656-865); 'as built' occupies x 1029-1098, clear of the legend text. The first two therefore read as sub-lines of those legend entries, associating the -1 reference line with the 80 mm series and the +1 reference line with the 40 mm gain-freed series, which is wrong: both label vertical reference rules, not data series, and the misreading inverts the side-by-side encoding the figure depends on."
     },
     {
       "file": "scripts/west_measurement_validation/plot_iron_group_fit.py",
-      "id": "f805adfdb25",
       "line": 112,
       "severity": "non-blocking",
       "summary": "The groups are split across panels by scale: the left panel draws only 'other' and 'solenoid' (line 112) while set_yticks still labels all three rows including 'divertor' (line 129), and the right panel draws only the divertor (line 134) with no y tick labels. In the render the left panel carries a labelled 'divertor' row with no marks, and the right panel carries three tick marks with no labels over two empty rows. A reader can take the empty divertor row for missing data rather than a change of scale. The caption does state that the divertor is the bottom row and carries its own panel and scale, which mitigates it to a comprehension delay rather than a factual error."
     },
     {
       "file": "docs/figures/iron-core-magnetisation/icm-west-iron-sign-dd/iron-group-coefficient.svg",
-      "id": "f4edad61132",
       "line": null,
       "severity": "non-blocking",
       "summary": "The right panel is 1.15/4.15 of the figure width and the full plot height but carries three marks confined to one row, so most of its area holds no data and the two rows above the divertor spend vertical space on nothing. It keeps the divertor's order-of-magnitude-larger coefficient readable on its own scale, which is why the split exists, but the panel is wider than the three marks need."
@@ -42,6 +39,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-04T20:20:48.253569+00:00",
+  "timestamp": "2026-12-04T20:31:58.332770+00:00",
   "total": null
 }

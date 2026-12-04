@@ -914,6 +914,58 @@
   "plan_link": null,
   "promoted_by": null,
   "promoted_revision": "53fabbad46c59f0a412d37d364058e999edbf352",
+  "release": {
+    "process_signalled": false,
+    "process_withheld": "manifest is blocked; process kept for resume",
+    "scratch_withheld": "run retained for recovery",
+    "worktree_audit": {
+      "counts": {
+        "dirty": 0,
+        "disposable": 0,
+        "integrated": 0,
+        "live-referenced": 0,
+        "retained-for-resume": 1,
+        "unintegrated": 0
+      },
+      "worktrees": [
+        {
+          "artifact_classification": "integrated",
+          "available": true,
+          "claimed_by_live_runs": [],
+          "classification": "retained-for-resume",
+          "commits_unmeasured_reason": "release_residue is false: this caller did not ask for the commits beyond the integration head to be measured",
+          "dirty": [],
+          "head": "53fabbad46c59f0a412d37d364058e999edbf352",
+          "integrated_into": "HEAD",
+          "non_equivalent_commits": null,
+          "patch_equivalent_commits": null,
+          "path": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/5b10be66-c69b-456f-9a85-3840909f1723/review-of-icm-witness-term-split-8e989d670589-figure",
+          "reclaimable": false,
+          "retention": {
+            "classification": "retained-for-resume",
+            "retained_at": "2026-12-04T15:25:40.216Z",
+            "session_id": "829fb163-eb30-4342-9311-8fdfde6b128b",
+            "session_source": "pointer",
+            "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/5b10be66-c69b-456f-9a85-3840909f1723/review-of-icm-witness-term-split-8e989d670589-figure"
+          },
+          "shadow_patch": "",
+          "shadow_run_id": "",
+          "status_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status_entries": [],
+          "withheld": "this worktree is the working directory of recoverable session 829fb163-eb30-4342-9311-8fdfde6b128b"
+        }
+      ]
+    },
+    "worktree_released": false,
+    "worktree_retention": {
+      "classification": "retained-for-resume",
+      "retained_at": "2026-12-04T15:25:40.216Z",
+      "session_id": "829fb163-eb30-4342-9311-8fdfde6b128b",
+      "session_source": "pointer",
+      "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/5b10be66-c69b-456f-9a85-3840909f1723/review-of-icm-witness-term-split-8e989d670589-figure"
+    },
+    "worktree_withheld": "retained as the working directory of recoverable session 829fb163-eb30-4342-9311-8fdfde6b128b"
+  },
   "resume_waiver": null,
   "review": {
     "absent": [],

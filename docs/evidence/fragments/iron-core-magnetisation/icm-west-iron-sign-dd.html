@@ -67,7 +67,14 @@
   2.3&times;10<sup>&minus;6</sup> of the largest closed-form value. Three scratch
   mutations are scored on that one comparison: negating the iron field gives a
   relative error of 2.0, swapping its <code>(R, Z)</code> components gives 1.0,
-  and reversing the drive current gives 2.3&times;10<sup>&minus;6</sup>. The
+  and reversing the drive and solving the sphere again gives
+  2.3&times;10<sup>&minus;6</sup>. The reversed arm is a second solve rather
+  than a negated copy of the first: its record carries its own convergence, its
+  one iteration, its interior amplification of &minus;2.994012 against the
+  forward arm's +2.994012, and an antisymmetry error of 0.0, meaning its probe
+  field sums with the forward field to the last bit. The relative error is
+  therefore the same number as the forward arm because the solve is exactly
+  antisymmetric under a reversed drive, which is itself the measurement. The
   first two are the negative controls the brief asks for, and both fail the
   check. The third passes, and it is a limitation rather than a pass: a global
   reversal of the coil-current convention turns the drive and the magnetisation
@@ -82,13 +89,17 @@
   <code>196</code>) returns <code>(B<sub>R</sub>, B<sub>Z</sub>)</code> in that
   order, which is the order <code>project</code> consumes, and the swap control
   above is what fails if that order is ever reversed.</p>
-<p>The control runs on the constant basis, and the piecewise-linear basis is
-  why: its sphere solve did not reach a solution in three hours on this mesh
-  and was cancelled, while the constant-basis solve of the repository's own
-  uniform-sphere test converges in one step. The two bases evaluate the same
-  Biot&ndash;Savart kernel; what this control pins is the law's direction, the
-  kernel's sign, the projection and the component order, and each of those is
-  checked by a mutation that fails.</p>
+<p>The control runs on the constant basis and not on the piecewise-linear basis
+  the audited iron path uses, and that is a measured limitation rather than a
+  choice. The two attempts recorded for it, at cell sizes 0.2 m and 0.15 m,
+  each stopped at a 1200 s wall bound without converging (job 1359955), while
+  the constant-basis solve of the repository's own uniform-sphere test
+  converges in one iteration. The two bases evaluate the same
+  Biot&ndash;Savart kernel, so what this control pins is the law's direction,
+  the kernel's sign, the projection and the component order, each by a
+  mutation that fails. The piecewise-linear discretisation the group solves
+  use is not exercised by it, and a linear-basis analytic control remains
+  open.</p>
 
 <h4>The coefficient per coil group, and what actually sets its sign</h4>
 <p>Each group's iron field was solved separately, with only that group's coils
@@ -159,12 +170,23 @@
   three independent physical amplitudes.</p>
 <p>Every number above is a field of the receipt at
   <code>receipt/receipt.json</code> in this run's directory
-  (sha256 <code>7fff6e9e775ce505c9d3</code>), which records the four stage
-  receipts it was composed from, each with its own digest and revision. The
-  reproduction stage ran on a CPU partition; the analytic and group stages ran
-  on an H200 NVL. The driver for the group stages is
-  <code>iron_sign_dd.py</code> as committed in this worktree, byte-identical to
-  the copy the jobs ran.</p>
+  which records the stage receipts it was composed from, each with its own path,
+  digest and the revision it ran at. Every stage of it ran at commit
+  <code>653f387f4</code> from this worktree, and each stage record carries the
+  sha256 of the five source files that produced it:
+  <code>iron_sign_dd.py</code> <code>f9df753c53a399e3</code>,
+  <code>sign_audit.py</code> <code>b5199b9b84c5fc6e</code>,
+  <code>measure.py</code> <code>a61ce2877680426b</code>,
+  <code>inputs.py</code> <code>97f517fe20f3dfa5</code> and
+  <code>rescore_projection.py</code> <code>a8d0ed07ab804eff</code>. Those
+  digests are of the committed files at that commit, so a reader can check the
+  code a job ran instead of taking a revision on trust. The reproduction,
+  analytic and group stages all ran on CPU partitions in this pass; the two
+  group stages had run on an H200 NVL for the first receipt, and re-solving them
+  at the repaired commit reproduces those coefficients to 4&times;10<sup>&minus;11</sup>
+  relative or better, so the device enters none of the numbers above. The H200
+  stage receipts are preserved beside this one as
+  <code>receipt/receipt-as-delivered.json</code>.</p>
 
 <figure>
   <img src="/nova/figures/iron-core-magnetisation/icm-west-iron-sign-dd/iron-group-coefficient.svg"

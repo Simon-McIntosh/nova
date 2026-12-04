@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-04T04:02:19.673Z",
+  "dispatched_at": "2026-12-04T03:52:31Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/projection_figure.py",
+      "line": 107,
+      "severity": "non-blocking",
+      "summary": "The axes limits are set to the exact data extent (drawing = [min, max] over every arm and the measurement, applied to both x and y in both panels), so the extreme points sit centred on the axes boundary and each is drawn only in half. Measured from the rendered PNG: the air marker at the top of the left panel is a 3-row, 6-pixel half-disc cut at the top boundary, and a second air marker at the bottom of the left panel is cut at the bottom boundary. The points remain identifiable, so the figure is still readable; adding a small margin around the shared scale would render both markers whole without changing the comparison."
+    },
+    {
+      "file": "scripts/west_measurement_validation/projection_figure.py",
+      "line": 144,
+      "severity": "non-blocking",
+      "summary": "The identity line is drawn with a dotted pattern (linestyle=(0, (2, 4))), and the rendered PNG shows a fine dotted line, but the evidence fragment's caption beside the figure calls it 'the dashed line'. A reader who follows the caption looks for long dashes and sees dots; the caption should name the line as dotted, or the line should be drawn dashed."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261204T035146136061-review-of-icm-west-dd-projection-34023a45dacc-figure",
+  "reviewed_base_sha": "a58787f5d526e9146c52fb113c89f50715d79cdd",
+  "reviewed_head_sha": "34023a45dacc7985b2b9779b39733cc6ca19cf27",
+  "reviewed_run_id": "r-20261204T023724890360-icm-west-dd-projection",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. All text is near-black on white; tick labels, axis labels, panel titles and legend entries clear their background. The grey data markers (#929292) and the green open markers (#2e8b57) sit above the plotting contrast floor and do not merge into a black blob at the clustered points.",
+    "data_ink": "Pass. The 55 measured/modelled point pairs in each panel and the identity reference are the only elements inside the axes. The iron comparison, which is the subject, is drawn on top (open green markers over grey), so the arm being questioned is visible even where the points bunch near the origin. No smoothing, no bars, no redundant encoding.",
+    "decoration": "Pass. No gradient, shading, background fill, gridline or decorative band is present; only the bottom and left axes carry a scale and the frame is open, so the ink is data plus its two scales.",
+    "label_collision": "Pass. No text artist is clipped, overlapping another text artist, or sitting over the data: the legend sits clear above both panel titles, and neither axis label nor any tick label touches a marker. Two data markers are cut by the axes boundary (recorded as a non-blocking finding below); that is a marker-clipping defect, not a label collision.",
+    "legibility": "Pass. Judged from the attached rendered PNG (1400x720): two square panels, each with a readable panel title ('data-dictionary projection', 'former plus-sign projection'), axis labels 'measured field [mT]' and 'modelled field [mT]', and a shared -100..100 tick scale. A single frameless figure-level legend names air (grey filled circle), air + iron (green open circle) and identity (fine line) in clear space above the panels; a reader can tell arm from arm and the perfect-model reference without effort.",
+    "table_form": "Pass. The image plots a measured-versus-modelled relationship, which is naturally a picture, not a table; the numeric scores live in the fragment's tables beside it, not in the image."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T04:45:01.486113+00:00",
+  "total": null
+}

@@ -406,14 +406,16 @@ def replacement(source, geometry, witness, klass, name, level):
     atoms = np.asarray(geometry["atoms"], dtype=np.float64)
     edge = geometry["edge_coefficient"].tocsr()
     gram = np.asarray(geometry["gram"], dtype=np.float64)
+    metric = instrument.gram_metric(gram)
     index = CLASSES.index(name)
     operator = np.array(source["operator"], dtype=np.float64)
-    rows_of = {
-        cell: np.concatenate(
+
+    def rows_of_cell(cell):
+        return np.concatenate(
             [3 * component * count + 3 * cell + np.arange(3) for component in range(2)]
         )
-        for cell in witness
-    }
+
+    rows_of = {int(cell): rows_of_cell(int(cell)) for cell in witness}
     receipt = dict(
         class_index=int(index),
         level=level,
@@ -422,6 +424,7 @@ def replacement(source, geometry, witness, klass, name, level):
         largest_energy_delta=0.0,
         reference_delta=0.0,
         check_delta=0.0,
+        disagreement=0.0,
         partner_cells=0,
     )
     for cell in witness:
@@ -458,72 +461,49 @@ def replacement(source, geometry, witness, klass, name, level):
                 and (owner not in witness or int(owner) >= int(cell))
             }
         )
-        columns = np.sort(
-            np.concatenate([2 * np.asarray(partners), 2 * np.asarray(partners) + 1])
-        )
-        p_atoms = np.unique(
-            np.concatenate(
-                [np.asarray(atoms_of_cell[int(owner)]) for owner in partners]
-            )
-        )
-        slot = {int(atom): rank for rank, atom in enumerate(p_atoms)}
-        left_columns = np.sort(np.concatenate([2 * mine, 2 * mine + 1]))
-        delta = np.zeros((2 * len(mine), 2 * len(p_atoms)))
-        check = np.zeros_like(delta)
-        energy = np.zeros_like(delta)
+        # The refined delta belongs to an atom pair, so it is stored by the
+        # second atom with the witness cell's atoms stacked along the rows.
+        # Each partner cell then takes the columns of the atoms it owns, and
+        # two cells sharing an atom each carry that atom's block in their own
+        # energy entry, which is what the assembled form does.
+        width = 2 * len(mine)
+        delta_atom = np.zeros((len(atoms), width, 2))
+        check_atom = np.zeros_like(delta_atom)
         for atom_index in np.flatnonzero(member):
             atom = int(second[atom_index])
-            if atom not in slot:
-                continue
             row = 2 * local[int(first[atom_index])]
-            column = 2 * slot[atom]
-            energy[row : row + 2, column : column + 2] = production[atom_index]
-            delta[row : row + 2, column : column + 2] = (
+            delta_atom[atom, row : row + 2] = (
                 refined[atom_index] - production[atom_index]
             )
-            check[row : row + 2, column : column + 2] = (
+            check_atom[atom, row : row + 2] = (
                 checked[atom_index] - production[atom_index]
             )
+        left_columns = np.sort(np.concatenate([2 * mine, 2 * mine + 1]))
         left_coefficient = edge[rows_of[cell]][:, left_columns]
-        right_coefficient = edge[:, columns]
-        change = np.asarray(left_coefficient @ delta @ right_coefficient.T)
-        change_check = np.asarray(left_coefficient @ check @ right_coefficient.T)
-        shaped = change.reshape(2, 3, 2, count, 3)
-        shaped_check = change_check.reshape(2, 3, 2, count, 3)
+        inverse_cell = np.linalg.inv(metric[cell])
+        worst = 0.0
         for partner in partners:
-            if partner == cell:
-                block = shaped[:, :, :, partner, :].reshape(6, 6)
-                block_check = shaped_check[:, :, :, partner, :].reshape(6, 6)
-                correction = np.linalg.inv(gram[cell]) @ block
-                operator[np.ix_(rows_of[cell], rows_of[cell])] += correction
-                receipt["largest_energy_delta"] = max(
-                    receipt["largest_energy_delta"], float(np.abs(block).max())
+            target = int(partner)
+            p_atoms = np.sort(np.asarray(atoms_of_cell[target]))
+            columns = np.sort(np.concatenate([2 * p_atoms, 2 * p_atoms + 1]))
+            right_coefficient = edge[rows_of_cell(target)][:, columns]
+            delta = np.zeros((width, 2 * len(p_atoms)))
+            check = np.zeros_like(delta)
+            for slot, atom in enumerate(p_atoms):
+                delta[:, 2 * slot : 2 * slot + 2] = delta_atom[int(atom)]
+                check[:, 2 * slot : 2 * slot + 2] = check_atom[int(atom)]
+            block = np.asarray(left_coefficient @ delta @ right_coefficient.T)
+            block_check = np.asarray(left_coefficient @ check @ right_coefficient.T)
+            worst = max(worst, float(np.abs(block_check - block).max()))
+            if target == cell:
+                operator[np.ix_(rows_of[cell], rows_of[cell])] += inverse_cell @ block
+            else:
+                operator[np.ix_(rows_of[cell], rows_of_cell(target))] += (
+                    inverse_cell @ block
                 )
-                receipt["reference_delta"] = max(
-                    receipt["reference_delta"], float(np.abs(block).max())
+                operator[np.ix_(rows_of_cell(target), rows_of[cell])] += (
+                    np.linalg.inv(metric[target]) @ block.T
                 )
-                receipt["check_delta"] = max(
-                    receipt["check_delta"], float(np.abs(block_check).max())
-                )
-                continue
-            block = shaped[:, :, :, partner, :].reshape(2, 3, 6)
-            block_check = shaped_check[:, :, :, partner, :].reshape(2, 3, 6)
-            columns_partner = rows_of[partner]
-            left_correction = np.empty((6, 6))
-            right_correction = np.empty((6, 6))
-            inverse_cell, inverse_partner = (
-                np.linalg.inv(gram[cell]),
-                np.linalg.inv(gram[partner]),
-            )
-            for component in range(2):
-                left_correction[3 * component : 3 * (component + 1)] = (
-                    inverse_cell @ block[component]
-                )
-                right_correction[3 * component : 3 * (component + 1)] = (
-                    inverse_partner @ block[component].T
-                )
-            operator[np.ix_(rows_of[cell], columns_partner)] += left_correction
-            operator[np.ix_(columns_partner, rows_of[cell])] += right_correction
             receipt["largest_energy_delta"] = max(
                 receipt["largest_energy_delta"], float(np.abs(block).max())
             )
@@ -533,6 +513,10 @@ def replacement(source, geometry, witness, klass, name, level):
             receipt["check_delta"] = max(
                 receipt["check_delta"], float(np.abs(block_check).max())
             )
+        receipt["disagreement"] = max(
+            receipt["disagreement"],
+            worst / max(receipt["reference_delta"], 1e-300),
+        )
         receipt["pairs"] += int(member.sum())
         receipt["cells"] += 1
         receipt["partner_cells"] += len(partners)
@@ -751,9 +735,7 @@ def main():
             continue
         operator, receipt = replacement(source, geometry, cells, klass, name, "refined")
         receipt["arm"] = name
-        receipt["convergence"] = abs(
-            receipt["check_delta"] - receipt["reference_delta"]
-        ) / max(receipt["reference_delta"], 1e-300)
+        receipt["convergence"] = receipt["disagreement"]
         if receipt["pairs"] == 0:
             raise SystemExit(
                 f"the {name} arm replaced no interaction, so it certifies the "

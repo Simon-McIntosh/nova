@@ -253,7 +253,7 @@ def sphere_state(
         interior_relative_error=float(
             np.max(np.abs(total[inside, 1] / expected - 1)),
         ),
-        magnetisation_positive=bool(np.all(magnetisation[:, 1] * drive > 0)),
+        magnetisation_parallel_to_drive=bool(np.all(magnetisation[:, 1] * drive > 0)),
         magnetisation_mean=float(np.mean(magnetisation[:, 1])),
         dipole_moment_A_m2=float(moment),
         field=np.asarray(result.field(probes)),
@@ -276,7 +276,9 @@ def sphere_control(mu=1000.0):
         interior_amplification=state["interior_amplification"],
         interior_exact_amplification=state["interior_exact_amplification"],
         interior_relative_error=state["interior_relative_error"],
-        interior_magnetisation_positive=state["magnetisation_positive"],
+        interior_magnetisation_parallel_to_drive=state[
+            "magnetisation_parallel_to_drive"
+        ],
         interior_magnetisation_mean=state["magnetisation_mean"],
         dipole_ratio=float(np.mean(field[:, 1] / exact[:, 1])),
         dipole_relative_error=float(np.max(np.abs(field / exact - 1))),

@@ -181,7 +181,7 @@ def sphere_case(
         interior_amplification=state["interior_amplification"],
         interior_exact_amplification=state["interior_exact_amplification"],
         interior_relative_error=state["interior_relative_error"],
-        magnetisation_parallel_to_drive=state["magnetisation_positive"],
+        magnetisation_parallel_to_drive=state["magnetisation_parallel_to_drive"],
         dipole_moment_A_m2=state["dipole_moment_A_m2"],
         probe_points=points.tolist(),
         probe_angles=angles.tolist(),
@@ -200,8 +200,8 @@ def sphere_case(
         drive_reversed_solve=dict(
             converge=reversed_state["converged"],
             iterations=reversed_state["iterations"],
-            magnetisation_antiparallel_to_original=(
-                not reversed_state["magnetisation_positive"]
+            magnetisation_antiparallel_to_original=bool(
+                reversed_state["magnetisation_mean"] * state["magnetisation_mean"] < 0
             ),
             interior_amplification=reversed_state["interior_amplification"],
             field_antisymmetry_error=float(

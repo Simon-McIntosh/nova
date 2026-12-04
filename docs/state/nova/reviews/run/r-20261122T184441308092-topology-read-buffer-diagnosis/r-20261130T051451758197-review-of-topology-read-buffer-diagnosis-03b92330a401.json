@@ -1,0 +1,54 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "the reviewed run armed no suite: its manifest records no baseline_suite and no after_suite, consistent with a diagnosis node whose brief forbids changing product source or tests. Both delta commits touch only a docs evidence fragment and a prototype script, so no gate log exists from which a failure delta could be derived. This is an unarmed suite, not a measured clean pair.",
+  "call_sites": "scripts/prototypes/topology_read_compile_clause/compile_job.sh:83, scripts/prototypes/topology_read_compile_clause/run_job.sh:39",
+  "call_sites_note": "compile_job.sh:83-84 invokes `measure.py buffers --dump ... --top 10 --receipt ...`, the command the head commit repairs; run_job.sh:39 names the same driver for the load-clause commands the delta does not change. No runtime module under nova/ imports the prototype scripts.",
+  "completed_at": "2026-12-04T17:22:22.400Z",
+  "dispatched_at": "2026-12-04T17:15:43Z",
+  "durability_note": "no test exercises measure.py: the brief forbids adding product source or tests, so the repaired refusal at measure.py:418 is verified only by logs/repair-negative-control.log, which shows the parent exiting 0 with BUFFER_TOTALS allocations=2 and the head exiting 1 with NO_BUFFER_ASSIGNMENT on the same dump. The guard demonstrably fires, but nothing reddens in a suite if it regresses.",
+  "figure_check": "no figure is delivered and no figure path is in the delta; the node's done_when does not require one.",
+  "findings": [
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/measure.py",
+      "line": 438,
+      "severity": "non-blocking",
+      "text": "buffers now takes --module (measure.py:679) and selects the assignment by it at measure.py:418, but the HLO text-file filter at line 438 still tests the literal \"jit_read\" and its `not named` disjunct is now always false (named is non-empty after the early return at 419-431). For the default jit_read module this is correct, but `--module other` would select the other module's assignment and then discard its text files, reporting rows with no shape, dtype or source."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/measure.py",
+      "line": 448,
+      "severity": "non-blocking",
+      "text": "the `if not assignment_files:` NO_BUFFER_ASSIGNMENT block is unreachable: line 432 sets assignment_files = named only after the early return at 419-431 has guaranteed named is non-empty, so this second guard can never fire. A later reader can mistake it for the guard that protects the absence case."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read commit by commit from 679f1aa18 to 03b92330a; 32546dab3 changes 3 insertions and 2 deletions in the fragment, and 03b92330a changes 26 insertions and 12 deletions in measure.py, all inside the declared write paths.",
+    "done_when": "the done_when asks one compile-only job reporting memory_analysis and the ten largest buffers with HLO op and source line, a paragraph naming the source operation and smallest fix, and a record citing job and log; the delta adds no new measurement, and the repaired record at docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html:21 keeps the pre-optimization group census that status-repair.json records the coordinator accepting in place of the unobtainable memory_analysis.",
+    "goal": "the node goal is a compile-only diagnosis of the kernel-backed topology read; this review covers the two commits it gained since the prior review at 679f1aa18, which answer that review's durability findings - the call-site citation is corrected and the buffers command now refuses another module's assignment.",
+    "manifest": "read; it records status complete with repair_round r-20261122T184441308092-topology-read-buffer-diagnosis@679f1aa18, lists both repair commits, names logs/repair-negative-control.log, and its changed_paths now includes signature_bytes.py; it arms no baseline_suite or after_suite.",
+    "write_paths": "the node was fenced to docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html, scripts/prototypes/topology_read_compile_clause and docs/figures/kernel-compile-barrier/topology-read-buffer-diagnosis; both delta commits touch only the first two, inside the fence."
+  },
+  "measured_revision_note": "the reviewed run was previously reviewed over 783b491e5..679f1aa18 (review run r-20261123T003053456550), so the delta gained since that review is the two commits 32546dab3..03b92330a. The coordinator's whole-node range 783b491e5..03b92330a was read as context and both changed files were read in full at 03b92330a; the scored pair names the delta actually reviewed. Every file was read with git show at 03b92330a because the reviewed head is not merged into this worktree's HEAD.",
+  "node": "topology-read-buffer-diagnosis",
+  "plan": "kernel-compile-barrier",
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is a compile-only diagnosis of the kernel-backed topology read; this review covers the two commits it gained since the prior review at 679f1aa18, which answer that review's durability findings - docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html:35 now cites nova/equilibrium/topology.py:2998 and scripts/prototypes/topology_read_compile_clause/measure.py:418 refuses another module's assignment.\nVERDICT done_when: the done_when asks one compile-only job reporting memory_analysis and the ten largest buffers with HLO op and source line, a paragraph naming the source operation and smallest fix, and a record citing job and log; the delta adds no new measurement, and the repaired record at docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html:21 keeps the pre-optimization group census that status-repair.json records the coordinator accepting in place of the unobtainable memory_analysis.\nVERDICT write_paths: the node was fenced to docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html, scripts/prototypes/topology_read_compile_clause and docs/figures/kernel-compile-barrier/topology-read-buffer-diagnosis; both delta commits touch only the first two, inside the fence.\nVERDICT manifest: read; it records status complete with repair_round r-20261122T184441308092-topology-read-buffer-diagnosis@679f1aa18, lists both repair commits, names logs/repair-negative-control.log, and its changed_paths now includes signature_bytes.py; it arms no baseline_suite or after_suite.\nVERDICT diff: read commit by commit from 679f1aa18 to 03b92330a; 32546dab3 changes 3 insertions and 2 deletions in the fragment, and 03b92330a changes 26 insertions and 12 deletions in measure.py, all inside the declared write paths.\nCALL_SITES: scripts/prototypes/topology_read_compile_clause/compile_job.sh:83, scripts/prototypes/topology_read_compile_clause/run_job.sh:39\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: both files the goal names are changed as the prior findings asked - nova/equilibrium/topology.py:2998 is the points, values = jax.vmap(one)(start, edge) call at head, and measure.py:418 now refuses a dump with no jit_read assignment.\nSCORE evidence: 16\nJUSTIFICATION evidence: logs/repair-negative-control.log records the parent exiting 0 with BUFFER_TOTALS allocations=2 and the head exiting 1 with NO_BUFFER_ASSIGNMENT on the same dump, so the repaired guard's firing is recorded, not claimed.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: the delta touches only docs/evidence/fragments/kernel-compile-barrier/topology-read-buffer-diagnosis.html and scripts/prototypes/topology_read_compile_clause/measure.py, both inside the reviewed node's declared write paths.\nSCORE durability: 12\nJUSTIFICATION durability: no test exercises scripts/prototypes/topology_read_compile_clause/measure.py; the refusal is verified only by logs/repair-negative-control.log, so a regression in the buffers selection at measure.py:418 would not redden any suite.\nSCORE fit: 17\nJUSTIFICATION fit: the delta follows the surrounding prototype idiom, but measure.py:438 still filters text files by the literal \"jit_read\" while the new option at measure.py:679 is arguments.module, so the flag is only half-wired.\nSCORE reuse: 20\nJUSTIFICATION reuse: the delta adds no new definition; it extends the existing owner measure.py:407 rather than forking a second buffer-table reader.\nFINDING scripts/prototypes/topology_read_compile_clause/measure.py:438 non-blocking: buffers takes --module at measure.py:679 but the HLO text-file filter at line 438 still tests the literal \"jit_read\" and `not named` is now always false, so `--module other` selects the other module's assignment and then discards its text files, reporting rows with no shape, dtype or source.\nFINDING scripts/prototypes/topology_read_compile_clause/measure.py:448 non-blocking: the `if not assignment_files:` NO_BUFFER_ASSIGNMENT block is unreachable, because line 432 sets assignment_files = named after the early return at 419-431 already guarantees it is non-empty, so it reads as a second guard that can never fire.",
+  "reuse_note": "the delta adds no new definition; it extends the existing owner measure.py:407 (buffers) and corrects prose in the fragment. No second buffer-table reader or HLO-source parser is introduced.",
+  "review_run_id": "r-20261130T051451758197-review-of-topology-read-buffer-diagnosis-03b92330a401",
+  "reviewed_base_sha": "679f1aa18d94109079f1a73ce0656dd56d4d1b8b",
+  "reviewed_head_sha": "03b92330a401e450a9603e39d6044124379eb0d1",
+  "reviewed_run_id": "r-20261122T184441308092-topology-read-buffer-diagnosis",
+  "scores": {
+    "durability": 12,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T17:24:54.582638+00:00",
+  "total": 103
+}

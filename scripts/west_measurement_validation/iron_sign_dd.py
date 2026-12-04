@@ -124,7 +124,13 @@ def reproduce(label):
     )
 
 
-def sphere_case(mu=1000.0):
+def sphere_case(
+    mu=1000.0,
+    cells=sign_audit.SPHERE_CELL_M,
+    tolerance=1e-10,
+    iterations=30,
+    basis="constant",
+):
     """Solve the analytic sphere and score the sign of its field projectively.
 
     The interior field of a sphere in a uniform applied field is
@@ -142,10 +148,10 @@ def sphere_case(mu=1000.0):
         sign_audit.uniform,
         [0.0, 10.0],
         [mu, mu],
-        cell_size=sign_audit.SPHERE_CELL_M,
-        basis="linear",
-        tolerance=1e-10,
-        max_iterations=30,
+        cell_size=cells,
+        basis=basis,
+        tolerance=tolerance,
+        max_iterations=iterations,
     )
     if not result.converged:
         raise SystemExit(f"the sphere control did not converge: {result.termination}")
@@ -163,11 +169,13 @@ def sphere_case(mu=1000.0):
     )
     points = np.array([[0.0, 1.0], [1.0, 0.0], [1.5, 0.5]])
     angles = np.array([np.pi / 2, 0.0, 0.4])
-    bound = result.bound_currents().field(points)
+    bound = np.asarray(result.field(points))
     exact = sign_audit.dipole_exact(points, moment)
     solved = measure.project(bound, angles)
     reference = measure.project(exact, angles)
     flipped = measure.project(-bound, angles)
+    swapped = measure.project(bound[:, ::-1], angles)
+    scale = np.max(np.abs(reference))
     return dict(
         mu=mu,
         converged=bool(result.converged),
@@ -181,10 +189,18 @@ def sphere_case(mu=1000.0):
         dipole_moment_A_m2=float(moment),
         probe_points=points.tolist(),
         probe_angles=angles.tolist(),
+        error_normalisation="max |exact projection| over the probes",
+        probe_field_T=bound.tolist(),
         projected_solved_T=solved.tolist(),
         projected_exact_T=reference.tolist(),
-        projected_relative_error=float(np.max(np.abs(solved / reference - 1))),
-        sign_flipped_relative_error=float(np.max(np.abs(flipped / reference - 1))),
+        projected_relative_error=float(np.max(np.abs(solved - reference)) / scale),
+        sign_flipped_relative_error=float(np.max(np.abs(flipped - reference)) / scale),
+        components_swapped_relative_error=float(
+            np.max(np.abs(swapped - reference)) / scale
+        ),
+        drive_reversed_relative_error=float(
+            np.max(np.abs(flipped + np.asarray(reference))) / scale
+        ),
     )
 
 
@@ -257,6 +273,14 @@ def main():
     parser.add_argument("--meshes", nargs="+", default=sorted(MESH))
     parser.add_argument("--skip-analytic", action="store_true")
     parser.add_argument("--skip-groups", action="store_true")
+    parser.add_argument("--analytic-only", action="store_true")
+    parser.add_argument("--sphere-mu", type=float, default=1000.0)
+    parser.add_argument("--sphere-cells", type=float, default=sign_audit.SPHERE_CELL_M)
+    parser.add_argument("--sphere-tolerance", type=float, default=1e-10)
+    parser.add_argument("--sphere-iterations", type=int, default=30)
+    parser.add_argument(
+        "--sphere-basis", choices=("constant", "linear"), default="constant"
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
 
@@ -272,6 +296,21 @@ def main():
     )
     save(args.output / "receipt.json", record)
 
+    if args.analytic_only:
+        record["analytic"] = dict(
+            sphere=sphere_case(
+                args.sphere_mu,
+                args.sphere_cells,
+                args.sphere_tolerance,
+                args.sphere_iterations,
+                args.sphere_basis,
+            )
+        )
+        record["phase"] = "complete"
+        save(args.output / "receipt.json", record)
+        print("SPHERE " + json.dumps(record["analytic"]["sphere"]), flush=True)
+        return
+
     diagnostics = inputs.diagnostics()
     measured = np.array(
         [probe["measured"] for probe in diagnostics["probes"] if not probe["toroidal"]]
@@ -282,7 +321,15 @@ def main():
     save(args.output / "receipt.json", record)
 
     if not args.skip_analytic:
-        record["analytic"] = dict(sphere=sphere_case())
+        record["analytic"] = dict(
+            sphere=sphere_case(
+                args.sphere_mu,
+                args.sphere_cells,
+                args.sphere_tolerance,
+                args.sphere_iterations,
+                args.sphere_basis,
+            )
+        )
         save(args.output / "receipt.json", record)
 
     if not args.skip_groups:

@@ -1,0 +1,42 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-04T15:25:40.216Z",
+  "dispatched_at": "2026-12-04T15:00:22Z",
+  "figures": {
+    "docs/figures/iron-core-magnetisation/icm-witness-term-split/excess-by-class.svg": {
+      "contrast": "pass \u2014 black text 19.7:1, green numerals and markers 4.25:1 and grey reference marks 3.11:1 against white, measured on the delivered PNG; the stems render lower than that at this scale, recorded as the one finding.",
+      "data_ink": "pass \u2014 the readings are carried by the 8 pt hollow and 11 pt filled markers with printed numerals and by six grey stems; there is no gradient, fill or shading, and the only rule besides the axis is the dotted bound line at x=0.",
+      "decoration": "pass \u2014 white ground, no grid, top/right/left spines removed, one dotted vertical rule marking the demagnetisation bound at zero, and a frameless two-entry legend under the axis.",
+      "label_collision": "pass \u2014 ink bbox x 151..1351, y 55..693 on the 1400x720 canvas, so nothing is clipped (right margin 48 px, bottom 26 px); no text overlaps another label or a mark.",
+      "legibility": "pass \u2014 six rows read in order, each reading is printed beside its mark, and the axis ticks 0.0 to 10.0 with the unit label are legible in one pass on the 1400x720 render.",
+      "table_form": "pass \u2014 the same six readings are tabulated in the fragment, but the figure's added content is their position against the bound at zero, a spatial relation a table does not carry."
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/plot_term_split.py",
+      "line": 110,
+      "severity": "non-blocking",
+      "summary": "The lollipop stems that show each reading's distance from the bound are drawn at linewidth 0.8 pt in #929292: in the vector that colour is 3.11:1 on white, but on the delivered 1400 px render each stem lands as a two-row antialiased hairline peaking near brightness 200/255, about 1.7:1, so the six magnitude bars are the faintest marks on the page. Every reading stays readable from its marker and printed numeral, so this does not hold the node; it is below the 3:1 a data-bearing stroke is required to hold and below the 2.6 pt weight the house style gives a data series."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261204T145636312831-review-of-icm-witness-term-split-8e989d670589-figure",
+  "reviewed_base_sha": "e3a271ddf065c2c32385f6276d9a84591e1eec8b",
+  "reviewed_head_sha": "8e989d67058929fc15a586de5c518286353c8559",
+  "reviewed_run_id": "r-20261204T023638534619-icm-witness-term-split",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 black text 19.7:1, green numerals and markers 4.25:1 and grey reference marks 3.11:1 against white, measured on the delivered PNG; the stems render lower than that at this scale, recorded as the one finding.",
+    "data_ink": "pass \u2014 the readings are carried by the 8 pt hollow and 11 pt filled markers with printed numerals and by six grey stems; there is no gradient, fill or shading, and the only rule besides the axis is the dotted bound line at x=0.",
+    "decoration": "pass \u2014 white ground, no grid, top/right/left spines removed, one dotted vertical rule marking the demagnetisation bound at zero, and a frameless two-entry legend under the axis.",
+    "label_collision": "pass \u2014 ink bbox x 151..1351, y 55..693 on the 1400x720 canvas, so nothing is clipped (right margin 48 px, bottom 26 px); no text overlaps another label or a mark.",
+    "legibility": "pass \u2014 six rows read in order, each reading is printed beside its mark, and the axis ticks 0.0 to 10.0 with the unit label are legible in one pass on the 1400x720 render.",
+    "table_form": "pass \u2014 the same six readings are tabulated in the fragment, but the figure's added content is their position against the bound at zero, a spatial relation a table does not carry."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T17:31:35.511271+00:00",
+  "total": null
+}

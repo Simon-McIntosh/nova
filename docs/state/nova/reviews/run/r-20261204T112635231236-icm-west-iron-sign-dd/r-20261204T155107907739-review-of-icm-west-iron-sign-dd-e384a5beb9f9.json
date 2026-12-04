@@ -5,6 +5,13 @@
     "scripts/west_measurement_validation/sign_audit.py:466 (main --groups, the only caller of group_currents) and scripts/west_measurement_validation/iron_sign_dd.py:209 (group_profile, which reuses sign_audit.group_currents and is the caller the new per-group fit depends on)."
   ],
   "completed_at": "2026-12-04T16:13:55.943Z",
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "folded",
+      "node": "repair-of-icm-west-iron-sign-dd-e384a5beb9f9",
+      "recorded_at": "2026-12-04T20:04:16.318719+00:00"
+    }
+  },
   "dispatched_at": "2026-12-04T15:51:55Z",
   "finding_dispositions": {
     "0": {

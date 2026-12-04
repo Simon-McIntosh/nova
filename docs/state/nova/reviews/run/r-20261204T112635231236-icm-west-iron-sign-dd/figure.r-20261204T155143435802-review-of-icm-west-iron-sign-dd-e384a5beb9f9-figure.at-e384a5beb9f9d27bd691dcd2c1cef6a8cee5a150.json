@@ -1,0 +1,61 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-04T15:53:59Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/plot_iron_group_fit.py",
+      "id": "f93826e7ed0",
+      "line": 124,
+      "severity": "non-blocking",
+      "summary": "The two reference labels are drawn at y=1.01 of the axes while the figure legend sits at 'outside upper left', so in the rendered PNG they land 12 px beneath the legend row and are horizontally nested inside legend entries 2 and 3. Measured x spans in the PNG: 'inverted iron' occupies 305-426 and lies inside the legend entry '80 mm, air calibrated' (361-568); 'iron as built' occupies 691-803 and lies inside '40 mm, air gain freed' (656-865). A reader sees a two-line legend and attaches 'inverted iron' to the 80 mm series and 'iron as built' to the gain-freed series, which is wrong: both label the reference lines at x=-1 and x=+1. The labels are correctly centred on their dotted lines (365 and 747), so the defect is the crowded band, not the placement."
+    },
+    {
+      "file": "scripts/west_measurement_validation/plot_iron_group_fit.py",
+      "id": "f81571bddd3",
+      "line": 90,
+      "severity": "non-blocking",
+      "summary": "The 40 mm calibrated dot and the 80 mm calibrated diamond are drawn at the same coefficient in every group because the two meshes agree to 3e-3, and the 9 pt markers are larger than their separation. Measured in the PNG, the two markers are concentric within one pixel in all three groups (solenoid centre x 431.5, other PF 400.5, divertor 1147.5), so the diamond drawn second occludes the dot and the 40 mm error bar is hidden beneath the 80 mm one. A reader sees one grey diamond with a green centre at each group rather than two distinguishable series; the agreement is the message, but the 40 mm mark and its uncertainty cannot be read separately."
+    },
+    {
+      "file": "scripts/west_measurement_validation/plot_iron_group_fit.py",
+      "id": "fc737d4d95b",
+      "line": 120,
+      "severity": "non-blocking",
+      "summary": "The groups are split across panels by scale (the loop draws only 'other' and 'solenoid' on the left, and the divertor alone on the right), leaving the left panel's labelled 'divertor' row empty and the right panel's 'central solenoid' and 'other PF' rows empty. The PNG shows a labelled category row with no marks on the left and two unlabelled blank rows on the right, and nothing on the figure states that the divertor lives in the other panel; a reader can take the empty divertor row for missing data rather than a scale split."
+    },
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-west-iron-sign-dd/iron-group-coefficient.svg",
+      "id": "f4edad61132",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The right panel is 1.15/4.15 of the figure width and the full plot height but carries three marks in a single row, so roughly a third of the plotting area holds no data. The divertor's order-of-magnitude larger coefficient is the scientifically interesting divergence from the other groups, and it is confined to a narrow mostly-empty strip while the empty rows above it spend ink on nothing."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-iron-sign-dd.html",
+      "id": "f60d9aee567",
+      "line": 172,
+      "severity": "non-blocking",
+      "summary": "The caption explains the three arms and the mesh agreement but never names the right panel as the divertor on its own 0-55 scale, nor states that the divertor coefficient lands near +15 and +29, an order of magnitude from the -1 the figure is about. A reader of the figure and its caption cannot tell from the caption why the divertor sits in a separate panel or what its value means for the sign question the figure exists to answer."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261204T155143435802-review-of-icm-west-iron-sign-dd-e384a5beb9f9-figure",
+  "reviewed_base_sha": "2893cddfe0c76543b144ca6c727ce6f4e49b8716",
+  "reviewed_head_sha": "e384a5beb9f9d27bd691dcd2c1cef6a8cee5a150",
+  "reviewed_run_id": "r-20261204T112635231236-icm-west-iron-sign-dd",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass - legend text is near-black on white, the grey reference labels (#6e6e6e) measure about 5:1 against white, and the green (#2e8b57) and grey (#929292) marks read clearly against the white ground.",
+    "data_ink": "pass - the nine marks and their error bars carry the ink; there are no gradients, background fills, shaded bands or decorative styling, and the only non-data lines are the two dotted reference lines plus a light zero line. The two-panel split does leave the left panel's divertor row and two rows of the right panel empty, recorded as a non-blocking finding.",
+    "decoration": "pass - no gradient, fill or decorative styling; the top and right spines are hidden and every remaining ink element marks data or a stated reference.",
+    "label_collision": "defect (non-blocking) - no label is clipped or overlaps another glyph, but the two reference labels 'inverted iron' and 'iron as built' sit 12 px below the legend row and horizontally inside legend entries 2 and 3, so they read as a wrapped second legend line attributing each label to the wrong series.",
+    "legibility": "pass - the nine coefficients, their horizontal error bars, the three coil-group rows and the two reference lines read at a glance in the 1400x720 render; no text is unreadable and nothing is clipped at the canvas edge (0 ink in the outermost two rows and columns).",
+    "table_form": "pass - nine coefficients with uncertainties could be tabulated, but the figure's question is each coefficient's proximity to -1 and +1, which a table does not show; the plotted form is appropriate."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T16:05:23.536611+00:00",
+  "total": null
+}

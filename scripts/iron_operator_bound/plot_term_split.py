@@ -88,26 +88,28 @@ def main():
 
     style()
     values = np.asarray([value for _, value, _ in rows])
-    span = max(float(np.max(np.abs(values))), 1e-12)
+    scale = 1.0e-8
+    drawn = values / scale
     figure, axes = plt.subplots(figsize=(14.0, 7.2))
     figure.subplots_adjust(left=0.26, right=0.965, top=0.93, bottom=0.13)
     positions = list(range(len(rows)))[::-1]
 
-    low = min(float(np.min(values)), 0.0) - 0.35 * span
-    high = float(np.max(values)) + 0.55 * span
+    low = min(float(np.min(drawn)), 0.0) - 0.12
+    high = float(np.max(drawn)) + 0.30
     axes.axvline(0.0, color=BOUND, linewidth=1.2, linestyle=(0, (1, 3)), zorder=0)
 
     for position, (label, value, role) in zip(positions, rows, strict=True):
         colour = SUBJECT if role == "measured" else POPULATION
+        drawn_value = value / scale
         axes.plot(
-            [0.0, value],
+            [0.0, drawn_value],
             [position, position],
             color=POPULATION,
             linewidth=0.8,
             zorder=1,
         )
         axes.plot(
-            [value],
+            [drawn_value],
             [position],
             marker="o",
             markersize=11 if role == "measured" else 8,
@@ -118,8 +120,8 @@ def main():
             zorder=3,
         )
         axes.annotate(
-            f"{value:+.2e}",
-            xy=(value, position),
+            f"{value:+.3e}",
+            xy=(drawn_value, position),
             xytext=(12, 0),
             textcoords="offset points",
             va="center",
@@ -132,7 +134,7 @@ def main():
     axes.set_yticklabels([label for label, _, _ in rows])
     axes.set_ylim(-0.6, len(rows) - 0.4)
     axes.set_xlim(low, high)
-    axes.set_xlabel(r"largest $x^{T}QGx\,/\,(\mu_0\,x^{T}Qx)$ minus the bound")
+    axes.set_xlabel("excess over the demagnetisation bound [1e-8]")
     axes.spines["left"].set_visible(False)
     axes.tick_params(axis="y", length=0)
     axes.xaxis.set_minor_locator(NullLocator())

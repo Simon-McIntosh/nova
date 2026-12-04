@@ -1,0 +1,74 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-04T12:15:54.230Z",
+  "dispatched_at": "2026-12-04T11:54:00Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-witness-term-split/arm-far.json",
+      "line": 9,
+      "severity": "non-blocking",
+      "text": "the far arm's two refinements disagree by 193 % of its own replacement block (disagreement 1.9285714352713124), so the done_when's requirement that each class be replaced by a converged independent reference is unmet for the far class; the fragment discloses it and the certified movement is -1.27e-12, below the arm's own 2.4e-10 residual, so the cleared verdict survives, but the class is cleared by the 8-vs-24-node block delta sitting at the rounding floor (3.41e-22, 3e-16 relative) rather than by a converged reference."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-witness-term-split.html",
+      "line": 180,
+      "severity": "non-blocking",
+      "text": "the claim that no far replacement can move the excess by anything like a defect of the size the split implies, because its numerator is one part in seven hundred of the excess, does not follow: the far class contributes 9.96e-5 to the excess, 1111 times the whole 8.96e-8, so a 0.09 % relative defect in the far mutual would produce the entire excess; the far class is actually cleared by the block delta being 3e-16 relative (arm-far.json largest_energy_delta 3.41e-22), and the fragment should rest the clearance on that rather than on the share."
+    },
+    {
+      "file": "scripts/iron_operator_bound/term_split.py",
+      "line": 97,
+      "severity": "non-blocking",
+      "text": "atom_maps re-derives the atom-to-cell incidence that scripts/iron_operator_bound/rung_probe.py:72 incidence() already returns from the same edge_coefficient, and pair_geometry (term_split.py:275) re-expresses the assembler pair classification rung_probe.py:151 rewrite_pairs already carries for the same operator; the folder now holds two copies of each capability instead of one owner extended."
+    },
+    {
+      "file": "scripts/iron_operator_bound/test_persisted.py",
+      "line": 578,
+      "severity": "non-blocking",
+      "text": "the added arm test builds its expected operator from the same term_split.classify the arm uses, so an adjacent/near precedence inversion in classify (term_split.py:213) leaves every added assertion green; the only partition assertion is that all four class indices occur at :579, and a direct expectation for the four-cell mesh would guard it."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-witness-term-split.html",
+      "line": 286,
+      "severity": "non-blocking",
+      "text": "the claim that every number in the fragment is a field of a committed receipt does not hold for the control's relaxed guard: --control-tolerance 1e-7 is recorded only in run-arms-2.sh under the run directory, and no committed receipt carries it; the block difference it admits is recorded (control/block-control.json:5) and reproduced by the rung probe's independent rebuild, so the item stands, but a reader cannot see from the committed evidence what tolerance admitted it."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "no production call site: term_split.py and plot_term_split.py are run as module entry points from the run payload and nothing else in the repository imports them, so CALL_SITES is none.",
+    "diff": "read the nine commits from e3a271dd to b8c62bfa8; they add term_split.py, plot_term_split.py, three tests, the fragment, nine receipts and one SVG, and the head commit corrects the far arm's movement from -1.27e-11 to -1.27e-12 while disclosing the far non-convergence and the relaxed control tolerance.",
+    "done_when": "the done_when asks for class shares, a converged independent reference per class and a control reproducing 8.96e-8; split.json, the four arm receipts and control/certify-control.json record all of it except that the far arm's second refinement disagrees by 193 % (arm-far.json:9), so the requirement is met for three classes and disclosed as unmet for the fourth.",
+    "goal": "the goal is to split the certificate witness energy into four interaction classes, replace each class touching the eight witness cells with an independent refined reference and name the class carrying the excess; term_split.py:373-470 and split.json give the split, and the four arm receipts (arm-self, arm-adjacent, arm-near, arm-far) give the certified replacements, with no class convicted.",
+    "manifest": "read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T023638534619-icm-witness-term-split/manifest.md: status complete, gate 14 passed EXIT=0 at b56265328 and after-suite 14 passed EXIT=0 at b8c62bfa8 with 0 failures in either arm, and changed_paths lists all 13 delivered paths.",
+    "write_paths": "read the reviewed manifest against the diff; all 13 added paths lie inside the four declared write paths, and no file under nova/ is touched."
+  },
+  "justifications": {
+    "durability": "test_persisted.py:472 and :507 fail if the row-block split or the recomputed orientation departs from its reference, but at :578 both sides of the arm test read the same term_split.classify and the only partition assertion is :579, so a class-assignment regression passes every added test.",
+    "evidence": "control/certify-control.json:24 records 8.963806652e-08 against the published certify-graded-16-80.json maximum 8.96380687e-08 and every arm reading is a receipt field, but the gate in scripts/iron_operator_bound/test_persisted.py:472-611 checks the instruments rather than the operator measurement, and the far clearance at fragment:180 rests on a share argument that does not bound a far defect.",
+    "fit": "term_split.py follows the folder's idiom of instrument.write receipts and block_quotient.certify, and the head commit removed the cell_vertices docstring's citation of the dispatch brief (term_split.py:124); the module docstring at term_split.py:15 still carries HTML entities that render literally in Python help and docs.",
+    "goal_fidelity": "scripts/iron_operator_bound/term_split.py:373-470 splits the witness quadratic form into self, adjacent, regular-near and far and replaces one class at a time, and split.json plus the four arm receipts carry every share and reading the goal asks for; the one gap is that arm-far.json:9 is not a converged reference.",
+    "reuse": "the change reuses persisted.stage, persisted.near_pairs, block_quotient.certify and figure.check_labels, but term_split.py:97 duplicates rung_probe.py:72 incidence() and term_split.py:275 re-expresses the pair classification rung_probe.py:151 already carries, so the folder holds two copies of each capability.",
+    "scope_discipline": "every one of the 13 added paths in e3a271dd..b8c62bfa8 lies under scripts/iron_operator_bound, docs/evidence/fragments/iron-core-magnetisation/icm-witness-term-split(.html) or docs/figures/iron-core-magnetisation/icm-witness-term-split, and no file under nova/ changes."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the goal is to split the certificate witness energy into four interaction classes, replace each class touching the eight witness cells with an independent refined reference and name the class carrying the excess; term_split.py:373-470 and split.json give the split, and arm-self.json/arm-adjacent.json/arm-near.json/arm-far.json give the four certified replacements, with no class convicted.\nVERDICT done_when: the done_when asks for class shares, a converged independent reference per class and a control reproducing 8.96e-8; split.json, the four arm receipts and control/certify-control.json record all of it except that the far arm's second refinement disagrees by 193 % (arm-far.json:9), so the requirement is met for three classes and disclosed as unmet for the fourth.\nVERDICT write_paths: read the reviewed manifest against the diff; all 13 added paths lie inside the four declared write paths, and no file under nova/ is touched.\nVERDICT manifest: read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T023638534619-icm-witness-term-split/manifest.md: status complete, gate 14 passed EXIT=0 at b56265328 and after-suite 14 passed EXIT=0 at b8c62bfa8 with 0 failures in either arm, and changed_paths lists all 13 delivered paths.\nVERDICT diff: read the nine commits from e3a271dd to b8c62bfa8; they add term_split.py, plot_term_split.py, three tests, the fragment, nine receipts and one SVG, and the head commit corrects the far arm's movement from -1.27e-11 to -1.27e-12 while disclosing the far non-convergence and the relaxed control tolerance.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: term_split.py:373-470 splits the witness quadratic form into self, adjacent, regular-near and far and replaces one class at a time, and split.json plus the four arm receipts carry every share and reading the goal asks for; the one gap is that arm-far.json:9 is not a converged reference.\nSCORE evidence: 15\nJUSTIFICATION evidence: control/certify-control.json:24 records 8.963806652e-08 against the published 8.96380687e-08 and every arm reading is a receipt field, but the gate in test_persisted.py:472-611 checks the instruments rather than the operator measurement, and the far clearance at fragment:180 rests on a share argument that does not bound a far defect.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every one of the 13 added paths in e3a271dd..b8c62bfa8 lies under the four declared write paths and no file under nova/ changes.\nSCORE durability: 14\nJUSTIFICATION durability: test_persisted.py:472 and :507 fail if the row-block split or the recomputed orientation departs from its reference, but at :578 both sides of the arm test read the same term_split.classify and the only partition assertion is :579, so a class-assignment regression passes every added test.\nSCORE fit: 18\nJUSTIFICATION fit: term_split.py follows the folder's idiom of instrument.write receipts and block_quotient.certify and the head commit removed the cell_vertices docstring's citation of the dispatch brief at term_split.py:124; the module docstring at term_split.py:15 still carries HTML entities that render literally in Python help.\nSCORE reuse: 5\nJUSTIFICATION reuse: term_split.py:97 duplicates rung_probe.py:72 incidence() and term_split.py:275 re-expresses the pair classification rung_probe.py:151 already carries, so the folder holds two copies of each capability rather than extending one owner.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-witness-term-split/arm-far.json:9 non-blocking: the far arm's two refinements disagree by 193 % of its own replacement block, so the done_when's requirement that each class be replaced by a converged independent reference is unmet for the far class; the fragment discloses it and the certified movement is -1.27e-12, below the arm's own 2.4e-10 residual, so the cleared verdict survives, but the class is cleared by the 8-vs-24-node block delta sitting at the rounding floor (3.41e-22, 3e-16 relative) rather than by a converged reference.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-witness-term-split.html:180 non-blocking: the claim that no far replacement can move the excess by anything like a defect of the size the split implies, because its numerator is one part in seven hundred of the excess, does not follow: the far class contributes 9.96e-5 to the excess, 1111 times the whole 8.96e-8, so a 0.09 % relative defect in the far mutual would produce the entire excess; the far class is actually cleared by the block delta being 3e-16 relative (arm-far.json largest_energy_delta 3.41e-22), and the fragment should rest the clearance on that rather than on the share.\nFINDING scripts/iron_operator_bound/term_split.py:97 non-blocking: atom_maps re-derives the atom-to-cell incidence that rung_probe.py:72 incidence() already returns from the same edge_coefficient, and pair_geometry (term_split.py:275) re-expresses the assembler pair classification rung_probe.py:151 rewrite_pairs already carries; the folder now holds two copies of each capability instead of one owner extended.\nFINDING scripts/iron_operator_bound/test_persisted.py:578 non-blocking: the added arm test builds its expected operator from the same term_split.classify the arm uses, so an adjacent/near precedence inversion in classify (term_split.py:213) leaves every added assertion green; the only partition assertion is that all four class indices occur at :579, and a direct expectation for the four-cell mesh would guard it.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-witness-term-split.html:286 non-blocking: the claim that every number in the fragment is a field of a committed receipt does not hold for the control's relaxed guard, because --control-tolerance 1e-7 is recorded only in run-arms-2.sh under the run directory and no committed receipt carries it; the block difference it admits is recorded at control/block-control.json:5 and reproduced by the rung probe's independent rebuild, so the item stands, but a reader cannot see from the committed evidence what tolerance admitted it.\n",
+  "review_run_id": "r-20261204T115310050423-review-of-icm-witness-term-split-b8c62bfa8a63",
+  "reviewed_base_sha": "e3a271ddf065c2c32385f6276d9a84591e1eec8b",
+  "reviewed_head_sha": "b8c62bfa8a635f1c6b62d5f34757fe39506df886",
+  "reviewed_run_id": "r-20261204T023638534619-icm-witness-term-split",
+  "rubric": "run-review",
+  "scores": {
+    "durability": 14,
+    "evidence": 15,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T12:18:00.035029+00:00",
+  "total": 90
+}

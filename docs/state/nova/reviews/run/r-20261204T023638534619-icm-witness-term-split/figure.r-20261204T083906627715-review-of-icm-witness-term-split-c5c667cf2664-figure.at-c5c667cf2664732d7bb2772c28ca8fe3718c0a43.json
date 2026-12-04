@@ -1,7 +1,7 @@
 {
   "added_failure_count": 0,
   "added_failure_ids": [],
-  "completed_at": "",
+  "completed_at": "2026-12-04T08:45:09.609Z",
   "dispatched_at": "2026-12-04T08:39:32Z",
   "figures_reviewed": [
     "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T083906627715-review-of-icm-witness-term-split-c5c667cf2664-figure/image-0.png",
@@ -12,7 +12,6 @@
       "disposition": "exempted",
       "disposition_note": "Read-only review: no figure or caption may be changed here. The caption already states what the two mark styles mean, so the defect does not hold the node; recorded for a later redraw.",
       "file": "scripts/iron_operator_bound/plot_term_split.py",
-      "id": "fe92c152f87",
       "line": 103,
       "severity": "non-blocking",
       "summary": "The control/arm distinction is encoded only as marker style (hollow grey for the published reading and patch control, filled green for the four class arms) and no legend or in-figure key names either group. The caption decodes it (evidence fragment lines 233-236), and every row carries its own label and printed value, so the figure is readable; the cost is that the same green marks also record the far arm, whose value is identical to the controls, so a reader who meets the image without the caption can read green as 'in error', not as 'arm measured'. A one-line key, or a legend with two entries, would carry the provenance the colour currently implies."
@@ -21,7 +20,6 @@
       "disposition": "exempted",
       "disposition_note": "Read-only review: captions are not edited here. The rendered figure and the printed values are correct; only the caption's pointer is ambiguous.",
       "file": "docs/evidence/fragments/iron-core-magnetisation/icm-witness-term-split.html",
-      "id": "fe1bd5aa9f6",
       "line": 240,
       "severity": "non-blocking",
       "summary": "The caption says the far arm 'lands on the control's reading' and that 'its mark is the green one beside the control's label', but the rendered PNG draws the far arm on its own row labelled 'far replaced', directly below the control's row, not beside the patch control's label. A reader who follows the caption looks on the control row for a green mark and finds a hollow grey one there; the green mark at 8.96 is one row lower. The value is correct and visible, so the figure still reads, but the pointing text misdirectly guides the eye."
@@ -43,6 +41,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-04T08:45:14.415733+00:00",
+  "timestamp": "2026-12-04T09:57:50.189488+00:00",
   "total": null
 }

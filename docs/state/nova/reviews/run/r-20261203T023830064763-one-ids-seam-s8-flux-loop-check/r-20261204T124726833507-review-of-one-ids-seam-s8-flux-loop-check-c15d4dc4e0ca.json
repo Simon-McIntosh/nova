@@ -9,6 +9,15 @@
   ],
   "completed_at": "2026-12-04T13:07:16.654Z",
   "dispatched_at": "2026-12-04T12:48:05Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-04T17:36:18.302150+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261203T023830064763-one-ids-seam-s8-flux-loop-check",
+      "section": "\u00a78"
+    }
+  },
   "findings": [
     {
       "file": "nova/imas/flux_loop_adjudication.py",

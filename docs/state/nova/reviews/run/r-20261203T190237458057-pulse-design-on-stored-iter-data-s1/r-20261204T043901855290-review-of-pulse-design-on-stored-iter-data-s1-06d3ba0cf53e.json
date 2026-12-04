@@ -10,33 +10,29 @@
     "nova/geometry/strike.py:31 (wall.segment(index) now returns material outlines)",
     "nova/imas/machine.py:2159 (Database ids_dd_version)"
   ],
-  "completed_at": "",
+  "completed_at": "2026-12-04T04:53:24.838Z",
   "dispatched_at": "2026-12-04T04:40:54Z",
   "findings": [
     {
       "file": "tests/test_pulsedesign.py",
-      "id": "f87e02bef47",
       "line": 342,
       "severity": "non-blocking",
       "summary": "The fixed-current assertion compares the solved currents against the same `reference` mapping that supplied `fixed_currents` at line 342-344, so on the two prescribed coils it proves only the sign and circuit-alias round-trip; the field-subtraction step is covered independently by test_prescribed_coil_current_is_subtracted_from_constraints (line 555), so coverage exists but this line alone is not an independent expectation."
     },
     {
       "file": "tests/test_pulsedesign.py",
-      "id": "fcf04bde617",
       "line": 404,
       "severity": "non-blocking",
       "summary": "The gate wraps design.plasma.boundary in `except UnboundLocalError` and records it as a null distance, so a genuine contour defect inside the solve is reported as a boundary-distance miss rather than as the crash it is; the earlier runs in this node hit exactly that UnboundLocalError (manifest retry_failures, d037 and 8d4a arms), and the final run did not, but the test cannot distinguish the two."
     },
     {
       "file": "nova/imas/dataset.py",
-      "id": "f080f0fde85",
       "line": 313,
       "severity": "non-blocking",
       "summary": "database_path silently retargets the dictionary major when the requested major does not hold the pulse/run (single-major fallback, then the single major that contains it), so a caller that asked for one DD version can be served another. Datastore.get later reconciles self.dd_version from the opened IDS (line 787), which contains the risk, but the retarget is not reported to the caller."
     },
     {
       "file": "nova/imas/pulsedesign.py",
-      "id": "f0951254388",
       "line": 388,
       "severity": "non-blocking",
       "summary": "The _constrain override re-derives prescribed-current field subtraction in the legacy levelset route, while nova/equilibrium/forward_operator.py:3193 already owns external(current, prescribed_current) on the JAX forward path; the two are different arithmetic routes rather than a fork of one owner, but a future unifier should extend external() instead of adding a third spelling."
@@ -64,6 +60,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-04T04:53:28.991909+00:00",
+  "timestamp": "2026-12-04T04:56:17.999175+00:00",
   "total": 96
 }

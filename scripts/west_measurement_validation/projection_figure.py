@@ -39,17 +39,24 @@ LIMIT = "#6e6e6e"
 MILLI = 1e3
 
 
-def panel(axis, arms, measured, title):
-    """Draw one projection's air and air-plus-iron scatter against the identity."""
+def extent(arms, measured):
+    """Return the square limits that hold every arm and the measurement."""
     air = np.asarray(arms["air"]) * MILLI
     iron = (np.asarray(arms["air"]) + np.asarray(arms["iron"])) * MILLI
     target = np.asarray(measured) * MILLI
-    drawing = np.array(
+    return np.array(
         [
             min(target.min(), air.min(), iron.min()),
             max(target.max(), air.max(), iron.max()),
         ]
     )
+
+
+def panel(axis, arms, measured, title, drawing):
+    """Draw one projection's air and air-plus-iron scatter against the identity."""
+    air = np.asarray(arms["air"]) * MILLI
+    iron = (np.asarray(arms["air"]) + np.asarray(arms["iron"])) * MILLI
+    target = np.asarray(measured) * MILLI
     axis.plot(
         drawing, drawing, color=LIMIT, linestyle=(0, (2, 4)), linewidth=1.2, zorder=1
     )
@@ -91,17 +98,26 @@ def main():
     measured = record["measured_probe_values"]
 
     figure, axes = plt.subplots(1, 2, figsize=(14, 7.2), layout="constrained")
+    extents = np.array(
+        [
+            extent(record["probe_arms"][key], measured)
+            for key in ("dictionary", "non_dictionary")
+        ]
+    )
+    drawing = np.array([extents[:, 0].min(), extents[:, 1].max()])
     panel(
         axes[0],
         record["probe_arms"]["dictionary"],
         measured,
         "data-dictionary projection",
+        drawing,
     )
     panel(
         axes[1],
         record["probe_arms"]["non_dictionary"],
         measured,
         "former plus-sign projection",
+        drawing,
     )
     handles = [
         Line2D(

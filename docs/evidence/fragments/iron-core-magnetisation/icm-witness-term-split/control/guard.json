@@ -1,0 +1,10 @@
+{
+ "arm": "control",
+ "source": "block-control.json",
+ "block_relative": 1.5077796079857543e-09,
+ "tolerance": 1e-07,
+ "default_tolerance": 1e-10,
+ "would_refuse_at_default": true,
+ "admitted": true,
+ "factor_over_default": 15.077796079857542
+}

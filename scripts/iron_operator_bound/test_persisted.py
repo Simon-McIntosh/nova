@@ -539,6 +539,7 @@ def test_each_class_arm_patches_its_own_entries_and_no_others():
     an edge with the witness, one faces it across a gap, and one is far away.
     """
     from nova.biot import magnetisation as iron
+    from scripts.iron_operator_bound import rung_probe
     from scripts.iron_operator_bound import term_split
 
     side = 0.9
@@ -577,7 +578,27 @@ def test_each_class_arm_patches_its_own_entries_and_no_others():
     published = assemble(production)
     klass = term_split.classify(geometry, count)
     assert set(np.unique(klass)) == set(range(4))
-    _, cells_of_atom = term_split.atom_maps(geometry, count)
+    # A membership check alone cannot distinguish an adjacent/near precedence
+    # inversion: both classes are present on this mesh, so every arm would
+    # still replace something.  The four cells are placed one per class, so the
+    # whole 4x4 matrix is known from their geometry and is asserted directly.
+    SELF, ADJACENT, NEAR, FAR = range(4)
+    expected_classes = np.asarray(
+        [
+            [SELF, ADJACENT, NEAR, FAR],
+            [ADJACENT, SELF, NEAR, FAR],
+            [NEAR, NEAR, SELF, FAR],
+            [FAR, FAR, FAR, SELF],
+        ]
+    )
+    assert np.array_equal(klass, expected_classes), klass
+    # Cells 0 and 1 share an edge and also hold a near-qualified atom pair,
+    # so their label is the precedence rule itself: this fails if ``near`` is
+    # applied after ``adjacent``, whichever of the two wins the other pairs.
+    near_pairs = term_split.near_cell_pairs(geometry, count)
+    assert near_pairs[0, 1] and near_pairs[1, 0]
+    assert klass[0, 1] == ADJACENT and klass[1, 0] == ADJACENT
+    cells_of_atom, _ = rung_probe.incidence(geometry, count)
     witness = [0]
     source = dict(
         count=count,

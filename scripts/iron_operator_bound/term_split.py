@@ -57,6 +57,7 @@ from nova.biot import magnetisation as iron  # noqa: E402
 from nova.biot import tiledassembly as tiled  # noqa: E402
 from scripts.iron_operator_bound import block_quotient as certificate  # noqa: E402
 from scripts.iron_operator_bound import persisted as instrument  # noqa: E402
+from scripts.iron_operator_bound import rung_probe as probe  # noqa: E402
 
 assert jax.config.jax_enable_x64
 
@@ -74,45 +75,34 @@ WITNESS = (
     / "operator-bound-graded/reassembly-span-rule/new/certify-graded-16-80-witness.npy"
 )
 ORDER = 24
-PAD = 1024
 CLASSES = ("self", "adjacent", "near", "far")
 SELF, ADJACENT, NEAR, FAR = range(4)
 
 # Node counts per atom-pair kind.  ``production`` is what the assembler does
 # (``near`` is the pair's own span-rule rung, the ``None`` entry), ``refined``
-# is the independent reference and ``check`` is the second refinement that must
-# agree with it before the reference is trusted.
+# is the independent reference, ``check`` is the second refinement it is read
+# against, and ``third`` is the level an arm applies where the block's own
+# magnitude is set by the iteration that follows, so the agreement is measured
+# at that magnitude rather than against a difference already at rounding.
 PRODUCTION = dict(self=ORDER, adjacent=ORDER, near=None, far=8)
 REFINED = dict(self=48, adjacent=48, near=256, far=24)
 CHECKED = dict(self=96, adjacent=96, near=192, far=40)
-TRANSFORM = np.array([[1.0, 1.0], [0.0, -1.0]])
+# The far reference is re-measured at a third level, so its two finest rules
+# are read against each other at the block's own scale rather than through the
+# ratio of two rounding-sized differences, which is noise divided by noise.
+THIRD = dict(self=96, adjacent=96, near=192, far=64)
+ARM_LEVEL = {
+    "self": "refined",
+    "adjacent": "refined",
+    "near": "refined",
+    "far": "third",
+}
 
 
 def witness_cells(path=LOCALISE):
     """Return the cells the certificate's witness carries its energy on."""
     localise = json.loads(Path(path).read_text())
     return [int(entry["cell"]) for entry in localise["localisation"]["cells"]]
-
-
-def atom_maps(geometry, count):
-    """Return cell-to-atom and atom-to-cell incidence from the edge
-    coefficient.
-
-    ``edge_coefficient`` maps (component, cell, basis) rows onto (atom, affine
-    power) columns.  A boundary segment is shared by the two cells either side
-    of it, so an atom has one or two cells and every classification below reads
-    that incidence rather than a geometric neighbour search.
-    """
-    coefficient = geometry["edge_coefficient"].tocoo()
-    atoms = coefficient.col // 2
-    cells = (coefficient.row // 3) % count
-    pairs = np.unique(np.column_stack((cells, atoms)), axis=0)
-    atoms_of_cell = [[] for _ in range(count)]
-    cells_of_atom = [[] for _ in range(int(atoms.max()) + 1)]
-    for cell, atom in pairs:
-        atoms_of_cell[int(cell)].append(int(atom))
-        cells_of_atom[int(atom)].append(int(cell))
-    return atoms_of_cell, cells_of_atom
 
 
 def cell_vertices(geometry, count):
@@ -152,10 +142,11 @@ def near_cell_pairs(geometry, count, block=512):
     atoms = np.asarray(geometry["atoms"], dtype=np.float64)
     lengths = np.linalg.norm(atoms[:, 1] - atoms[:, 0], axis=1)
     centres = atoms.mean(axis=1)
-    _, cells_of_atom = atom_maps(geometry, count)
-    width = max(len(owners) for owners in cells_of_atom)
+    cells_of_atom, _ = probe.incidence(geometry, count)
+    owners_of = [cells_of_atom.get(atom, []) for atom in range(len(atoms))]
+    width = max(len(cells) for cells in owners_of)
     owners = np.full((len(atoms), width), -1, dtype=np.int64)
-    for atom, cells in enumerate(cells_of_atom):
+    for atom, cells in enumerate(owners_of):
         owners[atom, : len(cells)] = cells
     first, second = [], []
     for begin in range(0, len(atoms), block):
@@ -272,100 +263,17 @@ def class_excess(pairs, klass, witness, source, cells=None):
     )
 
 
-def pair_geometry(atoms, first, second):
-    """Return each pair's kind, orientation flips and own-rung node count.
-
-    This reproduces ``tiledassembly._linear_edge_mutual``'s classification and
-    orientation: a coincident pair is ``self``, a pair sharing an endpoint is
-    ``adjacent`` and is re-oriented so the shared point leads, a pair inside
-    three summed lengths is ``near`` at its span-rule rung, and the rest are
-    ``far`` at eight nodes.  Reproducing the orientation is what lets a
-    recomputed pair be compared with the published entry at all.
-    """
-    a, b = atoms[first, 0].copy(), atoms[first, 1].copy()
-    c, d = atoms[second, 0].copy(), atoms[second, 1].copy()
-    same = first == second
-    adjacent = np.zeros(len(first), dtype=bool)
-    flip_left = np.zeros(len(first), dtype=bool)
-    flip_right = np.zeros(len(first), dtype=bool)
-    for left, right in ((0, 1), (1, 0), (1, 1)):
-        shared = np.all(atoms[first, left] == atoms[second, right], axis=1) & ~same
-        adjacent |= shared
-        flip_left |= shared & bool(left)
-        flip_right |= shared & bool(right)
-    a[flip_left], b[flip_left] = b[flip_left].copy(), a[flip_left].copy()
-    c[flip_right], d[flip_right] = d[flip_right].copy(), c[flip_right].copy()
-    lengths = np.linalg.norm(atoms[:, 1] - atoms[:, 0], axis=1)
-    centres = atoms.mean(axis=1)
-    near = np.linalg.norm(centres[first] - centres[second], axis=1) < 3 * (
-        lengths[first] + lengths[second]
-    )
-    regular = near & ~same & ~adjacent
-    kind = np.full(len(first), FAR, dtype=np.int8)
-    kind[same] = SELF
-    kind[adjacent] = ADJACENT
-    kind[regular] = NEAR
-    ladder = tiled._near_edge_nodes(
-        ORDER,
-        np.maximum(lengths[first], lengths[second]),
-        tiled._segment_separation(a, b, c, d),
-    )
-    nodes = np.full(len(first), 8, dtype=np.int64)
-    nodes[kind == SELF] = ORDER
-    nodes[kind == ADJACENT] = ORDER
-    nodes[kind == NEAR] = ladder[kind == NEAR]
-    return dict(
-        a=a,
-        b=b,
-        c=c,
-        d=d,
-        kind=kind,
-        nodes=nodes,
-        flip_left=flip_left,
-        flip_right=flip_right,
-        scale=lengths[first] * lengths[second],
-    )
-
-
 def evaluate(atoms, first, second, level):
     """Return the ``(2, 2)`` mutual block of every pair at ``level``'s nodes.
 
     ``level`` names the node count of each kind; a ``None`` entry keeps the
-    pair's own span-rule rung.  ``near`` and ``far`` share the smooth
-    evaluator family, so the kind sets the family and the level sets the nodes.
+    pair's own span-rule rung.  The classification, orientation and evaluator
+    are :func:`rung_probe.pair_blocks`, the owner of the patch path, so an arm
+    and the rung probe cannot evaluate a pair differently.  ``near`` and
+    ``far`` share the smooth evaluator family, so the kind sets the family and
+    the level sets the nodes.
     """
-    geometry = pair_geometry(atoms, first, second)
-    kind = geometry["kind"]
-    nodes = geometry["nodes"].copy()
-    for index, name in enumerate(CLASSES):
-        if level.get(name) is not None:
-            nodes[kind == index] = int(level[name])
-    families = {SELF: "self", ADJACENT: "adjacent", NEAR: "regular", FAR: "regular"}
-    blocks = np.empty((len(first), 2, 2))
-    for index in range(4):
-        for value in np.unique(nodes[kind == index]):
-            selected = np.flatnonzero((kind == index) & (nodes == value))
-            evaluator = tiled._mutual_edge_evaluator(int(value), families[index], True)
-            for offset in range(0, len(selected), PAD):
-                batch = selected[offset : offset + PAD]
-                padded = np.pad(batch, (0, PAD - len(batch)), mode="edge")
-                entry = np.array(
-                    evaluator(
-                        geometry["a"][padded],
-                        geometry["b"][padded],
-                        geometry["c"][padded],
-                        geometry["d"][padded],
-                    )
-                )[: len(batch)]
-                entry[geometry["flip_left"][batch]] = (
-                    TRANSFORM.T @ entry[geometry["flip_left"][batch]]
-                )
-                entry[geometry["flip_right"][batch]] = (
-                    entry[geometry["flip_right"][batch]] @ TRANSFORM
-                )
-                entry *= geometry["scale"][batch][:, None, None]
-                blocks[batch] = entry
-    return blocks
+    return probe.pair_blocks(atoms, first, second, level=level)
 
 
 def check_against_owner(atoms, first, second):
@@ -403,13 +311,14 @@ def replacement(source, geometry, witness, klass, name, level):
     measures that class and nothing else.
     """
     count = source["count"]
-    atoms_of_cell, cells_of_atom = atom_maps(geometry, len(geometry["gram"]))
+    cells_of_atom, atoms_of_cell = probe.incidence(geometry, len(geometry["gram"]))
     atoms = np.asarray(geometry["atoms"], dtype=np.float64)
     edge = geometry["edge_coefficient"].tocsr()
     gram = np.asarray(geometry["gram"], dtype=np.float64)
     metric = instrument.gram_metric(gram)
     index = CLASSES.index(name)
     operator = np.array(source["operator"], dtype=np.float64)
+    published_operator = np.asarray(source["operator"], dtype=np.float64)
 
     def rows_of_cell(cell):
         return np.concatenate(
@@ -426,6 +335,9 @@ def replacement(source, geometry, witness, klass, name, level):
         reference_delta=0.0,
         check_delta=0.0,
         disagreement=0.0,
+        refinement_gap=0.0,
+        block_scale=0.0,
+        agreement_relative=0.0,
         partner_cells=0,
     )
     for cell in witness:
@@ -434,8 +346,14 @@ def replacement(source, geometry, witness, klass, name, level):
         first = np.repeat(mine, len(atoms))
         second = np.tile(np.arange(len(atoms)), len(mine))
         production = evaluate(atoms, first, second, PRODUCTION)
-        refined = evaluate(atoms, first, second, REFINE_LEVELS[level])
+        applied_level = REFINE_LEVELS[level]
+        refined = evaluate(atoms, first, second, applied_level)
         checked = evaluate(atoms, first, second, REFINE_LEVELS["check"])
+        # ``level`` names the refinement the arm applies, and the checked level
+        # is the finer rule it is read against.  The reference is converged when
+        # those two finest agree at the block's own scale, not when a ratio of
+        # two rounding-sized deltas happens to be small.
+        finest, previous = refined, checked
         # The class is a property of the cell pair, so the cell itself is a
         # partner of the self-cell class and is not excluded here: the diagonal
         # block is where the metric weight sits, and an arm that skipped it
@@ -474,10 +392,10 @@ def replacement(source, geometry, witness, klass, name, level):
             atom = int(second[atom_index])
             row = 2 * local[int(first[atom_index])]
             delta_atom[atom, row : row + 2] = (
-                refined[atom_index] - production[atom_index]
+                finest[atom_index] - production[atom_index]
             )
             check_atom[atom, row : row + 2] = (
-                checked[atom_index] - production[atom_index]
+                previous[atom_index] - production[atom_index]
             )
         left_columns = np.sort(np.concatenate([2 * mine, 2 * mine + 1]))
         left_coefficient = edge[rows_of[cell]][:, left_columns]
@@ -496,6 +414,10 @@ def replacement(source, geometry, witness, klass, name, level):
             block = np.asarray(left_coefficient @ delta @ right_coefficient.T)
             block_check = np.asarray(left_coefficient @ check @ right_coefficient.T)
             worst = max(worst, float(np.abs(block_check - block).max()))
+            published = np.abs(
+                published_operator[np.ix_(rows_of[cell], rows_of_cell(target))]
+            ).max()
+            receipt["block_scale"] = max(receipt["block_scale"], float(published))
             if target == cell:
                 operator[np.ix_(rows_of[cell], rows_of[cell])] += inverse_cell @ block
             else:
@@ -518,13 +440,17 @@ def replacement(source, geometry, witness, klass, name, level):
             receipt["disagreement"],
             worst / max(receipt["reference_delta"], 1e-300),
         )
+        receipt["refinement_gap"] = max(receipt["refinement_gap"], worst)
         receipt["pairs"] += int(member.sum())
         receipt["cells"] += 1
         receipt["partner_cells"] += len(partners)
+    receipt["agreement_relative"] = receipt["refinement_gap"] / max(
+        receipt["block_scale"], 1e-300
+    )
     return operator, receipt
 
 
-REFINE_LEVELS = {"refined": REFINED, "check": CHECKED}
+REFINE_LEVELS = {"refined": REFINED, "check": CHECKED, "third": THIRD}
 
 
 def certify(source, operator, label, *, shift_high=2.0e-12, bisections=8):
@@ -651,7 +577,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--operator", type=Path, default=OPERATOR)
-    parser.add_argument("--mode", choices=("split", "arm", "check"), default="split")
+    parser.add_argument(
+        "--mode",
+        choices=("split", "arm", "agree", "check"),
+        default="split",
+        help="arm patches and certifies one class; agree rebuilds each arm's "
+        "replacement and records the reference's two-fineness gap at the "
+        "block's own scale, which needs no certificate; check compares the "
+        "evaluator with the owner's assembler",
+    )
     parser.add_argument("--arms", nargs="+", default=list(CLASSES))
     parser.add_argument(
         "--shift-high",
@@ -684,7 +618,7 @@ def main():
     if args.mode == "check":
         mesh, geometry = mesh_geometry()
         atoms = np.asarray(geometry["atoms"], dtype=np.float64)
-        atoms_of_cell, _ = atom_maps(geometry, len(mesh.polygons))
+        _, atoms_of_cell = probe.incidence(geometry, len(mesh.polygons))
         mine = np.sort(
             np.unique(
                 np.concatenate([np.asarray(atoms_of_cell[int(cell)]) for cell in cells])
@@ -712,7 +646,7 @@ def main():
     )
     geometry = source["geometry"]
     atoms = np.asarray(geometry["atoms"], dtype=np.float64)
-    atoms_of_cell, _ = atom_maps(geometry, source["count"])
+    _, atoms_of_cell = probe.incidence(geometry, source["count"])
 
     if args.mode == "split":
         receipt = run_split(source, args.output)
@@ -728,13 +662,37 @@ def main():
     if not (args.output / "split.json").exists():
         run_split(source, args.output)
     klass = classify(geometry, source["count"])
+    if args.mode == "agree":
+        rows = {}
+        for name in args.arms:
+            began = time.monotonic()
+            _, receipt = replacement(
+                source, geometry, cells, klass, name, ARM_LEVEL[name]
+            )
+            rows[name] = {
+                key: receipt[key]
+                for key in (
+                    "level",
+                    "pairs",
+                    "partner_cells",
+                    "refinement_gap",
+                    "block_scale",
+                    "agreement_relative",
+                )
+            }
+            rows[name]["build_seconds"] = time.monotonic() - began
+            report(dict(arm=name, **rows[name]))
+        instrument.write(args.output / "agreement.json", rows)
+        return
     for name in args.arms:
         began = time.monotonic()
         path = args.output / f"arm-{name}.json"
         if args.reuse and path.exists():
             report(json.loads(path.read_text()))
             continue
-        operator, receipt = replacement(source, geometry, cells, klass, name, "refined")
+        operator, receipt = replacement(
+            source, geometry, cells, klass, name, ARM_LEVEL[name]
+        )
         receipt["arm"] = name
         receipt["convergence"] = receipt["disagreement"]
         if receipt["pairs"] == 0:

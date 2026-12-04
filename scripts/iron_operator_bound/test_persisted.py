@@ -632,3 +632,48 @@ def test_each_class_arm_patches_its_own_entries_and_no_others():
         assert relative < 1e-6, (name, relative)
         outside = np.abs(operator - published)[~touched].max()
         assert outside < 1e-10 * max(np.abs(published).max(), 1e-300), (name, outside)
+
+
+def test_the_energy_split_reads_the_metric_and_the_symmetrised_energy():
+    """The witness split must read the metric it was given and the energy it formed.
+
+    ``w.T Q G w`` equals ``w.T sym(QG) w`` for every state, its skew part
+    vanishes identically, and ``mu0 w.T Q w`` is the denominator of the bound.
+    The reference computes all three below from the metric blocks and the
+    operator, so a split that weights with a different metric, or that reports
+    an energy other than ``Q G w``, fails.  The metric quadratic is also read
+    back against the reference at a tolerance a metric scaled by ``1 - 1e-6``
+    cannot meet, which is the mutation this test exists to refuse.
+    """
+    from nova.biot import magnetisation as iron
+
+    from scripts.iron_operator_bound import energy_split
+
+    data = synthetic(seed=23)
+    metric = np.asarray(data["metric_blocks"], dtype=np.float64)
+    draw = np.random.default_rng(29).normal(size=(data["dimension"],) * 2)
+    energy = (draw + draw.T) / 2.0
+    operator = energy.copy()
+    for cell in range(CELLS):
+        rows = data["position"][ENTRIES * cell : ENTRIES * (cell + 1)]
+        operator[rows] = np.linalg.inv(metric[cell]) @ energy[rows]
+    data["operator"] = operator
+    data["action"] = lambda vector: operator @ vector
+    witness = np.random.default_rng(7).normal(size=data["dimension"])
+    split = energy_split.witness_split(data, witness)
+    weighted = cellwise(CELLS, data["metric_blocks"], witness)
+    acting = np.asarray(data["action"](witness))
+    metric_quadratic = float(weighted @ witness)
+    expected_sym = float(weighted @ acting)
+    assert abs(split["metric_quadratic"] - metric_quadratic) <= 1e-12 * abs(
+        metric_quadratic
+    )
+    assert abs(split["sym"] - expected_sym) <= 1e-12 * abs(expected_sym)
+    assert abs(split["mu0_metric"] - iron._MU0 * metric_quadratic) <= 1e-12 * abs(
+        iron._MU0 * metric_quadratic
+    )
+    assert np.isclose(
+        split["quotient"], expected_sym / (iron._MU0 * metric_quadratic), rtol=1e-12
+    )
+    assert split["skew_quadratic"] == 0.0
+    assert split["skew_relative"] < 1e-10

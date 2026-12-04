@@ -1,0 +1,27 @@
+{
+ "method": "psd-cholesky-inverse-iteration",
+ "holds": false,
+ "detail": "the reduced operator is indefinite: the largest quotient is above one",
+ "dimension": 35184,
+ "lambda_min": -1.1264251645239658e-13,
+ "lambda_min_residual": 5.403994717310089e-22,
+ "shift": 1.171875e-13,
+ "shift_bracket": [
+  1.09375e-13,
+  1.171875e-13
+ ],
+ "roundoff_floor": 9.817373218714856e-18,
+ "margin": 11473.793849220909,
+ "maximum": 1.0000000896380665,
+ "rayleigh": 1.0000000896380659,
+ "eigen_residual": 8.505041869388623e-16,
+ "metric_quadratic": 1.0000000000000018,
+ "iterations": 8,
+ "build_seconds": 77.66229479108006,
+ "cholesky_seconds": 3778.006242587231,
+ "seconds": 4011.181942072697,
+ "label": "rung-probe-control",
+ "excess": 8.963806652495521e-08,
+ "arm": "control",
+ "seconds_arm": 4018.720956397243
+}

@@ -1,0 +1,40 @@
+{
+ "class_index": 0,
+ "level": "refined",
+ "pairs": 128,
+ "cells": 8,
+ "largest_energy_delta": 2.748359849787258e-14,
+ "reference_delta": 2.748359849787258e-14,
+ "check_delta": 2.7478656404732486e-14,
+ "disagreement": 0.010177103603610979,
+ "partner_cells": 8,
+ "arm": "self",
+ "convergence": 0.010177103603610979,
+ "build_seconds": 411.89382404461503,
+ "certificate": {
+  "method": "psd-cholesky-inverse-iteration",
+  "holds": false,
+  "detail": "the reduced operator is indefinite: the largest quotient is above one",
+  "dimension": 35184,
+  "lambda_min": -1.2071377432278905e-13,
+  "lambda_min_residual": 9.584724079645597e-17,
+  "shift": 2e-13,
+  "shift_bracket": [
+   1e-13,
+   2e-13
+  ],
+  "roundoff_floor": 9.817373218714856e-18,
+  "margin": 12295.934119390757,
+  "maximum": 1.0000000960609694,
+  "rayleigh": 1.00000009606097,
+  "eigen_residual": 5.5482727572631356e-11,
+  "metric_quadratic": 1.0000000000000022,
+  "iterations": 12,
+  "build_seconds": 84.76161994412541,
+  "cholesky_seconds": 1441.7757516186684,
+  "seconds": 1781.1703965850174,
+  "label": "term-split-self",
+  "excess": 9.606096940117936e-08,
+  "stamp": "2026-12-04T06:39:31.403528+00:00"
+ }
+}

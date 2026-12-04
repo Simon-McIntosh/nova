@@ -1,0 +1,81 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-04T17:30:37Z",
+  "figures": {
+    "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-blocking-demand.svg": {
+      "contrast": "passes: blue and dark labels clear the white ground; the grey 'unblocked' label is light but legible.",
+      "data_ink": "passes: two lines and markers on white, the subject (blocked: 'blocked, 64 sources') in blue over the grey unblocked trace.",
+      "decoration": "passes: no gridlines or fills; despined.",
+      "label_collision": "passes: 'unblocked' and 'blocked, 64 sources' sit in clear space at the line ends; 'one block' sits between the two lines without touching either.",
+      "legibility": "passes at the labelled points: values are readable; the x-axis is logarithmically spaced while labelled plainly 'carrier cells' with no log cue (recorded non-blocking defect).",
+      "table_form": "passes: the trajectory of demand against carrier count is a plotted relationship, not tabular information."
+    },
+    "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-compile-ceiling.svg": {
+      "contrast": "passes: dark value and tick labels on white are fully legible; the grey 'clause ceiling' annotation is light but readable.",
+      "data_ink": "passes: horizontal bars carry the weight on white; no fill or gradient.",
+      "decoration": "passes: no gridlines or shading; spines reduced to the scale-bearing axes.",
+      "label_collision": "passes: no clipped or mutually overlapping labels; the dotted ceiling line passes between 'clause' and 'ceiling' without occluding glyphs (recorded).",
+      "legibility": "passes: three compared compiles read at a glance from direct '199.60 / 64.00 / 2.47' and wall labels; the right axis's '1 h' tick on a seconds scale is a recorded non-blocking defect.",
+      "table_form": "passes: three magnitudes spanning three orders plus a limit line are clearer as bars than as a table."
+    },
+    "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-device-memory.svg": {
+      "contrast": "passes: dark text and labels are legible; the dotted and dashed threshold lines are distinguishable by dash style and named in the legend.",
+      "data_ink": "passes: bars carry the data and the threshold lines stay thin.",
+      "decoration": "passes: no gridlines or fills; despined.",
+      "label_collision": "passes: both legends sit in clear space and the tall grey 300-cell bar does not touch the legend text.",
+      "legibility": "passes: grouped bars at 132 and 300 cells with direct values; the two ceilings are shown by legend-coded lines.",
+      "table_form": "passes: comparing demand against two ceilings is clearer as bars than as a table."
+    },
+    "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-reshape-demand.svg": {
+      "contrast": "passes: dark labels on white, including the figure-level legend.",
+      "data_ink": "passes: bars carry the comparison and the log axis keeps the small values visible.",
+      "decoration": "passes: no gridlines or decorative fill; despined.",
+      "label_collision": "passes: the figure-level legend clears both panels and no labels overlap.",
+      "legibility": "passes: both panels read at a glance; totals 34.66 and 3.11 are labelled above the bars.",
+      "table_form": "passes: the four-family before/after comparison is a magnitude chart, appropriate as grouped bars."
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/plot_blocking_demand.py",
+      "id": "ff205207a10",
+      "line": 55,
+      "severity": "non-blocking",
+      "summary": "The x-axis is set to a log scale but is labelled plainly 'carrier cells' with only the 24/132/300 ticks and no log cue; in the rendered PNG the ticks sit at logarithmic positions, so the apparent slope between 24->132 and 132->300 misrepresents demand growth, which is the figure's central claim. A reader comparing slopes reads a distorted relationship. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-blocking-demand.svg."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/plot_compile_ceiling.py",
+      "id": "fa08e054fb7",
+      "line": 88,
+      "severity": "non-blocking",
+      "summary": "The right-panel x-axis is in seconds ('wall to compile or cross the ceiling [s]') yet its last tick relabels 3600 s as '1 h'; mixing a human time unit into a seconds axis forces the reader to convert before comparing the three bars. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-compile-ceiling.svg."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/plot_compile_ceiling.py",
+      "id": "f0602cf82c8",
+      "line": 100,
+      "severity": "non-blocking",
+      "summary": "The 'clause ceiling' annotation is centred on x=64, the same x as the dotted ceiling line, so in the rendered PNG the dotted line runs between the two words ('clause:ceiling'). The words remain legible, so this does not block reading, but the label and the line it names are superimposed; shifting the label would separate them. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-compile-ceiling.svg."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261201T070834979511-review-of-topology-read-compile-clause-859c7de9d232-figure",
+  "reviewed_base_sha": "8a1cff136357915ca5d512b9a73291e7e882dacd",
+  "reviewed_head_sha": "859c7de9d232ae9b167be0f093efe33f14b72562",
+  "reviewed_run_id": "r-20261121T202518813620-topology-read-compile-clause",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes: value, tick and legend text clears its white background in all four; the grey annotation and cross-reference labels are light but legible.",
+    "data_ink": "passes: bars, lines and markers carry the data on white in all four; no shading or gradient competes with them.",
+    "decoration": "passes: no gridlines, background fills or decorative styling; top and right spines are removed.",
+    "label_collision": "passes: no clipped or mutually overlapping labels; the dotted ceiling line grazes the 'clause ceiling' annotation between the two words without occluding glyphs (recorded as non-blocking).",
+    "legibility": "passes: all four figures read at a glance; two axis defects recorded as non-blocking (a log-spaced 'carrier cells' axis with no log cue, and a '1 h' tick on a seconds axis).",
+    "table_form": "passes: every image shows a magnitude or threshold comparison that bars or lines convey better than a table would."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T17:41:44.492769+00:00",
+  "total": null
+}

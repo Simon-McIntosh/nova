@@ -1,0 +1,90 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "8a1cff136357915ca5d512b9a73291e7e882dacd",
+  "call_site_count": 4,
+  "call_sites": [
+    "nova/equilibrium/topology.py:3628 _read_at_nulls -> _wall_events",
+    "nova/equilibrium/topology.py:4028 refresh_at_stationary_points -> _wall_events",
+    "nova/equilibrium/support_read.py:388 -> topology.read_at_stationary_points",
+    "nova/equilibrium/topology.py:3436 read -> _read_at_nulls"
+  ],
+  "completed_at": "2026-12-04T17:46:59.355Z",
+  "dispatched_at": "2026-12-04T17:30:37Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html",
+      "line": 208,
+      "severity": "blocking",
+      "summary": "the record's 'three done-when verdicts' renumber the clause: the plan at the node's base 8a1cff13 (and the node's declared done-when) put the H200 first call/executable/host bound/empty-cache control at item (1) and the fixture zero-miss plus marker removal plus seven ids at item (3), but the record reports a 200-target eager agreement as (1) and a 64 GiB CPU compile as (2). The manifest's landing line then says 'the clause's first two done-when counts are met', which is false: item (1) is unmeasured and item (3)'s marker removal did not happen, so a plan reader would record the section met on a measure the done-when does not name."
+    },
+    {
+      "file": "tests/equilibrium/test_topology_read.py",
+      "line": 632,
+      "severity": "non-blocking",
+      "summary": "the module-level kernel_compile_expected_failure marker is still applied at :632, :2338 and :2470, so the seven fixture ids still carry the expected-failure marker that done-when (3) requires removing; the record states this is deliberate until the H200 run, so the goal item remains open rather than regressed."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/measure.py",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "the node added a second pinned-cache measurement driver family (measure.py and run_job.sh) beside the repository's existing scripts/prototypes/cached_point_remeasure/{measure.py,run_job.sh}, duplicating revision(), peak_rss_bytes(), configure_cache(), measure(), check() and main() and the same fill/load/control step shape; the brief named that driver to reuse and said 'do not write a second driver family', so this duplicates the owner rather than extending it."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/plot_compile_ceiling.py",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "the docstring and the data label at :29 carry the plan-section reference 'section 9', which the repository naming rules and the node brief forbid in committed files; name the mechanism (the assembled analytic Hessian) instead."
+    },
+    {
+      "file": "tests/equilibrium/test_topology_read.py",
+      "line": 69,
+      "severity": "non-blocking",
+      "summary": "the fixture now skips on any non-GPU backend, and the recorded negative control (job 1335919) ran on the CPU backend with the head arm '7 skipped, 37 deselected' rather than the zero-miss pass; a skip is not the guarded pass, so no recorded run demonstrates that the fixture fails when the cache receipt records a miss, and the empty-cache control the done-when requires was never made to fire against the fixture."
+    }
+  ],
+  "head_log_revision": "859c7de9d232ae9b167be0f093efe33f14b72562",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "diff": "read commit by commit against base 8a1cff13: the product change is the wall-event batching at nova/equilibrium/topology.py:3030-3032 (lax.map batch_size=8, matching origin/main), the fixture cache proof and reason text at tests/equilibrium/test_topology_read.py:47-178 and :2566-2578, the three prewarm rows, and prototype measurement scripts, four figures and five evidence sections.",
+    "done_when": "the recorded gate is the focused CPU pair of tests/equilibrium/test_topology_read.py with -k 'not census and not strict_exact_zero' (base 8a1cff13 3 failed, 26 passed, 7 errors at logs/baseline-suite-focused.log; head 4f90d2e8e 2 failed, 27 passed, 10 skipped at logs/after-suite-focused.log), which measures neither the H200 first call/executable/host bound/empty-cache control nor the cache hit/miss receipt that the done-when names; the H200 job 1350398 is PENDING and the seven fixture ids skip on the CPU backend.",
+    "goal": "the node goal is the compile clause: add the kernel-backed read to the pinned pre-warm, measure its H200 first call (<=60 s, no miss, <=50 MB executable, <=64 GB host) with an empty-cache control, update test_kernel_compile_growth's reason, enable the pinned cache in the kernel_compile_budget fixture with a zero-miss refusal, and remove the marker so seven ids pass on H200; scripts/h200_test_lane/prewarm.sh:163-175 adds the three prewarm rows and tests/equilibrium/test_topology_read.py:77-178 enables the cache and refuses on a miss, but the H200 first call, the empty-cache control and the marker removal did not land.",
+    "manifest": "read; status complete, naming the focused pair (base 3 failed/7 errors against head 2 failed), the 64 GiB CPU compile job 1350359, the whole-file arm 1350929 and the PENDING H200 job 1350398, and stating that the seven markers stay and the H200 count is unmeasured.",
+    "write_paths": "the node's 34 listed commits touch 25 paths, and all 25 are inside the six declared write paths (tests/equilibrium/test_topology_read.py, nova/equilibrium/topology.py, scripts/h200_test_lane, scripts/prototypes/topology_read_compile_clause, the evidence fragment and the figure directory); none lies outside."
+  },
+  "justifications": {
+    "durability": "the fixture raises at tests/equilibrium/test_topology_read.py:178 when the receipt shows a miss, but it skips at :69 on the CPU lane and the recorded negative control never drove a nonzero-miss receipt, so no test demonstrates the guard firing.",
+    "evidence": "the recorded gate is the focused CPU pair (logs/baseline-suite-focused.log 3 failed/7 errors, logs/after-suite-focused.log 2 failed), which does not assert the H200 first call, executable size, host bound or empty-cache control named in done-when (1).",
+    "fit": "the files are capability-named, but scripts/prototypes/topology_read_compile_clause/plot_compile_ceiling.py:1 carries the plan-section label 'section 9' in a committed docstring and data label.",
+    "goal_fidelity": "scripts/h200_test_lane/prewarm.sh:163-175 adds the three prewarm rows and tests/equilibrium/test_topology_read.py:77-178 enables the cache and refuses on a miss, but the declared H200 first call and the marker removal at :632/:2338/:2470 did not land.",
+    "reuse": "scripts/prototypes/topology_read_compile_clause/measure.py:56-264 duplicates the revision/peak-rss/configure-cache/measure/check scaffolding of scripts/prototypes/cached_point_remeasure/measure.py:45-241 instead of extending it, and run_job.sh duplicates that driver's step shape.",
+    "scope_discipline": "the union of the node's own 34 commits touches 25 paths and every one is inside the six declared write paths."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is the compile clause: add the kernel-backed read to the pinned pre-warm, measure its H200 first call (<=60 s, no miss, <=50 MB executable, <=64 GB host) with an empty-cache control, update test_kernel_compile_growth's reason, enable the pinned cache in the kernel_compile_budget fixture with a zero-miss refusal, and remove the marker so seven ids pass on H200; scripts/h200_test_lane/prewarm.sh:163-175 adds the three prewarm rows and tests/equilibrium/test_topology_read.py:77-178 enables the cache and refuses on a miss, but the H200 first call, the empty-cache control and the marker removal did not land.\nVERDICT done_when: the recorded gate is the focused CPU pair of tests/equilibrium/test_topology_read.py with -k 'not census and not strict_exact_zero' (base 8a1cff13 3 failed, 26 passed, 7 errors at logs/baseline-suite-focused.log; head 4f90d2e8e 2 failed, 27 passed, 10 skipped at logs/after-suite-focused.log), which measures neither the H200 first call/executable/host bound/empty-cache control nor the cache hit/miss receipt that the done-when names; the H200 job 1350398 is PENDING and the seven fixture ids skip on the CPU backend.\nVERDICT write_paths: the node's 34 listed commits touch 25 paths, and all 25 are inside the six declared write paths (tests/equilibrium/test_topology_read.py, nova/equilibrium/topology.py, scripts/h200_test_lane, scripts/prototypes/topology_read_compile_clause, the evidence fragment and the figure directory); none lies outside.\nVERDICT manifest: read; status complete, naming the focused pair (base 3 failed/7 errors against head 2 failed), the 64 GiB CPU compile job 1350359, the whole-file arm 1350929 and the PENDING H200 job 1350398, and stating that the seven markers stay and the H200 count is unmeasured.\nVERDICT diff: read commit by commit against base 8a1cff13: the product change is the wall-event batching at nova/equilibrium/topology.py:3030-3032 (lax.map batch_size=8, matching origin/main), the fixture cache proof and reason text at tests/equilibrium/test_topology_read.py:47-178 and :2566-2578, the three prewarm rows, and prototype measurement scripts, four figures and five evidence sections.\nCALL_SITES: nova/equilibrium/topology.py:3628 _read_at_nulls -> _wall_events, nova/equilibrium/topology.py:4028 refresh_at_stationary_points -> _wall_events, nova/equilibrium/support_read.py:388 -> topology.read_at_stationary_points, nova/equilibrium/topology.py:3436 read -> _read_at_nulls\nSCORE goal_fidelity: 8\nSCORE evidence: 9\nSCORE scope_discipline: 20\nSCORE durability: 10\nSCORE fit: 13\nSCORE reuse: 5\nJUSTIFICATION goal_fidelity: scripts/h200_test_lane/prewarm.sh:163-175 adds the three prewarm rows and tests/equilibrium/test_topology_read.py:77-178 enables the cache and refuses on a miss, but the declared H200 first call and the marker removal at :632/:2338/:2470 did not land.\nJUSTIFICATION evidence: the recorded gate is the focused CPU pair (logs/baseline-suite-focused.log 3 failed/7 errors, logs/after-suite-focused.log 2 failed), which does not assert the H200 first call, executable size, host bound or empty-cache control named in done-when (1).\nJUSTIFICATION scope_discipline: the union of the node's own 34 commits touches 25 paths and every one is inside the six declared write paths.\nJUSTIFICATION durability: the fixture raises at tests/equilibrium/test_topology_read.py:178 when the receipt shows a miss, but it skips at :69 on the CPU lane and the recorded negative control never drove a nonzero-miss receipt, so no test demonstrates the guard firing.\nJUSTIFICATION fit: the files are capability-named, but scripts/prototypes/topology_read_compile_clause/plot_compile_ceiling.py:1 carries the plan-section label 'section 9' in a committed docstring and data label.\nJUSTIFICATION reuse: scripts/prototypes/topology_read_compile_clause/measure.py:56-264 duplicates the revision/peak-rss/configure-cache/measure/check scaffolding of scripts/prototypes/cached_point_remeasure/measure.py:45-241 instead of extending it, and run_job.sh duplicates that driver's step shape.\nFINDING docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html:208 blocking: the record's 'three done-when verdicts' renumber the clause: the plan at the node's base 8a1cff13 (and the node's declared done-when) put the H200 first call/executable/host bound/empty-cache control at item (1) and the fixture zero-miss plus marker removal plus seven ids at item (3), but the record reports a 200-target eager agreement as (1) and a 64 GiB CPU compile as (2). The manifest's landing line then says 'the clause's first two done-when counts are met', which is false: item (1) is unmeasured and item (3)'s marker removal did not happen, so a plan reader would record the section met on a measure the done-when does not name.\nFINDING tests/equilibrium/test_topology_read.py:632 non-blocking: the module-level kernel_compile_expected_failure marker is still applied at :632, :2338 and :2470, so the seven fixture ids still carry the expected-failure marker that done-when (3) requires removing; the record states this is deliberate until the H200 run, so the goal item remains open rather than regressed.\nFINDING scripts/prototypes/topology_read_compile_clause/measure.py:1 non-blocking: the node added a second pinned-cache measurement driver family (measure.py and run_job.sh) beside the repository's existing scripts/prototypes/cached_point_remeasure/{measure.py,run_job.sh}, duplicating revision(), peak_rss_bytes(), configure_cache(), measure(), check() and main() and the same fill/load/control step shape; the brief named that driver to reuse and said 'do not write a second driver family', so this duplicates the owner rather than extending it.\nFINDING scripts/prototypes/topology_read_compile_clause/plot_compile_ceiling.py:1 non-blocking: the docstring and the data label at :29 carry the plan-section reference 'section 9', which the repository naming rules and the node brief forbid in committed files; name the mechanism (the assembled analytic Hessian) instead.\nFINDING tests/equilibrium/test_topology_read.py:69 non-blocking: the fixture now skips on any non-GPU backend, and the recorded negative control (job 1335919) ran on the CPU backend with the head arm '7 skipped, 37 deselected' rather than the zero-miss pass; a skip is not the guarded pass, so no recorded run demonstrates that the fixture fails when the cache receipt records a miss, and the empty-cache control the done-when requires was never made to fire against the fixture.",
+  "review_run_id": "r-20261201T070815104986-review-of-topology-read-compile-clause-859c7de9d232",
+  "reviewed_base_sha": "8a1cff136357915ca5d512b9a73291e7e882dacd",
+  "reviewed_head_sha": "859c7de9d232ae9b167be0f093efe33f14b72562",
+  "reviewed_run_id": "r-20261121T202518813620-topology-read-compile-clause",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261201T070815104986-review-of-topology-read-compile-clause-859c7de9d232"
+  },
+  "reviewer_run_id": "r-20261201T070815104986-review-of-topology-read-compile-clause-859c7de9d232",
+  "scores": {
+    "durability": 10,
+    "evidence": 9,
+    "fit": 13,
+    "goal_fidelity": 8,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T19:52:59.104480+00:00",
+  "total": 65
+}

@@ -212,8 +212,9 @@ def lanczos_smallest(matrix, steps=400, tolerance=1e-11, seed=20261205):
     )
 
 
-def shifted_smallest(matrix, sigma, scale, tolerance=1e-11, iterations=25,
-                     seed=20261207):
+def shifted_smallest(
+    matrix, sigma, scale, tolerance=1e-11, iterations=25, seed=20261207
+):
     """Eigenvalue nearest ``sigma`` by inverse iteration on a shifted LU factor.
 
     Applying the shifted inverse concentrates the vector on the eigenvalue
@@ -300,8 +301,11 @@ def spectrum(matrix, steps=400, cross_check=True):
     record["lanczos"] = lanczos_smallest(matrix, steps=steps)
     chosen = record["lanczos"]
     try:
-        record["shifted"] = shifted_smallest(
-            matrix, chosen["eigenvalue"], scale)
+        # A Ritz value overestimates the smallest eigenvalue by at most its
+        # residual, so the shift is placed below that bound to put the
+        # smallest eigenvalue nearer the shift than its neighbour.
+        shift = max(chosen["eigenvalue"] - 2 * chosen["residual"], 0.0)
+        record["shifted"] = shifted_smallest(matrix, shift, scale)
         refined = record["shifted"]
         # A Ritz value bounds the smallest eigenvalue from above, so a refined
         # eigenvalue above that bound is a different eigenpair and is refused.

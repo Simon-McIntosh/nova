@@ -17,7 +17,30 @@
   "plan_slug": "converged-forward-solve",
   "plan_version": 658,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "12c180a38472902a46d2bbdd06a9fcf089a36dab",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a710 clause (2): tests/test_hex_flood_coil_nulls.py and benchmarks/axis_seed_census.py moved from the deletion list to the re-point list, since both exercise retained null-census and connectivity-seed behaviour; the deletion list keeps only bindings that exercise nothing but the wrappers",
+      "reason": "",
+      "when": "2026-12-05T20:09:23.796117+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "12c180a38472902a46d2bbdd06a9fcf089a36dab",
+      "commit_basis": "edit",
+      "note": "\u00a710 clause (2): tests/test_hex_flood_coil_nulls.py and benchmarks/axis_seed_census.py moved from the deletion list to the re-point list, since both exercise retained null-census and connectivity-seed behaviour; the deletion list keeps only bindings that exercise nothing but the wrappers",
+      "reason": "",
+      "when": "2026-12-05T20:09:23.796117+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/converged-forward-solve/r-20261205T193234367057-plan-review-of-converged-forward-solve.json",
   "review_run_id": "r-20261205T193234367057-plan-review-of-converged-forward-solve",
   "reviewed_blob_sha": "117d90c1d432a8510f442cbc510bc8775e7db1bd",
   "rubric": "content",

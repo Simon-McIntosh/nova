@@ -103,10 +103,13 @@ the translation as required.</p>
 <p id="converged-forward-solve-s2-gate">The gate ran at head <code>a561e20d5cf5edf7363694125a7f316511cb9579</code>
 in the node's worktree and finished <code>EXIT=0</code>. In order: the four-rung measurement
 driver for both states (8 rungs, every clause asserted from the read's output and the analytic
-oracle), the fixed-radius order test for each state (238 s limited, 768 s diverted), the property
+oracle), the fixed-radius order test for each state
+(<code>1 passed, 2 warnings in 238.39s (0:03:58)</code> limited and
+<code>1 passed, 2 warnings in 768.12s (0:12:48)</code> diverted), the property
 ids (saddle curved support order, stationary implicit tangent, purity and tracing, carrier read
-for both states, and the position-clause head arms: 7 passed in 142 s), and the same two position
-ids under the translation, which fail as required. The gate log
+for both states, and the position-clause head arms: <code>7 passed in 142.11s (0:02:22)</code>),
+and the same two position ids under the translation, which fail as required
+(<code>2 failed in 33.44s</code>). The gate log
 <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T014447396900-converged-forward-solve-s2/logs/gate.log</code>
 opens with the revision, tree and command and closes with a bare <code>EXIT=0</code>; each step's
 own log and every rung's <code>ACCEPTANCE_ROW</code> line sit beside it under that run's

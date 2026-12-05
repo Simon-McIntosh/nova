@@ -53,6 +53,15 @@
     },
     "note": "Both CPU arms' FAILED sets are identical and every id is a pytest-timeout 300 s absence, so the pair adds nothing; the discriminating pair is the H200 one 1337098/1337031."
   },
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-05T13:27:10.589421+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261115T223952454215-edge-term-tangent-rows",
+      "section": "\u00a76"
+    }
+  },
   "findings": [
     {
       "file": "docs/evidence/fragments/kernel-compile-barrier/edge-term-tangent-rows.html",

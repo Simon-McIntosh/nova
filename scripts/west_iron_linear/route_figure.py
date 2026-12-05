@@ -17,7 +17,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
 import numpy as np  # noqa: E402
 
 INK = "#1a1a1a"
@@ -39,8 +38,6 @@ def style():
             "axes.labelsize": 16,
             "xtick.labelsize": 14,
             "ytick.labelsize": 14,
-            "legend.fontsize": 14,
-            "legend.frameon": False,
             "svg.fonttype": "none",
             "text.color": INK,
             "axes.labelcolor": INK,
@@ -78,22 +75,41 @@ def empty(axis, message):
 
 def agreement_panel(axis, receipt):
     routes = list(receipt["route_agreement"])
-    reference = "combined"
     bars = receipt["bars"]
     if not routes:
         empty(axis, "no route met the bars")
-        return []
+        return
     for index, route in enumerate(routes):
         record = receipt["route_agreement"][route]
         coefficient = float(record["coefficient_worst"])
         probe = float(np.max(record["probe_relative"]))
         mark(axis, index - 0.16, coefficient, "o", bars["coefficient"])
         mark(axis, index + 0.16, probe, "s", bars["probe"])
+        if index == 0:
+            axis.annotate(
+                "coefficient",
+                (index - 0.16, coefficient),
+                xytext=(10, 6),
+                textcoords="offset points",
+                fontsize=14,
+                color=SUBJECT,
+                va="bottom",
+            )
+            axis.annotate(
+                "probe field",
+                (index + 0.16, probe),
+                xytext=(10, -6),
+                textcoords="offset points",
+                fontsize=14,
+                color=SUBJECT,
+                va="top",
+            )
     axis.set_yscale("log")
     axis.set_xticks(range(len(routes)))
-    axis.set_xticklabels([route + " vs " + reference for route in routes])
-    axis.set_xlim(-0.6, len(routes) + 0.6)
-    axis.set_ylabel("relative difference to the LU route")
+    axis.set_xticklabels(routes)
+    axis.set_xlim(-0.6, len(routes) + 0.35)
+    axis.set_ylim(8e-15, 2e-10)
+    axis.set_ylabel("relative difference to the combined LU route")
     for key, name in (
         ("coefficient", "coefficient bar "),
         ("probe", "probe bar "),
@@ -101,43 +117,14 @@ def agreement_panel(axis, receipt):
         value = float(bars[key])
         axis.axhline(value, color=POPULATION, linestyle=":", linewidth=1.2)
         axis.text(
-            len(routes) - 0.45,
-            value * 1.6,
+            -0.55,
+            value * 1.35,
             name + format(value, ".0e"),
-            ha="right",
+            ha="left",
             va="bottom",
             fontsize=14,
             color=POPULATION,
         )
-    return [
-        Line2D(
-            [],
-            [],
-            marker="o",
-            linestyle="",
-            color=SUBJECT,
-            markersize=10,
-            label="coefficient, worst relative",
-        ),
-        Line2D(
-            [],
-            [],
-            marker="s",
-            linestyle="",
-            color=SUBJECT,
-            markersize=10,
-            label="probe field, worst relative",
-        ),
-        Line2D(
-            [],
-            [],
-            marker="o",
-            linestyle="",
-            color=LIMIT,
-            markersize=10,
-            label="past its bar",
-        ),
-    ]
 
 
 def memory_panel(axis, receipt):
@@ -145,7 +132,7 @@ def memory_panel(axis, receipt):
     routes = [route for route in capacity if "projected" in capacity[route]]
     if not routes:
         empty(axis, "compiled capacity measured on the device host")
-        return []
+        return
     card_gb = capacity[routes[0]]["projected"]["card_gb"]
     for index, route in enumerate(routes):
         entry = capacity[route]
@@ -153,50 +140,41 @@ def memory_panel(axis, receipt):
         projected = float(entry["projected"]["live_gb"])
         mark(axis, index - 0.16, measured, "o", card_gb)
         mark(axis, index + 0.16, projected, "s", card_gb)
+        if index == 0:
+            axis.annotate(
+                "measured 16/80",
+                (index - 0.16, measured),
+                xytext=(10, -16),
+                textcoords="offset points",
+                fontsize=14,
+                color=SUBJECT,
+                va="top",
+            )
+            axis.annotate(
+                "projected 8/40",
+                (index + 0.16, projected),
+                xytext=(10, 6),
+                textcoords="offset points",
+                fontsize=14,
+                color=SUBJECT,
+                va="bottom",
+            )
     axis.set_yscale("log")
     axis.set_xticks(range(len(routes)))
     axis.set_xticklabels(routes)
-    axis.set_xlim(-0.6, len(routes) + 0.6)
+    axis.set_xlim(-0.6, len(routes) + 0.35)
+    axis.set_ylim(2.4e1, 3.4e2)
     axis.set_ylabel("compiled live factor storage [GB]")
     axis.axhline(card_gb, color=POPULATION, linestyle=":", linewidth=1.2)
     axis.text(
-        len(routes) - 0.55,
-        card_gb * 0.62,
+        -0.55,
+        card_gb * 0.80,
         "card " + format(card_gb, ".0f") + " GB",
-        ha="right",
+        ha="left",
         va="top",
         fontsize=14,
         color=POPULATION,
     )
-    return [
-        Line2D(
-            [],
-            [],
-            marker="o",
-            linestyle="",
-            color=SUBJECT,
-            markersize=10,
-            label="measured mesh",
-        ),
-        Line2D(
-            [],
-            [],
-            marker="s",
-            linestyle="",
-            color=SUBJECT,
-            markersize=10,
-            label="projected finer mesh",
-        ),
-        Line2D(
-            [],
-            [],
-            marker="o",
-            linestyle="",
-            color=LIMIT,
-            markersize=10,
-            label="past the card",
-        ),
-    ]
 
 
 def main():
@@ -207,11 +185,9 @@ def main():
     receipt = json.loads(args.receipt.read_text())
     style()
     figure, (left, right) = plt.subplots(1, 2, figsize=CANVAS)
-    handles = agreement_panel(left, receipt) + memory_panel(right, receipt)
-    figure.legend(
-        handles=handles, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 0.99)
-    )
-    figure.subplots_adjust(left=0.07, right=0.985, top=0.86, bottom=0.11, wspace=0.22)
+    agreement_panel(left, receipt)
+    memory_panel(right, receipt)
+    figure.subplots_adjust(left=0.07, right=0.985, top=0.96, bottom=0.11, wspace=0.25)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(args.output, format="svg")
     plt.close(figure)

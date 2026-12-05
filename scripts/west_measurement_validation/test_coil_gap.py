@@ -10,12 +10,21 @@ control: leaving the turns unchanged returns a ratio of 1, so a test that
 expects 1/2 fails if the doubling is ever removed.
 """
 
+import ast
+import importlib
+import inspect
+import json
 import math
 
 import numpy as np
 import pytest
 
-from scripts.west_measurement_validation import coil_gap, inputs
+from scripts.west_measurement_validation import (
+    coil_gap,
+    inputs,
+    plot_coil_gap,
+    sign_audit,
+)
 
 
 def synthetic_census():
@@ -170,7 +179,7 @@ def test_doubling_the_turns_halves_the_fitted_group_gain():
     np.testing.assert_allclose(unchanged["gain"], 0.35, rtol=1e-9)
     np.testing.assert_allclose(doubled["gain"], 0.175, rtol=1e-9)
     np.testing.assert_allclose(doubled["gain"] / unchanged["gain"], 0.5, rtol=1e-9)
-    assert not math.isclose(unchanged["gain"] / unchanged["gain"], 0.5, rel_tol=1e-9)
+    assert not math.isclose(unchanged["gain"], 0.175, rel_tol=1e-6)
 
 
 def test_wall_fit_recovers_a_planted_gain_and_wall_current():
@@ -226,3 +235,77 @@ def test_the_slices_carry_their_pinned_hashes_and_times():
     assert coil_gap.SLICES["B"]["magnetics_sha256_prefix"] == "20fc8816dafaf735"
     assert coil_gap.SLICES["A"]["time"] == 32.000663
     assert coil_gap.SLICES["B"]["time"] == 32.098967
+
+
+def test_build_filaments_delegates_to_the_filament_owner(monkeypatch):
+    """The as-built quadrature is owned once; this arm forwards to it."""
+    calls = {}
+    original = inputs.filaments_from
+
+    def spy(currents, **kwargs):
+        calls["called"] = True
+        return original(currents, **kwargs)
+
+    monkeypatch.setattr(inputs, "filaments_from", spy)
+    currents = {coil["name"]: 1.0 for coil in inputs.coil_census()}
+    coil_gap.build_filaments(currents)
+    assert calls.get("called"), "build_filaments did not call the filament owner"
+
+
+def test_the_probe_evaluator_is_the_shared_one():
+    assert coil_gap.evaluate is inputs.evaluate
+
+
+def test_affine_score_uses_the_shared_affine_fit(monkeypatch):
+    calls = {}
+    original = sign_audit.affine_fit
+
+    def spy(prediction, measured):
+        calls["called"] = True
+        return original(prediction, measured)
+
+    monkeypatch.setattr(sign_audit, "affine_fit", spy)
+    generator = np.random.default_rng(5)
+    prediction = generator.normal(size=10)
+    measured = 1e-3 + 0.5 * prediction
+    row = coil_gap.affine_score(prediction, measured)
+    assert calls.get("called"), "affine_score did not call the shared affine fit"
+    np.testing.assert_allclose(row["gain"], 0.5, rtol=1e-9)
+
+
+def test_no_function_body_carries_a_stranded_string_expression():
+    """A bare string expression before the docstring is dead text, not a doc."""
+    names = ("coil_gap", "inputs", "plot_coil_gap", "test_coil_gap")
+    for name in names:
+        module = importlib.import_module(f"scripts.west_measurement_validation.{name}")
+        tree = ast.parse(inspect.getsource(module))
+        for node in ast.walk(tree):
+            if not isinstance(
+                node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+            ):
+                continue
+            body = node.body
+            start = 0
+            if (
+                body
+                and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant)
+                and isinstance(body[0].value.value, str)
+            ):
+                start = 1
+            for statement in body[start:]:
+                assert not (
+                    isinstance(statement, ast.Expr)
+                    and isinstance(statement.value, ast.Constant)
+                    and isinstance(statement.value.value, str)
+                ), (name, getattr(node, "name", "<module>"))
+
+
+def test_the_figure_refuses_an_incomplete_receipt(tmp_path):
+    path = tmp_path / "receipt.json"
+    path.write_text(json.dumps({"slices": {"A": {"candidates": {}}}}))
+    with pytest.raises(ValueError):
+        plot_coil_gap.load(path)
+    path.write_text(json.dumps({"revision": "a65cfe51a"}))
+    with pytest.raises(ValueError):
+        plot_coil_gap.load(path)

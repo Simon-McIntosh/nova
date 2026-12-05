@@ -1,8 +1,8 @@
 {
-  "revision": "f8a750071f6f16f883be71ccc7b11188f576481f",
+  "revision": "738e011d1d44a67a2681b7707e99ceca5f4228d7",
   "module": "scripts/west_measurement_validation/coil_gap.py",
   "cwd": ".",
-  "command": "/home/ITER/mcintos/Code/nova/.venv/bin/python scripts/west_measurement_validation/coil_gap.py --output /home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T024303907232-icm-west-coil-gap/measurement --receipt scripts/west_measurement_validation/west_coil_gap_receipt.json",
+  "command": "/home/ITER/mcintos/Code/nova/.venv/bin/python scripts/west_measurement_validation/coil_gap.py --output /home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T024303907232-icm-west-coil-gap/measurement-reuse --receipt scripts/west_measurement_validation/west_coil_gap_receipt.json",
   "device": "cpu",
   "groups": {
     "central_solenoid": [
@@ -876,10 +876,10 @@
             ],
             "calibrated_rms_mT": [
               16.97696764189057,
-              17.02678984530679,
+              17.026789845306794,
               17.076937951149592,
               17.127348916601612,
-              17.177959990344565,
+              17.17795999034457,
               17.22870893660998,
               17.279534255240385,
               17.330375395841514,
@@ -901,9 +901,9 @@
             "best_value": 1.0,
             "sigma": null,
             "quadratic": [
-              215.9729775418986,
-              92.1924729982025,
-              -2.5327118717269053
+              215.97297754189893,
+              92.19247299820188,
+              -2.5327118717266486
             ],
             "inside_range": false,
             "identified": false,
@@ -1015,19 +1015,19 @@
               17.483914591252052,
               17.484420355725653,
               17.48492674335429,
-              17.48543315250809,
+              17.485433152508094,
               17.485938961509504,
               17.48644352834271,
               17.486946190384316,
               17.48744626415749
             ],
-            "best": -2.644586313966881,
+            "best": -2.644586313972343,
             "best_value": 1.0,
-            "sigma": 11.946682370832155,
+            "sigma": 11.94668237084067,
             "quadratic": [
-              304.8902028732392,
-              0.6260130179941851,
-              0.11835745626603604
+              304.890202873239,
+              0.6260130179945806,
+              0.11835745626586636
             ],
             "inside_range": false,
             "identified": false,

@@ -1,0 +1,75 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "06d34ae314e1d9211e339d60947e0bc763b4c4ae",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-05T05:07:02.047Z",
+  "dispatched_at": "2026-12-05T04:58:02Z",
+  "findings": [
+    {
+      "file": "scripts/prototypes/topology_read_acceptance/measure.py",
+      "line": "86",
+      "severity": "non-blocking",
+      "text": "non-blocking: the amplitude assertion takes max(smooth_max_error, saddle_max_error) against a single budget constant, so the saddle-neighbourhood cells are reported separately but budgeted with the smooth case's C, while the done_when requires the two classes budgeted separately; additionally COEFFICIENT['diverted'] = 2.1805365680219544 at measure.py:29 is the factor-two envelope of the same run's moving-floor errors (logs/evidence/diverted-regular-cell-orders.json measured_budget_coefficient), so the diverted amplitude clause cannot fail at the rungs that calibrated it and is only falsifiable at the extrapolated 5000 and 10000 rungs."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_acceptance/measure.py",
+      "line": "50",
+      "severity": "non-blocking",
+      "text": "non-blocking: the per-cell error is computed as abs(membership - reference) * area / median(area), a difference of area fractions, whereas docs/research/converged-forward-solve-design.html defines membership error as area(S_i symmetric-difference S_i*)/A_i so that equal areas in different locations cannot pass; the repository already owns that measure at tests/equilibrium/test_topology_read.py:1483 (_symmetric_difference_measure) but this driver does not use it, so a read that returns the right fraction from the wrong region would pass the amplitude clause."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_acceptance/render.py",
+      "line": "233",
+      "severity": "non-blocking",
+      "text": "non-blocking: the driver writes topology-read-acceptance.png beside the SVG on every run, which the repository's figure rule forbids (a PNG twin doubles the file and drifts) and which commit c2659230a deliberately removed from the tree, so re-running the committed driver reinstates the artefact the head deleted."
+    }
+  ],
+  "head_log_revision": "c2659230a85f8e53691bd0e9a4a5bb1078ac327f",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call site reaches the landed change: the diff adds only scripts/prototypes/topology_read_acceptance/{gate.sh,measure.py,render.py}, an evidence fragment and a figure, none imported by runtime code.",
+    "diff": "read all three commits against base 06d34ae31: a561e20d5 adds the three prototype drivers, f5b850b19 adds the 144-line evidence fragment and the 1105-line SVG, c2659230a quotes the gate result lines into the fragment and deletes the PNG twin; 5 paths and 1667 insertions, no file under nova/ touched.",
+    "done_when": "the done_when's clauses are asserted by scripts/prototypes/topology_read_acceptance/measure.py:80-87 (one-pitch position, class 0/1, null census, [0,1] fraction, per-rung budget), gate.sh:1-66 (which also runs the fixed-radius order ids and the mutation negative control), tests/equilibrium/test_topology_read.py:2052 (smooth order >= 1.9) and :559 (the three-pitch translation must fail the position clause); logs/gate.log closes EXIT=0 and logs/gate-negative-control.log closes EXIT=1 with 2 failed.",
+    "goal": "the node's goal is \u00a72 \u2014 the topology read; the landed change is an acceptance record and its measurement drivers for the read already present at nova/equilibrium/topology.py:3407 (module-level read), measuring every done_when clause without implementing or altering the read.",
+    "manifest": "read; status complete, commits a561e20d5, f5b850b19 and c2659230a, tests the literal gate.sh command, test_logs naming gate.log and the four step logs, retry_failures recording two pytest-timeout kills rerun to pass, and no baseline_suite or after_suite because the node was unarmed.",
+    "write_paths": "the node's fence was docs/evidence/fragments/converged-forward-solve/converged-forward-solve-s2.html and docs/figures/converged-forward-solve/converged-forward-solve-s2; the fragment and the SVG stay inside it, but the diff also adds scripts/prototypes/topology_read_acceptance/gate.sh, measure.py and render.py outside the declared paths."
+  },
+  "justifications": {
+    "durability": "no test file is in the diff, so the only guard is the prototype gate's assertions at measure.py:80-87, which nothing in the suite runs, and the diverted amplitude assertion at measure.py:86 is calibrated from the population it accepts.",
+    "evidence": "logs/gate.log names revision a561e20d5, the tree and the command and closes with a bare EXIT=0, every rung's ACCEPTANCE_ROW and PASS line is on disk under logs/, and the negative-control log shows 2 failed in 33.44s at tests/equilibrium/test_topology_read.py:573; but measure.py:86 asserts both budget classes against one constant and the diverted constant is the measured envelope of the errors it then checks.",
+    "fit": "script and symbol names describe the work with no plan, section or ticket label, and the figure at docs/figures/converged-forward-solve/converged-forward-solve-s2/topology-read-acceptance.svg despines its axes, draws no grid and uses one figure-level legend, matching the repository's plotting rules; it deviates at render.py:26-45 with a hand-rolled style table and at render.py:233 by regenerating a PNG twin.",
+    "goal_fidelity": "the landed record measures the whole of \u00a72's done_when on both analytic states at 550, 2000, 5000 and 10000 realised cells (measure.py:80-87 for position, class and amplitude; tests/equilibrium/test_topology_read.py:2052 for the fixed-radius order; :559 for the position negative control), but it neither implements nor alters the read, which already exists at nova/equilibrium/topology.py:3407 and which its declared fence excluded.",
+    "reuse": "measure.py:36-47 reuses tests/equilibrium/test_topology_read.py:_analytic_inputs, _realised_hex_geometry and _reference_cell_fractions, the owners of the oracle and reference-fraction machinery, but measure.py:50 re-implements a per-cell error where the same test module already owns _symmetric_difference_measure at :1483, and render.py:26 restates a colour stem that nova/media/ink.py:45 owns.",
+    "scope_discipline": "the diff stays inside docs/evidence/fragments/.../converged-forward-solve-s2.html and the figure directory but adds scripts/prototypes/topology_read_acceptance/gate.sh, measure.py and render.py outside the declared write paths."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node's goal is \u00a72 \u2014 the topology read; the landed change is an acceptance record and its measurement drivers for the read already present at nova/equilibrium/topology.py:3407 (module-level read), measuring every done_when clause without implementing or altering the read.\nVERDICT done_when: the done_when's clauses are asserted by scripts/prototypes/topology_read_acceptance/measure.py:80-87 (one-pitch position, class 0/1, null census, [0,1] fraction, per-rung budget), gate.sh:1-66 (which also runs the fixed-radius order ids and the mutation negative control), tests/equilibrium/test_topology_read.py:2052 (smooth order >= 1.9) and :559 (the three-pitch translation must fail the position clause); logs/gate.log closes EXIT=0 and logs/gate-negative-control.log closes EXIT=1 with 2 failed.\nVERDICT write_paths: the node's fence was docs/evidence/fragments/converged-forward-solve/converged-forward-solve-s2.html and docs/figures/converged-forward-solve/converged-forward-solve-s2; the fragment and the SVG stay inside it, but the diff also adds scripts/prototypes/topology_read_acceptance/gate.sh, measure.py and render.py outside the declared paths.\nVERDICT manifest: read; status complete, commits a561e20d5, f5b850b19 and c2659230a, tests the literal gate.sh command, test_logs naming gate.log and the four step logs, retry_failures recording two pytest-timeout kills rerun to pass, and no baseline_suite or after_suite because the node was unarmed.\nVERDICT diff: read all three commits against base 06d34ae31: a561e20d5 adds the three prototype drivers, f5b850b19 adds the 144-line evidence fragment and the 1105-line SVG, c2659230a quotes the gate result lines into the fragment and deletes the PNG twin; 5 paths and 1667 insertions, no file under nova/ touched.\nCALL_SITES: none\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: the landed record measures the whole of \u00a72's done_when on both analytic states at 550, 2000, 5000 and 10000 realised cells (measure.py:80-87 for position, class and amplitude; tests/equilibrium/test_topology_read.py:2052 for the fixed-radius order; :559 for the position negative control), but it neither implements nor alters the read, which already exists at nova/equilibrium/topology.py:3407 and which its declared fence excluded.\nSCORE evidence: 15\nJUSTIFICATION evidence: logs/gate.log names revision a561e20d5, the tree and the command and closes with a bare EXIT=0, every rung's ACCEPTANCE_ROW and PASS line is on disk under logs/, and the negative-control log shows 2 failed in 33.44s at tests/equilibrium/test_topology_read.py:573; but measure.py:86 asserts both budget classes against one constant and the diverted constant is the measured envelope of the errors it then checks.\nSCORE scope_discipline: 13\nJUSTIFICATION scope_discipline: the diff stays inside docs/evidence/fragments/.../converged-forward-solve-s2.html and the figure directory but adds scripts/prototypes/topology_read_acceptance/gate.sh, measure.py and render.py outside the declared write paths.\nSCORE durability: 13\nJUSTIFICATION durability: no test file is in the diff, so the only guard is the prototype gate's assertions at measure.py:80-87, which nothing in the suite runs, and the diverted amplitude assertion at measure.py:86 is calibrated from the population it accepts.\nSCORE fit: 16\nJUSTIFICATION fit: script and symbol names describe the work with no plan, section or ticket label, and the figure at docs/figures/converged-forward-solve/converged-forward-solve-s2/topology-read-acceptance.svg despines its axes, draws no grid and uses one figure-level legend, matching the repository's plotting rules; it deviates at render.py:26-45 with a hand-rolled style table and at render.py:233 by regenerating a PNG twin.\nSCORE reuse: 13\nJUSTIFICATION reuse: measure.py:36-47 reuses tests/equilibrium/test_topology_read.py:_analytic_inputs, _realised_hex_geometry and _reference_cell_fractions, the owners of the oracle and reference-fraction machinery, but measure.py:50 re-implements a per-cell error where the same test module already owns _symmetric_difference_measure at :1483, and render.py:26 restates a colour stem that nova/media/ink.py:45 owns.\nFINDING scripts/prototypes/topology_read_acceptance/measure.py:86 non-blocking: the amplitude assertion takes max(smooth_max_error, saddle_max_error) against a single budget constant, so the saddle-neighbourhood cells are reported separately but budgeted with the smooth case's C, while the done_when requires the two classes budgeted separately; additionally COEFFICIENT['diverted'] = 2.1805365680219544 at measure.py:29 is the factor-two envelope of the same run's moving-floor errors, so the diverted amplitude clause cannot fail at the rungs that calibrated it.\nFINDING scripts/prototypes/topology_read_acceptance/measure.py:50 non-blocking: the per-cell error is a difference of area fractions rather than the design's symmetric-difference membership error that tests/equilibrium/test_topology_read.py:1483 owns, so a read returning the right fraction from the wrong region would pass the amplitude clause.\nFINDING scripts/prototypes/topology_read_acceptance/render.py:233 non-blocking: the driver writes a PNG twin beside the SVG on every run, which the repository's figure rule forbids and which commit c2659230a deliberately removed from the tree.",
+  "review_run_id": "r-20261205T045652130242-review-of-converged-forward-solve-s2-c2659230a85f",
+  "reviewed_base_sha": "06d34ae314e1d9211e339d60947e0bc763b4c4ae",
+  "reviewed_head_sha": "c2659230a85f8e53691bd0e9a4a5bb1078ac327f",
+  "reviewed_run_id": "r-20261205T014447396900-converged-forward-solve-s2",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261205T045652130242-review-of-converged-forward-solve-s2-c2659230a85f"
+  },
+  "reviewer_run_id": "r-20261205T045652130242-review-of-converged-forward-solve-s2-c2659230a85f",
+  "scores": {
+    "durability": 13,
+    "evidence": 15,
+    "fit": 16,
+    "goal_fidelity": 17,
+    "reuse": 13,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "suite_arms": "absent: the reviewed node declared no suite pair (its fence was unarmed and no test file lay in its write scope), so added_failure_count reads 0 with no ids rather than a delta from a base and head arm; its only gate is scripts/prototypes/topology_read_acceptance/gate.sh, whose log closes EXIT=0 and whose negative-control step fails two ids by design.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T05:07:58.219290+00:00",
+  "total": 87
+}

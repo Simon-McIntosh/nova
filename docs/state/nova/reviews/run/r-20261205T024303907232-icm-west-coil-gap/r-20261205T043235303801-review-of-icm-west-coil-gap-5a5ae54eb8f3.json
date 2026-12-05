@@ -1,0 +1,37 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "scripts/west_measurement_validation/measure.py:488",
+    "scripts/west_measurement_validation/sign_audit.py:67",
+    "scripts/west_measurement_validation/geometry_audit.py:106",
+    "scripts/west_measurement_validation/input_audit.py:291",
+    "scripts/west_measurement_validation/residual_history.py:94",
+    "scripts/west_measurement_validation/material_sensitivity.py:177",
+    "scripts/west_measurement_validation/field_attribution.py:122",
+    "scripts/west_measurement_validation/rescore_projection.py:72",
+    "scripts/west_measurement_validation/audit_tables.py:88",
+    "scripts/west_measurement_validation/coil_gap.py:222"
+  ],
+  "completed_at": "2026-12-05T04:53:05.616Z",
+  "dispatched_at": "2026-12-05T04:35:18Z",
+  "findings": [],
+  "project": "nova",
+  "raw_text": "VERDICT goal: the source node's goal is to test the six shared coil-side candidates for the WEST 57410 startup gap, and the commits gained since the last review (1a199f4bd..5a5ae54eb) repair reuse without changing that deliverable; scripts/west_measurement_validation/coil_gap.py:273 now calls sign_audit.affine_fit and the regenerated west_coil_gap_receipt.json reproduces every reported value to printed precision.\nVERDICT done_when: the done_when's gate is the brief's gate_command extended with test_coil_gap.py, and gate-head.log records 36 passed at 5a5ae54eb, gate-baseline.log 15 passed at f8a75007, while gate-negative-control-reuse.log (5 failed, EXIT=1) and gate-negative-control-assertion.log (1 failed, EXIT=1) show the new guards reddening when their repairs are reverted.\nVERDICT write_paths: the declared write path scripts/west_measurement_validation contains all five paths the gained commits touch, and the four commits change no fragment, figure or file outside it.\nVERDICT manifest: read; status complete, baseline_suite and after_suite both completed with zero failures and 15/36 passed, negative_control_log names gate-negative-control-reuse.log, and the checkpoint records the repair and the reproduced red controls.\nVERDICT diff: read commit by commit from 1a199f4bd to 5a5ae54eb; the four commits move the 6x6 quadrature and the two current conventions into inputs.filaments_from (inputs.py:163), alias evaluate to inputs.evaluate (coil_gap.py:265), delegate the affine fit to sign_audit.affine_fit (coil_gap.py:273), remove the stranded duplicate docstring in scan_groups, replace the unfalsifiable unchanged/unchanged ratio assertion with a doubled-versus-unchanged comparison, add an AST guard against stranded string expressions, and replace the plot loader's unreachable phase test with a slices/candidates guard.\nCALL_SITES: scripts/west_measurement_validation/measure.py:488, scripts/west_measurement_validation/sign_audit.py:67, scripts/west_measurement_validation/geometry_audit.py:106, scripts/west_measurement_validation/input_audit.py:291, scripts/west_measurement_validation/residual_history.py:94, scripts/west_measurement_validation/material_sensitivity.py:177, scripts/west_measurement_validation/field_attribution.py:122, scripts/west_measurement_validation/rescore_projection.py:72, scripts/west_measurement_validation/audit_tables.py:88, scripts/west_measurement_validation/coil_gap.py:222\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: scripts/west_measurement_validation/coil_gap.py:273 keeps every candidate arm and the measured 1-5 combination intact, and the regenerated receipt records the same raw and calibrated RMS, gains and uncertainties as before the refactor.\nSCORE evidence: 19\nJUSTIFICATION evidence: gate-head.log records 36 passed at 5a5ae54eb against 15 passed at the base, and gate-negative-control-reuse.log shows exactly the five checks red with EXIT=1 when a086a755f is reverted, so the guards' firing is recorded rather than claimed.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every path in 1a199f4bd..5a5ae54eb lies inside scripts/west_measurement_validation, the node's declared write path.\nSCORE durability: 19\nJUSTIFICATION durability: test_coil_gap.py:180 now asserts the doubled and unchanged gains differ, which gate-negative-control-assertion.log shows failing when turn_scale is ignored, and the delegation guards at test_coil_gap.py:240-272 fail when each owner call is removed, though the affine guard depends on coil_gap.py:275's late-bound import.\nSCORE fit: 18\nJUSTIFICATION fit: the stranded duplicate docstring at coil_gap.py:361 is gone and the module follows the surrounding script idiom, with only the function-level import at coil_gap.py:275 and the redundant [:3] slice at coil_gap.py:247 as minor departures.\nSCORE reuse: 20\nJUSTIFICATION reuse: the filament quadrature and current arms now live in inputs.filaments_from (inputs.py:165), coil_gap.evaluate is the inputs.evaluate owner itself (coil_gap.py:265), and the affine fit delegates to sign_audit.affine_fit (coil_gap.py:275), so every definition the gained commits change extends its owner rather than forking it.\n",
+  "review_run_id": "r-20261205T043235303801-review-of-icm-west-coil-gap-5a5ae54eb8f3",
+  "reviewed_base_sha": "1a199f4bdb25200958769bfa9bb12fc96fb5013b",
+  "reviewed_head_sha": "5a5ae54eb8f3f21a6e4dc9ade398e71d4bb56ba3",
+  "reviewed_run_id": "r-20261205T024303907232-icm-west-coil-gap",
+  "scores": {
+    "durability": 19,
+    "evidence": 19,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T04:53:14.884482+00:00",
+  "total": 115
+}

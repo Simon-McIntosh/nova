@@ -1,0 +1,222 @@
+<section id="icm-west-coil-gap">
+<h3>Six coil-side candidates leave the WEST 57410 startup residual near its air-core floor and none meets both naming bars</h3>
+<p>This node measures six coil-side candidates against nova's as-built air-core
+  model at two pre-plasma slices of the WEST 57410 startup, using the existing
+  <code>scripts/west_measurement_validation</code> harness. It reports raw and
+  one-gain-one-offset calibrated probe RMS, the fitted common gain and its
+  least-squares uncertainty, each candidate's change from as built, and the two
+  naming bars the coordinator set. It names no cause: a best-fit offset or gain
+  is a diagnostic here, not a correction to land, and no solver, law, machine
+  description or curated datum is modified by any arm.</p>
+
+<h4>Data, pins and instrument</h4>
+<p>Every slice is opened read-only through <code>imas.DBEntry</code> at data
+  dictionary 4.1.0. Each arm is evaluated with <code>nova.biot.greens.greens_bz_br</code>
+  and the harness's probe projection <code>B<sub>R</sub> cos&theta; &minus;
+  B<sub>Z</sub> sin&theta;</code> from <code>measure.project</code>. The
+  as-built filament set reproduces <code>inputs.filaments_from</code> exactly,
+  which the tests assert bit for bit, so the baseline is the production
+  quadrature rather than a lookalike.</p>
+<table>
+  <caption>Slice pins. All values are fields of the committed receipt.</caption>
+  <thead><tr><th>slice</th><th>57410 (A)</th><th>57410-fp (B)</th></tr></thead>
+  <tbody>
+    <tr><td>time [s]</td><td>32.000663</td><td>32.098967</td></tr>
+    <tr><td><code>magnetics</code> samples</td><td>48</td><td>36</td></tr>
+    <tr><td>poloidal probes</td><td>55 (55 unique positions)</td><td>55 (55 unique positions)</td></tr>
+    <tr><td><code>pf_active</code> nearest sample [s]</td><td>32.000638</td><td>32.10099</td></tr>
+    <tr><td><code>pf_passive</code> nearest sample [s]</td><td>32.000638</td><td>32.10099</td></tr>
+    <tr><td><code>ip</code> [A]</td><td>&minus;0.0</td><td>&minus;3000.0</td></tr>
+    <tr><td><code>magnetics.h5</code> sha256</td>
+      <td><code>f65107c2be6d7029d8f7553b95e4d0a56a47a4e21d9bbf5efc0ca9284b5b2dd7</code></td>
+      <td><code>20fc8816dafaf735d0ac340048bba133d847bed6f5100dbcba72aca7b080219c</code></td></tr>
+    <tr><td>wall contour</td><td>164 points, 5.457999 m</td><td>164 points, 5.457999 m</td></tr>
+  </tbody>
+</table>
+<p>The <code>magnetics</code> hashes are recorded in the receipt before any
+  field is read and match their expected prefixes, <code>f65107c2be6d7029</code>
+  and <code>20fc8816dafaf735</code>.</p>
+
+<h4>Group decomposition</h4>
+<p>The scans move one group at a time. The groups partition all seventeen
+  census coils, which the tests assert:</p>
+<ul>
+  <li><code>central_solenoid</code>: <code>A</code> (195 turns).</li>
+  <li><code>divertor</code>: the eight 4-turn divertor coils,
+    <code>Divertor_top1_HFS</code>, <code>Divertor_top2_HFS</code>,
+    <code>Divertor_top1_LFS</code>, <code>Divertor_top2_LFS</code> and their
+    four bottom counterparts.</li>
+  <li><code>other_pf</code>: <code>Bh</code>, <code>Bb</code> (176 turns),
+    <code>Dh</code>, <code>Db</code> (95 turns), <code>Eh</code>,
+    <code>Eb</code>, <code>Fh</code>, <code>Fb</code> (96 turns).</li>
+</ul>
+
+<h4>Candidate arms, both slices</h4>
+<p>The as-built model spans five sixths of each declared element rectangle in
+  both directions, and candidate 2a is that convention (stored current times
+  the coil's turns). Candidate 2b reads the stored current as the total
+  ampere-turns of the coil. Candidate 3 compares the 5/6 span with the full
+  declared 6/6 span. The position and size scans are applied only where a
+  group's fit is identified, which none is; with no group identified, those arms
+  carry the plates arm unchanged.</p>
+<table>
+  <caption>Probe residual before and after one common offset and gain. Raw and
+    calibrated RMS in mT; gain dimensionless with its least-squares uncertainty;
+    &Delta; is the change in calibrated RMS from as built. Negative &Delta; is an
+    improvement.</caption>
+  <thead><tr><th rowspan="2">arm</th><th colspan="4">57410, 32.000663 s</th><th colspan="4">57410-fp, 32.098967 s</th></tr>
+    <tr><th>raw</th><th>calibrated</th><th>gain</th><th>&Delta; calibrated</th>
+        <th>raw</th><th>calibrated</th><th>gain</th><th>&Delta; calibrated</th></tr></thead>
+  <tbody>
+    <tr><td>as built</td><td>43.287</td><td>17.408</td><td>0.1982 &plusmn; 0.0485</td><td>0.000</td>
+        <td>46.402</td><td>17.726</td><td>0.0816 &plusmn; 0.0523</td><td>0.000</td></tr>
+    <tr><td>1. three passive plates</td><td>43.799</td><td>17.482</td><td>0.1939 &plusmn; 0.0483</td><td>+0.075</td>
+        <td>37.804</td><td>15.744</td><td>0.2079 &plusmn; 0.0500</td><td>&minus;1.982</td></tr>
+    <tr><td>2a. current per turn</td><td>43.287</td><td>17.408</td><td>0.1982 &plusmn; 0.0485</td><td>0.000</td>
+        <td>46.402</td><td>17.726</td><td>0.0816 &plusmn; 0.0523</td><td>0.000</td></tr>
+    <tr><td>2b. current as amp-turns</td><td>19.627</td><td>17.986</td><td>10.6295 &plusmn; 3.0326</td><td>+0.578</td>
+        <td>17.992</td><td>17.928</td><td>0.6397 &plusmn; 0.5861</td><td>+0.201</td></tr>
+    <tr><td>3. extent 5/6 (as built)</td><td>43.799</td><td>17.482</td><td>0.1939 &plusmn; 0.0483</td><td>+0.075</td>
+        <td>37.804</td><td>15.744</td><td>0.2079 &plusmn; 0.0500</td><td>&minus;1.982</td></tr>
+    <tr><td>3. extent 6/6</td><td>39.313</td><td>17.973</td><td>0.1995 &plusmn; 0.0567</td><td>+0.565</td>
+        <td>33.793</td><td>15.771</td><td>0.2310 &plusmn; 0.0560</td><td>&minus;1.955</td></tr>
+    <tr><td>4. position scan</td><td>43.799</td><td>17.482</td><td>0.1939 &plusmn; 0.0483</td><td>+0.075</td>
+        <td>37.804</td><td>15.744</td><td>0.2079 &plusmn; 0.0500</td><td>&minus;1.982</td></tr>
+    <tr><td>5. size scan</td><td>43.799</td><td>17.482</td><td>0.1939 &plusmn; 0.0483</td><td>+0.075</td>
+        <td>37.804</td><td>15.744</td><td>0.2079 &plusmn; 0.0500</td><td>&minus;1.982</td></tr>
+    <tr><td>6. wall-contour current</td><td>43.799</td><td>17.482</td><td>0.1939 &plusmn; 0.0483</td><td>+0.075</td>
+        <td>37.804</td><td>15.744</td><td>0.2079 &plusmn; 0.0500</td><td>&minus;1.982</td></tr>
+    <tr><td>combination of 1&ndash;5</td><td>43.799</td><td>17.482</td><td>0.1939 &plusmn; 0.0483</td><td>+0.075</td>
+        <td>37.804</td><td>15.744</td><td>0.2079 &plusmn; 0.0500</td><td>&minus;1.982</td></tr>
+  </tbody>
+</table>
+<p>Reading the stored current as total ampere-turns divides every coil's field
+  by its turns. That lowers the raw residual to 19.627 mT at slice A and
+  17.992 mT at slice B, but the calibrated floor stays at 17.986 and 17.928 mT:
+  the common gain absorbs a uniform turn factor and the calibrated residual does
+  not improve: the calibrated residual is 17.986 and 17.928 mT. The full 6/6 extent lowers the raw residual from 43.287 to
+  39.313 mT at A and from 46.402 to 33.793 mT at B, while with the plates the
+  calibrated residual is 17.482 mT against 17.973 mT at A and 15.744 mT against
+  15.771 mT at B.</p>
+<p>The three passive plates are declared by outlines of two identical vertices
+  and an unset <code>geometry_type</code>, so this arm models each element as a
+  single axisymmetric filament at its declared radius and height, carrying the
+  loop current. At slice A the three plate currents are 1917.00, 682.36 and
+  574.86 A, and their predicted peak field is 0.00322 T; the arm moves the
+  calibrated residual by +0.075 mT. At slice B the currents are
+  &minus;31464.10, &minus;7755.60 and &minus;10192.86 A, the predicted peak field
+  is 0.05275 T, the calibrated residual falls by 1.982 mT and the fitted gain
+  moves from 0.0816 to 0.2079.</p>
+
+<h4>The best combination of candidates 1&ndash;5 is measured as its own arm</h4>
+<p>The combination is not inferred from the single-candidate rows. Four joint
+  filament sets were evaluated, each carrying the plates and all identified
+  group displacements and scales plus one choice of extent and current
+  convention. The reported combination is the one with the lowest mean squared
+  calibrated RMS across both slices; the rule is recorded in the receipt. Its
+  per-slice best choice differs at slice B and is recorded separately.</p>
+<table>
+  <caption>The four measured combinations. Raw and calibrated RMS in mT, common
+    gain dimensionless. The receipt's <code>combination_choice</code> is the
+    row minimising the mean squared calibrated RMS across both slices.</caption>
+  <thead><tr><th rowspan="2">combination</th><th colspan="3">57410</th><th colspan="3">57410-fp</th></tr>
+    <tr><th>raw</th><th>calibrated</th><th>gain</th><th>raw</th><th>calibrated</th><th>gain</th></tr></thead>
+  <tbody>
+        <tr><td>plates + 5/6 + current per turn</td><td>43.799</td><td>17.482</td><td>0.1939</td>
+        <td>37.804</td><td>15.744</td><td>0.2079</td></tr>
+    <tr><td>plates + 6/6 + current per turn</td><td>39.313</td><td>17.973</td><td>0.1995</td>
+        <td>33.793</td><td>15.771</td><td>0.2310</td></tr>
+    <tr><td>plates + 5/6 + current as amp-turns</td><td>19.811</td><td>19.762</td><td>1.8877</td>
+        <td>14.757</td><td>13.417</td><td>0.6662</td></tr>
+    <tr><td>plates + 6/6 + current as amp-turns</td><td>19.836</td><td>19.805</td><td>1.6953</td>
+        <td>14.784</td><td>13.434</td><td>0.6649</td></tr>
+  </tbody>
+</table>
+<p>The unmodelled conductor is fitted to the selected combination's residual in
+  the same least-squares problem as the common gain and offset, so the reported
+  wall current is measured against the calibrated arm:</p>
+<table>
+  <caption>One uniform toroidal wall-contour current fitted jointly with the
+    combination arm's gain and offset.</caption>
+  <thead><tr><th>slice</th><th>combination</th><th>fitted gain</th><th>wall current [A]</th><th>joint residual RMS [mT]</th></tr></thead>
+  <tbody>
+    <tr><td>57410, 32.000663 s</td><td>plates + 5/6 + per turn</td><td>0.3116 &plusmn; 0.0359</td>
+        <td>&minus;141879 &plusmn; 17810</td><td>11.732</td></tr>
+    <tr><td>57410-fp, 32.098967 s</td><td>plates + 5/6 + per turn</td><td>0.2512 &plusmn; 0.0246</td>
+        <td>&minus;138833 &plusmn; 10621</td><td>7.605</td></tr>
+  </tbody>
+</table>
+
+<h4>Naming bars</h4>
+<p>Each row is flagged against both conditions: the common gain within 0.15 of
+  1 at both slices, and the calibrated RMS at most half its as-built value at
+  both slices. <code>meets_both</code> requires both at both slices.</p>
+<table>
+  <caption>Gain condition (G) and half-RMS condition (R) per slice, from the
+    receipt's <code>criteria</code>.</caption>
+  <thead><tr><th>arm</th><th>57410 G</th><th>57410 R</th><th>57410-fp G</th><th>57410-fp R</th><th>meets both, both slices</th></tr></thead>
+  <tbody>
+    <tr><td>as built</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+    <tr><td>1. plates</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+    <tr><td>2a. current per turn (as built)</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+    <tr><td>2b. current as amp-turns</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+    <tr><td>3. extent 5/6 (as built)</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+    <tr><td>3. extent 6/6</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+    <tr><td>4. position scan</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+    <tr><td>5. size scan</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+    <tr><td>6. wall-contour current</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+    <tr><td>combination of 1&ndash;5</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+  </tbody>
+</table>
+<p>No arm meets both bars at either slice. The lowest calibrated residual among
+  the arms is the plates-arm combination's 15.744 mT at slice B, still above the
+  as-built 17.726 mT halved; the nearest arm gain to 1 is 0.6397 at slice B,
+  outside the 0.15 band.</p>
+
+<h4>The position and size scans are not identified</h4>
+<p>Each scan fits the quadratic in scan parameter to the calibrated residual
+  and reports a vertex only when the curvature is positive and the vertex lies
+  inside the scanned range. No scan met both conditions, so no group was
+  displaced or rescaled.</p>
+<table>
+  <caption>Scan spreads in mT, the full spread of the calibrated residual over
+    the scan, per group. Position runs &minus;20 to +20 mm in 2 mm steps; size
+    runs 0.80 to 1.20 of the declared element dimensions in 0.02 steps. Every
+    group in every scan is unidentified.</caption>
+  <thead><tr><th>scan</th><th colspan="3">57410: central solenoid / divertor / other PF</th><th colspan="3">57410-fp: central solenoid / divertor / other PF</th></tr></thead>
+  <tbody>
+    <tr><td>radial position</td><td>0.132</td><td>0.076</td><td>0.017</td><td>0.428</td><td>0.689</td><td>0.008</td></tr>
+    <tr><td>vertical position</td><td>0.037</td><td>0.002</td><td>0.027</td><td>0.029</td><td>0.173</td><td>0.012</td></tr>
+    <tr><td>size (width and height)</td><td>0.991</td><td>0.00003</td><td>0.010</td><td>0.115</td><td>0.0004</td><td>0.020</td></tr>
+  </tbody>
+</table>
+
+<h4>Doubled-turns control</h4>
+<p>Doubling the central-solenoid turns doubles that group's field, so the same
+  group-gain fit must return half the gain. The measured vector is built from
+  the as-built solenoid and rest fields, so the unchanged-turns arm returns the
+  planted gain. Both slices return exactly one half:</p>
+<table>
+  <caption>Group gain with the central-solenoid turns doubled, relative to the
+    unchanged arm, at the same probes.</caption>
+  <thead><tr><th>slice</th><th>gain, unchanged</th><th>gain, doubled</th><th>ratio</th><th>predicted</th><th>RMS, both arms [mT]</th></tr></thead>
+  <tbody>
+    <tr><td>57410, 32.000663 s</td><td>0.4335 &plusmn; 0.0334</td><td>0.2168 &plusmn; 0.0167</td><td>0.5000</td><td>0.5</td><td>9.321</td></tr>
+    <tr><td>57410-fp, 32.098967 s</td><td>0.1896 &plusmn; 0.0369</td><td>0.0948 &plusmn; 0.0185</td><td>0.5000</td><td>0.5</td><td>11.484</td></tr>
+  </tbody>
+</table>
+
+<h4>A bound from the omitted plasma</h4>
+<p>The curated copies carry no <code>equilibrium</code> IDS, so the bound is one
+  toroidal filament at the WEST centre (2.5 m, 0) carrying the slice's plasma
+  current. At slice A the current is zero; at slice B it is &minus;3000 A, whose
+  projected signal is 0.293 mT RMS and 0.705 mT peak. The as-built calibrated
+  residuals are 17.408 and 17.726 mT, so this single-filament bound is not the
+  scale of the residual.</p>
+
+<figure><img src="/nova/figures/iron-core-magnetisation/icm-west-coil-gap/coil-gap-candidates.svg" alt="Change in calibrated probe RMS and best common gain per coil-side candidate at two WEST 57410 startup slices"><figcaption>Left: change in the calibrated probe residual from the as-built air-core model, per candidate, at 57410 32.000663 s and 57410-fp 32.098967 s. Right: best common gain with its least-squares uncertainty on a logarithmic axis; the dotted grey rule marks a gain of 0.20. The position, size and wall rows are evaluated on the plates arm and inherit its numbers, because no scanned group is identified; the combination row is the measured best combination of candidates 1&ndash;5, which selected plates + 5/6 + current per turn. The 14 &times; 7.2 in figure passes the layout check with no clipped or overlapping text, and the producer inspected the rendered PNG.</figcaption></figure>
+
+<p>All numbers above are fields of
+  <code>scripts/west_measurement_validation/west_coil_gap_receipt.json</code>;
+  the measurement ran as one CPU job over both slices.</p>
+</section>

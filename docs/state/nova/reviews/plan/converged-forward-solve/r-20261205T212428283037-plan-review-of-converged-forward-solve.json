@@ -30,6 +30,16 @@
       "finding": "anchors_resolve-1",
       "reason": "a worker can resolve the unique module from the name `coupled_window` and the clause-1 deliverable is unchanged, so the plan's decisions do not move; the path only wants the `nova/` prefix for a reader to open it.",
       "when": "2026-12-05T21:42:50.033447+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "886d22a2f1fb012fe9ccbb2f1244c597b842c42b",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a710 clause (2) now names no file for deletion: only a binding that exercises nothing but the three wrappers is deleted, and tests/test_hex_flood_sn_secondary.py joins the null-census test and the axis-seed benchmark on the re-point list",
+      "reason": "",
+      "when": "2026-12-05T22:34:17.019038+00:00"
     }
   ],
   "responses": {
@@ -38,9 +48,18 @@
       "by": "plan-review-reflex",
       "reason": "a worker can resolve the unique module from the name `coupled_window` and the clause-1 deliverable is unchanged, so the plan's decisions do not move; the path only wants the `nova/` prefix for a reader to open it.",
       "when": "2026-12-05T21:42:50.033447+00:00"
+    },
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "886d22a2f1fb012fe9ccbb2f1244c597b842c42b",
+      "commit_basis": "edit",
+      "note": "\u00a710 clause (2) now names no file for deletion: only a binding that exercises nothing but the three wrappers is deleted, and tests/test_hex_flood_sn_secondary.py joins the null-census test and the axis-seed benchmark on the re-point list",
+      "reason": "",
+      "when": "2026-12-05T22:34:17.019038+00:00"
     }
   },
-  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/nova/plan-converged-forward-solve.v662.json",
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/converged-forward-solve/r-20261205T212428283037-plan-review-of-converged-forward-solve.json",
   "review_run_id": "r-20261205T212428283037-plan-review-of-converged-forward-solve",
   "reviewed_blob_sha": "0c58d4c28307fc99cceacac37cb45c04b8536a41",
   "rubric": "content",

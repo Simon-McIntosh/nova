@@ -61,10 +61,15 @@
       comparison cannot be failed by a quantity this reader never consumes.</dd>
 
       <dt id="one-ids-seam-s8-parity-gate-gate">gate</dt>
-      <dd>Both arms run as one job on <code>rigel</code> from separate archive
-      trees of the base revision and this landing, over every test file that
-      imports a module the gate touches. The failure comparison is recorded in
-      the run record for gate pair job <code>1363843</code>.</dd>
+      <dd>Both arms ran as one job on <code>rigel</code> from separate archive trees,
+      over every test file importing a module the gate touches. The first pair
+      (job <code>1363843</code>) found four added failures: the
+      topology-disagreement benchmark imported a private nearest-row helper the
+      refactor moved into the neutral module. The helper's name is bound in its
+      original module, and the head rerun (job <code>1363984</code>) carries the
+      same failure set as base — one pre-existing concurrency failure and
+      thirteen pre-existing errors in the magnetics-fit comparison — with 150
+      passing against base's 143, so the landing adds no failure.</dd>
     </dl>
   </main>
 </body>

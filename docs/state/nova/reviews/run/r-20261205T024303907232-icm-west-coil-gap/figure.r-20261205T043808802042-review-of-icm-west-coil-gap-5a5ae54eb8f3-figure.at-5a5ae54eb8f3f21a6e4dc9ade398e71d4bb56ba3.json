@@ -1,0 +1,32 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T04:51:07.215Z",
+  "dispatched_at": "2026-12-05T04:40:49Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/plot_coil_gap.py",
+      "line": 136,
+      "severity": "non-blocking",
+      "summary": "The layout guard runs after both savefig calls (lines 134-135 write the SVG and PNG, line 136 calls check()), so a figure whose text is clipped or overlapping is already written to disk before the guard can refuse it. The guard therefore cannot prevent a bad figure being published, though the evidence caption cites it as assurance. The rendered PNG attached to this run is clean, so there is no reader-facing defect in this instance."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261205T043808802042-review-of-icm-west-coil-gap-5a5ae54eb8f3-figure",
+  "reviewed_base_sha": "f8a750071f6f16f883be71ccc7b11188f576481f",
+  "reviewed_head_sha": "5a5ae54eb8f3f21a6e4dc9ade398e71d4bb56ba3",
+  "reviewed_run_id": "r-20261205T024303907232-icm-west-coil-gap",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "All text, tick labels and axis titles are near-black on a white background; error bars are mid-grey and the reference rules neutral grey, each distinguishable from the bars.",
+    "data_ink": "Solid single-colour bars carry the data; the only non-data ink is the zero rule in the left panel and the dotted gain 0.20 reference in the right, and the legend identifies the dotted rule.",
+    "decoration": "No gradients, background fill or decorative styling: bars are flat colour, the top and right spines are removed, and there are no gridlines.",
+    "label_collision": "No label is clipped, overlapping another label, or overlapping data: the tallest left bar (0.578 mT) clears the 0.5 tick, the right panel's y-axis title sits in the inter-panel gap clear of both panels, and the rightmost 'wall' tick label lies inside the canvas.",
+    "legibility": "Both panels are labelled with a y-axis title and 'candidate' on each x-axis, and all tick text is legible at a glance; the log-scale right panel carries 10^-1, 10^0 and 10^1 ticks so its two-decade range is readable.",
+    "table_form": "The figure shows a comparison of candidate effects across two slices rather than an image of a table; the full numeric table is carried separately in the evidence fragment."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T04:51:33.974227+00:00",
+  "total": null
+}

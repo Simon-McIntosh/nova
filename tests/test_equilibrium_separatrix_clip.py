@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import jax
@@ -471,8 +472,13 @@ def test_convex_quadratic_clip_stays_continuous_across_four_crossings():
 
     configure_dtypes()
     assert jax.config.jax_enable_x64
-    with np.load(Path(__file__).parent / "data/quadratic_clip_transition.npz") as data:
-        operands = {key: jnp.asarray(data[key]) for key in data.files}
+    data = json.loads(
+        (Path(__file__).parent / "data/quadratic_clip_transition.json").read_text()
+    )
+    operands = {
+        key: jnp.asarray(value["values"], dtype=value["dtype"])
+        for key, value in data.items()
+    }
     polygon = np.asarray(operands["vertices"])[0, : int(operands["count"][0])]
     origin, scale = operands["origin"], operands["scale"]
     coefficient = operands["coefficient"]

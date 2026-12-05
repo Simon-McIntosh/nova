@@ -18,7 +18,6 @@ import gc
 import hashlib
 import json
 from pathlib import Path
-import subprocess
 
 from nova.jax.config import configure_dtypes
 
@@ -508,7 +507,7 @@ def main():
     for route in ("combined", "split", "cholesky"):
         try:
             entry = factor_capacity(cells, geometry, inputs, factorisation=route)
-        except (OSError, subprocess.CalledProcessError) as error:
+        except Exception as error:
             capacity[route] = dict(unavailable=str(error)[:400])
             continue
         live = entry["compiled_live_bytes"]

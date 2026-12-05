@@ -523,8 +523,10 @@ def factor_capacity(cells, geometry, inputs, *, factorisation="combined"):
         functions = [
             (
                 "factor",
-                lambda matrix: jax.lax.linalg.cholesky(
-                    matrix, symmetrize_input=False
+                jax.jit(
+                    lambda matrix: jax.lax.linalg.cholesky(
+                        matrix, symmetrize_input=False
+                    )
                 ),
                 (shape((n, n)),),
             )

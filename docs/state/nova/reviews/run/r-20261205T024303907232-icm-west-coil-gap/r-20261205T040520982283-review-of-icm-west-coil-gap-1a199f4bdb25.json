@@ -1,0 +1,57 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-05T04:17:34.924Z",
+  "dispatched_at": "2026-12-05T04:08:34Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/test_coil_gap.py",
+      "line": 173,
+      "severity": "non-blocking",
+      "text": "unchanged[\"gain\"] / unchanged[\"gain\"] is identically 1.0 and cannot fail; the assertion added as the independent control is vacuous, with line 171 the real guard."
+    },
+    {
+      "file": "scripts/west_measurement_validation/coil_gap.py",
+      "line": 416,
+      "severity": "non-blocking",
+      "text": "A bare duplicate of the following docstring is stranded as a no-op expression before the real docstring."
+    },
+    {
+      "file": "scripts/west_measurement_validation/coil_gap.py",
+      "line": 237,
+      "severity": "non-blocking",
+      "text": "build_filaments re-implements the as-built quadrature owned by inputs.filaments_from (inputs.py:163) rather than extending the owner."
+    },
+    {
+      "file": "scripts/west_measurement_validation/coil_gap.py",
+      "line": 306,
+      "severity": "non-blocking",
+      "text": "evaluate duplicates inputs.evaluate (inputs.py:189); affine_score at line 321 duplicates the affine fit in sign_audit.py:100."
+    },
+    {
+      "file": "scripts/west_measurement_validation/plot_coil_gap.py",
+      "line": 64,
+      "severity": "non-blocking",
+      "text": "load() tests record.get('phase') == 'incomplete', but the compact receipt omits phase, so the completeness guard cannot fire."
+    }
+  ],
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is to test the six shared coil-side candidates for the WEST 57410 startup gap; scripts/west_measurement_validation/coil_gap.py:531 builds each candidate arm and slices A and B over the pinned 55 probes. The receipt reports all six arms plus the measured 1-5 combination, the wall fit and the doubled-turns control at docs/evidence/fragments/iron-core-magnetisation/icm-west-coil-gap.html.\nVERDICT done_when: the done_when asks for raw and calibrated RMS, best gain with uncertainty and change from as-built per shared candidate per slice, pinned hashes, the doubled-turns control in a committed test, and a per-candidate table with group membership. scripts/west_measurement_validation/test_coil_gap.py:137 is the committed control, the receipt carries every field, and the manifest records the gate result.\nVERDICT write_paths: the declared paths are scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-coil-gap.html and docs/figures/iron-core-magnetisation/icm-west-coil-gap; all six committed paths in the diff lie inside them.\nVERDICT manifest: read; it states status complete, records gate-baseline.log, gate-head.log and gate-negative-control.log, and reports 15 passed at base and 31 at head with the declared mutation red.\nVERDICT diff: read commit by commit against f8a750071f6f16f883be71ccc7b11188f576481f; three commits add coil_gap.py, test_coil_gap.py, plot_coil_gap.py, the receipt, the fragment and one SVG, and the middle commit removes a PNG twin so the tree holds one SVG per figure.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: scripts/west_measurement_validation/coil_gap.py:531 slice_row scores every shared candidate and the measured combination, and the fragment's tables carry each number as a receipt field.\nSCORE evidence: 19\nJUSTIFICATION evidence: the gate log gate-head.log records 31 passed at 1a199f4b, gate-baseline.log 15 passed at the base, and gate-negative-control.log records 1 failed when turn_scale is dropped, so the control's reddening is shown.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: every path in the diff is inside the three declared write paths and the only extra artefact is the one figure the brief requires.\nSCORE durability: 18\nJUSTIFICATION durability: scripts/west_measurement_validation/test_coil_gap.py:171 reddens when turn_scale is ignored, per gate-negative-control.log, though line 173's unchanged/unchanged ratio assertion can never fail.\nSCORE fit: 16\nJUSTIFICATION fit: the module follows the surrounding scripts/west_measurement_validation idiom and introduces no plan or ticket label, but scripts/west_measurement_validation/coil_gap.py carries a stranded duplicate docstring at line 416.\nSCORE reuse: 5\nJUSTIFICATION reuse: scripts/west_measurement_validation/coil_gap.py:237 duplicates the filament builder owned by inputs.filaments_from at inputs.py:163, and coil_gap.py:306 duplicates inputs.evaluate at inputs.py:189, rather than extending either owner.\nFINDING scripts/west_measurement_validation/test_coil_gap.py:173 non-blocking: the assertion compares unchanged[\"gain\"] / unchanged[\"gain\"] to 0.5, which is identically 1.0 for any nonzero gain and cannot fail, so it is not the independent-control check it is described as; the load-bearing guard is line 171.\nFINDING scripts/west_measurement_validation/coil_gap.py:416 non-blocking: a bare duplicate of the following docstring is stranded as a no-op expression, so the function's intended docstring is preceded by dead text.\nFINDING scripts/west_measurement_validation/coil_gap.py:237 non-blocking: build_filaments re-implements the as-built quadrature owned by scripts/west_measurement_validation/inputs.py:163 (filaments_from) and pins it equal in a test rather than extending the owner, so a fix to the production builder will not reach this arm.\nFINDING scripts/west_measurement_validation/coil_gap.py:306 non-blocking: evaluate re-implements scripts/west_measurement_validation/inputs.py:189 rather than reusing it, and affine_score at coil_gap.py:321 duplicates the affine fit owned by scripts/west_measurement_validation/sign_audit.py:100.\nFINDING scripts/west_measurement_validation/plot_coil_gap.py:64 non-blocking: load() guards on record[\"phase\"] == \"incomplete\", but the committed compact receipt written by coil_gap.py:866 omits phase, so the completeness guard can never fire on the only receipt this plot is given.\n",
+  "review_run_id": "r-20261205T040520982283-review-of-icm-west-coil-gap-1a199f4bdb25",
+  "reviewed_base_sha": "f8a750071f6f16f883be71ccc7b11188f576481f",
+  "reviewed_head_sha": "1a199f4bdb25200958769bfa9bb12fc96fb5013b",
+  "reviewed_run_id": "r-20261205T024303907232-icm-west-coil-gap",
+  "scores": {
+    "durability": 18,
+    "evidence": 19,
+    "fit": 16,
+    "goal_fidelity": 19,
+    "reuse": 5,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T04:18:31.507218+00:00",
+  "total": 96
+}

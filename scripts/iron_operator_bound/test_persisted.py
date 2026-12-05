@@ -677,3 +677,26 @@ def test_the_energy_split_reads_the_metric_and_the_symmetrised_energy():
     )
     assert split["skew_quadratic"] == 0.0
     assert split["skew_relative"] < 1e-10
+
+
+def test_the_energy_split_reads_through_the_owner_modules():
+    """The split must take its readers from the modules that own them.
+
+    The witness-cell reader, the evidence constants and the largest-quotient
+    reading each have one owner.  A copy in the split module drifts from the
+    original the next time either side changes, so the split holds no
+    definition of its own for any of them.
+    """
+    from pathlib import Path
+
+    from scripts.iron_operator_bound import block_quotient, energy_split, term_split
+
+    assert energy_split.witness_cells is term_split.witness_cells
+    assert energy_split.LABEL == term_split.LABEL
+    assert energy_split.OPERATOR == term_split.OPERATOR
+    assert energy_split.ORDER == term_split.ORDER
+    assert energy_split.WITNESS == term_split.WITNESS
+    assert energy_split.certificate is block_quotient
+    source = Path(energy_split.__file__).read_text()
+    assert "def witness_cells" not in source
+    assert "scipy.linalg" not in source

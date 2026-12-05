@@ -90,7 +90,7 @@ def arm_panel(axis, rows):
             zorder=3,
         )
         axis.annotate(
-            f"{value_drawn:.2f}",
+            f"{value_drawn:.3f}",
             xy=(value_drawn, position),
             xytext=(14, 0),
             textcoords="offset points",
@@ -131,19 +131,19 @@ def metric_panel(axis, rows):
         axis.annotate(
             f"{value:+.1e}",
             xy=(value_drawn, position),
-            xytext=(12, 0),
+            xytext=(12, 9),
             textcoords="offset points",
             va="center",
             ha="left",
             fontsize=13,
             color="#0b0b0b",
         )
-    span = max(abs(value) for value in drawn)
-    axis.set_xlim(-2.6 * span - 0.1, 6.0 * span + 0.1)
+    axis.set_xlim(min(drawn) - 1.0, max(drawn) + 6.0)
     axis.set_yticks(positions)
     axis.set_yticklabels([str(cell) for cell, _ in rows])
     axis.set_ylim(-0.7, len(rows) - 0.3)
     axis.set_xlabel(f"metric / integral - 1 [1e{decade}]")
+    axis.xaxis.set_major_locator(MaxNLocator(nbins=5, prune="both"))
     axis.spines["left"].set_visible(False)
     axis.tick_params(axis="y", length=0)
     axis.set_ylabel("witness cell")

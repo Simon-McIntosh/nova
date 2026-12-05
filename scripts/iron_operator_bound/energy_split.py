@@ -63,24 +63,18 @@ import jax  # noqa: E402
 
 from nova.biot import magnetisation as iron  # noqa: E402
 from nova.biot import tiledassembly as tiled  # noqa: E402
+from scripts.iron_operator_bound import block_quotient as certificate  # noqa: E402
 from scripts.iron_operator_bound import persisted as instrument  # noqa: E402
+from scripts.iron_operator_bound.term_split import (  # noqa: E402
+    LABEL,
+    OPERATOR,
+    ORDER,
+    WITNESS,
+    witness_cells,
+)
 
 assert jax.config.jax_enable_x64
 
-LABEL = "graded-16-80"
-EVIDENCE = Path("/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation")
-OPERATOR = (
-    EVIDENCE / "linear-magnetisation/west-h200/graded-16-80-span-rule-operator.npy"
-)
-LOCALISE = (
-    EVIDENCE
-    / "operator-bound-graded/reassembly-span-rule/new/localise-graded-16-80.json"
-)
-WITNESS = (
-    EVIDENCE
-    / "operator-bound-graded/reassembly-span-rule/new/certify-graded-16-80-witness.npy"
-)
-ORDER = 24
 ANALYTIC_ORDER = 20
 
 
@@ -90,12 +84,6 @@ def west_source(operator=OPERATOR):
 
     inputs = west_inputs()
     return instrument.stage(instrument.load(LABEL, inputs, operator=operator))
-
-
-def witness_cells(path=LOCALISE):
-    """Return the cells the certificate's witness carries its energy on."""
-    localisation = json.loads(Path(path).read_text())["localisation"]
-    return [int(entry["cell"]) for entry in localisation["cells"]]
 
 
 def applied(source, vector):
@@ -259,18 +247,62 @@ def energy_pieces(
     )
 
 
-def generalized_maximum(energy, gram):
-    """Return the largest metric-weighted quotient and its witness direction."""
-    from scipy.linalg import block_diag, eigh
+def shell_source(energy, gram):
+    """Return an assembled shell energy as an interaction the owner certifies.
 
-    metric = block_diag(*gram, *gram)
-    values, vectors = eigh(np.asarray(energy) / iron._MU0, metric)
-    vector = vectors[:, -1]
+    ``energy`` is the term sum the assembler writes, in the operator's
+    component-major order, and ``gram`` is the same linear geometry's
+    three-by-three basis Gram.  The metric is the six-by-six block diagonal the
+    persisted instrument carries, and the interaction is its inverse applied to
+    the energy rows, so ``block_quotient.certify`` decides the same largest
+    metric-weighted quotient it decides for a published operator.
+    """
+    from scipy.sparse import coo_matrix
+
+    metric = instrument.gram_metric(np.asarray(gram, dtype=np.float64))
+    count = metric.shape[0]
+    dimension = 6 * count
+    spread = instrument.layout(count).reshape(-1, 6)
+    rows = np.repeat(spread, 6, axis=1).reshape(-1)
+    columns = np.tile(spread, (1, 6)).reshape(-1)
+    assembled = coo_matrix(
+        (metric.reshape(-1), (rows, columns)), shape=(dimension, dimension)
+    ).tocsr()
+    root = instrument.symmetric_square_root(metric)
+    return instrument.stage(
+        dict(
+            label=LABEL,
+            count=count,
+            dimension=dimension,
+            load_seconds=0.0,
+            position=instrument.layout(count),
+            matrix=np.linalg.solve(
+                assembled.toarray(), np.asarray(energy, dtype=np.float64)
+            ),
+            metric=metric,
+            root=root,
+            inverse=np.linalg.inv(root),
+        )
+    )
+
+
+def generalized_maximum(energy, gram):
+    """Return the largest metric-weighted quotient and its witness direction.
+
+    The largest generalized eigenvalue is what ``block_quotient.certify``
+    decides for a published operator, so the shell is read by the same
+    certificate rather than by a second eigensolver.
+    """
+    row = certificate.certify(
+        shell_source(energy, gram),
+        label="gate shell",
+        shift_high=1.0,
+        bisections=40,
+    )
     return dict(
-        maximum=float(values[-1]),
-        excess=float(values[-1] - 1.0),
-        witness=vector,
-        minimum=float(values[0]),
+        maximum=float(row["maximum"]),
+        excess=float(row["maximum"] - 1.0),
+        witness=np.asarray(row["witness"], dtype=np.float64),
     )
 
 

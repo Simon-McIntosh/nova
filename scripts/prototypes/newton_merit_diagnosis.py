@@ -286,6 +286,7 @@ def plot_merit(rows, baseline):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.text import Text
+    from matplotlib.ticker import NullFormatter
     from nova.media.ink import DEFAULT_INK, trace_axes
 
     plt.style.use(
@@ -319,6 +320,12 @@ def plot_merit(rows, baseline):
     axes.set_ylabel(r"Merit $\frac{1}{2}\|F\|_2^2$")
     axes.set_xlim(1e-12, 1.0)
     axes.margins(y=0.12)
+    # Label only ticks inside the plotted logarithmic intervals.
+    axes.set_xticks(np.logspace(-12, 0, 7))
+    lower, upper = np.log10(axes.get_ylim())
+    axes.set_yticks(10.0 ** np.arange(np.ceil(lower), np.floor(upper) + 1))
+    axes.xaxis.set_minor_formatter(NullFormatter())
+    axes.yaxis.set_minor_formatter(NullFormatter())
     figure.legend(loc="upper center", bbox_to_anchor=(0.5, 0.98), ncol=2, frameon=False)
     figure.canvas.draw()
     renderer = figure.canvas.get_renderer()

@@ -1,0 +1,602 @@
+{
+  "revision": "901b93f097fa7c6345fed625ec5edece3c78d1ae",
+  "module": "scripts/west_measurement_validation/coil_sign.py",
+  "cwd": ".",
+  "command": "/home/ITER/mcintos/Code/nova/.venv/bin/python scripts/west_measurement_validation/coil_sign.py --output /home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T192940245976-icm-west-coil-sign/run --receipt scripts/west_measurement_validation/west_coil_sign_receipt.json",
+  "device": "cpu",
+  "groups": {
+    "central_solenoid": [
+      "A"
+    ],
+    "divertor": [
+      "Divertor_top1_HFS",
+      "Divertor_top2_HFS",
+      "Divertor_top1_LFS",
+      "Divertor_top2_LFS",
+      "Divertor_bottom1_HFS",
+      "Divertor_bottom2_HFS",
+      "Divertor_bottom1_LFS",
+      "Divertor_bottom2_LFS"
+    ],
+    "other_pf": [
+      "Bh",
+      "Bb",
+      "Dh",
+      "Db",
+      "Eh",
+      "Eb",
+      "Fh",
+      "Fb"
+    ]
+  },
+  "near_radial_sin_threshold": 0.4,
+  "plasma_filament": {
+    "radius_m": 2.5,
+    "height_m": 0.0
+  },
+  "criteria": {
+    "central_solenoid": {
+      "as_measured": {
+        "slices": {
+          "A": {
+            "gain_within_0_15_of_one": false,
+            "calibrated_at_most_half_as_built": false,
+            "meets_both": false
+          },
+          "B": {
+            "gain_within_0_15_of_one": false,
+            "calibrated_at_most_half_as_built": false,
+            "meets_both": false
+          }
+        },
+        "scored_slices": [
+          "A",
+          "B"
+        ],
+        "meets_both_at_reported_slices": false
+      },
+      "plasma_subtracted": {
+        "slices": {
+          "A": null,
+          "B": {
+            "gain_within_0_15_of_one": false,
+            "calibrated_at_most_half_as_built": false,
+            "meets_both": false
+          }
+        },
+        "scored_slices": [
+          "B"
+        ],
+        "meets_both_at_reported_slices": false
+      }
+    },
+    "divertor": {
+      "as_measured": {
+        "slices": {
+          "A": {
+            "gain_within_0_15_of_one": false,
+            "calibrated_at_most_half_as_built": false,
+            "meets_both": false
+          },
+          "B": {
+            "gain_within_0_15_of_one": false,
+            "calibrated_at_most_half_as_built": false,
+            "meets_both": false
+          }
+        },
+        "scored_slices": [
+          "A",
+          "B"
+        ],
+        "meets_both_at_reported_slices": false
+      },
+      "plasma_subtracted": {
+        "slices": {
+          "A": null,
+          "B": {
+            "gain_within_0_15_of_one": false,
+            "calibrated_at_most_half_as_built": false,
+            "meets_both": false
+          }
+        },
+        "scored_slices": [
+          "B"
+        ],
+        "meets_both_at_reported_slices": false
+      }
+    },
+    "other_pf": {
+      "as_measured": {
+        "slices": {
+          "A": {
+            "gain_within_0_15_of_one": false,
+            "calibrated_at_most_half_as_built": false,
+            "meets_both": false
+          },
+          "B": {
+            "gain_within_0_15_of_one": false,
+            "calibrated_at_most_half_as_built": false,
+            "meets_both": false
+          }
+        },
+        "scored_slices": [
+          "A",
+          "B"
+        ],
+        "meets_both_at_reported_slices": false
+      },
+      "plasma_subtracted": {
+        "slices": {
+          "A": null,
+          "B": {
+            "gain_within_0_15_of_one": false,
+            "calibrated_at_most_half_as_built": false,
+            "meets_both": false
+          }
+        },
+        "scored_slices": [
+          "B"
+        ],
+        "meets_both_at_reported_slices": false
+      }
+    }
+  },
+  "slices": {
+    "A": {
+      "key": "A",
+      "pulse": "57410",
+      "path": "/home/ITER/mcintos/Code/imas-efit/tests/data/imas/WEST/57410",
+      "time_s": 32.000663,
+      "magnetics_sha256": "f65107c2be6d7029d8f7553b95e4d0a56a47a4e21d9bbf5efc0ca9284b5b2dd7",
+      "magnetics_samples": 48,
+      "ip_A": -0.0,
+      "pf_active_sample_s": 32.000638,
+      "probes": 55,
+      "probes_near_radial": 22,
+      "near_radial_names": [
+        "WEST_BPOL_001",
+        "WEST_BPOL_002",
+        "WEST_BPOL_003",
+        "WEST_BPOL_022",
+        "WEST_BPOL_023",
+        "WEST_BPOL_024",
+        "WEST_BPOL_025",
+        "WEST_BPOL_026",
+        "WEST_BPOL_027",
+        "WEST_BPOL_028",
+        "WEST_BPOL_029",
+        "WEST_BPOL_030",
+        "WEST_BPOL_031",
+        "WEST_BPOL_032",
+        "WEST_BPOL_041",
+        "WEST_BPOL_042",
+        "WEST_BPOL_043",
+        "WEST_BPOL_044",
+        "WEST_BPOL_052",
+        "WEST_BPOL_053",
+        "WEST_BPOL_054",
+        "WEST_BPOL_055"
+      ],
+      "near_radial_sin_threshold": 0.4,
+      "currents_A": {
+        "A": -29234.867058694363,
+        "Bh": -177.6896007359028,
+        "Dh": -882.6174465939403,
+        "Eh": -444.8729914147407,
+        "Fh": 226.6649971716106,
+        "Fb": -167.1453972812742,
+        "Eb": -414.9521787185222,
+        "Db": 153.20079866796732,
+        "Bb": -1048.981381347403,
+        "Divertor_top1_HFS": 435.8205295446057,
+        "Divertor_top2_HFS": 435.8205295446057,
+        "Divertor_top1_LFS": 435.8205295446057,
+        "Divertor_top2_LFS": 435.8205295446057,
+        "Divertor_bottom1_HFS": 430.3036827475957,
+        "Divertor_bottom2_HFS": 430.3036827475957,
+        "Divertor_bottom1_LFS": 430.3036827475957,
+        "Divertor_bottom2_LFS": 430.3036827475957
+      },
+      "groups": {
+        "central_solenoid": [
+          "A"
+        ],
+        "divertor": [
+          "Divertor_top1_HFS",
+          "Divertor_top2_HFS",
+          "Divertor_top1_LFS",
+          "Divertor_top2_LFS",
+          "Divertor_bottom1_HFS",
+          "Divertor_bottom2_HFS",
+          "Divertor_bottom1_LFS",
+          "Divertor_bottom2_LFS"
+        ],
+        "other_pf": [
+          "Bh",
+          "Bb",
+          "Dh",
+          "Db",
+          "Eh",
+          "Eb",
+          "Fh",
+          "Fb"
+        ]
+      },
+      "variants": {
+        "as_measured": {
+          "as_built": {
+            "raw_rms_mT": 43.28741689373367,
+            "calibrated_rms_mT": 17.40754806381631,
+            "gain": 0.19822251876944727,
+            "gain_error": 0.048513492071525485,
+            "correlation": 0.4894296807069367,
+            "correlation_near_radial": 0.9933951153669498,
+            "near_radial": {
+              "n": 22,
+              "correlation": 0.9933951153669498,
+              "gain": 0.4720578429803006,
+              "gain_error": 0.012192352562842282
+            },
+            "probes": 55
+          },
+          "group_flips": {
+            "central_solenoid": {
+              "raw_rms_mT": 74.07747250176287,
+              "calibrated_rms_mT": 19.214921913229308,
+              "gain": -0.08196646741172443,
+              "gain_error": 0.03999414215486279,
+              "correlation": -0.2709821616010462,
+              "correlation_near_radial": -0.9932910129261961,
+              "near_radial": {
+                "n": 22,
+                "correlation": -0.9932910129261961,
+                "gain": -0.4208454356108134,
+                "gain_error": 0.010955821536660295
+              },
+              "probes": 55,
+              "change_calibrated_rms_mT": 1.807373849412997,
+              "change_gain": -0.2801889861811717,
+              "change_correlation": -0.7604118423079829,
+              "change_correlation_near_radial": -1.986686128293146,
+              "criteria": {
+                "gain_within_0_15_of_one": false,
+                "calibrated_at_most_half_as_built": false,
+                "meets_both": false
+              }
+            },
+            "divertor": {
+              "raw_rms_mT": 40.988964491223506,
+              "calibrated_rms_mT": 17.49732099377715,
+              "gain": 0.20646517968259087,
+              "gain_error": 0.05164622443499919,
+              "correlation": 0.4813290192200734,
+              "correlation_near_radial": 0.9922203193483711,
+              "near_radial": {
+                "n": 22,
+                "correlation": 0.9922203193483711,
+                "gain": 0.4891738342775911,
+                "gain_error": 0.013724283227351294
+              },
+              "probes": 55,
+              "change_calibrated_rms_mT": 0.08977292996084074,
+              "change_gain": 0.008242660913143601,
+              "change_correlation": -0.008100661486863336,
+              "change_correlation_near_radial": -0.0011747960185787276,
+              "criteria": {
+                "gain_within_0_15_of_one": false,
+                "calibrated_at_most_half_as_built": false,
+                "meets_both": false
+              }
+            },
+            "other_pf": {
+              "raw_rms_mT": 65.94378379943329,
+              "calibrated_rms_mT": 19.129131912342686,
+              "gain": 0.08316682154208492,
+              "gain_error": 0.038302930859615635,
+              "correlation": 0.2858088062521537,
+              "correlation_near_radial": 0.9938132071072923,
+              "near_radial": {
+                "n": 22,
+                "correlation": 0.9938132071072923,
+                "gain": 0.40773720511105993,
+                "gain_error": 0.0101890948033252
+              },
+              "probes": 55,
+              "change_calibrated_rms_mT": 1.7215838485263752,
+              "change_gain": -0.11505569722736235,
+              "change_correlation": -0.203620874454783,
+              "change_correlation_near_radial": 0.0004180917403424633,
+              "criteria": {
+                "gain_within_0_15_of_one": false,
+                "calibrated_at_most_half_as_built": false,
+                "meets_both": false
+              }
+            }
+          }
+        }
+      },
+      "circuits": {
+        "count": 0,
+        "circuits": [],
+        "sample_s": 32.000638
+      }
+    },
+    "B": {
+      "key": "B",
+      "pulse": "57410-fp",
+      "path": "/home/ITER/mcintos/Code/imas-efit/tests/data/imas/WEST/57410-fp",
+      "time_s": 32.098967,
+      "magnetics_sha256": "20fc8816dafaf735d0ac340048bba133d847bed6f5100dbcba72aca7b080219c",
+      "magnetics_samples": 36,
+      "ip_A": -3000.0,
+      "pf_active_sample_s": 32.10099,
+      "probes": 55,
+      "probes_near_radial": 22,
+      "near_radial_names": [
+        "WEST_FULL_PULSE_BPOL_001",
+        "WEST_FULL_PULSE_BPOL_002",
+        "WEST_FULL_PULSE_BPOL_003",
+        "WEST_FULL_PULSE_BPOL_022",
+        "WEST_FULL_PULSE_BPOL_023",
+        "WEST_FULL_PULSE_BPOL_024",
+        "WEST_FULL_PULSE_BPOL_025",
+        "WEST_FULL_PULSE_BPOL_026",
+        "WEST_FULL_PULSE_BPOL_027",
+        "WEST_FULL_PULSE_BPOL_028",
+        "WEST_FULL_PULSE_BPOL_029",
+        "WEST_FULL_PULSE_BPOL_030",
+        "WEST_FULL_PULSE_BPOL_031",
+        "WEST_FULL_PULSE_BPOL_032",
+        "WEST_FULL_PULSE_BPOL_041",
+        "WEST_FULL_PULSE_BPOL_042",
+        "WEST_FULL_PULSE_BPOL_043",
+        "WEST_FULL_PULSE_BPOL_044",
+        "WEST_FULL_PULSE_BPOL_052",
+        "WEST_FULL_PULSE_BPOL_053",
+        "WEST_FULL_PULSE_BPOL_054",
+        "WEST_FULL_PULSE_BPOL_055"
+      ],
+      "near_radial_sin_threshold": 0.4,
+      "currents_A": {
+        "A": -25142.08573848009,
+        "Bh": 633.0192026216537,
+        "Dh": -113.07910596951842,
+        "Eh": -361.33349302690476,
+        "Fh": 343.5233957134187,
+        "Fb": -38.26219937764108,
+        "Eb": -330.7589830365032,
+        "Db": 925.2521919552237,
+        "Bb": 85.56949847843498,
+        "Divertor_top1_HFS": -2700.9759100560877,
+        "Divertor_top2_HFS": -2700.9759100560877,
+        "Divertor_top1_LFS": -2700.9759100560877,
+        "Divertor_top2_LFS": -2700.9759100560877,
+        "Divertor_bottom1_HFS": -2747.5307128410113,
+        "Divertor_bottom2_HFS": -2747.5307128410113,
+        "Divertor_bottom1_LFS": -2747.5307128410113,
+        "Divertor_bottom2_LFS": -2747.5307128410113
+      },
+      "groups": {
+        "central_solenoid": [
+          "A"
+        ],
+        "divertor": [
+          "Divertor_top1_HFS",
+          "Divertor_top2_HFS",
+          "Divertor_top1_LFS",
+          "Divertor_top2_LFS",
+          "Divertor_bottom1_HFS",
+          "Divertor_bottom2_HFS",
+          "Divertor_bottom1_LFS",
+          "Divertor_bottom2_LFS"
+        ],
+        "other_pf": [
+          "Bh",
+          "Bb",
+          "Dh",
+          "Db",
+          "Eh",
+          "Eb",
+          "Fh",
+          "Fb"
+        ]
+      },
+      "variants": {
+        "as_measured": {
+          "as_built": {
+            "raw_rms_mT": 46.40169293079983,
+            "calibrated_rms_mT": 17.726088783885594,
+            "gain": 0.08156959167949551,
+            "gain_error": 0.05232789551826559,
+            "correlation": 0.20937408955969228,
+            "correlation_near_radial": 0.8883775615919836,
+            "near_radial": {
+              "n": 22,
+              "correlation": 0.8883775615919836,
+              "gain": 0.4174151585679463,
+              "gain_error": 0.04823650202192433
+            },
+            "probes": 55
+          },
+          "group_flips": {
+            "central_solenoid": {
+              "raw_rms_mT": 59.61655537813331,
+              "calibrated_rms_mT": 18.12721144288189,
+              "gain": 0.0027416552259176656,
+              "gain_error": 0.04377833505445716,
+              "correlation": 0.008602003120400489,
+              "correlation_near_radial": -0.7538215370220748,
+              "near_radial": {
+                "n": 22,
+                "correlation": -0.7538215370220748,
+                "gain": -0.3111040883053086,
+                "gain_error": 0.0606373071761074
+              },
+              "probes": 55,
+              "change_calibrated_rms_mT": 0.4011226589962966,
+              "change_gain": -0.07882793645357784,
+              "change_correlation": -0.20077208643929179,
+              "change_correlation_near_radial": -1.6421990986140584,
+              "criteria": {
+                "gain_within_0_15_of_one": false,
+                "calibrated_at_most_half_as_built": false,
+                "meets_both": false
+              }
+            },
+            "divertor": {
+              "raw_rms_mT": 63.77657668200584,
+              "calibrated_rms_mT": 18.06563128119135,
+              "gain": 0.023969912245956803,
+              "gain_error": 0.03962722104757864,
+              "correlation": 0.08280202633933445,
+              "correlation_near_radial": 0.8287352587574136,
+              "near_radial": {
+                "n": 22,
+                "correlation": 0.8287352587574136,
+                "gain": 0.3093284675740636,
+                "gain_error": 0.04670877487987921
+              },
+              "probes": 55,
+              "change_calibrated_rms_mT": 0.33954249730575725,
+              "change_gain": -0.057599679433538706,
+              "change_correlation": -0.12657206322035783,
+              "change_correlation_near_radial": -0.05964230283456995,
+              "criteria": {
+                "gain_within_0_15_of_one": false,
+                "calibrated_at_most_half_as_built": false,
+                "meets_both": false
+              }
+            },
+            "other_pf": {
+              "raw_rms_mT": 43.08779110190552,
+              "calibrated_rms_mT": 18.037502956727412,
+              "gain": 0.04432395246003472,
+              "gain_error": 0.06074299698665514,
+              "correlation": 0.09973180434719095,
+              "correlation_near_radial": 0.8134469594046837,
+              "near_radial": {
+                "n": 22,
+                "correlation": 0.8134469594046837,
+                "gain": 0.4420242520186217,
+                "gain_error": 0.0706733136883737
+              },
+              "probes": 55,
+              "change_calibrated_rms_mT": 0.31141417284181827,
+              "change_gain": -0.037245639219460794,
+              "change_correlation": -0.10964228521250133,
+              "change_correlation_near_radial": -0.07493060218729986,
+              "criteria": {
+                "gain_within_0_15_of_one": false,
+                "calibrated_at_most_half_as_built": false,
+                "meets_both": false
+              }
+            }
+          }
+        },
+        "plasma_subtracted": {
+          "as_built": {
+            "raw_rms_mT": 46.256978724143956,
+            "calibrated_rms_mT": 17.466381258665077,
+            "gain": 0.08271125888863497,
+            "gain_error": 0.05156123185033898,
+            "correlation": 0.21518323491807878,
+            "correlation_near_radial": 0.890132215907684,
+            "near_radial": {
+              "n": 22,
+              "correlation": 0.890132215907684,
+              "gain": 0.413180722860441,
+              "gain_error": 0.04729898364203906
+            },
+            "probes": 55
+          },
+          "group_flips": {
+            "central_solenoid": {
+              "raw_rms_mT": 59.644269702411144,
+              "calibrated_rms_mT": 17.885304463035947,
+              "gain": 0.0008476120885190073,
+              "gain_error": 0.04319411475951123,
+              "correlation": 0.0026954609946293904,
+              "correlation_near_radial": -0.7563749278047692,
+              "near_radial": {
+                "n": 22,
+                "correlation": -0.7563749278047692,
+                "gain": -0.3083821254458539,
+                "gain_error": 0.0596357492413498
+              },
+              "probes": 55,
+              "change_calibrated_rms_mT": 0.41892320437086994,
+              "change_gain": -0.08186364680011596,
+              "change_correlation": -0.2124877739234494,
+              "change_correlation_near_radial": -1.6465071437124532,
+              "criteria": {
+                "gain_within_0_15_of_one": false,
+                "calibrated_at_most_half_as_built": false,
+                "meets_both": false
+              }
+            },
+            "divertor": {
+              "raw_rms_mT": 63.61867274603578,
+              "calibrated_rms_mT": 17.81425775537301,
+              "gain": 0.025443726755742697,
+              "gain_error": 0.039075829617184324,
+              "correlation": 0.08908496167136087,
+              "correlation_near_radial": 0.830878556802787,
+              "near_radial": {
+                "n": 22,
+                "correlation": 0.830878556802787,
+                "gain": 0.3063772547416037,
+                "gain_error": 0.04588102153148579
+              },
+              "probes": 55,
+              "change_calibrated_rms_mT": 0.34787649670793286,
+              "change_gain": -0.05726753213289227,
+              "change_correlation": -0.1260982732467179,
+              "change_correlation_near_radial": -0.059253659104896994,
+              "criteria": {
+                "gain_within_0_15_of_one": false,
+                "calibrated_at_most_half_as_built": false,
+                "meets_both": false
+              }
+            },
+            "other_pf": {
+              "raw_rms_mT": 42.923695350199836,
+              "calibrated_rms_mT": 17.786599358523798,
+              "gain": 0.04601866046219163,
+              "gain_error": 0.059898055392123686,
+              "correlation": 0.10494900424632939,
+              "correlation_near_radial": 0.8157179212871347,
+              "near_radial": {
+                "n": 22,
+                "correlation": 0.8157179212871347,
+                "gain": 0.4378967858206556,
+                "gain_error": 0.06943564867611175
+              },
+              "probes": 55,
+              "change_calibrated_rms_mT": 0.32021809985872096,
+              "change_gain": -0.03669259842644334,
+              "change_correlation": -0.1102342306717494,
+              "change_correlation_near_radial": -0.07441429462054927,
+              "criteria": {
+                "gain_within_0_15_of_one": false,
+                "calibrated_at_most_half_as_built": false,
+                "meets_both": false
+              }
+            }
+          },
+          "filament": {
+            "radius_m": 2.5,
+            "height_m": 0.0,
+            "current_A": -3000.0,
+            "note": "slice plasma current, subtracted from the measured probe values"
+          },
+          "removed_field_rms_mT": 0.2931637884698316
+        }
+      },
+      "circuits": {
+        "count": 0,
+        "circuits": [],
+        "sample_s": 32.10099
+      }
+    }
+  }
+}

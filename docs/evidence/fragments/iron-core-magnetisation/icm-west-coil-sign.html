@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The WEST 57410 as-built probe correlation is positive; no coil-group sign flip meets either bar</title>
+</head>
+<body>
+
+<p>This node settles the sign of nova's as-built air-core field against the
+measured WEST_BPOL probes at the two pre-plasma startup slices, and scores
+flipping one coil group's current sign at a time against the shared coil-gap
+bar. It reports numbers and flags and names no cause. The arm is a scoring pass
+over the existing <code>scripts/west_measurement_validation</code> harness, not a
+second harness: probe geometry, filament construction, the projection
+<code>B_n = B_R cos&theta; &minus; B_Z sin&theta; </code> and the one-gain-one-offset
+calibration all come from the landed coil-gap record.</p>
+
+<h2>Data, pins and instrument</h2>
+<p>Both slices are opened read-only through <code>imas.DBEntry</code> at data
+dictionary 4.1.0. Each <code>magnetics.h5</code> hash is recorded in the receipt
+before any field is read and matches its expected prefix.</p>
+<table>
+<tr><th></th><th>slice A &mdash; 57410, 32.000663 s</th><th>slice B &mdash; 57410-fp, 32.098967 s</th></tr>
+<tr><td><code>magnetics.h5</code> sha256</td><td><code>f65107c2be6d7029d8f7553b95e4d0a56a47a4e21d9bbf5efc0ca9284b5b2dd7</code></td><td><code>20fc8816dafaf735d0ac340048bba133d847bed6f5100dbcba72aca7b080219c</code></td></tr>
+<tr><td>ip [A]</td><td>&minus;0.0</td><td>&minus;3000.0</td></tr>
+<tr><td>poloidal probes</td><td>55</td><td>55</td></tr>
+<tr><td>near-radial probes, |sin&nbsp;&theta;| &lt; 0.4</td><td>22</td><td>22</td></tr>
+<tr><td>curated <code>pf_active</code> circuits</td><td>0</td><td>0</td></tr>
+</table>
+<p>The near-radial subset is the 22 probes whose poloidal normal satisfies
+|sin&nbsp;&theta;| &lt; 0.4. Both copies carry <b>no</b> <code>pf_active</code>
+circuits (<code>len(pf_active.circuit) = 0</code>), so the circuit-sign arm is
+reported as absent and no circuit row is scored.</p>
+
+<h2>The as-built sign</h2>
+<p>nova's as-built air-core field correlates <b>positively</b> with the
+measurement at both slices, on both the near-radial subset and the full probe
+set. The near-radial correlation is +0.993 at slice A and +0.888 at
+slice B; the all-probe correlation is +0.489 and +0.209. This settles the sign
+of the as-built correlation positive, in the direction of the
+<code>w57-probe-gain</code> record, and <em>not</em> the &minus;0.994 reported by
+<code>w57-probe-angle-rca</code>.</p>
+<table>
+<tr><th>quantity</th><th>A: as built</th><th>B: as built</th></tr>
+<tr><td>raw probe RMS [mT]</td><td>43.287</td><td>46.402</td></tr>
+<tr><td>calibrated probe RMS [mT]</td><td>17.408</td><td>17.726</td></tr>
+<tr><td>common gain [1]</td><td>0.1982 &plusmn; 0.0485</td><td>0.0816 &plusmn; 0.0523</td></tr>
+<tr><td>all-probe correlation</td><td>+0.4894</td><td>+0.2094</td></tr>
+<tr><td>near-radial correlation (n = 22)</td><td>+0.9934</td><td>+0.8884</td></tr>
+<tr><td>near-radial best gain [1]</td><td>0.4721 &plusmn; 0.0122</td><td>0.4174 &plusmn; 0.0482</td></tr>
+</table>
+
+<h2>Group current-sign flips</h2>
+<p>One group's stored current sign is reversed at a time, over the landed
+record's group membership (central solenoid: A; divertor: the eight
+<code>Divertor_*</code> coils; other PF: Bh, Bb, Dh, Db, Eh, Eb, Fh, Fb). Each
+row is scored with the same one-gain-one-offset calibration, and the as-built
+reference is recomputed under it. The bar is the pair: gain within 0.15 of
+unity at both slices, and calibrated RMS at most half the as-built value at both
+slices.</p>
+<table>
+<tr><th rowspan="2">arm</th><th colspan="3">slice A</th><th colspan="3">slice B</th></tr>
+<tr><th>cal. RMS [mT] (&Delta;)</th><th>gain [1]</th><th>corr all / near</th><th>cal. RMS [mT] (&Delta;)</th><th>gain [1]</th><th>corr all / near</th></tr>
+<tr><td>as built</td><td>17.408 (0.000)</td><td>0.1982</td><td>+0.489 / +0.993</td><td>17.726 (0.000)</td><td>0.0816</td><td>+0.209 / +0.888</td></tr>
+<tr><td>solenoid flip</td><td>19.215 (+1.807)</td><td>&minus;0.0820</td><td>&minus;0.271 / &minus;0.993</td><td>18.127 (+0.401)</td><td>+0.0027</td><td>+0.009 / &minus;0.754</td></tr>
+<tr><td>divertor flip</td><td>17.497 (+0.090)</td><td>0.2065</td><td>+0.481 / +0.992</td><td>18.066 (+0.340)</td><td>0.0240</td><td>+0.083 / +0.829</td></tr>
+<tr><td>other PF flip</td><td>19.129 (+1.722)</td><td>0.0832</td><td>+0.286 / +0.994</td><td>18.038 (+0.311)</td><td>0.0443</td><td>+0.100 / +0.813</td></tr>
+</table>
+<p>Raw probe RMS for the flipped arms is, at A: 74.077, 40.989, 65.944 mT; at B:
+59.617, 63.777, 43.088 mT (solenoid, divertor, other PF).</p>
+
+<p><b>No flip meets either half of the bar, at either slice.</b> The calibrated
+residual rises for every flip at both slices; no arm approaches half the
+as-built value (8.704 mT at A, 8.863 mT at B). The best gain any flip reaches is
+0.2065 at A and 0.0443 at B, far outside the gain band. The central-solenoid
+flip reverses the sign of the near-radial correlation at both slices
+(+0.993 &rarr; &minus;0.993 at A, +0.888 &rarr; &minus;0.754 at B), but it does
+so while nearly doubling the slice-A calibrated residual, so it fails the RMS
+half of the bar. The divertor and other-PF flips leave the near-radial
+correlation positive and change the calibrated residual by well under 1 mT.</p>
+
+<figure>
+<img src="/nova/figures/iron-core-magnetisation/icm-west-coil-sign/coil-sign-flips.svg"
+     alt="Near-radial correlation, all-probe correlation, calibrated residual change and common gain for the as-built field and each group sign flip at both slices">
+<figcaption>As-built field and one-group current-sign flips at the two startup
+slices. Top left: near-radial correlation, where the as-built field is strongly
+positive and the solenoid flip reverses it. Top right: all-probe correlation.
+Bottom left: change in calibrated probe RMS from the as-built value; the dotted
+bar threshold at &minus;0.5&nbsp;&times;&nbsp;as built (&minus;8.70 mT at A,
+&minus;8.86 mT at B) is far below every arm, so no flip halves the residual.
+Bottom right: common gain with its least-squares uncertainty against the band
+1&nbsp;&plusmn;&nbsp;0.15.</figcaption>
+</figure>
+
+<h2>Slice B with the startup plasma subtracted</h2>
+<p>imas-efit subtracts the field of the ~3 kA startup plasma before scoring. To
+keep the two models comparable, slice B is also scored against the measured
+probes minus the projected field of one toroidal filament at the plasma centre,
+(R, Z) = (2.5, 0.0) m, carrying the slice's own plasma current of &minus;3000 A.
+The removed field has RMS 0.293 mT. The change to every reported quantity is
+small: the as-built calibrated residual moves from 17.726 to 17.466 mT, the
+all-probe correlation from +0.209 to +0.215, and each group flip's near-radial
+correlation moves by under 0.003. The flags are unchanged: no flip meets the
+bar under this scoring either. Slice A has ip = 0 and is untouched.</p>
+
+<h2>Conclusion</h2>
+<p>nova's as-built field carries a <b>positive</b> near-radial correlation at
+both pre-plasma slices (+0.993 and +0.888), settling the as-built sign in favour
+of the +0.994 record. Flipping any one coil group's current sign, or (absent
+here) any circuit's, does not halve the calibrated residual and does not bring
+the common gain within 0.15 of unity at both slices. The circuit arm is empty
+because the curated copies carry no <code>pf_active</code> circuits.</p>
+
+<p>Evidence: receipt <code>scripts/west_measurement_validation/west_coil_sign_receipt.json</code>,
+producing code <code>scripts/west_measurement_validation/coil_sign.py</code>.</p>
+
+</body>
+</html>

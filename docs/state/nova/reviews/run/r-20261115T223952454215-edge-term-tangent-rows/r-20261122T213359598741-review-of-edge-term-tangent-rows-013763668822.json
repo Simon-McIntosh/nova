@@ -60,6 +60,13 @@
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261115T223952454215-edge-term-tangent-rows",
       "section": "\u00a76"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-05T13:27:10.589421+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261115T223952454215-edge-term-tangent-rows",
+      "section": "\u00a76"
     }
   },
   "findings": [

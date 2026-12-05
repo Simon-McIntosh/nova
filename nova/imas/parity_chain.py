@@ -27,6 +27,7 @@ import numpy as np
 from nova.equilibrium.fixed_point import newton_krylov
 from nova.equilibrium.boundary_comparison import closed_boundary_separation_m
 from nova.equilibrium.measurement import SliceMeasurement
+from nova.equilibrium.moment import UnsupportedSlice
 from nova.imas.entry_solve_inputs import (
     EntrySolveInputs,
     read_corrected_solve_inputs_from_entry,
@@ -305,21 +306,16 @@ def _moment_seeds(
 ) -> tuple[tuple[Any, ...], np.ndarray, np.ndarray, np.ndarray]:
     """Run the host moment seed and return its aligned solve ingredients."""
 
+    delivered, seeds, refused, _scale = moment_seed_support(
+        moment_solver, profile_solver, inputs, sensor_scale=scale
+    )
+    if refused:
+        index, condition, details = refused[0]
+        raise UnsupportedSlice(condition, **{"slice_index": index, **details})
+    if len(delivered) != inputs.slice_count:
+        raise ValueError("moment seed support dropped a slice without naming it")
     vacuum_sensor = source_current @ np.asarray(profile_solver.source_to_sensor).T
-    vacuum_flux = source_current @ np.asarray(profile_solver.source_to_grid).T
     mask = np.isfinite(inputs.sensor_signals)
-    plasma = _plasma_current(inputs)
-    seeds = []
-    for index in range(inputs.slice_count):
-        measurement = SliceMeasurement(
-            measured=inputs.sensor_signals[index],
-            vacuum=vacuum_sensor[index],
-            mask=mask[index],
-            scale=scale,
-            plasma_current=float(plasma[index]),
-            vacuum_flux=vacuum_flux[index],
-        )
-        seeds.append(moment_solver.solve(measurement))
     initial_flux = np.stack([np.asarray(seed.flux).reshape(-1) for seed in seeds])
     expected = (inputs.slice_count, np.asarray(profile_solver.source_to_grid).shape[0])
     if initial_flux.shape != expected:
@@ -770,6 +766,71 @@ def score_parity_chain(
     return ParityChainResult(inputs, seeds, solve, topology, scorecard)
 
 
+def sensor_scales(
+    signals: np.ndarray, supplied: np.ndarray | None = None
+) -> np.ndarray:
+    """Return the positive per-sensor whitening scales over a complete shot.
+
+    ``supplied`` is used when the caller already holds the shot-wide scale and
+    must score a slice interval against it; otherwise the scale is measured
+    from the signals handed in.
+    """
+
+    return _sensor_scales(signals, supplied)
+
+
+def moment_seed_support(
+    moment_solver: Any,
+    profile_solver: Any,
+    inputs: EntrySolveInputs,
+    *,
+    sensor_scale: np.ndarray | None = None,
+    source_slice_offset: int = 0,
+) -> tuple[
+    tuple[int, ...], tuple[Any, ...], tuple[tuple[int, str, dict], ...], np.ndarray
+]:
+    """Attempt every slice's moment seed and separate the supported rows.
+
+    A slice the solver refuses is returned with its condition and details, in
+    the payload's own slice order, so a caller can name it rather than drop it.
+    ``source_slice_offset`` maps the payload's rows back to the source clock
+    when the payload is an interval of a longer shot.
+
+    The supported payload is the caller's to select: the indices returned index
+    ``inputs``, and the seeds are the ones those rows produced.
+    """
+
+    source_current = _pack_source_currents(profile_solver, inputs)
+    scale = _sensor_scales(inputs.sensor_signals, sensor_scale)
+    vacuum_sensor = source_current @ np.asarray(profile_solver.source_to_sensor).T
+    vacuum_flux = source_current @ np.asarray(profile_solver.source_to_grid).T
+    mask = np.isfinite(inputs.sensor_signals)
+    plasma = _plasma_current(inputs)
+    indices: list[int] = []
+    seeds: list[Any] = []
+    refused: list[tuple[int, str, dict]] = []
+    for input_index in range(inputs.slice_count):
+        source_index = int(source_slice_offset) + input_index
+        measurement = SliceMeasurement(
+            measured=inputs.sensor_signals[input_index],
+            vacuum=vacuum_sensor[input_index],
+            mask=mask[input_index],
+            scale=scale,
+            plasma_current=float(plasma[input_index]),
+            vacuum_flux=vacuum_flux[input_index],
+        )
+        try:
+            seed = moment_solver.solve(measurement)
+        except UnsupportedSlice as error:
+            refused.append(
+                (source_index, str(error.condition), dict(error.details))
+            )
+            continue
+        indices.append(source_index)
+        seeds.append(seed)
+    return tuple(indices), tuple(seeds), tuple(refused), scale
+
+
 __all__ = [
     "AcceleratedProfileSolve",
     "AcceleratorSettings",
@@ -780,6 +841,7 @@ __all__ = [
     "SolveHealthScores",
     "TemporalScores",
     "TopologyLabels",
+    "moment_seed_support",
     "read_parity_chain_inputs",
     "run_parity_chain",
     "score_parity_chain",

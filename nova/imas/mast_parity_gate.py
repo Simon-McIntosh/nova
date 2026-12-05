@@ -31,7 +31,7 @@ from nova.imas.mast_efit_referee import (
     read_efit_referee,
     score_with_efit_referee,
 )
-from nova.imas.mast_parity_chain import (
+from nova.imas.parity_chain import (
     AcceleratorSettings,
     GeometryScores,
     ParityChainResult,

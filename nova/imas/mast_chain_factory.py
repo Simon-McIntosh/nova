@@ -17,7 +17,7 @@ from nova.equilibrium.wall_mask import (
     pack_wall_units,
     wall_units_from_ids,
 )
-from nova.imas.mast_parity_chain import TopologyLabels
+from nova.imas.parity_chain import TopologyLabels
 from nova.imas.mast_solve_input_ids import open_description
 from nova.imas.mast_solve_inputs import (
     SHOT_STORE,

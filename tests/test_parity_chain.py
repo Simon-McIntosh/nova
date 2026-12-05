@@ -7,14 +7,14 @@ import numpy as np
 import pytest
 from scipy.constants import mu_0
 
-import nova.imas.mast_parity_chain as chain_module
+import nova.imas.parity_chain as chain_module
 from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
-from nova.imas.mast_parity_chain import (
+from nova.imas.parity_chain import (
     AcceleratorSettings,
     TopologyLabels,
     run_parity_chain,
 )
-from nova.imas.mast_solve_inputs import CorrectedSolveInputs
+from nova.imas.entry_solve_inputs import EntrySolveInputs
 from nova.imas.parity_tolerances import SCORECARD_FIELDS
 from nova.jax.config import Precision
 
@@ -91,7 +91,7 @@ def corrected_inputs(shot, *, store):
     sensors = np.column_stack(
         [1.0e-6 * currents[:, 0] + 0.5 * plasma, 1.0e-6 * currents[:, 1] + 0.5 * plasma]
     )
-    return CorrectedSolveInputs(
+    return EntrySolveInputs(
         shot=shot,
         time_s=time,
         coil_channels=("upper", "lower"),
@@ -140,7 +140,11 @@ def flux_ledger(inputs, flux):
 def test_pilot_shot_runs_the_scored_chain_end_to_end(monkeypatch):
     """One entry point returns all four score groups beside a batched solve."""
 
-    monkeypatch.setattr(chain_module, "read_corrected_solve_inputs", corrected_inputs)
+    monkeypatch.setattr(
+        chain_module,
+        "read_corrected_solve_inputs_from_entry",
+        lambda ids, *, shot: corrected_inputs(shot, store="/pilot"),
+    )
     registry_calls = []
     registry_verdicts = chain_module.scorecard_verdicts
 
@@ -164,12 +168,12 @@ def test_pilot_shot_runs_the_scored_chain_end_to_end(monkeypatch):
     )
     result = run_parity_chain(
         PILOT_SHOT,
+        ids={},
         moment_solver=moment,
         profile_solver=ProfileSolver(),
         topology_labeler=label_topology,
         temporal_scorer=flux_ledger,
         accelerator=settings,
-        store="/pilot",
     )
 
     assert result.inputs.slice_count == SLICE_COUNT
@@ -278,9 +282,14 @@ def test_profile_reproduction_is_current_density_rms_against_grid_read():
 def test_scorecard_refuses_an_unregistered_metric(monkeypatch):
     """An unknown metric cannot reach an accepted scorecard or verdict map."""
 
-    monkeypatch.setattr(chain_module, "read_corrected_solve_inputs", corrected_inputs)
+    monkeypatch.setattr(
+        chain_module,
+        "read_corrected_solve_inputs_from_entry",
+        lambda ids, *, shot: corrected_inputs(shot, store="/pilot"),
+    )
     result = run_parity_chain(
         PILOT_SHOT,
+        ids={},
         moment_solver=MomentSolver(),
         profile_solver=ProfileSolver(),
         topology_labeler=label_topology,
@@ -291,7 +300,6 @@ def test_scorecard_refuses_an_unregistered_metric(monkeypatch):
             warmup=2,
             relaxation=0.5,
         ),
-        store="/pilot",
     )
     metrics = dict(result.scorecard.registered_metrics)
     metrics["unregistered_metric"] = 0.0

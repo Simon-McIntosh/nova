@@ -13,7 +13,7 @@ from typing import Any
 import numpy as np
 
 from nova.imas.mast_efit_referee import EfitReferee, compare_reference_geometry
-from nova.imas.mast_parity_chain import TopologyLabels
+from nova.imas.parity_chain import TopologyLabels
 
 
 MAST_BANK = Path(

@@ -136,7 +136,6 @@ def draw(record, path):
     )
     figure.legend(handles=handles, loc="outside upper center", ncol=3, frameon=False)
     figure.savefig(path.with_suffix(".svg"))
-    figure.savefig(path.with_suffix(".png"), dpi=100)
     check(figure)
     plt.close(figure)
 

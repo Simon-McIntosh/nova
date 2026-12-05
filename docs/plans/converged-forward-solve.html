@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
 <meta name="plan-section-declarations" content="{&quot;s0&quot;:&quot;done&quot;,&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;implementable&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;done&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;done&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;implementable&quot;}">
-<meta name="plan-version" content="665">
+<meta name="plan-version" content="666">
 <meta name="plan-modified" content="2026-12-05">
 <meta name="plan-section-depends-on" content="{&quot;s7&quot;:[&quot;converged-forward-solve#s4&quot;],&quot;s8&quot;:[&quot;converged-forward-solve#s5&quot;,&quot;converged-forward-solve#s7&quot;],&quot;s9&quot;:[&quot;converged-forward-solve#s8&quot;],&quot;s10&quot;:[&quot;converged-forward-solve#s8&quot;],&quot;s6&quot;:[&quot;converged-forward-solve#s9&quot;,&quot;converged-forward-solve#s10&quot;,&quot;converged-forward-solve#s11&quot;],&quot;s5&quot;:[&quot;converged-forward-solve#s4&quot;]}">
 </head>
@@ -2455,6 +2455,9 @@ oracle _reference_moments already owns.</p></div>
 </div>
 <div class="r-comment" data-section="s5" data-id="c-run-r-20261205T223212939472-review-of-converged-forward-solve-s5-0d65133328d1" data-who="reckon-build" data-when="2026-12-05T22:52:49.832Z">
     <div class="r-comment-body"><p>Independent review of r-20261122T192845016874-converged-forward-solve-s5 at 0d65133328d19f19f7bf8fddb3856e58318a796d scored goal_fidelity 19, evidence 18, scope_discipline 14, durability 18, fit 16, reuse 18 (total 103) with one non-blocking finding: the new convex-conic clip imports a module-private helper across a module boundary.</p></div>
+</div>
+<div class="r-comment" data-section="s5" data-id="c-run-r-20261205T223131119466-review-of-converged-forward-solve-s5-0d65133328d1-figure" data-who="reckon-build" data-when="2026-12-05T22:54:58.109Z">
+    <div class="r-comment-body"><p>Figure review of r-20261122T192845016874 at 0d651333: three rendered figures inspected; all six rubric items pass for all three; zero blocking findings; three non-blocking findings recorded (unlabelled right-panel zero line in merit-and-secant, h^2 slope guide with no caption in finite-difference-error, sparse merit y-ticks in merit-versus-step).</p></div>
 </div>
 <div class="r-comment" data-section="s6" data-id="c-s21-accuracy-floor-review" data-who="reckon-build" data-when="2026-10-11T21:20:00Z">
     <div class="r-comment-body"><p>Accuracy-floor review, 2026-10-11, at the lead's request. A health review of ten accuracy-path modules and a census of ten capabilities ranked six floors on the production path; each is owned by a followup or section. In rank order: the packed moment kernel (f-cfs-moment-path-reconcile); legacy spline support on the map (f-cfs-wire-current-book); the certificate exterior (f-cfs-exterior-on-exact-support); the production-seed Newton defect (f-cfs-newton-production-seed); the read on solved states (f-cfs-read-compile-route); the dense literals, fixed by gs.apply. The health review found polygon moment integration implemented in four modules (clip_quadrature, separatrix_clip, polygon_moments, stencil_mesh). The census found no accuracy floor among them, and their consolidation is a deletion-led treatment. The production chord default is an unmeasured arm (f-cfs-chord-default-arm). Reports: accuracy-floor-census.md under the crew reports directory resolution-pivot/, and code-review/98773e8b1367/report.md.</p></div>

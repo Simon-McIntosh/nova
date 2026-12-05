@@ -1,0 +1,44 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T22:54:58.109Z",
+  "dispatched_at": "2026-12-05T22:35:49Z",
+  "findings": [
+    {
+      "file": "docs/figures/converged-forward-solve/converged-forward-solve-s5/merit-and-secant.svg",
+      "line": 654,
+      "severity": "non-blocking",
+      "summary": "The right panel draws an unlabelled grey dashed line at ratio 0 (panels[1].axhline(0.0, ...)), in the same colour and dash style as the panel-0 'Local JVP model' entry from which the figure legend is built (figure.legend(*panels[0].get_legend_handles_labels())). With only one grey dashed entry in the legend, a reader can read the right panel's dashed line as the 'Local JVP model' rather than as the zero reference 'secant equals JVP slope'. Give the zero line its own legend entry or a direct label in the caption."
+    },
+    {
+      "file": "docs/figures/converged-forward-solve/converged-forward-solve-s5/finite-difference-error.svg",
+      "line": 601,
+      "severity": "non-blocking",
+      "summary": "The 'h^2 reference' is a two-decade slope guide anchored at the h of smallest measured error (reference_h = [h[anchor], h[anchor]*100]), while the measured curve at h = 1e-3..1e0 lies three to six orders of magnitude above it. No caption is delivered with this run's diff, so nothing on the figure states that the dashed segment names a slope and is not the predicted error law; a reader can take it as the theoretical expectation the data fail. Report the anchor and the 'slope guide, not a fit' meaning in the caption."
+    },
+    {
+      "file": "docs/figures/converged-forward-solve/converged-forward-solve-s5/merit-versus-step.svg",
+      "line": 514,
+      "severity": "non-blocking",
+      "summary": "The y-axis carries only two decade labels (10^-10 and 10^-9) across a ~1.6-decade span, and the flat measured plateau sits at nearly the same height as the dashed returned-state baseline. A reader can read the order of magnitude and the shape but not the plateau value or the plateau-to-baseline gap; adding an intermediate tick or a direct label on the plateau would let the flat pre-threshold behaviour be read quantitatively."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261205T223131119466-review-of-converged-forward-solve-s5-0d65133328d1-figure",
+  "reviewed_base_sha": "1e86c41ed7e14f44c87d2cfb84408182cc709cb6",
+  "reviewed_head_sha": "0d65133328d19f19f7bf8fddb3856e58318a796d",
+  "reviewed_run_id": "r-20261122T192845016874-converged-forward-solve-s5",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "All three: pass - axis, tick and legend text is dark grey (sampled ~#52514e, ~7.9:1 on white) and clears WCAG AA comfortably; the #929292 grey is confined to dashed reference lines, which are data ink rather than text.",
+    "data_ink": "All three: pass - the thick blue measured series and its markers carry the visual weight; grey dashed guides are drawn thinner; no gradients, fills, shading or patterned fills appear.",
+    "decoration": "All three: pass - despined with no gridlines, no background fill or shading and no decorative styling; the background is plain white and every mark is data or an axis.",
+    "label_collision": "All three: pass - no label is clipped at the canvas edge, overlaps another label, or sits over the plotted data. The save path asserts canvas bounds and pairwise text non-overlap at save time, and the rendered PNGs confirm it (no tick label touches an axis spine or a curve).",
+    "legibility": "finite-difference-error (image-0): pass - both log axes are labelled with the quantity they carry, all seven measured points and the two-decade h^2 guide are readable at a glance. merit-and-secant (image-1): pass - both panels read at a glance; the right panel's dense zig-zag is the non-smoothness it exists to show, though its unlabelled zero line needs the caption to be unambiguous. merit-versus-step (image-2): pass - the flat plateau and the steep rising branch are clear at a glance, though the y-axis carries only two decade labels.",
+    "table_form": "All three: pass - each plots a continuous relationship against a continuous parameter (JVP error vs direction multiplier h; relative merit change and secant/JVP ratio vs step length; merit vs step length), which is not naturally a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T22:58:41.111759+00:00",
+  "total": null
+}

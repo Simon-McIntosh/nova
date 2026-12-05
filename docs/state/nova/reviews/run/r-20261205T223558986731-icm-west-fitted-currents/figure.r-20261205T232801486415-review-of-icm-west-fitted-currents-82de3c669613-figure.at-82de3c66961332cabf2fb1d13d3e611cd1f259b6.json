@@ -1,0 +1,51 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T23:47:45.313Z",
+  "dispatched_at": "2026-12-05T23:31:27Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/plot_fitted_currents.py",
+      "line": 101,
+      "severity": "non-blocking",
+      "summary": "The figure-level legend draws two entries with an identical grey dotted line glyph: 'unity' (left panel, the axvline at ratio 1, line 84/101) and 'identity' (right panel, the 1:1 field line, line 137/141). In the rendered PNG the two swatches are pixel-identical, so a reader cannot tell from the legend alone which dotted rule belongs to which panel; only the caption's wording ('the dotted rule at unity' / 'the dotted identity line') disambiguates. Both rules are correctly drawn and labelled, so this does not hold the node, but a distinguishing line style (e.g. a dash pattern or colour difference) would remove the ambiguity."
+    },
+    {
+      "file": "scripts/west_measurement_validation/plot_fitted_currents.py",
+      "line": 115,
+      "severity": "non-blocking",
+      "summary": "The as-read arm is drawn with color #929292 and alpha=0.8, so over the white background it composites to about rgb(168,168,168), roughly 2.4:1 against white rather than the ~3:1 the #929292 base colour would give. On the rendered PNG the grey points recede further than the repository's stated grey floor, and the same arm in the legend swatch shows as a small grey dot whose colour differs from the in-panel marks. The arm is meant to recede behind the blue subject and remains visible, so this does not hold the node."
+    }
+  ],
+  "notes": "Read-only figure review of the single rendered PNG named in this review. Only that PNG was opened, plus zoomed crops of it; no SVG and no other image was opened, and no file was edited, created, moved, deleted, redrawn, relabelled or reformatted. The reviewed head 82de3c66961332cabf2fb1d13d3e611cd1f259b6 is not an ancestor of this worktree's HEAD, so the drawing script and evidence fragment were read from that commit with git show (non-image text only). The caption in docs/evidence/fragments/iron-core-magnetisation/icm-west-fitted-currents.html states the encoding of both panels (grey as-read, blue fitted with group-mean divertor currents, dotted rule at unity, dotted identity line) rather than repeating a title, so no caption finding is recorded. No suite ran for this figure review.",
+  "project": "nova",
+  "review_run_id": "r-20261205T232801486415-review-of-icm-west-fitted-currents-82de3c669613-figure",
+  "reviewed_base_sha": "c88b7fd482dbc16be43ef7cf29bc3d4bc8d4003c",
+  "reviewed_commits": [
+    "c5d20199f26c8fd498e4c1742583a239d66c0c4b",
+    "82de3c66961332cabf2fb1d13d3e611cd1f259b6"
+  ],
+  "reviewed_figures": [
+    {
+      "drawing_script": "scripts/west_measurement_validation/plot_fitted_currents.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T232801486415-review-of-icm-west-fitted-currents-82de3c669613-figure/image-0.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/iron-core-magnetisation/icm-west-fitted-currents/fitted-currents.svg"
+    }
+  ],
+  "reviewed_head_sha": "82de3c66961332cabf2fb1d13d3e611cd1f259b6",
+  "reviewed_run_id": "r-20261205T223558986731-icm-west-fitted-currents",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 text is what this item measures and it is near-black on pure white: axis, tick, bar-value and legend glyphs render at rgb(0,0,0) and rgb(63,63,63), roughly 21:1 and 13:1 against white. The blue #2f6f9f marks are 5.4:1 and the magenta #b8327e marks about 4.5:1; both clear the 3:1 data-mark floor. (The grey as-read marks are lighter; see the second finding, which is data-mark rather than text contrast.)",
+    "data_ink": "pass \u2014 measured on the rendered PNG, pure white is 92.5%% of the canvas, the blue fitted-current marks 3.4%%, the magenta sign-reversal bars 0.6%% and near-black text 0.8%%; the plotted marks are solid bars of height 0.6 and 16 px scatter points with no area fill, gradient, colour map or shaded region anywhere in the image.",
+    "decoration": "pass \u2014 measured on the rendered PNG: there are no gridlines, no background fill and no gradient. The only reference rules are three data-bearing thin rules (the solid zero line and dotted unity rule in the left panel, the dotted identity line in the right panel); mid-grey occupies 1.2%% of pixels and is the anti-aliased reference rules and text, not decorative furniture.",
+    "label_collision": "pass \u2014 no text is clipped or overlapping. Measured on the rendered PNG, the ink bounding box is columns 5-1396 and rows 16-715 of a 1400x720 canvas, so the extreme border rows and columns carry no ink and no glyph runs off the canvas; the tightest margin is the leftmost glyph of 'divertor bottom (4)' at column 5, which is fully rendered. Every bar value label sits in clear space beyond its bar end (left of a negative bar, right of a positive one) and no label overlaps a data mark; the figure-level legend sits in clear space above both panels.",
+    "legibility": "pass \u2014 the attached PNG renders two 14 in panels at 1400x720 with 16 pt axis labels and 12-14 pt tick, bar-value and legend text; the left panel labels every coil (A, Bh, Bb, Dh, Db, Eh, Eb, Fh, Fb, divertor top (4), divertor bottom (4)) against the bar it describes with the exact ratio (+0.60, +1.33, -1.81, +3.04, ...), and the right panel's axes carry 'measured probe field [mT]' and 'modelled probe field [mT]'. The sign reversals (Db -1.81, Fh -0.40 in the feature hue) and the blue fitted-current points tracking the dotted identity line read at a glance.",
+    "table_form": "pass \u2014 the right panel plots modelled against measured probe field on 55 probes, a paired scatter the reader reads as agreement: the blue fitted-current cloud tightens onto the identity line while the grey as-read cloud spreads and the x-axis 'measured' point at -10 mT maps to y-levels from -190 to +20. The left panel's ranked ratio bars put the two sign reversals in a different hue and show the 0.60-to-3.04 spread in one glance; that shape is a spatial comparison, so neither panel is scalar information that would read better as a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T23:47:00Z",
+  "total": null
+}

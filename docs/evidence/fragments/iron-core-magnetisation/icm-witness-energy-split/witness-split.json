@@ -1,0 +1,131 @@
+{
+ "stamp": "2026-12-04T18:09:25.591806+00:00",
+ "label": "graded-16-80",
+ "cells": 5864,
+ "unknowns": 35184,
+ "operator_path": "/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/linear-magnetisation/west-h200/graded-16-80-span-rule-operator.npy",
+ "geometry_digest": "13fcda09e91b7a1e07ed334b2bdb3bc0443ad2b0ca522e9ccb6bf4a4bb124910",
+ "module": "nova/biot/magnetisation.py",
+ "cwd": ".",
+ "witness_cells": [
+  4626,
+  4699,
+  4625,
+  4698,
+  4771,
+  4772,
+  4844,
+  4624
+ ],
+ "witness_norm": 11.21740137980724,
+ "split": {
+  "sym": 1.2566371740784362e-06,
+  "skew_quadratic": 0.0,
+  "skew_probe": 4.341043854678289e-21,
+  "skew_relative": 8.328983501625774e-15,
+  "metric_quadratic": 1.0000000000000009,
+  "mu0_metric": 1.2566370614359183e-06,
+  "quotient": 1.0000000896380676,
+  "excess": 8.963806763517823e-08,
+  "sym_equals_energy": 0.0
+ },
+ "metric_ratios": [
+  {
+   "cell": 4626,
+   "delivered": 0.045364625447416596,
+   "integral": 0.04536462544741683,
+   "ratio_diagonal": [
+    1.0000000000000002,
+    0.9999999999999851,
+    0.9999999999999954
+   ],
+   "ratio_total": 0.9999999999999948,
+   "relative_block": 8.274722880883044e-15
+  },
+  {
+   "cell": 4699,
+   "delivered": 0.004009659492594602,
+   "integral": 0.004009659492594565,
+   "ratio_diagonal": [
+    1.0000000000000002,
+    1.0000000000001734,
+    0.9999999999999954
+   ],
+   "ratio_total": 1.0000000000000093,
+   "relative_block": 1.1287566885914203e-14
+  },
+  {
+   "cell": 4625,
+   "delivered": 0.16976575953529677,
+   "integral": 0.1697657595352966,
+   "ratio_diagonal": [
+    1.0,
+    1.0000000000000038,
+    1.0000000000000115
+   ],
+   "ratio_total": 1.0000000000000009,
+   "relative_block": 7.195411200767063e-16
+  },
+  {
+   "cell": 4698,
+   "delivered": 0.026457194047280957,
+   "integral": 0.026457194047280832,
+   "ratio_diagonal": [
+    1.0000000000000004,
+    1.0000000000000284,
+    1.0000000000000122
+   ],
+   "ratio_total": 1.0000000000000047,
+   "relative_block": 6.488964766975361e-15
+  },
+  {
+   "cell": 4771,
+   "delivered": 0.026508430923072313,
+   "integral": 0.026508430923072205,
+   "ratio_diagonal": [
+    0.9999999999999996,
+    1.0000000000000286,
+    1.000000000000012
+   ],
+   "ratio_total": 1.000000000000004,
+   "relative_block": 6.375228455474285e-15
+  },
+  {
+   "cell": 4772,
+   "delivered": 0.004017424580041918,
+   "integral": 0.00401742458004188,
+   "ratio_diagonal": [
+    1.0000000000000002,
+    1.0000000000001728,
+    0.9999999999999951
+   ],
+   "ratio_total": 1.0000000000000093,
+   "relative_block": 1.1249938110293798e-14
+  },
+  {
+   "cell": 4844,
+   "delivered": 0.026559667798863693,
+   "integral": 0.026559667798863575,
+   "ratio_diagonal": [
+    1.0000000000000002,
+    1.0000000000000286,
+    1.0000000000000115
+   ],
+   "ratio_total": 1.0000000000000044,
+   "relative_block": 6.160932080165683e-15
+  },
+  {
+   "cell": 4624,
+   "delivered": 0.16976575953529677,
+   "integral": 0.1697657595352966,
+   "ratio_diagonal": [
+    1.0,
+    1.0000000000000038,
+    1.0000000000000093
+   ],
+   "ratio_total": 1.0000000000000009,
+   "relative_block": 5.876252480626435e-16
+  }
+ ],
+ "seconds": 50.14803681150079
+}

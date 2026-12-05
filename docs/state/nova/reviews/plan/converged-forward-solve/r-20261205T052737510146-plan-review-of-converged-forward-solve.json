@@ -32,9 +32,28 @@
       "finding": "reasoning-1",
       "reason": "the clause's own prose covers them via \"any other test, benchmark or script calling those three\", so no worker path changes; recorded so the inventory can be corrected rather than silently under-counting the deletion radius.",
       "when": "2026-12-05T05:53:27.829693+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "badac973890be86f969846b890b03f832997818f",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a710 clause (2) narrowed: delete only tests, benchmarks and scripts that exercise nothing but the three wrappers; a test that merely calls a wrapper in a fixture or alongside retained behaviour (continuation, parallel components, update/update_batch/tree) is re-pointed to topology.read, with its assertions unchanged",
+      "reason": "",
+      "when": "2026-12-05T19:31:24.766012+00:00"
     }
   ],
   "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "badac973890be86f969846b890b03f832997818f",
+      "commit_basis": "edit",
+      "note": "\u00a710 clause (2) narrowed: delete only tests, benchmarks and scripts that exercise nothing but the three wrappers; a test that merely calls a wrapper in a fixture or alongside retained behaviour (continuation, parallel components, update/update_batch/tree) is re-pointed to topology.read, with its assertions unchanged",
+      "reason": "",
+      "when": "2026-12-05T19:31:24.766012+00:00"
+    },
     "reasoning-1": {
       "action": "noted",
       "by": "plan-review-reflex",
@@ -42,7 +61,7 @@
       "when": "2026-12-05T05:53:27.829693+00:00"
     }
   },
-  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/nova/plan-converged-forward-solve.v657.json",
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/converged-forward-solve/r-20261205T052737510146-plan-review-of-converged-forward-solve.json",
   "review_run_id": "r-20261205T052737510146-plan-review-of-converged-forward-solve",
   "reviewed_blob_sha": "293aa4b056cc9c2f1b871513774d46a6f8dd7d27",
   "rubric": "content",

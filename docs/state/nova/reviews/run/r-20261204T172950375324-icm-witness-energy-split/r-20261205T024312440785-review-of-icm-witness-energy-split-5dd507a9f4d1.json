@@ -1,0 +1,62 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-05T03:15:59.560Z",
+  "dispatched_at": "2026-12-05T02:46:41Z",
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/energy_split_figure.py",
+      "line": 37,
+      "severity": "non-blocking",
+      "text": "non-blocking: the ARMS lookup keys the volume arm as \"volume-24\", but energy_split.py:405 emits f\"volume-{volume_order}-24\" (volume-12-24 at the default and volume-24-24 at --volume-order 24), so the committed shell-arms.json cannot be produced by the committed script and a regenerated receipt would be silently dropped by shell_reading's 'if arm is None: continue' branch at energy_split_figure.py:48."
+    },
+    {
+      "file": "scripts/iron_operator_bound/energy_split.py",
+      "line": 289,
+      "severity": "non-blocking",
+      "text": "non-blocking: the repair swapped generalized_maximum from a dense eigensolver to block_quotient.certify but did not regenerate shell-arms.json, so the committed arm maxima, and the fragment tables drawn from them, were produced by the removed dense eigensolver; verify job 1360900 re-checked only the delivered arm through the new reader."
+    },
+    {
+      "file": "scripts/iron_operator_bound/test_persisted.py",
+      "line": 702,
+      "severity": "non-blocking",
+      "text": "non-blocking: the added guard asserts the literal text \"scipy.linalg\" is absent from energy_split.py, so a regression that reintroduced a second eigensolver through numpy.linalg.eigh would leave the owner test green even though its docstring says a second eigensolver is refused."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "No production call site exists; the only importer of energy_split is scripts/iron_operator_bound/test_persisted.py, and energy_split_figure.py is a command-line script. git grep at 5dd507a9f over *.py finds no module under nova/ or scripts/ that imports either new module.",
+    "diff": "Read commit 5dd507a9f against its parent 1c911cd92: energy_split.py replaces the copied witness_cells and evidence constants with imports from term_split and reads the largest quotient through block_quotient.certify via the new shell_source; test_persisted.py adds the owner-identity test; the fragment corrects the drawn unit to 1e-8 and the reproduction difference to 1.55e-15; energy_split_figure.py prints three decimals and narrows the metric panel; the SVG is regenerated. Nothing outside the five declared files changed and nothing under nova/ changed.",
+    "done_when": "The done_when asks for a committed receipt splitting the witness into sym/skew/mu0 energies and comparing each witness cell's metric entry with its analytic integral, the discrete identity written term by term with the first departing term named by file and line, and a small exactly assembled mesh showing the largest quotient with and without the departure. witness-split.json carries the split and the eight per-cell ratios, shell-arms.json carries the shell arms, and the fragment's three tables report them.",
+    "goal": "The node goal is to split the certificate witness by energy component, name the first departing term and show the small-mesh quotient with and without it. scripts/iron_operator_bound/energy_split.py:110 splits the witness, :181 assembles the four energy terms and :309 measures the with/without arms; the fragment reports every measured clause.",
+    "manifest": "Read at runs/r-20261204T172950375324-icm-witness-energy-split/manifest.md: it records the four build commits plus repair 5dd507a9f, gate-base 14 passed and gate-head 16 passed both EXIT=0, the reuse negative control (seven failures on the reverted 1c911cd92 tree, PASS on the answering tree), and job 1360900's dense-versus-certify reading of the delivered shell.",
+    "write_paths": "The gained diff 1c911cd92..5dd507a9f touches docs/evidence/fragments/iron-core-magnetisation/icm-witness-energy-split.html, docs/figures/iron-core-magnetisation/icm-witness-energy-split/energy-split.svg, scripts/iron_operator_bound/energy_split.py, scripts/iron_operator_bound/energy_split_figure.py and scripts/iron_operator_bound/test_persisted.py; all five lie inside the declared scripts/iron_operator_bound, fragment html and figure directory."
+  },
+  "justifications": {
+    "durability": "test_persisted.py:694 asserts energy_split.witness_cells is term_split.witness_cells, which is false on the pre-repair tree that defined its own copy and true after the import, so it is a real guard for the repair; but the textual \"scipy.linalg\" check at :702 would pass under a numpy eigensolver and analytic_gram and the energy_pieces shell arms remain without a failing-if-regressed test.",
+    "evidence": "logs/gate-base.log and logs/gate-head.log record 14 and 16 passed with EXIT=0, but the committed shell-arms.json predates the certificate swap, so its refined-arm maxima came from the removed dense eigensolver and only the delivered arm was re-verified in job 1360900.",
+    "fit": "scripts/iron_operator_bound/energy_split.py:250-286 follows the package's staged-instrument idiom (instrument.stage with explicit metric, root and inverse blocks) and carries no plan label, ticket id, version suffix or author attribution.",
+    "goal_fidelity": "scripts/iron_operator_bound/energy_split.py:110 and :181 still measure every clause of the node goal, and the repair changes only how the largest quotient is read, not what is measured.",
+    "reuse": "energy_split.py:68 now imports witness_cells and the evidence constants from term_split.py:102 and reads the quotient through block_quotient.certify, so the two duplications the prior review folded are gone; the new shell_source only composes the persisted owners.",
+    "scope_discipline": "git diff 1c911cd92..5dd507a9f lists exactly the five files above, all inside the declared write paths, with no change under nova/ and no operator republished."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: The node goal is to split the certificate witness by energy component, name the first departing term and show the small-mesh quotient with and without it; scripts/iron_operator_bound/energy_split.py:110 splits the witness and :181/:309 reassemble and vary the shell, and the fragment reports every measured clause.\nVERDICT done_when: The done_when requires a committed receipt with the sym/skew/mu0 split, a per-cell metric-to-integral comparison, the discrete identity term by term and a with/without small-mesh arm; witness-split.json and shell-arms.json beside the fragment's three tables supply each.\nVERDICT write_paths: The gained diff 1c911cd92..5dd507a9f touches five files, all inside scripts/iron_operator_bound, the fragment html and its figure directory.\nVERDICT manifest: The manifest records the four build commits plus repair 5dd507a9f, gate-base 14 passed and gate-head 16 passed both EXIT=0, the reuse negative control (seven failures on the reverted tree, PASS on the answering tree), and job 1360900's dense-versus-certify reading.\nVERDICT diff: Read commit 5dd507a9f against its parent 1c911cd92: it replaces the copied witness_cells and constants with imports, swaps the dense eigensolver for block_quotient.certify through the new shell_source, adds the owner-identity test, and corrects two fragment numbers; nothing outside the five declared files changed.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: scripts/iron_operator_bound/energy_split.py:110 and :181 still measure every clause of the goal; the repair changes only how the largest quotient is read.\nSCORE evidence: 14\nJUSTIFICATION evidence: logs/gate-base.log and logs/gate-head.log record 14 and 16 passed with EXIT=0, but the committed shell-arms.json predates the certificate swap, so its refined-arm maxima came from the removed dense eigensolver and only the delivered arm was re-verified in job 1360900.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff 1c911cd92..5dd507a9f lists exactly the five declared files and nothing under nova/.\nSCORE durability: 12\nJUSTIFICATION durability: test_persisted.py:694 fails on the reverted tree because it held its own witness_cells, but the textual scipy.linalg check at :702 would pass under a numpy eigensolver and analytic_gram and the energy_pieces shell arms remain unguarded.\nSCORE fit: 16\nJUSTIFICATION fit: scripts/iron_operator_bound/energy_split.py:250-286 follows the package's staged-instrument idiom and carries no plan label, ticket id or author attribution.\nSCORE reuse: 18\nJUSTIFICATION reuse: energy_split.py:68 now imports witness_cells and the evidence constants from term_split.py:102 and reads the quotient through block_quotient.certify, so the two duplications the prior review folded are gone.\nFINDING scripts/iron_operator_bound/energy_split_figure.py:37 non-blocking: the ARMS lookup uses key volume-24 while energy_split.py:405 emits volume-{volume_order}-24 (volume-12-24 at the default, volume-24-24 at --volume-order 24), so the committed shell-arms.json cannot be produced by the committed script and a regenerated receipt would be silently dropped by shell_reading's None branch.\nFINDING scripts/iron_operator_bound/energy_split.py:289 non-blocking: the repair swapped generalized_maximum to block_quotient.certify but did not regenerate shell-arms.json, so the committed arm maxima and the fragment tables drawn from them come from the removed dense eigensolver; job 1360900 re-checked only the delivered arm.\nFINDING scripts/iron_operator_bound/test_persisted.py:702 non-blocking: the guard asserts the literal scipy.linalg text is absent, so a regression that reintroduced a second eigensolver through numpy.linalg.eigh would leave the owner test green.",
+  "review_run_id": "r-20261205T024312440785-review-of-icm-witness-energy-split-5dd507a9f4d1",
+  "reviewed_base_sha": "1c911cd927f736018efe25c4d1715fcf2ff6ea7f",
+  "reviewed_head_sha": "5dd507a9f4d1cac70c6dbac4ae72b17b5e8619fc",
+  "reviewed_run_id": "r-20261204T172950375324-icm-witness-energy-split",
+  "rubric": "dimensions",
+  "scores": {
+    "durability": 12,
+    "evidence": 14,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 18,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T03:16:23.505264+00:00",
+  "total": 98
+}

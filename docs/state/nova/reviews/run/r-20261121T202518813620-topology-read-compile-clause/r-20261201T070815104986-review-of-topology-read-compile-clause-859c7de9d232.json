@@ -13,6 +13,13 @@
   ],
   "completed_at": "2026-12-04T17:46:59.355Z",
   "dispatched_at": "2026-12-04T17:30:37Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-topology-read-compile-clause-859c7de9d232",
+      "recorded_at": "2026-12-05T03:23:44.311886+00:00"
+    }
+  },
   "findings": [
     {
       "file": "docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html",

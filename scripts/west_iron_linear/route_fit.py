@@ -490,7 +490,7 @@ def main():
     cells = iron._mesh(inputs["region"], size)
     ratio = (EIGHT_FORTY_UNKNOWNS / unknowns) ** 2
     capacity = {}
-    for route in ("combined", "split"):
+    for route in ("combined", "split", "cholesky"):
         try:
             entry = factor_capacity(cells, geometry, inputs, factorisation=route)
         except (OSError, subprocess.CalledProcessError) as error:
@@ -511,6 +511,7 @@ def main():
                 card_gb=CARD_BYTES / 1e9,
                 fits=bool(live * ratio < CARD_BYTES),
                 shortfall_bytes=float(live * ratio - CARD_BYTES),
+                shortfall_gb=float(live * ratio - CARD_BYTES) / 1e9,
                 satisfies_coefficient_bar=bool(
                     agreements.get(route, {}).get("coefficient_pass", False)
                 ),

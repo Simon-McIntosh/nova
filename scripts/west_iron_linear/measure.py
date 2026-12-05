@@ -517,14 +517,23 @@ def factor_capacity(cells, geometry, inputs, *, factorisation="combined"):
     )
     started = time.monotonic()
     programs = {}
-    functions = (
-        [("factor", iron._linear_factor, (shape((n,)), operands))]
-        if factorisation == "combined"
-        else [
+    if factorisation == "combined":
+        functions = [("factor", iron._linear_factor, (shape((n,)), operands))]
+    elif factorisation == "cholesky":
+        functions = [
+            (
+                "factor",
+                lambda matrix: jax.lax.linalg.cholesky(
+                    matrix, symmetrize_input=False
+                ),
+                (shape((n, n)),),
+            )
+        ]
+    else:
+        functions = [
             ("jacobian", iron._linear_jacobian, (shape((n,)), operands)),
             ("lu", iron._donated_lu, (shape((n, n)),)),
         ]
-    )
     for name, function, arguments in functions:
         executable = function.lower(*arguments).compile()
         stats = executable.memory_analysis()

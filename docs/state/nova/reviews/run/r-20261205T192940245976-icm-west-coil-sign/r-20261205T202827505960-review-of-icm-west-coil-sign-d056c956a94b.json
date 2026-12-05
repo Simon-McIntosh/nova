@@ -1,0 +1,86 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed manifest declares baseline_suite: none and after_suite: none (the node's brief required no suite pair), and its one gate log, gate-tests.log, records 32 passed and EXIT=0 with no FAILED line at 8b3b5014c; there is therefore no failure id in either arm and the added set is empty.",
+  "base_log_revision": null,
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-05T20:55:00.912Z",
+  "dispatched_at": "2026-12-05T20:31:53Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/coil_sign.py",
+      "line": "255",
+      "severity": "non-blocking",
+      "text": "non-blocking: the inner flags closure duplicates coil_gap.criteria_flags (coil_gap.py:292) line for line instead of calling it; the owner is covered by test_coil_gap.py:196 and the copy is covered by nothing, so the bar can drift between the tested owner and the copy the receipt actually uses."
+    },
+    {
+      "file": "scripts/west_measurement_validation/coil_sign.py",
+      "line": "109",
+      "severity": "non-blocking",
+      "text": "non-blocking: plasma_field rebuilds the one-filament-at-the-plasma-centre tuple and projects it, which is what coil_gap.plasma_filament_bound (coil_gap.py:454) already owns, and coil_sign.py:220 then recomputes the removed-field RMS that the owner also returns."
+    },
+    {
+      "file": "scripts/west_measurement_validation/coil_sign.py",
+      "line": "119",
+      "severity": "non-blocking",
+      "text": "non-blocking: change() records deltas for calibrated RMS, gain and both correlations but not for raw RMS, though the brief asks for raw and calibrated RMS each with its change from as-built; the delta is derivable from the row's raw_rms_mT and is not lossy, but it is not recorded."
+    },
+    {
+      "file": "scripts/west_measurement_validation/coil_sign.py",
+      "line": "51",
+      "severity": "non-blocking",
+      "text": "non-blocking: the docstring says the mask keeps probes \"within 0.4 rad of radial\", but the predicate on line 52 is |sin theta| < 0.4, a half-width of about 0.4115 rad; the comment names a different quantity and unit than the code computes."
+    },
+    {
+      "file": "scripts/west_measurement_validation/coil_sign.py",
+      "line": "6",
+      "severity": "non-blocking",
+      "text": "non-blocking: the module docstring cites \"the shared coil-gap spec's candidate 6\", a spec deliverable ID that the repository naming rules ban from comments; the following clause already states the two questions in mechanism terms, so the label can be dropped."
+    }
+  ],
+  "head_log_revision": "8b3b5014c3e02912401d2c5e7da036891f012a9b",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "diff": "read commit by commit against ab79a9f; 901b93f09 adds coil_sign.py and its test, e6de203ba adds plot_coil_sign.py, the receipt, the fragment and an SVG+PNG, 8b3b5014c drops the PNG and its save line, and d056c956a changes one word of the fragment; 6 files, +3832.",
+    "done_when": "the done_when asks for a committed receipt giving the as-built correlation and gain over 55 and near-radial probes at both slices with pinned hashes, every group and circuit flip scored at both slices with calibrated gain, raw and calibrated RMS, both correlations and the joint flag, plus a committed test pinning double-flip restoration; the receipt carries all of that (the pf_active circuit arm is empty because both curated copies report zero circuits, which the brief allows), test_coil_sign.py:54 pins the double flip, and gate-tests.log records 32 passed EXIT=0.",
+    "goal": "the brief's \"What to measure\" asks nova to settle the as-built WEST 57410 probe-correlation sign and score one-group coil current-sign flips at both startup slices; scripts/west_measurement_validation/coil_sign.py:182-241 reads both pinned copies, recomputes the as-built field on all 55 probes and the 22 near-radial probes, and scores every group flip, and west_coil_sign_receipt.json carries each requested quantity.",
+    "manifest": "read; status complete, four commits, the literal gate command, the measurement module and cwd, gate-tests.log and negative-control.log, and changed_paths all reconcile with the files on disk, and coil-sign-run.log ends JOB_EXIT=0.",
+    "write_paths": "the three declared paths are scripts/west_measurement_validation, the icm-west-coil-sign fragment and its figure directory; git diff --stat ab79a9f..d056c956 lists exactly four files under scripts/west_measurement_validation plus that fragment and one SVG, and nothing else."
+  },
+  "justifications": {
+    "durability": "test_coil_sign.py:54-73 reddens under the single-flip mutation recorded in negative-control.log, but nothing exercises score(), score_variant() or criteria_all(), so a regression in the calibration, the bar logic or the reported numbers would leave every test green.",
+    "evidence": "gate-tests.log records \"32 passed\" EXIT=0 at 8b3b5014c where coil_sign.py is identical to the head copy, coil-sign-run.log ends JOB_EXIT=0 with the same numbers the committed receipt carries, and negative-control.log shows the mutated test failing at EXIT=1; the gate itself asserts only the harness properties, not the receipt's numbers.",
+    "fit": "the module reuses coil_gap, measure and sign_audit and follows the sibling scripts' style, but coil_sign.py:51 documents the mask as \"within 0.4 rad of radial\" when the predicate at coil_sign.py:52 is |sin theta| < 0.4, and coil_sign.py:6 cites the spec deliverable \"candidate 6\".",
+    "goal_fidelity": "coil_sign.py:163-179 scores the as-built field and each coil_gap.GROUPS flip at every slice and both measurement variants, and the receipt west_coil_sign_receipt.json records the pinned sha256 pins, 55 probes, 22 near-radial names, both correlations and the joint bar flag.",
+    "reuse": "coil_sign.py:255-264 re-implements coil_gap.criteria_flags (coil_gap.py:292) verbatim and coil_sign.py:109-116 re-derives coil_gap.plasma_filament_bound (coil_gap.py:454), so two added definitions duplicate capabilities the module already imports instead of extending them, though the scoring pass itself extends project/build_filaments/affine_score.",
+    "scope_discipline": "git diff --stat ab79a9f..d056c956 lists only coil_sign.py, test_coil_sign.py, plot_coil_sign.py, the receipt, the fragment and the figure, every one inside the declared write paths, and nova/ is untouched."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the brief's \"What to measure\" asks nova to settle the as-built WEST 57410 probe-correlation sign and score one-group coil current-sign flips at both startup slices; scripts/west_measurement_validation/coil_sign.py:182-241 reads both pinned copies, recomputes the as-built field on all 55 probes and the 22 near-radial probes, and scores every group flip, and west_coil_sign_receipt.json carries each requested quantity.\nVERDICT done_when: the done_when asks for a committed receipt giving the as-built correlation and gain over 55 and near-radial probes at both slices with pinned hashes, every group and circuit flip scored at both slices with calibrated gain, raw and calibrated RMS, both correlations and the joint flag, plus a committed test pinning double-flip restoration; the receipt carries all of that (the pf_active circuit arm is empty because both curated copies report zero circuits, which the brief allows), test_coil_sign.py:54 pins the double flip, and gate-tests.log records 32 passed EXIT=0.\nVERDICT write_paths: the three declared paths are scripts/west_measurement_validation, the icm-west-coil-sign fragment and its figure directory; git diff --stat ab79a9f..d056c956 lists exactly four files under scripts/west_measurement_validation plus that fragment and one SVG, and nothing else.\nVERDICT manifest: read; status complete, four commits, the literal gate command, the measurement module and cwd, gate-tests.log and negative-control.log, and changed_paths all reconcile with the files on disk, and coil-sign-run.log ends JOB_EXIT=0.\nVERDICT diff: read commit by commit against ab79a9f; 901b93f09 adds coil_sign.py and its test, e6de203ba adds plot_coil_sign.py, the receipt, the fragment and an SVG+PNG, 8b3b5014c drops the PNG and its save line, and d056c956a changes one word of the fragment; 6 files, +3832.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: coil_sign.py:163-179 scores the as-built field and each coil_gap.GROUPS flip at every slice and both measurement variants, and the receipt west_coil_sign_receipt.json records the pinned sha256 pins, 55 probes, 22 near-radial names, both correlations and the joint bar flag.\nSCORE evidence: 18\nJUSTIFICATION evidence: gate-tests.log records \"32 passed\" EXIT=0 at 8b3b5014c where coil_sign.py is identical to the head copy, coil-sign-run.log ends JOB_EXIT=0 with the same numbers the committed receipt carries, and negative-control.log shows the mutated test failing at EXIT=1; the gate itself asserts only the harness properties, not the receipt's numbers.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat ab79a9f..d056c956 lists only coil_sign.py, test_coil_sign.py, plot_coil_sign.py, the receipt, the fragment and the figure, every one inside the declared write paths, and nova/ is untouched.\nSCORE durability: 13\nJUSTIFICATION durability: test_coil_sign.py:54-73 reddens under the single-flip mutation recorded in negative-control.log, but nothing exercises score(), score_variant() or criteria_all(), so a regression in the calibration, the bar logic or the reported numbers would leave every test green.\nSCORE fit: 15\nJUSTIFICATION fit: the module reuses coil_gap, measure and sign_audit and follows the sibling scripts' style, but coil_sign.py:51 documents the mask as \"within 0.4 rad of radial\" when the predicate at coil_sign.py:52 is |sin theta| < 0.4, and coil_sign.py:6 cites the spec deliverable \"candidate 6\".\nSCORE reuse: 5\nJUSTIFICATION reuse: coil_sign.py:255-264 re-implements coil_gap.criteria_flags (coil_gap.py:292) verbatim and coil_sign.py:109-116 re-derives coil_gap.plasma_filament_bound (coil_gap.py:454), so two added definitions duplicate capabilities the module already imports instead of extending them, though the scoring pass itself extends project/build_filaments/affine_score.\nFINDING scripts/west_measurement_validation/coil_sign.py:255 non-blocking: the inner flags closure duplicates coil_gap.criteria_flags (coil_gap.py:292) line for line instead of calling it; the owner is covered by test_coil_gap.py:196 and the copy is covered by nothing, so the bar can drift between the tested owner and the copy the receipt actually uses.\nFINDING scripts/west_measurement_validation/coil_sign.py:109 non-blocking: plasma_field rebuilds the one-filament-at-the-plasma-centre tuple and projects it, which is what coil_gap.plasma_filament_bound (coil_gap.py:454) already owns, and coil_sign.py:220 then recomputes the removed-field RMS that the owner also returns.\nFINDING scripts/west_measurement_validation/coil_sign.py:119 non-blocking: change() records deltas for calibrated RMS, gain and both correlations but not for raw RMS, though the brief asks for raw and calibrated RMS each with its change from as-built; the delta is derivable from the row's raw_rms_mT and is not lossy, but it is not recorded.\nFINDING scripts/west_measurement_validation/coil_sign.py:51 non-blocking: the docstring says the mask keeps probes \"within 0.4 rad of radial\", but the predicate on line 52 is |sin theta| < 0.4, a half-width of about 0.4115 rad; the comment names a different quantity and unit than the code computes.\nFINDING scripts/west_measurement_validation/coil_sign.py:6 non-blocking: the module docstring cites \"the shared coil-gap spec's candidate 6\", a spec deliverable ID that the repository naming rules ban from comments; the following clause already states the two questions in mechanism terms, so the label can be dropped.",
+  "review_node": "review-of-icm-west-coil-sign-d056c956a94b",
+  "review_run_id": "r-20261205T202827505960-review-of-icm-west-coil-sign-d056c956a94b",
+  "reviewed_base_sha": "ab79a9f3c3b7f19e652aabd4127da117dfb37893",
+  "reviewed_head_sha": "d056c956a94bd0ee2074c5c8f9f73257e7ecfe97",
+  "reviewed_run_id": "r-20261205T192940245976-icm-west-coil-sign",
+  "reviewer": {
+    "backend": "clive",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261205T202827505960-review-of-icm-west-coil-sign-d056c956a94b"
+  },
+  "reviewer_run_id": "r-20261205T202827505960-review-of-icm-west-coil-sign-d056c956a94b",
+  "scores": {
+    "durability": 13,
+    "evidence": 18,
+    "fit": 15,
+    "goal_fidelity": 19,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T21:00:52.729048+00:00",
+  "total": 90
+}

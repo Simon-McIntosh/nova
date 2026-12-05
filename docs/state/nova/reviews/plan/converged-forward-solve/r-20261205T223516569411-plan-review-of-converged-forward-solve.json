@@ -17,7 +17,30 @@
   "plan_slug": "converged-forward-solve",
   "plan_version": 663,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "8c5b09422ee32846efab210fea6eed5aac3510e6",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a710 clause (2): only a value hardcoded from the legacy read, such as the census axis, is re-baselined; a cross-check against independent retained data, such as the X-point against topology.x_point_data, stays a cross-check and is never replaced by the read's own output",
+      "reason": "",
+      "when": "2026-12-05T22:59:40.518168+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "8c5b09422ee32846efab210fea6eed5aac3510e6",
+      "commit_basis": "edit",
+      "note": "\u00a710 clause (2): only a value hardcoded from the legacy read, such as the census axis, is re-baselined; a cross-check against independent retained data, such as the X-point against topology.x_point_data, stays a cross-check and is never replaced by the read's own output",
+      "reason": "",
+      "when": "2026-12-05T22:59:40.518168+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/converged-forward-solve/r-20261205T223516569411-plan-review-of-converged-forward-solve.json",
   "review_run_id": "r-20261205T223516569411-plan-review-of-converged-forward-solve",
   "reviewed_blob_sha": "b8df23ed34638826e41983818fd3f75a8445f297",
   "rubric": "content",

@@ -1,0 +1,62 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "nova/imas/parity_chain.py:_moment_seeds, nova/imas/mast_efit_referee.py:score_with_efit_referee, nova/imas/parity_gate.py:main",
+  "completed_at": "2026-12-05T22:50:39.156Z",
+  "dispatched_at": "2026-12-05T22:21:53Z",
+  "durability_note": "the entry tests are genuine guards: tests/test_parity_gate_entry.py asserts the entry payload bit-identical to the base-revision archive reader over 7500 slices, names exactly {p6_lower, p6_upper, correction-candidate-settings}, and the coil-current control shows a one-ampere edit moving the output at a largest relative difference of 5.006e-03, so a reader regression reddens them; the score is held at 14 because the edited test_machine_artifact_concurrency.py partition test is skipped in the gate and its broken call is therefore unexercised, and no test guards the import-neutrality claim; the removal of the machine module and the gate's own no-mast reference were checked by reading nova/imas/parity_gate.py at ea51d94ff.",
+  "findings": [
+    {
+      "file": "tests/test_machine_artifact_concurrency.py",
+      "line": 295,
+      "severity": "blocking",
+      "text": "the partition worker calls bank_shot_partition with the removed keywords artifact_cache, artifact_digest and store and without the newly required inputs, components and reference, so the call raises TypeError; the goal requires updating the node's importers and tests, and bank_shot_partition's signature accepts only shot, inputs, components, reference, slice_start, slice_stop, artifact_path and the two grid sizes"
+    },
+    {
+      "file": "nova/imas/parity_gate.py",
+      "line": 189,
+      "severity": "non-blocking",
+      "text": "score_shot accepts radial_points and vertical_points but never reads them, while bank_shot_partition records those grid sizes in SlicePartitionReport as though they governed the solve; a caller changing them gets no effect on the outputs"
+    },
+    {
+      "file": "tests/test_parity_gate_entry.py",
+      "line": 430,
+      "severity": "non-blocking",
+      "text": "the node's declared negative control, a perturbed coil turn count changing the outputs and failing the comparison, is not the control exercised: the test asserts a turn count leaves every payload array bit-identical and perturbs a coil current instead; the substitution is physically justified because the gate reads corrected amperes and never forms an ampere-turn weight, but the done_when item as written is unmet and the evidence fragment records the deviation rather than a repair"
+    },
+    {
+      "file": "nova/imas/parity_gate.py",
+      "line": 27,
+      "severity": "non-blocking",
+      "text": "no test asserts the gate's import set, so the goal's central claim that the module imports nothing the census sends to the ingest member is guarded only by the manually regenerated census artefact; re-adding an import from a machine module would leave every entry test green"
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read commit by commit from a3518853669ca723800db6b148da20c91f012761 to ea51d94ff; parity_gate.py (new), reference_parity.py (new), parity_chain.py (public seed screening), the referee reduced to a consumer of the neutral module, the census regenerated and the evidence fragment written.",
+    "done_when": "the done_when names entry-versus-base output equality within 1e-12, the exact absent list, completion without the optional quantities, a turn-count control and a rigel pair adding no failure; tests/test_parity_gate_entry.py plus the rigel logs cover all but the turn-count wording, which the landed control replaces with a coil-current perturbation.",
+    "goal": "the goal is a machine-neutral parity gate reading its description and solve inputs through generic readers; nova/imas/parity_gate.py imports only entry_solve_inputs, parity_chain, parity_tolerances and reference_parity and contains no mast reference.",
+    "manifest": "read; status complete, seven commits from 143ccb96b to ea51d94ff, fourteen failure ids in baseline_suite and after_suite alike, and gate logs base-capture.log and head2-capture.log both ending EXIT=1 with identical failing ids.",
+    "write_paths": "the node declared nova/imas, tests, docs/research/imas-seam-census.html, the one-ids-seam-s8-parity-gate evidence fragment and its figure directory; all ten changed paths lie inside those and no other plan is touched."
+  },
+  "node": "one-ids-seam-s8-parity-gate",
+  "plan": "one-ids-seam",
+  "project": "nova",
+  "raw_text": "VERDICT goal: the goal is a machine-neutral parity gate reading its description and solve inputs through generic readers; nova/imas/parity_gate.py imports only entry_solve_inputs, parity_chain, parity_tolerances and reference_parity and contains no mast reference.\nVERDICT done_when: the done_when names entry-versus-base output equality within 1e-12, the exact absent list, completion without the optional quantities, a turn-count control and a rigel pair adding no failure; tests/test_parity_gate_entry.py plus the rigel logs cover all but the turn-count wording, which the landed control replaces with a coil-current perturbation.\nVERDICT write_paths: the node declared nova/imas, tests, docs/research/imas-seam-census.html, the one-ids-seam-s8-parity-gate evidence fragment and its figure directory; all ten changed paths lie inside those and no other plan is touched.\nVERDICT manifest: read; status complete, seven commits from 143ccb96b to ea51d94ff, fourteen failure ids in baseline_suite and after_suite alike, and gate logs base-capture.log and head2-capture.log both ending EXIT=1 with identical failing ids.\nVERDICT diff: read commit by commit from a3518853669ca723800db6b148da20c91f012761 to ea51d94ff; parity_gate.py (new), reference_parity.py (new), parity_chain.py (public seed screening), the referee reduced to a consumer of the neutral module, the census regenerated and the evidence fragment written.\nCALL_SITES: nova/imas/parity_chain.py:_moment_seeds, nova/imas/mast_efit_referee.py:score_with_efit_referee, nova/imas/parity_gate.py:main\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: nova/imas/parity_gate.py at ea51d94ff imports only the four generic modules and contains no mast reference, but tests/test_machine_artifact_concurrency.py:295 was renamed without adopting the new contract, leaving one importer broken.\nSCORE evidence: 16\nJUSTIFICATION evidence: gate/base-capture.log and gate/head2-capture.log each print 1 failed, 13 errors with identical ids, and only 3 tests skipped, so the six entry tests ran on rigel; the declared turn-count control is replaced by a current perturbation and the skipped partition test hides the broken importer.\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: every path in git diff a3518853669ca723800db6b148da20c91f012761..ea51d94ff lies inside the declared write paths, and nova/imas/mast_efit_referee.py is edited only to consume the moved comparison.\nSCORE durability: 14\nJUSTIFICATION durability: tests/test_parity_gate_entry.py asserts the entry payload bit-identical to the base-revision archive reader over 7500 slices and the coil-current control moves the output at 5.006e-03, but nothing fails if a machine import is re-added and the edited partition test is skipped.\nSCORE fit: 18\nJUSTIFICATION fit: nova/imas/parity_gate.py and nova/imas/reference_parity.py are named by capability with no plan label or machine name, and the seven commits carry conventional subjects and bodies.\nSCORE reuse: 20\nJUSTIFICATION reuse: nova/imas/reference_parity.py moves the comparison the referee owned, with nova/imas/mast_efit_referee.py:27 importing it, and nova/imas/parity_chain.py:moment_seed_support is the one seed-screening implementation both callers use.\nFINDING tests/test_machine_artifact_concurrency.py:295 blocking: the partition worker calls bank_shot_partition with the removed keywords artifact_cache, artifact_digest and store and without the newly required inputs, components and reference, so the call raises TypeError; the goal requires updating the node's importers and tests, and tests/test_machine_artifact_concurrency.py:141 skips the test in the rigel gate so the pair's zero-delta could not see it.\nFINDING nova/imas/parity_gate.py:189 non-blocking: score_shot accepts radial_points and vertical_points but never reads them, while bank_shot_partition records those grid sizes in SlicePartitionReport as though they governed the solve, so a caller changing them sees no effect.\nFINDING tests/test_parity_gate_entry.py:430 non-blocking: the declared negative control, a perturbed coil turn count, is not exercised; the test asserts a turn count changes nothing and perturbs a coil current instead, so the implemented control is sound but the done_when item as written is unmet.\nFINDING nova/imas/parity_gate.py:27 non-blocking: no test asserts the gate's import set, so the goal's import-neutrality claim rests on the manually regenerated census artefact rather than a regression guard.\n",
+  "reuse_note": "searched nova/imas for an existing owner of the reference comparison and the seed screening. The reference machinery was owned by nova/imas/mast_efit_referee.py, and this change MOVES it to nova/imas/reference_parity.py with the referee importing it, so there is one implementation, not a fork; the seed screening was private in nova/imas/parity_gate.py and is now public in nova/imas/parity_chain.py with both the gate and the chain calling it. No new owner was needed.",
+  "review_run_id": "r-20261205T222124995006-review-of-one-ids-seam-s8-parity-gate-ea51d94ff3bf",
+  "reviewed_base_sha": "a3518853669ca723800db6b148da20c91f012761",
+  "reviewed_head_sha": "ea51d94ff3bf335135be310f3f52d67f46c83146",
+  "reviewed_run_id": "r-20261203T023927889777-one-ids-seam-s8-parity-gate",
+  "scores": {
+    "durability": 14,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 20,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T22:51:53.822610+00:00",
+  "total": 103
+}

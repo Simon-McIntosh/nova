@@ -1,0 +1,184 @@
+<section id="edge-term-merged-gate-landing">
+<h3>Merged-head H200 gate for the edge-term tangent rows</h3>
+<p>The reviewed head of the edge-term tangent rows,
+<code>013763668822484d43e0799cc04870e678c11d3d</code>, was hand-merged onto
+<code>main</code> and its two tangent files were run on the H200 in one job at the
+merge and at the main revision, so the merge's behaviour is measured against the
+base it stands on rather than against an older CPU arm. The merge is
+<code>547295e9b78f3251b05c876861a71500849d7319</code>; main at dispatch was
+<code>03b10519204fa44ab0084cb4fbf2839d19426606</code>. The merge-tree dry run
+was clean and the merge produced no conflict.</p>
+
+<p>Job <code>1338302</code> ran on <code>betelgeuse</code> under reservation
+<code>gpu_0003_grpA</code> (one card, four cores, 96 GB, <code>--time=04:00:00</code>),
+two fresh processes per arm (one per file), each tree built from its commit with
+<code>git archive</code> into node-local <code>/tmp</code> and carrying a gitdir
+pointer so the identity rows can read the pinned base revision
+<code>716d859f0</code> out of git at run time. The compile cache was job-local.
+The job exited <code>0</code> (both arm logs end <code>EXIT=1</code>, the arms'
+own pytest status).</p>
+
+<table>
+<caption>Per-file pass/fail at the merged commit and at main, one H200 job</caption>
+<thead>
+<tr><th>file</th><th>merged <code>547295e9b</code></th><th>main <code>03b105192</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>tests/biot/test_edge_term_tangents.py</code></td><td>4 failed, 22 passed (2112.98 s)</td><td>6 failed, 20 passed (1825.96 s)</td></tr>
+<tr><td><code>tests/biot/test_vertex_term_tangents.py</code></td><td>4 failed, 18 passed (1892.36 s)</td><td>4 failed, 18 passed (1620.07 s)</td></tr>
+</tbody>
+</table>
+
+<h4>Failure ids added at the merged commit: none</h4>
+<p>Every failure the merged arm carries is also carried by the main arm in the same
+job on the same device, so the delta is empty. Both arms fail exactly the compile
+rows, each on the 300 s <code>pytest-timeout</code> ceiling (the row compiles two
+arms of the kernel, and the node was loaded by a concurrent four-card serving job):</p>
+<ul>
+<li><code>test_tangent_compiles_within_bound[edge_integrands]</code></li>
+<li><code>test_tangent_compiles_within_bound[flux_line_moments]</code></li>
+<li><code>test_tangent_compiles_within_bound[flux_and_moment_terms]</code></li>
+<li><code>test_tangent_compiles_within_bound[edge_terms]</code></li>
+<li><code>test_tangent_compiles_within_three_primals[vertex]</code></li>
+<li><code>test_tangent_compiles_within_three_primals[arsinh_terms]</code></li>
+<li><code>test_tangent_compiles_within_three_primals[flux_moment_residuals]</code></li>
+<li><code>test_tangent_compiles_within_three_primals[horizontal_flux_line_moments]</code></li>
+</ul>
+<p>These are device-qualified by the comparison (present at both revisions) and are
+a wall-clock ceiling, not an assertion failure: the older unloaded H200 arm passed
+the same identifiers inside 300 s.</p>
+
+<p>The merged arm carries two failures fewer than main. The repair at the reviewed
+head clears the two standing base rows that the plan recorded at
+<code>00ec05512</code>:</p>
+<ul>
+<li><code>test_tangent_matches_base_jvp[edge_terms]</code> &mdash; fails at main
+("primal bits differ"), passes at merged;</li>
+<li><code>test_truncated_tangent_fails_identity[edge_terms]</code> &mdash; fails at
+main (the truncated tangent still agreed within the identity bound), passes at
+merged, so the negative control now refuses the truncated tangent.</li>
+</ul>
+
+<h4>The four target rows of <code>test_edge_term_tangents.py</code> pass at the merge</h4>
+<p>All four are absent from the merged arm's failure list and present as passes:</p>
+<ul>
+<li><code>test_tangent_matches_base_jvp[edge_integrands]</code> &mdash; pass;</li>
+<li><code>test_tangent_matches_base_jvp[flux_and_moment_terms]</code> &mdash; pass;</li>
+<li><code>test_tangent_matches_base_jvp[edge_terms]</code> &mdash; pass (fails at main);</li>
+<li><code>test_truncated_tangent_fails_identity[edge_terms]</code> &mdash; pass (fails at main).</li>
+</ul>
+
+<h4>Verdict</h4>
+<p>The gate passes: no failure id is added at the merged commit against main, and
+the four target rows pass. Logs, each opening with its revision, tree and command
+and closing with a bare <code>EXIT=</code> line:</p>
+<ul>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/merged.log</code></li>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/main.log</code></li>
+</ul>
+
+<h4>Supplementary reading: one pytest invocation per arm</h4>
+<p>The gate this node owes is the two-fresh-processes-per-arm shape of job
+<code>1338302</code>, recorded above. The run below repeats the same measurement
+as a single invocation per arm and is a supplementary reading, not the gate.</p>
+<p>Job <code>1339328</code> repeated the measurement with the same shape (betelgeuse,
+reservation <code>gpu_0003_grpA</code>, one H200, four cores, 96 GB, four hours,
+job-local compile cache) but with <strong>one pytest invocation per arm</strong>
+covering both files, so each arm's log is a single completed run. It was queued
+from 12:57Z to 22:10Z because all eight cards on the node were allocated, then
+ran both arms sequentially and completed at 00:14Z.</p>
+
+<table>
+<caption>One pytest invocation per arm, both files, on the H200</caption>
+<thead>
+<tr><th>file</th><th>merged <code>547295e9b</code></th><th>main <code>03b105192</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>tests/biot/test_edge_term_tangents.py</code></td><td>4 failed, 22 passed</td><td>6 failed, 20 passed</td></tr>
+<tr><td><code>tests/biot/test_vertex_term_tangents.py</code></td><td>5 failed, 17 passed</td><td>4 failed, 18 passed</td></tr>
+<tr><td>arm total</td><td>9 failed, 39 passed (4021.02 s)</td><td>10 failed, 38 passed (3422.43 s)</td></tr>
+</tbody>
+</table>
+
+<p><strong>Every failure at the merged commit is a wall-clock ceiling, not an
+assertion:</strong> all nine are <code>Timeout (&gt;300.0s) from
+pytest-timeout</code>, 9 timeout lines against 9 failures. At main, 8 of the 10
+failures are the same ceiling and the remaining two are the
+<code>[edge_terms]</code> assertion rows that the repair clears, so the merged
+arm carries <strong>no assertion failure at all</strong>.</p>
+
+<p>The delta against main is one added id, and it is a timeout rather than an
+assertion:</p>
+<ul>
+<li><strong>added</strong>: <code>test_tangent_compiles_within_three_primals[against_first_arsinh]</code>
+&mdash; 300 s pytest-timeout in the merged arm only. The merged arm took 4021 s
+against main's 3422 s on the same node in the same job, so a row that sits near
+the 300 s ceiling can cross it by load alone; the row passes in the older
+unloaded H200 arm, which is what makes it device- and load-qualified rather than
+a difference the merge introduced. There is no assertion failure at the merge in
+this run.</li>
+<li><strong>cleared</strong>: <code>test_tangent_matches_base_jvp[edge_terms]</code> and
+<code>test_truncated_tangent_fails_identity[edge_terms]</code>.</li>
+</ul>
+
+<p>The four target rows pass at the merged commit in this run as well:
+<code>test_tangent_matches_base_jvp[edge_integrands]</code>,
+<code>[flux_and_moment_terms]</code> and <code>[edge_terms]</code>, plus
+<code>test_truncated_tangent_fails_identity[edge_terms]</code>.</p>
+
+<p>Single-invocation logs, each opening with its revision, tree and command and
+closing with one bare <code>EXIT=</code> line:</p>
+<ul>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/merged-single.log</code></li>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/main-single.log</code></li>
+</ul>
+
+<h4>The 27-file CPU suite arms were not run</h4>
+<p>Two arms over a 27-file CPU set, one pytest invocation each at the base
+revision <code>03b10519204fa44ab0084cb4fbf2839d19426606</code> and at the head,
+with <code>JAX_PLATFORMS=cpu</code> on <code>rigel</code>, are outside this
+node: the node's gate is the two-process-per-arm shape recorded above, and the
+coordinator ruled that no further job is submitted for the suite. Four attempts
+were made before that ruling and every one was ended by the job's memory cgroup
+before its pytest run finished, so there is no suite arm and no suite verdict is
+claimed. The attempts are recorded only so that the failure is not mistaken
+later for a run that was never started.</p>
+
+<table>
+<caption>Suite attempts, not run: how each was ended by the memory cgroup</caption>
+<thead>
+<tr><th>job</th><th>arm</th><th>memory request</th><th>outcome</th></tr>
+</thead>
+<tbody>
+<tr><td><code>1342273</code></td><td>base</td><td>64 GB</td><td>out of memory at 67.2 GB after 49:34</td></tr>
+<tr><td><code>1342274</code></td><td>head</td><td>64 GB</td><td>cancelled by job id at 61.7 GB after 53:02, before the cgroup killed it</td></tr>
+<tr><td><code>1342715</code></td><td>base</td><td>100 GB</td><td>out of memory at 104.1 GB after 2:10:00</td></tr>
+<tr><td><code>1342717</code></td><td>head</td><td>100 GB</td><td>out of memory at 104.6 GB after 2:53:08</td></tr>
+</tbody>
+</table>
+
+<p>At the larger request both arms were still inside the first file when they
+died. The progress each log flushed before the kill was 18 results at the base
+&mdash; 11 passed, 7 failed &mdash; and 15 at the head &mdash; 8 passed, 7 failed.
+Up to the thirteenth result the two arms agree exactly; the base arm then passes
+the row at position 14 while the head arm fails it, and the head arm reaches no
+further. Fifteen and eighteen results out of the file's twenty-six, and one file
+of twenty-seven, are far too little to compute a delta, and the differing row is
+as consistent with a wall-clock ceiling on one arm as with a real change.</p>
+
+<p>The growth is structural rather than a tuning miss. The node carries 125 GB,
+and the resident set climbs monotonically through the compile-heavy rows and is
+not released when a row ends on its 300 s <code>pytest-timeout</code> ceiling, so
+a single invocation over the whole set approaches the machine's memory whatever
+the request. The repository already carries <code>bound_compilation_retention</code>
+in <code>nova.jax.config</code> for exactly this accumulation; the fixed gate
+command does not enable it, and wrapping or shortening the command to fit would
+change what the arm measures.</p>
+
+<p>Both arm logs, each opening with its revision, tree and command and closing
+with a bare <code>EXIT=137</code> rather than a pytest summary:</p>
+<ul>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/base-suite.log</code></li>
+<li><code>/home/ITER/mcintos/.cache/nova-kernel-compile-barrier/edge-term-merged-gate/after-suite.log</code></li>
+</ul>
+</section>

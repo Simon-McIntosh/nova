@@ -273,8 +273,39 @@ def inverse_smallest(matrix, scale, tolerance=1e-11, iterations=40, seed=2026120
         if residual <= tolerance * scale:
             converged = True
             break
+    refinements = 0
+    diagonal = jnp.arange(dimension)
+    shifted = matrix - value * jnp.identity(dimension, dtype=matrix.dtype)
+    while residual > tolerance * scale and refinements < 8:
+        shifted = shifted.at[diagonal, diagonal].set(
+            matrix.diagonal() - value
+        )
+        factor = jla.lu_factor(shifted)
+        solved = jla.lu_solve(factor, vector)
+        vector = solved / jnp.linalg.norm(solved)
+        acted = matrix @ vector
+        value = float(jnp.dot(vector, acted))
+        residual = float(jnp.linalg.norm(acted - value * vector))
+        refinements += 1
+        print(
+            "RAYLEIGH refinement "
+            + str(refinements)
+            + " eigenvalue "
+            + format(value, ".12e")
+            + " residual "
+            + format(residual, ".3e")
+            + " relative "
+            + format(residual / scale, ".3e"),
+            flush=True,
+        )
+        del factor, solved
+    if residual <= tolerance * scale:
+        converged = True
     return dict(
-        method="inverse iteration on the Cholesky factor",
+        method=(
+            "inverse iteration on the Cholesky factor, refined by Rayleigh"
+            " quotient iteration"
+        ),
         eigenvalue=value,
         residual=residual,
         relative_residual=residual / scale,
@@ -282,6 +313,8 @@ def inverse_smallest(matrix, scale, tolerance=1e-11, iterations=40, seed=2026120
         roundoff_floor=scale * float(np.finfo(np.float64).eps),
         steps=used,
         step_budget=iterations,
+        refinements=refinements,
+        refinement_budget=8,
         converged=converged,
         dimension=dimension,
     )

@@ -1,0 +1,70 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T20:44:07.685Z",
+  "dispatched_at": "2026-12-05T20:24:30Z",
+  "figure_paths": [
+    "docs/figures/iron-core-magnetisation/icm-west-coil-sign/coil-sign-flips.svg"
+  ],
+  "findings": [
+    {
+      "disposition": {
+        "kind": "exempted",
+        "reason": "The stretched axis is the panel's point: the acceptance bar at -0.5x as built is itself the comparison, and the empty space is what shows every arm falls far short of it. Compressing the axis to the bars would hide the bar."
+      },
+      "file": "docs/figures/iron-core-magnetisation/icm-west-coil-sign/coil-sign-flips.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "In the 'residual change from as built' panel the y-axis runs about -9.3 to +2.3 mT so the dotted -0.5x-as-built thresholds (-8.70 mT slice A, -8.86 mT slice B) stay visible, but every measured bar then sits in the top fifth of the panel: the divertor arm's +0.09 mT renders as a 1-2 px sliver and only the two ~1.8 mT arms have readable height. Values are drawn faithfully and each bar's sign reads, but the panel cannot support fine comparison between arms; a reader needing finer detail is served by the table."
+    },
+    {
+      "disposition": {
+        "kind": "exempted",
+        "reason": "Each panel's title names its own bar ('residual change from as built'; 'calibrated gain, bar is 1 +/- 0.15') and the caption states both thresholds, so the legend entry is a pointer rather than the only key. Worth tightening on a later redraw, not worth a blocking redraw now."
+      },
+      "file": "scripts/west_measurement_validation/plot_coil_sign.py",
+      "line": 134,
+      "severity": "non-blocking",
+      "summary": "One figure-level legend entry, 'bar threshold', is drawn as a dotted grey swatch, but the figure carries two different threshold families: the dotted -0.5x-as-built residual line and the gain band (dotted at 0.85 and 1.15, solid at 1.0). The solid 1.0 gain reference has no legend entry and the single dotted swatch does not distinguish the two meanings, so a reader must read the caption to learn what each grey line encodes."
+    },
+    {
+      "disposition": {
+        "kind": "exempted",
+        "reason": "The two thresholds differ by 0.16 mT while every bar is 80x further from them, so the merged band still supports the panel's conclusion exactly."
+      },
+      "file": "docs/figures/iron-core-magnetisation/icm-west-coil-sign/coil-sign-flips.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The two slice-specific residual thresholds (-8.70 mT at slice A and -8.86 mT at slice B) are drawn only 4 px apart and render as one slightly thick dotted band, while the caption names them as two distinct values. A reader cannot tell from the figure alone that two thresholds exist, though the 0.16 mT separation is immaterial to the claim that no arm approaches the bar."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261205T201648213565-review-of-icm-west-coil-sign-d056c956a94b-figure",
+  "reviewed_attachments": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T201648213565-review-of-icm-west-coil-sign-d056c956a94b-figure/image-0.png"
+  ],
+  "reviewed_base_sha": "ab79a9f3c3b7f19e652aabd4127da117dfb37893",
+  "reviewed_head_sha": "d056c956a94bd0ee2074c5c8f9f73257e7ecfe97",
+  "reviewed_run_id": "r-20261205T192940245976-icm-west-coil-sign",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 all text is near-black on white; the blue (#2f6f9f) and green (#2e8b57) bars are clearly separated from each other and from the ground, and no text is drawn over a bar.",
+    "data_ink": "pass \u2014 every mark carries data: the grouped bars, the measured least-squares error bars, the zero lines and the two threshold families. Nothing decorative competes for weight.",
+    "decoration": "pass \u2014 white ground, no gridlines, no gradient, no background fill, no drop shadow; the grey reference lines are the only non-bar ink and each encodes the acceptance bar the document scores against.",
+    "label_collision": "pass \u2014 no label is clipped, overlapping another label, or overlapping data: no ink reaches within 4 px of any canvas edge, the upper panels' rotated x labels clear the lower panels' titles, and the figure-level legend sits above both titles without touching them.",
+    "legibility": "pass \u2014 all four panels read at a glance at 1400x840: bars, error bars, zero lines, dotted thresholds, axis labels (16 pt) and rotated x labels (20 deg) are all legible, and the shared legend names both slices. The residual and gain panels compress their bars toward the top of the range (the thresholds set the axis), but every bar's sign and rough magnitude is readable without effort.",
+    "table_form": "pass \u2014 the fragment already tabulates these numbers; the figure's job is the comparison the table does poorly (sign reversal and distance from each threshold), and grouped bars are the right form for that comparison."
+  },
+  "rubric_lines": [
+    "RUBRIC legibility: pass \u2014 all four panels read at a glance at 1400x840: bars, error bars, zero lines, dotted thresholds, axis labels (16 pt) and rotated x labels (20 deg) are all legible, and the shared legend names both slices. The residual and gain panels compress their bars toward the top of the range (the thresholds set the axis), but every bar's sign and rough magnitude is readable without effort.",
+    "RUBRIC data_ink: pass \u2014 every mark carries data: the grouped bars, the measured least-squares error bars, the zero lines and the two threshold families. Nothing decorative competes for weight.",
+    "RUBRIC decoration: pass \u2014 white ground, no gridlines, no gradient, no background fill, no drop shadow; the grey reference lines are the only non-bar ink and each encodes the acceptance bar the document scores against.",
+    "RUBRIC contrast: pass \u2014 all text is near-black on white; the blue (#2f6f9f) and green (#2e8b57) bars are clearly separated from each other and from the ground, and no text is drawn over a bar.",
+    "RUBRIC table_form: pass \u2014 the fragment already tabulates these numbers; the figure's job is the comparison the table does poorly (sign reversal and distance from each threshold), and grouped bars are the right form for that comparison.",
+    "RUBRIC label_collision: pass \u2014 no label is clipped, overlapping another label, or overlapping data: no ink reaches within 4 px of any canvas edge, the upper panels' rotated x labels clear the lower panels' titles, and the figure-level legend sits above both titles without touching them."
+  ],
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T20:46:58.880897+00:00",
+  "total": null
+}

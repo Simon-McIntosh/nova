@@ -287,13 +287,12 @@ def plot_merit(rows, baseline):
     import matplotlib.pyplot as plt
     from matplotlib.text import Text
     from matplotlib.ticker import NullFormatter
-    from nova.media.ink import DEFAULT_INK, trace_axes
+    from nova.media.ink import DEFAULT_INK
 
     plt.style.use(
         "/home/ITER/mcintos/Code/dotfiles/matplotlib/stylelib/data-ink.mplstyle"
     )
     figure, axes = plt.subplots(figsize=(14, 7.2), dpi=100)
-    trace_axes(axes)
     figure.subplots_adjust(left=0.11, right=0.97, bottom=0.16, top=0.82)
     alpha = np.asarray([row["step_length"] for row in rows])
     merit = np.asarray([row["merit"] for row in rows])

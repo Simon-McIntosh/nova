@@ -1,11 +1,14 @@
-"""Bank per-slice parity verdicts for the frozen MAST benchmark cohort.
+"""Bank per-slice parity verdicts for a benchmark shot cohort.
 
-The reconstruction and EFIT reads remain separated by
-``run_refereed_parity_chain``.  This module only consumes its completed result,
-expands the shot-level scorecard into every registered metric for each
-aligned slice, and persists both machine-readable evidence and compact figures.
-An unavailable reference row is a recorded skip; a non-finite metric on an
-otherwise aligned row is a scored failure rather than a silent omission.
+The module reads no machine source of its own. A caller supplies the served
+entry's corrected solve inputs, the four reconstruction components its machine
+adapter builds, and the reference geometry the completed solve is scored
+against. From those the gate separates the slices a moment solver refuses,
+scores the rest through the generalised parity chain, expands the shot-level
+scorecard into every registered metric for each aligned slice, and persists
+both machine-readable evidence and compact figures. An unavailable reference
+row is a recorded skip; a non-finite metric on an otherwise aligned row is a
+scored failure rather than a silent omission.
 """
 
 from __future__ import annotations
@@ -21,37 +24,18 @@ from typing import Any, Callable, Mapping
 
 import numpy as np
 
-from nova.equilibrium.measurement import SliceMeasurement
-from nova.equilibrium.moment import UnsupportedSlice
-from nova.imas.mast_chain_factory import build_mast_parity_chain
-from nova.imas.mast_efit_referee import (
-    FROZEN_SHOTS,
+from nova.imas.entry_solve_inputs import EntrySolveInputs
+from nova.imas.parity_chain import (
+    ParityChainResult,
+    moment_seed_support,
+    score_parity_chain,
+    sensor_scales,
+)
+from nova.imas.reference_parity import (
+    ReferenceGeometry,
     RefereedParityResult,
     compare_reference_geometry,
-    read_efit_referee,
-    score_with_efit_referee,
-)
-from nova.imas.parity_chain import (
-    AcceleratorSettings,
-    GeometryScores,
-    ParityChainResult,
-    PhysicsScores,
-    SliceScorecard,
-    SolveHealthScores,
-    TemporalScores,
-    _accelerated_profile_solve,
-    _convergence_fraction,
-    _lcfs_distance,
-    _pack_source_currents,
-    _raw_magnetics_residuals,
-    _profile_reproduction_residuals,
-    _registered_scorecard_metrics,
-    _sensor_scales,
-)
-from nova.imas.mast_solve_inputs import (
-    SHOT_STORE,
-    CorrectedSolveInputs,
-    read_corrected_solve_inputs,
+    score_against_reference,
 )
 from nova.imas.parity_tolerances import (
     SCORECARD_FIELDS,
@@ -100,6 +84,7 @@ class ProductionShotScore:
     skipped_slices: tuple[SkippedSlice, ...]
     magnetics_budget: MagneticsBudgetClass
     min_cells: int
+    absent: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -168,207 +153,58 @@ class SlicePartitionReport:
     skipped_slices: tuple[SkippedSlice, ...]
 
 
-def _supported_moment_seeds(
-    shot: int,
-    inputs: CorrectedSolveInputs,
-    moment_solver: Any,
-    profile_solver: Any,
-    *,
-    source_slice_offset: int = 0,
-    sensor_scale: np.ndarray | None = None,
-) -> tuple[tuple[int, ...], tuple[Any, ...], tuple[SkippedSlice, ...], np.ndarray]:
-    """Attempt every corrected slice and retain only supported moment seeds."""
-
-    source_current = _pack_source_currents(profile_solver, inputs)
-    scale = _sensor_scales(inputs.sensor_signals, sensor_scale)
-    vacuum_sensor = source_current @ np.asarray(profile_solver.source_to_sensor).T
-    vacuum_flux = source_current @ np.asarray(profile_solver.source_to_grid).T
-    mask = np.isfinite(inputs.sensor_signals)
-    indices: list[int] = []
-    seeds: list[Any] = []
-    skipped: list[SkippedSlice] = []
-    for input_index, time_s in enumerate(np.asarray(inputs.time_s, dtype=float)):
-        source_index = source_slice_offset + input_index
-        measurement = SliceMeasurement(
-            measured=inputs.sensor_signals[input_index],
-            vacuum=vacuum_sensor[input_index],
-            mask=mask[input_index],
-            scale=scale,
-            plasma_current=float(inputs.plasma_current_a[input_index]),
-            vacuum_flux=vacuum_flux[input_index],
-        )
-        try:
-            seed = moment_solver.solve(measurement)
-        except UnsupportedSlice as error:
-            skipped.append(
-                SkippedSlice(
-                    shot=int(shot),
-                    slice_index=source_index,
-                    time_s=float(time_s),
-                    cause=error.condition,
-                    details=error.details,
-                )
-            )
-            continue
-        indices.append(source_index)
-        seeds.append(seed)
-    return tuple(indices), tuple(seeds), tuple(skipped), scale
-
-
 def _select_inputs(
-    inputs: CorrectedSolveInputs, indices: tuple[int, ...]
-) -> CorrectedSolveInputs:
+    inputs: EntrySolveInputs, indices: tuple[int, ...]
+) -> EntrySolveInputs:
     """Select corrected solve rows while preserving their channel metadata."""
 
     rows = np.asarray(indices, dtype=int)
+    plasma = (
+        None
+        if inputs.plasma_current_a is None
+        else np.asarray(inputs.plasma_current_a)[rows]
+    )
     return replace(
         inputs,
         time_s=np.asarray(inputs.time_s)[rows],
         coil_currents_a=np.asarray(inputs.coil_currents_a)[rows],
         sensor_signals=np.asarray(inputs.sensor_signals)[rows],
-        plasma_current_a=np.asarray(inputs.plasma_current_a)[rows],
+        plasma_current_a=plasma,
     )
-
-
-def _scorecard_convergence_fraction(trace: np.ndarray, final: np.ndarray) -> np.ndarray:
-    """Reduce residual traces while retaining non-convergence as a failed score."""
-
-    return _convergence_fraction(trace, final)
-
-
-def _run_supported_chain(
-    inputs: CorrectedSolveInputs,
-    seeds: tuple[Any, ...],
-    *,
-    profile_solver: Any,
-    topology_labeler: Any,
-    temporal_scorer: Any,
-    sensor_scale: np.ndarray,
-    accelerator: AcceleratorSettings = AcceleratorSettings(),
-    magnetics_budget: MagneticsBudgetClass = MagneticsBudgetClass.SOURCE_CUTOVER,
-) -> ParityChainResult:
-    """Run the unchanged batch solve for rows with valid moment seeds."""
-
-    source_current = _pack_source_currents(profile_solver, inputs)
-    mask = np.isfinite(inputs.sensor_signals)
-    initial_flux = np.stack([np.asarray(seed.flux).reshape(-1) for seed in seeds])
-    expected = (inputs.slice_count, np.asarray(profile_solver.source_to_grid).shape[0])
-    if initial_flux.shape != expected:
-        raise ValueError(
-            f"moment seed flux shape {initial_flux.shape} must be {expected}"
-        )
-    solve = _accelerated_profile_solve(
-        profile_solver,
-        source_current,
-        inputs,
-        sensor_scale,
-        mask,
-        initial_flux,
-        accelerator,
-    )
-    topology = topology_labeler(np.asarray(solve.flux))
-    topology.validate(inputs.slice_count)
-    raw_residual = _raw_magnetics_residuals(
-        profile_solver,
-        source_current,
-        inputs,
-        sensor_scale,
-        mask,
-        solve.flux,
-    )
-    profile_reproduction = _profile_reproduction_residuals(
-        profile_solver,
-        source_current,
-        inputs,
-        sensor_scale,
-        mask,
-        solve.flux,
-    )
-    temporal = np.asarray(temporal_scorer(inputs, solve.flux), dtype=float)
-    if temporal.shape != (inputs.slice_count,):
-        raise ValueError(
-            f"temporal scorer shape {temporal.shape} must be ({inputs.slice_count},)"
-        )
-    core = np.asarray(topology.core_mask, dtype=bool)
-    confinement = core.reshape(inputs.slice_count, -1).mean(axis=1)
-    throughput = inputs.slice_count / max(solve.elapsed_s, np.finfo(float).tiny)
-    scorecard = SliceScorecard(
-        shot=int(inputs.shot),
-        time_s=np.asarray(inputs.time_s),
-        geometry=GeometryScores(
-            magnetic_axis_m=np.asarray(topology.magnetic_axis_m),
-            lcfs_m=np.asarray(topology.lcfs_m),
-            x_point_m=np.asarray(topology.x_point_m),
-            diverted=np.asarray(topology.diverted, dtype=bool),
-            seed_to_solved_lcfs_distance_m=np.asarray(
-                [
-                    _lcfs_distance(seed, topology.lcfs_m[index])
-                    for index, seed in enumerate(seeds)
-                ]
-            ),
-        ),
-        physics=PhysicsScores(
-            profile_residual=profile_reproduction,
-            whitened_raw_magnetics_residual=raw_residual,
-            fixed_point_defect=np.asarray(solve.residual),
-        ),
-        solve_health=SolveHealthScores(
-            convergence_fraction=_scorecard_convergence_fraction(
-                solve.trace, solve.residual
-            ),
-            confinement_fraction=confinement,
-            iteration_count=np.full(inputs.slice_count, accelerator.evaluation_count),
-            throughput_slices_per_second=np.full(inputs.slice_count, throughput),
-        ),
-        temporal=TemporalScores(current_diffusion_flux_ledger_consistency=temporal),
-        registered_metrics=_registered_scorecard_metrics(
-            solve,
-            profile_reproduction,
-            raw_residual,
-            topology,
-            temporal,
-            accelerator,
-        ),
-        magnetics_budget=magnetics_budget,
-    )
-    return ParityChainResult(inputs, seeds, solve, topology, scorecard)
 
 
 def _score_completed_chain(
-    chain: ParityChainResult, referee: Any
+    chain: ParityChainResult, reference: ReferenceGeometry
 ) -> RefereedParityResult:
     """Score reference rows or retain an explicit empty comparison for skipping."""
 
     geometry = compare_reference_geometry(
-        chain.scorecard.time_s, chain.topology, referee
+        chain.scorecard.time_s, chain.topology, reference
     )
     if geometry.usable_slice_count:
-        return score_with_efit_referee(chain, referee)
-    return RefereedParityResult(chain, referee, geometry)
+        return score_against_reference(chain, reference)
+    return RefereedParityResult(chain, reference, geometry)
 
 
-def score_production_shot(
+def score_shot(
     shot: int,
     *,
-    artifact_cache: Path | str,
-    artifact_digest: str,
-    store: Path | str = SHOT_STORE,
-    radial_points: int = 33,
-    vertical_points: int = 49,
+    inputs: EntrySolveInputs,
+    components: Any,
+    reference: ReferenceGeometry,
     slice_start: int = 0,
     slice_stop: int | None = None,
+    radial_points: int = 33,
+    vertical_points: int = 49,
 ) -> ProductionShotScore:
-    """Score one corrected-input interval using only production components."""
+    """Score one corrected-input interval through the caller's components.
 
-    components = build_mast_parity_chain(
-        int(shot),
-        artifact_cache=artifact_cache,
-        artifact_digest=artifact_digest,
-        store=store,
-        radial_points=radial_points,
-        vertical_points=vertical_points,
-    )
-    inputs = read_corrected_solve_inputs(int(shot), store=store)
+    ``components`` supplies the moment solver, the profile solver, the topology
+    labeler and the temporal scorer a machine adapter builds; ``reference`` is
+    the independent geometry the completed solve is scored against. The gate
+    reads neither from a source of its own.
+    """
+
     stop = inputs.slice_count if slice_stop is None else int(slice_stop)
     start = int(slice_start)
     if start < 0 or stop <= start or stop > inputs.slice_count:
@@ -376,31 +212,45 @@ def score_production_shot(
             f"slice interval [{start}, {stop}) must lie within "
             f"[0, {inputs.slice_count})"
         )
-    full_shot_scale = _sensor_scales(inputs.sensor_signals, None)
-    selected_inputs = _select_inputs(inputs, tuple(range(start, stop)))
-    indices, seeds, skipped, scale = _supported_moment_seeds(
-        int(shot),
-        selected_inputs,
+    full_shot_scale = sensor_scales(inputs.sensor_signals, None)
+    selected = _select_inputs(inputs, tuple(range(start, stop)))
+    indices, seeds, refused, scale = moment_seed_support(
         components.moment_solver,
         components.profile_solver,
-        source_slice_offset=start,
+        selected,
         sensor_scale=full_shot_scale,
+        source_slice_offset=start,
     )
-    result = None
-    if indices:
-        supported_inputs = _select_inputs(
-            selected_inputs, tuple(index - start for index in indices)
+    times = np.asarray(selected.time_s, dtype=float)
+    skipped = tuple(
+        SkippedSlice(
+            shot=int(shot),
+            slice_index=int(source_index),
+            time_s=float(times[int(source_index) - start]),
+            cause=str(condition),
+            details=dict(details),
         )
-        chain = _run_supported_chain(
-            supported_inputs,
-            seeds,
+        for source_index, condition, details in refused
+    )
+    result: RefereedParityResult | None = None
+    absent: tuple[str, ...] = ()
+    if indices:
+        supported = _select_inputs(
+            selected, tuple(int(index) - start for index in indices)
+        )
+        chain = score_parity_chain(
+            supported,
+            moment_solver=components.moment_solver,
             profile_solver=components.profile_solver,
             topology_labeler=components.topology_labeler,
             temporal_scorer=components.temporal_scorer,
             sensor_scale=scale,
+            magnetics_budget=MagneticsBudgetClass.SOURCE_CUTOVER,
         )
-        referee = read_efit_referee(int(shot), store=store)
-        result = _score_completed_chain(chain, referee)
+        absent = tuple(getattr(chain, "absent", ()))
+        result = _score_completed_chain(chain, reference)
+    else:
+        absent = tuple(inputs.absent)
     return ProductionShotScore(
         shot=int(shot),
         available_slices=inputs.slice_count,
@@ -409,6 +259,7 @@ def score_production_shot(
         skipped_slices=skipped,
         magnetics_budget=MagneticsBudgetClass.SOURCE_CUTOVER,
         min_cells=int(components.moment_solver.config.min_cells),
+        absent=absent,
     )
 
 
@@ -579,25 +430,25 @@ def _bank_report(report: Any, path: Path) -> None:
     write_atomic(path, _json_value(asdict(report)), indent=2, newline=True)
 
 
-def bank_production_partition(
+def bank_shot_partition(
     shot: int,
     *,
+    inputs: EntrySolveInputs,
+    components: Any,
+    reference: ReferenceGeometry,
     slice_start: int,
     slice_stop: int,
     artifact_path: Path | str,
-    artifact_cache: Path | str,
-    artifact_digest: str,
-    store: Path | str = SHOT_STORE,
     radial_points: int = 33,
     vertical_points: int = 49,
 ) -> SlicePartitionReport:
     """Score and durably bank every row in one source-slice interval."""
 
-    outcome = score_production_shot(
+    outcome = score_shot(
         int(shot),
-        artifact_cache=artifact_cache,
-        artifact_digest=artifact_digest,
-        store=store,
+        inputs=inputs,
+        components=components,
+        reference=reference,
         radial_points=radial_points,
         vertical_points=vertical_points,
         slice_start=slice_start,
@@ -820,7 +671,7 @@ def aggregate_frozen_shot_reports(
     shot_report_paths: tuple[Path | str, ...],
     *,
     artifact_path: Path | str,
-    shots: tuple[int, ...] = FROZEN_SHOTS,
+    shots: tuple[int, ...],
     radial_points: int = 33,
     vertical_points: int = 49,
     min_cells: int = 5,
@@ -1055,35 +906,18 @@ def _write_figures(
 
 
 def bank_frozen_scorecard(
-    scorer: Callable[[int], RefereedParityResult | ProductionShotScore] | None = None,
+    scorer: Callable[[int], RefereedParityResult | ProductionShotScore],
     *,
-    shots: tuple[int, ...] = FROZEN_SHOTS,
+    shots: tuple[int, ...],
     artifact_path: Path | str = DEFAULT_ARTIFACT,
     figure_dir: Path | str = DEFAULT_FIGURE_DIR,
-    artifact_cache: Path | str | None = None,
-    artifact_digest: str | None = None,
-    store: Path | str = SHOT_STORE,
-    radial_points: int = 33,
-    vertical_points: int = 49,
     max_shots: int | None = None,
 ) -> FrozenGateReport:
-    """Score every requested shot, bank coverage, and name every failed run."""
+    """Score every requested shot, bank coverage, and name every failed run.
 
-    if scorer is None:
-        if artifact_cache is None or artifact_digest is None:
-            raise ValueError(
-                "production scoring requires artifact_cache and artifact_digest"
-            )
-
-        def scorer(shot: int) -> RefereedParityResult:
-            return score_production_shot(
-                shot,
-                artifact_cache=artifact_cache,
-                artifact_digest=artifact_digest,
-                store=store,
-                radial_points=radial_points,
-                vertical_points=vertical_points,
-            )
+    ``scorer`` supplies each shot's completed result; the gate holds no reader
+    of its own, so a caller scores from whatever entry and components it owns.
+    """
 
     if max_shots is not None and max_shots < 0:
         raise ValueError("max_shots must be non-negative")
@@ -1211,24 +1045,23 @@ def print_frozen_gate_report(report: FrozenGateReport) -> None:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--artifact-cache", type=Path)
-    parser.add_argument("--artifact-digest")
-    parser.add_argument("--store", type=Path, default=SHOT_STORE)
     parser.add_argument("--artifact-path", type=Path, default=DEFAULT_ARTIFACT)
     parser.add_argument("--figure-dir", type=Path, default=DEFAULT_FIGURE_DIR)
     parser.add_argument("--radial-points", type=int, default=33)
     parser.add_argument("--vertical-points", type=int, default=49)
-    parser.add_argument("--max-shots", type=int)
     parser.add_argument("--shot", type=int)
-    parser.add_argument("--slice-start", type=int)
-    parser.add_argument("--slice-stop", type=int)
     parser.add_argument("--aggregate-partitions", nargs="+", type=Path)
     parser.add_argument("--aggregate-shot-reports", nargs="+", type=Path)
     return parser
 
 
 def main() -> None:
-    """Run and bank the production frozen-cohort scorecard."""
+    """Aggregate banked partitions or shot reports into one cohort scorecard.
+
+    Scoring a shot needs the caller's entry and reconstruction components, so
+    it is a library call rather than a command line: this entry point only
+    merges artifacts a caller has already banked.
+    """
 
     args = _parser().parse_args()
     if args.aggregate_shot_reports:
@@ -1241,57 +1074,20 @@ def main() -> None:
         print_frozen_gate_report(report)
         return
     if args.aggregate_partitions:
+        if args.shot is None:
+            raise ValueError("partition aggregation requires --shot")
         report = aggregate_scorecard_partitions(
             tuple(args.aggregate_partitions),
             artifact_path=args.artifact_path,
-            shot=21978 if args.shot is None else args.shot,
+            shot=args.shot,
             radial_points=args.radial_points,
             vertical_points=args.vertical_points,
         )
         print_frozen_gate_report(report)
         return
-    partition_requested = args.slice_start is not None or args.slice_stop is not None
-    if partition_requested:
-        if args.slice_start is None or args.slice_stop is None or args.shot is None:
-            raise ValueError(
-                "partition scoring requires --shot, --slice-start and --slice-stop"
-            )
-        if args.artifact_cache is None or args.artifact_digest is None:
-            raise ValueError(
-                "partition scoring requires --artifact-cache and --artifact-digest"
-            )
-        partition = bank_production_partition(
-            args.shot,
-            slice_start=args.slice_start,
-            slice_stop=args.slice_stop,
-            artifact_path=args.artifact_path,
-            artifact_cache=args.artifact_cache,
-            artifact_digest=args.artifact_digest,
-            store=args.store,
-            radial_points=args.radial_points,
-            vertical_points=args.vertical_points,
-        )
-        print(
-            f"shot {partition.shot} [{partition.slice_start}, "
-            f"{partition.slice_stop}): scored={len(partition.scored_slices)} "
-            f"skipped={len(partition.skipped_slices)} "
-            "skip_causes="
-            f"{dict(Counter(row.cause for row in partition.skipped_slices))}"
-        )
-        return
-    if args.artifact_cache is None or args.artifact_digest is None:
-        raise ValueError("production scoring requires artifact cache and digest")
-    report = bank_frozen_scorecard(
-        artifact_path=args.artifact_path,
-        figure_dir=args.figure_dir,
-        artifact_cache=args.artifact_cache,
-        artifact_digest=args.artifact_digest,
-        store=args.store,
-        radial_points=args.radial_points,
-        vertical_points=args.vertical_points,
-        max_shots=args.max_shots,
+    raise ValueError(
+        "name --aggregate-partitions or --aggregate-shot-reports to bank a report"
     )
-    print_frozen_gate_report(report)
 
 
 __all__ = [
@@ -1306,11 +1102,11 @@ __all__ = [
     "SkippedSlice",
     "aggregate_frozen_shot_reports",
     "aggregate_scorecard_partitions",
-    "bank_production_partition",
     "bank_frozen_scorecard",
+    "bank_shot_partition",
     "main",
     "print_frozen_gate_report",
-    "score_production_shot",
+    "score_shot",
 ]
 
 

@@ -288,11 +288,11 @@ def _score_partition_worker(
     start_event: Any,
     result_queue: Any,
 ) -> None:
-    from nova.imas.mast_parity_gate import bank_production_partition
+    from nova.imas.parity_gate import bank_shot_partition
 
     try:
         start_event.wait(30)
-        report = bank_production_partition(
+        report = bank_shot_partition(
             SHOT,
             slice_start=slice_start,
             slice_stop=slice_start + 1,

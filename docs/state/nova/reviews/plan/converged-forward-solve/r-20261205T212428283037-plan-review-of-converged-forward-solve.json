@@ -1,0 +1,73 @@
+{
+  "absent_items": [],
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/converged-forward-solve.html:113",
+      "id": "done_when-1",
+      "reason": "the node would delete rather than re-point a test covering the retained null census and domain labels, losing coverage the plan intends to preserve and leaving the carve-out's rule half-applied.",
+      "text": "clause (2) puts `tests/test_hex_flood_sn_secondary.py` on the delete list, which makes it appear to be a wrapper-only binding; at HEAD the test calls `topology.read_with_connectivity` once in its `read` helper and then asserts retained behaviour: eager and compiled `masks.label` agree, the admitted null candidates include the analytic primary and secondary saddles, and `PlasmaDomain.PRIVATE_FLUX` labels appear in both analytic null shadows and in none of the core. Deleting it drops exactly the null-census and domain-labelling check the clause's own carve-out says must be re-pointed (it names the same category for the null census of `tests/test_hex_flood_coil_nulls.py`), so the sentence contradicts itself and a worker following the delete list would remove a check of behaviour the plan keeps.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/nova/docs/plans/converged-forward-solve.html:113",
+      "id": "anchors_resolve-1",
+      "reason": "a worker can resolve the unique module from the name `coupled_window` and the clause-1 deliverable is unchanged, so the plan's decisions do not move; the path only wants the `nova/` prefix for a reader to open it.",
+      "text": "the migration list names `transport/coupled_window.py` beside names that resolve from `nova/equilibrium` (`constraint.py`, `display_flux.py`, `flux_iteration.py`, `shape_inverse.py`), but no such file exists at that path; the only module is `nova/transport/coupled_window.py` (`nova/transport/coupled_window.py:1636` calls `sampled_profile.operator.read`).",
+      "type": "anchors_resolve",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "886d22a2f1fb012fe9ccbb2f1244c597b842c42b",
+  "plan_fingerprint": "085111834c154b5a669a74b1abd7d05ff85cfd1e940956e48572e55579eda301",
+  "plan_slug": "converged-forward-solve",
+  "plan_version": 662,
+  "project": "nova",
+  "response_events": [
+    {
+      "action": "noted",
+      "by": "plan-review-reflex",
+      "finding": "anchors_resolve-1",
+      "reason": "a worker can resolve the unique module from the name `coupled_window` and the clause-1 deliverable is unchanged, so the plan's decisions do not move; the path only wants the `nova/` prefix for a reader to open it.",
+      "when": "2026-12-05T21:42:50.033447+00:00"
+    }
+  ],
+  "responses": {
+    "anchors_resolve-1": {
+      "action": "noted",
+      "by": "plan-review-reflex",
+      "reason": "a worker can resolve the unique module from the name `coupled_window` and the clause-1 deliverable is unchanged, so the plan's decisions do not move; the path only wants the `nova/` prefix for a reader to open it.",
+      "when": "2026-12-05T21:42:50.033447+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/nova/plan-converged-forward-solve.v662.json",
+  "review_run_id": "r-20261205T212428283037-plan-review-of-converged-forward-solve",
+  "reviewed_blob_sha": "0c58d4c28307fc99cceacac37cb45c04b8536a41",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 `transport/coupled_window.py` does not resolve as written; the file is `nova/transport/coupled_window.py`, and its sibling names in the same list are relative to `nova/equilibrium`.",
+    "done_when": "a finding \u2014 clause (2)'s deletion list names `tests/test_hex_flood_sn_secondary.py`, whose assertions exercise the null census and domain labelling the plan keeps, contradicting the clause's own re-point carve-out.",
+    "evidence_paths": "pass \u2014 the re-baselined old and new values and the paired base/head suite arms are recorded in the node's evidence; no session scratchpad or node-local path is named.",
+    "naming": "pass \u2014 the section carries no plan labels, stage names or ticket numbers, and the added prose states the mechanism (structural assertions kept, pinned values re-baselined) rather than a tracker reference.",
+    "reasoning": "pass \u2014 the fixed-design read is reached by the mechanisms named (`ForwardFluxOperator.read` delegates to `_fixed_design_read` \u2192 `read_qualification`; `forward.py` calls `read_qualification` directly), the endpoint is obtainable (`TopologyRead` carries `axis`, `x_points`, `x_point_valid`, `qualified` and `domain_labels`), and the new text fixes results rather than an implementation sequence.",
+    "single_goal": "pass \u2014 one deliverable: the package callers read through `topology.read`/`current.book` and the thin wrappers are retired.",
+    "wiring": "pass \u2014 s10 declares `converged-forward-solve#s8` and the section's two owners (\u00a76 for deletion, \u00a710 for the labeller migration) match the resolved followup, with \u00a76 stated to wait on this section."
+  },
+  "section_digests": {
+    "_document": "41fea3cb3b1f52beb18e34eb6d9cb7fe5c2451428b2fc0a8e1f5a9ed1122246f",
+    "s0": "66bed59341ceddd2b2d61465f1233d35c4d59c22234d867f09b1e4a337b0b482",
+    "s1": "e3926ed31983268b83ff4f7fe6feb947700172eb86a0d601549966b9cd8f4e20",
+    "s10": "c9d77941aa77fbf036b0c4855ff7c099e4a2ac0d789aa3546d40acb4ff09e334",
+    "s11": "bcdf145b6f6167ee1fb0e6980f26af35d362556ca2c1578786bb542664d8bdbc",
+    "s2": "c9f5762cc802fb29d61de64d4b8a76c79a8c6ef89b6510286a607ad1008d573f",
+    "s3": "6ad65249a7f73416619be7f0562f8d08612c44f1b5615a521308d0b2a37938bd",
+    "s4": "f48dcef6449234059e50c5560ea5f8e3349b9ddb03e3e9f489413caf3c0fb97e",
+    "s5": "03f67d0cbbf577f055dd8a4969136a259d217bb4008e6951ed10b204b62c78a2",
+    "s6": "c0e0dc721ca46607371939e7c8c151fc6052ee40e43cae0e622e6cb73505b671",
+    "s7": "76684b5b2d88bb624df3953585fa4fe2cc6c1d02db0f2dbecde88fa24b251272",
+    "s8": "79eeed3fc13f4ae72bcd182f870d58269fe9d4ab0e5a1d690ad54050290ac60b",
+    "s9": "7ceb91cdc7ed92f26b4475dce674690ebff69fc9ca795477fb3da486f45ae5d9"
+  },
+  "status": "ready",
+  "timestamp": "2026-12-05T21:42:43.820142+00:00"
+}

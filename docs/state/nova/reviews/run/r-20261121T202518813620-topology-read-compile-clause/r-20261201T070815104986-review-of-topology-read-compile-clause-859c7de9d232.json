@@ -12,6 +12,13 @@
     "nova/equilibrium/topology.py:3436 read -> _read_at_nulls"
   ],
   "completed_at": "2026-12-04T17:46:59.355Z",
+  "dimension_dispositions": {
+    "goal_fidelity": {
+      "kind": "folded",
+      "node": "repair-of-topology-read-compile-clause-859c7de9d232",
+      "recorded_at": "2026-12-05T03:23:51.702105+00:00"
+    }
+  },
   "dispatched_at": "2026-12-04T17:30:37Z",
   "finding_dispositions": {
     "0": {

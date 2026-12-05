@@ -1,0 +1,65 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 6,
+  "call_sites": [
+    "nova/imas/mast_efit_referee.py:496",
+    "nova/imas/mast_parity_gate.py:30",
+    "nova/imas/mast_chain_factory.py:20",
+    "benchmarks/demonstration_threshold_score.py:15",
+    "benchmarks/real_slice_convergence.py:25",
+    "benchmarks/topology_disagreement.py:24"
+  ],
+  "completed_at": "2026-12-05T10:42:52.894Z",
+  "dispatched_at": "2026-12-05T10:36:48Z",
+  "findings": [
+    {
+      "file": "tests/test_parity_chain_entry.py",
+      "line": "430",
+      "severity": "non-blocking",
+      "text": "The node's done_when requires 'a perturbed turn count fails the comparison', but this test measures the opposite (a turn count does not reach the chain) and the fragment substitutes a written-current control; the substitution is a genuine failing comparison at :392, yet the literal clause is unmet and the plan's section-8 control appears to assume a turn-consuming reader rather than one that consumes amperes."
+    },
+    {
+      "file": "tests/test_parity_chain_entry.py",
+      "line": "387",
+      "severity": "non-blocking",
+      "text": "assert entry_result.absent == entry_inputs.absent compares a value against itself, because ParityChainResult.absent (nova/imas/parity_chain.py:237) returns self.inputs.absent, so it holds whatever the reader does; the real absent guard is the literal-set check in test_the_entry_payload_names_exactly_the_absent_quantities, and the same tautology recurs at :488 with set(inputs.absent) <= set(result.absent)."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "Checked the landed tree for runtime callers: nova/imas/mast_efit_referee.py:496 calls run_parity_chain with ids, nova/imas/mast_parity_gate.py:30 imports the renamed module's public and private helpers, and benchmarks import it; all renamed names resolve.",
+    "diff": "Read commit by commit against 8c638f58; 370ebf704 renames and rewires to entry_solve_inputs and splits score_parity_chain, 648658c68 deletes the old file, and a2f403a11/eafbe0c59/87cbeaf5b add the evidence fragment and quote the gate logs; no unrelated code.",
+    "done_when": "done_when names outputs-equal-1e-12, the exact absent list, stripped-entry completion, a perturbed turn count failing the comparison, and a gate pair adding no failure; the gate asserts the first three plus gate-no-failure, but tests/test_parity_chain_entry.py:430 measures that a turn count does NOT reach the chain and substitutes a written-current control at :392.",
+    "goal": "The goal is that nova/imas/parity_chain.py (was mast_parity_chain.py) becomes machine-neutral and reads its solve inputs only through nova's generic readers with no member-bound import; the landed module's import block at nova/imas/parity_chain.py:27-35 satisfies it and its importers and tests are updated.",
+    "manifest": "Read; it records status complete, five commits through 87cbeaf5b, the gate_pair.sh command with baseline/after suite JSON (both exit 1, same eight ids), and control-test/stripped-entry logs.",
+    "write_paths": "The declared write paths are nova/imas, tests, docs/research/imas-seam-census.html, docs/evidence/fragments/one-ids-seam/one-ids-seam-s8-parity-chain.html and the figures dir; the diff stays in nova/imas, tests and docs except three benchmarks/*.py import-only updates the goal implies."
+  },
+  "justifications": {
+    "durability": "tests/test_parity_chain_entry.py:423 asserts a written-current perturbation moves the outputs beyond tolerance, which fails if the reader stops propagating the entry payload; the absent-equality at :387 is tautological.",
+    "evidence": "The gate pair logs/gate-base.log and logs/gate-head.log carry the same eight non-passing ids and head adds six passing tests, but the done_when's turn-count control is replaced at tests/test_parity_chain_entry.py:430 by a measured non-reach.",
+    "fit": "parity_chain.py:1-2 and the split run_parity_chain/score_parity_chain at :638 and :674 follow the surrounding dataclass-and-Protocol idiom, and the new source carries no banned plan or machine label.",
+    "goal_fidelity": "nova/imas/parity_chain.py:30-35 imports only entry_solve_inputs, edge_consistency and parity_tolerances, so the module reads its payload through the generic entry reader and names no machine.",
+    "reuse": "read_parity_chain_inputs at nova/imas/parity_chain.py:624 wraps nova.imas.entry_solve_inputs.read_corrected_solve_inputs_from_entry, the repository's owner for reading corrected slices from a served entry, rather than forking it.",
+    "scope_discipline": "The diff's three benchmarks/*.py files sit outside the declared write paths but are the import-only updates the goal's 'update its importers' requires; all other changed paths are inside nova/imas, tests and the declared docs."
+  },
+  "project": "nova",
+  "review_run_id": "r-20261205T103555922861-review-of-one-ids-seam-s8-parity-chain-87cbeaf5b4a0",
+  "reviewed_base_sha": "8c638f58aba5f7af9598e61a66f00346dcf5639d",
+  "reviewed_head_sha": "87cbeaf5b4a00a5d330f022ba911325c418fae99",
+  "reviewed_run_id": "r-20261203T023900545388-one-ids-seam-s8-parity-chain",
+  "scores": {
+    "durability": 17,
+    "evidence": 15,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T10:43:13.724841+00:00",
+  "total": 107
+}

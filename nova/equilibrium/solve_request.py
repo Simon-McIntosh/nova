@@ -14,6 +14,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from nova import __version__ as NOVA_VERSION
+from nova.equilibrium.solve import SolvePolicy
 
 if TYPE_CHECKING:
     import jax
@@ -456,6 +457,7 @@ class ForwardSolvePolicy:
     cached_machine: bool = True
     compilation_cache: bool = True
     topology: TopologyPolicy = field(default_factory=TopologyPolicy)
+    solve: SolvePolicy = field(default_factory=SolvePolicy)
 
     def __post_init__(self) -> None:
         """Reject policies that cannot name a bounded numerical solve."""
@@ -464,6 +466,11 @@ class ForwardSolvePolicy:
             object.__setattr__(self, "topology", TopologyPolicy(**dict(self.topology)))
         elif not isinstance(self.topology, TopologyPolicy):
             raise TypeError("topology must be a TopologyPolicy")
+
+        if isinstance(self.solve, Mapping):
+            object.__setattr__(self, "solve", SolvePolicy(**dict(self.solve)))
+        elif not isinstance(self.solve, SolvePolicy):
+            raise TypeError("solve must be a SolvePolicy")
 
         if self.route not in {
             "host",
@@ -557,6 +564,10 @@ class ForwardSolvePolicy:
         if not isinstance(topology, Mapping):
             raise TypeError("topology policy must be a mapping")
         restored["topology"] = TopologyPolicy(**dict(topology))
+        solver = restored["solve"]
+        if not isinstance(solver, Mapping):
+            raise TypeError("solve policy must be a mapping")
+        restored["solve"] = SolvePolicy(**dict(solver))
         return cls(**restored)
 
 

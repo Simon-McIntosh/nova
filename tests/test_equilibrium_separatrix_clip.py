@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
+import jax
 import numpy as np
 import pytest
 from scipy import integrate
@@ -460,6 +464,90 @@ def test_curved_clip_follows_the_quadratic_level_set_in_a_rectangular_cell():
     np.testing.assert_allclose(
         support.area[0], expected_area, rtol=5.0e-7, atol=1.0e-12
     )
+
+
+def test_convex_quadratic_clip_stays_continuous_across_four_crossings():
+    """A captured boundary vertex crossing cannot invent a saddle or lose area."""
+    from nova.equilibrium.clip_quadrature import _quadratic_support
+
+    configure_dtypes()
+    assert jax.config.jax_enable_x64
+    data = json.loads(
+        (Path(__file__).parent / "data/quadratic_clip_transition.json").read_text()
+    )
+    operands = {
+        key: jnp.asarray(value["values"], dtype=value["dtype"])
+        for key, value in data.items()
+    }
+    polygon = np.asarray(operands["vertices"])[0, : int(operands["count"][0])]
+    origin, scale = operands["origin"], operands["scale"]
+    coefficient = operands["coefficient"]
+    # This vertex lies between two outward-going runs of the curved polygon.
+    vertex = operands["vertices"][:, 62:63]
+    contact = -separatrix_clip._traced_quadratic_value(
+        vertex, coefficient.at[:, 0].set(0.0), origin, scale
+    )[0, 0]
+
+    def measure(constant):
+        values = coefficient.at[:, 0].set(constant)
+        support = _quadratic_support(**(operands | {"coefficient": values}))
+        signed = separatrix_clip._traced_quadratic_value(
+            operands["vertices"], values, origin, scale
+        )[0]
+        slot = jnp.arange(signed.size)
+        following = jnp.where(slot + 1 < operands["count"][0], slot + 1, 0)
+        crossing_count = jnp.sum(
+            (slot < operands["count"][0]) & ((signed > 0) != (signed[following] > 0))
+        )
+        moments = jnp.concatenate(
+            (
+                support.area,
+                support.first_area_moment.ravel(),
+                support.second_area_moment.ravel(),
+            )
+        )
+        return moments, crossing_count, support.saddle[0]
+
+    measure_many = jax.jit(jax.vmap(measure))
+    delta = 128 * np.spacing(float(contact))
+    close, crossings, saddle = jax.block_until_ready(
+        measure_many(contact + jnp.asarray([-delta, delta]))
+    )
+    np.testing.assert_array_equal(crossings, [2, 4])
+    # Moment scales bound the roundoff of the centred polygon reduction.
+    radius = np.max(np.abs(polygon - np.asarray(operands["centres"])[0]), axis=0)
+    local_polygon = polygon - polygon[0]
+    following = np.roll(local_polygon, -1, axis=0)
+    full_area = (
+        abs(
+            np.sum(
+                local_polygon[:, 0] * following[:, 1]
+                - local_polygon[:, 1] * following[:, 0]
+            )
+        )
+        / 2
+    )
+    scales = full_area * np.r_[1.0, radius, np.outer(radius, radius).ravel()]
+    roundoff = 1024 * np.finfo(np.float64).eps * scales
+    assert np.all(np.abs(np.asarray(close[1] - close[0])) <= roundoff), (
+        np.asarray(close),
+        roundoff,
+        np.asarray(saddle),
+    )
+    np.testing.assert_array_equal(saddle, False)
+
+    constants = contact + jnp.linspace(-2e-10, 2e-10, 17)
+    walk, _, _ = jax.block_until_ready(measure_many(constants))
+    local = (polygon - np.asarray(origin)[0]) / np.asarray(scale)[0]
+    c = np.asarray(coefficient)[0]
+    radial_gradient = (c[1] + 2 * c[3] * local[:, 0] + c[4] * local[:, 1]) / float(
+        scale[0, 0]
+    )
+    assert np.all(radial_gradient < 0)
+    perimeter = np.sum(np.linalg.norm(np.roll(polygon, -1, axis=0) - polygon, axis=1))
+    area_bound = perimeter / np.min(np.abs(radial_gradient)) * np.diff(constants)
+    moment_bound = np.asarray(area_bound)[:, None] * (scales / full_area) + roundoff
+    assert np.all(np.abs(np.diff(np.asarray(walk), axis=0)) <= moment_bound)
 
 
 def test_spline_clip_brackets_both_edges_adjacent_to_an_outside_corner():

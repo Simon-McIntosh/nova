@@ -680,6 +680,101 @@ def _traced_quadratic_arc(start, end, coefficient, centre, scale):
     return chord + root[..., None] * normal[:, None, :]
 
 
+def _convex_quadratic_polygon(
+    vertices, count, coefficient, origin, scale, participating, capacity
+):
+    """Intersect a regular convex conic with its convex polygon.
+
+    Four sign-changing edges do not imply a saddle. A conic can also cross
+    an edge twice without changing its endpoint signs. Keep both algebraic
+    roots and sample one common arc between the outermost roots, so a vertex
+    contact inserts zero-length boundary pieces without resampling the arc.
+    """
+    from nova.equilibrium.topology import _quadratic_parameters
+
+    cells, width, _ = vertices.shape
+    slot = jnp.arange(width)
+    live = slot[None, :] < count[:, None]
+    following = jnp.where(slot[None, :] + 1 < count[:, None], slot[None, :] + 1, 0)
+    end = jnp.take_along_axis(vertices, following[..., None], axis=1)
+    local = (vertices - origin[:, None, :]) / scale[:, None, :]
+    edge = (end - vertices) / scale[:, None, :]
+    x, y = local[..., 0], local[..., 1]
+    dx, dy = edge[..., 0], edge[..., 1]
+    c = coefficient
+    gx = c[:, 1, None] + 2 * c[:, 3, None] * x + c[:, 4, None] * y
+    gy = c[:, 2, None] + c[:, 4, None] * x + 2 * c[:, 5, None] * y
+    monotone_x = jnp.all(jnp.where(live, gx > 0, True), axis=1) | jnp.all(
+        jnp.where(live, gx < 0, True), axis=1
+    )
+    monotone_y = jnp.all(jnp.where(live, gy > 0, True), axis=1) | jnp.all(
+        jnp.where(live, gy < 0, True), axis=1
+    )
+    physical_edge = end - vertices
+    next_edge = jnp.take_along_axis(physical_edge, following[..., None], axis=1)
+    turn = _cross_2d(physical_edge, next_edge)
+    tolerance = 64 * jnp.finfo(vertices.dtype).eps * jnp.max(scale, axis=1) ** 2
+    convex = jnp.all(jnp.where(live, turn >= -tolerance[:, None], True), axis=1)
+    concave = (c[:, 3] <= 0) & (c[:, 5] <= 0) & (c[:, 3] + c[:, 5] < 0)
+    concave &= 4 * c[:, 3] * c[:, 5] - c[:, 4] ** 2 >= 0
+    regular = convex & concave & (monotone_x | monotone_y)
+
+    first = _traced_quadratic_value(vertices, c, origin, scale)
+    quadratic = (
+        c[:, 3, None] * dx * dx + c[:, 4, None] * dx * dy + c[:, 5, None] * dy * dy
+    )
+    linear = gx * dx + gy * dy
+    roots = _quadratic_parameters(quadratic, linear, first)
+    valid_root = (
+        live[..., None] & participating[:, None, None] & (roots >= 0) & (roots <= 1)
+    )
+    points = (
+        vertices[:, :, None, :]
+        + jnp.where(valid_root, roots, 0)[..., None] * physical_edge[:, :, None, :]
+    )
+    points = points.reshape(cells, 2 * width, 2)
+    valid_root = valid_root.reshape(cells, 2 * width)
+    projection = jnp.where(monotone_x[:, None], points[..., 1], points[..., 0])
+    first_index = jnp.argmin(jnp.where(valid_root, projection, jnp.inf), axis=1)
+    last_index = jnp.argmax(jnp.where(valid_root, projection, -jnp.inf), axis=1)
+    row = jnp.arange(cells)
+    arc = _traced_quadratic_arc(
+        points[row, first_index], points[row, last_index], c, origin, scale
+    )[:, 1:-1]
+
+    def inside_edge(index, inside):
+        distance = _cross_2d(
+            physical_edge[:, index, None, :], arc - vertices[:, index, None, :]
+        )
+        return inside & ((distance >= -tolerance[:, None]) | ~live[:, index, None])
+
+    arc_inside = jax.lax.fori_loop(
+        0,
+        width,
+        inside_edge,
+        jnp.broadcast_to(jnp.any(valid_root, axis=1)[:, None], arc.shape[:2]),
+    )
+    candidates = jnp.concatenate((vertices, points, arc), axis=1)
+    valid = jnp.concatenate(
+        (live & participating[:, None] & (first > 0), valid_root, arc_inside), axis=1
+    )
+    total = jnp.sum(valid, axis=1, dtype=jnp.int32)
+    relative = candidates - origin[:, None, :]
+    middle = (
+        jnp.sum(jnp.where(valid[..., None], relative, 0), axis=1)
+        / jnp.maximum(total, 1)[:, None]
+    )
+    angle = jnp.arctan2(
+        relative[..., 1] - middle[:, None, 1], relative[..., 0] - middle[:, None, 0]
+    )
+    order = jnp.argsort(jnp.where(valid, angle, jnp.inf), axis=1)[:, :capacity]
+    polygon = jnp.take_along_axis(candidates, order[..., None], axis=1)
+    polygon = jnp.where(
+        jnp.arange(capacity)[None, :, None] < total[:, None, None], polygon, 0
+    )
+    return polygon, total, regular, jnp.any(valid_root, axis=1), total > capacity
+
+
 def _traced_level_arc(start, end, evaluator, inside_vertex):
     """Trace the nearest level-set arc on the retained polygon's side."""
     parameter = jnp.linspace(
@@ -1048,6 +1143,28 @@ def _clip_cell(
     saddle = (crossing_count == 4) & jnp.asarray(
         curve_evaluator is None or supplied_saddle
     )
+    regular_quadratic = jnp.zeros(cell_count, dtype=bool)
+    if (
+        curve_coefficient is not None
+        and curve_evaluator is None
+        and not supplied_saddle
+    ):
+        (
+            canonical,
+            canonical_count,
+            regular_quadratic,
+            canonical_boundary,
+            canonical_overflow,
+        ) = _convex_quadratic_polygon(
+            cell_start_point,
+            count,
+            coefficient,
+            curve_origin,
+            curve_extent,
+            participating,
+            chord_capacity + _CURVED_BOUNDARY_SEGMENTS - 1,
+        )
+        saddle &= ~regular_quadratic
     first_line = crossing[:, 2] - crossing[:, 0]
     second_line = crossing[:, 3] - crossing[:, 1]
     denominator = _cross_2d(first_line, second_line)
@@ -1263,6 +1380,11 @@ def _clip_cell(
         vertex_count = jnp.where(use_arc, expanded_count, vertex_count)
         support_capacity = chord_capacity + _CURVED_BOUNDARY_SEGMENTS - 1
         compact_slot = jnp.arange(support_capacity)
+        if not supplied_saddle:
+            support = jnp.where(regular_quadratic[:, None, None], canonical, support)
+            vertex_count = jnp.where(regular_quadratic, canonical_count, vertex_count)
+            support_saddle = support_saddle & ~regular_quadratic[:, None]
+            overflow |= regular_quadratic & canonical_overflow
 
     branch_number = jnp.cumsum(support_saddle, axis=1) - 1
 
@@ -1329,6 +1451,12 @@ def _clip_cell(
         (crossing_count >= 2) & (crossing_count % 2 == 0),
         (crossing_count == 2) | saddle,
     )
+    if (
+        curve_coefficient is not None
+        and curve_evaluator is None
+        and not supplied_saddle
+    ):
+        boundary = jnp.where(regular_quadratic, included & canonical_boundary, boundary)
     crossing_slot = jnp.arange(width)
     crossing_valid = crossing_slot[None, :] < crossing_count[:, None]
     next_slot = jnp.where(

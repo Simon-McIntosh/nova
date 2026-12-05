@@ -177,9 +177,9 @@ def test_doubling_the_turns_halves_the_fitted_group_gain():
     )
     doubled = coil_gap.group_gain(measured, doubled_field, rest)
     np.testing.assert_allclose(unchanged["gain"], 0.35, rtol=1e-9)
+    assert not math.isclose(doubled["gain"], unchanged["gain"], rel_tol=1e-6)
     np.testing.assert_allclose(doubled["gain"], 0.175, rtol=1e-9)
     np.testing.assert_allclose(doubled["gain"] / unchanged["gain"], 0.5, rtol=1e-9)
-    assert not math.isclose(unchanged["gain"], 0.175, rel_tol=1e-6)
 
 
 def test_wall_fit_recovers_a_planted_gain_and_wall_current():

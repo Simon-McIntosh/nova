@@ -212,6 +212,68 @@ def lanczos_smallest(matrix, steps=400, tolerance=1e-11, seed=20261205):
     )
 
 
+def shifted_smallest(matrix, sigma, scale, tolerance=1e-11, iterations=25,
+                     seed=20261207):
+    """Eigenvalue nearest ``sigma`` by inverse iteration on a shifted LU factor.
+
+    Applying the shifted inverse concentrates the vector on the eigenvalue
+    closest to the shift, so a shift placed at a Lanczos estimate of the bottom
+    of the spectrum isolates the smallest eigenvalue even where the next one
+    sits within a percent of it. The shift makes the system indefinite, so the
+    factor is the general LU route rather than the Cholesky route being
+    measured. A vanishing pivot raises, and the caller keeps the unrefined
+    estimate.
+    """
+    dimension = int(matrix.shape[0])
+    diagonal = jnp.arange(dimension)
+    shifted = matrix.at[diagonal, diagonal].add(-sigma)
+    factor = jla.lu_factor(shifted)
+    jax.block_until_ready(factor[0])
+    rng = np.random.default_rng(seed)
+    vector = jnp.asarray(rng.standard_normal(dimension))
+    vector = vector / jnp.linalg.norm(vector)
+    value = None
+    residual = None
+    converged = False
+    used = 0
+    for iteration in range(iterations):
+        solved = jla.lu_solve(factor, vector)
+        vector = solved / jnp.linalg.norm(solved)
+        acted = matrix @ vector
+        value = float(jnp.dot(vector, acted))
+        residual = float(jnp.linalg.norm(acted - value * vector))
+        used = iteration + 1
+        if iteration % 5 == 0 or residual <= tolerance * scale:
+            print(
+                "SHIFTED iteration "
+                + str(used)
+                + " eigenvalue "
+                + format(value, ".12e")
+                + " residual "
+                + format(residual, ".3e")
+                + " relative "
+                + format(residual / scale, ".3e"),
+                flush=True,
+            )
+        if residual <= tolerance * scale:
+            converged = True
+            break
+    del factor, shifted
+    return dict(
+        method="shifted inverse iteration on a Lanczos estimate, general LU factor",
+        shift=sigma,
+        eigenvalue=value,
+        residual=residual,
+        relative_residual=residual / scale,
+        scale=scale,
+        roundoff_floor=scale * float(np.finfo(np.float64).eps),
+        steps=used,
+        step_budget=iterations,
+        converged=converged,
+        dimension=dimension,
+    )
+
+
 def matrix_scale(matrix, iterations=20, seed=20261206):
     """Estimate the largest eigenvalue magnitude of a symmetric matrix.
 
@@ -231,109 +293,25 @@ def matrix_scale(matrix, iterations=20, seed=20261206):
     return norm
 
 
-def inverse_smallest(matrix, scale, tolerance=1e-11, iterations=40, seed=20261205):
-    """Smallest algebraic eigenvalue by inverse iteration on the guard's factor.
-
-    The in-place Cholesky route factors exactly this matrix, so the factor is
-    built once here and reused for the whole iteration. Applying the inverse
-    concentrates the vector on the smallest-magnitude eigenvalue, and each
-    Rayleigh quotient carries a residual measured against the matrix itself.
-    A non-positive-definite matrix raises the factorisation error, which is the
-    guard's own refusal and is recorded rather than hidden.
-    """
-    dimension = int(matrix.shape[0])
-    triangle = jla.cholesky(matrix, lower=True)
-    jax.block_until_ready(triangle)
-    rng = np.random.default_rng(seed)
-    vector = jnp.asarray(rng.standard_normal(dimension))
-    vector = vector / jnp.linalg.norm(vector)
-    value = None
-    residual = None
-    converged = False
-    used = 0
-    for iteration in range(iterations):
-        solved = jla.cho_solve((triangle, True), vector)
-        vector = solved / jnp.linalg.norm(solved)
-        acted = matrix @ vector
-        value = float(jnp.dot(vector, acted))
-        residual = float(jnp.linalg.norm(acted - value * vector))
-        used = iteration + 1
-        if iteration % 5 == 0 or residual <= tolerance * scale:
-            print(
-                "INVERSE iteration "
-                + str(used)
-                + " eigenvalue "
-                + format(value, ".12e")
-                + " residual "
-                + format(residual, ".3e")
-                + " relative "
-                + format(residual / scale, ".3e"),
-                flush=True,
-            )
-        if residual <= tolerance * scale:
-            converged = True
-            break
-    refinements = 0
-    diagonal = jnp.arange(dimension)
-    shifted = matrix - value * jnp.identity(dimension, dtype=matrix.dtype)
-    while residual > tolerance * scale and refinements < 8:
-        shifted = shifted.at[diagonal, diagonal].set(
-            matrix.diagonal() - value
-        )
-        factor = jla.lu_factor(shifted)
-        solved = jla.lu_solve(factor, vector)
-        vector = solved / jnp.linalg.norm(solved)
-        acted = matrix @ vector
-        value = float(jnp.dot(vector, acted))
-        residual = float(jnp.linalg.norm(acted - value * vector))
-        refinements += 1
-        print(
-            "RAYLEIGH refinement "
-            + str(refinements)
-            + " eigenvalue "
-            + format(value, ".12e")
-            + " residual "
-            + format(residual, ".3e")
-            + " relative "
-            + format(residual / scale, ".3e"),
-            flush=True,
-        )
-        del factor, solved
-    if residual <= tolerance * scale:
-        converged = True
-    return dict(
-        method=(
-            "inverse iteration on the Cholesky factor, refined by Rayleigh"
-            " quotient iteration"
-        ),
-        eigenvalue=value,
-        residual=residual,
-        relative_residual=residual / scale,
-        scale=scale,
-        roundoff_floor=scale * float(np.finfo(np.float64).eps),
-        steps=used,
-        step_budget=iterations,
-        refinements=refinements,
-        refinement_budget=8,
-        converged=converged,
-        dimension=dimension,
-    )
-
-
 def spectrum(matrix, steps=400, cross_check=True):
     """Smallest eigenvalue of the symmetric Newton matrix and its residual."""
     scale = matrix_scale(matrix)
     record = dict(scale=scale, cross_check={})
+    record["lanczos"] = lanczos_smallest(matrix, steps=steps)
+    chosen = record["lanczos"]
     try:
-        record["inverse"] = inverse_smallest(matrix, scale)
-        chosen = record["inverse"]
+        record["shifted"] = shifted_smallest(
+            matrix, chosen["eigenvalue"], scale)
+        refined = record["shifted"]
+        # A Ritz value bounds the smallest eigenvalue from above, so a refined
+        # eigenvalue above that bound is a different eigenpair and is refused.
+        if refined["eigenvalue"] <= chosen["eigenvalue"] + 1e-9 * scale:
+            chosen = refined
     except Exception as error:
-        record["inverse_unavailable"] = dict(
+        record["shifted_unavailable"] = dict(
             unavailable=type(error).__name__,
             message=str(error).splitlines()[0][:400],
         )
-        record["lanczos"] = lanczos_smallest(matrix, steps=steps)
-        chosen = record["lanczos"]
     record["matrix"] = "symmetric Galerkin Newton matrix B = a I - R G W"
     record["smallest_eigenvalue"] = chosen["eigenvalue"]
     record["residual"] = chosen["residual"]

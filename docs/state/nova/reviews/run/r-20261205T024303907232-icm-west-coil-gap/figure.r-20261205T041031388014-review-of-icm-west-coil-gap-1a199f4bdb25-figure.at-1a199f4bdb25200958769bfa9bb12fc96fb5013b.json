@@ -1,0 +1,44 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T04:24:26.196Z",
+  "dispatched_at": "2026-12-05T04:12:03Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/plot_coil_gap.py",
+      "line": 105,
+      "severity": "non-blocking",
+      "summary": "The right panel sets a logarithmic y axis and then draws the gains as bars (line 97 bar() over yscale log, line 105). Matplotlib anchors every bar at the axis lower limit, measured at y=605 px which resolves to about 0.0214 from one decade = 190.2 px, so a bar's length encodes the ratio to that arbitrary floor rather than to any meaningful baseline. The blue plates bar (gain 0.194, top y=423, length 182 px) and the blue amp-turns bar (gain 10.63, top y=92, length 513 px) differ 54.8x in value but only 2.82x in bar length; the green as-built bar (0.082, length 110 px) and green extent 6/6 bar (0.231, length 196 px) differ 2.8x in value but 1.8x in length. A reader who compares bar heights, the standard read of a bar chart, gets the wrong magnitude ordering. The values remain readable from the bar tops against the labelled log ticks and from the accompanying table, so this is non-blocking, but a dot-and-error-bar mark on the log axis would encode each gain and its uncertainty honestly where bars cannot."
+    },
+    {
+      "file": "scripts/west_measurement_validation/plot_coil_gap.py",
+      "line": 84,
+      "severity": "non-blocking",
+      "summary": "The left panel plots the change from the as-built air-core model, so the as-built row is 0.000 for both slices (receipt values A 0.000, B 0.000) and both bars have zero height. In the render the as-built group is an empty slot: no mark is drawn for either slice, and the only ink there is the grey zero rule. A reader scanning left to right cannot tell whether the as-built values are zero by construction, which the caption explains, or are simply missing from the figure. A small marker or a stated zero tick at the as-built group would remove that ambiguity; non-blocking because the receipt and the caption carry the zero."
+    },
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-west-coil-gap/coil-gap-candidates.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "In the rendered 1400x720 PNG the content is flush to the canvas on both sides: the rotated left y-axis label's ink reaches x=4 (4 px from the left edge) and the right panel's plotting area and dotted gain rule reach x=1396 (4 px from the right edge), with ink spanning y=16 to y=710. Nothing is clipped in the delivered image, but a 4 px side margin leaves no tolerance, so any consumer that crops, rounds or slightly scales the image clips the left axis label. Restating the 14 in width with a small side margin would remove the risk; non-blocking because the delivered PNG is complete."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261205T041031388014-review-of-icm-west-coil-gap-1a199f4bdb25-figure",
+  "reviewed_base_sha": "f8a750071f6f16f883be71ccc7b11188f576481f",
+  "reviewed_head_sha": "1a199f4bdb25200958769bfa9bb12fc96fb5013b",
+  "reviewed_run_id": "r-20261205T024303907232-icm-west-coil-gap",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass - axis, tick and legend text render near-black on a white background. The bar colours #2f6f9f and #2e8b57 clear the 3:1 non-text threshold and are distinguishable by hue and by lightness; error bars #333333 read clearly. The dotted reference rule #999999 measures about 2.85:1 on white, marginally under 3:1, but it is also named in the legend text, so the rule is not the only carrier of that information.",
+    "data_ink": "pass - solid slice-coloured bars, their least-squares error bars and one dotted reference rule carry all the ink; there are no gradients, shaded bands or decorative fills, tick labels are rotated rather than crowded, and no mark is superposed. The data carry the weight. The bar bottoms sit on an arbitrary log floor (finding at plot_coil_gap.py:105), which compresses magnitude but does not add ink.",
+    "decoration": "pass - no gradient, background fill or decorative styling. The top and right spines are hidden, there is no grid, and the only non-data lines are the grey zero rule in the left panel and the dotted grey gain-0.20 rule in the right panel, both meaningful references with the gain rule named in the legend.",
+    "label_collision": "pass - nothing is clipped: the outermost ink lies at x=4 and x=1396 of a 1400 px canvas and at y=16 and y=710 of 720 px, and the top and bottom bands are otherwise clear; no glyph overlaps another glyph. The rotated candidate labels do not touch the axis labels or the bars, and the legend clears the panel tops. The 4 px side margins are tight but not a collision, and are recorded as the non-blocking finding on the figure path.",
+    "legibility": "pass - at 1400x720 the two panels read at a glance: left 'change in calibrated RMS [mT]', right 'best common gain [1]' on a log scale, seven candidate ticks shared by both panels, one figure-level legend above the panels naming the two slices and the gain-0.20 rule. Axis labels carry units and text sizes match the repository style. The one cost to a first read is the bar-on-log encoding on the right, recorded as the non-blocking finding at plot_coil_gap.py:105.",
+    "table_form": "pass - the image is a two-panel grouped comparison over seven candidates and two slices, not a screenshot or redrawing of a table. Its question, where each candidate's residual change and fitted gain sit relative to the as-built model and to the 0.20 rule, is a visual comparison that the numeric tables in the evidence fragment do not replace. The accompanying tables carry the exact values."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T04:25:37.270965+00:00",
+  "total": null
+}

@@ -510,12 +510,13 @@ def test_convex_quadratic_clip_stays_continuous_across_four_crossings():
     np.testing.assert_array_equal(crossings, [2, 4])
     # Moment scales bound the roundoff of the centred polygon reduction.
     radius = np.max(np.abs(polygon - np.asarray(operands["centres"])[0]), axis=0)
+    local_polygon = polygon - polygon[0]
+    following = np.roll(local_polygon, -1, axis=0)
     full_area = (
         abs(
             np.sum(
-                np.cross(
-                    polygon - polygon[0], np.roll(polygon, -1, axis=0) - polygon[0]
-                )
+                local_polygon[:, 0] * following[:, 1]
+                - local_polygon[:, 1] * following[:, 0]
             )
         )
         / 2

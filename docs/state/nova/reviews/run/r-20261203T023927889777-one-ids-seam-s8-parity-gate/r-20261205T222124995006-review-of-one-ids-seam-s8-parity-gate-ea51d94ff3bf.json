@@ -16,6 +16,11 @@
       "node": "one-ids-seam-s8-parity-gate",
       "recorded_at": "2026-12-05T22:55:23.949370+00:00"
     },
+    "2": {
+      "kind": "exempted",
+      "reason": "the gate reads corrected amperes and never forms an ampere-turn weight, so a turn count cannot reach it; the lead accepted the same written-current substitution for the parity chain on 2026-12-05",
+      "recorded_at": "2026-12-05T22:55:39.584385+00:00"
+    },
     "3": {
       "kind": "folded",
       "node": "one-ids-seam-s8-parity-gate",

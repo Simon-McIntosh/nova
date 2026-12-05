@@ -1,0 +1,68 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-05T00:37:31.410Z",
+  "dispatched_at": "2026-12-05T00:17:13Z",
+  "findings": [
+    {
+      "file": "scripts/iron_operator_bound/energy_split.py",
+      "line": 95,
+      "severity": "non-blocking",
+      "text": "non-blocking: scripts/iron_operator_bound/energy_split.py:95 duplicates scripts/iron_operator_bound/term_split.py:102 verbatim, witness_cells and the LABEL/EVIDENCE/OPERATOR/LOCALISE/WITNESS/ORDER constants at :70-83 duplicate term_split.py:65-82, so the brief's instruction to extend the existing tools was not followed and two copies of the evidence paths must now change together."
+    },
+    {
+      "file": "scripts/iron_operator_bound/energy_split.py",
+      "line": 262,
+      "severity": "non-blocking",
+      "text": "non-blocking: scripts/iron_operator_bound/energy_split.py:262 re-implements the largest metric-weighted quotient with scipy.linalg.eigh instead of calling the owner scripts/iron_operator_bound/block_quotient.py:244 (certify) or :103 (solve), so one capability now has two independent implementations."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-witness-energy-split.html",
+      "line": 272,
+      "severity": "non-blocking",
+      "text": "non-blocking: docs/evidence/fragments/iron-core-magnetisation/icm-witness-energy-split.html:272 states the second job reproduced the converged arm to a difference of 1.2e-15, but the committed receipt value 0.9999999968502753 and the second job's 0.9999999968502769 differ by 1.55e-15, so the quoted agreement is wrong (the reproducibility conclusion itself still holds at the 1e-15 scale)."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-witness-energy-split.html",
+      "line": 218,
+      "severity": "non-blocking",
+      "text": "non-blocking: docs/evidence/fragments/iron-core-magnetisation/icm-witness-energy-split.html:218 describes the left panel's axis as being in units of 1e-9, while the rendered figure and scripts/iron_operator_bound/energy_split_figure.py:65 label and scale it in 1e-8, so the figure's text alternative misstates the scale by a decade."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "No production call site exists; energy_split.py and energy_split_figure.py are command-line scripts, and no module under nova/ or scripts/ imports them except the added test.",
+    "diff": "Read commit by commit: ae868cac2 adds the two modules and the test, 1d43dcdec/fc244bf9d/1c911cd92 add the fragment, the two receipts and the SVG as each shell arm lands.",
+    "done_when": "The done_when names a committed receipt with the sym/skew/mu0 split, a per-cell metric-to-integral comparison, the discrete identity term by term and a small-mesh with/without arm; witness-split.json, shell-arms.json and the fragment's three tables supply every clause.",
+    "goal": "The goal is to split the certificate witness by energy component and name the first departing term; energy_split.py:110 and :193 implement both and the fragment reports the measured split.",
+    "manifest": "Read in full; it names the four commits, the seven changed paths, both gate arms (14 and 15 passed, exit 0), the negative control and the second-job reproduction.",
+    "write_paths": "The manifest declares scripts/iron_operator_bound, the fragment html, and its receipts and figures directories; all seven diff paths fall inside them."
+  },
+  "justifications": {
+    "durability": "test_persisted.py:637 is a real guard for witness_split and the declared mutation reddens it, but nothing in the gate asserts analytic_gram, metric_ratios or the energy_pieces shell arms, so a regression in those measurement paths would leave the suite green.",
+    "evidence": "The gate is the brief's own test_persisted.py run at both arms (logs/gate-base.log 14 passed EXIT=0, logs/gate-head.log 15 passed EXIT=0), and every number in the fragment is a field of the committed receipts witness-split.json and shell-arms.json, though the gate asserts only the synthetic split and the logs name no revision or tree.",
+    "fit": "scripts/iron_operator_bound/energy_split.py:70-95 follows the package's existing layout (LABEL/EVIDENCE/OPERATOR constants, persisted instrument, configure_dtypes) and contains no plan label, ticket id or author attribution.",
+    "goal_fidelity": "scripts/iron_operator_bound/energy_split.py:110 splits the published witness into sym, skew and mu0-metric energies, :168 compares each witness cell's metric to a converged integral, :193 reassembles the shell term by term and :406 varies the departing rule, so every clause of the done_when is measured.",
+    "reuse": "scripts/iron_operator_bound/energy_split.py:95 re-declares witness_cells verbatim from term_split.py:102 with its constants, and :262 re-implements the largest metric-weighted quotient that block_quotient.py:244 already owns, so the addition duplicates rather than extends two existing owners.",
+    "scope_discipline": "git diff 7daf92dde..1c911cd92 --stat lists exactly the seven paths announced and every one sits inside scripts/iron_operator_bound, docs/evidence/fragments/iron-core-magnetisation/icm-witness-energy-split(.html) or docs/figures/iron-core-magnetisation/icm-witness-energy-split, with no change under nova/."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: The node's goal is to split the certificate witness by energy component; scripts/iron_operator_bound/energy_split.py:110 and :193 implement the split and the term-by-term reassembly, and the fragment reports the measured energies.\nVERDICT done_when: The done_when is met by the committed receipts witness-split.json and shell-arms.json and by the fragment's three tables at docs/evidence/fragments/iron-core-magnetisation/icm-witness-energy-split.html:160-210.\nVERDICT write_paths: All seven diff paths lie inside the four declared paths scripts/iron_operator_bound, the fragment html, and its receipt and figure directories.\nVERDICT manifest: The manifest at .config/reckon/crew/runs/r-20261204T172950375324-icm-witness-energy-split/manifest.md records 14 passed at base and 15 passed at head, both exit 0, with logs and the negative control.\nVERDICT diff: Commits ae868cac2, 1d43dcdec, fc244bf9d and 1c911cd92 add the measurement, the test, the fragment, the two receipts and the SVG, and the diff contains nothing else.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: scripts/iron_operator_bound/energy_split.py:110 and :193 deliver every clause of the node goal.\nSCORE evidence: 16\nJUSTIFICATION evidence: logs/gate-base.log and logs/gate-head.log record 14 and 15 passed with EXIT=0, and every fragment number is a receipt field, though the gate covers only the synthetic split and the logs name no revision.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat 7daf92dde..1c911cd92 lists exactly the seven declared paths and no file under nova/.\nSCORE durability: 12\nJUSTIFICATION durability: scripts/iron_operator_bound/test_persisted.py:637 guards witness_split and reddens under the declared mutation, but analytic_gram and the energy_pieces shell arms have no failing-if-regressed test.\nSCORE fit: 17\nJUSTIFICATION fit: scripts/iron_operator_bound/energy_split.py:70-95 follows the package idiom and carries no forbidden name.\nSCORE reuse: 5\nJUSTIFICATION reuse: scripts/iron_operator_bound/energy_split.py:95 duplicates term_split.py:102 and :262 re-implements block_quotient.py:244.\nFINDING scripts/iron_operator_bound/energy_split.py:95 non-blocking: witness_cells and the evidence constants are copied verbatim from term_split.py:102 that the brief's 'extend them' instruction required reusing, so two copies must now change together.\nFINDING scripts/iron_operator_bound/energy_split.py:262 non-blocking: generalized_maximum re-implements the largest metric-weighted quotient that block_quotient.py:244 already owns.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-witness-energy-split.html:272 non-blocking: the quoted 1.2e-15 reproduction difference is 1.55e-15 from the two recorded values.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-witness-energy-split.html:218 non-blocking: the figure alt text states 1e-9 while the axis is 1e-8.",
+  "review_run_id": "r-20261205T001110303128-review-of-icm-witness-energy-split-1c911cd927f7",
+  "reviewed_base_sha": "7daf92dde1b7fd260e48bea7f0a569d8291a7940",
+  "reviewed_head_sha": "1c911cd927f736018efe25c4d1715fcf2ff6ea7f",
+  "reviewed_run_id": "r-20261204T172950375324-icm-witness-energy-split",
+  "rubric": "dimensions",
+  "scores": {
+    "durability": 12,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T00:37:40.863894+00:00",
+  "total": 88
+}

@@ -2321,6 +2321,8 @@ def test_metric_cholesky_refuses_a_matrix_with_a_negative_eigenvalue(scale, inde
             state, operands, jnp.asarray(metric), jnp.asarray(0.0)
         )
         assert np.isfinite(np.asarray(triangle)).all()
+
+
 def _synthetic_control_receipt(
     tmp_path, *, device="H200", revision=None, errors=None, solid_rms=1.5, cross=0.4
 ):
@@ -2440,3 +2442,41 @@ def test_synthetic_control_receipt_refuses_a_cross_field_factor_off_the_section(
     path = _synthetic_control_receipt(tmp_path, cross=0.5)
     with pytest.raises(AssertionError):
         validate_control_receipt(path)
+
+
+def _route_pair(scale=1.0):
+    """A reference route and a candidate that is exactly ``scale`` times it."""
+    rng = np.random.default_rng(20261205)
+    reference = dict(coefficients=rng.normal(size=(2, 5, 3)))
+    reference["fields"] = rng.normal(size=(3, 2)) + 10.0
+    candidate = {key: value * scale for key, value in reference.items()}
+    return reference, candidate
+
+
+def test_route_agreement_accepts_an_identical_route():
+    """A route compared with itself sits at zero and passes both bars."""
+    from scripts.west_iron_linear.agreement import verdict
+
+    reference, candidate = _route_pair(scale=1.0)
+    record = verdict(reference, candidate)
+    assert record["coefficient_worst"] == 0.0
+    assert max(record["probe_relative"]) == 0.0
+    assert record["coefficient_pass"]
+    assert record["probe_pass"]
+
+
+def test_route_agreement_refuses_a_route_perturbed_by_one_e_minus_ten():
+    """A 1e-10 perturbation is above both ruling bars and must be refused.
+
+    The coefficient bar is 1e-11 and the probe bar 1e-12, so a route scaled by
+    ``1 + 1e-10`` is a factor ten over the coefficient bar and a hundred over
+    the probe bar. If either comparison is loosened to accept it, the route
+    that fits the card could change a value without the check refusing it.
+    """
+    from scripts.west_iron_linear.agreement import verdict
+
+    reference, candidate = _route_pair(scale=1.0 + 1e-10)
+    record = verdict(reference, candidate)
+    assert record["coefficient_worst"] == pytest.approx(1e-10, rel=1e-6)
+    assert not record["coefficient_pass"]
+    assert not record["probe_pass"]

@@ -1,0 +1,60 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T05:16:29.678Z",
+  "dispatched_at": "2026-12-05T05:00:01Z",
+  "figures": {
+    "docs/figures/converged-forward-solve/converged-forward-solve-s2/topology-read-acceptance.svg": {
+      "contrast": "Axis and tick labels are black on white and clear the background by a wide margin. The three grey annotations ('design budget', 'one pitch', 'axis and admitted X-point lie at machine precision') are #929292 and measure about 3.0:1 against white, below the 4.0-4.5:1 normally wanted for body-size text; legible but low, recorded as a non-blocking finding.",
+      "data_ink": "The data carry the weight: markers and lines only, dotted 1.2 pt threshold lines as the sole extra ink, no gradient, no filled region, no shading.",
+      "decoration": "No gradient, background fill or styled theme; white ground and a frameless figure-level legend. The two grey dotted lines are the design-budget and one-pitch clauses, which are data rather than decoration.",
+      "label_collision": "No label is clipped and no two labels overlap; the grey two-line annotation in the right panel clears the purple series by about 22 px. The one close call is the trailing glyph of 'limited fit order 1.98', about 3 px from the blue fit line in the 1400 px render, recorded as non-blocking.",
+      "legibility": "Readable at a glance: three panels, black axis labels at 16 pt and 14 pt tick labels on white, each panel's subject plain from its axis names. The limited state's axis-error series is floored at 1e-16 and its markers sit on the bottom axis (recorded below, non-blocking).",
+      "table_form": "The image plots response curves (error over budget against realised cells, smooth-cell error against pitch, null error against cells); the eight-row numeric table lives in the evidence fragment beside it, so this image is not a table drawn as a picture."
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/prototypes/topology_read_acceptance/render.py",
+      "line": 28,
+      "severity": "non-blocking",
+      "summary": "The three explanatory annotations ('design budget', 'one pitch', 'axis and admitted X-point lie at machine precision') are drawn in NEUTRAL #929292 at 14 pt, which measures about 3.0:1 against the white ground. That is legible but below the ~4.5:1 normally wanted for body-size text, so a reader on a dim or downscaled display loses the secondary text before the data."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_acceptance/render.py",
+      "line": 163,
+      "severity": "non-blocking",
+      "summary": "The limited state's axis-error series is exactly zero, floored to 1e-16, which is also the panel's lower y-limit (line 209), so its filled-circle markers straddle the bottom spine and are clipped to half-height in the render. The series reads as dots pasted on the baseline rather than as a plotted series. Not blocking because the value is exactly zero and both the in-figure annotation and the caption state that the limited axis errors are exactly zero."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_acceptance/render.py",
+      "line": 122,
+      "severity": "non-blocking",
+      "summary": "The 'limited fit order 1.98' label ends about 3 px from the blue fit line in the 1400 px render, which at the evidence page's display width reads as the text touching the data. It is not clipped and stays readable, but the placement leaves no margin for a narrower rendering."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_acceptance/render.py",
+      "line": 219,
+      "severity": "non-blocking",
+      "summary": "The figure-level legend carries only filled markers, while the right panel distinguishes axis (filled) from admitted X-point (hollow) by fill. A reader of the image alone cannot tell which series is which; the distinction is stated only in the caption below the figure."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261205T045846352149-review-of-converged-forward-solve-s2-c2659230a85f-figure",
+  "reviewed_base_sha": "06d34ae314e1d9211e339d60947e0bc763b4c4ae",
+  "reviewed_head_sha": "c2659230a85f8e53691bd0e9a4a5bb1078ac327f",
+  "reviewed_run_id": "r-20261205T014447396900-converged-forward-solve-s2",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Axis and tick labels are black on white and clear comfortably. The three grey #929292 annotations measure about 3.0:1 against white, below the 4.0-4.5:1 wanted for body-size text; legible but low, recorded as non-blocking.",
+    "data_ink": "The data carry the weight: markers and lines only, dotted 1.2 pt threshold lines as the sole extra ink, no gradient, no filled region, no shading.",
+    "decoration": "No gradient, background fill or styled theme; white ground and a frameless figure-level legend. The two grey dotted lines are the design-budget and one-pitch clauses, which are data rather than decoration.",
+    "label_collision": "No label is clipped and no two labels overlap; the grey two-line annotation in the right panel clears the purple series by about 22 px. The trailing glyph of 'limited fit order 1.98' sits about 3 px from the blue fit line, recorded as non-blocking.",
+    "legibility": "Readable at a glance: three panels, black axis labels at 16 pt and 14 pt tick labels on white, each panel's subject plain from its axis names. The limited state's axis-error series is floored at 1e-16 and its markers sit on the bottom axis (non-blocking, recorded).",
+    "table_form": "Response curves rather than a table; the numeric rows live in the fragment's table beside the figure, so the image is not a table drawn as a picture."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T05:16:44.402041+00:00",
+  "total": null
+}

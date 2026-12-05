@@ -10,6 +10,7 @@ line-search trial and records baseline discrepancies without terminating.
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 import hashlib
 import json
 import os
@@ -25,7 +26,7 @@ import jaxlib
 import numpy as np
 
 from benchmarks import solovev_certificate as certificate
-from nova.equilibrium import gs, solve, topology
+from nova.equilibrium import clip_quadrature, forward_operator, gs, solve, topology
 from nova.equilibrium.solve_request import ForwardSolvePolicy
 from scripts.analytic_oracle_fixtures import measure as fixture
 from scripts.prototypes.support import certificate_fixtures
@@ -37,6 +38,7 @@ PRIOR = SAVED.with_name("receipt.json")
 STARTED = perf_counter()
 RESULTS = {}
 JOURNAL = None
+RELATIVE_STEPS = (1e-6, 1e-7, 1e-8, 1e-9, 1e-10, 1e-11)
 
 
 def record(event, **values):
@@ -236,6 +238,191 @@ def finite_difference(equation, state, operands, direction, tangent, relative):
     }, derivative
 
 
+def discrete_changes(base, trial):
+    """Compare discrete leaves; retain full snapshots beside the compact report."""
+    changes = {}
+    for name in sorted(base.keys() | trial.keys()):
+        left, right = base.get(name), trial.get(name)
+        if left is None or right is None or left.shape != right.shape:
+            changes[name] = {"layout_changed": True}
+            continue
+        if left.dtype.kind not in "biu":
+            continue
+        different = left != right
+        if np.any(different):
+            flat = np.flatnonzero(different)[:32]
+            changes[name] = {
+                "changed_entries": int(np.count_nonzero(different)),
+                "first_flat_indices": flat.tolist(),
+                "base_values": left.ravel()[flat].tolist(),
+                "trial_values": right.ravel()[flat].tolist(),
+            }
+    return changes
+
+
+def observed_equation(residual, state, operands):
+    """Expose the actual read/clip decisions without altering the map result.
+
+    Wrappers return every production value unchanged. Outer read decisions
+    become auxiliary leaves. Local polynomial clips inside the current bank
+    emit ordered callbacks, retaining their cell centres and discrete outputs.
+    """
+    snapshots = {}
+    local_clips = []
+    qualify = topology.Topology.read_qualification
+    partition = forward_operator.ForwardFluxOperator._support_partition
+    trace_clip = forward_operator._traced_clip
+    quadratic_clip = clip_quadrature._quadratic_support
+
+    def retain(prefix, tree):
+        for path, leaf in jax.tree_util.tree_flatten_with_path(tree)[0]:
+            name = prefix + jax.tree_util.keystr(path)
+            snapshots[name] = jnp.asarray(leaf)
+
+    def observed_qualification(reader, *args, **kwargs):
+        result = qualify(reader, *args, **kwargs)
+        prefix = "qualification-" + str(len(snapshots))
+        retain(prefix, result)
+        return result
+
+    def observed_partition(operator, psi, requested_class=None):
+        result = partition(operator, psi, requested_class)
+        masks, reading, _sample_flux, support = result
+        retain("partition", masks)
+        snapshots.update(
+            {"read." + name: item for name, item in reading._asdict().items()}
+        )
+        snapshots["read.x_point_finite"] = jnp.isfinite(reading.x_point)
+        for name in (
+            "included",
+            "boundary",
+            "saddle",
+            "vertex_count",
+            "branch_vertex_count",
+            "refused_cell_count",
+            "area",
+        ):
+            snapshots["support." + name] = jnp.asarray(getattr(support, name))
+        snapshots["support.covered"] = support.area > 0
+        snapshots["support.profile_participation"] = masks.profile_participation
+        reader = operator._fixed_design_topology
+        census = reader.grid.candidate_census(operator.null_flux_pool(psi))
+        retain("null-census", census)
+        grid_flux, wall_flux = reader.split_flux_map(psi)
+        del grid_flux
+        snapshots["wall.bracket"] = reader.wall_anchor_bracket(
+            wall_flux, operator.polarity
+        )
+        snapshots["wall.nearest_node"] = jnp.argmin(
+            jnp.sum((reader.wall.coordinate - reading.wall_point) ** 2, axis=1)
+        )
+        return result
+
+    def observed_clip(*args, **kwargs):
+        support = trace_clip(*args, **kwargs)
+        evaluator = kwargs["curve_evaluator"]
+        vertices = jnp.asarray(args[0])[jnp.asarray(args[1])]
+        active = jnp.arange(vertices.shape[1])[None, :] < jnp.asarray(args[2])[:, None]
+        snapshots["clip.vertex_inside"] = active & (evaluator(vertices) > 0)
+        snapshots["clip.participating"] = kwargs["participating_cell"]
+        snapshots["clip.spline_fit_executed"] = evaluator.surface.fit_executed
+        return support
+
+    def capture_clip(centres, selected, included, boundary, saddle, count, branches):
+        local_clips.append(
+            {
+                "centres": np.asarray(centres),
+                "selected": np.asarray(selected),
+                "included": np.asarray(included),
+                "boundary": np.asarray(boundary),
+                "saddle": np.asarray(saddle),
+                "vertex_count": np.asarray(count),
+                "branch_vertex_count": np.asarray(branches),
+            }
+        )
+
+    def observed_quadratic(
+        vertices, count, centres, coefficient, origin, scale, selected
+    ):
+        result = quadratic_clip(
+            vertices, count, centres, coefficient, origin, scale, selected
+        )
+        jax.debug.callback(
+            capture_clip,
+            centres,
+            selected,
+            result.included,
+            result.boundary,
+            result.saddle,
+            result.vertex_count,
+            result.branch_vertex_count,
+            ordered=True,
+        )
+        return result
+
+    def evaluate(point, carried):
+        snapshots.clear()
+        result = residual(point, carried)
+        return result, dict(snapshots)
+
+    started = perf_counter()
+    with (
+        patch.object(topology.Topology, "read_qualification", observed_qualification),
+        patch.object(
+            forward_operator.ForwardFluxOperator,
+            "_support_partition",
+            observed_partition,
+        ),
+        patch.object(forward_operator, "_traced_clip", observed_clip),
+        patch.object(clip_quadrature, "_quadratic_support", observed_quadratic),
+    ):
+        compiled = jax.jit(evaluate).lower(state, operands).compile()
+    record(
+        "discrete-observer-compiled",
+        compile_seconds=perf_counter() - started,
+        outer_leaves=len(snapshots),
+        local_clip_callbacks=True,
+    )
+
+    def observe(label, point, plain):
+        local_clips.clear()
+        (value, _info), observed = jax.block_until_ready(compiled(point, operands))
+        jax.effects_barrier()
+        arrays = {name: np.asarray(leaf) for name, leaf in observed.items()}
+        for index, local in enumerate(local_clips):
+            arrays.update(
+                {f"local-clip-{index}.{key}": item for key, item in local.items()}
+            )
+        difference = np.asarray(value) - np.asarray(plain)
+        path = OUTPUT / (label + "-discrete.npz")
+        save_arrays(path, **arrays)
+        locations = {
+            name: [
+                float(item) if np.isfinite(item) else None
+                for item in arrays["read." + name]
+            ]
+            for name in ("axis", "wall_point", "boundary", "x_point")
+        }
+        record(
+            label + "-observer",
+            snapshot=str(path),
+            residual_bit_identical=bool(np.array_equal(value, plain)),
+            residual_difference_l2=float(np.linalg.norm(difference)),
+            residual_difference_relative=float(
+                np.linalg.norm(difference) / np.linalg.norm(plain)
+            ),
+            local_clip_calls=len(local_clips),
+            locations_rz=locations,
+            included_cells=int(np.count_nonzero(arrays["support.included"])),
+            boundary_cells=int(np.count_nonzero(arrays["support.boundary"])),
+        )
+        assert local_clips, "local clipping observer must see known-present clips"
+        assert np.any(arrays["support.included"]), "physical plasma must be present"
+        return arrays
+
+    return observe
+
+
 def control():
     state = jnp.array([1.25, 0.5], dtype=jnp.float64)
     root = jnp.array([1.0, 1.0], dtype=jnp.float64)
@@ -257,7 +444,8 @@ def control():
     tangent = matrix @ jnp.asarray(found["direction"])
     equation = jax.jit(lambda value, ops: (residual(value, ops), jnp.int32(0)))
     errors = []
-    for relative in (1e-4, 1e-6, 1e-8):
+    roundoff_bounds = []
+    for relative in RELATIVE_STEPS:
         row, _ = finite_difference(
             equation,
             state,
@@ -267,14 +455,16 @@ def control():
             relative,
         )
         errors.append(row["relative_jvp_error"])
+        roundoff_bounds.append(32 * np.finfo(np.float64).eps / relative)
         assert row["plus_minus_residual_difference_l2"] > 0
-    assert max(errors) < 1e-7, errors
+    assert np.all(np.asarray(errors) < roundoff_bounds), (errors, roundoff_bounds)
     record(
         "control-passed",
         direction_matches_known_linear_solution=True,
         gmres_inner_iterations=2,
         accepted_corrections=0,
         finite_difference_relative_errors=errors,
+        finite_difference_roundoff_bounds=roundoff_bounds,
     )
     solve._program.cache_clear()
     jax.clear_caches()
@@ -285,7 +475,6 @@ def plot_merit(rows, baseline):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from matplotlib.text import Text
     from matplotlib.ticker import NullFormatter
     from nova.media.ink import DEFAULT_INK
 
@@ -326,6 +515,14 @@ def plot_merit(rows, baseline):
     axes.xaxis.set_minor_formatter(NullFormatter())
     axes.yaxis.set_minor_formatter(NullFormatter())
     figure.legend(loc="upper center", bbox_to_anchor=(0.5, 0.98), ncol=2, frameon=False)
+    save_figure(figure, "merit-versus-step")
+
+
+def save_figure(figure, name):
+    """Check every label before saving a slide-sized SVG and raster preview."""
+    import matplotlib.pyplot as plt
+    from matplotlib.text import Text
+
     figure.canvas.draw()
     renderer = figure.canvas.get_renderer()
     canvas = figure.bbox
@@ -346,8 +543,8 @@ def plot_merit(rows, baseline):
             if left_box.overlaps(right_box):
                 overlaps.append([left_name, right_name])
     assert not overlaps, overlaps
-    svg = OUTPUT / "merit-versus-step.svg"
-    png = OUTPUT / "merit-versus-step.png"
+    svg = OUTPUT / (name + ".svg")
+    png = OUTPUT / (name + ".png")
     figure.savefig(svg, format="svg", metadata={"Date": None})
     figure.savefig(png, dpi=100)
     # The physical slide dimensions are shared by the SVG and its raster preview.
@@ -358,13 +555,134 @@ def plot_merit(rows, baseline):
     svg.write_text(source)
     plt.close(figure)
     record(
-        "figure-rendered",
+        name + "-rendered",
         svg=str(svg),
         preview=str(png),
         text_bounds_checked=True,
         text_overlaps=overlaps,
         canvas_inches=[14, 7.2],
     )
+
+
+def plot_discrimination(differences, rows, baseline, slope):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FixedLocator, LogFormatterMathtext, NullFormatter
+    from nova.media.ink import DEFAULT_INK
+
+    plt.style.use(
+        "/home/ITER/mcintos/Code/dotfiles/matplotlib/stylelib/data-ink.mplstyle"
+    )
+    color = DEFAULT_INK.flux_color
+
+    def log_ticks(axis, lower, upper):
+        axis.set_major_locator(FixedLocator(10.0 ** np.arange(lower, upper + 1)))
+        axis.set_major_formatter(LogFormatterMathtext())
+        axis.set_minor_formatter(NullFormatter())
+
+    figure, axes = plt.subplots(figsize=(14, 7.2), dpi=100)
+    figure.subplots_adjust(left=0.11, right=0.97, bottom=0.16, top=0.82)
+    h = np.asarray([row["direction_multiplier"] for row in differences])
+    error = np.asarray([row["relative_jvp_error"] for row in differences])
+    axes.loglog(
+        h,
+        error,
+        color=color,
+        linewidth=3,
+        marker="o",
+        markersize=6,
+        zorder=3,
+        label="Measured error",
+    )
+    # A two-decade reference names the slope; it is not a fitted error law.
+    anchor = np.argmin(error)
+    reference_h = np.asarray([h[anchor], h[anchor] * 100])
+    axes.loglog(
+        reference_h,
+        error[anchor] * (reference_h / h[anchor]) ** 2,
+        color="#929292",
+        linewidth=2.4,
+        linestyle="--",
+        label=r"$h^2$ reference",
+    )
+    axes.set_xlabel(r"Direction multiplier $h$ in $x \pm h d$")
+    axes.set_ylabel(r"Relative JVP error $\|D_hF - Jd\|_2 / \|Jd\|_2$")
+    lower = int(np.floor(np.log10(h.min())))
+    upper = int(np.ceil(np.log10(max(h.max(), reference_h.max()))))
+    axes.set_xlim(10.0**lower, 10.0**upper)
+    log_ticks(axes.xaxis, lower, upper)
+    low, high = np.log10(axes.get_ylim())
+    log_ticks(axes.yaxis, int(np.ceil(low)), int(np.floor(high)))
+    figure.legend(loc="upper center", bbox_to_anchor=(0.5, 0.98), ncol=2, frameon=False)
+    save_figure(figure, "finite-difference-error")
+
+    figure, panels = plt.subplots(1, 2, figsize=(14, 7.2), dpi=100)
+    figure.subplots_adjust(left=0.09, right=0.97, bottom=0.17, top=0.82, wspace=0.35)
+    alpha = np.asarray([row["step_length"] for row in rows])
+    merit = np.asarray([row["merit"] for row in rows])
+    secant = np.asarray([row["secant_slope"] for row in rows])
+    panels[0].semilogx(
+        alpha,
+        (merit - baseline) / baseline,
+        color=color,
+        linewidth=3,
+        marker="o",
+        markersize=5,
+        zorder=3,
+        label="Measured",
+    )
+    panels[0].semilogx(
+        alpha,
+        alpha * slope / baseline,
+        color="#929292",
+        linewidth=2.4,
+        linestyle="--",
+        zorder=1,
+        label="Local JVP model",
+    )
+    panels[1].semilogx(
+        alpha,
+        (secant - slope) / abs(slope),
+        color=color,
+        linewidth=3,
+        marker="o",
+        markersize=5,
+        zorder=3,
+    )
+    panels[1].axhline(0.0, color="#929292", linewidth=2.4, linestyle="--", zorder=1)
+    panels[0].set_yscale("symlog", linthresh=1e-5)
+    panels[1].set_yscale("symlog", linthresh=1e-2)
+    quantities = (
+        np.concatenate(((merit - baseline) / baseline, alpha * slope / baseline)),
+        np.concatenate(((secant - slope) / abs(slope), [0.0])),
+    )
+    for axes, values, threshold in zip(panels, quantities, (1e-5, 1e-2), strict=True):
+        lower, upper = float(values.min()), float(values.max())
+        axes.set_ylim(
+            lower - max(abs(lower) * 0.1, threshold * 0.25),
+            upper + max(abs(upper) * 0.1, threshold * 0.25),
+        )
+    panels[0].set_ylabel("Relative merit change")
+    panels[1].set_ylabel("(Merit secant − JVP slope) / |JVP slope|")
+    for axes in panels:
+        axes.set_xlabel("Step length")
+        axes.set_xlim(1e-8, 1e-3)
+        log_ticks(axes.xaxis, -8, -3)
+        axes.yaxis.set_minor_formatter(NullFormatter())
+        # Only visible symlog ticks enter the mechanical label check.
+        low, high = axes.get_ylim()
+        ticks = [tick for tick in axes.get_yticks() if low <= tick <= high]
+        axes.yaxis.set_major_locator(FixedLocator(ticks))
+    figure.legend(
+        *panels[0].get_legend_handles_labels(),
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.98),
+        ncol=2,
+        frameon=False,
+    )
+    save_figure(figure, "merit-and-secant")
 
 
 def main():
@@ -513,7 +831,7 @@ def main():
         jvp=tangent,
     )
     differences = []
-    for relative in (1e-4, 1e-6, 1e-8):
+    for relative in RELATIVE_STEPS:
         row, derivative = finite_difference(
             equation, state, operands, direction, tangent, relative
         )
@@ -532,7 +850,7 @@ def main():
     )
 
     merit_rows = []
-    for index, alpha in enumerate(np.logspace(-12, 0, 20)):
+    for index, alpha in enumerate(np.logspace(-8, -3, 30)):
         proposed = state + float(alpha) * direction
         trial, measured = jax.block_until_ready(equation(proposed, operands))
         trial_merit = float(0.5 * solve._dot(trial, trial))
@@ -548,7 +866,12 @@ def main():
             and trial_merit <= merit + policy.armijo * float(alpha) * slope,
             "changed_state_entries": int(jnp.count_nonzero(proposed != state)),
             "residual_difference_l2": float(jnp.linalg.norm(trial - value)),
+            "secant_slope": (trial_merit - merit) / float(alpha),
+            "jvp_slope": slope,
+            "relative_slope_error": abs((trial_merit - merit) / float(alpha) - slope)
+            / abs(slope),
         }
+        row["secant_departs"] = row["relative_slope_error"] > 0.05
         merit_rows.append(row)
         record("merit-trial-" + str(index), **row)
     record(
@@ -557,7 +880,80 @@ def main():
         samples=merit_rows,
         best_step=min(merit_rows, key=lambda row: row["merit"]),
     )
-    plot_merit(merit_rows, merit)
+    observe = observed_equation(residual, state, operands)
+    base_snapshot = observe("base", state, value)
+    repeated_snapshot = observe("base-repeat", state, value)
+    repeated_changes = discrete_changes(base_snapshot, repeated_snapshot)
+    assert not repeated_changes, repeated_changes
+    mutated_snapshot = dict(base_snapshot)
+    mutated_snapshot["support.included"] = base_snapshot["support.included"].copy()
+    mutated_snapshot["support.included"][0] ^= True
+    control_changes = discrete_changes(base_snapshot, mutated_snapshot)
+    assert control_changes["support.included"]["changed_entries"] == 1
+    record(
+        "discrete-observer-control",
+        repeated_changes=repeated_changes,
+        deliberate_membership_flip=control_changes,
+    )
+    record(
+        "observed-branches",
+        scope=[
+            "both topology qualification passes and their polish admission predicates",
+            "null validity, root origins and selected axis/X-point/wall positions",
+            "wall bracket and unit, connected cells and domain labels",
+            "exact spline fit/fallback, vertex signs, participating and covered cells",
+            "exact/local quadratic clip inclusion, boundary, saddle and vertex counts",
+        ],
+        limitations=(
+            "Does not expose every arithmetic predicate inside the root-polish loops; "
+            "unchanged reported decisions cannot prove global smoothness."
+        ),
+        departure_relative_slope_threshold=0.05,
+        static_choices={
+            "clip_mode": operator._active_support_clip_mode,
+            "linear_moments": bool(operator.use_linear_moments),
+            "declared_current_normalisation": True,
+            "residual_shadow_all_false": True,
+            "requested_topology": "LIMITED",
+            "common_sol_closure_present": operator.source.common_sol is not None,
+        },
+    )
+
+    def inspect_trial(label, proposed, plain):
+        snapshot = observe(label, proposed, plain)
+        changes = discrete_changes(base_snapshot, snapshot)
+        changed_centres = []
+        for key in changes:
+            if key.startswith("local-clip-") and not key.endswith(".centres"):
+                centre_key = key.rsplit(".", 1)[0] + ".centres"
+                right, left = snapshot.get(key), base_snapshot.get(key)
+                if right is not None and left is not None and right.shape == left.shape:
+                    changed_rows = np.any(
+                        (right != left).reshape(right.shape[0], -1), axis=1
+                    )
+                    changed_centres.extend(
+                        snapshot[centre_key][changed_rows].reshape(-1, 2).tolist()
+                    )
+        record(
+            label + "-discrete-changes",
+            changes=changes,
+            changed_local_clip_centres_rz=sorted(set(map(tuple, changed_centres)))[:32],
+        )
+        return changes
+
+    for row in differences:
+        h = row["direction_multiplier"]
+        for side, sign in (("plus", 1), ("minus", -1)):
+            proposed = state + sign * h * direction
+            plain, _ = jax.block_until_ready(equation(proposed, operands))
+            inspect_trial(
+                "fd-" + side + "-" + str(row["relative_state_step"]), proposed, plain
+            )
+    for index, row in enumerate(merit_rows):
+        proposed = state + row["step_length"] * direction
+        plain, _ = jax.block_until_ready(equation(proposed, operands))
+        inspect_trial("merit-" + str(index), proposed, plain)
+    plot_discrimination(differences, merit_rows, merit, slope)
     record(
         "diagnosis-complete",
         full_solve_restarted=False,

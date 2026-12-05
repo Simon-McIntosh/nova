@@ -13,6 +13,11 @@
   ],
   "completed_at": "2026-12-04T17:46:59.355Z",
   "dimension_dispositions": {
+    "evidence": {
+      "kind": "folded",
+      "node": "repair-of-topology-read-compile-clause-859c7de9d232",
+      "recorded_at": "2026-12-05T03:23:57.505425+00:00"
+    },
     "goal_fidelity": {
       "kind": "folded",
       "node": "repair-of-topology-read-compile-clause-859c7de9d232",

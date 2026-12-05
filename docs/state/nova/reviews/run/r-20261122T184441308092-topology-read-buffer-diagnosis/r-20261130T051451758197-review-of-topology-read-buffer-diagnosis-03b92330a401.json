@@ -8,6 +8,15 @@
   "dispatched_at": "2026-12-04T17:15:43Z",
   "durability_note": "no test exercises measure.py: the brief forbids adding product source or tests, so the repaired refusal at measure.py:418 is verified only by logs/repair-negative-control.log, which shows the parent exiting 0 with BUFFER_TOTALS allocations=2 and the head exiting 1 with NO_BUFFER_ASSIGNMENT on the same dump. The guard demonstrably fires, but nothing reddens in a suite if it regresses.",
   "figure_check": "no figure is delivered and no figure path is in the delta; the node's done_when does not require one.",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-05T02:36:10.275058+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261122T184441308092-topology-read-buffer-diagnosis",
+      "section": "\u00a74"
+    }
+  },
   "findings": [
     {
       "file": "scripts/prototypes/topology_read_compile_clause/measure.py",

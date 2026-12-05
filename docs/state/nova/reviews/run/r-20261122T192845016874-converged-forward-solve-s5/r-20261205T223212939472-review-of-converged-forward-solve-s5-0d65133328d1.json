@@ -1,0 +1,57 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 3,
+  "call_sites": [
+    "nova/equilibrium/solve_request.py:17",
+    "scripts/prototypes/batched_factor/measure.py:662",
+    "nova/equilibrium/support_read.py:27"
+  ],
+  "completed_at": "2026-12-05T22:52:49.832Z",
+  "dispatched_at": "2026-12-05T22:33:09Z",
+  "findings": [
+    {
+      "file": "nova/equilibrium/separatrix_clip.py",
+      "line": "693",
+      "severity": "non-blocking",
+      "text": "non-blocking: the new _convex_quadratic_polygon imports the module-private _quadratic_parameters from nova.equilibrium.topology, so a rename or signature change in topology silently breaks the clip at call time; promote the helper to a shared module or restate it locally."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 3 production call site(s)",
+    "diff": "read all 12 commits from 1e86c41e to 0d651333; solve.py is rewritten in place, solve_request.py extends ForwardSolvePolicy with SolvePolicy, separatrix_clip.py adds a convex-conic polygon branch, plus tests, a typed JSON fixture, a diagnostic prototype and three figures.",
+    "done_when": "clause (1) is measured by the 2,105-cell limited certificate (initial 1.355, terminal 1.7849e-13, CONVERGED, independent residual exactly equal), clause (2) by tests/test_equilibrium_solve.py:241 and clause (3) by tests/test_equilibrium_solve.py:279; the recorded after-arm suite ran 17 passed.",
+    "goal": "the node goal is Newton-GMRES solve.fixed_point with per-step history traced bit-identical to eager; nova/equilibrium/solve.py:622 implements it and the H200 certificate in certificate-h200/repair/receipt.json converged at 1.7849362364970038e-13 with terminal-history agreement.",
+    "manifest": "read; it records status complete, the 12-commit sequence, base/head arms of 6/17 and 51/63 with zero failures, both negative controls, and the certificate receipt.",
+    "write_paths": "the delivered diff touches 11 paths and every one is inside the declared set; the declared evidence fragment and the .npz fixture were declared but not delivered, and no declared exclusive path was modified."
+  },
+  "justifications": {
+    "durability": "tests/test_equilibrium_solve.py:241 re-derives each history record from its state and approved-dropped-history.log shows the same test fails by id when a record is dropped.",
+    "evidence": "certificate-h200/repair/receipt.json records the 2,105-cell run at revision eafb1c41 with an independent residual identical to the terminal one, and solve.py is verified byte-unchanged from be6cb38dce to the head.",
+    "fit": "nova/equilibrium/solve.py follows the module's NamedTuple and jit idiom, but nova/equilibrium/separatrix_clip.py:693 imports the module-private _quadratic_parameters from topology.py across a module boundary.",
+    "goal_fidelity": "nova/equilibrium/solve.py:622 is one scan-driven Newton-GMRES with a single jax.linearize request site and one Armijo search, and the certificate at certificate-h200/repair/receipt.json reaches 1.78e-13.",
+    "reuse": "solve.fixed_point is rewritten in place in its owning module rather than forked, SolvePolicy extends ForwardSolvePolicy at nova/equilibrium/solve_request.py:460, and the clipping branch builds on the existing _traced_clip path.",
+    "scope_discipline": "every delivered path is declared, but the diff carries a 128-line clipping repair, a 968-line diagnostic prototype and three figures beyond the one-sentence goal, justified only by the certificate needing the clip fix."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is Newton-GMRES solve.fixed_point with per-step history traced bit-identical to eager; nova/equilibrium/solve.py:622 implements it and the H200 certificate in certificate-h200/repair/receipt.json converged at 1.7849362364970038e-13 with terminal-history agreement.\nVERDICT done_when: clause (1) is measured by the 2,105-cell limited certificate (initial 1.355, terminal 1.7849e-13, CONVERGED, independent residual exactly equal), clause (2) by tests/test_equilibrium_solve.py:241 and clause (3) by tests/test_equilibrium_solve.py:279; the recorded after-arm suite ran 17 passed.\nVERDICT write_paths: the delivered diff touches 11 paths and every one is inside the declared set; the declared evidence fragment and the .npz fixture were declared but not delivered, and no declared exclusive path was modified.\nVERDICT manifest: read; it records status complete, the 12-commit sequence, base/head arms of 6/17 and 51/63 with zero failures, both negative controls, and the certificate receipt.\nVERDICT diff: read all 12 commits from 1e86c41e to 0d651333; solve.py is rewritten in place, solve_request.py extends ForwardSolvePolicy with SolvePolicy, separatrix_clip.py adds a convex-conic polygon branch, plus tests, a typed JSON fixture, a diagnostic prototype and three figures.\nCALL_SITES: nova/equilibrium/solve_request.py:17, scripts/prototypes/batched_factor/measure.py:662, nova/equilibrium/support_read.py:27\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: nova/equilibrium/solve.py:622 is one scan-driven Newton-GMRES with a single jax.linearize request site and one Armijo search, and the certificate at certificate-h200/repair/receipt.json reaches 1.78e-13.\nSCORE evidence: 18\nJUSTIFICATION evidence: certificate-h200/repair/receipt.json records the 2,105-cell run at revision eafb1c41 with an independent residual identical to the terminal one, and solve.py is verified byte-unchanged from be6cb38dce to the head.\nSCORE scope_discipline: 14\nJUSTIFICATION scope_discipline: every delivered path is declared, but the diff carries a 128-line clipping repair, a 968-line diagnostic prototype and three figures beyond the one-sentence goal, justified only by the certificate needing the clip fix.\nSCORE durability: 18\nJUSTIFICATION durability: tests/test_equilibrium_solve.py:241 re-derives each history record from its state and approved-dropped-history.log shows the same test fails by id when a record is dropped.\nSCORE fit: 16\nJUSTIFICATION fit: nova/equilibrium/solve.py follows the module's NamedTuple and jit idiom, but nova/equilibrium/separatrix_clip.py:693 imports the module-private _quadratic_parameters from topology.py across a module boundary.\nSCORE reuse: 18\nJUSTIFICATION reuse: solve.fixed_point is rewritten in place in its owning module rather than forked, SolvePolicy extends ForwardSolvePolicy at nova/equilibrium/solve_request.py:460, and the clipping branch builds on the existing _traced_clip path.\nFINDING nova/equilibrium/separatrix_clip.py:693 non-blocking: the new _convex_quadratic_polygon imports the module-private _quadratic_parameters from nova.equilibrium.topology, so a rename or signature change in topology silently breaks the clip at call time; promote the helper to a shared module or restate it locally.",
+  "review_run_id": "r-20261205T223212939472-review-of-converged-forward-solve-s5-0d65133328d1",
+  "reviewed_base_sha": "1e86c41ed7e14f44c87d2cfb84408182cc709cb6",
+  "reviewed_head_sha": "0d65133328d19f19f7bf8fddb3856e58318a796d",
+  "reviewed_run_id": "r-20261122T192845016874-converged-forward-solve-s5",
+  "scores": {
+    "durability": 18,
+    "evidence": 18,
+    "fit": 16,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T22:58:07.761819+00:00",
+  "total": 103
+}

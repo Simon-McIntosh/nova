@@ -259,8 +259,6 @@ def _partition_report(start, stop, *, shot=21978, scored_indices=()):
         available_slices=4,
         slice_start=start,
         slice_stop=stop,
-        radial_points=33,
-        vertical_points=49,
         min_cells=5,
         magnetics_budget=str(MagneticsBudgetClass.SOURCE_CUTOVER),
         scored_slices=tuple(
@@ -306,15 +304,9 @@ def test_partition_aggregation_requires_exact_coverage_and_banks_boundaries(tmp_
         (0, 2),
         (2, 4),
     ]
-    assert (report.radial_points, report.vertical_points, report.min_cells) == (
-        33,
-        49,
-        5,
-    )
+    assert report.min_cells == 5
     banked = json.loads(artifact.read_text())
     assert banked["partitions"][0]["artifact"] == str(first.resolve())
-    assert banked["radial_points"] == 33
-    assert banked["vertical_points"] == 49
     assert banked["min_cells"] == 5
     assert not artifact.with_suffix(".json.tmp").exists()
 
@@ -376,8 +368,6 @@ def test_frozen_cohort_aggregation_banks_each_shot_and_metric_verdict(tmp_path):
         assert set(summary.verdict_by_metric) == SCORECARD_FIELDS
     banked = json.loads(artifact.read_text())
     assert banked["requested_shots"] == [21978, 21983]
-    assert banked["radial_points"] == 33
-    assert banked["vertical_points"] == 49
     assert banked["min_cells"] == 5
 
 
@@ -631,3 +621,25 @@ def test_score_shot_names_every_refused_slice_with_its_condition(monkeypatch):
     assert result.skipped_slices[0].time_s == pytest.approx(0.2)
     assert result.skipped_slices[0].cause == "seed-disc-insufficient-supported-cells"
     assert result.skipped_slices[0].details == {"cells": 2}
+
+
+def test_the_gate_imports_only_the_generic_reader_set() -> None:
+    """The gate reaches no machine-named module the ingest member owns."""
+
+    import ast
+    from pathlib import Path
+
+    tree = ast.parse(Path(gate_module.__file__).read_text(encoding="utf-8"))
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module)
+        elif isinstance(node, ast.Import):
+            imported.update(alias.name for alias in node.names)
+
+    assert {name for name in imported if name.startswith("nova.imas.")} == {
+        "nova.imas.entry_solve_inputs",
+        "nova.imas.parity_chain",
+        "nova.imas.parity_tolerances",
+        "nova.imas.reference_parity",
+    }

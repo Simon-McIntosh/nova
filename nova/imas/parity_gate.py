@@ -130,8 +130,6 @@ class FrozenGateReport:
     run_errors: Mapping[int, str]
     figures: tuple[str, ...]
     partitions: tuple[PartitionCoverage, ...] = ()
-    radial_points: int | None = None
-    vertical_points: int | None = None
     min_cells: int | None = None
     verdict_by_metric: Mapping[str, bool] = dataclass_field(default_factory=dict)
 
@@ -145,8 +143,6 @@ class SlicePartitionReport:
     available_slices: int
     slice_start: int
     slice_stop: int
-    radial_points: int
-    vertical_points: int
     min_cells: int
     magnetics_budget: str
     scored_slices: tuple[ScoredSlice, ...]
@@ -194,8 +190,6 @@ def score_shot(
     reference: ReferenceGeometry,
     slice_start: int = 0,
     slice_stop: int | None = None,
-    radial_points: int = 33,
-    vertical_points: int = 49,
 ) -> ProductionShotScore:
     """Score one corrected-input interval through the caller's components.
 
@@ -439,8 +433,6 @@ def bank_shot_partition(
     slice_start: int,
     slice_stop: int,
     artifact_path: Path | str,
-    radial_points: int = 33,
-    vertical_points: int = 49,
 ) -> SlicePartitionReport:
     """Score and durably bank every row in one source-slice interval."""
 
@@ -449,8 +441,6 @@ def bank_shot_partition(
         inputs=inputs,
         components=components,
         reference=reference,
-        radial_points=radial_points,
-        vertical_points=vertical_points,
         slice_start=slice_start,
         slice_stop=slice_stop,
     )
@@ -476,8 +466,6 @@ def bank_shot_partition(
         available_slices=outcome.available_slices,
         slice_start=int(slice_start),
         slice_stop=int(slice_stop),
-        radial_points=int(radial_points),
-        vertical_points=int(vertical_points),
         min_cells=outcome.min_cells,
         magnetics_budget=str(outcome.magnetics_budget),
         scored_slices=tuple(scored),
@@ -497,8 +485,6 @@ def _read_partition(path: Path) -> SlicePartitionReport:
         available_slices=int(payload["available_slices"]),
         slice_start=int(payload["slice_start"]),
         slice_stop=int(payload["slice_stop"]),
-        radial_points=int(payload["radial_points"]),
-        vertical_points=int(payload["vertical_points"]),
         min_cells=int(payload["min_cells"]),
         magnetics_budget=str(payload["magnetics_budget"]),
         scored_slices=tuple(ScoredSlice(**row) for row in payload["scored_slices"]),
@@ -511,8 +497,6 @@ def aggregate_scorecard_partitions(
     *,
     artifact_path: Path | str,
     shot: int = 21978,
-    radial_points: int = 33,
-    vertical_points: int = 49,
     min_cells: int = 5,
 ) -> FrozenGateReport:
     """Atomically bank a shot only when partitions cover every source row once."""
@@ -534,13 +518,8 @@ def aggregate_scorecard_partitions(
     skipped: list[SkippedSlice] = []
     coverage: list[PartitionCoverage] = []
     for path, report in reports:
-        observed_metadata = (
-            report.shot,
-            report.radial_points,
-            report.vertical_points,
-            report.min_cells,
-        )
-        expected_metadata = (int(shot), radial_points, vertical_points, min_cells)
+        observed_metadata = (report.shot, report.min_cells)
+        expected_metadata = (int(shot), min_cells)
         if observed_metadata != expected_metadata:
             raise ValueError(
                 f"partition {path} metadata {observed_metadata} must be "
@@ -632,8 +611,6 @@ def aggregate_scorecard_partitions(
         run_errors={},
         figures=(),
         partitions=tuple(coverage),
-        radial_points=int(radial_points),
-        vertical_points=int(vertical_points),
         min_cells=int(min_cells),
         verdict_by_metric=verdicts,
     )
@@ -660,8 +637,6 @@ def _read_shot_report(path: Path) -> FrozenGateReport:
         run_errors={int(shot): error for shot, error in payload["run_errors"].items()},
         figures=tuple(str(path) for path in payload["figures"]),
         partitions=tuple(PartitionCoverage(**row) for row in payload["partitions"]),
-        radial_points=int(payload["radial_points"]),
-        vertical_points=int(payload["vertical_points"]),
         min_cells=int(payload["min_cells"]),
         verdict_by_metric=payload["verdict_by_metric"],
     )
@@ -672,8 +647,6 @@ def aggregate_frozen_shot_reports(
     *,
     artifact_path: Path | str,
     shots: tuple[int, ...],
-    radial_points: int = 33,
-    vertical_points: int = 49,
     min_cells: int = 5,
 ) -> FrozenGateReport:
     """Bank a cohort only after validating every completed shot's exact coverage."""
@@ -692,12 +665,8 @@ def aggregate_frozen_shot_reports(
             raise ValueError(f"shot report {path} carries unrequested shot {shot}")
         if shot in by_shot:
             raise ValueError(f"multiple reports were supplied for shot {shot}")
-        expected_metadata = (radial_points, vertical_points, min_cells)
-        observed_metadata = (
-            report.radial_points,
-            report.vertical_points,
-            report.min_cells,
-        )
+        expected_metadata = (min_cells,)
+        observed_metadata = (report.min_cells,)
         if observed_metadata != expected_metadata:
             raise ValueError(
                 f"shot report {path} metadata {observed_metadata} must be "
@@ -789,8 +758,6 @@ def aggregate_frozen_shot_reports(
         run_errors={},
         figures=(),
         partitions=flat_partitions,
-        radial_points=int(radial_points),
-        vertical_points=int(vertical_points),
         min_cells=int(min_cells),
         verdict_by_metric=verdicts,
     )
@@ -1047,8 +1014,6 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact-path", type=Path, default=DEFAULT_ARTIFACT)
     parser.add_argument("--figure-dir", type=Path, default=DEFAULT_FIGURE_DIR)
-    parser.add_argument("--radial-points", type=int, default=33)
-    parser.add_argument("--vertical-points", type=int, default=49)
     parser.add_argument("--shot", type=int)
     parser.add_argument("--aggregate-partitions", nargs="+", type=Path)
     parser.add_argument("--aggregate-shot-reports", nargs="+", type=Path)
@@ -1068,8 +1033,6 @@ def main() -> None:
         report = aggregate_frozen_shot_reports(
             tuple(args.aggregate_shot_reports),
             artifact_path=args.artifact_path,
-            radial_points=args.radial_points,
-            vertical_points=args.vertical_points,
         )
         print_frozen_gate_report(report)
         return
@@ -1080,8 +1043,6 @@ def main() -> None:
             tuple(args.aggregate_partitions),
             artifact_path=args.artifact_path,
             shot=args.shot,
-            radial_points=args.radial_points,
-            vertical_points=args.vertical_points,
         )
         print_frozen_gate_report(report)
         return

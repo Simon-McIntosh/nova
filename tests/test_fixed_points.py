@@ -431,3 +431,101 @@ def test_psi_rounding_enclosure_bounds_the_fit():
     bound = float(psi_rounding_enclosure(coefficients))
     assert bound > 0.0
     assert bound < 1e-1
+
+
+def _cached_point_receipts(variable):
+    """Return the receipts one H200 job wrote, or skip when none is named."""
+    import json
+    import os
+
+    directory = os.environ.get(variable)
+    if not directory:
+        pytest.skip(f"requires the H200 point-program receipts named by {variable}")
+    receipts = [
+        json.loads(path.read_text(), strict=False)
+        for path in sorted(Path(directory).glob("*.json"))
+    ]
+    assert receipts, f"no receipts under {directory}"
+    return receipts
+
+
+def test_point_program_first_call_is_served_from_the_warm_cache():
+    """Each arm's cached first call returns inside 60 s and 64 GB with no miss."""
+    receipts = _cached_point_receipts("NOVA_CACHED_POINT_WARM")
+    assert [row["arm"] for row in receipts] == [
+        "census-2132",
+        "census-250",
+        "census-500",
+        "row-132",
+    ]
+    for row in receipts:
+        assert "H200" in row["device"]
+        assert row["cache_enabled"] is True
+        assert row["misses"] == 0, f"{row['arm']} compiled instead of loading"
+        assert row["first_call_seconds"] <= 60.0, row["arm"]
+        assert row["first_call_peak_rss_bytes"] <= 64 * 2**30, row["arm"]
+
+
+def test_point_program_cached_rows_match_a_cold_compile():
+    """The cached program returns the cold compile's bits at every compared node."""
+    receipts = _cached_point_receipts("NOVA_CACHED_POINT_IDENTITY")
+    by_arm = {row["arm"]: row for row in receipts}
+    assert sorted(by_arm) == ["census-2132", "census-250", "census-500", "row-132"]
+    for arm, row in by_arm.items():
+        assert row["identity"] == "bit-identical", arm
+        assert row["node_coordinates_identical"], arm
+        assert row["values_bitwise_identical"], arm
+        assert row["derivative_entries_bitwise_identical"], arm
+        assert row["rows_digest_identical"], arm
+    assert by_arm["census-250"]["nodes_compared"] == by_arm["census-250"]["arm_nodes"]
+    for coarse in ("census-500", "census-2132"):
+        assert by_arm[coarse]["nodes_compared"] == 64, coarse
+
+
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+_JOB_SCRIPT = _REPOSITORY_ROOT / "scripts/prototypes/cached_point_program/run_job.sh"
+
+
+def _run_point_job(output, *, cache_root=None, shared_root):
+    """Run the job script against a throwaway shared root, never the real store."""
+    import os
+    import subprocess
+
+    environment = dict(os.environ)
+    environment["NOVA_CACHED_POINT_SHARED_ROOT"] = str(shared_root)
+    environment.pop("NOVA_CACHED_POINT_ROOT", None)
+    environment.pop("SLURM_JOB_ID", None)
+    if cache_root is not None:
+        environment["NOVA_CACHED_POINT_ROOT"] = str(cache_root)
+    return subprocess.run(
+        ["bash", str(_JOB_SCRIPT), str(output)],
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+
+
+def test_point_program_job_refuses_an_output_directory_under_shared_storage(
+    tmp_path,
+):
+    """A caller cannot point the job's output at the shared project store."""
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    completed = _run_point_job(shared / "output", shared_root=shared)
+    assert completed.returncode == 2, completed.stderr
+    assert "shared project store" in completed.stderr
+    assert not (shared / "output").exists()
+
+
+def test_point_program_job_refuses_a_cache_root_under_shared_storage(tmp_path):
+    """A caller cannot point the private cache at the shared project store."""
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    completed = _run_point_job(
+        tmp_path / "output", cache_root=shared / "cache", shared_root=shared
+    )
+    assert completed.returncode == 2, completed.stderr
+    assert "shared project store" in completed.stderr
+    assert not (tmp_path / "output").exists()
+    assert not (shared / "cache").exists()

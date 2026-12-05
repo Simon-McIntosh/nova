@@ -7,18 +7,21 @@
   "findings": [
     {
       "file": "scripts/iron_operator_bound/energy_split_figure.py",
+      "id": "fdd0ae466ab",
       "line": 37,
       "severity": "non-blocking",
       "text": "non-blocking: the ARMS lookup keys the volume arm as \"volume-24\", but energy_split.py:405 emits f\"volume-{volume_order}-24\" (volume-12-24 at the default and volume-24-24 at --volume-order 24), so the committed shell-arms.json cannot be produced by the committed script and a regenerated receipt would be silently dropped by shell_reading's 'if arm is None: continue' branch at energy_split_figure.py:48."
     },
     {
       "file": "scripts/iron_operator_bound/energy_split.py",
+      "id": "f13d7eacc9b",
       "line": 289,
       "severity": "non-blocking",
       "text": "non-blocking: the repair swapped generalized_maximum from a dense eigensolver to block_quotient.certify but did not regenerate shell-arms.json, so the committed arm maxima, and the fragment tables drawn from them, were produced by the removed dense eigensolver; verify job 1360900 re-checked only the delivered arm through the new reader."
     },
     {
       "file": "scripts/iron_operator_bound/test_persisted.py",
+      "id": "f3ea3ad99ac",
       "line": 702,
       "severity": "non-blocking",
       "text": "non-blocking: the added guard asserts the literal text \"scipy.linalg\" is absent from energy_split.py, so a regression that reintroduced a second eigensolver through numpy.linalg.eigh would leave the owner test green even though its docstring says a second eigensolver is refused."
@@ -57,6 +60,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-05T03:16:23.505264+00:00",
+  "timestamp": "2026-12-05T03:16:07.936289+00:00",
   "total": 98
 }

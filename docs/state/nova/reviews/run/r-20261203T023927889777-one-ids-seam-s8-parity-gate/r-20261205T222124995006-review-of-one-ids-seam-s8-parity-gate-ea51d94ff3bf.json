@@ -5,6 +5,13 @@
   "completed_at": "2026-12-05T22:50:39.156Z",
   "dispatched_at": "2026-12-05T22:21:53Z",
   "durability_note": "the entry tests are genuine guards: tests/test_parity_gate_entry.py asserts the entry payload bit-identical to the base-revision archive reader over 7500 slices, names exactly {p6_lower, p6_upper, correction-candidate-settings}, and the coil-current control shows a one-ampere edit moving the output at a largest relative difference of 5.006e-03, so a reader regression reddens them; the score is held at 14 because the edited test_machine_artifact_concurrency.py partition test is skipped in the gate and its broken call is therefore unexercised, and no test guards the import-neutrality claim; the removal of the machine module and the gate's own no-mast reference were checked by reading nova/imas/parity_gate.py at ea51d94ff.",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "one-ids-seam-s8-parity-gate",
+      "recorded_at": "2026-12-05T22:55:17.376670+00:00"
+    }
+  },
   "findings": [
     {
       "file": "tests/test_machine_artifact_concurrency.py",

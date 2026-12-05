@@ -1,0 +1,67 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T00:39:54.662Z",
+  "dispatched_at": "2026-12-05T00:23:21Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-witness-energy-split.html",
+      "line": 218,
+      "rubric": "legibility",
+      "severity": "non-blocking",
+      "summary": "The figure block's alt text says the left panel is drawn 'on an axis in units of 1e-9', but the rendered axis is labelled '[1e-8]' and the drawing script divides the excess by 1.0e-8 (which is why the arms print -0.40 and -0.31 rather than -3.96 and -3.08). The rendered picture is correct; the alternative text describes it as ten times coarser than it is, so a screen-reader user or anyone reading the caption alone is given the wrong unit for the left panel's measurements. The same semantic is stated correctly in the axis label the reader sees."
+    },
+    {
+      "file": "scripts/iron_operator_bound/energy_split_figure.py",
+      "line": 142,
+      "rubric": "data_ink",
+      "severity": "non-blocking",
+      "summary": "The right panel's x-limits are set to (-2.6*span-0.1, 6.0*span+0.1) with span the largest drawn magnitude (9.3), giving about -24 to +56 while the data sit between -5. The figure reserves room for the widest annotation but overshoots by more than double: about half the panel is empty and three of the four ticks (-20, 20, 40) label regions with no data, which invites a reader to over-reading; a limit near +18 would fit every marker and label in roughly half the current panel width."
+    },
+    {
+      "file": "scripts/iron_operator_bound/energy_split_figure.py",
+      "line": 111,
+      "rubric": "table_form",
+      "severity": "non-blocking",
+      "summary": "The right panel draws eight witness cells' single metric-deviation values as a dot plot. Each row contributes one number, that number is also printed beside the marker, and the x-position adds only the sign already shown by the printed value, so the panel depicts two-column tabular information as a figure. It reads fine, but a table (or the values alone in the caption) would communicate the same thing with less interface."
+    },
+    {
+      "file": "scripts/iron_operator_bound/energy_split_figure.py",
+      "line": 134,
+      "rubric": "label_collision",
+      "severity": "non-blocking",
+      "summary": "Every right-column annotation is offset 12 pt to the right of its marker. For the one cell with a negative reading (4626, drawn at -5.2 units of 1e-15) that offset places the text '-5.2e-15' across the dotted zero reference at x = 0, so the reference line runs through the middle of the label. The text remains legible over the dotted grey line, but the label and the bound marker overlap."
+    },
+    {
+      "file": "scripts/iron_operator_bound/energy_split_figure.py",
+      "line": 93,
+      "rubric": "legibility",
+      "severity": "non-blocking",
+      "summary": "The four left-panel arm values are printed with two decimals in units of 1e-8, so delivered (-3.9636e-9) and volume potential (-3.9971e-9) both print '-0.40', and affine boundary (-3.0781e-9) and boundary+volume (-3.1497e-9) both print '-0.31'. The dots at 0.004 units apart are also visually indistinguishable at the panel's scale. The figure's own claim (volume refinement does not move the mark, boundary refinement does) survives, but the printed labels cannot distinguish the members of either pair, so a reader cannot recover the converged arm's separate value from the picture."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261205T001126364197-review-of-icm-witness-energy-split-1c911cd927f7-figure",
+  "reviewed_base_sha": "7daf92dde1b7fd260e48bea7f0a569d8291a7940",
+  "reviewed_brief": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T172950375324-icm-witness-energy-split/brief.md",
+  "reviewed_figures": [
+    "docs/figures/iron-core-magnetisation/icm-witness-energy-split/energy-split.svg"
+  ],
+  "reviewed_head_sha": "1c911cd927f736018efe25c4d1715fcf2ff6ea7f",
+  "reviewed_note": "Read-only figure review of the one rendered PNG attached to this node (image-0.png, the 1400x720 raster of the committed energy-split figure). No SVG and no image other than that named PNG was opened, rendered or inspected. The committed caption and the two committed receipts were read only as evidence about what the picture is meant to show; every verdict below is formed from the rendered pixels. All twelve printed values match the receipts to their printed precision: delivered -3.9636e-9, affine boundary -3.0781e-9, volume potential -3.9971e-9 and boundary+volume -3.1497e-9 on the left, and the eight metric deviations from -5.2e-15 to +9.3e-15 on the right.",
+  "reviewed_plan": "nova:iron-core-magnetisation section 5b (s11)",
+  "reviewed_run_id": "r-20261204T172950375324-icm-witness-energy-split",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. All text renders near-black (#0b0b0b) on white except the subject's green (#2e8b57) label and marker, which measures about 4.2:1 against white, above the 3:1 floor the project sets for a data series and legible at 14 pt; the grey population (#929292) is used only for marker edges and levers, never for text.",
+    "data_ink": "The measurement carries the ink: four marker-and-lever rows and eight markers at about 1.2 pt, with the rest of each panel white and no fill. The one readout of wasted ink is the right panel's x-extent, which runs to about +56 in units of 1e-15 while the data lie within -5.2 to +9.3 and the widest annotation reaches about +16, so roughly the right half of the panel is empty and three of its four ticks (-20, 20, 40) label regions with no data. Recorded as a non-blocking finding.",
+    "decoration": "Pass. No gradient, background fill, shading, gridline or frame appears on either panel. The only marks are the 1.2 pt dotted zero reference, thin grey levers, open and filled circular markers and text; the legend is frameless and sits in clear space below the panels.",
+    "label_collision": "Nothing is clipped: the canvas ink box is x 6-1365, y 101-691 of 1400x720, so the tightest margin is 6 px at the left edge (the 'boundary and volume at 24' row label). The run's own check_labels passed, and no two text artists overlap. One label overlaps a reference rather than data: the cell-4626 annotation '-5.2e-15' is offset 12 pt right of a marker at -5.2 units and is therefore drawn across the dotted zero line at x = 0. It stays legible; recorded as a non-blocking finding.",
+    "legibility": "Pass on the rendered PNG. Both panels read at a glance: the left lists four labelled quadrature arms as levers about a dotted zero, with the delivered arm filled green and the three refined arms hollow grey; the right lists eight labelled witness cells with the deviation printed beside each marker. Axis labels state quantity and prefixed unit ('excess over the demagnetisation bound [1e-8]', 'metric / integral - 1 [1e-15]'), and every printed number matches the committed receipts. Two caveats are recorded as findings rather than hidden: the two-decimal arm labels (delivered and volume both '-0.40', boundary and converged both '-0.31') round away distinctions the receipts carry, and the caption's alt text states a different left unit than the rendered axis does.",
+    "table_form": "Not a defect on the left panel, which is a one-axis comparison of four arms against a stated bound. It is a defect on the right: that panel is eight (witness cell, metric deviation) pairs, each row contributing exactly one number that is also printed beside the marker, so the dot positions add only the sign already visible in the printed value. It is a two-column table drawn as a dot plot, recorded as a finding."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T00:40:07.229769+00:00",
+  "total": null
+}

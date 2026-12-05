@@ -160,24 +160,72 @@ def filaments(time=TIME):
     return filaments_from({name: value["current"] for name, value in currents.items()})
 
 
-def filaments_from(currents):
+def filament_offsets(extent="as_built"):
+    """Return the element-centre offsets of the ``SUBDIVISION`` filament grid.
+
+    ``"as_built"`` is the production quadrature: six centres at
+    ``(k + 1/2)/6 - 1/2``, spanning 5/6 of the rectangle.  ``"full"`` spaces the
+    same six centres over the whole rectangle, spanning 6/6.
+    """
+    if extent == "as_built":
+        return (np.arange(SUBDIVISION) + 0.5) / SUBDIVISION - 0.5
+    if extent == "full":
+        return np.linspace(-0.5, 0.5, SUBDIVISION)
+    raise ValueError(f"unknown extent {extent!r}")
+
+
+def filaments_from(
+    currents,
+    extent="as_built",
+    current_arm="per_turn",
+    group_offset=None,
+    group_scale=None,
+    turn_scale=None,
+    census=None,
+    group_of=None,
+):
     """Return the filament set carrying one current per census coil, in A.
 
     The mapping is keyed by the census coil name, so a caller can supply a
     current read from any record rather than from the curated slice's sample.
+    ``extent`` selects 5/6 or 6/6 of the declared element rectangle.
+    ``current_arm`` is ``"per_turn"`` (stored current times the coil's turns) or
+    ``"ampere_turns"`` (the stored current read as the total ampere-turns).
+    ``group_offset`` and ``group_scale`` apply per group, about the element
+    centre for scale; ``turn_scale`` multiplies a group's turns.  All three are
+    keyed by the group name that ``group_of`` returns for a coil, and are inert
+    when ``group_of`` is not given.
     """
-    census = coil_census()
-    offset = (np.arange(SUBDIVISION) + 0.5) / SUBDIVISION - 0.5
+    census = coil_census() if census is None else census
+    group_offset = {} if group_offset is None else group_offset
+    group_scale = {} if group_scale is None else group_scale
+    turn_scale = {} if turn_scale is None else turn_scale
+    base = filament_offsets(extent)
     radius, height, amps = [], [], []
     for coil in census:
         value = currents[coil["name"]]
+        if group_of is None:
+            dr_offset, dz_offset, scale, turns_factor = 0.0, 0.0, 1.0, 1.0
+        else:
+            group = group_of(coil["name"])
+            dr_offset, dz_offset = group_offset.get(group, (0.0, 0.0))
+            scale = group_scale.get(group, 1.0)
+            turns_factor = turn_scale.get(group, 1.0)
         grid_r, grid_z = np.meshgrid(
-            coil["r"] + offset * coil["dr"], coil["z"] + offset * coil["dz"]
+            coil["r"] + dr_offset + base * coil["dr"] * scale,
+            coil["z"] + dz_offset + base * coil["dz"] * scale,
         )
         r, z = grid_r.ravel(), grid_z.ravel()
+        count = r.size
+        if current_arm == "per_turn":
+            share = value * coil["nturn"] * turns_factor / count
+        elif current_arm == "ampere_turns":
+            share = value / count
+        else:
+            raise ValueError(f"unknown current arm {current_arm!r}")
         radius.append(r)
         height.append(z)
-        amps.append(np.full(r.size, value * coil["nturn"] / r.size))
+        amps.append(np.full(count, share))
     return (
         np.concatenate(radius),
         np.concatenate(height),

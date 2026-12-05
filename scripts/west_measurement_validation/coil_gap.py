@@ -46,7 +46,6 @@ configure_dtypes()
 import imas  # noqa: E402
 import jax  # noqa: E402
 
-from nova.biot.greens import greens_bz_br  # noqa: E402
 
 from scripts.west_measurement_validation import inputs, measure  # noqa: E402
 
@@ -220,20 +219,6 @@ def wall_contour(path, dd_version=DD_VERSION):
     return points
 
 
-def element_offsets(extent):
-    """Return the filament-centre offsets in units of one declared extent.
-
-    ``"as_built"`` is the production quadrature: six centres at
-    ``(k + 1/2)/6 - 1/2``, spanning 5/6 of the rectangle.  ``"full"`` spaces the
-    same six centres over the whole rectangle, spanning 6/6.
-    """
-    if extent == "as_built":
-        return (np.arange(SUBDIVISION) + 0.5) / SUBDIVISION - 0.5
-    if extent == "full":
-        return np.linspace(-0.5, 0.5, SUBDIVISION)
-    raise ValueError(f"unknown extent {extent!r}")
-
-
 def build_filaments(
     currents,
     extent="as_built",
@@ -245,47 +230,21 @@ def build_filaments(
 ):
     """Return the axisymmetric filament set of the air-core model.
 
-    ``currents`` maps a census coil name to its stored current in A.  ``extent``
-    selects 5/6 or 6/6 of the declared element rectangle.  ``current_arm`` is
-    ``"per_turn"`` (as built: stored current times the coil's turns) or
-    ``"ampere_turns"`` (the stored current read as the total ampere-turns).
-    ``group_offset`` and ``group_scale`` apply per group, about the element
-    centre for scale.  ``turn_scale`` multiplies a group's turns, for the
-    doubled-turns control.
+    ``currents`` maps a census coil name to its stored current in A.  The
+    quadrature, the two current conventions and the per-group perturbations are
+    owned by :func:`inputs.filaments_from`; this names the candidate groups and
+    forwards the rest.
     """
-    census = inputs.coil_census() if census is None else census
-    group_offset = {} if group_offset is None else group_offset
-    group_scale = {} if group_scale is None else group_scale
-    turn_scale = {} if turn_scale is None else turn_scale
-    base = element_offsets(extent)
-    radius, height, amps = [], [], []
-    for coil in census:
-        group = group_of(coil["name"])
-        dr_offset, dz_offset = group_offset.get(group, (0.0, 0.0))
-        scale = group_scale.get(group, 1.0)
-        turns = coil["nturn"] * turn_scale.get(group, 1.0)
-        width = coil["dr"] * scale
-        depth = coil["dz"] * scale
-        grid_r, grid_z = np.meshgrid(
-            coil["r"] + dr_offset + base * width,
-            coil["z"] + dz_offset + base * depth,
-        )
-        r, z = grid_r.ravel(), grid_z.ravel()
-        count = r.size
-        if current_arm == "per_turn":
-            share = currents[coil["name"]] * turns / count
-        elif current_arm == "ampere_turns":
-            share = currents[coil["name"]] / count
-        else:
-            raise ValueError(f"unknown current arm {current_arm!r}")  # noqa: RUF001
-        radius.append(r)
-        height.append(z)
-        amps.append(np.full(count, share))
-    return (
-        np.concatenate(radius),
-        np.concatenate(height),
-        np.concatenate(amps),
-    )
+    return inputs.filaments_from(
+        currents,
+        extent=extent,
+        current_arm=current_arm,
+        group_offset=group_offset,
+        group_scale=group_scale,
+        turn_scale=turn_scale,
+        census=census,
+        group_of=group_of,
+    )[:3]
 
 
 def plate_filaments(passive):
@@ -303,14 +262,7 @@ def concatenate(*filaments):
     )
 
 
-def evaluate(points, filaments):
-    """Return ``(B_R, B_Z)`` [T] at the points from the filament set."""
-    radius, height, amps = filaments
-    points = np.asarray(points, dtype=np.float64)
-    bz, br = greens_bz_br(
-        points[:, 0, None], points[:, 1, None], radius[None], height[None]
-    )
-    return np.column_stack((br @ amps, bz @ amps))
+evaluate = inputs.evaluate
 
 
 def project(points, angles, filaments):
@@ -320,25 +272,20 @@ def project(points, angles, filaments):
 
 def affine_score(prediction, measured):
     """Return raw and common-calibrated RMS, the best gain, and its error."""
+    from scripts.west_measurement_validation.sign_audit import affine_fit
+
     prediction = np.asarray(prediction, np.float64)
     measured = np.asarray(measured, np.float64)
-    count = measured.size
-    design = np.column_stack((np.ones(count), prediction))
-    coefficients, _, _, _ = np.linalg.lstsq(design, measured, rcond=None)
-    fitted = design @ coefficients
-    residual = measured - fitted
-    degrees = count - 2
-    variance = float(residual @ residual / degrees)
-    covariance = variance * np.linalg.inv(design.T @ design)
-    gain_error = float(np.sqrt(covariance[1, 1]))
-    raw = float(np.sqrt(np.mean((measured - prediction) ** 2)))
+    residual = measured - prediction
+    fit = affine_fit(prediction, measured)
+    calibrated = measured - (fit["offset"] + fit["slope"] * prediction)
     return dict(
-        raw_rms_mT=raw * 1e3,
-        calibrated_rms_mT=float(np.sqrt(np.mean(residual**2))) * 1e3,
-        offset_T=float(coefficients[0]),
-        gain=float(coefficients[1]),
-        gain_error=gain_error,
-        probes=int(count),
+        raw_rms_mT=float(np.sqrt(np.mean(residual**2))) * 1e3,
+        calibrated_rms_mT=float(np.sqrt(np.mean(calibrated**2))) * 1e3,
+        offset_T=fit["offset"],
+        gain=fit["slope"],
+        gain_error=fit["slope_error"],
+        probes=int(measured.size),
     )
 
 
@@ -414,7 +361,6 @@ def group_gain(measured, group_field, rest_field):
 
 def scan_groups(points, angles, measured, currents, kind, extra=None):
     """Scan one group at a time, on top of ``extra`` filaments if given."""
-    """Scan one group at a time and return each group's best offset or scale."""
     rows = {}
     if kind == "radial":
         values = POSITION_SCAN_M

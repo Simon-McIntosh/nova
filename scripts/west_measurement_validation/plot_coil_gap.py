@@ -59,10 +59,24 @@ def style():
     )
 
 
+REQUIRED_SLICES = ("A", "B")
+
+
 def load(receipt):
+    """Return a complete receipt, refusing one the figure cannot be drawn from."""
     record = json.loads(Path(receipt).read_text())
     if record.get("phase") == "incomplete":
         raise ValueError("the receipt is incomplete")
+    slices = record.get("slices")
+    if not isinstance(slices, dict):
+        raise ValueError("the receipt carries no slices")
+    for key in REQUIRED_SLICES:
+        rows = slices.get(key)
+        if not isinstance(rows, dict) or not isinstance(rows.get("candidates"), dict):
+            raise ValueError(f"the receipt carries no candidates for slice {key}")
+    missing = [name for name, _ in ORDER if name not in slices["A"]["candidates"]]
+    if missing:
+        raise ValueError(f"the receipt carries no candidate rows named {missing}")
     return record
 
 

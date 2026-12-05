@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="docs-project" content="nova">
+  <meta name="plan-slug" content="one-ids-seam">
+  <title>Parity gate reads its description and solve inputs from the entry | nova</title>
+</head>
+<body>
+  <main class="plan-doc">
+    <h2 id="one-ids-seam-s8-parity-gate-summary">§8 — the parity gate reads its description and solve inputs from the entry</h2>
+
+    <p>Node <code>one-ids-seam-s8-parity-gate</code> renames
+    <code>nova/imas/mast_parity_gate.py</code> to
+    <code>nova/imas/parity_gate.py</code> and removes every machine source it
+    reached through <code>mast_chain_factory</code> and the private helpers of
+    <code>mast_parity_chain</code>. The gate now takes one corrected payload,
+    the reconstruction components a machine adapter builds, and an independent
+    reference record; it reads no archive and names no machine. The reference
+    comparison moves to the neutral <code>nova.imas.reference_parity</code>, and
+    the seed screening and whitening scale it shared with the chain are public
+    functions of <code>nova.imas.parity_chain</code>. The census row for
+    <code>nova/imas/parity_gate.py</code> now reads generic, importing only
+    <code>entry_solve_inputs</code>, <code>parity_chain</code>,
+    <code>parity_tolerances</code> and <code>reference_parity</code>.</p>
+
+    <p>The gate's payload is corrected coil currents in amperes, sensor samples
+    in tesla and weber, and the plasma current; it forms no ampere-turn weight.
+    The negative control this section names for the four modules — a perturbed
+    turn count — cannot fail this reader, and the control used here perturbs a
+    written coil current instead, beside an assertion that the turn count does
+    not reach the payload.</p>
+
+    <dl>
+      <dt id="one-ids-seam-s8-parity-gate-identity">identity</dt>
+      <dd>On the shot-21978 entry, every quantity both readers carry is
+      bit-identical over all 7500 slices. Scored on source slices 0, 3750 and
+      7499 with the same components and reference, the gate's payload-derived
+      outputs — flux, residual, trace, topology, the four geometry comparisons,
+      physics and solve-health scores, registered metrics and verdicts — agree
+      between the entry payload and the archive payload projected onto the
+      entry's channels at a largest relative difference of
+      <code>0.000e+00</code>. The returned absent list is exactly
+      <code>{correction-candidate-settings, p6_lower, p6_upper}</code>, and the
+      score reports three source slices with five minimum cells.</dd>
+
+      <dt id="one-ids-seam-s8-parity-gate-stripped">stripped entry</dt>
+      <dd>With the disposition, acquisition-scale and provenance records left
+      unwritten, the entry reader completes, names each of them, the candidate
+      ladder and the two <code>p6</code> columns, carries no corrections or
+      provenance, and the gate completes on the same three slices with no
+      skipped row and every optional quantity listed.</dd>
+
+      <dt id="one-ids-seam-s8-parity-gate-control">negative controls</dt>
+      <dd>A coil current raised by 1 A in the written entry
+      (<code>p2_inner_lower</code>, first sample) reaches the payload and moves
+      the gate's outputs: solved flux <code>2.845e-3</code> relative,
+      whitened raw magnetics residual <code>5.006e-3</code>. A turn
+      count raised by one on the same coil leaves every payload array
+      bit-identical and every output at <code>0.000e+00</code>; the equality
+      comparison cannot be failed by a quantity this reader never consumes.</dd>
+
+      <dt id="one-ids-seam-s8-parity-gate-gate">gate</dt>
+      <dd>Both arms run as one job on <code>rigel</code> from separate archive
+      trees of the base revision and this landing, over every test file that
+      imports a module the gate touches. The failure comparison is recorded in
+      the run record for gate pair job <code>1363843</code>.</dd>
+    </dl>
+  </main>
+</body>

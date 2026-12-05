@@ -1,0 +1,2010 @@
+{
+  "revision": "738e011d1d44a67a2681b7707e99ceca5f4228d7",
+  "module": "scripts/west_measurement_validation/coil_gap.py",
+  "cwd": ".",
+  "command": "/home/ITER/mcintos/Code/nova/.venv/bin/python scripts/west_measurement_validation/coil_gap.py --output /home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T024303907232-icm-west-coil-gap/measurement-reuse --receipt scripts/west_measurement_validation/west_coil_gap_receipt.json",
+  "device": "cpu",
+  "groups": {
+    "central_solenoid": [
+      "A"
+    ],
+    "divertor": [
+      "Divertor_top1_HFS",
+      "Divertor_top2_HFS",
+      "Divertor_top1_LFS",
+      "Divertor_top2_LFS",
+      "Divertor_bottom1_HFS",
+      "Divertor_bottom2_HFS",
+      "Divertor_bottom1_LFS",
+      "Divertor_bottom2_LFS"
+    ],
+    "other_pf": [
+      "Bh",
+      "Bb",
+      "Dh",
+      "Db",
+      "Eh",
+      "Eb",
+      "Fh",
+      "Fb"
+    ]
+  },
+  "position_scan_mm": [
+    -20.0,
+    -18.0,
+    -16.0,
+    -14.0,
+    -12.0,
+    -10.0,
+    -8.0,
+    -6.0,
+    -4.0,
+    -2.0,
+    0.0,
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0
+  ],
+  "size_checks": [
+    0.8,
+    0.82,
+    0.84,
+    0.86,
+    0.88,
+    0.9,
+    0.92,
+    0.94,
+    0.96,
+    0.98,
+    1.0,
+    1.02,
+    1.04,
+    1.06,
+    1.08,
+    1.1,
+    1.12,
+    1.14,
+    1.16,
+    1.18,
+    1.2
+  ],
+  "combination_choice": "plates+as_built+per_turn",
+  "combination_selection_rule": "lowest mean squared calibrated RMS across both slices",
+  "criteria": {
+    "as_built": {
+      "slices": {
+        "A": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "B": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      },
+      "meets_both_at_both_slices": false
+    },
+    "c1_plates": {
+      "slices": {
+        "A": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "B": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      },
+      "meets_both_at_both_slices": false
+    },
+    "c2_turns_arm_a": {
+      "slices": {
+        "A": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "B": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      },
+      "meets_both_at_both_slices": false
+    },
+    "c2_turns_arm_b": {
+      "slices": {
+        "A": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "B": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      },
+      "meets_both_at_both_slices": false
+    },
+    "c3_extent_5of6": {
+      "slices": {
+        "A": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "B": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      },
+      "meets_both_at_both_slices": false
+    },
+    "c3_extent_6of6": {
+      "slices": {
+        "A": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "B": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      },
+      "meets_both_at_both_slices": false
+    },
+    "c4_position": {
+      "slices": {
+        "A": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "B": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      },
+      "meets_both_at_both_slices": false
+    },
+    "c5_size": {
+      "slices": {
+        "A": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "B": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      },
+      "meets_both_at_both_slices": false
+    },
+    "c6_wall": {
+      "slices": {
+        "A": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "B": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      },
+      "meets_both_at_both_slices": false
+    },
+    "combination_1_to_5": {
+      "slices": {
+        "A": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "B": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      },
+      "meets_both_at_both_slices": false
+    }
+  },
+  "slices": {
+    "A": {
+      "key": "A",
+      "pulse": "57410",
+      "path": "/home/ITER/mcintos/Code/imas-efit/tests/data/imas/WEST/57410",
+      "time_s": 32.000663,
+      "magnetics_samples": 48,
+      "ip_A": -0.0,
+      "pf_active_sample_s": 32.000638,
+      "pf_passive_sample_s": 32.000638,
+      "probes": 55,
+      "probe_positions_unique": 55,
+      "currents_A": {
+        "A": -29234.867058694363,
+        "Bh": -177.6896007359028,
+        "Dh": -882.6174465939403,
+        "Eh": -444.8729914147407,
+        "Fh": 226.6649971716106,
+        "Fb": -167.1453972812742,
+        "Eb": -414.9521787185222,
+        "Db": 153.20079866796732,
+        "Bb": -1048.981381347403,
+        "Divertor_top1_HFS": 435.8205295446057,
+        "Divertor_top2_HFS": 435.8205295446057,
+        "Divertor_top1_LFS": 435.8205295446057,
+        "Divertor_top2_LFS": 435.8205295446057,
+        "Divertor_bottom1_HFS": 430.3036827475957,
+        "Divertor_bottom2_HFS": 430.3036827475957,
+        "Divertor_bottom1_LFS": 430.3036827475957,
+        "Divertor_bottom2_LFS": 430.3036827475957
+      },
+      "turns": {
+        "A": 195.0,
+        "Bh": 176.0,
+        "Dh": 95.0,
+        "Eh": 96.0,
+        "Fh": 96.0,
+        "Fb": 96.0,
+        "Eb": 96.0,
+        "Db": 95.0,
+        "Bb": 176.0,
+        "Divertor_top1_HFS": 4.0,
+        "Divertor_top2_HFS": 4.0,
+        "Divertor_top1_LFS": 4.0,
+        "Divertor_top2_LFS": 4.0,
+        "Divertor_bottom1_HFS": 4.0,
+        "Divertor_bottom2_HFS": 4.0,
+        "Divertor_bottom1_LFS": 4.0,
+        "Divertor_bottom2_LFS": 4.0
+      },
+      "passive_loops": [
+        {
+          "name": "Upper stabilizing plate",
+          "current": 1917.0025095524081,
+          "turns": 1.0,
+          "radius": 2.3485,
+          "height": 0.8711,
+          "outline_vertices": 2,
+          "geometry_type": -999999999
+        },
+        {
+          "name": "Lower stabilizing plate in",
+          "current": 682.356484234333,
+          "turns": 1.0,
+          "radius": 2.5483,
+          "height": -0.7034,
+          "outline_vertices": 2,
+          "geometry_type": -999999999
+        },
+        {
+          "name": "Lower stabilizing plate out",
+          "current": 574.8604774735987,
+          "turns": 1.0,
+          "radius": 2.6468,
+          "height": -0.7034,
+          "outline_vertices": 2,
+          "geometry_type": -999999999
+        }
+      ],
+      "plates_prediction_max_T": 0.0032205972040612843,
+      "candidates": {
+        "as_built": {
+          "raw_rms_mT": 43.28741689373367,
+          "calibrated_rms_mT": 17.40754806381631,
+          "offset_T": -0.0009630704874887266,
+          "gain": 0.19822251876944727,
+          "gain_error": 0.048513492071525485,
+          "probes": 55,
+          "change_calibrated_rms_mT": 0.0,
+          "change_gain": 0.0
+        },
+        "c1_plates": {
+          "raw_rms_mT": 43.79892496605018,
+          "calibrated_rms_mT": 17.482406758954625,
+          "offset_T": -0.0009521742173458421,
+          "gain": 0.19394752698289516,
+          "gain_error": 0.04833725669745397,
+          "probes": 55,
+          "change_calibrated_rms_mT": 0.07485869513831389,
+          "change_gain": -0.004274991786552107
+        },
+        "c2_turns_arm_a": {
+          "raw_rms_mT": 43.28741689373367,
+          "calibrated_rms_mT": 17.40754806381631,
+          "offset_T": -0.0009630704874887266,
+          "gain": 0.19822251876944727,
+          "gain_error": 0.048513492071525485,
+          "probes": 55,
+          "change_calibrated_rms_mT": 0.0,
+          "change_gain": 0.0
+        },
+        "c2_turns_arm_b": {
+          "raw_rms_mT": 19.62703744000676,
+          "calibrated_rms_mT": 17.985817341409078,
+          "offset_T": -0.00028512017616767955,
+          "gain": 10.629505096242024,
+          "gain_error": 3.0326398468397495,
+          "probes": 55,
+          "change_calibrated_rms_mT": 0.5782692775927671,
+          "change_gain": 10.431282577472578
+        },
+        "c3_extent_5of6": {
+          "raw_rms_mT": 43.79892496605018,
+          "calibrated_rms_mT": 17.482406758954625,
+          "offset_T": -0.0009521742173458421,
+          "gain": 0.19394752698289516,
+          "gain_error": 0.04833725669745397,
+          "probes": 55,
+          "change_calibrated_rms_mT": 0.07485869513831389,
+          "change_gain": -0.004274991786552107
+        },
+        "c3_extent_6of6": {
+          "raw_rms_mT": 39.31310042113128,
+          "calibrated_rms_mT": 17.972610524156366,
+          "offset_T": -0.0009217626753004674,
+          "gain": 0.19951620869455045,
+          "gain_error": 0.05670169465045589,
+          "probes": 55,
+          "change_calibrated_rms_mT": 0.5650624603400551,
+          "change_gain": 0.0012936899251031753
+        },
+        "c4_position": {
+          "raw_rms_mT": 43.79892496605018,
+          "calibrated_rms_mT": 17.482406758954625,
+          "offset_T": -0.0009521742173458421,
+          "gain": 0.19394752698289516,
+          "gain_error": 0.04833725669745397,
+          "probes": 55,
+          "applied_groups": [],
+          "change_calibrated_rms_mT": 0.07485869513831389,
+          "change_gain": -0.004274991786552107
+        },
+        "c5_size": {
+          "raw_rms_mT": 43.79892496605018,
+          "calibrated_rms_mT": 17.482406758954625,
+          "offset_T": -0.0009521742173458421,
+          "gain": 0.19394752698289516,
+          "gain_error": 0.04833725669745397,
+          "probes": 55,
+          "applied_groups": [],
+          "change_calibrated_rms_mT": 0.07485869513831389,
+          "change_gain": -0.004274991786552107
+        },
+        "c6_wall": {
+          "raw_rms_mT": 43.79892496605018,
+          "calibrated_rms_mT": 17.482406758954625,
+          "offset_T": -0.0009521742173458421,
+          "gain": 0.19394752698289516,
+          "gain_error": 0.04833725669745397,
+          "probes": 55,
+          "wall_current_A": -141878.7058170885,
+          "wall_current_error_A": 17809.93539483387,
+          "wall_gain": 0.31156549281221535,
+          "wall_gain_error": 0.035923593433946806,
+          "wall_residual_rms_mT": 11.732335009241346,
+          "change_calibrated_rms_mT": 0.07485869513831389,
+          "change_gain": -0.004274991786552107
+        },
+        "combination_1_to_5": {
+          "raw_rms_mT": 43.79892496605018,
+          "calibrated_rms_mT": 17.482406758954625,
+          "offset_T": -0.0009521742173458421,
+          "gain": 0.19394752698289516,
+          "gain_error": 0.04833725669745397,
+          "probes": 55,
+          "wall_current_A": -141878.7058170885,
+          "wall_current_error_A": 17809.93539483387,
+          "wall_gain": 0.31156549281221535,
+          "wall_gain_error": 0.035923593433946806,
+          "wall_residual_rms_mT": 11.732335009241346,
+          "choice": "plates+as_built+per_turn",
+          "per_slice_best_choice": "plates+as_built+per_turn",
+          "options": {
+            "plates+as_built+per_turn": {
+              "raw_rms_mT": 43.79892496605018,
+              "calibrated_rms_mT": 17.482406758954625,
+              "gain": 0.19394752698289516,
+              "gain_error": 0.04833725669745397,
+              "wall_current_A": -141878.7058170885,
+              "wall_current_error_A": 17809.93539483387,
+              "wall_gain": 0.31156549281221535,
+              "wall_gain_error": 0.035923593433946806,
+              "wall_residual_rms_mT": 11.732335009241346
+            },
+            "plates+full+per_turn": {
+              "raw_rms_mT": 39.31310042113128,
+              "calibrated_rms_mT": 17.972610524156366,
+              "gain": 0.19951620869455045,
+              "gain_error": 0.05670169465045589,
+              "wall_current_A": -145281.2705556882,
+              "wall_current_error_A": 19069.901773235644,
+              "wall_gain": 0.347602534297789,
+              "wall_gain_error": 0.04389044478642957,
+              "wall_residual_rms_mT": 12.354889846725897
+            },
+            "plates+as_built+ampere_turns": {
+              "raw_rms_mT": 19.811320182447332,
+              "calibrated_rms_mT": 19.7621382093092,
+              "gain": 1.8877059643478935,
+              "gain_error": 1.8194945329649816,
+              "wall_current_A": -209140.9784430279,
+              "wall_current_error_A": 27239.343361010335,
+              "wall_gain": 12.090694294312314,
+              "wall_gain_error": 1.8295745352773827,
+              "wall_residual_rms_mT": 13.529184949483307
+            },
+            "plates+full+ampere_turns": {
+              "raw_rms_mT": 19.835957187761675,
+              "calibrated_rms_mT": 19.80460246712763,
+              "gain": 1.6953401751564325,
+              "gain_error": 1.8445756481748103,
+              "wall_current_A": -207421.5468739447,
+              "wall_current_error_A": 28018.496019304963,
+              "wall_gain": 11.995613229121332,
+              "wall_gain_error": 1.9037583055295535,
+              "wall_residual_rms_mT": 13.818870390772098
+            }
+          },
+          "change_calibrated_rms_mT": 0.07485869513831389,
+          "change_gain": -0.004274991786552107
+        }
+      },
+      "scans": {
+        "radial": {
+          "central_solenoid": {
+            "kind": "radial",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              17.411828447097758,
+              17.4193186286442,
+              17.42670880234241,
+              17.434000491343213,
+              17.44119518979604,
+              17.4482943635043,
+              17.45529945056442,
+              17.462211861988713,
+              17.469032982312637,
+              17.475764170186867,
+              17.482406758954625,
+              17.48896205721458,
+              17.495431349369742,
+              17.501815896162825,
+              17.508116935198224,
+              17.514335681451268,
+              17.520473327764794,
+              17.526531045333567,
+              17.532509984176844,
+              17.53841127359937,
+              17.544236022641087
+            ],
+            "best": null,
+            "best_value": 0.0,
+            "sigma": null,
+            "quadratic": [
+              305.63457719067515,
+              115.59155461584209,
+              -371.3316732580245
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.13240757554332916,
+            "rms_min_mT": 17.411828447097758,
+            "rms_max_mT": 17.544236022641087
+          },
+          "divertor": {
+            "kind": "radial",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              17.44441054054686,
+              17.448140058665714,
+              17.45189148210969,
+              17.455662740916146,
+              17.459451573909607,
+              17.46325554049086,
+              17.467072036866856,
+              17.47089831632397,
+              17.47473151296479,
+              17.478568668172983,
+              17.482406758954625,
+              17.486242727236622,
+              17.49007350919005,
+              17.493896063691892,
+              17.497707399143174,
+              17.501504598029573,
+              17.505284838846407,
+              17.50904541532402,
+              17.512783753294016,
+              17.516497426041337,
+              17.520184169595083
+            ],
+            "best": null,
+            "best_value": 0.0,
+            "sigma": null,
+            "quadratic": [
+              305.6345622647659,
+              66.52158286472492,
+              -5.944808844685156
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.07577362904822493,
+            "rms_min_mT": 17.44441054054686,
+            "rms_max_mT": 17.520184169595083
+          },
+          "other_pf": {
+            "kind": "radial",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              17.49099884193722,
+              17.490120568271983,
+              17.489246556847036,
+              17.488376798388146,
+              17.487511283459227,
+              17.486650002461328,
+              17.485792945631747,
+              17.48494010304298,
+              17.484091464601782,
+              17.48324702004821,
+              17.482406758954625,
+              17.481570670724757,
+              17.48073874459271,
+              17.479910969622,
+              17.47908733470462,
+              17.478267828560032,
+              17.477452439734254,
+              17.476641156598852,
+              17.475833967350017,
+              17.475030860007593,
+              17.474231822414126
+            ],
+            "best": 0.3980724020196698,
+            "best_value": 0.0,
+            "sigma": 0.9558266405510805,
+            "quadratic": [
+              305.63454632969075,
+              -14.655442804093841,
+              18.408011620169635
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.016767019523094007,
+            "rms_min_mT": 17.474231822414126,
+            "rms_max_mT": 17.49099884193722
+          }
+        },
+        "vertical": {
+          "central_solenoid": {
+            "kind": "vertical",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              17.46739597013553,
+              17.468586561570874,
+              17.46984646212646,
+              17.47117556646472,
+              17.47257376257666,
+              17.474040931802605,
+              17.47557694885462,
+              17.477181681840367,
+              17.478854992288515,
+              17.480596735175627,
+              17.482406758954625,
+              17.484284905584616,
+              17.48623101056231,
+              17.488244902954797,
+              17.49032640543388,
+              17.49247533431173,
+              17.494691499578046,
+              17.49697470493855,
+              17.49932474785494,
+              17.501741419586143,
+              17.504224505230976
+            ],
+            "best": -0.053976671958832836,
+            "best_value": 0.0,
+            "sigma": 0.23820484965764566,
+            "quadratic": [
+              305.6345545858247,
+              32.212746238863815,
+              298.39507577858797
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.03682853509544515,
+            "rms_min_mT": 17.46739597013553,
+            "rms_max_mT": 17.504224505230976
+          },
+          "divertor": {
+            "kind": "vertical",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              17.481603675438606,
+              17.481641952217903,
+              17.481692149688563,
+              17.481753044728926,
+              17.481823603470552,
+              17.481902937721742,
+              17.48199027161893,
+              17.482084916196484,
+              17.482186250205032,
+              17.48229370591778,
+              17.482406758954625,
+              17.48252492138222,
+              17.4826477375459,
+              17.48277478226965,
+              17.482905661229893,
+              17.48304001347249,
+              17.48317751620413,
+              17.48331789216121,
+              17.483460920062406,
+              17.4836064489291,
+              17.483754417490317
+            ],
+            "best": -0.04074541696865602,
+            "best_value": 0.0,
+            "sigma": 0.8467589196201437,
+            "quadratic": [
+              305.63448300171785,
+              1.9295817627159586,
+              23.6785129012217
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.002150742051711063,
+            "rms_min_mT": 17.481603675438606,
+            "rms_max_mT": 17.483754417490317
+          },
+          "other_pf": {
+            "kind": "vertical",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              17.468677244941603,
+              17.47006969247005,
+              17.47145779094282,
+              17.47284154675797,
+              17.474220966210932,
+              17.47559605549461,
+              17.476966820699403,
+              17.47833326781331,
+              17.479695402721962,
+              17.481053231208705,
+              17.482406758954625,
+              17.48375599153863,
+              17.485100934437476,
+              17.48644159302583,
+              17.4877779725763,
+              17.489110078259486,
+              17.490437915144014,
+              17.491761488196577,
+              17.493080802281955,
+              17.49439586216306,
+              17.495706672500965
+            ],
+            "best": null,
+            "best_value": 0.0,
+            "sigma": null,
+            "quadratic": [
+              305.6345462298531,
+              23.626230469313,
+              -18.31916340293271
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.027029427559362773,
+            "rms_min_mT": 17.468677244941603,
+            "rms_max_mT": 17.495706672500965
+          }
+        },
+        "size": {
+          "central_solenoid": {
+            "kind": "size",
+            "values": [
+              0.8,
+              0.82,
+              0.84,
+              0.86,
+              0.88,
+              0.9,
+              0.92,
+              0.94,
+              0.96,
+              0.98,
+              1.0,
+              1.02,
+              1.04,
+              1.06,
+              1.08,
+              1.1,
+              1.12,
+              1.14,
+              1.16,
+              1.18,
+              1.2
+            ],
+            "calibrated_rms_mT": [
+              16.97696764189057,
+              17.026789845306794,
+              17.076937951149592,
+              17.127348916601612,
+              17.17795999034457,
+              17.22870893660998,
+              17.279534255240385,
+              17.330375395841514,
+              17.381172964197017,
+              17.431868919232617,
+              17.482406758954625,
+              17.532731693944918,
+              17.58279080716874,
+              17.632533199039433,
+              17.68191011688151,
+              17.730875068137596,
+              17.779383916870984,
+              17.827394963320973,
+              17.874869006468742,
+              17.921769389764442,
+              17.96806203034767
+            ],
+            "best": null,
+            "best_value": 1.0,
+            "sigma": null,
+            "quadratic": [
+              215.97297754189893,
+              92.19247299820188,
+              -2.5327118717266486
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.9910943884570997,
+            "rms_min_mT": 16.97696764189057,
+            "rms_max_mT": 17.96806203034767
+          },
+          "divertor": {
+            "kind": "size",
+            "values": [
+              0.8,
+              0.82,
+              0.84,
+              0.86,
+              0.88,
+              0.9,
+              0.92,
+              0.94,
+              0.96,
+              0.98,
+              1.0,
+              1.02,
+              1.04,
+              1.06,
+              1.08,
+              1.1,
+              1.12,
+              1.14,
+              1.16,
+              1.18,
+              1.2
+            ],
+            "calibrated_rms_mT": [
+              17.482392410668755,
+              17.482393690052525,
+              17.482395003468106,
+              17.482396351097865,
+              17.48239773312943,
+              17.48239914975575,
+              17.482400601175257,
+              17.482402087592035,
+              17.482403609215943,
+              17.48240516626281,
+              17.482406758954625,
+              17.482408387519733,
+              17.482410052193046,
+              17.482411753216297,
+              17.482413490838283,
+              17.482415265315144,
+              17.48241707691065,
+              17.482418925896535,
+              17.482420812552814,
+              17.482422737168157,
+              17.482424700040287
+            ],
+            "best": 0.10192935789196199,
+            "best_value": 1.0,
+            "sigma": 103.99147971444069,
+            "quadratic": [
+              305.63329603898114,
+              -0.0003200824812130199,
+              0.0015701191876058172
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 3.228937153210154e-05,
+            "rms_min_mT": 17.482392410668755,
+            "rms_max_mT": 17.482424700040287
+          },
+          "other_pf": {
+            "kind": "size",
+            "values": [
+              0.8,
+              0.82,
+              0.84,
+              0.86,
+              0.88,
+              0.9,
+              0.92,
+              0.94,
+              0.96,
+              0.98,
+              1.0,
+              1.02,
+              1.04,
+              1.06,
+              1.08,
+              1.1,
+              1.12,
+              1.14,
+              1.16,
+              1.18,
+              1.2
+            ],
+            "calibrated_rms_mT": [
+              17.477635697412058,
+              17.478087113933,
+              17.478545308238846,
+              17.47900990697092,
+              17.47948052152623,
+              17.47995674766193,
+              17.480438165099304,
+              17.4809243371284,
+              17.481414810214396,
+              17.481909113607067,
+              17.482406758954625,
+              17.482907239923406,
+              17.48341003182495,
+              17.483914591252052,
+              17.484420355725653,
+              17.48492674335429,
+              17.485433152508094,
+              17.485938961509504,
+              17.48644352834271,
+              17.486946190384316,
+              17.48744626415749
+            ],
+            "best": -2.644586313972343,
+            "best_value": 1.0,
+            "sigma": 11.94668237084067,
+            "quadratic": [
+              304.890202873239,
+              0.6260130179945806,
+              0.11835745626586636
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.00981056674543268,
+            "rms_min_mT": 17.477635697412058,
+            "rms_max_mT": 17.48744626415749
+          }
+        }
+      },
+      "identified": {
+        "radial": [],
+        "vertical": [],
+        "size": []
+      },
+      "control": {
+        "group": "central_solenoid",
+        "turns_scale": 2.0,
+        "gain": 0.433521622995354,
+        "gain_error": 0.03339715153664225,
+        "doubled_gain": 0.21676081149767698,
+        "doubled_gain_error": 0.016698575768321126,
+        "ratio": 0.49999999999999994,
+        "predicted_ratio": 0.5,
+        "rms_mT": 9.321145402222589,
+        "doubled_rms_mT": 9.321145402222589
+      },
+      "plasma_filament_bound": {
+        "radius_m": 2.5,
+        "height_m": 0.0,
+        "current_A": -0.0,
+        "projected_rms_mT": 0.0,
+        "projected_max_mT": 0.0
+      },
+      "had_base": false,
+      "magnetics_sha256": "f65107c2be6d7029d8f7553b95e4d0a56a47a4e21d9bbf5efc0ca9284b5b2dd7",
+      "wall_contour_points": 164,
+      "wall_contour_length_m": 5.457999046301529,
+      "criteria": {
+        "as_built": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c1_plates": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c2_turns_arm_a": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c2_turns_arm_b": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c3_extent_5of6": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c3_extent_6of6": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c4_position": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c5_size": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c6_wall": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "combination_1_to_5": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      }
+    },
+    "B": {
+      "key": "B",
+      "pulse": "57410-fp",
+      "path": "/home/ITER/mcintos/Code/imas-efit/tests/data/imas/WEST/57410-fp",
+      "time_s": 32.098967,
+      "magnetics_samples": 36,
+      "ip_A": -3000.0,
+      "pf_active_sample_s": 32.10099,
+      "pf_passive_sample_s": 32.10099,
+      "probes": 55,
+      "probe_positions_unique": 55,
+      "currents_A": {
+        "A": -25142.08573848009,
+        "Bh": 633.0192026216537,
+        "Dh": -113.07910596951842,
+        "Eh": -361.33349302690476,
+        "Fh": 343.5233957134187,
+        "Fb": -38.26219937764108,
+        "Eb": -330.7589830365032,
+        "Db": 925.2521919552237,
+        "Bb": 85.56949847843498,
+        "Divertor_top1_HFS": -2700.9759100560877,
+        "Divertor_top2_HFS": -2700.9759100560877,
+        "Divertor_top1_LFS": -2700.9759100560877,
+        "Divertor_top2_LFS": -2700.9759100560877,
+        "Divertor_bottom1_HFS": -2747.5307128410113,
+        "Divertor_bottom2_HFS": -2747.5307128410113,
+        "Divertor_bottom1_LFS": -2747.5307128410113,
+        "Divertor_bottom2_LFS": -2747.5307128410113
+      },
+      "turns": {
+        "A": 195.0,
+        "Bh": 176.0,
+        "Dh": 95.0,
+        "Eh": 96.0,
+        "Fh": 96.0,
+        "Fb": 96.0,
+        "Eb": 96.0,
+        "Db": 95.0,
+        "Bb": 176.0,
+        "Divertor_top1_HFS": 4.0,
+        "Divertor_top2_HFS": 4.0,
+        "Divertor_top1_LFS": 4.0,
+        "Divertor_top2_LFS": 4.0,
+        "Divertor_bottom1_HFS": 4.0,
+        "Divertor_bottom2_HFS": 4.0,
+        "Divertor_bottom1_LFS": 4.0,
+        "Divertor_bottom2_LFS": 4.0
+      },
+      "passive_loops": [
+        {
+          "name": "Upper stabilizing plate",
+          "current": -31464.10264349177,
+          "turns": 1.0,
+          "radius": 2.3485,
+          "height": 0.8711,
+          "outline_vertices": 2,
+          "geometry_type": -999999999
+        },
+        {
+          "name": "Lower stabilizing plate in",
+          "current": -7755.59949570629,
+          "turns": 1.0,
+          "radius": 2.5483,
+          "height": -0.7034,
+          "outline_vertices": 2,
+          "geometry_type": -999999999
+        },
+        {
+          "name": "Lower stabilizing plate out",
+          "current": -10141.857710276967,
+          "turns": 1.0,
+          "radius": 2.6468,
+          "height": -0.7034,
+          "outline_vertices": 2,
+          "geometry_type": -999999999
+        }
+      ],
+      "plates_prediction_max_T": 0.05275307991394265,
+      "candidates": {
+        "as_built": {
+          "raw_rms_mT": 46.40169293079983,
+          "calibrated_rms_mT": 17.726088783885594,
+          "offset_T": 2.5294350211746442e-05,
+          "gain": 0.08156959167949551,
+          "gain_error": 0.05232789551826559,
+          "probes": 55,
+          "change_calibrated_rms_mT": 0.0,
+          "change_gain": 0.0
+        },
+        "c1_plates": {
+          "raw_rms_mT": 37.803790353928584,
+          "calibrated_rms_mT": 15.743975479557113,
+          "offset_T": -0.0003625604845061882,
+          "gain": 0.20791285788838787,
+          "gain_error": 0.050037279262449066,
+          "probes": 55,
+          "change_calibrated_rms_mT": -1.9821133043284807,
+          "change_gain": 0.12634326620889236
+        },
+        "c2_turns_arm_a": {
+          "raw_rms_mT": 46.40169293079983,
+          "calibrated_rms_mT": 17.726088783885594,
+          "offset_T": 2.5294350211746442e-05,
+          "gain": 0.08156959167949551,
+          "gain_error": 0.05232789551826559,
+          "probes": 55,
+          "change_calibrated_rms_mT": 0.0,
+          "change_gain": 0.0
+        },
+        "c2_turns_arm_b": {
+          "raw_rms_mT": 17.992175527401592,
+          "calibrated_rms_mT": 17.927528589622735,
+          "offset_T": 0.00023461303550094154,
+          "gain": 0.6396859274224821,
+          "gain_error": 0.5860916637319268,
+          "probes": 55,
+          "change_calibrated_rms_mT": 0.2014398057371416,
+          "change_gain": 0.5581163357429866
+        },
+        "c3_extent_5of6": {
+          "raw_rms_mT": 37.803790353928584,
+          "calibrated_rms_mT": 15.743975479557113,
+          "offset_T": -0.0003625604845061882,
+          "gain": 0.20791285788838787,
+          "gain_error": 0.050037279262449066,
+          "probes": 55,
+          "change_calibrated_rms_mT": -1.9821133043284807,
+          "change_gain": 0.12634326620889236
+        },
+        "c3_extent_6of6": {
+          "raw_rms_mT": 33.79288563891584,
+          "calibrated_rms_mT": 15.771103047089362,
+          "offset_T": -0.00039480000623640554,
+          "gain": 0.23102775882619822,
+          "gain_error": 0.055993229000052776,
+          "probes": 55,
+          "change_calibrated_rms_mT": -1.9549857367962318,
+          "change_gain": 0.1494581671467027
+        },
+        "c4_position": {
+          "raw_rms_mT": 37.803790353928584,
+          "calibrated_rms_mT": 15.743975479557113,
+          "offset_T": -0.0003625604845061882,
+          "gain": 0.20791285788838787,
+          "gain_error": 0.050037279262449066,
+          "probes": 55,
+          "applied_groups": [],
+          "change_calibrated_rms_mT": -1.9821133043284807,
+          "change_gain": 0.12634326620889236
+        },
+        "c5_size": {
+          "raw_rms_mT": 37.803790353928584,
+          "calibrated_rms_mT": 15.743975479557113,
+          "offset_T": -0.0003625604845061882,
+          "gain": 0.20791285788838787,
+          "gain_error": 0.050037279262449066,
+          "probes": 55,
+          "applied_groups": [],
+          "change_calibrated_rms_mT": -1.9821133043284807,
+          "change_gain": 0.12634326620889236
+        },
+        "c6_wall": {
+          "raw_rms_mT": 37.803790353928584,
+          "calibrated_rms_mT": 15.743975479557113,
+          "offset_T": -0.0003625604845061882,
+          "gain": 0.20791285788838787,
+          "gain_error": 0.050037279262449066,
+          "probes": 55,
+          "wall_current_A": -138832.80783944385,
+          "wall_current_error_A": 10620.751550290272,
+          "wall_gain": 0.251229728164183,
+          "wall_gain_error": 0.024624713265832165,
+          "wall_residual_rms_mT": 7.604790303391348,
+          "change_calibrated_rms_mT": -1.9821133043284807,
+          "change_gain": 0.12634326620889236
+        },
+        "combination_1_to_5": {
+          "raw_rms_mT": 37.803790353928584,
+          "calibrated_rms_mT": 15.743975479557113,
+          "offset_T": 0.000562335988641568,
+          "gain": 0.20791285788838787,
+          "gain_error": 0.050037279262449066,
+          "probes": 55,
+          "wall_current_A": -138832.80783944385,
+          "wall_current_error_A": 10620.751550290272,
+          "wall_gain": 0.251229728164183,
+          "wall_gain_error": 0.024624713265832165,
+          "wall_residual_rms_mT": 7.604790303391348,
+          "choice": "plates+as_built+per_turn",
+          "per_slice_best_choice": "plates+as_built+ampere_turns",
+          "options": {
+            "plates+as_built+per_turn": {
+              "raw_rms_mT": 37.803790353928584,
+              "calibrated_rms_mT": 15.743975479557113,
+              "gain": 0.20791285788838787,
+              "gain_error": 0.050037279262449066,
+              "wall_current_A": -138832.80783944385,
+              "wall_current_error_A": 10620.751550290272,
+              "wall_gain": 0.251229728164183,
+              "wall_gain_error": 0.024624713265832165,
+              "wall_residual_rms_mT": 7.604790303391348
+            },
+            "plates+full+per_turn": {
+              "raw_rms_mT": 33.79288563891584,
+              "calibrated_rms_mT": 15.771103047089362,
+              "gain": 0.23102775882619822,
+              "gain_error": 0.055993229000052776,
+              "wall_current_A": -137281.0258976758,
+              "wall_current_error_A": 11010.064808748459,
+              "wall_gain": 0.2747090014876217,
+              "wall_gain_error": 0.028516746110468574,
+              "wall_residual_rms_mT": 7.895653480520515
+            },
+            "plates+as_built+ampere_turns": {
+              "raw_rms_mT": 14.757069670084942,
+              "calibrated_rms_mT": 13.417047552863131,
+              "gain": 0.6662156108701762,
+              "gain_error": 0.10072102109136383,
+              "wall_current_A": -75496.78957638599,
+              "wall_current_error_A": 25945.511173584633,
+              "wall_gain": 0.3569319595219824,
+              "wall_gain_error": 0.14208951847993861,
+              "wall_residual_rms_mT": 12.442258315399112
+            },
+            "plates+full+ampere_turns": {
+              "raw_rms_mT": 14.783966364847066,
+              "calibrated_rms_mT": 13.433666362139082,
+              "gain": 0.6648504229014339,
+              "gain_error": 0.10079056897895108,
+              "wall_current_A": -75808.92250014427,
+              "wall_current_error_A": 25960.68072900537,
+              "wall_gain": 0.35449620369363055,
+              "wall_gain_error": 0.14209476074979882,
+              "wall_residual_rms_mT": 12.451474793456157
+            }
+          },
+          "change_calibrated_rms_mT": -1.9821133043284807,
+          "change_gain": 0.12634326620889236
+        }
+      },
+      "scans": {
+        "radial": {
+          "central_solenoid": {
+            "kind": "radial",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              15.518964073418415,
+              15.54251002039612,
+              15.565820419267629,
+              15.588896451070806,
+              15.61173934698756,
+              15.6343503856852,
+              15.65673089073611,
+              15.678882228114723,
+              15.700805803770827,
+              15.722503061278145,
+              15.743975479557113,
+              15.765224570670634,
+              15.786251877691615,
+              15.807058972641032,
+              15.827647454495244,
+              15.848018947261233,
+              15.868175098118442,
+              15.888117575625769,
+              15.907848067992468,
+              15.92736828141146,
+              15.946679938453666
+            ],
+            "best": null,
+            "best_value": 0.0,
+            "sigma": null,
+            "quadratic": [
+              247.8726984525438,
+              336.40466234324117,
+              -763.4547218469658
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.4277158650352515,
+            "rms_min_mT": 15.518964073418415,
+            "rms_max_mT": 15.946679938453666
+          },
+          "divertor": {
+            "kind": "radial",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              16.08036597200728,
+              16.048226176856957,
+              16.015692628701434,
+              15.982784927169945,
+              15.949524668102853,
+              15.915935304126313,
+              15.882041955679004,
+              15.84787117742947,
+              15.81345068801129,
+              15.778809073774953,
+              15.743975479557113,
+              15.70897930106506,
+              15.67384989417986,
+              15.638616316154007,
+              15.603307112223561,
+              15.56795015849321,
+              15.53257256800507,
+              15.497200661570366,
+              15.461859998119811,
+              15.426575450950239,
+              15.391371306370946
+            ],
+            "best": null,
+            "best_value": 0.0,
+            "sigma": null,
+            "quadratic": [
+              247.87298814185013,
+              -544.678236840198,
+              -341.2009472145687
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.6889946656363328,
+            "rms_min_mT": 15.391371306370946,
+            "rms_max_mT": 16.08036597200728
+          },
+          "other_pf": {
+            "kind": "radial",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              15.740154715423216,
+              15.740509030008866,
+              15.74086951460684,
+              15.74123616892702,
+              15.741608992690539,
+              15.741987985630482,
+              15.742373147492568,
+              15.742764478035818,
+              15.743161977033273,
+              15.743565644272664,
+              15.743975479557113,
+              15.74439148270582,
+              15.744813653554772,
+              15.74524199195743,
+              15.745676497785418,
+              15.746117170929244,
+              15.746564011298988,
+              15.747017018824986,
+              15.747476193458569,
+              15.74794153517273,
+              15.748413043962843
+            ],
+            "best": -0.13365617008786146,
+            "best_value": 0.0,
+            "sigma": 0.7518221888872648,
+            "quadratic": [
+              247.8727638688116,
+              6.501044936935095,
+              24.320033009555445
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.008258328539627158,
+            "rms_min_mT": 15.740154715423216,
+            "rms_max_mT": 15.748413043962843
+          }
+        },
+        "vertical": {
+          "central_solenoid": {
+            "kind": "vertical",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              15.731840915214523,
+              15.732852123096324,
+              15.733908636918581,
+              15.735010328186481,
+              15.736157064261674,
+              15.73734870839212,
+              15.738585119742927,
+              15.739866153428101,
+              15.741191660543288,
+              15.742561488199389,
+              15.743975479557113,
+              15.745433473862418,
+              15.746935306482847,
+              15.74848080894468,
+              15.750069808971007,
+              15.751702130520549,
+              15.753377593827354,
+              15.755096015441273,
+              15.756857208269189,
+              15.758660981617052,
+              15.760507141232615
+            ],
+            "best": -0.06504125120602006,
+            "best_value": 0.0,
+            "sigma": 0.28122610231692574,
+            "quadratic": [
+              247.87276866504854,
+              22.582670268814354,
+              173.60267407282103
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.028666226018092544,
+            "rms_min_mT": 15.731840915214523,
+            "rms_max_mT": 15.760507141232615
+          },
+          "divertor": {
+            "kind": "vertical",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              15.835180037562923,
+              15.825498661267583,
+              15.815984592580945,
+              15.806616915103579,
+              15.797377795579003,
+              15.788252217267924,
+              15.77922776416331,
+              15.770294450082407,
+              15.761444588794541,
+              15.752672703898039,
+              15.743975479557113,
+              15.735351755283688,
+              15.726802569749767,
+              15.718331260292848,
+              15.709943626525288,
+              15.70164816848919,
+              15.693456412327247,
+              15.685383339671983,
+              15.677447941059318,
+              15.6696739187204,
+              15.662090569960062
+            ],
+            "best": 0.17939150560712683,
+            "best_value": 0.0,
+            "sigma": 0.18561226869850278,
+            "quadratic": [
+              247.86952156387312,
+              -136.33178514003447,
+              379.9839481770265
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.17308946760286048,
+            "rms_min_mT": 15.662090569960062,
+            "rms_max_mT": 15.835180037562923
+          },
+          "other_pf": {
+            "kind": "vertical",
+            "values": [
+              -0.02,
+              -0.018,
+              -0.016,
+              -0.014,
+              -0.012,
+              -0.01,
+              -0.008,
+              -0.006,
+              -0.004,
+              -0.002,
+              0.0,
+              0.002,
+              0.004,
+              0.006,
+              0.008,
+              0.01,
+              0.012,
+              0.014,
+              0.016,
+              0.018,
+              0.02
+            ],
+            "calibrated_rms_mT": [
+              15.73770742132281,
+              15.738356939717947,
+              15.739001416839253,
+              15.739640850390861,
+              15.740275238111373,
+              15.740904577773323,
+              15.741528867182694,
+              15.742148104178435,
+              15.74276228663193,
+              15.74337141244654,
+              15.743975479557113,
+              15.74457448592945,
+              15.745168429559895,
+              15.745757308474786,
+              15.746341120730024,
+              15.746919864410556,
+              15.747493537629929,
+              15.748062138529809,
+              15.748625665279496,
+              15.749184116075496,
+              15.749737489141008
+            ],
+            "best": null,
+            "best_value": 0.0,
+            "sigma": null,
+            "quadratic": [
+              247.87276385402404,
+              9.470135967818269,
+              -19.827506217284352
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.012030067818198376,
+            "rms_min_mT": 15.73770742132281,
+            "rms_max_mT": 15.749737489141008
+          }
+        },
+        "size": {
+          "central_solenoid": {
+            "kind": "size",
+            "values": [
+              0.8,
+              0.82,
+              0.84,
+              0.86,
+              0.88,
+              0.9,
+              0.92,
+              0.94,
+              0.96,
+              0.98,
+              1.0,
+              1.02,
+              1.04,
+              1.06,
+              1.08,
+              1.1,
+              1.12,
+              1.14,
+              1.16,
+              1.18,
+              1.2
+            ],
+            "calibrated_rms_mT": [
+              15.667746911548933,
+              15.676336929604059,
+              15.684782312398251,
+              15.693056699645886,
+              15.701133625333739,
+              15.708986605687782,
+              15.716589228626995,
+              15.723915244131776,
+              15.730938654954262,
+              15.737633807104267,
+              15.743975479557113,
+              15.749938972648955,
+              15.755500194649667,
+              15.76063574603357,
+              15.76532300100283,
+              15.769540185856686,
+              15.773266453840977,
+              15.776481956155674,
+              15.779167908842428,
+              15.781306655318462,
+              15.782881724366572
+            ],
+            "best": null,
+            "best_value": 1.0,
+            "sigma": null,
+            "quadratic": [
+              223.99125838948646,
+              38.49149025803973,
+              -14.61077264731532
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.11513481281763838,
+            "rms_min_mT": 15.667746911548933,
+            "rms_max_mT": 15.782881724366572
+          },
+          "divertor": {
+            "kind": "size",
+            "values": [
+              0.8,
+              0.82,
+              0.84,
+              0.86,
+              0.88,
+              0.9,
+              0.92,
+              0.94,
+              0.96,
+              0.98,
+              1.0,
+              1.02,
+              1.04,
+              1.06,
+              1.08,
+              1.1,
+              1.12,
+              1.14,
+              1.16,
+              1.18,
+              1.2
+            ],
+            "calibrated_rms_mT": [
+              15.744155949900856,
+              15.744139515298263,
+              15.744122714257763,
+              15.744105549691522,
+              15.744088024586885,
+              15.744070142006922,
+              15.744051905090977,
+              15.744033317055244,
+              15.744014381193386,
+              15.743995100877179,
+              15.743975479557113,
+              15.743955520763128,
+              15.743935228105254,
+              15.743914605274332,
+              15.743893656042715,
+              15.743872384264959,
+              15.743850793878547,
+              15.743828888904577,
+              15.743806673448418,
+              15.743784151700378,
+              15.743761327936301
+            ],
+            "best": null,
+            "best_value": 1.0,
+            "sigma": null,
+            "quadratic": [
+              247.89060280337972,
+              -0.004581369157935515,
+              -0.013257640405580013
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.00039462196455453125,
+            "rms_min_mT": 15.743761327936301,
+            "rms_max_mT": 15.744155949900856
+          },
+          "other_pf": {
+            "kind": "size",
+            "values": [
+              0.8,
+              0.82,
+              0.84,
+              0.86,
+              0.88,
+              0.9,
+              0.92,
+              0.94,
+              0.96,
+              0.98,
+              1.0,
+              1.02,
+              1.04,
+              1.06,
+              1.08,
+              1.1,
+              1.12,
+              1.14,
+              1.16,
+              1.18,
+              1.2
+            ],
+            "calibrated_rms_mT": [
+              15.753066476643971,
+              15.752236648765432,
+              15.7513885887726,
+              15.750522508543224,
+              15.749638630498017,
+              15.748737187947343,
+              15.74781842543896,
+              15.74688259910605,
+              15.745929977014638,
+              15.744960839509433,
+              15.743975479557113,
+              15.742974203086026,
+              15.741957329321144,
+              15.740925191113094,
+              15.739878135260097,
+              15.738816522821427,
+              15.737740729421118,
+              15.736651145540389,
+              15.735548176797492,
+              15.734432244213197,
+              15.733303784460556
+            ],
+            "best": null,
+            "best_value": 1.0,
+            "sigma": null,
+            "quadratic": [
+              248.81125288812814,
+              -0.31852285104686673,
+              -0.6199838271468752
+            ],
+            "inside_range": false,
+            "identified": false,
+            "rms_range_mT": 0.019762692183414643,
+            "rms_min_mT": 15.733303784460556,
+            "rms_max_mT": 15.753066476643971
+          }
+        }
+      },
+      "identified": {
+        "radial": [],
+        "vertical": [],
+        "size": []
+      },
+      "control": {
+        "group": "central_solenoid",
+        "turns_scale": 2.0,
+        "gain": 0.18955966060202173,
+        "gain_error": 0.03694817331796126,
+        "doubled_gain": 0.09477983030101084,
+        "doubled_gain_error": 0.01847408665898063,
+        "ratio": 0.49999999999999983,
+        "predicted_ratio": 0.5,
+        "rms_mT": 11.484249477726493,
+        "doubled_rms_mT": 11.484249477726493
+      },
+      "plasma_filament_bound": {
+        "radius_m": 2.5,
+        "height_m": 0.0,
+        "current_A": -3000.0,
+        "projected_rms_mT": 0.2931637884698316,
+        "projected_max_mT": 0.7045509242106472
+      },
+      "had_base": false,
+      "magnetics_sha256": "20fc8816dafaf735d0ac340048bba133d847bed6f5100dbcba72aca7b080219c",
+      "wall_contour_points": 164,
+      "wall_contour_length_m": 5.457999046301529,
+      "criteria": {
+        "as_built": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c1_plates": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c2_turns_arm_a": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c2_turns_arm_b": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c3_extent_5of6": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c3_extent_6of6": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c4_position": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c5_size": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "c6_wall": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        },
+        "combination_1_to_5": {
+          "gain_within_0_15_of_one": false,
+          "calibrated_at_most_half_as_built": false,
+          "meets_both": false
+        }
+      }
+    }
+  }
+}

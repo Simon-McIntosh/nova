@@ -22,7 +22,7 @@ from nova.imas.mast_efit_referee import (
     _nearest_reference_indices,
     read_efit_referee,
 )
-from nova.imas.mast_parity_chain import (
+from nova.imas.parity_chain import (
     AcceleratorSettings,
     _accelerated_profile_solve,
     _moment_seeds,

@@ -22,7 +22,7 @@ import numpy as np
 
 from nova.equilibrium.fixed_point import anderson, newton_krylov, picard
 from nova.imas.mast_chain_factory import build_mast_parity_chain
-from nova.imas.mast_parity_chain import (
+from nova.imas.parity_chain import (
     AcceleratorSettings,
     _moment_seeds,
     _pack_source_currents,

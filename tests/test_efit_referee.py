@@ -19,7 +19,7 @@ from nova.imas.mast_efit_referee import (
     run_refereed_parity_chain,
     score_with_efit_referee,
 )
-from nova.imas.mast_parity_chain import (
+from nova.imas.parity_chain import (
     AcceleratedProfileSolve,
     GeometryScores,
     ParityChainResult,
@@ -221,8 +221,9 @@ def test_referee_is_opened_only_after_the_solve_and_never_reaches_solve_inputs(
     profile_solver = object()
     topology_labeler = object()
 
-    def run_chain(shot, **arguments):
+    def run_chain(shot, *, ids, **arguments):
         assert events == []
+        assert ids == {"magnetics": "entry"}
         assert all(value is not reference for value in arguments.values())
         assert all(
             value is not reference.magnetic_axis_m for value in arguments.values()
@@ -231,7 +232,6 @@ def test_referee_is_opened_only_after_the_solve_and_never_reaches_solve_inputs(
             "moment_solver": moment_solver,
             "profile_solver": profile_solver,
             "topology_labeler": topology_labeler,
-            "store": "/measurements",
         }
         events.append("solve-complete")
         return _chain_result()
@@ -246,10 +246,10 @@ def test_referee_is_opened_only_after_the_solve_and_never_reaches_solve_inputs(
     monkeypatch.setattr(referee_module, "read_efit_referee", read_reference)
     scored = run_refereed_parity_chain(
         21978,
+        ids={"magnetics": "entry"},
         moment_solver=moment_solver,
         profile_solver=profile_solver,
         topology_labeler=topology_labeler,
-        store="/measurements",
         referee_store="/references",
     )
 

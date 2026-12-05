@@ -1,4 +1,4 @@
-"""Assemble corrected MAST measurements into scored equilibrium slices.
+"""Assemble corrected measurements into scored equilibrium slices.
 
 The public :func:`run_parity_chain` entry point owns the reconstruction order:
 corrected waveforms, a current-moment seed, the fixed-shape accelerated profile
@@ -16,7 +16,6 @@ same ``vmap`` of the exact-tangent Newton--Krylov route.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from pathlib import Path
 from time import perf_counter
 from types import MappingProxyType
 from typing import Any, Mapping, Protocol
@@ -28,12 +27,11 @@ import numpy as np
 from nova.equilibrium.fixed_point import newton_krylov
 from nova.equilibrium.boundary_comparison import closed_boundary_separation_m
 from nova.equilibrium.measurement import SliceMeasurement
-from nova.imas.mast_solve_inputs import (
-    CorrectedSolveInputs,
-    read_corrected_solve_inputs,
+from nova.imas.entry_solve_inputs import (
+    EntrySolveInputs,
+    read_corrected_solve_inputs_from_entry,
 )
 from nova.imas.edge_consistency import grid_current_density
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
 from nova.imas.parity_tolerances import (
     MagneticsBudgetClass,
     ScorecardField,
@@ -123,7 +121,7 @@ class TemporalScorer(Protocol):
     """Shot-level adapter for a transport flux-ledger consistency metric."""
 
     def __call__(
-        self, inputs: CorrectedSolveInputs, flux: np.ndarray
+        self, inputs: EntrySolveInputs, flux: np.ndarray
     ) -> np.ndarray: ...
 
 
@@ -231,11 +229,17 @@ class SliceScorecard:
 class ParityChainResult:
     """Corrected inputs, both reconstruction stages, labels and scorecard."""
 
-    inputs: CorrectedSolveInputs
+    inputs: EntrySolveInputs
     moment_seeds: tuple[Any, ...]
     solve: AcceleratedProfileSolve
     topology: TopologyLabels
     scorecard: SliceScorecard
+
+    @property
+    def absent(self) -> tuple[str, ...]:
+        """Return every optional quantity the entry did not carry."""
+
+        return self.inputs.absent
 
 
 def _sensor_scales(signals: np.ndarray, supplied: np.ndarray | None) -> np.ndarray:
@@ -255,8 +259,25 @@ def _sensor_scales(signals: np.ndarray, supplied: np.ndarray | None) -> np.ndarr
     return np.where(np.isfinite(scale) & (scale > floor), scale, floor)
 
 
+def _plasma_current(inputs: EntrySolveInputs) -> np.ndarray:
+    """Return the entry's plasma current, refusing an entry that states none.
+
+    The chain seeds and scores every slice against the plasma current, so an
+    entry with no waveform is one it cannot score.  Naming the dictionary field
+    keeps a missing-magnetics defect legible instead of surfacing as a ``None``
+    subscript several frames down.
+    """
+
+    if inputs.plasma_current_a is None:
+        raise ValueError(
+            "the entry carries no plasma-current waveform at magnetics/ip, which "
+            "the parity chain requires to seed and score a slice"
+        )
+    return np.asarray(inputs.plasma_current_a, dtype=float)
+
+
 def _pack_source_currents(
-    profile_solver: Any, inputs: CorrectedSolveInputs
+    profile_solver: Any, inputs: EntrySolveInputs
 ) -> np.ndarray:
     """Reorder corrected conductor currents into the solver's fixed source order."""
 
@@ -278,7 +299,7 @@ def _pack_source_currents(
 def _moment_seeds(
     moment_solver: Any,
     profile_solver: Any,
-    inputs: CorrectedSolveInputs,
+    inputs: EntrySolveInputs,
     source_current: np.ndarray,
     scale: np.ndarray,
 ) -> tuple[tuple[Any, ...], np.ndarray, np.ndarray, np.ndarray]:
@@ -287,6 +308,7 @@ def _moment_seeds(
     vacuum_sensor = source_current @ np.asarray(profile_solver.source_to_sensor).T
     vacuum_flux = source_current @ np.asarray(profile_solver.source_to_grid).T
     mask = np.isfinite(inputs.sensor_signals)
+    plasma = _plasma_current(inputs)
     seeds = []
     for index in range(inputs.slice_count):
         measurement = SliceMeasurement(
@@ -294,7 +316,7 @@ def _moment_seeds(
             vacuum=vacuum_sensor[index],
             mask=mask[index],
             scale=scale,
-            plasma_current=float(inputs.plasma_current_a[index]),
+            plasma_current=float(plasma[index]),
             vacuum_flux=vacuum_flux[index],
         )
         seeds.append(moment_solver.solve(measurement))
@@ -310,7 +332,7 @@ def _moment_seeds(
 def _accelerated_profile_solve(
     profile_solver: Any,
     source_current: np.ndarray,
-    inputs: CorrectedSolveInputs,
+    inputs: EntrySolveInputs,
     scale: np.ndarray,
     mask: np.ndarray,
     initial_flux: np.ndarray,
@@ -320,7 +342,7 @@ def _accelerated_profile_solve(
 
     source = jnp.asarray(source_current, dtype=profile_solver.source_to_grid.dtype)
     plasma = jnp.asarray(
-        inputs.plasma_current_a, dtype=profile_solver.source_to_grid.dtype
+        _plasma_current(inputs), dtype=profile_solver.source_to_grid.dtype
     )
     measured = jnp.asarray(
         inputs.sensor_signals, dtype=profile_solver.source_to_grid.dtype
@@ -361,7 +383,7 @@ def _accelerated_profile_solve(
 def _raw_magnetics_residuals(
     profile_solver: Any,
     source_current: np.ndarray,
-    inputs: CorrectedSolveInputs,
+    inputs: EntrySolveInputs,
     scale: np.ndarray,
     mask: np.ndarray,
     flux: np.ndarray,
@@ -369,12 +391,13 @@ def _raw_magnetics_residuals(
     """Score each solved profile directly against corrected machine signals."""
 
     residuals = []
+    plasma_current = _plasma_current(inputs)
     for index, state in enumerate(flux):
         source = jnp.asarray(
             source_current[index], dtype=profile_solver.source_to_grid.dtype
         )
         plasma = jnp.asarray(
-            inputs.plasma_current_a[index], dtype=profile_solver.source_to_grid.dtype
+            plasma_current[index], dtype=profile_solver.source_to_grid.dtype
         )
         measured = jnp.asarray(
             inputs.sensor_signals[index], dtype=profile_solver.source_to_grid.dtype
@@ -426,7 +449,7 @@ def _interior_grid_current_density(
 def _profile_reproduction_residuals(
     profile_solver: Any,
     source_current: np.ndarray,
-    inputs: CorrectedSolveInputs,
+    inputs: EntrySolveInputs,
     scale: np.ndarray,
     mask: np.ndarray,
     flux: np.ndarray,
@@ -466,12 +489,13 @@ def _profile_reproduction_residuals(
     keep[1:-1, 1:-1] = True
     keep &= inside
     residuals: list[float] = []
+    plasma_current = _plasma_current(inputs)
     for index, state in enumerate(np.asarray(flux)):
         source = jnp.asarray(
             source_current[index], dtype=profile_solver.source_to_grid.dtype
         )
         plasma = jnp.asarray(
-            inputs.plasma_current_a[index], dtype=profile_solver.source_to_grid.dtype
+            plasma_current[index], dtype=profile_solver.source_to_grid.dtype
         )
         measured = jnp.asarray(
             inputs.sensor_signals[index], dtype=profile_solver.source_to_grid.dtype
@@ -597,8 +621,58 @@ def _registered_scorecard_metrics(
     )
 
 
+def read_parity_chain_inputs(
+    ids: Mapping[str, Any], *, shot: int) -> EntrySolveInputs:
+    """Return one served entry's corrected slices, and what it could not state.
+
+    A shot whose entry carries no sampled slice has nothing to reconstruct, so it
+    is refused here rather than reaching a solver with a zero-length batch.
+    """
+
+    inputs = read_corrected_solve_inputs_from_entry(ids, shot=int(shot))
+    if inputs.slice_count == 0:
+        raise ValueError(f"shot {shot}'s entry carries no corrected solve slices")
+    return inputs
+
+
 def run_parity_chain(
     shot: int,
+    *,
+    ids: Mapping[str, Any],
+    moment_solver: Any,
+    profile_solver: Any,
+    topology_labeler: TopologyLabeler,
+    temporal_scorer: TemporalScorer | None = None,
+    sensor_scale: np.ndarray | None = None,
+    accelerator: AcceleratorSettings = AcceleratorSettings(),
+    magnetics_budget: MagneticsBudgetClass = MagneticsBudgetClass.SAME_SOURCE,
+) -> ParityChainResult:
+    """Read one served entry's corrected slices and score them.
+
+    Every quantity reaches the chain through
+    :func:`~nova.imas.entry_solve_inputs.read_corrected_solve_inputs_from_entry`,
+    so this module opens no archive and names no machine.  An optional quantity
+    the entry does not carry is named in :attr:`ParityChainResult.absent` rather
+    than read as a zero.  ``topology_labeler`` owns the fixed-shape null and LCFS
+    extraction, which a caller supplies because it is the machine adapter that
+    remains outside this module.
+    """
+
+    inputs = read_parity_chain_inputs(ids, shot=shot)
+    return score_parity_chain(
+        inputs,
+        moment_solver=moment_solver,
+        profile_solver=profile_solver,
+        topology_labeler=topology_labeler,
+        temporal_scorer=temporal_scorer,
+        sensor_scale=sensor_scale,
+        accelerator=accelerator,
+        magnetics_budget=magnetics_budget,
+    )
+
+
+def score_parity_chain(
+    inputs: EntrySolveInputs,
     *,
     moment_solver: Any,
     profile_solver: Any,
@@ -607,19 +681,19 @@ def run_parity_chain(
     sensor_scale: np.ndarray | None = None,
     accelerator: AcceleratorSettings = AcceleratorSettings(),
     magnetics_budget: MagneticsBudgetClass = MagneticsBudgetClass.SAME_SOURCE,
-    store: Path | str = SHOT_STORE,
 ) -> ParityChainResult:
-    """Reconstruct and score every corrected slice of one MAST shot.
+    """Reconstruct and score every corrected slice a payload already carries.
 
-    ``topology_labeler`` owns the machine-specific fixed-shape null and LCFS
-    extraction.  ``temporal_scorer`` owns the separate diffusion ledger; when
-    absent, its score is explicitly unavailable (NaN), never silently replaced
-    by a proxy.  The default reader is the promoted corrected-waveform door.
+    This is the pure half of :func:`run_parity_chain`: it consumes the dense
+    payload and never reads a source, which is what lets a comparison hold the
+    reader fixed while it varies the reader that produced the payload.
+    ``temporal_scorer`` owns the separate diffusion ledger; when absent, its
+    score is explicitly unavailable (NaN), never silently replaced by a proxy.
+    A payload without a plasma current is refused by :func:`_plasma_current`
+    before any solve begins.
     """
 
-    inputs = read_corrected_solve_inputs(int(shot), store=store)
-    if inputs.slice_count == 0:
-        raise ValueError(f"shot {shot} carries no corrected solve slices")
+    _plasma_current(inputs)
     source_current = _pack_source_currents(profile_solver, inputs)
     scale = _sensor_scales(inputs.sensor_signals, sensor_scale)
     seeds, initial_flux, mask, _vacuum_sensor = _moment_seeds(
@@ -657,7 +731,7 @@ def run_parity_chain(
     confinement = core.reshape(inputs.slice_count, -1).mean(axis=1)
     throughput = inputs.slice_count / max(solve.elapsed_s, np.finfo(float).tiny)
     scorecard = SliceScorecard(
-        shot=int(shot),
+        shot=int(inputs.shot),
         time_s=np.asarray(inputs.time_s),
         geometry=GeometryScores(
             magnetic_axis_m=np.asarray(topology.magnetic_axis_m),
@@ -706,5 +780,7 @@ __all__ = [
     "SolveHealthScores",
     "TemporalScores",
     "TopologyLabels",
+    "read_parity_chain_inputs",
     "run_parity_chain",
+    "score_parity_chain",
 ]

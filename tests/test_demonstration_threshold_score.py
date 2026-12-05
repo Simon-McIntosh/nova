@@ -17,7 +17,7 @@ from benchmarks.demonstration_threshold_score import (
     score_payloads,
 )
 from nova.imas.mast_efit_referee import EfitReferee, compare_reference_geometry
-from nova.imas.mast_parity_chain import TopologyLabels
+from nova.imas.parity_chain import TopologyLabels
 
 BASE_BOUNDARY = np.array(
     [[0.8, -0.2], [1.2, -0.2], [1.2, 0.2], [0.8, 0.2]], dtype=float

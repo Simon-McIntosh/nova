@@ -19,7 +19,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from nova.imas.mast_parity_chain import (
+from nova.imas.parity_chain import (
     ParityChainResult,
     SliceScorecard,
     TopologyLabels,
@@ -487,16 +487,17 @@ def _score_imas_equilibrium(
 def run_refereed_parity_chain(
     shot: int,
     *,
+    ids: Mapping[Any, Any],
     referee_store: Path | str | None = None,
     referee_time_tolerance_s: float | None = None,
     **solve_arguments: Any,
 ) -> RefereedParityResult:
     """Run the ordinary chain, then open EFIT solely to score its completed output."""
 
-    result = run_parity_chain(int(shot), **solve_arguments)
-    store = solve_arguments.get("store", SHOT_STORE)
+    result = run_parity_chain(int(shot), ids=ids, **solve_arguments)
     referee = read_efit_referee(
-        int(shot), store=store if referee_store is None else referee_store
+        int(shot),
+        store=SHOT_STORE if referee_store is None else referee_store,
     )
     return score_with_efit_referee(
         result, referee, time_tolerance_s=referee_time_tolerance_s

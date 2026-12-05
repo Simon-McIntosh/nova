@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="docs-project" content="nova">
+  <meta name="plan-slug" content="one-ids-seam">
+  <title>Parity chain reads its corrected slices from the entry | nova</title>
+</head>
+<body>
+  <main class="plan-doc">
+    <h2 id="one-ids-seam-s8-parity-chain-summary">§8 — the parity chain reads its corrected slices from the served entry</h2>
+
+    <p>Node <code>one-ids-seam-s8-parity-chain</code> renames
+    <code>nova/imas/mast_parity_chain.py</code> to
+    <code>nova/imas/parity_chain.py</code> and takes every solve input it
+    previously read from the archive through <code>mast_solve_inputs</code> out of
+    the served entry instead. The module now imports only
+    <code>nova.imas.entry_solve_inputs</code> for its payload; it opens no archive
+    and names no machine. <code>run_parity_chain</code> takes the entry mapping,
+    <code>read_parity_chain_inputs</code> returns the corrected payload, and
+    <code>score_parity_chain</code> scores a payload already in hand. A missing
+    plasma current is refused by name rather than seeded as zero, and
+    <code>ParityChainResult.absent</code> carries the entry's own absent tuple.</p>
+
+    <p>The chain consumes coil currents in amperes, sensor samples in tesla and
+    weber, and the plasma current; it forms no ampere-turn weight. That is why
+    the negative control this section names for the four modules — a perturbed
+    turn count — cannot fail this reader, and the control used here perturbs a
+    written coil current instead.</p>
+
+    <dl>
+      <dt id="one-ids-seam-s8-parity-chain-identity">identity</dt>
+      <dd>On the shot-21978 entry, every quantity both readers carry is
+      bit-identical over all 7500 slices: the field clock, 11 coil-current
+      columns, 99 sensor columns and the plasma-current waveform. Scored on
+      slices 0, 3750 and 7499, the chain's flux, residual, trace, topology,
+      geometry, physics and solve-health outputs agree with the archive
+      payload's projection to the entry's channels at a largest relative
+      difference of <code>0.000e+00</code>. The returned absent list is exactly
+      <code>{correction-candidate-settings, p6_lower, p6_upper}</code>.</dd>
+
+      <dt id="one-ids-seam-s8-parity-chain-stripped">stripped entry</dt>
+      <dd>With the disposition, acquisition-scale and provenance records left
+      unwritten, <code>read_parity_chain_inputs</code> completes and names each
+      of them, the candidate ladder and the two <code>p6</code> columns, the
+      payload carries no corrections or provenance, and
+      <code>score_parity_chain</code> completes on the same slices.</dd>
+
+      <dt id="one-ids-seam-s8-parity-chain-control">negative controls</dt>
+      <dd>A coil current raised by 1 A in the written entry
+      (<code>p2_inner_lower</code>, first sample) reaches the payload and moves
+      the chain's outputs: solved flux <code>2.845e-3</code> relative, whitened
+      magnetics residual <code>5.006e-3</code>, registered
+      whitened residual <code>1.436e-4</code>. A turn count raised by one on the
+      same coil leaves every payload array bit-identical and every output at
+      <code>0.000e+00</code>; the equality comparison cannot be failed by a
+      quantity this reader never consumes.</dd>
+
+      <dt id="one-ids-seam-s8-parity-chain-gate">gate</dt>
+      <dd>Both arms as one job on <code>rigel</code>
+      (<code>--time=01:30:00 --cpus-per-task=16 --mem=64G</code>, job
+      <code>1362169</code>), from archive trees of the base revision
+      <code>8c638f58aba5</code> and this node's head <code>a2f403a11</code>,
+      with <code>JAX_PLATFORMS=cpu</code> and the main checkout's interpreter.
+      Base arm: <code>collected 140 items / 6 deselected / 134 selected</code>,
+      <code>1 failed, 121 passed, 5 skipped, 6 deselected, 7 errors in 200.39s (0:03:20)</code>.
+      Head arm: <code>collected 146 items / 6 deselected / 140 selected</code>,
+      <code>1 failed, 127 passed, 5 skipped, 6 deselected, 2 warnings, 7 errors in 295.99s (0:04:55)</code>. The passed count rises by exactly
+      the six tests this node adds. The failure
+      (<code>test_machine_artifact_concurrency.py::test_concurrent_publish_on_unsupported_rename_leaves_one_entry</code>)
+      and all seven errors
+      (<code>test_magnetics_fit_efit_comparison.py</code>, fixture setup) are
+      present and identical at both revisions, so the gate adds no failure.
+      <code>tests/test_transport_geometry_reference.py</code> is excluded from
+      both arms: at the base revision it hangs after collection with no
+      summary (two jobs cancelled at 1500 s and 750 s), it imports nothing this
+      node changes, and it would fail the same way on the head. The two focused
+      logs beside this record ran at <code>a2f403a11</code>: the control run
+      (<code>collected 2 items</code>) ends at
+      <code>2 passed, 2 warnings in 49.39s</code> for the written-current control and the turn
+      perturbation's non-reach, and the stripped-entry run
+      (<code>collected 1 item</code>) ends at <code>1 passed in 21.51s</code>.</dd>
+
+      <dt id="one-ids-seam-s8-parity-chain-scope">remaining</dt>
+      <dd><code>mast_parity_gate.py</code> still reads the machine solve-input
+      archive for its own inputs and is a separate node of this section;
+      <code>mast_chain_factory.py</code>, <code>mast_efit_referee.py</code> and
+      the benchmarks only take the renamed module's public names.</dd>
+    </dl>
+  </main>
+</body>
+</html>

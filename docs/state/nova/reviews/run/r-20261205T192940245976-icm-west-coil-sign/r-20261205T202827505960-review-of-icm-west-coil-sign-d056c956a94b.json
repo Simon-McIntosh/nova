@@ -9,6 +9,14 @@
   "call_sites": [],
   "completed_at": "2026-12-05T20:55:00.912Z",
   "dispatched_at": "2026-12-05T20:31:53Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-05T21:05:28.547266+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261205T192940245976-icm-west-coil-sign"
+    }
+  },
   "findings": [
     {
       "file": "scripts/west_measurement_validation/coil_sign.py",

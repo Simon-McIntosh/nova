@@ -17,7 +17,30 @@
   "plan_slug": "converged-forward-solve",
   "plan_version": 661,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "46afd8af1323a81a04875985d94133d555584f9d",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a710 clause (2): a re-pointed test keeps its structural assertions (which nulls, which domains, which behaviour) mapped onto the receipt's fields; values pinned to the legacy read, such as test_hex_flood_coil_nulls.py's axis and X-point at atol 1e-12, are re-baselined against topology.read, with the old and new values recorded in the node's evidence",
+      "reason": "",
+      "when": "2026-12-05T20:47:33.974789+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "46afd8af1323a81a04875985d94133d555584f9d",
+      "commit_basis": "edit",
+      "note": "\u00a710 clause (2): a re-pointed test keeps its structural assertions (which nulls, which domains, which behaviour) mapped onto the receipt's fields; values pinned to the legacy read, such as test_hex_flood_coil_nulls.py's axis and X-point at atol 1e-12, are re-baselined against topology.read, with the old and new values recorded in the node's evidence",
+      "reason": "",
+      "when": "2026-12-05T20:47:33.974789+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/converged-forward-solve/r-20261205T201033240520-plan-review-of-converged-forward-solve.json",
   "review_run_id": "r-20261205T201033240520-plan-review-of-converged-forward-solve",
   "reviewed_blob_sha": "5204b0179752dd248a673f5efb253085c6db275d",
   "rubric": "content",

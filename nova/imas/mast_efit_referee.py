@@ -29,6 +29,7 @@ from nova.imas.reference_parity import (
     RefereedParityResult,
     boundary_distance as _boundary_distance,
     compare_reference_geometry,
+    nearest_reference_indices,
     readonly_array as _readonly,
     score_against_reference,
     valid_points as _valid_points,
@@ -40,6 +41,7 @@ EFIT_GROUP = "efm"
 
 EfitRefereeError = ReferenceParityError
 EfitReferee = ReferenceGeometry
+_nearest_reference_indices = nearest_reference_indices
 
 
 def read_efit_referee(

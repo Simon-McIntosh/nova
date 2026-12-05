@@ -59,12 +59,13 @@
       <dt id="one-ids-seam-s8-parity-chain-gate">gate</dt>
       <dd>Both arms as one job on <code>rigel</code>
       (<code>--time=01:30:00 --cpus-per-task=16 --mem=64G</code>, job
-      <code>1362130</code>), from archive trees of the base revision
-      <code>8c638f58aba5</code> and this node's head <code>648658c68</code>,
+      <code>1362169</code>), from archive trees of the base revision
+      <code>8c638f58aba5</code> and this node's head <code>a2f403a11</code>,
       with <code>JAX_PLATFORMS=cpu</code> and the main checkout's interpreter.
-      Base arm: <code>1 failed, 121 passed, 5 skipped, 6 deselected, 7
-      errors</code> in 199 s. Head arm: <code>1 failed, 127 passed, 5 skipped,
-      6 deselected, 7 errors</code> in 281 s. The passed count rises by exactly
+      Base arm: <code>collected 140 items / 6 deselected / 134 selected</code>,
+      <code>1 failed, 121 passed, 5 skipped, 6 deselected, 7 errors in 200.39 s</code>.
+      Head arm: <code>collected 146 items / 6 deselected / 140 selected</code>,
+      <code>1 failed, 127 passed, 5 skipped, 6 deselected, 7 errors in 295.99 s</code>. The passed count rises by exactly
       the six tests this node adds. The failure
       (<code>test_machine_artifact_concurrency.py::test_concurrent_publish_on_unsupported_rename_leaves_one_entry</code>)
       and all seven errors
@@ -73,7 +74,12 @@
       <code>tests/test_transport_geometry_reference.py</code> is excluded from
       both arms: at the base revision it hangs after collection with no
       summary (two jobs cancelled at 1500 s and 750 s), it imports nothing this
-      node changes, and it would fail the same way on the head.</dd>
+      node changes, and it would fail the same way on the head. The two focused
+      logs beside this record ran at <code>a2f403a11</code>: the control run
+      (<code>collected 2 items</code>) ends at
+      <code>2 passed</code> for the written-current control and the turn
+      perturbation's non-reach, and the stripped-entry run
+      (<code>collected 1 item</code>) ends at <code>1 passed</code>.</dd>
 
       <dt id="one-ids-seam-s8-parity-chain-scope">remaining</dt>
       <dd><code>mast_parity_gate.py</code> still reads the machine solve-input

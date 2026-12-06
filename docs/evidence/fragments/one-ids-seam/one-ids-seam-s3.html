@@ -184,11 +184,11 @@
       module.</dd>
 
       <dt>suite delta</dt>
-      <dd id="one-ids-seam-s3-suite">Running: the two-arm job measures the base
-      revision and the head in one allocation over the change's own blast
-      radius — every test file the change touches and every test file that
-      names a module it renames or moves — so the two failure sets are
-      comparable.</dd>
+      <dd id="one-ids-seam-s3-suite">Running: two partition jobs measure the base
+      revision and the head over the change's own blast radius — every test
+      file the change touches and every test file that names a module it
+      renames or moves. Both arms run the same target list with the same
+      interpreter, so the failure sets are comparable by name.</dd>
     </dl>
 
     <h3 id="one-ids-seam-s3-remaining">What this change does not reach</h3>

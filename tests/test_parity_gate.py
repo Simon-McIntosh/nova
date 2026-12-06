@@ -6,10 +6,12 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-import nova.imas.mast_parity_gate as gate_module
+import nova.imas.parity_chain as chain_module
+import nova.imas.parity_gate as gate_module
 from nova.equilibrium.moment import UnsupportedSlice
+from nova.imas.entry_solve_inputs import EntrySolveInputs
 from nova.imas.mast_efit_referee import FROZEN_SHOTS
-from nova.imas.mast_parity_gate import (
+from nova.imas.parity_gate import (
     ScoredSlice,
     SlicePartitionReport,
     ProductionShotScore,
@@ -18,8 +20,9 @@ from nova.imas.mast_parity_gate import (
     aggregate_scorecard_partitions,
     bank_frozen_scorecard,
     print_frozen_gate_report,
-    score_production_shot,
+    score_shot,
 )
+from nova.imas.reference_parity import ReferenceGeometry
 from nova.imas.parity_tolerances import (
     SCORECARD_FIELDS,
     MagneticsBudgetClass,
@@ -76,6 +79,7 @@ def test_bank_covers_all_six_shots_and_all_registered_fields(tmp_path):
 
     report = bank_frozen_scorecard(
         _scored_result,
+        shots=FROZEN_SHOTS,
         artifact_path=artifact,
         figure_dir=figures,
     )
@@ -193,13 +197,15 @@ def test_unsupported_first_slice_is_skipped_and_later_slices_are_scored(tmp_path
     }
 
 
-def test_seed_preparation_catches_only_typed_unsupported_slices():
-    inputs = SimpleNamespace(
-        slice_count=2,
+def test_seed_screening_catches_only_typed_unsupported_slices():
+    inputs = EntrySolveInputs(
+        shot=21978,
         time_s=np.array([0.1, 0.2]),
         coil_channels=("coil",),
         coil_currents_a=np.ones((2, 1)),
-        sensor_signals=np.ones((2, 1)),
+        sensor_channels=("sensor",),
+        sensor_signals=np.array([[1.0], [2.0]]),
+        sensor_units=("T",),
         plasma_current_a=np.ones(2),
     )
     profile = SimpleNamespace(
@@ -221,23 +227,26 @@ def test_seed_preparation_catches_only_typed_unsupported_slices():
                 )
             return SimpleNamespace(flux=np.zeros(4))
 
-    indices, seeds, skipped, _scale = gate_module._supported_moment_seeds(
-        21978, inputs, MomentSolver(), profile
+    indices, seeds, refused, _scale = chain_module.moment_seed_support(
+        MomentSolver(), profile, inputs
     )
 
     assert indices == (1,)
     assert len(seeds) == 1
-    assert skipped[0].cause == "seed-disc-insufficient-supported-cells"
-    assert skipped[0].details["supported_cell_count"] == 4
+    assert refused == (
+        (
+            0,
+            "seed-disc-insufficient-supported-cells",
+            {"supported_cell_count": 4, "minimum_cell_count": 5},
+        ),
+    )
 
     class BrokenMomentSolver:
         def solve(self, _measurement):
             raise ValueError("linear algebra defect")
 
     with pytest.raises(ValueError, match="linear algebra defect"):
-        gate_module._supported_moment_seeds(
-            21978, inputs, BrokenMomentSolver(), profile
-        )
+        chain_module.moment_seed_support(BrokenMomentSolver(), profile, inputs)
 
 
 def _partition_report(start, stop, *, shot=21978, scored_indices=()):
@@ -250,8 +259,6 @@ def _partition_report(start, stop, *, shot=21978, scored_indices=()):
         available_slices=4,
         slice_start=start,
         slice_stop=stop,
-        radial_points=33,
-        vertical_points=49,
         min_cells=5,
         magnetics_budget=str(MagneticsBudgetClass.SOURCE_CUTOVER),
         scored_slices=tuple(
@@ -297,15 +304,9 @@ def test_partition_aggregation_requires_exact_coverage_and_banks_boundaries(tmp_
         (0, 2),
         (2, 4),
     ]
-    assert (report.radial_points, report.vertical_points, report.min_cells) == (
-        33,
-        49,
-        5,
-    )
+    assert report.min_cells == 5
     banked = json.loads(artifact.read_text())
     assert banked["partitions"][0]["artifact"] == str(first.resolve())
-    assert banked["radial_points"] == 33
-    assert banked["vertical_points"] == 49
     assert banked["min_cells"] == 5
     assert not artifact.with_suffix(".json.tmp").exists()
 
@@ -367,8 +368,6 @@ def test_frozen_cohort_aggregation_banks_each_shot_and_metric_verdict(tmp_path):
         assert set(summary.verdict_by_metric) == SCORECARD_FIELDS
     banked = json.loads(artifact.read_text())
     assert banked["requested_shots"] == [21978, 21983]
-    assert banked["radial_points"] == 33
-    assert banked["vertical_points"] == 49
     assert banked["min_cells"] == 5
 
 
@@ -391,7 +390,7 @@ def test_nonfinite_trace_is_retained_as_zero_convergence():
     trace = np.array([[np.nan, np.nan], [4.0, 2.0]])
     final = np.array([np.nan, 1.0])
 
-    fraction = gate_module._scorecard_convergence_fraction(trace, final)
+    fraction = chain_module._convergence_fraction(trace, final)
 
     np.testing.assert_allclose(fraction, [0.0, 0.75])
 
@@ -407,8 +406,8 @@ def test_completed_chain_with_no_reference_rows_remains_available_for_skipping(
     monkeypatch.setattr(gate_module, "compare_reference_geometry", lambda *_a: geometry)
     monkeypatch.setattr(
         gate_module,
-        "score_with_efit_referee",
-        lambda *_a: pytest.fail("empty reference comparison must not be reduced"),
+        "score_against_reference",
+        lambda *_a, **_k: pytest.fail("empty reference comparison must not be reduced"),
     )
 
     result = gate_module._score_completed_chain(chain, referee)
@@ -426,6 +425,7 @@ def test_failed_shot_is_named_while_remaining_shots_continue(tmp_path):
 
     report = bank_frozen_scorecard(
         scorer,
+        shots=FROZEN_SHOTS,
         artifact_path=tmp_path / "scorecard.json",
         figure_dir=tmp_path / "figures",
     )
@@ -443,6 +443,7 @@ def test_shot_budget_names_unattempted_remainder_and_prints_overall_fractions(
 ):
     report = bank_frozen_scorecard(
         _scored_result,
+        shots=FROZEN_SHOTS,
         artifact_path=tmp_path / "scorecard.json",
         figure_dir=tmp_path / "figures",
         max_shots=2,
@@ -460,127 +461,22 @@ def test_shot_budget_names_unattempted_remainder_and_prints_overall_fractions(
         assert f"  {field}:" in output
 
 
-def test_production_scorer_passes_only_factory_components_to_refereed_chain(
-    monkeypatch,
-):
-    components = SimpleNamespace(
-        moment_solver=SimpleNamespace(config=SimpleNamespace(min_cells=5)),
-        profile_solver=object(),
-        topology_labeler=object(),
-        temporal_scorer=object(),
-    )
-    calls = []
+def _reference_record() -> ReferenceGeometry:
+    """Return a one-row reference aligned to a cut-down solve clock."""
 
-    def build(shot, **arguments):
-        calls.append(("build", shot, arguments))
-        return components
-
-    inputs = SimpleNamespace(
-        slice_count=3,
-        sensor_signals=np.array([[1.0, 2.0], [2.0, 4.0], [100.0, 200.0]]),
-    )
-    supported_inputs = object()
-    seeds = (object(), object())
-    scale = np.ones(2)
-    chain = object()
-    referee = object()
-    expected = object()
-
-    def prepare(
-        shot,
-        received_inputs,
-        moment_solver,
-        profile_solver,
-        *,
-        source_slice_offset,
-        sensor_scale,
-    ):
-        calls.append(
-            (
-                "prepare",
-                shot,
-                received_inputs,
-                moment_solver,
-                profile_solver,
-                source_slice_offset,
-                sensor_scale,
-            )
-        )
-        return (1, 2), seeds, (), scale
-
-    def run(received_inputs, received_seeds, **arguments):
-        calls.append(("run", received_inputs, received_seeds, arguments))
-        return chain
-
-    monkeypatch.setattr(gate_module, "build_mast_parity_chain", build)
-    monkeypatch.setattr(
-        gate_module, "read_corrected_solve_inputs", lambda *_a, **_k: inputs
-    )
-    monkeypatch.setattr(gate_module, "_supported_moment_seeds", prepare)
-    monkeypatch.setattr(gate_module, "_select_inputs", lambda *_a: supported_inputs)
-    monkeypatch.setattr(gate_module, "_run_supported_chain", run)
-    monkeypatch.setattr(gate_module, "read_efit_referee", lambda *_a, **_k: referee)
-    monkeypatch.setattr(
-        gate_module,
-        "_score_completed_chain",
-        lambda received_chain, received_referee: (
-            expected if (received_chain, received_referee) == (chain, referee) else None
-        ),
-    )
-
-    result = score_production_shot(
-        21978,
-        artifact_cache="/machine",
-        artifact_digest="sha256:" + "a" * 64,
-        store="/shots",
-        radial_points=17,
-        vertical_points=25,
-    )
-
-    assert result.result is expected
-    assert result.source_slice_indices == (1, 2)
-    assert result.available_slices == 3
-    assert calls[0] == (
-        "build",
-        21978,
-        {
-            "artifact_cache": "/machine",
-            "artifact_digest": "sha256:" + "a" * 64,
-            "store": "/shots",
-            "radial_points": 17,
-            "vertical_points": 25,
-        },
-    )
-    assert calls[1] == (
-        "prepare",
-        21978,
-        supported_inputs,
-        components.moment_solver,
-        components.profile_solver,
-        0,
-        pytest.approx(np.std(inputs.sensor_signals, axis=0)),
-    )
-    assert calls[2] == (
-        "run",
-        supported_inputs,
-        seeds,
-        {
-            "profile_solver": components.profile_solver,
-            "topology_labeler": components.topology_labeler,
-            "temporal_scorer": components.temporal_scorer,
-            "sensor_scale": scale,
-        },
+    return ReferenceGeometry(
+        shot=21978,
+        time_s=np.array([0.0]),
+        magnetic_axis_m=np.array([[1.5, 0.0]]),
+        lcfs_m=np.array([[[1.0, 0.0], [1.0, 1.0], [1.0, 0.0]]]),
+        x_points_m=np.zeros((1, 2, 2)),
+        diverted=np.zeros(1, dtype=bool),
+        usable=np.ones(1, dtype=bool),
     )
 
 
-def test_production_slice_uses_full_shot_sensor_scale(monkeypatch):
-    components = SimpleNamespace(
-        moment_solver=SimpleNamespace(config=SimpleNamespace(min_cells=5)),
-        profile_solver=object(),
-        topology_labeler=object(),
-        temporal_scorer=object(),
-    )
-    inputs = gate_module.CorrectedSolveInputs(
+def _three_slice_inputs() -> EntrySolveInputs:
+    return EntrySolveInputs(
         shot=21978,
         time_s=np.array([0.1, 0.2, 0.3]),
         coil_channels=("coil",),
@@ -589,35 +485,161 @@ def test_production_slice_uses_full_shot_sensor_scale(monkeypatch):
         sensor_signals=np.array([[1.0], [3.0], [101.0]]),
         sensor_units=("T",),
         plasma_current_a=np.ones(3),
-        corrections=(),
+        absent=("p6_lower", "p6_upper"),
     )
+
+
+def test_score_shot_scores_with_the_supplied_components_and_reference(monkeypatch):
+    components = SimpleNamespace(
+        moment_solver=SimpleNamespace(config=SimpleNamespace(min_cells=5)),
+        profile_solver=SimpleNamespace(source_names=("coil",)),
+        topology_labeler=object(),
+        temporal_scorer=object(),
+    )
+    inputs = _three_slice_inputs()
+    reference = _reference_record()
+    calls = []
+
+    def support(moment_solver, profile_solver, received, **arguments):
+        calls.append(("support", moment_solver, profile_solver, received, arguments))
+        return (1, 2), (object(), object()), (), np.ones(1)
+
+    chain = SimpleNamespace(absent=("p6_lower", "p6_upper"))
+    expected = object()
+
+    def score(received, **arguments):
+        calls.append(("score", received, arguments))
+        return chain
+
+    monkeypatch.setattr(gate_module, "moment_seed_support", support)
+    monkeypatch.setattr(gate_module, "score_parity_chain", score)
+    monkeypatch.setattr(
+        gate_module,
+        "_score_completed_chain",
+        lambda received_chain, received_reference: (
+            expected
+            if (received_chain, received_reference) == (chain, reference)
+            else None
+        ),
+    )
+
+    result = score_shot(
+        21978, inputs=inputs, components=components, reference=reference
+    )
+
+    assert result.result is expected
+    assert result.source_slice_indices == (1, 2)
+    assert result.available_slices == 3
+    assert result.absent == ("p6_lower", "p6_upper")
+    assert result.min_cells == 5
+    assert calls[0][0] == "support"
+    assert calls[0][4]["sensor_scale"] == pytest.approx(
+        gate_module.sensor_scales(inputs.sensor_signals, None)
+    )
+    assert calls[1][1].time_s.tolist() == [0.2, 0.3]
+    assert calls[1][2] == {
+        "moment_solver": components.moment_solver,
+        "profile_solver": components.profile_solver,
+        "topology_labeler": components.topology_labeler,
+        "temporal_scorer": components.temporal_scorer,
+        "sensor_scale": calls[1][2]["sensor_scale"],
+        "magnetics_budget": MagneticsBudgetClass.SOURCE_CUTOVER,
+    }
+
+
+def test_score_shot_holds_the_full_shot_sensor_scale_over_a_slice_interval(
+    monkeypatch,
+):
+    components = SimpleNamespace(
+        moment_solver=SimpleNamespace(config=SimpleNamespace(min_cells=5)),
+        profile_solver=SimpleNamespace(source_names=("coil",)),
+        topology_labeler=object(),
+        temporal_scorer=object(),
+    )
+    inputs = _three_slice_inputs()
     observed = {}
 
-    def prepare(_shot, selected, _moment, _profile, **arguments):
+    def support(_moment, _profile, selected, **arguments):
         observed["selected"] = selected
         observed["scale"] = arguments["sensor_scale"]
         return (), (), (), arguments["sensor_scale"]
 
-    monkeypatch.setattr(
-        gate_module, "build_mast_parity_chain", lambda *_args, **_kwargs: components
-    )
-    monkeypatch.setattr(
-        gate_module, "read_corrected_solve_inputs", lambda *_args, **_kwargs: inputs
-    )
-    monkeypatch.setattr(gate_module, "_supported_moment_seeds", prepare)
+    monkeypatch.setattr(gate_module, "moment_seed_support", support)
 
-    score_production_shot(
+    result = score_shot(
         21978,
-        artifact_cache="/machine",
-        artifact_digest="sha256:" + "a" * 64,
-        store="/shots",
+        inputs=inputs,
+        components=components,
+        reference=_reference_record(),
         slice_start=1,
         slice_stop=2,
     )
 
-    expected_full_shot = gate_module._sensor_scales(inputs.sensor_signals, None)
-    selected_local = gate_module._sensor_scales(
+    expected_full_shot = gate_module.sensor_scales(inputs.sensor_signals, None)
+    selected_local = gate_module.sensor_scales(
         observed["selected"].sensor_signals, None
     )
     np.testing.assert_allclose(observed["scale"], expected_full_shot)
     assert not np.allclose(observed["scale"], selected_local)
+    assert observed["selected"].time_s.tolist() == [0.2]
+    assert result.result is None
+    assert result.absent == ("p6_lower", "p6_upper")
+
+
+def test_score_shot_names_every_refused_slice_with_its_condition(monkeypatch):
+    components = SimpleNamespace(
+        moment_solver=SimpleNamespace(config=SimpleNamespace(min_cells=3)),
+        profile_solver=SimpleNamespace(source_names=("coil",)),
+        topology_labeler=object(),
+        temporal_scorer=object(),
+    )
+    monkeypatch.setattr(
+        gate_module,
+        "moment_seed_support",
+        lambda *_a, **_k: (
+            (2,),
+            (object(),),
+            ((1, "seed-disc-insufficient-supported-cells", {"cells": 2}),),
+            np.ones(1),
+        ),
+    )
+    chain = SimpleNamespace(absent=("p6_lower", "p6_upper"))
+    monkeypatch.setattr(gate_module, "score_parity_chain", lambda *_a, **_k: chain)
+    monkeypatch.setattr(
+        gate_module, "_score_completed_chain", lambda *_a, **_k: object()
+    )
+
+    result = score_shot(
+        21978,
+        inputs=_three_slice_inputs(),
+        components=components,
+        reference=_reference_record(),
+    )
+
+    assert result.source_slice_indices == (2,)
+    assert result.skipped_slices[0].slice_index == 1
+    assert result.skipped_slices[0].time_s == pytest.approx(0.2)
+    assert result.skipped_slices[0].cause == "seed-disc-insufficient-supported-cells"
+    assert result.skipped_slices[0].details == {"cells": 2}
+
+
+def test_the_gate_imports_only_the_generic_reader_set() -> None:
+    """The gate reaches no machine-named module the ingest member owns."""
+
+    import ast
+    from pathlib import Path
+
+    tree = ast.parse(Path(gate_module.__file__).read_text(encoding="utf-8"))
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module)
+        elif isinstance(node, ast.Import):
+            imported.update(alias.name for alias in node.names)
+
+    assert {name for name in imported if name.startswith("nova.imas.")} == {
+        "nova.imas.entry_solve_inputs",
+        "nova.imas.parity_chain",
+        "nova.imas.parity_tolerances",
+        "nova.imas.reference_parity",
+    }

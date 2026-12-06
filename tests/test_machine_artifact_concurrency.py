@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from multiprocessing import get_context
 from pathlib import Path
-from queue import Empty
+from queue import Empty, Queue
 from typing import Any
 
 import pytest
@@ -18,6 +19,8 @@ from nova.imas.machine_artifact import (
     materialize_machine_artifact,
     resolve_machine_artifact,
 )
+from nova.imas.parity_chain import read_parity_chain_inputs
+from nova.imas.parity_gate import bank_shot_partition
 
 
 SHARED_CACHE = Path("/run/user/39486/imas-ambix-machine-artifact")
@@ -285,21 +288,24 @@ def test_concurrent_publish_on_unsupported_rename_leaves_one_entry(
 def _score_partition_worker(
     slice_start: int,
     artifact_path: Path,
+    inputs: Any,
+    components: Any,
+    reference: Any,
     start_event: Any,
     result_queue: Any,
 ) -> None:
-    from nova.imas.mast_parity_gate import bank_production_partition
+    from nova.imas.parity_gate import bank_shot_partition
 
     try:
         start_event.wait(30)
-        report = bank_production_partition(
+        report = bank_shot_partition(
             SHOT,
+            inputs=inputs,
+            components=components,
+            reference=reference,
             slice_start=slice_start,
             slice_stop=slice_start + 1,
             artifact_path=artifact_path,
-            artifact_cache=SHARED_CACHE,
-            artifact_digest=SHARED_DIGEST,
-            store=SHOT_STORE,
         )
     except Exception as error:
         result_queue.put((slice_start, type(error).__name__, str(error)))
@@ -314,11 +320,71 @@ def _score_partition_worker(
         )
 
 
-def test_four_scoring_partitions_share_one_verified_artifact(tmp_path: Path) -> None:
-    _require_shared_artifact()
-    if not (SHOT_STORE / f"{SHOT}.zarr").is_dir():
+def _entry_partition_arguments(tmp_path: Path):
+    """Build the gate's payload, components and reference from one served entry."""
+
+    from tests.test_parity_gate_entry import _components, _reference_for, _serve
+
+    reopened, _description, _registry = _serve(tmp_path / "entry")
+    inputs = read_parity_chain_inputs(reopened, shot=SHOT)
+    return inputs, _components(inputs), _reference_for(inputs)
+
+
+def test_a_banked_partition_scores_its_entry_interval(tmp_path: Path) -> None:
+    if not SHOT_STORE.is_dir():
+        pytest.skip("corrected MAST shot store is not mounted")
+    inputs, components, reference = _entry_partition_arguments(tmp_path)
+    artifact = tmp_path / "partition.json"
+
+    report = bank_shot_partition(
+        SHOT,
+        inputs=inputs,
+        components=components,
+        reference=reference,
+        slice_start=0,
+        slice_stop=1,
+        artifact_path=artifact,
+    )
+
+    assert (report.slice_start, report.slice_stop) == (0, 1)
+    assert len(report.scored_slices) + len(report.skipped_slices) == 1
+    assert artifact.is_file()
+
+
+def test_the_partition_worker_reports_complete_in_process(tmp_path: Path) -> None:
+    if not SHOT_STORE.is_dir():
+        pytest.skip("corrected MAST shot store is not mounted")
+    inputs, components, reference = _entry_partition_arguments(tmp_path)
+    results: Queue = Queue()
+    start = threading.Event()
+    start.set()
+
+    _score_partition_worker(
+        0,
+        tmp_path / "worker-partition.json",
+        inputs,
+        components,
+        reference,
+        start,
+        results,
+    )
+
+    result = results.get_nowait()
+    assert result[0] == 0
+    assert result[1] == "complete", result
+    assert result[2] + result[3] == 1
+    assert (tmp_path / "worker-partition.json").is_file()
+
+
+def test_four_scoring_partitions_bank_their_own_intervals(tmp_path: Path) -> None:
+    if not SHOT_STORE.is_dir():
         pytest.skip("corrected MAST shot store is not mounted")
     context = get_context("spawn")
+    try:
+        context.Event()
+    except OSError:
+        pytest.skip("spawn synchronization is unavailable in this environment")
+    inputs, components, reference = _entry_partition_arguments(tmp_path)
     start_event = context.Event()
     result_queue = context.Queue()
     starts = (0, 1, 2, 3)
@@ -328,6 +394,9 @@ def test_four_scoring_partitions_share_one_verified_artifact(tmp_path: Path) -> 
             args=(
                 start,
                 tmp_path / f"partition-{start}.json",
+                inputs,
+                components,
+                reference,
                 start_event,
                 result_queue,
             ),

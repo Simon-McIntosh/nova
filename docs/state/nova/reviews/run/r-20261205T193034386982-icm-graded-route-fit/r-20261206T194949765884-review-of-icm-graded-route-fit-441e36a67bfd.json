@@ -14,13 +14,12 @@
     "scripts/west_iron_linear/measure.py:966 probe_agreement caller and :969 coefficient_agreement caller",
     "scripts/west_iron_linear/compare_newton_routes.py:24-26 coefficient_agreement and probe_agreement importers"
   ],
-  "completed_at": "",
+  "completed_at": "2026-12-06T20:02:16.817Z",
   "dimension_dispositions": {},
   "dispatched_at": "2026-12-06T19:50:13Z",
   "findings": [
     {
       "file": "scripts/west_iron_linear/route_fit.py",
-      "id": "f9a3cdada30",
       "line": "78",
       "severity": "non-blocking",
       "text": "symmetric_newton_matrix re-implements the Galerkin Newton-matrix assembly (the started-in-place buffer, the 64-row write loop at :102, the gain and shift) that the owner nova/biot/magnetisation.py:_linear_cholesky_factor:840 composes at :857, rather than the owner exposing the assembled B it already builds and then factors; the addition wraps the owner's _linear_cholesky_local and _linear_cholesky_programs but duplicates the assembly loop, and magnetisation.py was a declared write path so the owner could have returned B."
@@ -63,6 +62,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-06T20:02:21.353441+00:00",
+  "timestamp": "2026-12-06T21:06:01.802983+00:00",
   "total": 105
 }

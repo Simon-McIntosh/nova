@@ -1,0 +1,50 @@
+#!/bin/bash
+# Runs one arm of the armed suite pair with the declared command and the
+# declared target list, verbatim, so each arm's command is the template
+# resolved over that arm's own tree.
+#   ARM=base  revision d93c84795, exported into the job's own temp directory
+#             with an alternates-backed git directory, because a few tests read
+#             pinned revisions with git show.
+#   ARM=head  revision 15672128b, run in the caller's worktree.
+set -u
+ARM=${ARM:?ARM must be base or head}
+WT=${WT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)}
+NODE_DIR=$(dirname "$(realpath "$0")")
+L="$NODE_DIR/receipts"
+TARGETS="$NODE_DIR/fence-targets.txt"
+PY=/home/ITER/mcintos/Code/nova/.venv/bin/python
+BASE_SHA=${BASE_SHA:-d93c847958a54832b45bb8b16a380662b6d660ff}
+D=$(mktemp -d /tmp/$USER-${SLURM_JOB_ID:-$$}-XXXX)
+trap 'rm -rf "$D"' EXIT
+export TMPDIR="$D"
+mkdir -p "$L"
+
+if [ "$ARM" = base ]; then
+  root="$D/base"
+  mkdir -p "$root"
+  git -C "$WT" archive "$BASE_SHA" | tar -x -C "$root"
+  git init -q "$root"
+  printf '%s\n' "$(git -C "$WT" rev-parse --path-format=absolute --git-common-dir)/objects" \
+    > "$root/.git/objects/info/alternates"
+  git -C "$root" update-ref refs/heads/base "$BASE_SHA"
+  git -C "$root" symbolic-ref HEAD refs/heads/base
+  if ! git -C "$root" cat-file -e "$BASE_SHA:nova/__init__.py"; then
+    echo "base arm object store is not readable through alternates" >&2
+    exit 89
+  fi
+else
+  root="$WT"
+fi
+
+targets=$(tr '\n' ' ' < "$TARGETS")
+cd "$root" || exit 90
+{
+  echo "# arm: $ARM"
+  echo "# revision: $(git rev-parse HEAD)"
+  echo "# command: PYTHONPATH=. JAX_PLATFORMS=cpu $PY -m pytest -p no:cacheprovider -q $targets"
+  echo "# cwd: $(basename "$root")"
+  PYTHONPATH=. JAX_PLATFORMS=cpu "$PY" -m pytest -p no:cacheprovider -q $targets
+  echo "EXIT=$?"
+} > "$L/fence-$ARM.log" 2>&1
+grep -E '^(FAILED|ERROR) ' "$L/fence-$ARM.log" | sed 's/ - .*//' | sort \
+  > "$L/fence-$ARM-failures.txt"

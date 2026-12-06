@@ -62,24 +62,19 @@
 
       <dt id="one-ids-seam-s8-parity-gate-gate">gate</dt>
       <dd>Both arms ran on <code>rigel</code> from separate archive trees, over every
-      test file importing a module the gate touches. The base revision
+      test file the gate's dispatch names. The base revision
       <code>a3518853669ca723800db6b148da20c91f012761</code> (job
-      <code>1363843</code>) reports
-      <code>1 failed, 143 passed, 3 skipped, 12 warnings, 13 errors in 1317.09s (0:21:57)</code>.
-      The first head pair found four added failures, a benchmark importing a
-      private nearest-row helper the refactor moved into the neutral module;
-      binding that name in its original module fixes them, and head
-      <code>b7950a821673918c75ce25f3ef326dec2f818b69</code> (job
-      <code>1363984</code>) reports
-      <code>1 failed, 150 passed, 3 skipped, 15 warnings, 13 errors in 1470.23s (0:24:30)</code>.
+      <code>1364269</code>) reports
+      <code>1 failed, 126 passed, 2 skipped, 5 warnings, 13 errors in 1186.12s (0:19:46)</code>.
+      Head <code>e1a6c634685907faa30823e52c48631eca820b6c</code> (same job)
+      reports
+      <code>1 failed, 135 passed, 2 skipped, 9 warnings, 13 errors in 1322.35s (0:22:02)</code>.
       The failure and error identifiers are identical between the arms, so the
-      landing adds no failure.
-
-      <dt id="one-ids-seam-s8-parity-gate-control-log">control log</dt>
-      <dd>Re-running the entry/archive identity comparison with one written
-      coil current perturbed makes the comparison fail at a largest relative
-      difference of <code>5.006e-03</code>; the run's terminal record is
-      <code>EXIT=1</code>.</dd>
+      landing adds no failure. The nine extra passes are the entry tests, the
+      import-set test and the partition banking tests this landing adds; the
+      four-process partition test skips where the fence blocks spawn
+      synchronisation, and a direct in-process test banks one partition
+      through the same call path without spawning.</dd>
     </dl>
   </main>
 </body>

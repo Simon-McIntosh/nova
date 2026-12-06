@@ -1,0 +1,180 @@
+<section id="icm-west-flux-loops">
+<h3>At the WEST 57410 vacuum slice nova's coil and iron terms account for most of each flux loop's measured flux but leave a common 1.16 Wb offset; at flat top the measured loops sit near zero while the named terms sum to about &minus;0.15 Wb</h3>
+<p>This node predicts each of the 17 WEST 57410 <code>magnetics/flux_loop</code>
+  signals independently, term by term, from nova's own air-core Green's
+  functions and solved iron magnetisation, at two slices: the vacuum sample at
+  32.000663 s, where there is no plasma, and imas-efit's flat-top state at
+  38.172066 s. It reports numbers and flags and names no cause. Nothing in the
+  solver, the magnetisation law, the machine description or any curated datum is
+  modified; the plasma source is read only from imas-efit's reconstructed state
+  and integrated with nova's Green's functions in a scratch module under
+  <code>scripts/</code>.</p>
+
+<h4>Flux convention, stated once</h4>
+<p>Every flux here is the total poloidal flux threading the loop,
+  <code>psi = 2 pi R A<sub>phi</sub></code> [Wb], from
+  <code>nova.biot.greens.greens_psi</code> &mdash; the full 2&pi; flux, not the
+  per-radian stream function, and the same convention for each term. The
+  curated copy is Data Dictionary 4.1.0 (COCOS 17), and
+  <code>flux_loop/flux</code> is read at its stored sign. The same loops read at
+  DD 3.42.0 (COCOS 11) are &minus;1 times these values, so any comparison with
+  another model's numbers must state its own convention.</p>
+
+<h4>Data and pins</h4>
+<p>The pulse is read read-only with <code>imas.DBEntry</code> from imas-efit's
+  copy at <code>tests/data/imas/WEST/57410</code>, DD 4.1.0. Every hash is
+  checked before any field is read.</p>
+<table>
+  <caption>Pins. All values are fields of the committed receipt.</caption>
+  <thead><tr><th>item</th><th>value</th></tr></thead>
+  <tbody>
+    <tr><td><code>magnetics.h5</code> sha256</td>
+      <td><code>f65107c2be6d7029d8f7553b95e4d0a56a47a4e21d9bbf5efc0ca9284b5b2dd7</code></td></tr>
+    <tr><td><code>pf_active.h5</code> sha256</td>
+      <td><code>c22d3870163f6211995e437b551ed21ac0ef549d1c43c988802b941b3b25a3f0</code></td></tr>
+    <tr><td>imas-efit state <code>equilibrium.h5</code> sha256</td>
+      <td><code>c5c2eed7a9dbec6fc9f91314e428b4204a06ec5899ab02a9dca746ce7597c536</code></td></tr>
+    <tr><td>vacuum slice</td><td>57410 at 32.000663 s; <code>magnetics</code> sample index 1, exact; ip = 0.0 A</td></tr>
+    <tr><td>flat-top slice</td><td>57410 at 38.172066 s; not on the <code>magnetics</code> grid
+      (nearest sample 38.003576 s), so each signal is linearly interpolated between
+      the 38.0036 s and 38.9989 s samples; the largest bracketing change is 0.0083 Wb</td></tr>
+    <tr><td>plasma source</td><td><code>equilibrium.time_slice[1].profiles_2d[0].j_phi</code>,
+      DD 4.1.0, 65 &times; 65 nodes on R 1.6&ndash;3.6 m, Z &minus;1.5&ndash;1.5 m; a node-integrated
+      <code>sum(j_phi dR dZ)</code> reproduces the reconstructed plasma current of
+      &minus;499320.357 A</td></tr>
+    <tr><td>loop geometry</td><td>17 loops <code>WEST_FLOOP_001</code>&hellip;<code>WEST_FLOOP_017</code>,
+      radii 1.67&ndash;3.19 m, heights &minus;0.82&ndash;0.89 m</td></tr>
+  </tbody>
+</table>
+<p>The flat-top <code>j_phi</code> is taken as read. imas-efit's iron
+  double-count fix changed only no-plasma slices and its re-measurement moved no
+  plasma slice, so this state's plasma slice is valid as stored.</p>
+
+<h4>Independent pin on the coil flux</h4>
+<p>The coil term is the only term with a closed form, so it is pinned before any
+  iron or plasma term is compared against it. At <code>WEST_FLOOP_001</code>
+  (R = 3.191 m, Z = 0.539 m) the coil flux from the measured
+  <code>pf_active</code> currents,
+  &minus;2.4505907782053744 Wb, agrees with a circular-filament closed form
+  re-derived from the complete elliptic integrals (not called from nova's own
+  kernel) to a relative 1.63e&minus;15, and with a flux obtained by integrating
+  the separate <code>greens_bz_br</code> kernel across the loop's disk,
+  <code>int<sub>0</sub><sup>R</sup> 2 pi r B<sub>Z</sub> dr</code>, to a
+  relative 5.60e&minus;9. Both are inside the 1e&minus;6 tolerance the committed
+  test asserts. The same test fails when the loop radius is moved by 1 mm
+  (relative change 3.28e&minus;4), so the pin is sensitive to the loop position
+  rather than passing on any geometry.</p>
+
+<h4>Vacuum slice, 32.000663 s</h4>
+<p>Iron is the landed uniform 40 mm solution, solved by the
+  measurement-validation run; the 80 mm solution is carried beside it and
+  agrees per loop to at most 5.35e&minus;4 Wb, so the mesh does not decide any
+  number here.</p>
+<table>
+  <caption>Per-loop flux at 32.000663 s, Wb. Predicted = coil + iron;
+    residual = measured &minus; predicted.</caption>
+  <thead><tr><th>loop</th><th>R [m]</th><th>Z [m]</th><th>measured</th>
+      <th>coil</th><th>iron</th><th>predicted</th><th>residual</th></tr></thead>
+  <tbody>
+    <tr><td>WEST_FLOOP_001</td><td>3.191</td><td>0.539</td><td>-8.6712</td><td>-2.4506</td><td>-4.3741</td><td>-6.8247</td><td>-1.8465</td></tr>
+    <tr><td>WEST_FLOOP_002</td><td>2.934</td><td>0.787</td><td>-8.6323</td><td>-2.4960</td><td>-4.4658</td><td>-6.9618</td><td>-1.6705</td></tr>
+    <tr><td>WEST_FLOOP_003</td><td>1.673</td><td>0.557</td><td>-8.3464</td><td>-3.2868</td><td>-4.4342</td><td>-7.7210</td><td>-0.6254</td></tr>
+    <tr><td>WEST_FLOOP_004</td><td>1.675</td><td>-0.560</td><td>-8.3760</td><td>-3.2968</td><td>-4.4803</td><td>-7.7772</td><td>-0.5988</td></tr>
+    <tr><td>WEST_FLOOP_005</td><td>2.937</td><td>-0.785</td><td>-8.5109</td><td>-2.3554</td><td>-4.4998</td><td>-6.8553</td><td>-1.6557</td></tr>
+    <tr><td>WEST_FLOOP_006</td><td>3.191</td><td>-0.539</td><td>-8.6432</td><td>-2.3723</td><td>-4.3952</td><td>-6.7675</td><td>-1.8757</td></tr>
+    <tr><td>WEST_FLOOP_007</td><td>2.297</td><td>0.820</td><td>-8.3736</td><td>-2.6246</td><td>-4.6161</td><td>-7.2406</td><td>-1.1329</td></tr>
+    <tr><td>WEST_FLOOP_008</td><td>2.228</td><td>0.770</td><td>-8.3458</td><td>-2.6779</td><td>-4.6052</td><td>-7.2831</td><td>-1.0627</td></tr>
+    <tr><td>WEST_FLOOP_009</td><td>2.060</td><td>0.702</td><td>-8.3168</td><td>-2.8118</td><td>-4.5829</td><td>-7.3948</td><td>-0.9221</td></tr>
+    <tr><td>WEST_FLOOP_010</td><td>1.879</td><td>0.674</td><td>-8.3100</td><td>-2.9656</td><td>-4.5561</td><td>-7.5216</td><td>-0.7883</td></tr>
+    <tr><td>WEST_FLOOP_011</td><td>2.297</td><td>-0.816</td><td>-8.2926</td><td>-2.5525</td><td>-4.6700</td><td>-7.2226</td><td>-1.0701</td></tr>
+    <tr><td>WEST_FLOOP_012</td><td>2.228</td><td>-0.767</td><td>-8.3125</td><td>-2.6223</td><td>-4.6581</td><td>-7.2805</td><td>-1.0321</td></tr>
+    <tr><td>WEST_FLOOP_013</td><td>2.060</td><td>-0.699</td><td>-8.3054</td><td>-2.7872</td><td>-4.6345</td><td>-7.4217</td><td>-0.8837</td></tr>
+    <tr><td>WEST_FLOOP_014</td><td>1.879</td><td>-0.671</td><td>-8.2973</td><td>-2.9660</td><td>-4.6079</td><td>-7.5738</td><td>-0.7235</td></tr>
+    <tr><td>WEST_FLOOP_015</td><td>2.382</td><td>0.893</td><td>-8.3919</td><td>-2.5645</td><td>-4.6271</td><td>-7.1916</td><td>-1.2003</td></tr>
+    <tr><td>WEST_FLOOP_016</td><td>2.506</td><td>-0.715</td><td>-8.3366</td><td>-2.5368</td><td>-4.5950</td><td>-7.1317</td><td>-1.2049</td></tr>
+    <tr><td>WEST_FLOOP_017</td><td>2.685</td><td>-0.715</td><td>-8.4246</td><td>-2.4658</td><td>-4.5565</td><td>-7.0224</td><td>-1.4022</td></tr>
+  </tbody>
+</table>
+<p>The measured mean is &minus;8.4051 Wb, the coil mean is &minus;2.6961 Wb, the
+  iron mean is &minus;4.5505 Wb, and the predicted mean is &minus;7.2466 Wb. The
+  absolute offset, mean measured &minus; mean predicted, is
+  <strong>&minus;1.1586 Wb</strong>. With each loop's own mean removed the
+  residual has rms 0.3948 Wb and maximum 0.7172 Wb; the measured spread alone
+  has rms 0.1246 Wb and the predicted spread 0.2924 Wb. The vacuum iron term is
+  negative at every loop, from &minus;4.3741 to &minus;4.6700 Wb.</p>
+
+<h4>Flat-top slice, 38.172066 s</h4>
+<p>The iron is solved afresh on the uniform 80 mm mesh with the coils and the
+  plasma together as the external drive: 1695 cells, 10170 unknowns, converged
+  in 10 iterations to a relative residual of 7.4e&minus;11, with the relative
+  permeability between 112.4 and 1692.5. The plasma source is imas-efit's
+  <code>j_phi</code>, 525 nonzero nodes whose node integral is
+  &minus;499320.357 A. The interaction operator is the landed
+  <code>uniform-0.08-operator.npy</code> (sha256 <code>330b37d4&hellip;</code>,
+  827 MB).</p>
+<table>
+  <caption>Per-loop flux at 38.172066 s, Wb. Predicted = coil + iron + plasma;
+    residual = measured &minus; predicted.</caption>
+  <thead><tr><th>loop</th><th>R [m]</th><th>Z [m]</th><th>measured</th>
+      <th>coil</th><th>iron</th><th>plasma</th><th>predicted</th><th>residual</th></tr></thead>
+  <tbody>
+    <tr><td>WEST_FLOOP_001</td><td>3.191</td><td>0.539</td><td>+0.1118</td><td>+1.5655</td><td>+1.0931</td><td>-2.1341</td><td>+0.5245</td><td>-0.4127</td></tr>
+    <tr><td>WEST_FLOOP_002</td><td>2.934</td><td>0.787</td><td>-0.0851</td><td>+1.2694</td><td>+1.0101</td><td>-2.0363</td><td>+0.2432</td><td>-0.3283</td></tr>
+    <tr><td>WEST_FLOOP_003</td><td>1.673</td><td>0.557</td><td>-0.2030</td><td>+0.2283</td><td>+1.0301</td><td>-1.2453</td><td>+0.0132</td><td>-0.2162</td></tr>
+    <tr><td>WEST_FLOOP_004</td><td>1.675</td><td>-0.560</td><td>-0.0703</td><td>+0.1291</td><td>+1.3410</td><td>-1.1666</td><td>+0.3036</td><td>-0.3738</td></tr>
+    <tr><td>WEST_FLOOP_005</td><td>2.937</td><td>-0.785</td><td>+0.1138</td><td>+1.2303</td><td>+1.2960</td><td>-1.8778</td><td>+0.6486</td><td>-0.5347</td></tr>
+    <tr><td>WEST_FLOOP_006</td><td>3.191</td><td>-0.539</td><td>+0.2409</td><td>+1.5712</td><td>+1.2702</td><td>-2.0226</td><td>+0.8188</td><td>-0.5779</td></tr>
+    <tr><td>WEST_FLOOP_007</td><td>2.297</td><td>0.820</td><td>-0.8013</td><td>+0.3230</td><td>+0.9067</td><td>-1.8775</td><td>-0.6478</td><td>-0.1534</td></tr>
+    <tr><td>WEST_FLOOP_008</td><td>2.228</td><td>0.770</td><td>-0.9084</td><td>+0.2006</td><td>+0.9193</td><td>-1.8950</td><td>-0.7750</td><td>-0.1334</td></tr>
+    <tr><td>WEST_FLOOP_009</td><td>2.060</td><td>0.702</td><td>-0.8414</td><td>+0.0987</td><td>+0.9379</td><td>-1.7702</td><td>-0.7336</td><td>-0.1078</td></tr>
+    <tr><td>WEST_FLOOP_010</td><td>1.879</td><td>0.674</td><td>-0.5315</td><td>+0.1763</td><td>+0.9503</td><td>-1.5009</td><td>-0.3743</td><td>-0.1572</td></tr>
+    <tr><td>WEST_FLOOP_011</td><td>2.297</td><td>-0.816</td><td>-0.8580</td><td>-0.0788</td><td>+1.2974</td><td>-1.6861</td><td>-0.4675</td><td>-0.3905</td></tr>
+    <tr><td>WEST_FLOOP_012</td><td>2.228</td><td>-0.767</td><td>-1.0491</td><td>-0.2695</td><td>+1.2960</td><td>-1.6989</td><td>-0.6724</td><td>-0.3767</td></tr>
+    <tr><td>WEST_FLOOP_013</td><td>2.060</td><td>-0.699</td><td>-0.9770</td><td>-0.3460</td><td>+1.3009</td><td>-1.6008</td><td>-0.6459</td><td>-0.3311</td></tr>
+    <tr><td>WEST_FLOOP_014</td><td>1.879</td><td>-0.671</td><td>-0.4686</td><td>-0.0661</td><td>+1.3163</td><td>-1.3777</td><td>-0.1275</td><td>-0.3410</td></tr>
+    <tr><td>WEST_FLOOP_015</td><td>2.382</td><td>0.893</td><td>-0.6075</td><td>+0.5120</td><td>+0.8909</td><td>-1.8198</td><td>-0.4169</td><td>-0.1906</td></tr>
+    <tr><td>WEST_FLOOP_016</td><td>2.506</td><td>-0.715</td><td>-0.6922</td><td>+0.4709</td><td>+1.2836</td><td>-1.9863</td><td>-0.2318</td><td>-0.4603</td></tr>
+    <tr><td>WEST_FLOOP_017</td><td>2.685</td><td>-0.715</td><td>-0.4465</td><td>+0.7965</td><td>+1.2830</td><td>-2.0161</td><td>+0.0634</td><td>-0.5099</td></tr>
+  </tbody>
+</table>
+<p>The measured mean is &minus;0.4749 Wb, the coil mean +0.4595 Wb, the iron
+  mean +1.1425 Wb, the plasma mean &minus;1.7477 Wb, and the predicted mean
+  &minus;0.1457 Wb. The absolute offset, mean measured &minus; mean predicted,
+  is <strong>&minus;0.3292 Wb</strong>. With each loop's mean removed the
+  residual has rms 0.1433 Wb and maximum 0.2487 Wb; the measured spread alone
+  has rms 0.4072 Wb and the predicted spread 0.4965 Wb. The flat-top iron term
+  is positive at every loop, from +0.8909 to +1.3410 Wb, whereas the vacuum
+  term, driven by the coils alone, is negative at every loop.</p>
+
+<h4>Reference numbers from imas-efit, quoted not reconciled</h4>
+<p>imas-efit's fixed solver (their <code>wflm-s1</code>, not yet landed) reports
+  at the same vacuum slice, with the loops unfitted: coil flux 2.2 to 2.6 Wb,
+  iron flux &minus;4.3 to &minus;2.8 Wb, an absolute offset of +9.03 Wb
+  (measured minus predicted, +7.42 Wb before their fix) and a gauge-free spread
+  of 0.20 Wb. Those signs are in imas-efit's own convention and are quoted as
+  reported, not transformed into the convention above; neither model is judged
+  by agreement with the other. Nova's vacuum iron term is negative at every loop
+  and of the same few-Wb order as imas-efit's &minus;2.8 to &minus;4.3 Wb, and
+  nova's magnitude runs a little past their upper end (&minus;4.37 to
+  &minus;4.67 Wb against their &minus;4.3 to &minus;2.8 Wb).</p>
+
+<h4>Does any nova term reach the measured &minus;8.4 Wb level?</h4>
+<p>No single vacuum term does. The coil term lies between &minus;3.2968 and
+  &minus;2.3554 Wb and the iron term between &minus;4.6700 and &minus;4.3741 Wb,
+  so the most negative term at any loop is the 4.67 Wb iron magnitude, well
+  short of 8.4. Their per-loop sum, &minus;6.8247 to &minus;7.7772 Wb, is the
+  closest of nova's named combinations and still falls 0.6 to 1.9 Wb short of
+  each loop's measured value. The measured &minus;8.4 Wb level therefore lies
+  outside every individual nova term and outside their sum at every loop.</p>
+
+<h4>Reproduce</h4>
+<p>The table, pins and per-loop arrays are the committed receipt
+  <code>scripts/west_measurement_validation/west_flux_loops_receipt.json</code>.
+  The measurement runs one <code>rigel</code> job (the coil+plasma-driven 80 mm
+  iron solve is the heavy step) with the shared environment's interpreter:</p>
+<pre><code>TMPDIR=/tmp JAX_PLATFORMS=cpu PYTHONPATH=&lt;worktree&gt; \
+  /home/ITER/mcintos/Code/nova/.venv/bin/python -m \
+  scripts.west_measurement_validation.flux_loops --output &lt;dir&gt; --slice both</code></pre>
+<p>The figure is drawn from the same receipt with
+  <code>scripts.west_measurement_validation.plot_flux_loops</code>.</p>
+</section>

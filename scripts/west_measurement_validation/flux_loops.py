@@ -346,6 +346,9 @@ def table(diagnostics, measured, coil, iron_by_mesh, plasma, primary_mesh):
     spread_residual = spread_measured - spread_predicted
     return dict(
         time_s=measured["time_s"],
+        measured_read={
+            key: value for key, value in measured.items() if key != "values"
+        },
         primary_iron_mesh=primary_mesh,
         loops=rows,
         means_Wb=dict(

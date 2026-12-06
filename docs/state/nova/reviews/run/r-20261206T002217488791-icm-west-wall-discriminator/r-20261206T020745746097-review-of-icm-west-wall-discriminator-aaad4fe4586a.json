@@ -13,6 +13,12 @@
       "recorded_at": "2026-12-06T02:44:02.072824+00:00",
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261206T002217488791-icm-west-wall-discriminator"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T02:44:02.072824+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261206T002217488791-icm-west-wall-discriminator"
     }
   },
   "findings": [

@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-06T03:20:19.332Z",
+  "dispatched_at": "2026-12-06T03:06:45Z",
+  "findings": [
+    {
+      "file": "scripts/west_iron_linear/route_figure.py",
+      "line": 159,
+      "severity": "non-blocking",
+      "summary": "The 'projected 8/40' annotation is drawn in the subject blue (#2f6db5) unconditionally, while the mark it labels is drawn in the limit red (#c0392b) because the combined projected storage (158.0 GB) exceeds the 151 GB card. In the rendered PNG the red square at 'combined' is labelled by blue text, so the label colour contradicts the mark it names and a reader cannot tell from colour whether that square is a limit breach or a third series. Text is legible and the reading is recoverable from position and the caption, so the defect is non-blocking."
+    },
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-graded-route-fit/route-fit.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Marker shape carries the panel's second dimension (circle vs square for coefficient vs probe field on the left, measured vs projected on the right), but the panels carry no legend and only the first category's marks are annotated. The split and cholesky square/circle pairs must be inferred from position alone. Non-blocking: the convention is unambiguous once the first labelled pair is read and the caption states both dimensions."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261206T030251646038-review-of-icm-graded-route-fit-e1e3871c6e68-figure",
+  "reviewed_base_sha": "ab79a9f3c3b7f19e652aabd4127da117dfb37893",
+  "reviewed_head_sha": "e1e3871c6e685ce4f6071e6f4384c6f5393bc1ed",
+  "reviewed_run_id": "r-20261205T193034386982-icm-graded-route-fit",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. Dark ink text (#1a1a1a) on white clears contrast comfortably. The grey reference labels and rules are #929292, about 3:1 on white, which is the repository's neutral population grey; at the rendered size they remain legible and they only name the reference rules, so no information is lost.",
+    "data_ink": "Pass. The data carry the figure: seven marks per panel plus two (left) or one (right) dotted reference rules, with no gridlines, background fills or shaded bands. The only non-mark ink is the grey rule labels and the direct annotations.",
+    "decoration": "Pass. No gradients, frames, drop shadows or stylistic fills anywhere; spines are reduced to the left and bottom axes and the rendering is flat white.",
+    "label_collision": "Pass. No label is clipped by the canvas and no two labels overlap: 'coefficient', 'probe field' and the two bar names and the card name occupy clear space between or beside marks, the top ticks '10^-10' and '3 x 10^2' are fully inside the canvas, and no annotation sits over a data mark.",
+    "legibility": "Pass. Both panels read at a glance: axis labels (16 pt) and tick labels (14 pt) are crisp at the rendered size, the two dotted ruling bars and the card rule are each named in place, and the direct labels 'coefficient'/'probe field' and 'measured 16/80'/'projected 8/40' sit beside the marks they name without touching them.",
+    "table_form": "Pass. Each panel carries six values and the reading is a comparison against a rule (bar or card), which is what the dotted lines and limit colour show; the numbers are not a table presented as a plot."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T04:43:51.826536+00:00",
+  "total": null
+}

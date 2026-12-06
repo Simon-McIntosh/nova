@@ -1,0 +1,80 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 3,
+  "call_sites": [
+    "scripts/west_iron_linear/route_fit.py:main -> agreement.verdict, measure.factor_capacity, measure.solve",
+    "scripts/west_iron_linear/route_figure.py:main (reads the committed receipt)",
+    "scripts/west_iron_linear/route_negative_control.py:main (mutates agreement.py in a scratch tree)"
+  ],
+  "completed_at": "2026-12-06T03:08:35.023Z",
+  "dispatched_at": "2026-12-06T02:46:24Z",
+  "findings": [
+    {
+      "file": "scripts/west_iron_linear/measure.py",
+      "line": "522",
+      "severity": "non-blocking",
+      "text": "the added cholesky branch of factor_capacity jits a bare non-donated cholesky lambda on the n-by-n buffer and adds no retained interaction term, whereas the lu branch at :537-538 adds 8*n**2 because the interaction stays resident, and the existing owner cholesky_capacity at :589 measures the row-construction program too and asserts alias_size_in_bytes == 8*n*n; the cholesky 'fits at 118.4 GB' figure is therefore measured on a different basis from the split route and omits the row-construction peak."
+    },
+    {
+      "file": "scripts/west_iron_linear/agreement.py",
+      "line": "19",
+      "severity": "non-blocking",
+      "text": "coefficient_agreement and probe_agreement (also :35) duplicate the functions owned at scripts/west_iron_linear/measure.py:63,74 and already used by compare_newton_routes.py; the new module forks the capability instead of extending the owner with a configurable bar."
+    },
+    {
+      "file": "scripts/west_iron_linear/route_figure.py",
+      "line": "29",
+      "severity": "non-blocking",
+      "text": "the script defines its own style()/CANVAS and calls figure.savefig at :192 instead of scripts/iron_linear_magnetisation/figure.py:25 save_figure, so the repository's mandatory clipped/overlapping-text refusal in scripts/edge_sheet/figure.py:76 never runs, although the sibling scripts/west_iron_linear/figure.py:15 already routes through it."
+    },
+    {
+      "file": "tests/test_magnetisation.py",
+      "line": "2468",
+      "severity": "non-blocking",
+      "text": "the two added tests reach only agreement.verdict; no assertion covers the modified factor_capacity cholesky branch (measure.py:522) or the spectrum/symmetric_newton_matrix path that produce the capacity and eigenvalue results the node's answer rests on."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "route_fit.py:main reaches agreement.verdict and measure.factor_capacity/solve, and route_figure.py:main reads the receipt; no library call site exists because the change is measurement scripts under scripts/.",
+    "diff": "read commit by commit against ab79a9f3c3b7: eight commits add the agreement helper, extend factor_capacity, add route_fit/route_figure/route_negative_control, two tests, the receipt, the SVG and the fragment, then fix the capacity jit, the eigen shift and figure labels.",
+    "done_when": "the done_when asks for the two routes, the smallest eigenvalue with residual, the guard verdict, a route within 1e-11 coefficients and 1e-12 probe fields, and its measured peak projected to 8/40 with a fit verdict; the gate h200-route-fit-final.log EXIT=0 and the receipt record all six, though the cholesky capacity figure is measured on a forked basis (measure.py:522).",
+    "goal": "the node goal is the re-run of the WEST route comparison on the graded 16/80 span-rule operator; route_fit.py:main performs exactly that and the receipt records routes, guard, bars and projection.",
+    "manifest": "read; status complete, eight commits 03fad63b3..e1e3871c6, changed_paths the nine landed files, gate PYTHONPATH=. JAX_PLATFORMS=cpu .venv python -m pytest -q -k route_agreement tests/test_magnetisation.py giving 2 passed, negative control red, and both suite arms recorded as incomplete.",
+    "write_paths": "the declared paths were scripts/west_iron_linear, tests/test_magnetisation.py, the evidence fragment and the figures directory; the nine landed paths are all inside them and nova/biot/magnetisation.py declared but unchanged."
+  },
+  "justifications": {
+    "durability": "tests/test_magnetisation.py:2468 fails when scripts/west_iron_linear/agreement.py:60 is mutated to coefficient_pass=True (negative-control/route-agreement-mutant.log exit 1, FAILED test_route_agreement_refuses_a_route_perturbed_by_one_e_minus_ten), but no assertion reaches the modified factor_capacity branch at measure.py:522 or the spectrum path.",
+    "evidence": "h200-route-fit-final.log reads GUARD accepted, three converged routes, AGREEMENT within bars and CAPACITY, ending EXIT=0, and the committed receipt carries each number; the fit verdict for the recommended cholesky route rests on scripts/west_iron_linear/measure.py:522, a branch measuring a different program from the route it describes.",
+    "fit": "scripts/west_iron_linear/route_figure.py:29 defines its own style and canvas and calls figure.savefig at :192, bypassing the repository's mandatory save_figure/save_checked text check that the sibling script figure.py:15 already uses.",
+    "goal_fidelity": "scripts/west_iron_linear/route_fit.py:main runs combined, split and cholesky on the published graded 16/80 operator (35184 unknowns) and writes smallest_eigenvalue 8.053e-4 with residual 7.224e-6, guard.accepted true, the two-bar agreement and the 8/40 projection into the receipt, satisfying every clause of the done_when.",
+    "reuse": "scripts/west_iron_linear/agreement.py:19 and :35 duplicate coefficient_agreement and probe_agreement already owned at scripts/west_iron_linear/measure.py:63,74, and measure.py:522 duplicates the existing cholesky_capacity owner at measure.py:589 rather than extending either.",
+    "scope_discipline": "git diff --name-only ab79a9f3c3b7f19e652aabd4127da117dfb37893..e1e3871c6e685ce4f6071e6f4384c6f5393bc1ed lists nine paths, every one inside the declared write paths, and no nova/ file is touched."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is the re-run of the WEST route comparison on the graded 16/80 span-rule operator; route_fit.py:main performs exactly that and the receipt records routes, guard, bars and projection.\nVERDICT done_when: the done_when asks for the two routes, the smallest eigenvalue with residual, the guard verdict, a route within 1e-11 coefficients and 1e-12 probe fields, and its measured peak projected to 8/40 with a fit verdict; the gate h200-route-fit-final.log EXIT=0 and the receipt record all six, though the cholesky capacity figure is measured on a forked basis (measure.py:522).\nVERDICT write_paths: the declared paths were scripts/west_iron_linear, tests/test_magnetisation.py, the evidence fragment and the figures directory; the nine landed paths are all inside them and nova/biot/magnetisation.py declared but unchanged.\nVERDICT manifest: read; status complete, eight commits 03fad63b3..e1e3871c6, changed_paths the nine landed files, gate PYTHONPATH=. JAX_PLATFORMS=cpu .venv python -m pytest -q -k route_agreement tests/test_magnetisation.py giving 2 passed, negative control red, and both suite arms recorded as incomplete.\nVERDICT diff: read commit by commit against ab79a9f3c3b7: eight commits add the agreement helper, extend factor_capacity, add route_fit/route_figure/route_negative_control, two tests, the receipt, the SVG and the fragment, then fix the capacity jit, the eigen shift and figure labels.\nCALL_SITES: scripts/west_iron_linear/route_fit.py:main -> agreement.verdict, measure.factor_capacity, measure.solve, scripts/west_iron_linear/route_figure.py:main (reads the committed receipt), scripts/west_iron_linear/route_negative_control.py:main (mutates agreement.py in a scratch tree)\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: scripts/west_iron_linear/route_fit.py:main runs combined, split and cholesky on the published graded 16/80 operator (35184 unknowns) and writes smallest_eigenvalue 8.053e-4 with residual 7.224e-6, guard.accepted true, the two-bar agreement and the 8/40 projection into the receipt, satisfying every clause of the done_when.\nSCORE evidence: 13\nJUSTIFICATION evidence: h200-route-fit-final.log reads GUARD accepted, three converged routes, AGREEMENT within bars and CAPACITY, ending EXIT=0, and the committed receipt carries each number; the fit verdict for the recommended cholesky route rests on scripts/west_iron_linear/measure.py:522, a branch measuring a different program from the route it describes.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --name-only ab79a9f3c3b7f19e652aabd4127da117dfb37893..e1e3871c6e685ce4f6071e6f4384c6f5393bc1ed lists nine paths, every one inside the declared write paths, and no nova/ file is touched.\nSCORE durability: 12\nJUSTIFICATION durability: tests/test_magnetisation.py:2468 fails when scripts/west_iron_linear/agreement.py:60 is mutated to coefficient_pass=True (negative-control/route-agreement-mutant.log exit 1, FAILED test_route_agreement_refuses_a_route_perturbed_by_one_e_minus_ten), but no assertion reaches the modified factor_capacity branch at measure.py:522 or the spectrum path.\nSCORE fit: 14\nJUSTIFICATION fit: scripts/west_iron_linear/route_figure.py:29 defines its own style and canvas and calls figure.savefig at :192, bypassing the repository's mandatory save_figure/save_checked text check that the sibling script figure.py:15 already uses.\nSCORE reuse: 4\nJUSTIFICATION reuse: scripts/west_iron_linear/agreement.py:19 and :35 duplicate coefficient_agreement and probe_agreement already owned at scripts/west_iron_linear/measure.py:63,74, and measure.py:522 duplicates the existing cholesky_capacity owner at measure.py:589 rather than extending either.\nFINDING scripts/west_iron_linear/measure.py:522 non-blocking: the added cholesky branch of factor_capacity jits a bare non-donated cholesky lambda on the n-by-n buffer and adds no retained interaction term, whereas the lu branch at :537-538 adds 8*n**2 because the interaction stays resident, and the existing owner cholesky_capacity at :589 measures the row-construction program too and asserts alias_size_in_bytes == 8*n*n; the cholesky 'fits at 118.4 GB' figure is therefore measured on a different basis from the split route and omits the row-construction peak.\nFINDING scripts/west_iron_linear/agreement.py:19 non-blocking: coefficient_agreement and probe_agreement (also :35) duplicate the functions owned at scripts/west_iron_linear/measure.py:63,74 and already used by compare_newton_routes.py; the new module forks the capability instead of extending the owner with a configurable bar.\nFINDING scripts/west_iron_linear/route_figure.py:29 non-blocking: the script defines its own style()/CANVAS and calls figure.savefig at :192 instead of scripts/iron_linear_magnetisation/figure.py:25 save_figure, so the repository's mandatory clipped/overlapping-text refusal in scripts/edge_sheet/figure.py:76 never runs, although the sibling scripts/west_iron_linear/figure.py:15 already routes through it.\nFINDING tests/test_magnetisation.py:2468 non-blocking: the two added tests reach only agreement.verdict; no assertion covers the modified factor_capacity cholesky branch (measure.py:522) or the spectrum/symmetric_newton_matrix path that produce the capacity and eigenvalue results the node's answer rests on.\n",
+  "review_run_id": "r-20261206T024404916048-review-of-icm-graded-route-fit-e1e3871c6e68",
+  "reviewed_base_sha": "ab79a9f3c3b7f19e652aabd4127da117dfb37893",
+  "reviewed_head_sha": "e1e3871c6e685ce4f6071e6f4384c6f5393bc1ed",
+  "reviewed_run_id": "r-20261205T193034386982-icm-graded-route-fit",
+  "reviewer": {
+    "reviewer_run_id": "r-20261206T024404916048-review-of-icm-graded-route-fit-e1e3871c6e68"
+  },
+  "reviewer_run_id": "r-20261206T024404916048-review-of-icm-graded-route-fit-e1e3871c6e68",
+  "scores": {
+    "durability": 12,
+    "evidence": 13,
+    "fit": 14,
+    "goal_fidelity": 18,
+    "reuse": 4,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "suite_arms": "the reviewed run's baseline_suite (base-suite-b.log) and after_suite (head-suite-c.log) are both incomplete: each reaches 8 passed dots and stops mid-run on tests/test_magnetisation.py without a summary or EXIT line, so no failure delta is derivable and none is recorded. The brief requires no suite arms because no file under nova/ changed (git diff --name-only ab79a9f3c3b7...e1e3871c6 has zero nova/ paths), so the absence of a completed arm does not weaken the node's measure.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T03:10:14.111508+00:00",
+  "total": 81
+}

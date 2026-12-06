@@ -169,7 +169,8 @@
 
     <dl>
       <dt>seam and identity</dt>
-      <dd>Both gates, on <code>all_debug</code> job <code>1366252</code>:
+      <dd>Both gates at revision <code>9c93faca6073e0da67fd00545d7edb59bc2fb34f</code>,
+      on <code>all_debug</code> job <code>1366252</code>:
       <code>41 passed</code> in 141 s — the seam gate, the six identity tests, and
       the 30 census contract tests, all in one run.</dd>
 
@@ -180,8 +181,10 @@
       module.</dd>
 
       <dt>suite delta</dt>
-      <dd id="one-ids-seam-s3-suite">Pending: the two-arm suite job measures the
-      base revision and the head in the same allocation so the failure sets are
+      <dd id="one-ids-seam-s3-suite">Running: the two-arm job measures the base
+      revision and the head in one allocation over the change's own blast
+      radius — every test file the change touches and every test file that
+      names a module it renames or moves — so the two failure sets are
       comparable.</dd>
     </dl>
 

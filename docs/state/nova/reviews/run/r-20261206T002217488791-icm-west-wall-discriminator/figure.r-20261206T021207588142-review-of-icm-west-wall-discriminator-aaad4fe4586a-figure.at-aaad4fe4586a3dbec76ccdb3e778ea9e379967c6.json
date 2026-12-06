@@ -1,0 +1,39 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-06T02:28:19.427Z",
+  "dispatched_at": "2026-12-06T02:13:04Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/plot_wall_discriminator.py",
+      "line": 202,
+      "severity": "non-blocking",
+      "summary": "The right-panel value annotations build their uncertainty sign from a literal '+-', so the rendered PNG reads '-139 +- 18 kA', '-161 +- 14 kA', '-35 +- 5 kA' and '-95 +- 13 kA'. The evidence fragment and the receipt tables use the proper '\u00b1', and the tick labels in the same PNG use a typographic minus, so these four labels are typographically inconsistent with the rest of the figure. The values match the receipt (within rounding) and are readable, so this is polish, not a data or legibility failure; emit '\u00b1' and a typographic minus in the annotation f-string."
+    }
+  ],
+  "project": "nova",
+  "read_only": true,
+  "rendered_note": "judged only from the rendered PNG attached to this review node (image-0.png); the SVG source was not opened",
+  "review_run_id": "r-20261206T021207588142-review-of-icm-west-wall-discriminator-aaad4fe4586a-figure",
+  "reviewed_base_sha": "4f168f15a13ce8209ec40ce2ca730d6b9926b072",
+  "reviewed_brief": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T002217488791-icm-west-wall-discriminator/brief.md",
+  "reviewed_figures": [
+    "docs/figures/iron-core-magnetisation/icm-west-wall-discriminator/wall-discriminator.svg"
+  ],
+  "reviewed_head_sha": "aaad4fe4586a3dbec76ccdb3e778ea9e379967c6",
+  "reviewed_run_id": "r-20261206T002217488791-icm-west-wall-discriminator",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass - black tick and axis text on white; the blue (#2f6f9f) and green (#2e8b57) series labels and value annotations are clearly legible against the white field, and the grey reference rules (#929292) recede without vanishing. The green annotation text measures about 4.2:1 against white, just under the 4.5:1 AA figure for normal text but comfortably readable at 12-13 pt in the rendered image.",
+    "data_ink": "pass - the visual weight is the data: eight markers with error bars, four arrows and four horizontal intervals on a white field. The only non-data ink is four thin grey reference rules (gain band at 0.85 and 1.2, unity gain, reference RMS, and the zero rule in the right panel); no filled areas, gradients or plotted non-data curves compete with the points.",
+    "decoration": "pass - no gradient, background fill, shading or styled theme appears; the shared style helper (scripts/west_measurement_validation/plot_coil_gap.py:35-50) removes the top and right spines and the grid, and the rendered PNG shows only the left and bottom axes, exemplifying the data-ink rule.",
+    "label_collision": "pass - no label is clipped, overlaps another label, or sits on the data. 'fitted A (fitted-current reference)' sits just right of the star and clear above the 0.85 rule; 'fitted B', 'measured A' and 'measured B' sit in empty space beside their series; the right-panel value annotations sit clear above each interval and its error bar. 'measured A' runs past the left panel's right limit but remains fully inside the canvas and well clear of the right panel's row labels. The reference star is drawn on the fitted-A coil-only marker (both are gain 0.897 at 5.06 mT) by design: the caption says the star is that coil-only reference.",
+    "legibility": "pass - both panels of the 14 x 7.2 in canvas read at a glance: 16 pt axis labels and 13 pt ticks, two clearly separated panels, a four-entry legend above the grid, and direct arm labels beside the points. The left panel shows each coil set's move from its coil-only arm to the same arm with the free wall current as a short arrow, and the right panel shows the same four arms as horizontal estimate intervals; the reader can compare the wall current each arm wants without cross-referencing a table.",
+    "table_form": "pass - the right panel is a four-row forest plot on one fitted-wall-current scale with a zero rule, which encodes the relative magnitudes spatially better than the receipt's rows; the numeric annotation above each interval restates its position but the spatial comparison is the panel's purpose, so the image is not a table drawn as a picture."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T02:28:42.072604+00:00",
+  "total": null,
+  "verdict": "parsed - the figure is readable, matches the committed receipt, carries its data as ink and shows no clipped or overlapping label; one non-blocking typographic finding ('+-' for '\u00b1') is recorded."
+}

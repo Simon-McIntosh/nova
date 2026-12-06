@@ -1,0 +1,67 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "the reviewed run recorded no baseline_suite or after_suite arms (scripts-only change), and its focused gate (test_projection.py, test_iron_sign_dd.py, test_flux_loops.py) passed 18 with zero failures, so no failure is added by the change.",
+  "call_sites": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-06T20:32:21Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/test_flux_loops.py",
+      "id": "ff9a88d8712",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "only the coil term carries a regression assertion; the iron solve, the plasma j_phi integration and the offset/spread arithmetic in table() would regress unnoticed by the gate."
+    },
+    {
+      "file": "scripts/west_measurement_validation/flux_loops.py",
+      "id": "f0922bd311b",
+      "line": 106,
+      "severity": "non-blocking",
+      "text": "digest() and save() re-declare helpers already present in assemble_iron_sign_receipt.py:58 and measure.py:65 of the same directory; three copies of the json-write-with-pending idiom."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "none; the module is an entry-point script invoked with python -m and no production runtime code imports it.",
+    "diff": "read commit by commit against 8e6c0bbf1; all six changed paths are inside the declared scope.",
+    "done_when": "the done_when asks for per-loop coil+iron sums, offset, gauge-free spread, a stated convention, recorded data hashes and a 1e-6 independent pin; test_flux_loops.py:test_coil_flux_matches_disk_integral asserts the pin and the committed receipt records the rest.",
+    "goal": "the node goal is an independent per-loop coil, iron and (flat-top) plasma flux prediction for the 17 WEST 57410 flux loops; flux_loops.py:table() emits exactly those terms per loop, with their sum, per slice.",
+    "manifest": "read; status complete, three commits, gate 18 passed, negative-control red log, retry history and the flat-top bracket correction.",
+    "write_paths": "all six changed paths lie inside the three declared write paths."
+  },
+  "justifications": {
+    "durability": "test_flux_loops.py:59 and :52 pin the coil flux by two independent routes, but no assertion covers the iron, plasma or table arithmetic.",
+    "evidence": "gate.log records 18 passed EXIT=0 and every fragment number reconciles with the committed receipt.",
+    "fit": "flux_loops.py follows the sibling script idiom and plot_flux_loops.py imports check and style from plot_coil_gap.py.",
+    "goal_fidelity": "flux_loops.py:table() emits measured, coil, iron and plasma per loop with offset and gauge-free residual at both slices as the goal names.",
+    "reuse": "flux_loops.py reuses measure and iron owners; the test's closed form is the required independent reference.",
+    "scope_discipline": "every path in the diff is inside the declared write paths."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is an independent per-loop coil, iron and (flat-top) plasma flux prediction for the 17 WEST 57410 flux loops; scripts/west_measurement_validation/flux_loops.py:table() emits exactly those terms per loop, with their sum, per slice.\nVERDICT done_when: the done_when asks for per-loop coil+iron sums, offset, gauge-free spread, a stated convention, recorded data hashes and a 1e-6 independent pin; test_flux_loops.py:test_coil_flux_matches_disk_integral asserts the pin and the committed receipt records every other item.\nVERDICT write_paths: the declared paths are scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-flux-loops.html and docs/figures/iron-core-magnetisation/icm-west-flux-loops; all six changed paths lie inside them.\nVERDICT manifest: read; it states status complete, the three commits, the gate command with 18 passed, the negative-control red log, the retry history from job 1366115 to 1366125 and 1366135, and the flat-top bracket correction.\nVERDICT diff: read commit by commit against 8e6c0bbf1; 901aa6241 adds the module, plot, test and receipt, e9ce12892 records the measured read, 7dbde6550 corrects the flat-top bracket in the fragment and adds the measured read to the receipt; no file outside the declared scope changed.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: scripts/west_measurement_validation/flux_loops.py:table() emits measured, coil, iron and plasma per loop with offset and gauge-free residual at both slices as the goal names.\nOWNER goal_fidelity: worker\nSCORE evidence: 19\nJUSTIFICATION evidence: gate.log records 18 passed EXIT=0 and every fragment number reconciles with the committed receipt at scripts/west_measurement_validation/west_flux_loops_receipt.json.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: all six paths in the diff (flux_loops.py, plot_flux_loops.py, test_flux_loops.py, the receipt, the fragment and the figure SVG) are inside the three declared write paths.\nOWNER scope_discipline: worker\nSCORE durability: 16\nJUSTIFICATION durability: test_flux_loops.py:59 asserts the coil flux against a disk integral and test_flux_loops.py:52 against a re-derived closed form, but no assertion covers the iron term, the plasma source integration or the table arithmetic.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: flux_loops.py follows the sibling script idiom and plot_flux_loops.py:29 imports check and style from plot_coil_gap.py rather than restating the figure style.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: flux_loops.py:283 reuses measure.iron_outline/iron_problem and iron.load_magnetisation_interaction/solve_magnetisation, and the only re-derived capability is the test's closed form at test_flux_loops.py:31, which independence requires.\nOWNER reuse: worker\nFINDING scripts/west_measurement_validation/test_flux_loops.py:1 non-blocking: only the coil term carries a regression assertion; the iron solve, the plasma j_phi integration and the offset/spread arithmetic in table() would regress unnoticed by the gate.\nFINDING scripts/west_measurement_validation/flux_loops.py:106 non-blocking: digest() and save() re-declare helpers already present in assemble_iron_sign_receipt.py:58 and measure.py:65 of the same directory; three copies of the json-write-with-pending idiom.\n",
+  "review_run_id": "r-20261206T203154776985-review-of-icm-west-flux-loops-7dbde6550379",
+  "reviewed_base_sha": "8e6c0bbf1507b2cdb54e11b882ea95b15a4767ad",
+  "reviewed_head_sha": "7dbde6550379b3d01d2e3846d56baaecaaf1b1e5",
+  "reviewed_run_id": "r-20261206T194825096011-icm-west-flux-loops",
+  "rubric": "landed",
+  "scores": {
+    "durability": 16,
+    "evidence": 19,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T21:03:58.939726+00:00",
+  "total": 110
+}

@@ -1,0 +1,58 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-06T20:38:25.477Z",
+  "dispatched_at": "2026-12-06T20:33:14Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-icm-west-flux-loops-7dbde6550379",
+      "recorded_at": "2026-12-06T20:58:38.653097+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/plot_flux_loops.py",
+      "line": 68,
+      "severity": "blocking",
+      "summary": "At flat top every loop carries a negative plasma term and positive coil and iron terms, and stack() places negative segments left of zero and positive segments right of zero. Each loop is therefore drawn as two disconnected bars and the net predicted flux (coil + iron + plasma) is never drawn, so the measured square has no stack top to be read against. For WEST_FLOOP_001 the predicted flux is +0.525 Wb and the residual is -0.413 Wb, but the picture shows a positive bar reaching +2.66 Wb, a negative bar reaching -2.13 Wb, and the square near zero; the module docstring's statement that the gap to the top of the stack is the residual is false and a reader cannot see the predicted level or the residual."
+    },
+    {
+      "file": "scripts/west_measurement_validation/plot_flux_loops.py",
+      "line": 108,
+      "severity": "non-blocking",
+      "summary": "The measured marker is #222222 drawn at zorder 6 directly over the saturated term fills. Where a loop's measured flux lands inside the positive stack (WEST_FLOOP_001, measured +0.112 Wb, inside the #2f6f9f coil bar) the marker contrasts about 3.9:1 against the fill and can be mistaken for a gap between the bars; a light halo or an unfilled marker would separate it from the coil colour."
+    },
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-west-flux-loops/west-flux-loop-terms.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The figure is committed under docs/figures but no evidence document embeds or links it: the fragment only names the plotting script at line 190 and carries no img element, so a reader of icm-west-flux-loops.html never sees the picture. The brief expects the inspected figure alongside the per-loop tables."
+    },
+    {
+      "file": "scripts/west_measurement_validation/plot_flux_loops.py",
+      "line": 95,
+      "severity": "non-blocking",
+      "summary": "The two panels share the y axis but not the x axis: vacuum autoscales to about -9.7 to 0 Wb (about 63 px/Wb) and flat top to about -2.2 to +3.1 Wb (about 105 px/Wb). A segment of similar drawn length therefore denotes a different flux in each panel, and nothing on the figure states the change, so a reader comparing term widths across the slices is misled."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261206T203256254328-review-of-icm-west-flux-loops-7dbde6550379-figure",
+  "reviewed_base_sha": "8e6c0bbf1507b2cdb54e11b882ea95b15a4767ad",
+  "reviewed_head_sha": "7dbde6550379b3d01d2e3846d56baaecaaf1b1e5",
+  "reviewed_run_id": "r-20261206T194825096011-icm-west-flux-loops",
+  "reviewer_run_id": "r-20261206T203256254328-review-of-icm-west-flux-loops-7dbde6550379-figure",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Axis labels, tick labels and loop names are black on white and clear contrast easily. The measured marker is #222222 drawn over the #2f6f9f coil fill at roughly 3.9:1 where it lands inside the positive stack on the flat-top panel (finding 2, non-blocking).",
+    "data_ink": "The bars and the measured markers carry all the visual weight; there is no gradient, texture or fill that is not data.",
+    "decoration": "No background fill, gridline, shading or decorative styling; the axes are despined and the only reference line is the zero rule the flux convention requires.",
+    "label_collision": "No label is clipped or overlaps another label or the axis frame; the legend sits in clear space above the panels. The measured markers overlap the bars by design, not a label overlap.",
+    "legibility": "The vacuum panel reads at a glance: coil and iron are both negative, stack cleanly to the left of zero, and the measured square sits in clear space beyond the bar end so the residual is visible. The flat-top panel does not: every loop mixes a negative plasma term with positive coil and iron terms, which are drawn on opposite sides of zero, so no predicted total is drawn and the measured square cannot be read against one (finding 1, blocking).",
+    "table_form": "The per-loop term values are naturally tabular and the fragment already prints them as tables, but the figure's subject is the plotted relationship between measured and predicted levels across 17 loop positions, which is a legitimate chart rather than a table redrawn as bars. It does not fail this item on its own."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T21:04:56.484758+00:00",
+  "total": null
+}

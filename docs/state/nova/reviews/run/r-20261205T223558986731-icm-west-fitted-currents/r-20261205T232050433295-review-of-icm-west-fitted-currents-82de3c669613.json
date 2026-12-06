@@ -1,0 +1,60 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-05T23:57:53.140Z",
+  "dispatched_at": "2026-12-05T23:25:13Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-fitted-currents.html",
+      "line": "18",
+      "severity": "non-blocking",
+      "text": "non-blocking: the pins paragraph states time_slice[0] is t = 0.0 s in that entry's own time base, while a read-only open of the entry shows equilibrium.time = [32.000663, 38.172066], so index 0 is 32.000663 s and the sentence contradicts the receipt's fitted.time_s = 32.000663."
+    },
+    {
+      "file": "scripts/west_measurement_validation/fitted_currents.py",
+      "line": "95",
+      "severity": "non-blocking",
+      "text": "non-blocking: def sha256(path) duplicates coil_gap.py:89 byte for byte while the same module calls coil_gap.sha256 for the probe copy, so it re-implements an owned helper instead of importing coil_gap.sha256."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "Read both commits against base c88b7fd; c5d20199f adds the driver, figure script and test, and 82de3c669 adds the receipt, fragment and SVG, six files all inside the declared paths.",
+    "done_when": "The done_when names the receipt's pins, the as-read reproduction, both divertor arms, and the per-coil ratios and verdict; test_fitted_currents.py:96 asserts the reproduction and test_fitted_currents.py:107 asserts the fitted arm's gain band, and the receipt records both correlations and all 17 ratios.",
+    "goal": "The node goal is to score nova's air-core WEST 57410 probe model with imas-efit's solver-fitted coil currents, and scripts/west_measurement_validation/fitted_currents.py:218 scores all three arms through coil_gap.project and the receipt carries them.",
+    "manifest": "Read the source manifest; it records status complete, gate 34 passed EXIT=0 at revision 82de3c669, negative control red EXIT=1, and the receipt, fragment and figure at the committed head.",
+    "write_paths": "The three declared paths are scripts/west_measurement_validation, the fragment, and the figure directory, and every one of the six delivered paths lies inside them."
+  },
+  "justifications": {
+    "durability": "the negative control in negative-control.log scales coil A by 1.01 and test_fitted_currents.py:102 fails with EXIT=1, so the reproduction assertion is red-capable, though no assertion guards the ratio_by_coil table or the correlation fields.",
+    "evidence": "gate.log records 34 passed EXIT=0 at tree 385f1c9ef and test_fitted_currents.py:96-105 reproduces the landed 0.198/17.41 row, but fragment line 18 states time_slice[0] is t = 0.0 s where the entry's time[0] is 32.000663 s.",
+    "fit": "fitted_currents.py:1-34 follows the harness docstring idiom and every name describes what it measures, with no plan, stage or author identifier.",
+    "goal_fidelity": "fitted_currents.py:342-355 scores the as-read, divertor arm (i) and arm (ii) currents and writes the per-coil ratios and gain-band verdict the goal asks for.",
+    "reuse": "fitted_currents.py:95 redefines sha256 identically to coil_gap.py:89 instead of importing coil_gap.sha256, which caps reuse at 5 under the rule for a re-implemented owned capability, though the scoring pipeline otherwise extends the coil_gap, coil_sign, measure and inputs owners.",
+    "scope_discipline": "all six changed paths (fitted_currents.py, plot_fitted_currents.py, test_fitted_currents.py, the receipt, the fragment and the SVG) sit inside the three declared write paths and no nova/ source is touched."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: The node goal is to score nova's air-core WEST 57410 probe model with imas-efit's solver-fitted coil currents, and scripts/west_measurement_validation/fitted_currents.py:218 scores all three arms through coil_gap.project and the receipt carries them.\nVERDICT done_when: The done_when names the receipt's pins, the as-read reproduction, both divertor arms, and the per-coil ratios and verdict; test_fitted_currents.py:96 asserts the reproduction and test_fitted_currents.py:107 asserts the fitted arm's gain band, and the receipt records both correlations and all 17 ratios.\nVERDICT write_paths: The three declared paths are scripts/west_measurement_validation, the fragment, and the figure directory, and every one of the six delivered paths lies inside them.\nVERDICT manifest: Read the source manifest; it records status complete, gate 34 passed EXIT=0 at revision 82de3c669, negative control red EXIT=1, and the receipt, fragment and figure at the committed head.\nVERDICT diff: Read both commits against base c88b7fd; c5d20199f adds the driver, figure script and test, and 82de3c669 adds the receipt, fragment and SVG, six files all inside the declared paths.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: fitted_currents.py:342-355 scores the as-read, divertor arm (i) and arm (ii) currents and writes the per-coil ratios and gain-band verdict the goal asks for.\nSCORE evidence: 16\nJUSTIFICATION evidence: gate.log records 34 passed EXIT=0 at tree 385f1c9ef and test_fitted_currents.py:96-105 reproduces the landed 0.198/17.41 row, but fragment line 18 states time_slice[0] is t = 0.0 s where the entry's time[0] is 32.000663 s.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: all six changed paths (fitted_currents.py, plot_fitted_currents.py, test_fitted_currents.py, the receipt, the fragment and the SVG) sit inside the three declared write paths and no nova/ source is touched.\nSCORE durability: 17\nJUSTIFICATION durability: the negative control in negative-control.log scales coil A by 1.01 and test_fitted_currents.py:102 fails with EXIT=1, so the reproduction assertion is red-capable, though no assertion guards the ratio_by_coil table or the correlation fields.\nSCORE fit: 18\nJUSTIFICATION fit: fitted_currents.py:1-34 follows the harness docstring idiom and every name describes what it measures, with no plan, stage or author identifier.\nSCORE reuse: 5\nJUSTIFICATION reuse: fitted_currents.py:95 redefines sha256 identically to coil_gap.py:89 instead of importing coil_gap.sha256, which caps reuse at 5 under the rule for a re-implemented owned capability, though the scoring pipeline otherwise extends the coil_gap, coil_sign, measure and inputs owners.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-fitted-currents.html:18 non-blocking: the pins paragraph states time_slice[0] is t = 0.0 s in that entry's own time base, while a read-only open of the entry shows equilibrium.time = [32.000663, 38.172066], so index 0 is 32.000663 s and the sentence contradicts the receipt's fitted.time_s = 32.000663.\nFINDING scripts/west_measurement_validation/fitted_currents.py:95 non-blocking: def sha256(path) duplicates coil_gap.py:89 byte for byte while the same module calls coil_gap.sha256 for the probe copy, so it re-implements an owned helper instead of importing coil_gap.sha256.\n",
+  "review_run_id": "r-20261205T232050433295-review-of-icm-west-fitted-currents-82de3c669613",
+  "reviewed_base_sha": "c88b7fd482dbc16be43ef7cf29bc3d4bc8d4003c",
+  "reviewed_head_sha": "82de3c66961332cabf2fb1d13d3e611cd1f259b6",
+  "reviewed_run_id": "r-20261205T223558986731-icm-west-fitted-currents",
+  "rubric": "review",
+  "scores": {
+    "durability": 17,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T00:08:21.445249+00:00",
+  "total": 95
+}

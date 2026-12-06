@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from multiprocessing import get_context
 from pathlib import Path
-from queue import Empty
+from queue import Empty, Queue
 from typing import Any
 
 import pytest
@@ -301,6 +302,7 @@ def _score_partition_worker(
             SHOT,
             inputs=inputs,
             components=components,
+            reference=reference,
             slice_start=slice_start,
             slice_stop=slice_start + 1,
             artifact_path=artifact_path,
@@ -347,6 +349,31 @@ def test_a_banked_partition_scores_its_entry_interval(tmp_path: Path) -> None:
     assert (report.slice_start, report.slice_stop) == (0, 1)
     assert len(report.scored_slices) + len(report.skipped_slices) == 1
     assert artifact.is_file()
+
+
+def test_the_partition_worker_reports_complete_in_process(tmp_path: Path) -> None:
+    if not SHOT_STORE.is_dir():
+        pytest.skip("corrected MAST shot store is not mounted")
+    inputs, components, reference = _entry_partition_arguments(tmp_path)
+    results: Queue = Queue()
+    start = threading.Event()
+    start.set()
+
+    _score_partition_worker(
+        0,
+        tmp_path / "worker-partition.json",
+        inputs,
+        components,
+        reference,
+        start,
+        results,
+    )
+
+    result = results.get_nowait()
+    assert result[0] == 0
+    assert result[1] == "complete", result
+    assert result[2] + result[3] == 1
+    assert (tmp_path / "worker-partition.json").is_file()
 
 
 def test_four_scoring_partitions_bank_their_own_intervals(tmp_path: Path) -> None:

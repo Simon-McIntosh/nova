@@ -1,0 +1,155 @@
+<section id="icm-west-wall-discriminator">
+<h3>A free wall current does not rescue the measured currents, and the fitted-current control wants only about a quarter of it at the pre-plasma slice</h3>
+<p>This node separates the two surviving explanations of the WEST 57410 startup
+  gap: the curated coil currents (or how they are read) are wrong, or the coil
+  currents are right and a conductor the model leaves out supplies the missing
+  field. It scores, on the same 55 weighted <code>WEST_BPOL</code> probes and
+  with the one Data Dictionary projection
+  <code>B<sub>n</sub> = B<sub>R</sub> cos&theta; &minus; B<sub>Z</sub>
+  sin&theta;</code>, the
+  measured currents and imas-efit's fitted currents, each with one free uniform
+  toroidal wall-contour current beside one common gain and offset. It names no
+  cause beyond what the numbers show, and no solver, law, machine description or
+  curated datum is modified or written.</p>
+
+<h4>Arms and data</h4>
+<p>The wall term is a uniform toroidal current on the curated copy's
+  <code>wall</code> limiter contour, the same 164-point, 5.457999 m outline and
+  the same <code>coil_gap.wall_basis</code> the landed coil-gap record used, and
+  no passive plate current is included. The common gain is applied to the coil
+  field and the wall current enters as an absolute ampere value, exactly the
+  convention of the landed coil-gap fit. Slice B carries a startup plasma, so it
+  is scored both as measured and with the field of one toroidal filament
+  carrying the slice plasma current (&minus;3000 A, 3 kA) at (2.5, 0.0) m
+  subtracted.</p>
+<table>
+  <caption>Pins. Every hash is recorded in the receipt before a field is read.</caption>
+  <thead><tr><th>item</th><th>value</th></tr></thead>
+  <tbody>
+    <tr><td>slice A <code>magnetics.h5</code> sha256</td>
+        <td><code>f65107c2be6d7029d8f7553b95e4d0a56a47a4e21d9bbf5efc0ca9284b5b2dd7</code></td></tr>
+    <tr><td>slice B <code>magnetics.h5</code> sha256</td>
+        <td><code>20fc8816dafaf735d0ac340048bba133d847bed6f5100dbcba72aca7b080219c</code></td></tr>
+    <tr><td>fitted entry, slice A, <code>equilibrium.h5</code> sha256</td>
+        <td><code>c5c2eed7a9dbec6f...</code>, <code>time_slice[0]</code> at 32.000663 s</td></tr>
+    <tr><td>fitted entry, slice B, <code>equilibrium.h5</code> sha256</td>
+        <td><code>308b74611e59552e...</code>, <code>time_slice[0]</code> at 32.098967 s</td></tr>
+    <tr><td>probes</td><td>55 weighted poloidal, 22 near-radial (|sin&nbsp;&theta;| &lt; 0.4)</td></tr>
+    <tr><td>slice A time, ip</td><td>32.000663 s, &minus;0.0 A</td></tr>
+    <tr><td>slice B time, ip</td><td>32.098967 s, &minus;3000.0 A</td></tr>
+  </tbody>
+</table>
+<p>The fitted currents are imas-efit's solver state entry, divertor arm (ii):
+  each non-divertor coil at its own fitted current and each four-coil divertor
+  group at its group-mean fitted value. Every non-divertor entry is matched to a
+  coil by its <code>measured</code> value at that slice, within 1e-3 A, and the
+  match is a bijection over the nine coils; the recorded map at both slices is
+  <code>A</code>&nbsp;6, <code>Bh</code>&nbsp;7, <code>Dh</code>&nbsp;8,
+  <code>Eh</code>&nbsp;9, <code>Fh</code>&nbsp;10, <code>Fb</code>&nbsp;11,
+  <code>Eb</code>&nbsp;12, <code>Db</code>&nbsp;13, <code>Bb</code>&nbsp;14. The
+  control's coil-only arm reproduces the landed fitted-current record exactly at
+  slice A (raw 5.5256 mT, calibrated 5.0582 mT, gain 0.8968 &plusmn; 0.0323).</p>
+
+<h4>Arm 1: measured currents plus one free wall current</h4>
+<table>
+  <caption>Arm 1 per slice. RMS values in mT; gain dimensionless with its
+    least-squares uncertainty; correlations are the model (coils plus fitted wall
+    current) against the measurement.</caption>
+  <thead><tr><th>slice / variant</th><th>wall current [kA]</th><th>gain [1]</th>
+    <th>raw RMS</th><th>calibrated RMS</th><th>corr all</th><th>corr near-radial</th>
+    <th>RMS, gain held at 1</th></tr></thead>
+  <tbody>
+    <tr><td>A, as measured</td><td>&minus;139.2 &plusmn; 17.8</td>
+        <td>0.3108 &plusmn; 0.0362</td><td>36.218</td><td>11.800</td>
+        <td>+0.650</td><td>+0.967</td><td>33.326</td></tr>
+    <tr><td>B, as measured</td><td>&minus;164.2 &plusmn; 13.9</td>
+        <td>0.2200 &plusmn; 0.0298</td><td>37.787</td><td>9.212</td>
+        <td>+0.491</td><td>+0.955</td><td>34.646</td></tr>
+    <tr><td>B, plasma subtracted</td><td>&minus;161.3 &plusmn; 13.8</td>
+        <td>0.2187 &plusmn; 0.0296</td><td>37.834</td><td>9.155</td>
+        <td>+0.490</td><td>+0.955</td><td>34.686</td></tr>
+    <tr><td>coil only, A (reference)</td><td>&mdash;</td>
+        <td>0.1982 &plusmn; 0.0485</td><td>43.287</td><td>17.408</td>
+        <td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+    <tr><td>coil only, B (reference)</td><td>&mdash;</td>
+        <td>0.0816 &plusmn; 0.0523</td><td>46.402</td><td>17.726</td>
+        <td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+  </tbody>
+</table>
+<p>The fitted wall current is large at both slices, of the same order as the
+  landed coil-gap record's &minus;140 kA, and it lowers the calibrated residual
+  from 17.4 to 11.8 mT at A and from 17.7 to 9.2 mT at B. It does not bring the
+  model to the fitted-current fit: the gain stays 0.31 and 0.22, more than 0.5
+  below unity and far outside the &plusmn;0.15 band, and the calibrated RMS stays
+  at 9 to 12 mT against the fitted-current fit's 5.1 mT. With the gain held at
+  one the same arm is worse still, 33 mT at A and 35 mT at B. A single free wall
+  current is therefore not a sufficient explanation of the measured-current
+  gap.</p>
+<h4>Control: fitted currents plus one free wall current</h4>
+<table>
+  <caption>Control per slice, same layout as arm 1. The fitted currents already
+    carry the coil-side freedom the wall current would otherwise take.</caption>
+  <thead><tr><th>slice / variant</th><th>wall current [kA]</th><th>gain [1]</th>
+    <th>raw RMS</th><th>calibrated RMS</th><th>corr all</th><th>corr near-radial</th>
+    <th>RMS, gain held at 1</th></tr></thead>
+  <tbody>
+    <tr><td>A, as measured</td><td>&minus;35.0 &plusmn; 5.3</td>
+        <td>0.8585 &plusmn; 0.0248</td><td>4.840</td><td>3.737</td>
+        <td>+0.982</td><td>+0.989</td><td>4.769</td></tr>
+    <tr><td>B, as measured</td><td>&minus;97.5 &plusmn; 12.7</td>
+        <td>0.4640 &plusmn; 0.0581</td><td>14.742</td><td>8.831</td>
+        <td>+0.842</td><td>+0.975</td><td>14.338</td></tr>
+    <tr><td>B, plasma subtracted</td><td>&minus;95.0 &plusmn; 12.6</td>
+        <td>0.4604 &plusmn; 0.0579</td><td>14.783</td><td>8.794</td>
+        <td>+0.839</td><td>+0.975</td><td>14.375</td></tr>
+    <tr><td>coil only, A (reference)</td><td>&mdash;</td>
+        <td>0.8968 &plusmn; 0.0323</td><td>5.526</td><td>5.058</td>
+        <td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+    <tr><td>coil only, B (reference)</td><td>&mdash;</td>
+        <td>0.5822 &plusmn; 0.0812</td><td>15.826</td><td>12.915</td>
+        <td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+  </tbody>
+</table>
+<p>At slice A the same free wall current falls from &minus;139 &plusmn; 18 kA on
+  the measured currents to &minus;35.0 &plusmn; 5.3 kA on the fitted currents,
+  about a quarter, and the calibrated residual falls to 3.74 mT, below the
+  fitted-current coil-only arm's 5.06 mT. Once the coil currents are free, most
+  of the conductor the measured currents need is already absorbed by the coil
+  fit. The control's wall current is still 6.6 standard errors from zero, so a
+  small remaining conductor is not excluded. At slice B the fitted currents are
+  a poorer fit on their own (coil-only 12.9 mT, gain 0.58) and the free wall
+  current stays at &minus;95 &plusmn; 13 kA, so slice B does not separate the two
+  explanations.</p>
+
+<h4>Verdict</h4>
+<table>
+  <caption>One row per arm and slice. The numbers name no cause; the reading is
+    stated beneath.</caption>
+  <thead><tr><th>arm, slice</th><th>wall current [kA]</th><th>gain</th>
+    <th>calibrated RMS [mT]</th><th>reads as</th></tr></thead>
+  <tbody>
+    <tr><td>measured + wall, A</td><td>&minus;139 &plusmn; 18</td><td>0.311</td>
+        <td>11.80</td><td>wall term wanted, gain still 0.31</td></tr>
+    <tr><td>measured + wall, B</td><td>&minus;161 &plusmn; 14</td><td>0.219</td>
+        <td>9.16</td><td>wall term wanted, gain still 0.22</td></tr>
+    <tr><td>fitted + wall, A</td><td>&minus;35.0 &plusmn; 5.3</td><td>0.858</td>
+        <td>3.74</td><td>most of the wall term absorbed</td></tr>
+    <tr><td>fitted + wall, B</td><td>&minus;95.0 &plusmn; 12.6</td><td>0.460</td>
+        <td>8.79</td><td>does not separate</td></tr>
+  </tbody>
+</table>
+<p>At slice A the numbers favour the wrong-current explanation: with the measured
+  currents a wall current of about &minus;140 kA leaves the gain at 0.31 and the
+  residual at 11.8 mT, while freeing the coil currents reduces the wall current
+  it wants to &minus;35 kA and reaches a 3.7 mT residual and a gain of 0.86. A
+  missing conductor alone is not sufficient to explain the gap. At slice B the
+  numbers cannot separate the two explanations. The control's non-zero wall
+  current means a small unmodelled conductor beside the fitted currents is not
+  excluded at either slice.</p>
+
+<figure><img src="/nova/figures/iron-core-magnetisation/icm-west-wall-discriminator/wall-discriminator.svg" alt="Common gain against calibrated probe RMS per coil set, and the wall current each arm wants"><figcaption>Left: fitted common gain against the calibrated probe residual for each coil set, with an arrow from the coil-only arm to the same arm carrying the free wall current. The star is the fitted-current coil-only reference (5.1 mT, 0.90); the dotted rules mark the gain band 0.85 to 1.15. Right: the wall current each arm wants with its least-squares uncertainty, against zero. Slice B is the plasma-subtracted variant. The 14 &times; 7.2 in figure passes the layout check with no clipped or overlapping text, and the producer inspected the rendered PNG.</figcaption></figure>
+
+<p>All numbers above are fields of
+  <code>scripts/west_measurement_validation/west_wall_discriminator_receipt.json</code>;
+  the measurement ran as one CPU job over both slices and both fitted entries.</p>
+</section>

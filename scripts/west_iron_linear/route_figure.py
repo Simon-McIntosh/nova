@@ -18,6 +18,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
+import matplotlib.ticker as ticker  # noqa: E402
 import numpy as np  # noqa: E402
 
 from scripts.iron_linear_magnetisation.figure import save_figure  # noqa: E402
@@ -82,14 +83,13 @@ def marker_handles(axis, groups, limit_label):
     )
     axis.legend(
         handles=handles,
-        loc="lower right",
-        bbox_to_anchor=(1.0, 1.015),
+        loc="upper right",
         ncol=len(handles),
         frameon=False,
         fontsize=13,
         handletextpad=0.4,
         columnspacing=1.0,
-        borderaxespad=0.0,
+        borderaxespad=0.4,
     )
 
 
@@ -144,6 +144,14 @@ def agreement_panel(axis, receipt):
     axis.set_xticklabels(routes)
     axis.set_xlim(-0.6, len(routes) + 0.35)
     axis.set_ylim(8e-15, 2e-10)
+    decades = [1e-14, 1e-13, 1e-12, 1e-11, 1e-10]
+    axis.yaxis.set_major_locator(ticker.FixedLocator(decades))
+    axis.yaxis.set_major_formatter(
+        ticker.FixedFormatter(
+            [rf"$10^{{{int(np.log10(value))}}}$" for value in decades]
+        )
+    )
+    axis.yaxis.set_minor_locator(ticker.NullLocator())
     axis.set_ylabel("relative difference to the combined LU route")
     marker_handles(
         axis,
@@ -204,6 +212,12 @@ def memory_panel(axis, receipt):
     axis.set_xticklabels(routes)
     axis.set_xlim(-0.6, len(routes) + 0.35)
     axis.set_ylim(2.4e1, 2.4e2)
+    gigabytes = [30, 40, 50, 60, 80, 100, 150, 200]
+    axis.yaxis.set_major_locator(ticker.FixedLocator(gigabytes))
+    axis.yaxis.set_major_formatter(
+        ticker.FixedFormatter([f"{value:g}" for value in gigabytes])
+    )
+    axis.yaxis.set_minor_locator(ticker.NullLocator())
     axis.set_ylabel("compiled live factor storage [GB]")
     axis.axhline(card_gb, color=POPULATION, linestyle=":", linewidth=1.2)
     axis.text(

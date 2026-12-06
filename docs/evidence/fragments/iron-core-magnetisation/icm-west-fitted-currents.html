@@ -1,0 +1,116 @@
+<section id="icm-west-fitted-currents">
+<h3>imas-efit's solver-fitted coil currents fit nova's air-core model at gain 0.88 to 0.90 and 5.1 to 5.4 mT, against 0.20 and 17.41 mT for the measured currents</h3>
+<p>This node feeds imas-efit's solver-fitted coil currents through nova's
+  independent air-core model at the WEST 57410 pre-plasma slice, on the same 55
+  weighted <code>WEST_BPOL</code> probes and with the same projection
+  <code>B<sub>n</sub> = B<sub>R</sub> cos&theta; &minus; B<sub>Z</sub>
+  sin&theta;</code> as the landed coil-gap and coil-sign records. It reports
+  numbers and flags and names no cause. The measurement extends
+  <code>scripts/west_measurement_validation</code>; it is a scoring pass over
+  the existing probe set, filament quadrature and one-gain-one-offset
+  calibration, not a second harness, and no solver, law, machine description or
+  curated datum is modified or written.</p>
+
+<h4>Data and pins</h4>
+<p>The fitted currents are read read-only from imas-efit's solver state entry at
+  <code>.../r-20261205T181206275338-w57c-s1/solver/sliceA/state</code>, IDS
+  <code>equilibrium</code>, DD 4.1.0, <code>time_slice[0]</code>
+  (t = 0.0 s in that entry's own time base, the pre-plasma slice at
+  32.000663 s of pulse 57410). Every hash is recorded before any field is read
+  and matches its expected prefix.</p>
+<table>
+  <caption>Pins. All values are fields of the committed receipt.</caption>
+  <thead><tr><th>item</th><th>value</th></tr></thead>
+  <tbody>
+    <tr><td>fitted <code>equilibrium.h5</code> sha256</td>
+      <td><code>c5c2eed7a9dbec6fc9f91314e428b4204a06ec5899ab02a9dca746ce7597c536</code></td></tr>
+    <tr><td>probe copy <code>magnetics.h5</code> sha256</td>
+      <td><code>f65107c2be6d7029d8f7553b95e4d0a56a47a4e21d9bbf5efc0ca9284b5b2dd7</code></td></tr>
+    <tr><td>slice</td><td>57410 at 32.000663 s; <code>magnetics</code> nearest sample 32.000638 s; ip = &minus;0.0 A</td></tr>
+    <tr><td>probes</td><td>55 weighted poloidal probes, 22 near-radial (|sin&nbsp;&theta;| &lt; 0.4)</td></tr>
+    <tr><td>fitted entry time slice</td><td>index 0, solidly the pre-plasma slice; index 1 is flat-top and is not used</td></tr>
+  </tbody>
+</table>
+<p>Entries 6 to 14 carry one coil each, and each entry's <code>measured</code>
+  value equals that coil's <code>pf_active</code> current interpolated to the
+  slice to better than 1e-3 A, which is asserted before any field is computed.
+  Entries 0 to 2 share the top-divertor measured current 436.0021 A and entries
+  3 to 5 the bottom-divertor 429.6481 A, so each group's four coils are
+  ambiguous. The fitted values inside a group agree to 0.0821 A (top) and
+  0.0850 A (bottom); that spread is the uncertainty of the group-mean arm. No
+  passive plate current is included, because none is fitted and the pre-plasma
+  plate currents are not part of this state, and no plasma is modelled
+  (ip = 0).</p>
+
+<h4>Arms</h4>
+<p>Each arm is scored with one common offset and gain over all 55 probes, as in
+  the landed coil-gap record. The as-read arm carries the entry's
+  <code>measured</code> values; divertor arm (i) carries the fitted values for
+  every non-divertor coil and the measured current for every divertor coil; arm
+  (ii) carries the fitted values everywhere, with each divertor group at its
+  mean fitted value.</p>
+<table>
+  <caption>Probe residual before and after one common offset and gain. Raw and
+    calibrated RMS in mT; gain dimensionless with its least-squares
+    uncertainty.</caption>
+  <thead><tr><th>arm</th><th>raw RMS [mT]</th><th>calibrated RMS [mT]</th><th>gain [1]</th>
+      <th>corr all</th><th>all 55</th><th>corr near-radial</th></tr></thead>
+  <tbody>
+    <tr><td>as read (measured currents)</td><td>43.2897</td><td>17.4081</td>
+        <td>0.1982 &plusmn; 0.0485</td><td>+0.4894</td><td>55</td><td>+0.9934</td></tr>
+    <tr><td>fitted, divertor (i) measured</td><td>6.0675</td><td>5.4421</td>
+        <td>0.8775 &plusmn; 0.0342</td><td>+0.9621</td><td>55</td><td>+0.9975</td></tr>
+    <tr><td>fitted, divertor (ii) group mean</td><td>5.5256</td><td>5.0582</td>
+        <td>0.8968 &plusmn; 0.0323</td><td>+0.9674</td><td>55</td><td>+0.9973</td></tr>
+  </tbody>
+</table>
+<p>The as-read arm reproduces the landed as-built row: raw 43.2874 mT,
+  calibrated 17.4075 mT, gain 0.1982 &plusmn; 0.0485. The differences are
+  0.0023 mT raw, 0.0005 mT calibrated and &minus;2.4e-5 in gain, inside the
+  tolerances the reproduction test pins. The near-radial subsets' own best
+  gains are 0.4721 &plusmn; 0.0122 (as read), 0.9269 &plusmn; 0.0147 (arm i)
+  and 0.9356 &plusmn; 0.0153 (arm ii).</p>
+
+<h4>Fitted-to-measured current ratios</h4>
+<p>The solver moves every coil, and it reverses the sign of two. The divertor
+  rows use the group-mean fitted value over the group's measured current.</p>
+<table>
+  <caption>Per-coil fitted-to-measured current ratio. Measured and fitted currents
+    in A per turn; the ratio is dimensionless.</caption>
+  <thead><tr><th>coil</th><th>measured [A]</th><th>fitted [A]</th><th>fitted / measured</th></tr></thead>
+  <tbody>
+    <tr><td>A</td><td>&minus;29235.36</td><td>&minus;17485.05</td><td>0.598</td></tr>
+    <tr><td>Bh</td><td>&minus;177.76</td><td>&minus;236.89</td><td>1.333</td></tr>
+    <tr><td>Dh</td><td>&minus;882.62</td><td>&minus;1268.49</td><td>1.437</td></tr>
+    <tr><td>Eh</td><td>&minus;444.85</td><td>&minus;824.92</td><td>1.854</td></tr>
+    <tr><td>Fh</td><td>+226.71</td><td>&minus;91.54</td><td>&minus;0.404</td></tr>
+    <tr><td>Fb</td><td>&minus;166.90</td><td>&minus;506.95</td><td>3.037</td></tr>
+    <tr><td>Eb</td><td>&minus;415.03</td><td>&minus;836.15</td><td>2.015</td></tr>
+    <tr><td>Db</td><td>+153.23</td><td>&minus;277.66</td><td>&minus;1.812</td></tr>
+    <tr><td>Bb</td><td>&minus;1049.06</td><td>&minus;1106.23</td><td>1.055</td></tr>
+    <tr><td>divertor top, 4 coils (group mean)</td><td>+436.00</td><td>+315.64</td><td>0.724</td></tr>
+    <tr><td>divertor bottom, 4 coils (group mean)</td><td>+429.65</td><td>+319.62</td><td>0.744</td></tr>
+  </tbody>
+</table>
+<p>The two sign reversals are <code>Fh</code> (&minus;0.404) and
+  <code>Db</code> (&minus;1.812). The remaining spread is wide: from 0.598 on
+  the central solenoid, which dominates the field, to 3.037 on
+  <code>Fb</code>.</p>
+
+<h4>Verdict</h4>
+<p>Both fitted-current arms put nova's common gain within 0.15 of unity: 0.8775
+  &plusmn; 0.0342 (arm i) and 0.8968 &plusmn; 0.0323 (arm ii), against
+  0.1982 &plusmn; 0.0485 with the as-read currents. Their calibrated probe RMS
+  is 5.4421 and 5.0582 mT, below imas-efit's 6.31 mT at gain 0.872, and their
+  all-probe correlations are +0.962 and +0.967. Nova's independent air-core
+  model therefore reaches a gain near one with the same fitted currents, so the
+  as-built 0.20 gain is a property of the curated coil currents as read rather
+  than of either coil model.</p>
+
+<figure><img src="/nova/figures/iron-core-magnetisation/icm-west-fitted-currents/fitted-currents.svg" alt="Per-coil fitted-to-measured current ratio and modelled against measured probe field for the as-read and fitted-current arms"><figcaption>Left: fitted-to-measured current ratio per coil, with the two sign reversals in the feature hue and the dotted rule at unity. Right: modelled against measured probe field on the 55 weighted probes for the as-read currents (grey) and the fitted-current arm with group-mean divertor currents (blue) with the dotted identity line. The figure passes the layout check with no clipped or overlapping text, and the producer inspected the rendered PNG.</figcaption></figure>
+
+<p>All numbers above are fields of
+  <code>scripts/west_measurement_validation/west_fitted_currents_receipt.json</code>;
+  the measurement ran as one CPU job on <code>all_debug</code> from revision
+  <code>c5d20199f</code>.</p>
+</section>

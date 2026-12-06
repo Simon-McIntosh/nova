@@ -179,6 +179,20 @@
   each loop's measured value. The measured &minus;8.4 Wb level therefore lies
   outside every individual nova term and outside their sum at every loop.</p>
 
+<h4>Per-loop term split</h4>
+<figure>
+  <img src="/nova/figures/iron-core-magnetisation/icm-west-flux-loops/west-flux-loop-terms.svg"
+       alt="Per-loop flux term waterfall at the vacuum and flat-top slices">
+  <figcaption>Each loop is one contiguous waterfall: the coil, iron and, at flat
+    top, plasma terms are added in order from zero, so the run ends at the
+    predicted flux (diamond). The filled square is the measured
+    <code>flux_loop/flux</code> and the connector between them is the residual.
+    At flat top the terms carry mixed signs, so a run passes through the
+    coil+iron level (about +2.66 Wb at loop 001) before the plasma term brings
+    it back to the +0.52 Wb prediction; the end of the run, not its widest
+    point, is the prediction.</figcaption>
+</figure>
+
 <h4>Reproduce</h4>
 <p>The table, pins and per-loop arrays are the committed receipt
   <code>scripts/west_measurement_validation/west_flux_loops_receipt.json</code>.
@@ -188,5 +202,6 @@
   /home/ITER/mcintos/Code/nova/.venv/bin/python -m \
   scripts.west_measurement_validation.flux_loops --output &lt;dir&gt; --slice both</code></pre>
 <p>The figure is drawn from the same receipt with
-  <code>scripts.west_measurement_validation.plot_flux_loops</code>.</p>
+  <code>scripts.west_measurement_validation.plot_flux_loops</code>, which refuses
+  to draw a prediction that disagrees with the receipt.</p>
 </section>

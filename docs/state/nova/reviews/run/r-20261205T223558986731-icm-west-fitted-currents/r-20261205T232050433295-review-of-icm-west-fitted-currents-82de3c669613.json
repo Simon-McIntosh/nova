@@ -13,6 +13,12 @@
       "recorded_at": "2026-12-06T00:12:38.272809+00:00",
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261205T223558986731-icm-west-fitted-currents"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T00:12:38.272809+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261205T223558986731-icm-west-fitted-currents"
     }
   },
   "findings": [

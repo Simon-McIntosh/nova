@@ -25,7 +25,7 @@
   <title>Iron Core Magnetisation | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="192">
+<meta name="plan-version" content="193">
 <meta name="plan-modified" content="2026-12-06">
 </head>
 <body>
@@ -1145,6 +1145,9 @@ cent at the midplane and 1.75 per cent at 0.6 m.</p></div>
     <div class="r-comment-body"><p>The wall-current discriminator landed at <code>4e19fe8c5</code>, run <code>r-20261206T002217488791-icm-west-wall-discriminator</code>, after a repair round for reuse.</p><p><strong>A free wall current alone does not explain the WEST 57410 gap.</strong></p><ul><li><strong>Measured currents plus one free wall current.</strong>
 <ul><li>Slice A: the fit wants −139 ± 18 kA. The gain only reaches 0.31, and the calibrated residual 11.8 mT.</li><li>Slice B: −164 ± 14 kA, gain 0.22, 9.2 mT. Subtracting the 3 kA startup filament barely changes this.</li><li>With the gain held at 1, the residual is 33–35 mT.</li></ul></li><li><strong>Control: imas-efit's fitted currents plus one free wall current.</strong>
 <ul><li>Slice A: the wall current drops to −35.0 ± 5.3 kA, the gain is 0.86 and the residual 3.74 mT.</li><li>Slice B: the fitted currents are themselves a poor fit (gain 0.58, 12.9 mT), and the wall current stays at −95 kA.</li></ul></li></ul><p><strong>Reading.</strong> At slice A most of the missing field is coil-side: the curated coil currents, or how they are read. A small leftover conductor, 6.6σ from zero, is not excluded. Slice B cannot separate the two explanations while imas-efit's slice B fit sits at gain 0.58, which fails the both-slices naming bar. imas-efit's probe-field-forward-consistency §1 owns that next step, and nova's half of the coil-gap search is complete.</p><p><a href="/nova/evidence/fragments/iron-core-magnetisation/icm-west-wall-discriminator.html">evidence</a></p></div>
+</div>
+<div class="r-comment" data-section="s9" data-id="c-s9-fitted-currents-iron-correction" data-who="reckon-build" data-when="2026-12-06T08:30:00Z">
+    <div class="r-comment-body"><p>Correction to c-s9-fitted-currents and c-s9-wall-discriminator. Both said imas-efit's fitted coil currents came from a fit with no iron. That is wrong.</p><p>imas-efit's probe-field record pffc-s1 (imas-efit develop, <code>docs/evidence/fragments/probe-field-forward-consistency/pffc-s1.html</code>) shows that the solver's own path ran with iron active: 6 segments and 320 basis functions. The earlier "no <code>iron_core</code>" referred to the pulse copy, not to the solver. pffc-s1 also finds two more things at the 57410 vacuum slice:</p><ul><li>a 40 mT non-coil remainder in the published probe field, identical across arms whose currents differ by 3 kA rms;</li><li>14 failed integrations of the iron-to-probe response (<code>resp_ironprobe_ironCurr</code>, "too many steps in QROMO") in every arm.</li></ul><p>Consequence for nova's readings: the fitted currents were fitted beside an iron term that may itself be corrupted. When they are fed into nova's air-core model, the coil currents can carry whatever the iron term got wrong. The numbers in the two records stand. Their reading stands only up to this caveat: "most of the missing field is coil-side" may instead be iron-side, through imas-efit's iron response. Separating the two needs imas-efit's iron term checked against nova's independent iron model, which the flux-loop study now being agreed with imas-efit would supply.</p></div>
 </div>
 </section>
 </main>

@@ -24,7 +24,7 @@
 <meta name="plan-sprint" content="S30">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s12&quot;:&quot;deferred&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;,&quot;one-ids-seam#s11&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;,&quot;one-ids-seam#s4&quot;],&quot;s11&quot;:[&quot;one-ids-seam#s9&quot;],&quot;s12&quot;:[&quot;one-ids-seam#s8&quot;]}">
-<meta name="plan-version" content="78">
+<meta name="plan-version" content="79">
 <meta name="plan-modified" content="2026-12-06">
 </head>
 <body>
@@ -339,6 +339,9 @@
 </div>
 <div class="r-comment" data-section="s8" data-id="c-s8-cleanup-carry-2" data-who="reckon-build" data-when="2026-12-06T21:00:00Z">
     <div class="r-comment-body"><p>Added to the cleanup that c-s8-cleanup-carry records, from the parity-chain and parity-gate merges:</p><ul><li><code>nova/equilibrium/AGENTS.md</code> still names the deleted <code>nova/imas/mast_parity_chain.py</code>, and <code>benchmarks/BASELINE.md</code> still names <code>mast_parity_gate</code> in prose.</li><li><code>tests/test_parity_gate.py</code> builds its expected <code>sensor_scale</code> from the recorded call, so that key is compared with itself (from the review of head 126916153, non-blocking).</li></ul></div>
+</div>
+<div class="r-comment" data-section="s8" data-id="c-run-r-20261206T194808471163-review-of-one-ids-seam-s8-parity-gate-1269161535c4" data-who="reckon-build" data-when="2026-12-06T20:00:48.150Z">
+    <div class="r-comment-body"><p>reviewed run r-20261203T023927889777-one-ids-seam-s8-parity-gate from ea51d94ff3bf335135be310f3f52d67f46c83146 to 1269161535c4319336b9d75901701ac18240962a; the four gained commits repair the prior blocking partition-worker call and the dead grid parameters, add an import-neutrality guard and an in-process worker test; scores goal_fidelity 18, evidence 17, scope_discipline 19, durability 18, fit 18, reuse 20; added_failure_count 0; one non-blocking finding at tests/test_parity_gate.py:545.</p></div>
 </div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261130T052020433412-review-of-one-ids-seam-s9-66281eac4124" data-who="reckon-build" data-when="2026-11-30T05:36:47.272Z">
     <div class="r-comment-body"><p>review record filed for r-20261130T035512249827-one-ids-seam-s9 at head 66281eac4124c434240516d619589458e1bc2508, scores goal_fidelity 17, evidence 14, scope_discipline 11, durability 13, fit 18, reuse 17, total 90, one blocking finding on nova/imas/entry_quantities.py:202</p></div>

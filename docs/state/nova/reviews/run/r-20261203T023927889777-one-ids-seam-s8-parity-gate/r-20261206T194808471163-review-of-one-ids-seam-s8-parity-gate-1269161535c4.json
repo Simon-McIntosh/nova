@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "nova/imas/parity_gate.py:main; no production module imports nova.imas.parity_gate, so the only importers are the node's own tests (tests/test_parity_gate.py, tests/test_parity_gate_entry.py, tests/test_machine_artifact_concurrency.py)",
+  "completed_at": "2026-12-06T20:00:48.150Z",
+  "dispatched_at": "2026-12-06T19:48:41Z",
+  "findings": [
+    {
+      "file": "tests/test_parity_gate.py",
+      "line": 545,
+      "severity": "non-blocking",
+      "text": "the forwarded sensor_scale is asserted against itself: the expected dict reads 'sensor_scale': calls[1][2]['sensor_scale'], so that key holds whatever score_shot passed and the assertion cannot catch a broken or dropped sensor_scale in the score_parity_chain call; the other four keys are independent. This line predates the reviewed delta (it is at ea51d94ff) and is not introduced by the gained commits, but it sits in a file the delta edits and no independent assertion covers that argument."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read commit by commit from ea51d94ff to 126916153; e1a6c6346 removes the unused radial_points and vertical_points parameters, 5add2c42f forwards inputs, components and reference into the partition worker and adds an in-process test, and cfa02b8f8 with 126916153 record the repaired gate pair in the evidence fragment.",
+    "done_when": "the done_when names entry-versus-base output equality within 1e-12, the exact absent list, completion without the optional quantities, a turn-count control and a rigel pair adding no failure; tests/test_parity_gate_entry.py covers the first, second and third, the rigel logs cover the fifth, and the fourth is replaced by a coil-current perturbation because the gate reads corrected amperes and never forms an ampere-turn weight (recorded in the evidence fragment and asserted by test_a_perturbed_turn_count_does_not_reach_the_gate).",
+    "goal": "the goal is a machine-neutral parity gate reading its description and solve inputs through generic IMAS readers; nova/imas/parity_gate.py imports only nova.imas.entry_solve_inputs, nova.imas.parity_chain, nova.imas.parity_tolerances and nova.imas.reference_parity, and tests/test_parity_gate.py:626-645 now asserts that import set, so re-adding a machine import reddens it.",
+    "manifest": "read; status complete, ten commits from 143ccb96b to 126916153, baseline_suite and after_suite each list 14 failure/error ids, and the manifest records gate/base-fix2.log and gate/head-fix2.log, both ending EXIT=1.",
+    "write_paths": "the node declared nova/imas, tests, docs/research/imas-seam-census.html, docs/evidence/fragments/one-ids-seam/one-ids-seam-s8-parity-gate.html and the figure directory; the reviewed delta touches only nova/imas/parity_gate.py, tests/test_machine_artifact_concurrency.py, tests/test_parity_gate.py and the evidence fragment, and the full diff adds nothing outside those."
+  },
+  "node": "one-ids-seam-s8-parity-gate",
+  "owners": {
+    "durability": "worker",
+    "evidence": "coordinator",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "plan": "one-ids-seam",
+  "project": "nova",
+  "raw_text": "VERDICT goal: the goal is a machine-neutral parity gate reading its description and solve inputs through generic IMAS readers; nova/imas/parity_gate.py imports only entry_solve_inputs, parity_chain, parity_tolerances and reference_parity, and tests/test_parity_gate.py:626 now asserts that import set.\nVERDICT done_when: the done_when names entry-versus-base equality within 1e-12, the exact absent list, completion without the optional quantities, a turn-count control and a rigel pair adding no failure; the first three and the rigel pair are covered by tests/test_parity_gate_entry.py and gate/head-fix2.log, and the turn-count clause is replaced by a coil-current perturbation that the gate can actually reach.\nVERDICT write_paths: the delta ea51d94ff..126916153 touches nova/imas/parity_gate.py, tests/test_machine_artifact_concurrency.py, tests/test_parity_gate.py and docs/evidence/fragments/one-ids-seam/one-ids-seam-s8-parity-gate.html, all inside the declared nova/imas, tests and evidence paths; no other plan is touched.\nVERDICT manifest: read; status complete, ten commits, gate/base-fix2.log and gate/head-fix2.log both EXIT=1 with 14 identical failure ids, and the four gained commits are recorded.\nVERDICT diff: read ea51d94ff..126916153 commit by commit; e1a6c6346 removes the unused radial/vertical grid parameters, 5add2c42f forwards the reference into the partition worker and adds an in-process test, and cfa02b8f8 with 126916153 quote the repaired gate pair.\nCALL_SITES: nova/imas/parity_gate.py:main; no production module imports nova.imas.parity_gate, so the importers are the node's own tests.\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: nova/imas/parity_gate.py:27-47 imports only the four generic nova.imas modules, and tests/test_parity_gate.py:640 asserts that exact set.\nOWNER goal_fidelity: worker\nSCORE evidence: 17\nJUSTIFICATION evidence: gate/base-fix2.log and gate/head-fix2.log each end EXIT=1 with the same 14 failure ids, and the evidence fragment quotes 126 passed versus 136 passed; the declared turn-count control is unmet as worded but a current control stands in, the substitution being a coordinator brief choice.\nOWNER evidence: coordinator\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: every path in ea51d94ff..126916153 lies inside the declared nova/imas, tests and evidence-fragment paths.\nOWNER scope_discipline: worker\nSCORE durability: 18\nJUSTIFICATION durability: tests/test_parity_gate.py:626-645 guards the import-neutrality claim and tests/test_machine_artifact_concurrency.py::test_the_partition_worker_reports_complete_in_process drives the previously-broken worker call path, but tests/test_parity_gate.py:545 still compares sensor_scale to itself.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: nova/imas/parity_gate.py:185-257 follows the module's dataclass-and-callable style and carries no machine name or plan label.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: nova/imas/reference_parity.py is the single owner of the reference comparison (nova/imas/mast_efit_referee.py:25 imports it) and nova/imas/parity_chain.py:769 exposes the seed screening publicly rather than duplicating it.\nOWNER reuse: worker\nFINDING tests/test_parity_gate.py:545 non-blocking: the expected argument dict's sensor_scale value is read from the same dict it asserts, so that key cannot fail; an independent expected value is needed.",
+  "review_run_id": "r-20261206T194808471163-review-of-one-ids-seam-s8-parity-gate-1269161535c4",
+  "reviewed_base_sha": "ea51d94ff3bf335135be310f3f52d67f46c83146",
+  "reviewed_head_sha": "1269161535c4319336b9d75901701ac18240962a",
+  "reviewed_run_id": "r-20261203T023927889777-one-ids-seam-s8-parity-gate",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T21:06:19.999208+00:00",
+  "total": 110
+}

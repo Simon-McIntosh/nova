@@ -1,0 +1,68 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 1,
+  "added_failure_ids": [
+    "tests/test_magnetisation.py::test_linear_volume_rule_holds_the_demagnetisation_bound"
+  ],
+  "call_site_count": 6,
+  "call_sites": [
+    "scripts/west_iron_linear/route_fit.py:main -> agreement.verdict, measure.factor_capacity, measure.cholesky_capacity, measure.solve",
+    "scripts/west_iron_linear/measure.py:865 factor_capacity(cells, geometry, inputs, factorisation='split') caller",
+    "scripts/west_iron_linear/measure.py:1024 factor_capacity(cells, geometry, inputs) caller",
+    "scripts/west_iron_linear/measure.py:1026 factor_capacity(..., factorisation='split') caller",
+    "scripts/west_iron_linear/measure.py:966 probe_agreement caller and :969 coefficient_agreement caller",
+    "scripts/west_iron_linear/compare_newton_routes.py:24-26 coefficient_agreement and probe_agreement importers"
+  ],
+  "completed_at": "",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-12-06T19:50:13Z",
+  "findings": [
+    {
+      "file": "scripts/west_iron_linear/route_fit.py",
+      "id": "f9a3cdada30",
+      "line": "78",
+      "severity": "non-blocking",
+      "text": "symmetric_newton_matrix re-implements the Galerkin Newton-matrix assembly (the started-in-place buffer, the 64-row write loop at :102, the gain and shift) that the owner nova/biot/magnetisation.py:_linear_cholesky_factor:840 composes at :857, rather than the owner exposing the assembled B it already builds and then factors; the addition wraps the owner's _linear_cholesky_local and _linear_cholesky_programs but duplicates the assembly loop, and magnetisation.py was a declared write path so the owner could have returned B."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "route_fit.py:main reaches agreement.verdict, measure.factor_capacity and measure.cholesky_capacity; the changed measure functions are reached by measure.py:865/966/969/1024/1026 and by compare_newton_routes.py:24-26; the change is measurement and generation scripts under scripts/west_iron_linear, so no nova/ library call site exists.",
+    "diff": "read the four repair commits e1e3871c6..441e36a67 commit by commit: 87086e3bb routes the agreement measures to measure.py and factors the cholesky route through the cholesky_capacity owner with retained-interaction accounting; 8c5127748 re-pins the figure through save_figure; 5413f95b0 states each route's interaction accounting; 441e36a67 regenerates the receipt, figure and fragment; tests gain four cases.",
+    "done_when": "the done_when asks for the routes run with the smallest eigenvalue and its residual, the guard verdict, a route within both bars, and its measured 16/80 peak projected to 8/40 with a fit-or-shortfall verdict against 151 GB; receipt.json records smallest_eigenvalue 8.053e-4 with residual 7.224e-6, guard.accepted true, per-route agreement and the projection, and every number in the fragment is a field of that receipt.",
+    "goal": "the node goal is the WEST linear route that meets 1e-11 coefficients and 1e-12 probes on the span-rule graded 16/80 operator and fits graded 8/40 on the H200; scripts/west_iron_linear/route_fit.py:main runs combined, split and cholesky on the published 35184-unknown operator and docs/figures/iron-core-magnetisation/icm-graded-route-fit/receipt.json records guard.accepted true, both bars met by split and cholesky, and the 8/40 projections 158.01/118.54/79.83 GB, so the goal is met.",
+    "manifest": "read; status complete, the four repair commits, changed_paths the eight landed files, the base arm at ab79a9f3 (120 passed, EXIT=0) and the head arm at 441e36a67 (125 passed, 1 failed, EXIT=1) with an isolated rerun of the timed-out test passing in 1925 s, and the negative control red at 441e36a67; its checkpoint quotes agreement figures (2.769e-12) that are stale against the committed receipt (3.589e-12), a documentation inconsistency rather than a measurement one.",
+    "write_paths": "the declared paths are nova/biot/magnetisation.py, scripts/west_iron_linear, tests/test_magnetisation.py, the evidence fragment and the figures directory; the repair diff e1e3871c6..441e36a67 changes eight files, every one inside them, and magnetisation.py is declared but untouched."
+  },
+  "justifications": {
+    "durability": "tests/test_magnetisation.py:2455 test_route_agreement_refuses_a_route_perturbed_by_one_e_minus_ten is shown red when scripts/west_iron_linear/agreement.py:37 is mutated to coefficient_pass=True (negative-control/repair-head/route-agreement-mutant.log exit 1 at revision 441e36a67), and the four added tests pin the foreign-factorisation refusal at test_magnetisation.py:2503, the capacity projection at :2517, the spectrum against a dense decomposition at :2549 and the symmetric matrix at :2575; the projection test recomputes the formula in the test rather than reading it back, so it reddens if the quadratic basis or the accounting string changes.",
+    "evidence": "h200 job 1365035 wrote receipt.json, whose head fields (smallest_eigenvalue 8.053e-4 residual 7.224e-6, guard.accepted true, split 3.589e-12/4.228e-14 and cholesky 3.094e-12/5.492e-14, capacities 39.64/29.74/20.03 GB and projections 158.01/118.54/79.83 GB) each appear in docs/evidence/fragments/iron-core-magnetisation/icm-graded-route-fit.html, and the per-program bytes in the receipt reconcile the retained-interaction accounting at scripts/west_iron_linear/measure.py:611 without double counting.",
+    "fit": "scripts/west_iron_linear/route_fit.py and route_figure.py follow the sibling scripts' idiom, route_figure.py:main publishes through the shared save_figure at scripts/iron_linear_magnetisation/figure.py, and a naming scan over the added modules finds no plan, phase or ticket label.",
+    "goal_fidelity": "scripts/west_iron_linear/route_fit.py:main solves the span-rule graded 16/80 operator (35184 unknowns) by all three routes and docs/figures/iron-core-magnetisation/icm-graded-route-fit/receipt.json records guard.accepted true with split and cholesky within both bars and fitting 8/40, satisfying the called-for route; the smallest eigenvalue is reported on the symmetric Galerkin matrix the guard factors (B = aI - RGW), disclosed at route_fit.py:92, rather than on the nonsymmetric differential whose eigenproblem the guard does not ask.",
+    "reuse": "the repair routes the agreement measures to their owner scripts/west_iron_linear/measure.py:63,74 and the cholesky capacity to measure.py:611 cholesky_capacity, but scripts/west_iron_linear/route_fit.py:78 still duplicates the assembly loop of the owner nova/biot/magnetisation.py:_linear_cholesky_factor:840 rather than extending it, and the Lanczos/shifted-inverse path has no existing owner in nova (search over nova/ and scripts/ for lanczos, smallest-eigenvalue and power-iteration helpers found none).",
+    "scope_discipline": "git diff --name-only e1e3871c6e685ce4f6071e6f4384c6f5393bc1ed..441e36a67bfd99a13ffb13a3d72c1cd59bbcd9f9 lists eight paths, every one inside the declared write paths, and no undeclared exclusive path is written."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is the WEST linear route that meets 1e-11 coefficients and 1e-12 probes on the span-rule graded 16/80 operator and fits graded 8/40 on the H200; scripts/west_iron_linear/route_fit.py:main runs combined, split and cholesky on the published 35184-unknown operator and docs/figures/iron-core-magnetisation/icm-graded-route-fit/receipt.json records guard.accepted true, both bars met by split and cholesky, and the 8/40 projections 158.01/118.54/79.83 GB, so the goal is met.\nVERDICT done_when: the done_when asks for the routes run with the smallest eigenvalue and its residual, the guard verdict, a route within both bars, and its measured 16/80 peak projected to 8/40 with a fit-or-shortfall verdict against 151 GB; receipt.json records smallest_eigenvalue 8.053e-4 with residual 7.224e-6, guard.accepted true, per-route agreement and the projection, and every number in the fragment is a field of that receipt.\nVERDICT write_paths: the declared paths are nova/biot/magnetisation.py, scripts/west_iron_linear, tests/test_magnetisation.py, the evidence fragment and the figures directory; the repair diff e1e3871c6..441e36a67 changes eight files, every one inside them, and magnetisation.py is declared but untouched.\nVERDICT manifest: read; status complete, the four repair commits, changed_paths the eight landed files, the base arm at ab79a9f3 (120 passed, EXIT=0) and the head arm at 441e36a67 (125 passed, 1 failed, EXIT=1) with an isolated rerun of the timed-out test passing in 1925 s, and the negative control red at 441e36a67; its checkpoint quotes agreement figures (2.769e-12) that are stale against the committed receipt (3.589e-12), a documentation inconsistency rather than a measurement one.\nVERDICT diff: read the four repair commits e1e3871c6..441e36a67 commit by commit: 87086e3bb routes the agreement measures to measure.py and factors the cholesky route through the cholesky_capacity owner with retained-interaction accounting; 8c5127748 re-pins the figure through save_figure; 5413f95b0 states each route's interaction accounting; 441e36a67 regenerates the receipt, figure and fragment; tests gain four cases.\nCALL_SITES: scripts/west_iron_linear/route_fit.py:main -> agreement.verdict, measure.factor_capacity, measure.cholesky_capacity, measure.solve, scripts/west_iron_linear/measure.py:865/966/969/1024/1026 callers of the changed measure functions, scripts/west_iron_linear/compare_newton_routes.py:24-26 importers\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: scripts/west_iron_linear/route_fit.py:main solves the span-rule graded 16/80 operator (35184 unknowns) by all three routes and docs/figures/iron-core-magnetisation/icm-graded-route-fit/receipt.json records guard.accepted true with split and cholesky within both bars and fitting 8/40.\nOWNER goal_fidelity: worker\nSCORE evidence: 17\nJUSTIFICATION evidence: h200 job 1365035 wrote receipt.json, whose head fields are each reproduced in docs/evidence/fragments/iron-core-magnetisation/icm-graded-route-fit.html, and the per-program bytes reconcile the retained-interaction accounting at scripts/west_iron_linear/measure.py:611 without double counting.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --name-only e1e3871c6..441e36a67 lists eight paths, every one inside the declared write paths, and no undeclared exclusive path is written.\nOWNER scope_discipline: worker\nSCORE durability: 16\nJUSTIFICATION durability: tests/test_magnetisation.py:2455 is shown red when scripts/west_iron_linear/agreement.py:37 is mutated to coefficient_pass=True (negative-control/repair-head/route-agreement-mutant.log exit 1 at 441e36a67), and the four added tests pin the foreign-factorisation refusal at :2503, the capacity projection at :2517, the spectrum at :2549 and the symmetric matrix at :2575.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: route_fit.py and route_figure.py follow the sibling scripts' idiom and route_figure.py:main publishes through the shared save_figure at scripts/iron_linear_magnetisation/figure.py, with no plan or phase label in the added modules.\nOWNER fit: worker\nSCORE reuse: 15\nJUSTIFICATION reuse: the agreement measures and cholesky capacity now extend their owners at scripts/west_iron_linear/measure.py:63,74,611, but scripts/west_iron_linear/route_fit.py:78 still duplicates the assembly loop of nova/biot/magnetisation.py:_linear_cholesky_factor:840 rather than extending it.\nOWNER reuse: worker\nFINDING scripts/west_iron_linear/route_fit.py:78 non-blocking: symmetric_newton_matrix re-implements the Galerkin Newton-matrix assembly (started-in-place buffer, the 64-row write loop at :102, the gain and shift) that the owner nova/biot/magnetisation.py:_linear_cholesky_factor:840 composes at :857, rather than the owner exposing the assembled B it already builds and then factors; magnetisation.py was a declared write path so the owner could have returned B.\n",
+  "review_run_id": "r-20261206T194949765884-review-of-icm-graded-route-fit-441e36a67bfd",
+  "reviewed_base_sha": "e1e3871c6e685ce4f6071e6f4384c6f5393bc1ed",
+  "reviewed_head_sha": "441e36a67bfd99a13ffb13a3d72c1cd59bbcd9f9",
+  "reviewed_run_id": "r-20261205T193034386982-icm-graded-route-fit",
+  "reviewer": {
+    "reviewer_run_id": "r-20261206T194949765884-review-of-icm-graded-route-fit-441e36a67bfd"
+  },
+  "reviewer_run_id": "r-20261206T194949765884-review-of-icm-graded-route-fit-441e36a67bfd",
+  "scores": {
+    "durability": 16,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 15,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T20:02:21.353441+00:00",
+  "total": 105
+}

@@ -94,6 +94,25 @@
     "reason": "brief-names-no-plan",
     "verdict": "exempt"
   },
+  "integrated_gate_check": {
+    "base_verdict": "passed",
+    "exit_status": 0,
+    "failure_ids": [],
+    "finding": null,
+    "gate_command": "PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q scripts/west_measurement_validation/test_coil_gap.py scripts/west_measurement_validation/test_projection.py scripts/west_measurement_validation/test_wall_discriminator.py",
+    "integrated_revision": "4e19fe8c5e13185f59bffd44a961b43cc181a9c2",
+    "integrated_verdict": "passed",
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/archive/runs/r-20261206T002217488791-icm-west-wall-discriminator/review-landing/gate-4e19fe8c5e13185f59bffd44a961b43cc181a9c2.log",
+    "measure_partition": "all_debug",
+    "ok": true,
+    "ran": true,
+    "reason": "",
+    "replayed_command": "sh -c 'PYTHONPATH=. JAX_PLATFORMS=cpu ./.venv/bin/python -m pytest -p no:cacheprovider -q scripts/west_measurement_validation/test_coil_gap.py scripts/west_measurement_validation/test_projection.py scripts/west_measurement_validation/test_wall_discriminator.py'",
+    "timed_out": false,
+    "worktree_roots_rewritten": [
+      "/home/ITER/mcintos/Code/nova"
+    ]
+  },
   "lane": "clive",
   "lane_advisory": {
     "backend": "clive",

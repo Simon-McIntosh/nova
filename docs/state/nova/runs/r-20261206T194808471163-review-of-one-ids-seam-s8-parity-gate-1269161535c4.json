@@ -1069,6 +1069,42 @@
   "project_arms_no_suite": false,
   "promoted_by": "review-self",
   "promoted_revision": "8e6c0bbf1507b2cdb54e11b882ea95b15a4767ad",
+  "release": {
+    "arms_kept": [],
+    "arms_logs_copied": [],
+    "arms_removed_paths": [],
+    "arms_withheld": "gate verdict 'not-run' is not passing; cited arms retained as evidence",
+    "process_signalled": false,
+    "process_withheld": "process is not alive",
+    "run_archived": "/home/ITER/mcintos/.config/reckon/crew/archive/runs/r-20261206T194808471163-review-of-one-ids-seam-s8-parity-gate-1269161535c4",
+    "scratch_absent": true,
+    "scratch_bytes": null,
+    "scratch_host": "98dci4-clu-3026.iter.org",
+    "scratch_path": "/tmp/reckon-crew-scratch/r-20261206T194808471163-review-of-one-ids-seam-s8-parity-gate-1269161535c4",
+    "scratch_removed": false,
+    "scratch_removed_paths": [],
+    "scratch_withheld": "scratch directory is no longer present",
+    "worktree_audit": {
+      "counts": {
+        "dirty": 0,
+        "disposable": 0,
+        "integrated": 0,
+        "live-referenced": 0,
+        "retained-for-resume": 0,
+        "unintegrated": 0
+      },
+      "worktrees": [
+        {
+          "available": false,
+          "detail": "tree is no longer available",
+          "path": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/f11e82bb-3e5e-411f-9c3b-47cad61282e3/review-of-one-ids-seam-s8-parity-gate-1269161535c4",
+          "unavailable_state": "missing"
+        }
+      ]
+    },
+    "worktree_released": true,
+    "worktree_trash_left": "/home/ITER/mcintos/Code/.reckon-worktrees/nova-a0f1e0938fc2/_trash/r-20261206T194808471163-review-of-one-ids-seam-s8-parity-gate-1269161535c4-20261206T210638436242Z"
+  },
   "resume_waiver": null,
   "review": {
     "absent": [],

@@ -64,17 +64,19 @@
       <dd>Both arms ran on <code>rigel</code> from separate archive trees, over every
       test file the gate's dispatch names. The base revision
       <code>a3518853669ca723800db6b148da20c91f012761</code> (job
-      <code>1364269</code>) reports
-      <code>1 failed, 126 passed, 2 skipped, 5 warnings, 13 errors in 1186.12s (0:19:46)</code>.
-      Head <code>e1a6c634685907faa30823e52c48631eca820b6c</code> (same job)
+      <code>1364483</code>) reports
+      <code>1 failed, 126 passed, 2 skipped, 5 warnings, 13 errors in 1309.68s (0:21:49)</code>.
+      Head <code>5add2c42f7ce04d106404392e7d66f4035f3f458</code> (same job)
       reports
-      <code>1 failed, 135 passed, 2 skipped, 9 warnings, 13 errors in 1322.35s (0:22:02)</code>.
+      <code>1 failed, 136 passed, 2 skipped, 10 warnings, 13 errors in 1472.47s (0:24:32)</code>.
       The failure and error identifiers are identical between the arms, so the
-      landing adds no failure. The nine extra passes are the entry tests, the
-      import-set test and the partition banking tests this landing adds; the
-      four-process partition test skips where the fence blocks spawn
-      synchronisation, and a direct in-process test banks one partition
-      through the same call path without spawning.</dd>
+      landing adds no failure. The ten extra passes are the entry tests, the
+      import-set test, the partition banking tests and
+      <code>test_the_partition_worker_reports_complete_in_process</code>, which
+      runs the partition worker's call path in process and asserts its queued
+      result is <code>complete</code>. The four-process partition test skips
+      where the fence blocks spawn synchronisation, so that in-process test is
+      what exercises the worker under the gate.</dd>
     </dl>
   </main>
 </body>

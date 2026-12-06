@@ -1,0 +1,39 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-06T01:57:24.444Z",
+  "dispatched_at": "2026-12-06T01:25:49Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/plot_wall_discriminator.py",
+      "line": 202,
+      "severity": "non-blocking",
+      "summary": "The right-panel value annotations are built with a literal '+-' as the uncertainty sign, so the rendered PNG reads '-139 +- 18 kA', '-161 +- 14 kA', '-35 +- 5 kA' and '-95 +- 13 kA'. The caption and the evidence tables use the proper '\u00b1', and the same PNG's tick labels use a typographic minus while these annotations use an ASCII hyphen, so the labels look typographically inconsistent with the rest of the figure. The values are correct and readable; this is a polish defect, not a data or legibility failure. Emit '\u00b1' (U+00B1) and a typographic minus in the annotation f-string."
+    }
+  ],
+  "project": "nova",
+  "read_only": true,
+  "rendered_note": "judged from the rendered PNG attached to the review node, not from the SVG source",
+  "review_run_id": "r-20261206T012156540215-review-of-icm-west-wall-discriminator-4aac0f07025c-figure",
+  "reviewed_base_sha": "4f168f15a13ce8209ec40ce2ca730d6b9926b072",
+  "reviewed_brief": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T002217488791-icm-west-wall-discriminator/brief.md",
+  "reviewed_figures": [
+    "docs/figures/iron-core-magnetisation/icm-west-wall-discriminator/wall-discriminator.svg"
+  ],
+  "reviewed_head_sha": "4aac0f07025c803402baa7790eb2921c496736fe",
+  "reviewed_run_id": "r-20261206T002217488791-icm-west-wall-discriminator",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 black tick and axis text on white, with the green (#2e8b57) and blue (#2f6f9f) series labels and value annotations clearly legible on the white field and matching their series colours; the grey reference rules sit behind the data they mark without competing with it.",
+    "data_ink": "pass \u2014 the data carry the visual weight: eight markers with error bars, four directional arrows and four horizontal estimate intervals on white. There are no filled areas, no gradients and no plotted non-data curves; the thin grey reference rules are the only non-data ink.",
+    "decoration": "pass \u2014 the only rules are the gain-band edges at 0.85 and 1.15 (dotted grey), the fitted-current reference RMS at 5.0 mT (dotted grey vertical), the unity-gain line at 1.0 (solid grey) and the zero rule in the right panel (solid dark grey); each marks a stated threshold the caption names, and there is no background fill, shading or styled theme.",
+    "label_collision": "pass \u2014 no label is clipped, overlaps another or sits on the data. 'fitted A (fitted-current reference)' sits just right of the star and clear above the 0.85 rule; 'measured A', 'measured B' and 'fitted B' sit in empty space beside their series; 'measured A' runs past the left panel's right limit but fully inside the canvas and about 50 px clear of the right panel's row labels; the right-panel value annotations sit clear above each bar. The reference star is drawn exactly on the fitted-A coil-only marker (both are gain 0.897 at 5.06 mT), which is deliberate: the caption says the star is that coil-only reference.",
+    "legibility": "pass \u2014 both panels read at a glance: a 14 x 7.2 in canvas, 16 pt axis labels and 12-14 pt ticks, annotations and row labels; the two panels are separate views with their own x axes, so no comparison needs a second scale. The discriminator's key motion (fitted A moving from gain 0.897 to 0.859, still inside the 0.85-1.15 band) is visible as the short green arrow at the left of the gain panel.",
+    "table_form": "pass \u2014 the right panel is a four-row forest plot on one fitted-wall-current scale with a zero rule, which carries the comparison of magnitudes the receipt's tables cannot show at a glance; the printed value above each bar restates the bar's position, but the spatial encoding is the panel's point, so the image is not a table rendered as a picture."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T01:59:47.577986+00:00",
+  "total": null,
+  "verdict": "parsed \u2014 the figure is readable, accurate against the receipt and free of clipped or overlapping labels; one non-blocking typographic finding is recorded."
+}

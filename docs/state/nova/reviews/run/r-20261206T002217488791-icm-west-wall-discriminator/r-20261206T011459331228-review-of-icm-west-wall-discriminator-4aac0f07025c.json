@@ -6,6 +6,13 @@
   "call_sites": [],
   "call_sites_emission": "none",
   "completed_at": "2026-12-06T01:38:50.742Z",
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "folded",
+      "node": "repair-of-icm-west-wall-discriminator-4aac0f07025c",
+      "recorded_at": "2026-12-06T02:15:03.758142+00:00"
+    }
+  },
   "dispatched_at": "2026-12-06T01:18:34Z",
   "findings": [
     {

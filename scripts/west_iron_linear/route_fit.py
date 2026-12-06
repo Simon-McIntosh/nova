@@ -318,7 +318,12 @@ def capacity_record(entry, unknowns, agreement, route):
         programs=entry.get("programs"),
         interaction_bytes=8 * unknowns**2,
         retained_interaction_bytes=retained,
-        interaction_resident=bool(retained),
+        # Every route keeps the interaction the solve was given: none of the
+        # factor programs donates it. Only where it is not among a program's
+        # arguments is it added to that program's live figure, which is what
+        # retained_interaction_bytes counts.
+        interaction_resident=True,
+        interaction_accounting="argument" if route == "combined" else "retained",
         basis=(
             "row construction and donated factor, interaction resident"
             if route == "cholesky"

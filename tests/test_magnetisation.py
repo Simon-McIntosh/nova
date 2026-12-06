@@ -2533,7 +2533,10 @@ def test_capacity_projection_is_quadratic_and_keeps_the_interaction():
         assert record["projected"]["satisfies_coefficient_bar"] is True
         assert record["projected"]["satisfies_probe_bar"] is True
         assert record["interaction_bytes"] == interaction
-        assert record["interaction_resident"] is bool(retained)
+        assert record["interaction_resident"] is True
+        assert record["interaction_accounting"] == (
+            "argument" if route == "combined" else "retained"
+        )
         assert record["retained_interaction_bytes"] == retained
 
 

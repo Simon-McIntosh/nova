@@ -37,7 +37,8 @@
     <tr><td>vacuum slice</td><td>57410 at 32.000663 s; <code>magnetics</code> sample index 1, exact; ip = 0.0 A</td></tr>
     <tr><td>flat-top slice</td><td>57410 at 38.172066 s; not on the <code>magnetics</code> grid
       (nearest sample 38.003576 s), so each signal is linearly interpolated between
-      the 38.0036 s and 38.9989 s samples; the largest bracketing change is 0.0083 Wb</td></tr>
+      the 38.003576 s and 38.998945 s samples, across which the signals change by
+      0.9708 to 0.9859 Wb</td></tr>
     <tr><td>plasma source</td><td><code>equilibrium.time_slice[1].profiles_2d[0].j_phi</code>,
       DD 4.1.0, 65 &times; 65 nodes on R 1.6&ndash;3.6 m, Z &minus;1.5&ndash;1.5 m; a node-integrated
       <code>sum(j_phi dR dZ)</code> reproduces the reconstructed plasma current of
@@ -145,6 +146,17 @@
   has rms 0.4072 Wb and the predicted spread 0.4965 Wb. The flat-top iron term
   is positive at every loop, from +0.8909 to +1.3410 Wb, whereas the vacuum
   term, driven by the coils alone, is negative at every loop.</p>
+<p>The interpolation is a material caveat at this slice. The curated
+  <code>magnetics</code> samples form clusters about 1 s apart, and 38.172066 s
+  sits inside the gap between the 38.003576 s and 38.998945 s clusters. Every
+  loop signal changes by about 0.97 to 0.99 Wb across that second, so the
+  linear interpolation places each measured value between two samples that
+  differ by nearly 1 Wb. The value is bracketed, not extrapolated, but its own
+  interpolation uncertainty is not included in the residual rms above and is of
+  the same order as that residual. The plasma source and the iron drive come
+  from the reconstructed equilibrium at 38.172066 s and are not interpolated.
+  The vacuum slice's 32.000663 s is an exact <code>magnetics</code> sample, so
+  none of the vacuum numbers carry this caveat.</p>
 
 <h4>Reference numbers from imas-efit, quoted not reconciled</h4>
 <p>imas-efit's fixed solver (their <code>wflm-s1</code>, not yet landed) reports

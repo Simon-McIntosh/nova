@@ -1,5 +1,5 @@
 {
-  "revision": "8e6c0bbf1507b2cdb54e11b882ea95b15a4767ad",
+  "revision": "e9ce12892864c5cdf7857c0f640e3364f7c4d6e9",
   "module": "scripts/west_measurement_validation/flux_loops.py",
   "cwd": ".",
   "command": "python -m scripts.west_measurement_validation.flux_loops --output <dir> --slice both",
@@ -57,6 +57,36 @@
   "slices": {
     "vacuum": {
       "time_s": 32.000663,
+      "measured_read": {
+        "time_s": 32.000663,
+        "nearest_sample_s": 32.000663,
+        "nearest_distance_s": 0.0,
+        "exact_sample": true,
+        "bracketing_samples_s": [
+          31.998615,
+          32.000663
+        ],
+        "interpolation_bracket_delta_Wb": [
+          0.001461711071897298,
+          -0.003812860930338502,
+          0.002635606680996716,
+          -0.009045694750966504,
+          -0.009153778752079234,
+          -0.008315949235111475,
+          -0.00917699554702267,
+          -0.0023753575515002012,
+          0.0014669170195702463,
+          -0.0035332728875800967,
+          -0.004105268861167133,
+          -0.00358492077793926,
+          -0.0029817529139108956,
+          -0.002304725581780076,
+          -0.0005903766141273081,
+          0.00029319198802113533,
+          -0.0014389185525942594
+        ],
+        "interpolation_bracket_delta_max_Wb": 0.00917699554702267
+      },
       "primary_iron_mesh": "uniform-0.04",
       "loops": [
         {
@@ -343,6 +373,36 @@
     },
     "flat_top": {
       "time_s": 38.172066,
+      "measured_read": {
+        "time_s": 38.172066,
+        "nearest_sample_s": 38.003576,
+        "nearest_distance_s": 0.16848999999999847,
+        "exact_sample": false,
+        "bracketing_samples_s": [
+          38.003576,
+          38.998945
+        ],
+        "interpolation_bracket_delta_Wb": [
+          0.9816851558862254,
+          0.9787320711184293,
+          0.9839598275721073,
+          0.9708073044021148,
+          0.9759109282458667,
+          0.9792030224343762,
+          0.9780901060439646,
+          0.9795380702998955,
+          0.9796071856690105,
+          0.9807776657107752,
+          0.9858509936602786,
+          0.9852557271369733,
+          0.985469338047551,
+          0.9795083722565323,
+          0.9800251794513315,
+          0.9772088960744441,
+          0.9853714248165488
+        ],
+        "interpolation_bracket_delta_max_Wb": 0.9858509936602786
+      },
       "primary_iron_mesh": "uniform-0.08",
       "loops": [
         {

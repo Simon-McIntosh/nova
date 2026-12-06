@@ -56,7 +56,7 @@ def mark(axis, x, value, marker, ceiling):
     )
 
 
-def marker_handles(axis, groups, limit_label):
+def marker_handles(axis, groups, limit_label=None):
     """Frameless legend entries naming each marker's category and the colour."""
     handles = [
         Line2D(
@@ -70,17 +70,18 @@ def marker_handles(axis, groups, limit_label):
         )
         for label, marker in groups
     ]
-    handles.append(
-        Line2D(
-            [],
-            [],
-            linestyle="",
-            marker="o",
-            markersize=10,
-            color=LIMIT,
-            label=limit_label,
+    if limit_label is not None:
+        handles.append(
+            Line2D(
+                [],
+                [],
+                linestyle="",
+                marker="s",
+                markersize=10,
+                color=LIMIT,
+                label=limit_label,
+            )
         )
-    )
     axis.legend(
         handles=handles,
         loc="upper right",
@@ -153,11 +154,7 @@ def agreement_panel(axis, receipt):
     )
     axis.yaxis.set_minor_locator(ticker.NullLocator())
     axis.set_ylabel("relative difference to the combined LU route")
-    marker_handles(
-        axis,
-        [("coefficient", "o"), ("probe field", "s")],
-        "past the ruling bar",
-    )
+    marker_handles(axis, [("coefficient", "o"), ("probe field", "s")])
     for key, name in (
         ("coefficient", "coefficient bar "),
         ("probe", "probe bar "),
@@ -182,43 +179,40 @@ def memory_panel(axis, receipt):
         empty(axis, "compiled capacity measured on the device host")
         return
     card_gb = capacity[routes[0]]["projected"]["card_gb"]
+    values = [float(capacity[route]["compiled_live_gb"]) for route in routes] + [
+        float(capacity[route]["projected"]["live_gb"]) for route in routes
+    ]
     for index, route in enumerate(routes):
         entry = capacity[route]
         measured = float(entry["compiled_live_gb"])
         projected = float(entry["projected"]["live_gb"])
         mark(axis, index - 0.16, measured, "o", card_gb)
         mark(axis, index + 0.16, projected, "s", card_gb)
-        if index == 0:
-            axis.annotate(
-                "measured 16/80",
-                (index - 0.16, measured),
-                xytext=(10, -16),
-                textcoords="offset points",
-                fontsize=14,
-                color=mark_colour(measured, card_gb),
-                va="top",
-            )
-            axis.annotate(
-                "projected 8/40",
-                (index + 0.16, projected),
-                xytext=(10, 6),
-                textcoords="offset points",
-                fontsize=14,
-                color=mark_colour(projected, card_gb),
-                va="bottom",
-            )
     axis.set_yscale("log")
     axis.set_xticks(range(len(routes)))
     axis.set_xticklabels(routes)
     axis.set_xlim(-0.6, len(routes) + 0.35)
-    axis.set_ylim(2.4e1, 2.4e2)
-    gigabytes = [30, 40, 50, 60, 80, 100, 150, 200]
+    lowest = min(min(values), card_gb)
+    highest = max(max(values), card_gb)
+    bottom = lowest / 1.25
+    top = highest * 1.25
+    axis.set_ylim(bottom, top)
+    gigabytes = [
+        value
+        for value in (20, 25, 30, 40, 50, 60, 80, 100, 150, 200)
+        if bottom <= value <= top
+    ]
     axis.yaxis.set_major_locator(ticker.FixedLocator(gigabytes))
     axis.yaxis.set_major_formatter(
         ticker.FixedFormatter([f"{value:g}" for value in gigabytes])
     )
     axis.yaxis.set_minor_locator(ticker.NullLocator())
     axis.set_ylabel("compiled live factor storage [GB]")
+    marker_handles(
+        axis,
+        [("measured 16/80", "o"), ("projected 8/40", "s")],
+        "past the " + format(card_gb, ".0f") + " GB card",
+    )
     axis.axhline(card_gb, color=POPULATION, linestyle=":", linewidth=1.2)
     axis.text(
         -0.55,

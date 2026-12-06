@@ -1,8 +1,8 @@
 {
-  "revision": "1b48f4d5525d3f8d3c7a75310e617db0684a51f9",
+  "revision": "4aac0f07025c803402baa7790eb2921c496736fe",
   "module": "scripts/west_measurement_validation/wall_discriminator.py",
   "cwd": ".",
-  "command": "/home/ITER/mcintos/Code/nova/.venv/bin/python scripts/west_measurement_validation/wall_discriminator.py --output /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T002217488791-icm-west-wall-discriminator/measurement --receipt scripts/west_measurement_validation/west_wall_discriminator_receipt.json",
+  "command": "/home/ITER/mcintos/Code/nova/.venv/bin/python scripts/west_measurement_validation/wall_discriminator.py --output /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T002217488791-icm-west-wall-discriminator/measurement-reuse-repair --receipt scripts/west_measurement_validation/west_wall_discriminator_receipt.json",
   "device": "cpu",
   "dd_version": "4.1.0",
   "fitted_dd_version": "4.1.0",
@@ -226,6 +226,7 @@
             "Divertor_top1_LFS",
             "Divertor_top2_LFS"
           ],
+          "measured_A": 436.00211387690956,
           "fitted_values_A": [
             315.6788703574567,
             315.63338573504535,
@@ -246,6 +247,7 @@
             "Divertor_bottom1_LFS",
             "Divertor_bottom2_LFS"
           ],
+          "measured_A": 429.64805260553,
           "fitted_values_A": [
             319.6600388694373,
             319.6134952633021,
@@ -373,6 +375,7 @@
             "Divertor_top1_LFS",
             "Divertor_top2_LFS"
           ],
+          "measured_A": -2695.1114351909455,
           "fitted_values_A": [
             -2399.332076856406,
             -2399.3872413713902,
@@ -393,6 +396,7 @@
             "Divertor_bottom1_LFS",
             "Divertor_bottom2_LFS"
           ],
+          "measured_A": -2741.609275329807,
           "fitted_values_A": [
             -2492.6862126702567,
             -2492.716304800182,
@@ -578,8 +582,16 @@
         "gain_one_rms_mT": 14.375082880828959
       }
     },
-    "imas_efit_calibrated_rms_mT": 5.0582,
-    "imas_efit_gain": 0.8968,
+    "imas_efit_calibrated_rms_mT": 5.05819756179469,
+    "imas_efit_gain": 0.8967915890749489,
+    "reference": {
+      "receipt": "scripts/west_measurement_validation/west_fitted_currents_receipt.json",
+      "revision": "c5d20199f26c8fd498e4c1742583a239d66c0c4b",
+      "raw_rms_mT": 5.525623087180056,
+      "calibrated_rms_mT": 5.05819756179469,
+      "gain": 0.8967915890749489,
+      "gain_error": 0.03226710428553911
+    },
     "note": "descriptive rows only; whether the numbers favour a wrong current or a missing conductor is stated in the receipt's evidence fragment"
   }
 }

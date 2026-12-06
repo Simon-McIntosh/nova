@@ -37,7 +37,6 @@ Run one CPU allocation through the shared environment's interpreter.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -49,12 +48,12 @@ from nova.jax.config import configure_dtypes
 
 configure_dtypes()
 
-import imas  # noqa: E402
 import jax  # noqa: E402
 
 from scripts.west_measurement_validation import (  # noqa: E402
     coil_gap,
     coil_sign,
+    fitted_currents,
     measure,
 )
 
@@ -63,11 +62,10 @@ FITTED_ROOT = Path(
     "/home/ITER/mcintos/.config/reckon/crew/archive/runs/"
     "r-20261205T181206275338-w57c-s1/solver"
 )
-FITTED_DD_VERSION = "4.1.0"
-FITTED_TIME_SLICE = 0
-MEASURED_MATCH_TOLERANCE_A = 1e-3
-PLASMA_RADIUS_M = 2.5
-PLASMA_HEIGHT_M = 0.0
+FITTED_DD_VERSION = fitted_currents.FITTED_DD_VERSION
+FITTED_TIME_SLICE = fitted_currents.FITTED_TIME_SLICE
+PLASMA_RADIUS_M = coil_sign.PLASMA_RADIUS_M
+PLASMA_HEIGHT_M = coil_sign.PLASMA_HEIGHT_M
 PLASMA_CURRENT_MAGNITUDE_A = 3000.0
 NEAR_RADIAL_SIN = coil_sign.NEAR_RADIAL_SIN
 
@@ -82,143 +80,23 @@ FITTED = {
     ),
 }
 
-# Each record writes one non-divertor entry per coil; the order is discovered
-# by matching because the two fitted records need not agree on it.
-ENTRY_COIL_ORDER = ["A", "Bh", "Dh", "Eh", "Fh", "Fb", "Eb", "Db", "Bb"]
-DIVERTOR_TOP = [
-    "Divertor_top1_HFS",
-    "Divertor_top2_HFS",
-    "Divertor_top1_LFS",
-    "Divertor_top2_LFS",
-]
-DIVERTOR_BOTTOM = [
-    "Divertor_bottom1_HFS",
-    "Divertor_bottom2_HFS",
-    "Divertor_bottom1_LFS",
-    "Divertor_bottom2_LFS",
-]
-DIVERTOR_ENTRIES = dict(top=[0, 1, 2], bottom=[3, 4, 5])
-NON_DIVERTOR_ENTRIES = list(range(6, 15))
+# The landed fitted-currents record whose divertor arm ii is the reference the
+# control arm must reproduce.
+FITTED_RECEIPT = Path(__file__).resolve().with_name("west_fitted_currents_receipt.json")
 
 
-def sha256(path):
-    """Return the SHA-256 of a file."""
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
-def read_fitted(path, time_slice=FITTED_TIME_SLICE):
-    """Return one fitted entry's ``pf_current constraints`` at a time slice."""
-    entry = imas.DBEntry(f"imas:hdf5?path={path}", "r", dd_version=FITTED_DD_VERSION)
-    try:
-        equilibrium = entry.get("equilibrium")
-        times = np.asarray(equilibrium.time)
-        slice_ = equilibrium.time_slice[time_slice]
-        rows = [
-            dict(
-                measured_A=float(np.asarray(constraint.measured)),
-                fitted_A=float(np.asarray(constraint.reconstructed)),
-            )
-            for constraint in slice_.constraints.pf_current
-        ]
-        homogeneous = int(equilibrium.ids_properties.homogeneous_time)
-    finally:
-        entry.close()
-    return dict(time_s=float(times[time_slice]), homogeneous=homogeneous, rows=rows)
-
-
-def interpolated_currents(path, time, dd_version=DD_VERSION):
-    """Return each ``pf_active`` coil's current interpolated to ``time``."""
-    entry = imas.DBEntry(f"imas:hdf5?path={path}", "r", dd_version=dd_version)
-    return_dict = {}
-    try:
-        active = entry.get("pf_active")
-        times = np.asarray(active.time)
-        for coil in active.coil:
-            return_dict[str(coil.name)] = float(
-                np.interp(time, times, np.asarray(coil.current.data))
-            )
-    finally:
-        entry.close()
-    return return_dict
-
-
-def match_entries(fitted, pf_currents):
-    """Map each non-divertor entry to its coil and check the divertor groups.
-
-    Each entry carries one coil's as-read current in ``measured``, so the entry
-    is matched to the coil whose ``pf_active`` current it equals.  The match must
-    be a bijection over the nine non-divertor coils and within the tolerance;
-    otherwise the map is wrong and the node stops rather than scoring a
-    mislabelled current.
-    """
-    rows = fitted["rows"]
-    mapping = {}
-    used = {}
-    for index in NON_DIVERTOR_ENTRIES:
-        differences = {
-            coil: abs(rows[index]["measured_A"] - pf_currents[coil])
-            for coil in ENTRY_COIL_ORDER
-        }
-        coil = min(differences, key=differences.get)
-        if differences[coil] > MEASURED_MATCH_TOLERANCE_A:
-            raise ValueError(
-                f"entry {index} measured {rows[index]['measured_A']} A matches no "
-                f"coil within {MEASURED_MATCH_TOLERANCE_A} A; nearest {coil} at "
-                f"{pf_currents[coil]} A"
-            )
-        if coil in used:
-            raise ValueError(f"entries {used[coil]} and {index} both match coil {coil}")
-        used[coil] = index
-        mapping[coil] = index
-    if set(mapping) != set(ENTRY_COIL_ORDER):
-        raise ValueError(f"the entries matched only {sorted(mapping)}")
-    divertor = {}
-    for group, entries in DIVERTOR_ENTRIES.items():
-        values = [rows[index]["measured_A"] for index in DIVERTOR_ENTRIES[group]]
-        if max(values) - min(values) > MEASURED_MATCH_TOLERANCE_A:
-            raise ValueError(f"the {group} divertor entries disagree: {values}")
-        coils = DIVERTOR_TOP if group == "top" else DIVERTOR_BOTTOM
-        expected = pf_currents[coils[0]]
-        if abs(values[0] - expected) > MEASURED_MATCH_TOLERANCE_A:
-            raise ValueError(
-                f"the {group} divertor entries carry {values[0]} A but the coils "
-                f"carry {expected} A"
-            )
-        divertor[group] = entries
-    return dict(coils=mapping, divertor=divertor)
-
-
-def divertor_groups(fitted):
-    """Return each divertor group's fitted values and their spread."""
-    rows = fitted["rows"]
-    groups = {}
-    for group, entries in DIVERTOR_ENTRIES.items():
-        fitted_values = [rows[index]["fitted_A"] for index in entries]
-        groups[group] = dict(
-            entries=entries,
-            coils=DIVERTOR_TOP if group == "top" else DIVERTOR_BOTTOM,
-            fitted_values_A=fitted_values,
-            fitted_mean_A=float(np.mean(fitted_values)),
-            fitted_spread_A=float(max(fitted_values) - min(fitted_values)),
-        )
-    return groups
-
-
-def group_mean_currents(fitted, mapping, groups):
-    """Return the fitted currents with each divertor group at its mean value.
-
-    This is the fitted-currents record's divertor arm ii: every non-divertor
-    coil at its own fitted current and every divertor coil at its group's mean
-    fitted value.
-    """
-    rows = fitted["rows"]
-    currents = {
-        coil: rows[index]["fitted_A"] for coil, index in mapping["coils"].items()
-    }
-    for group in groups.values():
-        for coil in group["coils"]:
-            currents[coil] = group["fitted_mean_A"]
-    return currents
+def landed_fitted_reference():
+    """Return the landed fitted-currents record's divertor arm ii row."""
+    record = json.loads(FITTED_RECEIPT.read_text())
+    row = record["arms"]["fitted_divertor_arm_group_mean"]
+    return dict(
+        receipt=str(FITTED_RECEIPT),
+        revision=record.get("revision"),
+        raw_rms_mT=row["raw_rms_mT"],
+        calibrated_rms_mT=row["calibrated_rms_mT"],
+        gain=row["gain"],
+        gain_error=row["gain_error"],
+    )
 
 
 def gain_one_fit(measured, prediction, basis):
@@ -280,16 +158,6 @@ def wall_arm(points, angles, measured, currents, basis, census=None):
     )
 
 
-def plasma_field(points, angles, current_A):
-    """Return the projected field of one toroidal filament at the plasma centre."""
-    filaments = (
-        np.array([PLASMA_RADIUS_M]),
-        np.array([PLASMA_HEIGHT_M]),
-        np.array([current_A]),
-    )
-    return coil_gap.project(points, angles, filaments)
-
-
 def probe_measurement(diagnostic):
     """Return the points, angles and measured vector of the poloidal probes."""
     points = measure.probe_points(diagnostic)
@@ -329,7 +197,7 @@ def slice_arms(name, spec):
 
     variants = {"as_measured": wall_arm(points, angles, measured, currents, basis)}
     if abs(float(diagnostic["ip_A"])) > 0.0:
-        projected = plasma_field(points, angles, diagnostic["ip_A"])
+        projected = coil_sign.plasma_field(points, angles, diagnostic["ip_A"])
         variants["plasma_subtracted"] = wall_arm(
             points, angles, measured - projected, currents, basis
         )
@@ -372,7 +240,7 @@ def control_arm(name, spec):
     matched to a coil by its as-read current; the map is recorded.
     """
     fitted_spec = FITTED[name]
-    digest = sha256(fitted_spec["path"] / "equilibrium.h5")
+    digest = fitted_currents.sha256(fitted_spec["path"] / "equilibrium.h5")
     if not digest.startswith(fitted_spec["sha256_prefix"]):
         raise ValueError(
             f"slice {name}: equilibrium.h5 digest {digest} does not start with "
@@ -385,11 +253,11 @@ def control_arm(name, spec):
             f"{spec['label']}: magnetics.h5 digest {fitted_path_digest} does not "
             f"start with the pin {spec['magnetics_sha256_prefix']}"
         )
-    fitted = read_fitted(fitted_spec["path"])
-    pf_currents = interpolated_currents(path, spec["time"])
-    mapping = match_entries(fitted, pf_currents)
-    groups = divertor_groups(fitted)
-    currents = group_mean_currents(fitted, mapping, groups)
+    fitted = fitted_currents.read_fitted(fitted_spec["path"])
+    pf_currents = fitted_currents.interpolated_currents(path, spec["time"])
+    mapping = fitted_currents.check_entry_map(fitted, pf_currents)
+    groups = fitted_currents.divertor_groups(fitted)
+    currents = fitted_currents.fitted_currents(fitted, groups, "group_mean")
 
     diagnostic = coil_gap.diagnostics(path, spec["time"])
     contour = coil_gap.wall_contour(path)
@@ -401,7 +269,7 @@ def control_arm(name, spec):
 
     variants = {"as_measured": wall_arm(points, angles, measured, currents, basis)}
     if abs(float(diagnostic["ip_A"])) > 0.0:
-        projected = plasma_field(points, angles, diagnostic["ip_A"])
+        projected = coil_sign.plasma_field(points, angles, diagnostic["ip_A"])
         variants["plasma_subtracted"] = wall_arm(
             points, angles, measured - projected, currents, basis
         )
@@ -517,10 +385,12 @@ def verdict(record):
                 correlation_near_radial=row["correlation_near_radial"],
                 gain_one_rms_mT=row["gain_one"]["rms_mT"],
             )
+    reference = landed_fitted_reference()
     return dict(
         rows=rows,
-        imas_efit_calibrated_rms_mT=5.0582,
-        imas_efit_gain=0.8968,
+        imas_efit_calibrated_rms_mT=reference["calibrated_rms_mT"],
+        imas_efit_gain=reference["gain"],
+        reference=reference,
         note=(
             "descriptive rows only; whether the numbers favour a wrong current "
             "or a missing conductor is stated in the receipt's evidence fragment"

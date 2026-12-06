@@ -8,10 +8,17 @@ ampere value, so leaving the plant out of the synthetic data makes the test fail
 rather than pass.
 """
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from scripts.west_measurement_validation import coil_gap, wall_discriminator
+from scripts.west_measurement_validation import (
+    coil_gap,
+    coil_sign,
+    fitted_currents,
+    wall_discriminator,
+)
 
 
 def synthetic_case():
@@ -82,11 +89,13 @@ def test_the_fitted_wall_current_does_not_absorb_a_common_gain():
     np.testing.assert_allclose(row["wall_current_A"], 0.0, atol=1e-6)
 
 
-def test_entry_matching_recovers_the_coil_map_and_refuses_a_mismatch():
-    coils = wall_discriminator.ENTRY_COIL_ORDER
-    pf = {name: 100.0 * (index + 1) + 0.25 for index, name in enumerate(coils)}
-    pf.update({name: 436.0 for name in wall_discriminator.DIVERTOR_TOP})
-    pf.update({name: 429.0 for name in wall_discriminator.DIVERTOR_BOTTOM})
+def test_entry_mapping_uses_the_owner_and_refuses_a_mismatch():
+    pf = {
+        name: 100.0 * (index + 1) + 0.25
+        for index, name in enumerate(fitted_currents.ENTRY_COILS.values())
+    }
+    pf.update({name: 436.0 for name in fitted_currents.DIVERTOR_TOP})
+    pf.update({name: 429.0 for name in fitted_currents.DIVERTOR_BOTTOM})
     rows = [
         dict(measured_A=436.0, fitted_A=315.0),
         dict(measured_A=436.0, fitted_A=315.0),
@@ -95,13 +104,36 @@ def test_entry_matching_recovers_the_coil_map_and_refuses_a_mismatch():
         dict(measured_A=429.0, fitted_A=319.0),
         dict(measured_A=429.0, fitted_A=319.0),
     ]
-    for name in reversed(coils):
+    for index, name in fitted_currents.ENTRY_COILS.items():
         rows.append(dict(measured_A=pf[name], fitted_A=2.0 * pf[name]))
-    mapping = wall_discriminator.match_entries(dict(rows=rows), pf)
-    expected = {name: 6 + list(reversed(coils)).index(name) for name in coils}
+    mapping = fitted_currents.check_entry_map(dict(rows=rows), pf)
+    expected = {name: index for index, name in fitted_currents.ENTRY_COILS.items()}
     assert mapping["coils"] == expected
 
     pf_bad = dict(pf)
     pf_bad["Db"] += 5.0
     with pytest.raises(ValueError):
-        wall_discriminator.match_entries(dict(rows=rows), pf_bad)
+        fitted_currents.check_entry_map(dict(rows=rows), pf_bad)
+
+
+def test_the_driver_redefines_no_capability_it_imports():
+    """A re-implementation of an owner's capability here would drift from it."""
+    import ast
+
+    def defined_functions(module):
+        source = Path(module.__file__).read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        return {node.name for node in tree.body if isinstance(node, ast.FunctionDef)}
+
+    owned = set()
+    for owner in (fitted_currents, coil_sign):
+        owned |= defined_functions(owner)
+    # Every driver has its own entry point; only a shared capability matters.
+    owned -= {"main"}
+    assert defined_functions(wall_discriminator) & owned == set()
+
+
+def test_the_verdict_reference_comes_from_the_landed_receipt():
+    reference = wall_discriminator.landed_fitted_reference()
+    assert reference["calibrated_rms_mT"] == pytest.approx(5.05819756179469)
+    assert reference["gain"] == pytest.approx(0.8967915890749489)

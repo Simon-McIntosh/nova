@@ -3,19 +3,17 @@
   "added_failure_ids": [],
   "added_failure_note": "the reviewed run recorded no baseline_suite or after_suite arms (scripts-only change), and its focused gate (test_projection.py, test_iron_sign_dd.py, test_flux_loops.py) passed 18 with zero failures, so no failure is added by the change.",
   "call_sites": [],
-  "completed_at": "",
+  "completed_at": "2026-12-06T20:38:53.530Z",
   "dispatched_at": "2026-12-06T20:32:21Z",
   "findings": [
     {
       "file": "scripts/west_measurement_validation/test_flux_loops.py",
-      "id": "ff9a88d8712",
       "line": 1,
       "severity": "non-blocking",
       "text": "only the coil term carries a regression assertion; the iron solve, the plasma j_phi integration and the offset/spread arithmetic in table() would regress unnoticed by the gate."
     },
     {
       "file": "scripts/west_measurement_validation/flux_loops.py",
-      "id": "f0922bd311b",
       "line": 106,
       "severity": "non-blocking",
       "text": "digest() and save() re-declare helpers already present in assemble_iron_sign_receipt.py:58 and measure.py:65 of the same directory; three copies of the json-write-with-pending idiom."
@@ -62,6 +60,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-06T21:03:58.939726+00:00",
+  "timestamp": "2026-12-06T21:05:10.667405+00:00",
   "total": 110
 }

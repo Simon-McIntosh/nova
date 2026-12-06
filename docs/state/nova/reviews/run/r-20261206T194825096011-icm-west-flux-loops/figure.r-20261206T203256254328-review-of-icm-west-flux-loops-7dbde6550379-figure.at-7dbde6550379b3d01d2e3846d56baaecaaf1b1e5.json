@@ -13,24 +13,28 @@
   "findings": [
     {
       "file": "scripts/west_measurement_validation/plot_flux_loops.py",
+      "id": "ff8932713cb",
       "line": 68,
       "severity": "blocking",
       "summary": "At flat top every loop carries a negative plasma term and positive coil and iron terms, and stack() places negative segments left of zero and positive segments right of zero. Each loop is therefore drawn as two disconnected bars and the net predicted flux (coil + iron + plasma) is never drawn, so the measured square has no stack top to be read against. For WEST_FLOOP_001 the predicted flux is +0.525 Wb and the residual is -0.413 Wb, but the picture shows a positive bar reaching +2.66 Wb, a negative bar reaching -2.13 Wb, and the square near zero; the module docstring's statement that the gap to the top of the stack is the residual is false and a reader cannot see the predicted level or the residual."
     },
     {
       "file": "scripts/west_measurement_validation/plot_flux_loops.py",
+      "id": "f2b7748560f",
       "line": 108,
       "severity": "non-blocking",
       "summary": "The measured marker is #222222 drawn at zorder 6 directly over the saturated term fills. Where a loop's measured flux lands inside the positive stack (WEST_FLOOP_001, measured +0.112 Wb, inside the #2f6f9f coil bar) the marker contrasts about 3.9:1 against the fill and can be mistaken for a gap between the bars; a light halo or an unfilled marker would separate it from the coil colour."
     },
     {
       "file": "docs/figures/iron-core-magnetisation/icm-west-flux-loops/west-flux-loop-terms.svg",
+      "id": "ff63aaba579",
       "line": null,
       "severity": "non-blocking",
       "summary": "The figure is committed under docs/figures but no evidence document embeds or links it: the fragment only names the plotting script at line 190 and carries no img element, so a reader of icm-west-flux-loops.html never sees the picture. The brief expects the inspected figure alongside the per-loop tables."
     },
     {
       "file": "scripts/west_measurement_validation/plot_flux_loops.py",
+      "id": "f0496920fe0",
       "line": 95,
       "severity": "non-blocking",
       "summary": "The two panels share the y axis but not the x axis: vacuum autoscales to about -9.7 to 0 Wb (about 63 px/Wb) and flat top to about -2.2 to +3.1 Wb (about 105 px/Wb). A segment of similar drawn length therefore denotes a different flux in each panel, and nothing on the figure states the change, so a reader comparing term widths across the slices is misled."
@@ -53,6 +57,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-06T21:04:56.484758+00:00",
+  "timestamp": "2026-12-06T21:04:00.376230+00:00",
   "total": null
 }

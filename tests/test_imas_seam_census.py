@@ -116,11 +116,12 @@ def test_the_convention_scan_finds_every_converters_import_of_the_algebra(census
 
 def test_duplicate_capabilities_name_both_implementations(census):
     rows = {row.path: row for row in census.rows}
-    row = rows["nova/imas/mast_geometry.py"]
-    assert row.duplicates
-    assert "nova/catalog/mast_geometry.py:169" in row.duplicates
-    other = {duplicate.rsplit(":", 1)[0] for duplicate in row.duplicates}
-    assert "nova/catalog/mast_geometry.py" in other
+    duplicate_rows = [row for row in census.rows if row.duplicates]
+    assert duplicate_rows
+    for row in duplicate_rows:
+        for duplicate in row.duplicates:
+            other = duplicate.rsplit(":", 1)[0]
+            assert other in rows, (row.path, duplicate)
 
 
 def test_destinations_name_the_outcome(census):
@@ -131,11 +132,13 @@ def test_destinations_name_the_outcome(census):
 
 
 def test_a_machine_row_names_the_machine_it_serves(census):
-    rows = {row.path: row for row in census.rows}
-    assert rows["nova/imas/mast_geometry.py"].machine == "MAST"
-    # The DIII-D authoring has moved into the ingest member, which the census
-    # scans as an import target only, so nova now carries no DIII-D row.
-    assert not [row for row in census.rows if row.machine == "DIII-D"]
+    # A row that is served by one named machine states which.  Both the MAST and
+    # the DIII-D authoring have moved into the ingest member, which the census
+    # scans as an import target only, so nova carries no row for either machine.
+    served = sorted(set(row.machine for row in census.rows) - {"—", "any machine"})
+    assert not served, served
+    assert not [row for row in census.rows if row.machine in {"MAST", "DIII-D"}]
+    assert [row for row in census.rows if row.machine == "any machine"]
 
 
 def test_no_convention_row_stays(census):
@@ -239,10 +242,13 @@ def test_the_diiid_reference_shot_renders_as_text(census):
 
 
 def test_the_machine_rows_name_their_upstream_map(census):
-    rows = {row.path: row for row in census.rows}
-    assert rows["nova/imas/mast_geometry.py"].ambix_map
-    maps = rows["nova/imas/mast_geometry.py"].ambix_map
-    assert all("machine_maps" in path for path in maps)
+    # The MAST authoring lives in the ingest member now, so no nova row serves
+    # one named machine and binds its map.  The generic rows that name both
+    # machine maps stay, and the reference shot is still recorded.
+    assert not [row for row in census.rows if row.machine == "MAST" and row.ambix_map]
+    for row in census.rows:
+        assert all("machine_maps" in path for path in row.ambix_map)
+    assert "MAST" in {shot["machine"] for shot in census.reference_shots}
 
 
 @pytest.mark.skipif(not AMBIX.is_dir(), reason="imas-ambix checkout is not present")
@@ -256,7 +262,7 @@ def test_the_ambix_source_and_tests_appear_as_importers(census):
 def test_the_record_renders_the_rows(census):
     page = census_module.render_html(census)
     assert str(census.counts["module_rows"]) in page
-    assert "nova/imas/mast_geometry.py" in page
+    assert "nova/imas/reconstruction_loop.py" in page
     assert page.startswith("<!DOCTYPE html>")
 
 

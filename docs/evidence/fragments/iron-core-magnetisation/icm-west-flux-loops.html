@@ -183,14 +183,15 @@
 <figure>
   <img src="/nova/figures/iron-core-magnetisation/icm-west-flux-loops/west-flux-loop-terms.svg"
        alt="Per-loop flux term waterfall at the vacuum and flat-top slices">
-  <figcaption>Each loop is one contiguous waterfall: the coil, iron and, at flat
-    top, plasma terms are added in order from zero, so the run ends at the
-    predicted flux (diamond). The filled square is the measured
-    <code>flux_loop/flux</code> and the connector between them is the residual.
-    At flat top the terms carry mixed signs, so a run passes through the
-    coil+iron level (about +2.66 Wb at loop 001) before the plasma term brings
-    it back to the +0.52 Wb prediction; the end of the run, not its widest
-    point, is the prediction.</figcaption>
+  <figcaption>Each loop carries one thin bar per term, all measured from zero,
+    so the coil, iron and, at flat top, plasma contributions are read separately
+    and are never stacked across mixed signs. Below them the diamond is the
+    predicted total (their sum) and the open square is the measured
+    <code>flux_loop/flux</code>; the connector between the two is the residual.
+    The panels use separate x scales: the vacuum flux spans about &minus;9 to
+    0 Wb and the flat-top flux about &minus;2.3 to +1.7 Wb, so a bar of the
+    same drawn length is roughly four times larger in flux in the vacuum panel.
+    Widths are therefore comparable within a panel, not between the two.</figcaption>
 </figure>
 
 <h4>Reproduce</h4>

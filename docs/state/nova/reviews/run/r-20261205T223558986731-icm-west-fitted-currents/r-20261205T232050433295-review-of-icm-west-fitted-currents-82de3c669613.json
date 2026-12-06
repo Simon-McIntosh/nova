@@ -7,6 +7,14 @@
   "call_sites": [],
   "completed_at": "2026-12-05T23:57:53.140Z",
   "dispatched_at": "2026-12-05T23:25:13Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T00:12:38.272809+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261205T223558986731-icm-west-fitted-currents"
+    }
+  },
   "findings": [
     {
       "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-fitted-currents.html",

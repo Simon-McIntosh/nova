@@ -56,6 +56,26 @@ def mark(axis, x, value, marker, ceiling):
     )
 
 
+def require_marks_inside(axis):
+    """Refuse a panel whose limits clip a mark it drew.
+
+    A marker drawn outside the axes is invisible in the rendered figure and the
+    shared save check, which inspects text artists, cannot see it. Every value
+    the panel plots must therefore lie inside the limits the panel sets.
+    """
+    bottom, top = axis.get_ylim()
+    clipped = [
+        float(line.get_ydata()[0])
+        for line in axis.lines
+        if line.get_marker() not in (None, "", "None")
+        and not bottom <= float(line.get_ydata()[0]) <= top
+    ]
+    if clipped:
+        raise ValueError(
+            f"{axis.get_ylabel()}: limits {bottom:g}..{top:g} clip marks {clipped}"
+        )
+
+
 def marker_handles(axis, groups, limit_label=None):
     """Frameless legend entries naming each marker's category and the colour."""
     handles = [
@@ -121,25 +141,6 @@ def agreement_panel(axis, receipt):
         probe = float(np.max(record["probe_relative"]))
         mark(axis, index - 0.16, coefficient, "o", bars["coefficient"])
         mark(axis, index + 0.16, probe, "s", bars["probe"])
-        if index == 0:
-            axis.annotate(
-                "coefficient",
-                (index - 0.16, coefficient),
-                xytext=(10, 6),
-                textcoords="offset points",
-                fontsize=14,
-                color=mark_colour(coefficient, bars["coefficient"]),
-                va="bottom",
-            )
-            axis.annotate(
-                "probe field",
-                (index + 0.16, probe),
-                xytext=(10, -6),
-                textcoords="offset points",
-                fontsize=14,
-                color=mark_colour(probe, bars["probe"]),
-                va="top",
-            )
     axis.set_yscale("log")
     axis.set_xticks(range(len(routes)))
     axis.set_xticklabels(routes)
@@ -154,6 +155,7 @@ def agreement_panel(axis, receipt):
     )
     axis.yaxis.set_minor_locator(ticker.NullLocator())
     axis.set_ylabel("relative difference to the combined LU route")
+    require_marks_inside(axis)
     marker_handles(axis, [("coefficient", "o"), ("probe field", "s")])
     for key, name in (
         ("coefficient", "coefficient bar "),
@@ -208,6 +210,7 @@ def memory_panel(axis, receipt):
     )
     axis.yaxis.set_minor_locator(ticker.NullLocator())
     axis.set_ylabel("compiled live factor storage [GB]")
+    require_marks_inside(axis)
     marker_handles(
         axis,
         [("measured 16/80", "o"), ("projected 8/40", "s")],
@@ -225,6 +228,15 @@ def memory_panel(axis, receipt):
     )
 
 
+def draw(receipt):
+    """Build the two-panel figure a receipt describes."""
+    figure, (left, right) = plt.subplots(1, 2, figsize=CANVAS)
+    agreement_panel(left, receipt)
+    memory_panel(right, receipt)
+    figure.subplots_adjust(left=0.07, right=0.985, top=0.96, bottom=0.11, wspace=0.25)
+    return figure, (left, right)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path, required=True)
@@ -233,10 +245,7 @@ def main():
     args = parser.parse_args()
     receipt = json.loads(args.receipt.read_text())
     style()
-    figure, (left, right) = plt.subplots(1, 2, figsize=CANVAS)
-    agreement_panel(left, receipt)
-    memory_panel(right, receipt)
-    figure.subplots_adjust(left=0.07, right=0.985, top=0.96, bottom=0.11, wspace=0.25)
+    figure, _ = draw(receipt)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.png.parent.mkdir(parents=True, exist_ok=True)
     names = save_figure(figure, args.output, args.png)

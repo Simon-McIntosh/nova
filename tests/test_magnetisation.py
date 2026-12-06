@@ -2618,3 +2618,107 @@ def test_symmetric_newton_matrix_is_symmetric_and_definite_at_zero():
     assert record["smallest_eigenvalue"] == pytest.approx(
         record["cross_check"]["eigenvalue"], rel=1e-6
     )
+
+
+def _route_figure_receipt():
+    """A route-fit receipt shaped like the committed one.
+
+    The values are the measured ones, and the Cholesky route's measured
+    storage is deliberately the lowest mark, so a pinned axis floor below it
+    clips that mark.
+    """
+    return {
+        "route_agreement": {
+            "split": {
+                "coefficient_worst": 3.589e-12,
+                "probe_relative": [4.228e-14, 4.249e-14, 1.820e-14],
+            },
+            "cholesky": {
+                "coefficient_worst": 3.094e-12,
+                "probe_relative": [5.492e-14, 2.767e-14, 6.261e-14],
+            },
+        },
+        "bars": {"coefficient": 1e-11, "probe": 1e-12},
+        "capacity": {
+            "combined": {
+                "compiled_live_gb": 39.64,
+                "projected": {"live_gb": 158.01, "card_gb": 150.755},
+            },
+            "split": {
+                "compiled_live_gb": 29.74,
+                "projected": {"live_gb": 118.54, "card_gb": 150.755},
+            },
+            "cholesky": {
+                "compiled_live_gb": 20.03,
+                "projected": {"live_gb": 79.83, "card_gb": 150.755},
+            },
+        },
+    }
+
+
+def test_route_figure_draws_every_mark_inside_its_axes():
+    """Every mark a panel draws lies inside the limits the panel sets.
+
+    The shared save check inspects text artists only, so a marker outside the
+    axes vanishes from the figure without any refusal. A fixed lower limit on
+    the card panel would clip the Cholesky route's measured storage, which is
+    the lowest mark, and this assertion is what makes that regression fail.
+    """
+    from matplotlib import pyplot as plt
+
+    from scripts.west_iron_linear import route_figure
+
+    receipt = _route_figure_receipt()
+    route_figure.style()
+    figure, (agreement, memory) = route_figure.draw(receipt)
+    try:
+        for axis in (agreement, memory):
+            bottom, top = axis.get_ylim()
+            drawn = [
+                float(line.get_ydata()[0])
+                for line in axis.lines
+                if line.get_marker() not in (None, "", "None")
+            ]
+            assert drawn, "the panel drew no marks"
+            assert min(drawn) >= bottom
+            assert max(drawn) <= top
+        bottom, top = memory.get_ylim()
+        for entry in receipt["capacity"].values():
+            assert bottom <= float(entry["compiled_live_gb"]) <= top
+            assert bottom <= float(entry["projected"]["live_gb"]) <= top
+        lowest = min(
+            float(entry["compiled_live_gb"]) for entry in receipt["capacity"].values()
+        )
+        assert lowest >= bottom
+    finally:
+        plt.close(figure)
+
+
+def test_route_figure_names_each_marker_category_once():
+    """Each panel names its marker categories once, in its legend.
+
+    A direct label beside the first route repeated the agreement legend's two
+    entries, spending ink twice on the same information and colliding with the
+    legend if a third route is added.
+    """
+    from matplotlib import pyplot as plt
+
+    from scripts.west_iron_linear import route_figure
+
+    route_figure.style()
+    figure, (agreement, memory) = route_figure.draw(_route_figure_receipt())
+    try:
+        direct = [text.get_text() for text in agreement.texts]
+        assert "coefficient" not in direct
+        assert "probe field" not in direct
+        assert [text.get_text() for text in agreement.get_legend().get_texts()] == [
+            "coefficient",
+            "probe field",
+        ]
+        assert [text.get_text() for text in memory.get_legend().get_texts()] == [
+            "measured 16/80",
+            "projected 8/40",
+            "past the 151 GB card",
+        ]
+    finally:
+        plt.close(figure)

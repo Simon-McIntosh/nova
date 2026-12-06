@@ -1,0 +1,74 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "unmeasured: the reviewed run's suite_gate is unarmed and its manifest records no baseline_suite or after_suite arm, so no added-failure pair exists; 0 with an empty id list states that absence, not a measured clean pair. The node's own gate (32 passed, EXIT=0) and its negative control (1 failed, EXIT=1) are recorded in /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T002217488791-icm-west-wall-discriminator/gate-wall-discriminator.log and negative-control-wall-plant-omitted.log.",
+  "call_site_count": 0,
+  "call_sites": [],
+  "call_sites_emission": "none",
+  "completed_at": "2026-12-06T01:38:50.742Z",
+  "dispatched_at": "2026-12-06T01:18:34Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/wall_discriminator.py",
+      "line": "145",
+      "severity": "non-blocking",
+      "text": "non-blocking: match_entries, read_fitted, interpolated_currents, divertor_groups and group_mean_currents re-implement the capability owned by scripts/west_measurement_validation/fitted_currents.py (read_fitted:100, interpolated_currents:122, check_entry_map:137, divertor_groups:172, fitted_currents:201); the new module imports coil_gap, coil_sign and measure but never fitted_currents, so one mapping rule now exists twice and can drift."
+    },
+    {
+      "file": "scripts/west_measurement_validation/wall_discriminator.py",
+      "line": "283",
+      "severity": "non-blocking",
+      "text": "non-blocking: plasma_field duplicates scripts/west_measurement_validation/coil_sign.py:109 exactly, while coil_sign is already imported at line 57; drop the duplicate and call the owner."
+    },
+    {
+      "file": "scripts/west_measurement_validation/wall_discriminator.py",
+      "line": "522",
+      "severity": "non-blocking",
+      "text": "non-blocking: verdict() hard-codes the fitted-current reference (5.0582 mT, 0.8968) instead of reading fitted_currents.landed_reference(), so the figure's reference star and the fragment's \"reproduces exactly\" claim can silently drift from the landed record they cite."
+    },
+    {
+      "file": "scripts/west_measurement_validation/wall_discriminator.py",
+      "line": "34",
+      "severity": "non-blocking",
+      "text": "non-blocking: the brief required the measurement as a separate all_debug job, but it ran in the host allocation (measure log header: host 98dci4-clu-3044 job=1355657) and wrote --output into the run directory because ~/.cache was fenced read-only; the deviation is disclosed and at 7 s and one process did nothing to the fleet node."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "no production call site reaches the change; the module is a script entry point and the plot script consumes only the receipt.",
+    "diff": "read from 4f168f15a to 4aac0f070 commit by commit: 1b48f4d55 adds the module and test, 4aac0f070 adds the plot script, receipt, figure and fragment; no path outside the declared scope changed.",
+    "done_when": "the done_when names the wall current, gain with uncertainty, raw and calibrated RMS, both correlations, the gain-one RMS, the control wall current and a planted-current test at A and B with B plasma-subtracted; the receipt carries every one and the fragment states the verdict table.",
+    "goal": "the source node's goal is to measure whether one free wall-contour current beside the measured WEST 57410 coil currents brings the probe gain to about 1; wall_discriminator.py:245 wall_arm fits exactly that joint model and the committed receipt carries its result at slices A and B.",
+    "manifest": "it records the gate command and log (32 passed in 7.04s, EXIT=0), the measurement log EXIT=0, a red negative control and the declared deviations.",
+    "write_paths": "the six delivered paths are all inside the three declared paths; none lies outside them."
+  },
+  "justifications": {
+    "durability": "scripts/west_measurement_validation/test_wall_discriminator.py:45 fails if the wall column is dropped from the joint fit, and the recorded negative control reddens with a fitted 8.29e-14 A against a planted -95000 A when the plant is removed.",
+    "evidence": "the gate log names revision 4aac0f070 and ends \"32 passed in 7.04s\" with EXIT=0 and the measurement log ends EXIT=0, but the measurement ran in the host job rather than the brief's separate debug job and the receipt's provenance fields are relative.",
+    "fit": "scripts/west_measurement_validation/wall_discriminator.py follows the sibling coil_gap/coil_sign idiom and its names carry no plan or ticket label.",
+    "goal_fidelity": "scripts/west_measurement_validation/wall_discriminator.py:245-280 is the arm the goal asks for, and the committed receipt records slices A and B including the plasma-subtracted variant.",
+    "reuse": "wall_discriminator.py:109-221 re-implements fitted_currents.py's five fitted-entry helpers rather than importing them, and :283-290 duplicates coil_sign.py:109 plasma_field.",
+    "scope_discipline": "all six changed paths at 4aac0f070 lie inside the three declared write paths and the two commits add no unrelated change."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the source node's goal (node.json) is to measure whether one free wall-contour current beside the measured WEST 57410 coil currents brings the probe gain to about 1; scripts/west_measurement_validation/wall_discriminator.py:245 wall_arm fits exactly that joint model and the committed receipt carries its result at slices A and B.\nVERDICT done_when: the done_when names, at A and B with B plasma-subtracted, the fitted wall current, gain with uncertainty, raw and calibrated RMS and both correlations, the gain-held-at-one RMS, the control wall current at A, a verdict table and a planted-current test; the receipt scripts/west_measurement_validation/west_wall_discriminator_receipt.json carries every one of these and the fragment docs/evidence/fragments/iron-core-magnetisation/icm-west-wall-discriminator.html:100-179 states the verdict table.\nVERDICT write_paths: the six delivered paths are all inside the three declared paths (scripts/west_measurement_validation, the fragment, the figure topic directory); none lies outside them.\nVERDICT manifest: read; it records the gate command and log, 32 passed in 7.04s EXIT=0, the measurement log EXIT=0, a red negative control (planted wall current omitted, fitted 8.29e-14 A against a planted -95000 A, EXIT=1), the receipt and figure, and the declared deviations.\nVERDICT diff: read commit by commit from 4f168f15a to 4aac0f070: 1b48f4d55 adds wall_discriminator.py and test_wall_discriminator.py, 4aac0f070 adds the plot script, the receipt, the figure and the fragment; no file outside the declared scope changed.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: scripts/west_measurement_validation/wall_discriminator.py:245-280 is the arm the goal asks for, and the receipt at scripts/west_measurement_validation/west_wall_discriminator_receipt.json records slices A and B including the plasma-subtracted variant.\nSCORE evidence: 16\nJUSTIFICATION evidence: the gate log /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T002217488791-icm-west-wall-discriminator/gate-wall-discriminator.log names revision 4aac0f070 and ends \"32 passed in 7.04s\" with EXIT=0, and the measurement log ends EXIT=0, but the measurement was run in the host job rather than the brief's separate all_debug job and the receipt's provenance fields are relative (\"cwd\": \".\").\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: all six changed paths at 4aac0f070 lie inside the three declared write paths and the two commits add no unrelated change.\nSCORE durability: 18\nJUSTIFICATION durability: scripts/west_measurement_validation/test_wall_discriminator.py:45 fails if the wall column is dropped from the joint fit, and the recorded negative control shows it reddens (fitted 8.29e-14 A against the planted -95000 A) when the plant is removed.\nSCORE fit: 17\nJUSTIFICATION fit: scripts/west_measurement_validation/wall_discriminator.py follows the sibling coil_gap/coil_sign idiom and its names carry no plan or ticket label.\nSCORE reuse: 4\nJUSTIFICATION reuse: wall_discriminator.py:109-221 re-implements scripts/west_measurement_validation/fitted_currents.py's read_fitted, interpolated_currents, check_entry_map, divertor_groups and fitted_currents rather than importing that owner, and :283-290 duplicates coil_sign.py:109 plasma_field.\nFINDING scripts/west_measurement_validation/wall_discriminator.py:145 non-blocking: match_entries, read_fitted, interpolated_currents, divertor_groups and group_mean_currents re-implement the capability owned by scripts/west_measurement_validation/fitted_currents.py (read_fitted:100, interpolated_currents:122, check_entry_map:137, divertor_groups:172, fitted_currents:201); the new module imports coil_gap, coil_sign and measure but never fitted_currents, so one mapping rule now exists twice and can drift.\nFINDING scripts/west_measurement_validation/wall_discriminator.py:283 non-blocking: plasma_field duplicates scripts/west_measurement_validation/coil_sign.py:109 exactly, while coil_sign is already imported at line 57; the duplicate should be dropped and the owner called.\nFINDING scripts/west_measurement_validation/wall_discriminator.py:522 non-blocking: verdict() hard-codes the fitted-current reference (5.0582 mT, 0.8968) instead of reading fitted_currents.landed_reference(), so the figure's reference star and the fragment's \"reproduces exactly\" claim can silently drift from the landed record they cite.\nFINDING scripts/west_measurement_validation/wall_discriminator.py:34 non-blocking: the brief required the measurement as a separate all_debug job, but the module was run in the host allocation (measure log header: \"host: 98dci4-clu-3044 job=1355657\") and wrote --output into the run directory because ~/.cache was fenced read-only; the deviation is disclosed, and at 7 s and one process it did not burden the fleet node.\n",
+  "review_run_id": "r-20261206T011459331228-review-of-icm-west-wall-discriminator-4aac0f07025c",
+  "reviewed_base_sha": "4f168f15a13ce8209ec40ce2ca730d6b9926b072",
+  "reviewed_head_sha": "4aac0f07025c803402baa7790eb2921c496736fe",
+  "reviewed_run_id": "r-20261206T002217488791-icm-west-wall-discriminator",
+  "reviewed_worker_commits": [
+    "1b48f4d5525d3f8d3c7a75310e617db0684a51f9",
+    "4aac0f07025c803402baa7790eb2921c496736fe"
+  ],
+  "scores": {
+    "durability": 18,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 4,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T01:39:01.669493+00:00",
+  "total": 92
+}

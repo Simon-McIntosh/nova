@@ -6,50 +6,31 @@ the coefficients and ``1e-12`` relative on the probe fields. Both measures are
 relative to the reference route, and the coefficients carry a Frobenius figure
 and a worst single-entry figure, so a single bad entry cannot hide inside a
 small norm.
+
+The two measures are the owner's, in :mod:`scripts.west_iron_linear.measure`,
+asked for their values without a bound so the verdict can report a failing
+route rather than refusing it at the first one.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
+from scripts.west_iron_linear.measure import (
+    coefficient_agreement as _coefficient_distance,
+    probe_agreement as _probe_distance,
+)
+
 COEFFICIENT_BAR = 1e-11
 PROBE_BAR = 1e-12
 
 
-def coefficient_agreement(reference, candidate):
-    """Relative Frobenius and worst-entry distance between two coefficient sets."""
-    expected = np.asarray(reference, dtype=np.float64)
-    actual = np.asarray(candidate, dtype=np.float64)
-    if expected.shape != actual.shape:
-        raise ValueError("the two routes returned different coefficient shapes")
-    difference = actual - expected
-    scale = max(float(np.abs(expected).max()), 1e-300)
-    return dict(
-        frobenius_relative=float(
-            np.linalg.norm(difference) / max(np.linalg.norm(expected), 1e-300)
-        ),
-        maximum_entry_relative=float(np.abs(difference).max() / scale),
-    )
-
-
-def probe_agreement(reference, candidate):
-    """Per-probe relative field difference between two routes."""
-    expected = np.asarray(reference, dtype=np.float64)
-    actual = np.asarray(candidate, dtype=np.float64)
-    if expected.shape != actual.shape:
-        raise ValueError("the two routes returned different probe-field shapes")
-    norm = np.linalg.norm(expected, axis=1)
-    if np.any(norm == 0):
-        raise ValueError("a reference probe field is zero, so no relative bar exists")
-    return (np.linalg.norm(actual - expected, axis=1) / norm).tolist()
-
-
 def verdict(reference, candidate):
     """The agreement record and its pass flags at the ruling's bars."""
-    coefficient = coefficient_agreement(
-        reference["coefficients"], candidate["coefficients"]
+    coefficient = _coefficient_distance(
+        reference["coefficients"], candidate["coefficients"], bar=None
     )
-    probes = probe_agreement(reference["fields"], candidate["fields"])
+    probes = _probe_distance(reference["fields"], candidate["fields"], bar=None)
     worst = max(
         coefficient["frobenius_relative"], coefficient["maximum_entry_relative"]
     )

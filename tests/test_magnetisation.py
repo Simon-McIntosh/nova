@@ -2480,3 +2480,138 @@ def test_route_agreement_refuses_a_route_perturbed_by_one_e_minus_ten():
     assert record["coefficient_worst"] == pytest.approx(1e-10, rel=1e-6)
     assert not record["coefficient_pass"]
     assert not record["probe_pass"]
+
+
+def _flat_capacity_entry(live_bytes, retained_bytes=0):
+    """One measured program set with an optional resident interaction term."""
+    return dict(
+        compiled_live_bytes=live_bytes,
+        programs={
+            "row_construction": dict(live_bytes=live_bytes),
+            "factor": dict(retained_interaction_bytes=retained_bytes),
+        },
+    )
+
+
+def test_factor_capacity_refuses_a_factorisation_it_does_not_own():
+    """The Cholesky route's programs belong to the row-construction owner.
+
+    A bare factor measured under the same name reports a different basis, so
+    asking this function for it must fail rather than return a smaller number.
+    """
+    from scripts.west_iron_linear.measure import factor_capacity
+
+    with pytest.raises(ValueError, match="does not own"):
+        factor_capacity(None, None, None, factorisation="cholesky")
+
+
+def test_capacity_projection_is_quadratic_and_keeps_the_interaction():
+    """Every route's projected peak is its measured live bytes times the ratio."""
+    from scripts.west_iron_linear.route_fit import EIGHT_FORTY_UNKNOWNS, capacity_record
+
+    unknowns = 35184
+    ratio = (EIGHT_FORTY_UNKNOWNS / unknowns) ** 2
+    agreement = dict(coefficient_pass=True, probe_pass=True)
+    interaction = 8 * unknowns**2
+    for route, retained in (
+        ("combined", 0),
+        ("split", interaction),
+        ("cholesky", interaction),
+    ):
+        entry = _flat_capacity_entry(10_000_000_000, retained)
+        record = capacity_record(entry, unknowns, agreement, route)
+        assert record["projected"]["ratio"] == pytest.approx(ratio)
+        assert record["projected"]["live_bytes"] == pytest.approx(
+            entry["compiled_live_bytes"] * ratio
+        )
+        assert record["projected"]["fits"] is (
+            record["projected"]["live_bytes"] < record["projected"]["card_bytes"]
+        )
+        assert record["projected"]["shortfall_bytes"] == pytest.approx(
+            record["projected"]["live_bytes"] - record["projected"]["card_bytes"]
+        )
+        assert record["projected"]["satisfies_coefficient_bar"] is True
+        assert record["projected"]["satisfies_probe_bar"] is True
+        assert record["interaction_bytes"] == interaction
+        assert record["interaction_resident"] is bool(retained)
+        assert record["retained_interaction_bytes"] == retained
+
+
+def test_spectrum_recovers_a_planted_eigenvalue_and_its_residual():
+    """The Lanczos estimate agrees with a dense decomposition and reports a residual.
+
+    The route decision rests on this number, so the estimate is checked against
+    the dense answer on a matrix whose smallest eigenvalue is known, and the
+    residual it reports is verified directly, not taken on trust.
+    """
+    from scripts.west_iron_linear.route_fit import matrix_scale, spectrum
+
+    rng = np.random.default_rng(20261205)
+    basis = np.linalg.qr(rng.normal(size=(40, 40)))[0]
+    eigenvalues = np.linspace(0.003, 2.0, 40)
+    matrix = (basis * eigenvalues) @ basis.T
+    matrix = (matrix + matrix.T) / 2
+    record = spectrum(jnp.asarray(matrix), steps=60, cross_check=True)
+    dense = float(np.linalg.eigvalsh(matrix)[0])
+    assert record["smallest_eigenvalue"] == pytest.approx(dense, rel=1e-6)
+    assert record["residual"] < 1e-9 * max(record["scale"], 1.0)
+    _, vectors = np.linalg.eigh(matrix)
+    residual = float(np.linalg.norm(matrix @ vectors[:, 0] - dense * vectors[:, 0]))
+    assert residual <= 1e-12 * max(record["scale"], 1.0)
+    assert record["cross_check"]["eigenvalue"] == pytest.approx(dense, rel=1e-9)
+    assert record["cross_check"]["difference"] < 1e-8
+    assert matrix_scale(jnp.asarray(matrix)) == pytest.approx(2.0, rel=0.05)
+
+
+def test_symmetric_newton_matrix_is_symmetric_and_definite_at_zero():
+    """The guard's matrix is symmetric and its smallest eigenvalue is positive.
+
+    The assembly feeds the guard and the spectrum report, so its symmetry and
+    the definiteness the guard asserts are checked on a one-cell problem whose
+    operands are built the way the production solve builds them.
+    """
+    from scripts.west_iron_linear.route_fit import spectrum, symmetric_newton_matrix
+
+    cells = iron._mesh(shapely.box(1.0, 0.0, 2.0, 1.0), 1.0)
+    interaction = iron._galerkin_interaction(cells, basis="linear")
+    geometry = iron.linear_magnetisation_geometry(cells.polygons)
+
+    def external(points):
+        return np.column_stack((0.02 + 0.01 * points[:, 0], 0.03 + 0.04 * points[:, 1]))
+
+    owners = geometry["owners"]
+    values = np.asarray(external(geometry["points"]), dtype=np.float64)
+    project = np.einsum(
+        "qij,qj,q->qi",
+        np.linalg.inv(geometry["gram"])[owners],
+        geometry["basis"],
+        geometry["weights"],
+    )
+    projected = np.zeros((2, len(cells.polygons), 3))
+    for component in range(2):
+        np.add.at(projected[component], owners, project * values[:, component, None])
+    knots, coefficients, ends = iron._fit_law([0.0, 0.2, 1.0], [2.0, 4.0, 2.0])
+    operands = (
+        iron._stage_linear_interaction(interaction),
+        jnp.asarray(projected.reshape(-1)),
+        *(
+            jnp.asarray(value, dtype=jnp.float64)
+            for value in (knots, coefficients, ends)
+        ),
+        jnp.asarray(geometry["basis"]),
+        jnp.asarray(project),
+        jnp.asarray(owners),
+    )
+    metric = np.zeros((len(cells.polygons), 6, 6))
+    metric[:, :3, :3] = geometry["gram"]
+    metric[:, 3:, 3:] = geometry["gram"]
+    state = jnp.zeros(6 * len(cells.polygons))
+    matrix, _ = symmetric_newton_matrix(state, operands, jnp.asarray(metric))
+    jax.block_until_ready(matrix)
+    scale = float(jnp.linalg.norm(matrix))
+    assert float(jnp.linalg.norm(matrix - matrix.mT)) <= 1e-12 * scale
+    record = spectrum(matrix, steps=20, cross_check=True)
+    assert record["smallest_eigenvalue"] > 0
+    assert record["smallest_eigenvalue"] == pytest.approx(
+        record["cross_check"]["eigenvalue"], rel=1e-6
+    )

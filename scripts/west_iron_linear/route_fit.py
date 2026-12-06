@@ -35,6 +35,7 @@ from scripts.west_iron_linear.agreement import (  # noqa: E402
 )
 from scripts.west_iron_linear.measure import (  # noqa: E402
     _linear_problem,
+    cholesky_capacity,
     factor_capacity,
     mesh_size,
     solve,
@@ -293,6 +294,52 @@ def matrix_scale(matrix, iterations=20, seed=20261206):
     return norm
 
 
+def capacity_record(entry, unknowns, agreement, route):
+    """Project one measured program set to the graded 8/40 shape.
+
+    Every term a route retains while it factors is quadratic in the unknown
+    count -- the interaction matrix, the Newton matrix and the factor -- so the
+    projected peak is the measured live bytes scaled by the squared unknown
+    ratio. The record states the basis it was measured on, because a route
+    contributes different programs: the LU routes build the Newton matrix and
+    keep the interaction resident while the Cholesky route builds its rows
+    through the donated program and keeps the interaction resident too.
+    """
+    live = entry["compiled_live_bytes"]
+    ratio = (EIGHT_FORTY_UNKNOWNS / unknowns) ** 2
+    retained = sum(
+        program.get("retained_interaction_bytes", 0)
+        for program in (entry.get("programs") or {}).values()
+    )
+    return dict(
+        measured_unknowns=unknowns,
+        compiled_live_bytes=live,
+        compiled_live_gb=live / 1e9,
+        programs=entry.get("programs"),
+        interaction_bytes=8 * unknowns**2,
+        retained_interaction_bytes=retained,
+        interaction_resident=bool(retained),
+        basis=(
+            "row construction and donated factor, interaction resident"
+            if route == "cholesky"
+            else "Newton-matrix construction and donated factor, interaction resident"
+        ),
+        projected=dict(
+            unknowns=EIGHT_FORTY_UNKNOWNS,
+            ratio=ratio,
+            live_bytes=live * ratio,
+            live_gb=live * ratio / 1e9,
+            card_bytes=CARD_BYTES,
+            card_gb=CARD_BYTES / 1e9,
+            fits=bool(live * ratio < CARD_BYTES),
+            shortfall_bytes=float(live * ratio - CARD_BYTES),
+            shortfall_gb=float(live * ratio - CARD_BYTES) / 1e9,
+            satisfies_coefficient_bar=bool(agreement.get("coefficient_pass", False)),
+            satisfies_probe_bar=bool(agreement.get("probe_pass", False)),
+        ),
+    )
+
+
 def spectrum(matrix, steps=400, cross_check=True):
     """Smallest eigenvalue of the symmetric Newton matrix and its residual."""
     scale = matrix_scale(matrix)
@@ -502,37 +549,22 @@ def main():
     save()
 
     cells = iron._mesh(inputs["region"], size)
-    ratio = (EIGHT_FORTY_UNKNOWNS / unknowns) ** 2
     capacity = {}
     for route in ("combined", "split", "cholesky"):
         try:
-            entry = factor_capacity(cells, geometry, inputs, factorisation=route)
+            if route == "cholesky":
+                # The in-place Cholesky route keeps the interaction resident
+                # and builds its rows through the donated program, so its
+                # factor is measured beside that row construction, not as a
+                # bare factor on an n-by-n buffer.
+                entry = cholesky_capacity(cells)
+            else:
+                entry = factor_capacity(cells, geometry, inputs, factorisation=route)
         except Exception as error:
             capacity[route] = dict(unavailable=str(error)[:400])
             continue
-        live = entry["compiled_live_bytes"]
-        capacity[route] = dict(
-            measured_unknowns=unknowns,
-            compiled_live_bytes=live,
-            compiled_live_gb=live / 1e9,
-            programs=entry.get("programs"),
-            projected=dict(
-                unknowns=EIGHT_FORTY_UNKNOWNS,
-                ratio=ratio,
-                live_bytes=live * ratio,
-                live_gb=live * ratio / 1e9,
-                card_bytes=CARD_BYTES,
-                card_gb=CARD_BYTES / 1e9,
-                fits=bool(live * ratio < CARD_BYTES),
-                shortfall_bytes=float(live * ratio - CARD_BYTES),
-                shortfall_gb=float(live * ratio - CARD_BYTES) / 1e9,
-                satisfies_coefficient_bar=bool(
-                    agreements.get(route, {}).get("coefficient_pass", False)
-                ),
-                satisfies_probe_bar=bool(
-                    agreements.get(route, {}).get("probe_pass", False)
-                ),
-            ),
+        capacity[route] = capacity_record(
+            entry, unknowns, agreements.get(route, {}), route
         )
     row["capacity"] = capacity
     save()

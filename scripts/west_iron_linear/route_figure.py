@@ -17,7 +17,10 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 import numpy as np  # noqa: E402
+
+from scripts.iron_linear_magnetisation.figure import save_figure  # noqa: E402
 
 INK = "#1a1a1a"
 POPULATION = "#929292"
@@ -27,24 +30,18 @@ CANVAS = (14.0, 7.2)
 
 
 def style():
-    plt.rcParams.update(
-        {
-            "figure.figsize": CANVAS,
-            "figure.dpi": 200,
-            "axes.spines.top": False,
-            "axes.spines.right": False,
-            "axes.linewidth": 1.2,
-            "axes.grid": False,
-            "axes.labelsize": 16,
-            "xtick.labelsize": 14,
-            "ytick.labelsize": 14,
-            "svg.fonttype": "none",
-            "text.color": INK,
-            "axes.labelcolor": INK,
-            "xtick.color": INK,
-            "ytick.color": INK,
-        }
+    """Apply the shared sheet; the canvas and its text check are the owner's."""
+    plt.style.use(
+        Path(__file__).parents[1]
+        / "magnetisation_high_permeability"
+        / "data-ink.mplstyle"
     )
+    plt.rcParams.update({"svg.fonttype": "none"})
+
+
+def mark_colour(value, ceiling):
+    """The colour a value's mark carries: the limit colour past the ceiling."""
+    return LIMIT if float(value) > float(ceiling) else SUBJECT
 
 
 def mark(axis, x, value, marker, ceiling):
@@ -53,8 +50,46 @@ def mark(axis, x, value, marker, ceiling):
         max(float(value), 1e-16),
         marker=marker,
         markersize=10,
-        color=LIMIT if float(value) > float(ceiling) else SUBJECT,
+        color=mark_colour(value, ceiling),
         zorder=3,
+    )
+
+
+def marker_handles(axis, groups, limit_label):
+    """Frameless legend entries naming each marker's category and the colour."""
+    handles = [
+        Line2D(
+            [],
+            [],
+            linestyle="",
+            marker=marker,
+            markersize=10,
+            color=SUBJECT,
+            label=label,
+        )
+        for label, marker in groups
+    ]
+    handles.append(
+        Line2D(
+            [],
+            [],
+            linestyle="",
+            marker="o",
+            markersize=10,
+            color=LIMIT,
+            label=limit_label,
+        )
+    )
+    axis.legend(
+        handles=handles,
+        loc="lower right",
+        bbox_to_anchor=(1.0, 1.015),
+        ncol=len(handles),
+        frameon=False,
+        fontsize=13,
+        handletextpad=0.4,
+        columnspacing=1.0,
+        borderaxespad=0.0,
     )
 
 
@@ -92,7 +127,7 @@ def agreement_panel(axis, receipt):
                 xytext=(10, 6),
                 textcoords="offset points",
                 fontsize=14,
-                color=SUBJECT,
+                color=mark_colour(coefficient, bars["coefficient"]),
                 va="bottom",
             )
             axis.annotate(
@@ -101,7 +136,7 @@ def agreement_panel(axis, receipt):
                 xytext=(10, -6),
                 textcoords="offset points",
                 fontsize=14,
-                color=SUBJECT,
+                color=mark_colour(probe, bars["probe"]),
                 va="top",
             )
     axis.set_yscale("log")
@@ -110,6 +145,11 @@ def agreement_panel(axis, receipt):
     axis.set_xlim(-0.6, len(routes) + 0.35)
     axis.set_ylim(8e-15, 2e-10)
     axis.set_ylabel("relative difference to the combined LU route")
+    marker_handles(
+        axis,
+        [("coefficient", "o"), ("probe field", "s")],
+        "past the ruling bar",
+    )
     for key, name in (
         ("coefficient", "coefficient bar "),
         ("probe", "probe bar "),
@@ -147,7 +187,7 @@ def memory_panel(axis, receipt):
                 xytext=(10, -16),
                 textcoords="offset points",
                 fontsize=14,
-                color=SUBJECT,
+                color=mark_colour(measured, card_gb),
                 va="top",
             )
             axis.annotate(
@@ -156,14 +196,14 @@ def memory_panel(axis, receipt):
                 xytext=(10, 6),
                 textcoords="offset points",
                 fontsize=14,
-                color=SUBJECT,
+                color=mark_colour(projected, card_gb),
                 va="bottom",
             )
     axis.set_yscale("log")
     axis.set_xticks(range(len(routes)))
     axis.set_xticklabels(routes)
     axis.set_xlim(-0.6, len(routes) + 0.35)
-    axis.set_ylim(2.4e1, 3.4e2)
+    axis.set_ylim(2.4e1, 2.4e2)
     axis.set_ylabel("compiled live factor storage [GB]")
     axis.axhline(card_gb, color=POPULATION, linestyle=":", linewidth=1.2)
     axis.text(
@@ -181,6 +221,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--png", type=Path, required=True)
     args = parser.parse_args()
     receipt = json.loads(args.receipt.read_text())
     style()
@@ -189,7 +230,9 @@ def main():
     memory_panel(right, receipt)
     figure.subplots_adjust(left=0.07, right=0.985, top=0.96, bottom=0.11, wspace=0.25)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(args.output, format="svg")
+    args.png.parent.mkdir(parents=True, exist_ok=True)
+    names = save_figure(figure, args.output, args.png)
+    print(f"checked {len(names)} text artists; {args.output}")
     plt.close(figure)
 
 

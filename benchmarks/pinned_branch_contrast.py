@@ -47,7 +47,7 @@ from benchmarks.label_seed_residual_field import (
 )
 from nova.equilibrium.connectivity_boundary import traced_smooth_boundary_read
 from nova.equilibrium.topology import NoQualifiedAxisError, TopologyClass
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 

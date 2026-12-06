@@ -42,14 +42,14 @@ from nova.equilibrium.boundary_comparison import (
 from nova.equilibrium.observation import ConstraintViolationError
 from nova.equilibrium.separatrix_branches import assemble_separatrix_branches
 from nova.equilibrium.topology import NoQualifiedAxisError
-from nova.imas.mast_efit_referee import read_efit_referee
-from nova.imas.mast_geometry import DD_VERSION
-from nova.imas.mast_solve_inputs import (
+from nova.imas.efit_referee import read_efit_referee
+from nova_ingest.mast_description import DD_VERSION
+from nova.imas.solve_inputs import (
     RECONSTRUCTION_GROUP,
     SOURCE_CONVENTION,
     TARGET_CONVENTION,
 )
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova.imas.vacuum_cohort import SHOT_STORE
 from nova.jax.config import (
     configure_dtypes,
     configure_persistent_compilation_cache,
@@ -1469,7 +1469,7 @@ def run() -> dict[str, Any]:
             "/nova/figures/primary-xpoint-evidence/efit-topology-corroboration.png"
         ),
         "data_authority": {
-            "efit_reader": "nova.imas.mast_efit_referee.read_efit_referee",
+            "efit_reader": "nova.imas.efit_referee.read_efit_referee",
             "efit_group": RECONSTRUCTION_GROUP,
             "catalogue_store": str(SHOT_STORE),
             "imas_machine_description_dd_version_written_and_opened": DD_VERSION,
@@ -1483,7 +1483,7 @@ def run() -> dict[str, Any]:
             "target_cocos": TARGET_CONVENTION,
             "cocos_resolution": (
                 "source COCOS 3 is the measured MAST convention declared by "
-                "mast_solve_inputs; the solve seam converts typed quantities to DD "
+                "solve_inputs; the solve seam converts typed quantities to DD "
                 "COCOS 17. R and Z are ONE_LIKE geometric coordinates, so their "
                 "conversion factor is exactly one and the EFIT geometry is overlaid "
                 "without a sign or scale edit"

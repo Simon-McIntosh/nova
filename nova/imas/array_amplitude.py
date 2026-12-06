@@ -51,7 +51,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
 
-from nova.imas.mast_acquisition_scale import STEP_RATIO
+from nova.imas.acquisition_scale import STEP_RATIO
 
 MINIMUM_CHANNELS = 20
 """Channels a shot must record before its median is a reference rather than a sample.

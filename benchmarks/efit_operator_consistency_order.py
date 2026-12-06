@@ -37,8 +37,8 @@ from benchmarks.efit_flux_decomposition import (
     _read_stored_slice,
 )
 from nova.equilibrium.conservation import FluxLattice
-from nova.imas.mast_chain_factory import build_mast_parity_chain
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova_ingest.mast_chain_factory import build_mast_parity_chain
+from nova.imas.solve_inputs import SHOT_STORE
 
 CONTROL_GRID = (33, 49)
 CONTROL_ERROR_FRACTION = 5.152548851379959e-3
@@ -416,7 +416,7 @@ def _measure_mast_order_ladder() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         DECOMPOSITION_BANK,
         select_slices_by_shot,
     )
-    from nova.imas.mast_solve_inputs import SHOT_STORE
+    from nova.imas.solve_inputs import SHOT_STORE
 
     banked = json.loads(tared.OUTPUT_RECEIPT.read_text())
     carried_ladder = json.loads(tared.MESH_SENSITIVITY_RECEIPT.read_text())

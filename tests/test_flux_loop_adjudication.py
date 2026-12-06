@@ -22,7 +22,7 @@ import math
 import numpy as np
 import pytest
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
 from nova.imas.flux_loop_adjudication import (
     DECISION_MARGIN,
     MINIMUM_HELD_OUT_SHOTS,
@@ -45,10 +45,10 @@ from nova.imas.flux_loop_adjudication import (
     mirror_pairs,
     reconstruction_loop_rows,
 )
-from nova.imas.mast_solve_inputs import (
+from nova.imas.solve_inputs import (
     reconstruction_loop_rows as archive_loop_rows,
 )
-from nova.imas.mast_vacuum_response import ResponseError, current_space_resolution
+from nova.imas.vacuum_response import ResponseError, current_space_resolution
 
 REPRESENTATIVE_SHOT = 11766
 """Registry selection the loop tables are read from."""

@@ -26,14 +26,14 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_error_field_screen import (
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+from nova.imas.error_field_screen import (
     ChannelCoupling,
     ErrorFieldScreen,
     read_error_field_drive,
 )
-from nova.imas.mast_fitted_parameters import MIS_SCALED_SHOTS, RADIAL_PROBE_FAMILY
-from nova.imas.mast_passive_decay_modes import (
+from nova_ingest.mast_fitted_parameters import MIS_SCALED_SHOTS, RADIAL_PROBE_FAMILY
+from nova.imas.passive_decay_modes import (
     FASTEST_RESOLVABLE_TIME,
     MAXIMUM_DRIVE_SHARE,
     RESOLVED_MODE_COUNT,
@@ -53,7 +53,7 @@ from nova.imas.mast_passive_decay_modes import (
     resistivity_class,
     visible_modes,
 )
-from nova.imas.mast_passive_inductance import (
+from nova.imas.passive_inductance import (
     Linkage,
     linkage_convergence,
     linkage_matrix,
@@ -62,13 +62,13 @@ from nova.imas.mast_passive_inductance import (
     passive_turns,
     probe_coupling,
 )
-from nova.imas.mast_seed_parameters import STAINLESS_STEEL, passive_material
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.seed_parameters import STAINLESS_STEEL, passive_material
+from nova.imas.vacuum_cohort import (
     SHOT_STORE,
     probe_channels,
     read_shot_waveforms,
 )
-from nova.imas.mast_vacuum_response import ResponseModel
+from nova.imas.vacuum_response import ResponseModel
 
 REPRESENTATIVE_SHOT = 11766
 """Registry selection whose configuration the calibration is authored against."""

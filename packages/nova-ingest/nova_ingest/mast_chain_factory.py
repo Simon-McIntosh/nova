@@ -18,8 +18,8 @@ from nova.equilibrium.wall_mask import (
     wall_units_from_ids,
 )
 from nova.imas.parity_chain import TopologyLabels
-from nova.imas.mast_solve_input_ids import open_description
-from nova.imas.mast_solve_inputs import (
+from nova_ingest.mast_solve_input_ids import open_description
+from nova.imas.solve_inputs import (
     SHOT_STORE,
     CorrectedSolveInputs,
     loop_target_indices,
@@ -28,7 +28,7 @@ from nova.imas.mast_solve_inputs import (
     reconstruction_loop_rows,
     reconstruction_loop_positions,
 )
-from nova.imas.mast_vacuum_cohort import CohortError, parse_probe_channel
+from nova.imas.vacuum_cohort import CohortError, parse_probe_channel
 from nova.transport.current_diffusion import (
     CurrentDiffusion,
     EtaProfile,

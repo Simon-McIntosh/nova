@@ -125,7 +125,7 @@ DIRECT_BUILDER_MODULES = frozenset(
     {
         "nova.biot.greens",
         "nova.biot.polygon",
-        "nova.imas.mast_vacuum_response",
+        "nova.imas.vacuum_response",
     }
 )
 
@@ -411,7 +411,7 @@ def _cold_response(
         select_slices_by_shot,
     )
     from nova.equilibrium.forward_operator import KernelEvaluations
-    from nova.imas.mast_solve_inputs import SHOT_STORE
+    from nova.imas.solve_inputs import SHOT_STORE
     from nova.jax.config import configure_dtypes
 
     configure_dtypes()

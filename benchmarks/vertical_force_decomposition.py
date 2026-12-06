@@ -33,7 +33,10 @@ from benchmarks.efit_forward_parity_slice import _circuit_drives
 from benchmarks.efit_native_grid_decomposition import _uniform_axis
 from benchmarks.efit_topology_boundary_score import _live_flux_map, _stored_lcfs
 from nova.biot.polygon import polygon_greens
-from nova.catalog.mast_geometry import MachineGeometryRegistry, shaped_section_vertices
+from nova_ingest.mast_catalog_geometry import (
+    MachineGeometryRegistry,
+    shaped_section_vertices,
+)
 from nova.equilibrium.constraint import (
     CircuitCurrentUnknown,
     ConstraintBinding,
@@ -46,9 +49,9 @@ from nova.equilibrium.observation import MomentIntegralSupport
 from nova.equilibrium.solve_request import ExplicitSolveSeed, ForwardSolveRequest
 from nova.equilibrium.wall_mask import inside_polygon
 from nova.imas.channel_drive import case_plate_channels
-from nova.imas.mast_solve_inputs import SHOT_STORE
-from nova.imas.mast_vacuum_cohort import CASE_CURRENT_CHANNELS
-from nova.imas.mast_passive_response import passive_sections
+from nova.imas.solve_inputs import SHOT_STORE
+from nova.imas.vacuum_cohort import CASE_CURRENT_CHANNELS
+from nova.imas.passive_response import passive_sections
 from nova.jax.config import (
     configure_dtypes,
     configure_persistent_compilation_cache,

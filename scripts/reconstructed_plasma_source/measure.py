@@ -14,11 +14,11 @@ import zarr
 from scipy.interpolate import RectBivariateSpline
 
 from nova.biot.greens import hybrid_greens
-from nova.imas.mast_vacuum_cohort import SHOT_STORE, read_shot_waveforms
+from nova.imas.vacuum_cohort import SHOT_STORE, read_shot_waveforms
 from nova.imas.plasma_source import CoilCurrentSeries, PlasmaSource
 from nova.imas.prescribed_plasma import plasma_flux_at_points
 from nova.media.poloidal import draw_boundary, draw_flux_contours, draw_nulls, draw_wall
-from nova.media.sources.mast_efit import read_pulse
+from nova_ingest.mast_efit import read_pulse
 
 SHOT = 21978
 TIME = 0.2

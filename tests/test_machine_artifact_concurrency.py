@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from nova.imas.machine_artifact import (
+from nova_ingest.machine_artifact import (
     ArtifactShotRange,
     MachineArtifactError,
     create_machine_artifact_manifest,
@@ -203,7 +203,7 @@ def _forced_plain_rename_publisher(
     """Publish a machine artifact with the no-clobber probe forced to fail."""
 
     import nova.database.content_store as content_store
-    from nova.imas.machine_artifact import (
+    from nova_ingest.machine_artifact import (
         ArtifactShotRange,
         create_machine_artifact_manifest,
     )

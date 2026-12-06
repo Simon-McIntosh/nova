@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from benchmarks.real_slice_convergence import _norm_residual, _select, diagnose
-from nova.imas.mast_solve_inputs import CorrectedSolveInputs
+from nova.imas.solve_inputs import CorrectedSolveInputs
 
 
 def _inputs(count: int = 6) -> CorrectedSolveInputs:

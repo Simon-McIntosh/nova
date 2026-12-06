@@ -16,18 +16,18 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
 from nova.imas.machine_drive import ChannelDrive, DriveMap
 from nova.imas.machine_evidence import FieldEvidence, Uncertainty
-from nova.imas.mast_block_scale import BRACKETED, MEASURED, ScaleCorrection
-from nova.imas.mast_geometry import REPRESENTATIVE_SHOT, publish_refined_artifact
-from nova.imas.mast_solve_input_ids import (
+from nova.imas.block_scale import BRACKETED, MEASURED, ScaleCorrection
+from nova_ingest.mast_description import REPRESENTATIVE_SHOT, publish_refined_artifact
+from nova_ingest.mast_solve_input_ids import (
     build_solve_input_map,
     open_verified_description,
     preferred_signals,
     round_trip_shot,
 )
-from nova.imas.mast_solve_inputs import (
+from nova.imas.solve_inputs import (
     COIL_CURRENT_NAME,
     CURRENT_GROUP,
     FIELD_GROUP,
@@ -63,7 +63,7 @@ from nova.imas.mast_solve_inputs import (
     trace_matched_columns,
     unmapped_current_blocked,
 )
-from nova.imas.mast_vacuum_cohort import ShotWaveforms, read_shot_waveforms
+from nova.imas.vacuum_cohort import ShotWaveforms, read_shot_waveforms
 from nova_cocos import IP_LIKE, ONE_LIKE, PSI_LIKE
 from nova.utilities.importmanager import mark_import
 
@@ -355,7 +355,7 @@ def test_the_shard_contract_carries_corrected_values_and_their_dispositions(
         return waveforms
 
     monkeypatch.setattr(
-        "nova.imas.mast_solve_inputs.read_shot_waveforms", corrected_door
+        "nova.imas.solve_inputs.read_shot_waveforms", corrected_door
     )
     inputs = read_corrected_solve_inputs(42, store=tmp_path)
 

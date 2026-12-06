@@ -20,7 +20,7 @@ from typing import Any, Mapping
 import numpy as np
 
 from nova.imas.parity_chain import run_parity_chain
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova.imas.vacuum_cohort import SHOT_STORE
 from nova.imas.parity_tolerances import IMAS_COMPARISON_BANDS, ScorecardField
 from nova.imas.reference_parity import (
     ReferenceGeometry,

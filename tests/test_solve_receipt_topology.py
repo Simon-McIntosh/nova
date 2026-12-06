@@ -15,7 +15,7 @@ from benchmarks.diiid_forward_gs_match import _margin_graded_newton_krylov
 from benchmarks.label_seed_residual_field import _persisted_response_cache
 from nova.equilibrium.forward import ForwardDomainLabel
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 
 
 pytestmark = pytest.mark.slow

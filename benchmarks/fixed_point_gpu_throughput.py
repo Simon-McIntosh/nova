@@ -612,12 +612,12 @@ def _import_census() -> dict[str, Any]:
         ],
         "mast_catalog_route": [
             "nova/scripts/mast_catalog_geometry.py:main",
-            "nova.catalog.mast_geometry.scan_catalog",
+            "nova_ingest.mast_catalog_geometry.scan_catalog",
         ],
         "mast_solve_input_route": [
-            "nova.imas.mast_solve_input_ids.build_solve_input_map",
-            "nova.imas.mast_solve_inputs.solve_input_map",
-            "nova.imas.mast_solve_inputs.read_solve_inputs",
+            "nova_ingest.mast_solve_input_ids.build_solve_input_map",
+            "nova.imas.solve_inputs.solve_input_map",
+            "nova.imas.solve_inputs.read_solve_inputs",
         ],
         "hot_path_assessment": (
             "The generic accelerator module is absent from production imports. "

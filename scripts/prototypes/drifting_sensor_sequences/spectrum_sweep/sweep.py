@@ -194,7 +194,7 @@ def salvage(arm):
     stored output holds rather than a reconstruction failure.
     """
     import imas
-    from nova.imas.mast_efit_referee import q95_from_flux_map, read_equilibrium_state
+    from nova.imas.efit_referee import q95_from_flux_map, read_equilibrium_state
 
     study, _analyse = import_study()
     truth = json.loads((STUDY / "generating.json").read_text())

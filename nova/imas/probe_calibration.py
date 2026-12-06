@@ -1,6 +1,6 @@
 """Fit each probe's own gain and orientation, and apply the fixed discriminant.
 
-:mod:`nova.imas.mast_probe_discriminant` fixes what separates a probe's
+:mod:`nova.imas.probe_discriminant` fixes what separates a probe's
 calibration error from a misdescribed field, and this module measures the five
 statistics that criterion is a function of.  Nothing here may choose a threshold;
 the thresholds arrive from there and are written beside the results so a reader
@@ -54,7 +54,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
 
-from nova.imas.mast_probe_discriminant import (
+from nova.imas.probe_discriminant import (
     CO_LOCATION_TOLERANCE,
     FAMILY_LEVERAGE,
     DiscriminantStatistics,
@@ -63,12 +63,12 @@ from nova.imas.mast_probe_discriminant import (
     adjudicate,
     promotable,
 )
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.vacuum_cohort import (
     CohortError,
     ShotWaveforms,
     parse_probe_channel,
 )
-from nova.imas.mast_vacuum_response import (
+from nova.imas.vacuum_response import (
     MINIMUM_STANDOFF,
     ResponseModel,
 )

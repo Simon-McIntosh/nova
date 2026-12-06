@@ -22,7 +22,7 @@ import math
 import numpy as np
 import pytest
 
-from nova.imas.mast_error_field_screen import (
+from nova.imas.error_field_screen import (
     DRIVEN_CURRENT,
     PAIR_CURRENT_TOLERANCE,
     ERROR_FIELD_ALIASES,

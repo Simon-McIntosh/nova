@@ -43,7 +43,7 @@ from nova.imas.entry_quantities import (
     read_coil_turns,
     read_source_provenance,
 )
-from nova.imas.machine_quantities import read_solve_input_coil_columns
+from nova.imas.reconstruction_loop import read_solve_input_coil_columns
 
 ABSENT_CANDIDATE_SETTINGS = "correction-candidate-settings"
 """The acquisition ladder behind an applied correction, which no field carries."""

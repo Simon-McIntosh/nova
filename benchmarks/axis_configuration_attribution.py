@@ -56,7 +56,7 @@ from nova.equilibrium.stencil_nulls import (
     _fit_selected_centres,
     critical_point_candidates_batch,
 )
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import (
     configure_dtypes,
     configure_persistent_compilation_cache,

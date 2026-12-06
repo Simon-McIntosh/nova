@@ -18,8 +18,8 @@ from scipy.interpolate import RectBivariateSpline
 from nova.equilibrium.contour_tree import build_contour_tree
 from nova.equilibrium.contour_tree_mesh import ContourMesh, build_contour_mesh
 from nova.equilibrium.wall_mask import vessel_unit
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
-from nova.media.sources.mast_efit import read_frame, read_geometry
+from nova.imas.vacuum_cohort import SHOT_STORE
+from nova_ingest.mast_efit import read_frame, read_geometry
 from nova.media.sources.plasma_mesh import hex_mesh
 
 

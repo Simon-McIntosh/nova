@@ -89,13 +89,13 @@ import numpy as np
 import shapely
 
 from nova.biot.polygon import polygon_greens
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.vacuum_cohort import (
     ERROR_FIELD_CHANNELS,
     EXCITATION_CURRENT,
     CohortError,
     ShotWaveforms,
 )
-from nova.imas.mast_vacuum_response import (
+from nova.imas.vacuum_response import (
     MINIMUM_STANDOFF,
     ProbeTarget,
     ResponseModel,

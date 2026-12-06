@@ -80,7 +80,7 @@ def pulse_rows(group) -> list[int]:
 OPERAND_SOURCES = (
     "nova/biot/greens.py",
     "nova/biot/tiledassembly.py",
-    "nova/imas/mast_vacuum_response.py",
+    "nova/imas/vacuum_response.py",
     "benchmarks/efit_forward_parity_slice.py",
 )
 
@@ -129,7 +129,7 @@ class PulseMachine:
         )
         from nova.biot.null import Null1D, Null2D
         from nova.biot.target import FluxTarget
-        from nova.catalog.mast_geometry import MachineGeometryRegistry
+        from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
         from nova.equilibrium.conservation import FluxLattice
         from nova.geometry.hexstencil import hex_stencil
 

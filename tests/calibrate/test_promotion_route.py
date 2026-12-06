@@ -11,12 +11,12 @@ import yaml
 
 from nova.calibrate.correction_model import CorrectionKind
 from nova.calibrate.correction_set import load_correction_set
-from nova.imas.mast_block_scale import (
+from nova.imas.block_scale import (
     BlockScale,
     BlockScaleTable,
     CorrectionSetScales,
 )
-from nova.scripts.mast_acquisition_sweep import promote_acquisition_corrections
+from nova_ingest.acquisition_sweep import promote_acquisition_corrections
 
 BANKED_TABLE = Path(__file__).parent / "data" / "banked_block_scales.json"
 MAST_DOCUMENT = (
@@ -109,7 +109,7 @@ def test_promotion_round_trips_through_the_correction_engine(tmp_path):
     assert written == loaded
     assert loaded.set_version == "3.4.6"
     assert loaded.generated_at == date(2026, 8, 12)
-    assert loaded.generated_by == "nova.scripts.mast_acquisition_sweep"
+    assert loaded.generated_by == "nova_ingest.acquisition_sweep"
     assert all(row.channel != "superseded_probe" for row in loaded.corrections)
     assert any(row.channel == "retained_probe" for row in loaded.corrections)
 
@@ -123,7 +123,7 @@ def test_promotion_round_trips_through_the_correction_engine(tmp_path):
     assert promoted[0].measured_value == 1.94
     assert promoted[0].provenance.evidence_uri == "evidence/current-sweep.json"
     assert promoted[0].provenance.fitted_at == date(2026, 8, 12)
-    assert promoted[0].provenance.fitted_by == "nova.scripts.mast_acquisition_sweep"
+    assert promoted[0].provenance.fitted_by == "nova_ingest.acquisition_sweep"
     reader = CorrectionSetScales.create(loaded)
     assert reader.correction("measured_probe", 101).scale == pytest.approx(2.0)
 
@@ -193,6 +193,6 @@ def test_the_banked_table_stamps_every_promoted_record(tmp_path):
     assert all(
         row.provenance.evidence_uri == "evidence/banked-sweep.json"
         and row.provenance.fitted_at == date(2026, 8, 12)
-        and row.provenance.fitted_by == "nova.scripts.mast_acquisition_sweep"
+        and row.provenance.fitted_by == "nova_ingest.acquisition_sweep"
         for row in promoted
     )

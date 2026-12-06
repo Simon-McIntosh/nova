@@ -20,9 +20,9 @@ import math
 import numpy as np
 import pytest
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_fitted_parameters import RADIAL_PROBE_FAMILY
-from nova.imas.mast_probe_calibration import (
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+from nova_ingest.mast_fitted_parameters import RADIAL_PROBE_FAMILY
+from nova.imas.probe_calibration import (
     MINIMUM_SHOTS,
     PooledRigidFit,
     ShotGain,
@@ -39,13 +39,13 @@ from nova.imas.mast_probe_calibration import (
     standoff_table,
     verdict_counts,
 )
-from nova.imas.mast_probe_discriminant import (
+from nova.imas.probe_discriminant import (
     CO_LOCATION_TOLERANCE,
     FAMILY_LEVERAGE,
     ProbeVerdict,
 )
-from nova.imas.mast_vacuum_cohort import ShotWaveforms, probe_channels
-from nova.imas.mast_vacuum_response import MINIMUM_STANDOFF, ResponseModel
+from nova.imas.vacuum_cohort import ShotWaveforms, probe_channels
+from nova.imas.vacuum_response import MINIMUM_STANDOFF, ResponseModel
 
 REPRESENTATIVE_SHOT = 11766
 """Registry selection the calibration is exercised against."""
@@ -570,7 +570,7 @@ def test_the_record_round_trips_through_json(model, pairs):
     rows = adjudicate_probes(
         aggregate_family_gains(gains, standoff_table(model)), rigid, FLOOR
     )
-    from nova.imas.mast_probe_calibration import calibration_record
+    from nova.imas.probe_calibration import calibration_record
 
     record = calibration_record(
         rows,

@@ -405,7 +405,7 @@ def current_draw(
 
 
 def flux_map_of(radius, height, flux, gradient_psi, gradient, reference_radius):
-    from nova.imas.mast_efit_referee import FluxMap
+    from nova.imas.efit_referee import FluxMap
 
     return FluxMap(
         radius=np.asarray(radius, dtype=float),
@@ -421,7 +421,7 @@ def q95_of(flux_map, axis, flux_axis, flux_boundary, b0) -> float:
     """Read q95 from one flux map with the shared calculator."""
     from types import SimpleNamespace
 
-    from nova.imas.mast_efit_referee import q95_from_flux_map
+    from nova.imas.efit_referee import q95_from_flux_map
 
     state = SimpleNamespace(
         magnetic_axis_m=np.asarray(axis, dtype=float),
@@ -796,7 +796,7 @@ GEOM: dict = {}
 
 
 def run_overlay(args) -> None:
-    from nova.imas.mast_efit_referee import read_equilibrium_state
+    from nova.imas.efit_referee import read_equilibrium_state
 
     serial_pools()
 
@@ -1129,7 +1129,7 @@ def wall_npz(path: Path, machine_uri: str = MACHINE_URI) -> Path:
 
 
 def read_efit(output, reference, args, label: str) -> None:
-    from nova.imas.mast_efit_referee import q95_from_flux_map, read_equilibrium_state
+    from nova.imas.efit_referee import q95_from_flux_map, read_equilibrium_state
 
     name = "efit-%s.jsonl" % label
     path = STUDY / name

@@ -23,7 +23,7 @@ from nova_ingest.diiid_machine_ids import (
     round_trip_leaf_receipt,
 )
 from nova.imas.dataset import open_db_entry
-from nova.imas.machine_artifact import (
+from nova_ingest.machine_artifact import (
     ArtifactShotRange,
     MachineArtifactError,
     MachineArtifactManifest,

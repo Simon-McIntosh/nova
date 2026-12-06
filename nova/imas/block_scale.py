@@ -1,6 +1,6 @@
 """Divide out the acquisition range setting a probe channel was recorded at.
 
-:mod:`~nova.imas.mast_acquisition_scale` measured that nineteen probe channels were
+:mod:`~nova.imas.acquisition_scale` measured that nineteen probe channels were
 not recorded at one setting: each sits at one scale for a run of shots, steps by a
 factor from a binary ladder, holds, and steps back, while most channels hold still
 on the same shots.  That leaves those channels with no static calibration record at
@@ -69,7 +69,7 @@ from nova.calibrate.scale_step import (
     ChannelScaleHistory,
     nearest_rung,
 )
-from nova.imas.mast_corrections import mast_corrections
+from nova.imas.corrections import magnetics_corrections
 
 MEASURED = "measured"
 """The shot itself carries a scale measurement inside a block."""
@@ -915,7 +915,7 @@ def promoted_block_scales() -> CorrectionSetScales:
     A missing document is an error rather than an empty set.  Silently reading the
     raw archive would make the correction vanish without a symptom, so the absence
     has to be louder than the presence -- which is what
-    :func:`~nova.imas.mast_corrections.mast_corrections` raises on.
+    :func:`~nova.imas.corrections.magnetics_corrections` raises on.
     """
 
-    return CorrectionSetScales.create(mast_corrections())
+    return CorrectionSetScales.create(magnetics_corrections())

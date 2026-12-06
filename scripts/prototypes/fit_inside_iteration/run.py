@@ -351,7 +351,7 @@ def _run_known(case, args):
 
 def _run_stored(case, args):
     from nova.equilibrium.flux_iteration import FluxIterationFit
-    from nova.imas.mast_efit_referee import score_with_efit_referee
+    from nova.imas.efit_referee import score_with_efit_referee
     from tests import test_magnetics_fit_efit_comparison as study
 
     data = case["data"]

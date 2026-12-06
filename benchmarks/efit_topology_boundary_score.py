@@ -28,12 +28,12 @@ import zarr
 
 from nova.equilibrium.connectivity_boundary import host_boundary_read
 from nova.equilibrium.wall_mask import inside_polygon
-from nova.imas.machine_artifact import (
+from nova_ingest.machine_artifact import (
     MachineArtifactError,
     MachineArtifactManifest,
     resolve_machine_artifact,
 )
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova.imas.vacuum_cohort import SHOT_STORE
 from nova.imas.parity_tolerances import ScorecardField, registered_tolerances
 
 FROZEN_SHOTS = (21978, 21983, 21985, 21986, 21989, 22086)

@@ -21,8 +21,8 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_calibration_cohort import (
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+from nova.imas.calibration_cohort import (
     ExperimentClass,
     ampere_turn_ratio_support,
     calibration_experiments,
@@ -30,19 +30,19 @@ from nova.imas.mast_calibration_cohort import (
     integer_ampere_turn_ratios,
     select_calibration_cohort,
 )
-from nova.imas.mast_sensor_noise import (
+from nova.imas.sensor_noise import (
     measure_noise_envelope,
     measure_repeat_scatter,
     repeat_groups,
 )
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.vacuum_cohort import (
     SHOT_STORE,
     ShotSurvey,
     probe_channels,
     read_shot_waveforms,
     survey_store,
 )
-from nova.imas.mast_vacuum_response import (
+from nova.imas.vacuum_response import (
     ADMISSIBLE_SCALE,
     MINIMUM_STANDOFF,
     ResponseError,

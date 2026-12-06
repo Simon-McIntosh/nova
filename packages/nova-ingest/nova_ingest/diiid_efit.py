@@ -8,7 +8,7 @@ Two conventions differ from the MAST level-1 store and are handled here:
 
 *The flux is already total.* An equilibrium IDS stores ``profiles_2d.psi`` in
 Wb, so no ``2 pi`` factor is applied -- applying one would double-count the
-convention that :mod:`nova.media.sources.mast_efit` has to introduce.
+convention that :mod:`nova_ingest.mast_efit` has to introduce.
 
 *The grid travels with each slice.* ``profiles_2d.grid.dim1`` and ``dim2`` are
 per-slice arrays, and the map is indexed ``(dim1, dim2)`` = ``(R, Z)``. A

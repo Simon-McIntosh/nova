@@ -50,7 +50,7 @@ from nova.biot.greens import hybrid_greens
 from nova.biot.null import Null1D, Null2D
 from nova.biot.target import FluxTarget
 from nova.biot.tiledassembly import section_component_block
-from nova.catalog.mast_geometry import (
+from nova_ingest.mast_catalog_geometry import (
     MachineGeometryRegistry,
     shaped_section_vertices,
 )
@@ -68,9 +68,9 @@ from nova.equilibrium.source import DomainProfile, ForwardSource
 from nova.equilibrium.stencil_mesh import CellCurrentMoments
 from nova.equilibrium.topology import TopologyClass
 from nova.equilibrium.wall_mask import inside_polygon
-from nova.imas.mast_solve_inputs import SHOT_STORE
-from nova.imas.mast_passive_response import passive_sections
-from nova.imas.mast_vacuum_response import loop_response_matrix
+from nova.imas.solve_inputs import SHOT_STORE
+from nova.imas.passive_response import passive_sections
+from nova.imas.vacuum_response import loop_response_matrix
 from nova.imas.parity_tolerances import ScorecardField, registered_tolerances
 from nova.jax.config import (
     configure_dtypes,

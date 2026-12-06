@@ -17,7 +17,7 @@ from benchmarks import mast_response_carrier_warm as carrier
 from benchmarks.label_seed_residual_field import _persisted_response_cache
 from nova.equilibrium.forward import ForwardProfile
 from nova.equilibrium.stencil_mesh import CellCurrentMoments
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 
 
 pytestmark = pytest.mark.slow

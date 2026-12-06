@@ -62,7 +62,7 @@ from nova.equilibrium.stencil_mesh import (  # noqa: E402
     CellCurrentMoments,
     StencilMesh,
 )
-from nova.imas.mast_solve_inputs import SHOT_STORE  # noqa: E402
+from nova.imas.solve_inputs import SHOT_STORE  # noqa: E402
 from nova.jax.config import configure_dtypes  # noqa: E402
 from scripts.analytic_oracle_fixtures.measure import (  # noqa: E402
     FIXTURE_REQUESTS as ANALYTIC_FIXTURE_REQUESTS,

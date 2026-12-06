@@ -39,7 +39,7 @@ from benchmarks.two_branch_batch_cost import (
     _state_qualification,
 )
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 

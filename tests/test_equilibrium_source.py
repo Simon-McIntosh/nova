@@ -171,7 +171,7 @@ def test_bank_row_projected_profile_round_trips() -> None:
     import zarr
 
     from benchmarks.efit_forward_parity_slice import _profile_function
-    from nova.imas.mast_solve_inputs import SHOT_STORE
+    from nova.imas.solve_inputs import SHOT_STORE
 
     shot, row = 21978, 35
     store = Path(SHOT_STORE) / f"{shot}.zarr/efm"

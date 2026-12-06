@@ -19,7 +19,7 @@ import json
 
 import pytest
 
-from nova.imas.mast_probe_discriminant import (
+from nova.imas.probe_discriminant import (
     FLOOR_MULTIPLE,
     HYPOTHESES,
     MAXIMUM_TILT,

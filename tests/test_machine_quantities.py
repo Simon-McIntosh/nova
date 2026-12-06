@@ -18,23 +18,23 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
 from nova.imas.entry_quantities import read_coil_feed_relation
 from nova.imas.io_magnetics import Magnetics
-from nova.imas.machine_quantities import (
+from nova.imas.reconstruction_loop import (
     RECONSTRUCTION_LOOP_TYPE,
     RECONSTRUCTION_OCCURRENCE,
     read_reconstruction_loop_table,
     read_solve_input_coil_columns,
 )
-from nova.imas.mast_geometry import REPRESENTATIVE_SHOT, publish_refined_artifact
-from nova.imas.mast_solve_input_ids import (
+from nova_ingest.mast_description import REPRESENTATIVE_SHOT, publish_refined_artifact
+from nova_ingest.mast_solve_input_ids import (
     build_solve_input_map,
     fill_solve_inputs,
     open_verified_description,
     write_and_reopen,
 )
-from nova.imas.mast_solve_inputs import (
+from nova.imas.solve_inputs import (
     RECONSTRUCTION_LOOP_COUNT,
     SHOT_STORE,
     read_corrected_solve_inputs,
@@ -139,7 +139,7 @@ def test_every_reconstruction_loop_carries_the_source_arrays_own_position(served
 
     import zarr
 
-    from nova.imas.mast_solve_inputs import reconstruction_loop_rows
+    from nova.imas.solve_inputs import reconstruction_loop_rows
 
     reopened, _, _ = served_shot
     table = {
@@ -298,7 +298,7 @@ _AUTHORING_PREAMBLE = (
     "\n"
     "import numpy as np\n"
     "\n"
-    "import nova.imas.mast_solve_input_ids as authoring\n"
+    "import nova_ingest.mast_solve_input_ids as authoring\n"
     "\n"
     "def pytest_configure(config):\n"
 )

@@ -18,7 +18,7 @@ import pytest
 
 from nova.biot import toroidalharmonic as th
 from nova.biot.greens import greens_bz_br, greens_psi
-from nova.imas import mast_misfit_harmonics as mh
+from nova.imas import misfit_harmonics as mh
 
 SOURCE = (1.45, -1.20)
 """Filament standing in for the unmodelled conductor [m]."""

@@ -71,37 +71,37 @@ from nova.calibrate.correction_model import (
     ValidityInterval,
 )
 from nova.calibrate.correction_set import replace_correction_kind
-from nova.catalog.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_acquisition_scale import (
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+from nova.imas.acquisition_scale import (
     acquisition_record,
     channel_histories,
     step_concurrency,
     stepping_channels,
 )
-from nova.imas.mast_array_amplitude import (
+from nova.imas.array_amplitude import (
     agreement,
     agreement_summary,
     channel_amplitudes,
     narrow_bracket,
     narrowing_summary,
 )
-from nova.imas.mast_block_scale import (
+from nova.imas.block_scale import (
     PROMOTED_ROUTE,
     BlockScaleTable,
     bracket_probe,
     pinning_summary,
 )
 from nova.imas.channel_drive import channel_drives
-from nova.imas.mast_geometry import authored_coil_turns
-from nova.imas.mast_error_field_screen import (
+from nova_ingest.mast_description import authored_coil_turns
+from nova.imas.error_field_screen import (
     ChannelCoupling,
     ErrorFieldScreen,
     read_error_field_drive,
 )
-from nova.imas.mast_fitted_parameters import MIS_SCALED_SHOTS
-from nova.imas.mast_probe_calibration import shot_gains, standoff_table
-from nova.imas.mast_vacuum_cohort import RAW_ARCHIVE, probe_channels
-from nova.imas.mast_vacuum_response import MINIMUM_STANDOFF, ResponseModel
+from nova_ingest.mast_fitted_parameters import MIS_SCALED_SHOTS
+from nova.imas.probe_calibration import shot_gains, standoff_table
+from nova.imas.vacuum_cohort import RAW_ARCHIVE, probe_channels
+from nova.imas.vacuum_response import MINIMUM_STANDOFF, ResponseModel
 
 CACHE = Path.home() / ".cache" / "nova-mast"
 """Where the cohort's own records live and this one is written beside them."""
@@ -114,7 +114,7 @@ MAST_CORRECTION_DOCUMENT = (
 PROMOTION_RECORD = CACHE / "mast_block_scale_sweep.json"
 """Evidence record written by the promotion pass before the document is updated."""
 
-PROMOTION_PRODUCER = "nova.scripts.mast_acquisition_sweep"
+PROMOTION_PRODUCER = "nova_ingest.acquisition_sweep"
 """Stable producer stamped on the document and every promoted correction."""
 
 REGISTRY_SHOT = 11766

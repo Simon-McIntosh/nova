@@ -30,7 +30,7 @@ SYSTEM = "magnetics"
 
 
 @cache
-def mast_corrections() -> CorrectionSet:
+def magnetics_corrections() -> CorrectionSet:
     """Return the validated MAST magnetics correction document.
 
     Cached because it is read on the probe path and validated on every read: the
@@ -44,7 +44,7 @@ def mast_corrections() -> CorrectionSet:
 def _of_kind(kind: CorrectionKind, status: CorrectionStatus):
     """Yield the document's corrections of one kind holding one status."""
 
-    for correction in mast_corrections().corrections:
+    for correction in magnetics_corrections().corrections:
         if (
             CorrectionKind(correction.kind) is kind
             and CorrectionStatus(correction.status) is status
@@ -100,13 +100,13 @@ def acquisition_stepping_channels() -> int:
     :func:`promoted_channel_scales` holds five channels and not thirty.
 
     What describes them instead is a record per block of pulses, which is what the
-    document carries and what :mod:`~nova.imas.mast_block_scale` divides out where the
+    document carries and what :mod:`~nova.imas.block_scale` divides out where the
     channel is read.  So the quantity these channels lack is specifically a *static*
     per-channel scale, not a calibration record.
     """
 
     counts: dict[str, int] = {}
-    for correction in mast_corrections().corrections:
+    for correction in magnetics_corrections().corrections:
         if CorrectionKind(correction.kind) is CorrectionKind.acquisition_scale:
             counts[str(correction.channel)] = counts.get(
                 str(correction.channel), 0

@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from nova.imas.io_magnetics import Magnetics
-from nova.imas.machine_artifact import resolve_machine_artifact
+from nova_ingest.machine_artifact import resolve_machine_artifact
 
 
 @pytest.mark.parametrize("version", ["3.39.0", "4.0.0", "4.1.1"])

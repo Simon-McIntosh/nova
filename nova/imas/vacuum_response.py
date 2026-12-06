@@ -54,7 +54,7 @@ import numpy as np
 import shapely
 
 from nova.biot.polygon import polygon_greens
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.vacuum_cohort import (
     COIL_DRIVES,
     ENERGISED_CURRENT,
     EXCITATION_CURRENT,

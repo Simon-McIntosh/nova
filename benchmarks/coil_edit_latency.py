@@ -64,7 +64,7 @@ from nova.equilibrium.separatrix_branches import (
 )
 from nova.equilibrium.topology import NoQualifiedAxisError, TopologyClass
 from nova.equilibrium.wall_mask import WallUnit
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import (
     configure_dtypes,
     configure_persistent_compilation_cache,

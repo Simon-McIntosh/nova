@@ -28,8 +28,8 @@ def main() -> int:
     parser.add_argument("--slices", type=int, default=200)
     args = parser.parse_args()
 
-    from nova.imas.mast_efit_referee import EfitRefereeError, q95_from_flux_map
-    from nova.imas.mast_efit_referee import read_equilibrium_state
+    from nova.imas.efit_referee import EfitRefereeError, q95_from_flux_map
+    from nova.imas.efit_referee import read_equilibrium_state
 
     reference = json.loads((STUDY / "generating.json").read_text())
     wall = str(STUDY / "conf" / "machine-wall.npz")

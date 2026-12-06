@@ -60,13 +60,13 @@ from nova.imas.entry_solve_inputs import (
     read_corrected_solve_inputs_from_entry,
 )
 from nova.imas.machine_drive import DriveMap
-from nova.imas.machine_quantities import (
+from nova.imas.reconstruction_loop import (
     RECONSTRUCTION_OCCURRENCE,
     ReconstructionLoop,
     read_reconstruction_loop_table,
 )
-from nova.imas.mast_vacuum_cohort import SHOT_STORE, read_shot_waveforms
-from nova.imas.mast_vacuum_response import loop_response_matrix
+from nova.imas.vacuum_cohort import SHOT_STORE, read_shot_waveforms
+from nova.imas.vacuum_response import loop_response_matrix
 
 FULL_LOOP_TYPE = 1
 """Dictionary loop-type index of a toroidally closed flux loop."""
@@ -1366,8 +1366,8 @@ def loop_shot_gains(
     would put its field into the residual and bias the slope.
     """
 
-    from nova.imas.mast_vacuum_cohort import EXCITATION_CURRENT
-    from nova.imas.mast_vacuum_response import target_standoff
+    from nova.imas.vacuum_cohort import EXCITATION_CURRENT
+    from nova.imas.vacuum_response import target_standoff
 
     channels = sorted(targets)
     if not channels:

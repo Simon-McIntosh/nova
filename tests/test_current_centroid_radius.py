@@ -25,7 +25,7 @@ import numpy as np
 import pytest
 
 from benchmarks import centroid_radius_validation as validation
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 
 
 def _availability() -> tuple[bool, str]:

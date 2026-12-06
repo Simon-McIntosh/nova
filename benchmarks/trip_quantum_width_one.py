@@ -62,7 +62,7 @@ from benchmarks.strict_exit_incidence import (
 )
 from nova.equilibrium import reduced_newton
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova.imas.vacuum_cohort import SHOT_STORE
 from benchmarks.receipt_locations import crew_reports
 from nova.jax.config import (
     configure_dtypes,

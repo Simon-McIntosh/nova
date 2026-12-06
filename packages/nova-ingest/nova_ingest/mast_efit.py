@@ -30,10 +30,10 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from nova.catalog.mast_geometry import shaped_section_vertices
+from nova_ingest.mast_catalog_geometry import shaped_section_vertices
 from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
 from nova.io.sourcemap import mast_flux_factor
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova.imas.vacuum_cohort import SHOT_STORE
 from nova.media.sources.frame import EquilibriumFrame, MachineGeometry, Pulse
 from nova.utilities.axes import uniform_axis
 

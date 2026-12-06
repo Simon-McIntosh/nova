@@ -49,11 +49,11 @@ from benchmarks.efit_topology_boundary_score import (
     _stored_lcfs,
     _stored_x_points,
 )
-from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
 from nova.equilibrium.conservation import FluxLattice
 from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
-from nova.imas.mast_solve_inputs import SHOT_STORE
-from nova.imas.mast_vacuum_response import coil_sections
+from nova.imas.solve_inputs import SHOT_STORE
+from nova.imas.vacuum_response import coil_sections
 
 matplotlib.use("Agg")
 

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import nova.database.content_store as content_store
-import nova.imas.machine_artifact as machine_artifact_module
+import nova_ingest.machine_artifact as machine_artifact_module
 from nova.imas.channel_drive import TURN_UNCERTAINTY
 from nova.imas.machine_drive import SINGLE_ELEMENT, ChannelDrive, DriveError
 from nova.imas.machine_evidence import (
@@ -19,7 +19,7 @@ from nova.imas.machine_evidence import (
     SourceReference,
     Uncertainty,
 )
-from nova.imas.machine_artifact import (
+from nova_ingest.machine_artifact import (
     MANIFEST_FILENAME,
     OCI_MANIFEST_MEDIA_TYPE,
     ArtifactFile,

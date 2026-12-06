@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nova.catalog.mast_geometry import physical_snapshot
+from nova_ingest.mast_catalog_geometry import physical_snapshot
 from nova.imas.flux_loop_adjudication import (
     DESCRIPTION_AGREEMENT,
     MAXIMUM_GAIN_SCATTER,
@@ -36,9 +36,9 @@ from nova.imas.flux_loop_adjudication import (
     loop_shot_gains,
     pool_loop_gains,
 )
-from nova.imas.mast_solve_inputs import reconstruction_loop_positions
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
-from nova.imas.mast_vacuum_response import (
+from nova.imas.solve_inputs import reconstruction_loop_positions
+from nova.imas.vacuum_cohort import SHOT_STORE
+from nova.imas.vacuum_response import (
     ResponseError,
     coil_response_matrix,
     loop_response_matrix,
@@ -230,8 +230,8 @@ def test_the_restored_positions_are_what_the_measurement_prefers(geometry, targe
 def _multipliers() -> dict[str, float]:
     """Return what multiplies each excitation channel to give ampere turns."""
 
-    from nova.imas.mast_fitted_parameters import VACUUM_FITTED_TURNS
-    from nova.imas.mast_vacuum_cohort import COIL_DRIVES
+    from nova_ingest.mast_fitted_parameters import VACUUM_FITTED_TURNS
+    from nova.imas.vacuum_cohort import COIL_DRIVES
 
     weights = {
         row.family: row.turns / row.turns_per_multiplier

@@ -29,9 +29,8 @@ passed over.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping
 
-import imas
 import numpy as np
 
 from nova.imas.entry_quantities import (
@@ -72,14 +71,6 @@ RECONSTRUCTION_TIME_MODE = 2
 """``IDS_TIME_MODE_INDEPENDENT``: the table is static geometry with no time base."""
 
 
-def new_reconstruction_magnetics(version: str) -> Any:
-    """Return an empty magnetics IDS ready to carry the table on its own occurrence."""
-
-    magnetics = imas.IDSFactory(version=version).magnetics()
-    magnetics.ids_properties.homogeneous_time = RECONSTRUCTION_TIME_MODE
-    return magnetics
-
-
 @dataclass(frozen=True)
 class ReconstructionLoop:
     """One loop of a reconstruction's own table, as the entry carries it."""
@@ -98,47 +89,6 @@ class ReconstructionLoop:
             "height": float(self.height),
             "toroidal_span": float(self.toroidal_span),
         }
-
-
-def write_reconstruction_loop_table(
-    magnetics: Any,
-    loops: Sequence[ReconstructionLoop],
-) -> None:
-    """Write a reconstruction loop table into a magnetics occurrence of its own.
-
-    The occurrence carries the table and nothing else, so the write replaces its
-    ``flux_loop`` array rather than appending to it, and a second write states the
-    same table size.
-    """
-
-    rows = tuple(loops)
-    if not rows:
-        raise ValueError("a reconstruction loop table needs at least one loop")
-    names = [row.name for row in rows]
-    if len(set(names)) != len(names):
-        duplicate = sorted({name for name in names if names.count(name) > 1})
-        raise ValueError(f"reconstruction loop names repeat: {duplicate}")
-    for row in rows:
-        if not np.all(np.isfinite([row.radius, row.height, row.toroidal_span])):
-            raise ValueError(
-                f"reconstruction loop {row.name!r} carries a non-finite value"
-            )
-
-    magnetics.ids_properties.comment = RECONSTRUCTION_COMMENT
-    flux_loop = magnetics.flux_loop
-    if len(flux_loop) != len(rows):
-        flux_loop.resize(len(rows))
-    for entry, row in zip(flux_loop, rows, strict=True):
-        entry.name = row.name
-        entry.type.index = RECONSTRUCTION_LOOP_TYPE
-        entry.type.name = RECONSTRUCTION_LOOP_TYPE_NAME
-        entry.position.resize(2)
-        entry.position[0].r = float(row.radius)
-        entry.position[0].z = float(row.height)
-        entry.position[0].phi = 0.0
-        entry.position[1].r = float(row.radius)
-        entry.position[1].z = float(row.height)
-        entry.position[1].phi = float(row.toroidal_span)
 
 
 def read_reconstruction_loop_table(

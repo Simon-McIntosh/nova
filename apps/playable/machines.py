@@ -148,7 +148,7 @@ def mast_pf_active_outlines(
     and read each element's geometry outline as a rectangle.  An unreachable
     or unmatched description raises :class:`MachineUnavailable`.
     """
-    from nova.imas.machine_artifact import (
+    from nova_ingest.machine_artifact import (
         MachineArtifactManifest,
         resolve_machine_artifact,
     )

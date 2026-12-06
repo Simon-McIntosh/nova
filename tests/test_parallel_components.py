@@ -23,7 +23,7 @@ from nova.equilibrium.parallel_components import (
 from nova.equilibrium.topology import Topology
 from nova.equilibrium.wall_mask import inside_polygon
 from nova.geometry.hexstencil import hex_stencil
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 

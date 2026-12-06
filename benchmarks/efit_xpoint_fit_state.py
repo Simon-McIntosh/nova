@@ -37,8 +37,8 @@ from nova.equilibrium.stencil_nulls import (
     STATE_RESOLVED,
 )
 from nova.equilibrium.wall_mask import inside_polygon
-from nova.imas.mast_chain_factory import BOUNDARY_RADIAL_SAMPLES
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova_ingest.mast_chain_factory import BOUNDARY_RADIAL_SAMPLES
+from nova.imas.vacuum_cohort import SHOT_STORE
 
 FLUX_LEVEL_COUNT = 48
 FLUX_BISECTION_COUNT = 12

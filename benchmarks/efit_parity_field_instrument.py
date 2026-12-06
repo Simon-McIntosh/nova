@@ -40,7 +40,7 @@ from benchmarks.efit_parity_moment_definitions import (  # noqa: E402
 )
 from benchmarks.efit_topology_boundary_score import _stored_lcfs  # noqa: E402
 from nova.equilibrium.conservation import poloidal_field  # noqa: E402
-from nova.imas.mast_solve_inputs import SHOT_STORE  # noqa: E402
+from nova.imas.solve_inputs import SHOT_STORE  # noqa: E402
 from nova.jax.config import configure_dtypes  # noqa: E402
 
 OUTPUT_DIRECTORY = Path("docs/figures/efit-forward-parity")

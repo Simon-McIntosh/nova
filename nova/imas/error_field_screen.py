@@ -53,8 +53,8 @@ from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
 
-from nova.imas.mast_block_scale import ScaleReader
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.block_scale import ScaleReader
+from nova.imas.vacuum_cohort import (
     CURRENT_GROUP,
     KILO,
     SHOT_STORE,

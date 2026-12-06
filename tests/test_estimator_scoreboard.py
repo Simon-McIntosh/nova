@@ -26,7 +26,7 @@ from benchmarks.estimator_scoreboard import (
     perturb_state,
     state_from_record,
 )
-from nova.imas.mast_efit_referee import (
+from nova.imas.efit_referee import (
     EfitRefereeError,
     compare_states,
     q95_from_flux_map,

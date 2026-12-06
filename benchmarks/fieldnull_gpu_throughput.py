@@ -957,7 +957,7 @@ def _source_hashes() -> dict[str, str]:
         "nova/equilibrium/stencil_nulls.py": ROOT / "nova/equilibrium/stencil_nulls.py",
         "nova/equilibrium/fixed_point.py": ROOT / "nova/equilibrium/fixed_point.py",
         "nova/equilibrium/profile.py": ROOT / "nova/equilibrium/profile.py",
-        "nova/imas/mast_solve_inputs.py": ROOT / "nova/imas/mast_solve_inputs.py",
+        "nova/imas/solve_inputs.py": ROOT / "nova/imas/solve_inputs.py",
     }
     return {
         name: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -1474,7 +1474,7 @@ def _production_trace() -> dict[str, Any]:
             ),
         },
         "solve_input_read": {
-            "source": "nova/imas/mast_solve_inputs.py:read_solve_inputs",
+            "source": "nova/imas/solve_inputs.py:read_solve_inputs",
             "operations": [
                 "open one shot Zarr group on the host",
                 "loop over current and field clock groups and every selected channel",

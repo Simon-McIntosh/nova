@@ -16,7 +16,7 @@ so they run wherever the package imports.
 import numpy as np
 import pytest
 
-from nova.catalog.mast_geometry import EvidenceState, MachineGeometryRegistry
+from nova_ingest.mast_catalog_geometry import EvidenceState, MachineGeometryRegistry
 from nova.frame.coilset import CoilSet
 from nova.imas.machine import (
     CoilDatabase,
@@ -27,7 +27,7 @@ from nova.imas.machine import (
     TabularGeometryReader,
     Wall,
 )
-from nova.imas.mast_geometry import (
+from nova_ingest.mast_description import (
     DD_VERSION,
     RegistryGeometryReader,
     author_catalog_ids,

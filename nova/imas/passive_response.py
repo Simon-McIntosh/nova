@@ -33,9 +33,9 @@ import numpy as np
 import shapely
 
 from nova.biot.polygon import polygon_greens
-from nova.imas.mast_seed_parameters import passive_material
-from nova.imas.mast_vacuum_cohort import EXCITATION_CURRENT, ShotWaveforms
-from nova.imas.mast_vacuum_response import (
+from nova.imas.seed_parameters import passive_material
+from nova.imas.vacuum_cohort import EXCITATION_CURRENT, ShotWaveforms
+from nova.imas.vacuum_response import (
     ProbeTarget,
     ResponseError,
     baseline_window,

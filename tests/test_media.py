@@ -388,7 +388,7 @@ def test_a_bare_poloidal_panel_restores_its_extent_on_clear():
 
 
 def _string(positions, temperature, density=None):
-    from nova.media.sources.mast_thomson import ThomsonString
+    from nova.media.sources.thomson import ThomsonString
 
     temperature = np.atleast_2d(np.asarray(temperature, dtype=float))
     return ThomsonString(
@@ -428,7 +428,7 @@ def test_a_profile_is_read_from_the_nearest_row_not_interpolated():
 
 def test_channel_positions_accept_both_stored_layouts():
     """atm stores one radius per channel; ayc stores one per time row."""
-    from nova.media.sources.mast_thomson import _channel_positions
+    from nova.media.sources.thomson import _channel_positions
 
     flat = _channel_positions(np.array([0.4, 0.8, 1.2]))
     assert flat.shape == (3, 2)
@@ -446,7 +446,7 @@ def test_channel_positions_accept_both_stored_layouts():
 def test_both_thomson_eras_are_served_from_the_level_one_store():
     """An atm shot returns core alone; an ayc shot may return core and edge."""
     from nova.media.sources import read_thomson
-    from nova.media.sources.mast_thomson import SHOT_STORE
+    from nova.media.sources.thomson import SHOT_STORE
 
     if not (SHOT_STORE / "22086.zarr").is_dir():
         pytest.skip("the MAST level-1 shot store is not present")
@@ -545,7 +545,7 @@ def test_the_thomson_pairing_carries_no_systematic_lag():
     signed residual, which rounding cannot produce.
     """
     from nova.media.sources import read_labels, read_thomson
-    from nova.media.sources.mast_thomson import SHOT_STORE
+    from nova.media.sources.thomson import SHOT_STORE
 
     if not (SHOT_STORE / "27079.zarr").is_dir():
         pytest.skip("the MAST level-1 shot store is not present")
@@ -595,7 +595,7 @@ def test_the_limited_boundary_defect_is_visible_rather_than_silent():
     """
     from nova.media.poloidal import boundary_wall_gap
     from nova.media.sources import read_labels
-    from nova.media.sources.mast_efit import SHOT_STORE, read_pulse
+    from nova_ingest.mast_efit import SHOT_STORE, read_pulse
 
     if not (SHOT_STORE / "27079.zarr").is_dir():
         pytest.skip("the MAST level-1 shot store is not present")
@@ -899,7 +899,7 @@ def test_each_mast_flux_row_carries_the_declared_factor(monkeypatch):
     """
 
     from nova.io import sourcemap
-    from nova.media.sources import mast_efit
+    from nova_ingest import mast_efit
 
     group = _efm_group()
     declared_three = mast_efit.read_frame(group, 0)

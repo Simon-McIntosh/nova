@@ -12,7 +12,7 @@ from nova.media.sources.frame import (
     Pulse,
     SurfaceFrame,
 )
-from nova.media.sources.mast_thomson import ThomsonString, read_thomson
+from nova.media.sources.thomson import ThomsonString, read_thomson
 from nova.media.sources.nova_labels import read_labels
 from nova.media.sources.plasma_mesh import clip_to_boundary, hex_mesh
 

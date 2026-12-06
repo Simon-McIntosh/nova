@@ -36,7 +36,7 @@ from benchmarks.label_seed_residual_field import (
 from nova.equilibrium import fixed_point as fixed_point_solver
 from nova.equilibrium.fixed_point import KrylovActionQualification
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import Precision, configure_dtypes
 
 

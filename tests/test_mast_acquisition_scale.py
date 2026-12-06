@@ -18,7 +18,7 @@ import math
 
 import pytest
 
-from nova.imas.mast_acquisition_scale import (
+from nova.imas.acquisition_scale import (
     CONCURRENCY_SHARE,
     LADDER_TOLERANCE,
     MINIMUM_HISTORY_SHOTS,

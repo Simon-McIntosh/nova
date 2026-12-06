@@ -24,7 +24,7 @@ channel number.
 Probe amplitude is not taken as published either.  The acquisition applied a
 per-channel range setting that the store never normalised out, so
 :func:`read_shot_waveforms` divides it out where the channel is read and reports
-what it divided by -- see :mod:`~nova.imas.mast_block_scale`.
+what it divided by -- see :mod:`~nova.imas.block_scale`.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ from typing import Any, Iterable, Mapping, Sequence
 import numpy as np
 
 from nova.database.filepath import mast_level1_shots
-from nova.imas.mast_block_scale import (
+from nova.imas.block_scale import (
     BlockScaleTable,
     ScaleCorrection,
     ScaleReader,
@@ -169,7 +169,7 @@ RADIAL_AXIS_FAMILIES = frozenset({"obr"})
 The registry stores one poloidal angle for all seventy-eight probes, so the
 radial families are not distinguishable inside it.  Which families belong here
 is therefore a hypothesis the vacuum response is asked to confirm, not an input
-the fit may assume: :mod:`nova.imas.mast_vacuum_response` scores both
+the fit may assume: :mod:`nova.imas.vacuum_response` scores both
 assignments and reports the margin between them.
 """
 
@@ -1056,7 +1056,7 @@ def read_shot_waveforms(
     divided out, because a channel recorded at twice its usual setting is not a
     measurement of twice the field.  ``block_scale`` names what supplies the setting
     and defaults to the machine's correction document; passing a
-    :class:`~nova.imas.mast_block_scale.BlockScaleTable` with no blocks reads the
+    :class:`~nova.imas.block_scale.BlockScaleTable` with no blocks reads the
     archive exactly as published.  What was divided out of each
     channel -- including the channels nothing was divided out of, and why -- comes
     back in ``scale_corrections``.

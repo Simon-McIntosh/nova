@@ -23,8 +23,8 @@ import numpy as np
 from scipy.linalg import eigh
 from scipy.optimize import lsq_linear, minimize_scalar
 
-from nova.imas.mast_passive_decay_modes import driven_field, projected_spectrum
-from nova.imas.mast_vacuum_cohort import EXCITATION_CURRENT, read_shot_waveforms
+from nova.imas.passive_decay_modes import driven_field, projected_spectrum
+from nova.imas.vacuum_cohort import EXCITATION_CURRENT, read_shot_waveforms
 
 
 @dataclass(frozen=True)
@@ -59,7 +59,7 @@ def verified_inputs(spectrum_path):
     if digest(checkpoint) != receipt["geometry_checkpoint_sha256"]:
         raise ValueError("geometry checkpoint digest differs from spectrum")
     prepared = pickle.loads(checkpoint.read_bytes())
-    if "nova.catalog.mast_geometry" in sys.modules:
+    if "nova_ingest.mast_catalog_geometry" in sys.modules:
         raise ValueError("geometry load imported the retiring registry")
     contract = receipt["factor_contract"]
     blocks, records = [], []
@@ -424,7 +424,7 @@ def main():
         "parameter_groups": names,
         "direction_log_slopes": slope.tolist(),
         "coordinate_interval": limits,
-        "geometry_registry_imported": "nova.catalog.mast_geometry" in sys.modules,
+        "geometry_registry_imported": "nova_ingest.mast_catalog_geometry" in sys.modules,
         "scheduler_job": os.environ.get("SLURM_JOB_ID"),
         "scheduler_partition": os.environ.get("SLURM_JOB_PARTITION"),
         "promoted_parameters": [],

@@ -34,8 +34,8 @@ import math
 import numpy as np
 import pytest
 
-from nova.imas.mast_acquisition_scale import ChannelScaleHistory, ScaleBlock
-from nova.imas.mast_block_scale import (
+from nova.imas.acquisition_scale import ChannelScaleHistory, ScaleBlock
+from nova.imas.block_scale import (
     BRACKETED,
     MEASURED,
     REFUSED,

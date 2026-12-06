@@ -7,7 +7,7 @@ import pytest
 
 from nova.equilibrium.moment import ReconstructMoment
 from nova.equilibrium.profile import ReconstructProfile
-from nova.imas.mast_chain_factory import (
+from nova_ingest.mast_chain_factory import (
     DEFAULT_RADIAL_POINTS,
     DEFAULT_VERTICAL_POINTS,
     MastCurrentDiffusion,

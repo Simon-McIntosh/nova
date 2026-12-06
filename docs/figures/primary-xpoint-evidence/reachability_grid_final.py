@@ -37,7 +37,7 @@ from nova.equilibrium.flux_surface_connectivity import (
     hex_edge_admissibility,
     label_saddle_aware_hex_connected_components,
 )
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 

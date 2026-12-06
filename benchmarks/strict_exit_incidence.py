@@ -73,7 +73,7 @@ from nova.equilibrium.forward_operator import stack_forward_operators
 from nova.equilibrium.solve_request import ForwardSolveMemberData, SampledFluxFunction
 from nova.equilibrium.source import DomainProfile, ForwardSource
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova.imas.vacuum_cohort import SHOT_STORE
 from nova.jax.config import (
     configure_dtypes,
     configure_persistent_compilation_cache,

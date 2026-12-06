@@ -43,7 +43,7 @@ from nova.equilibrium.shape_inverse import (
     solve_shape_inverse,
 )
 from nova.equilibrium.topology import NoQualifiedAxisError
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import (
     configure_dtypes,
     configure_persistent_compilation_cache,

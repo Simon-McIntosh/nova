@@ -46,17 +46,17 @@ from nova.imas.entry_quantities import (
     write_dispositions,
     write_sources,
 )
-from nova.imas.machine_artifact import (
+from nova_ingest.machine_artifact import (
     VerifiedMachineArtifact,
     pinned_dd_version,
     resolve_machine_artifact,
 )
-from nova.imas.machine_quantities import (
-    RECONSTRUCTION_OCCURRENCE,
+from nova.imas.reconstruction_loop import RECONSTRUCTION_OCCURRENCE
+from nova_ingest.machine_quantities import (
     new_reconstruction_magnetics,
     write_reconstruction_loop_table,
 )
-from nova.imas.mast_solve_inputs import (
+from nova.imas.solve_inputs import (
     COIL_CURRENT_NAME,
     CONDUCTOR_UNIT,
     CURRENT_GROUP,

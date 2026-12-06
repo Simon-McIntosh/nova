@@ -1,6 +1,6 @@
 """Separate the archive's designed calibration experiments from ordinary shots.
 
-The generic no-plasma selection in :mod:`nova.imas.mast_vacuum_cohort` asks only
+The generic no-plasma selection in :mod:`nova.imas.vacuum_cohort` asks only
 whether a shot is usable: no plasma, some coil driven, enough probes recorded.
 That admits four hundred shots of which most are operational preparation, and it
 treats a shot that pulsed six circuits together for six milliseconds as the equal
@@ -40,7 +40,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Iterable, Mapping, Sequence
 
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.vacuum_cohort import (
     COIL_DRIVES,
     EXCITATION_CURRENT,
     PLASMA_FREE_CURRENT,

@@ -73,12 +73,12 @@ import xarray
 
 from nova.imas.machine_drive import DriveMap
 from nova.imas.machine_evidence import FieldEvidence
-from nova.imas.machine_quantities import ReconstructionLoop
-from nova.imas.mast_block_scale import (
+from nova.imas.reconstruction_loop import ReconstructionLoop
+from nova.imas.block_scale import (
     ScaleCorrection,
     ScaleReader,
 )
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.vacuum_cohort import (
     COIL_DRIVES,
     CURRENT_GROUP,
     FIELD_GROUP,

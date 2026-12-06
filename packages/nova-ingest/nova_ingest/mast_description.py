@@ -21,7 +21,7 @@ import numpy as np
 from nova.equilibrium.wall_mask import WallUnit
 import shapely
 
-from nova.catalog.mast_geometry import (
+from nova_ingest.mast_catalog_geometry import (
     EvidenceState,
     GeometrySelection,
     MachineGeometryRegistry,
@@ -33,7 +33,7 @@ from nova.imas.entry_quantities import (
     write_turn_uncertainty,
 )
 from nova.imas.machine import GeomData, MachineGeometryReader
-from nova.imas.machine_artifact import (
+from nova_ingest.machine_artifact import (
     ArtifactShotRange,
     VerifiedMachineArtifact,
     create_machine_artifact_manifest,
@@ -46,14 +46,14 @@ from nova.imas.channel_drive import (
     circuit_connections,
     electrical_records,
 )
-from nova.imas.mast_fitted_parameters import (
+from nova_ingest.mast_fitted_parameters import (
     RADIAL_PROBE_FAMILY,
     authored_turn_support,
     authored_turn_uncertainties,
     authored_turns,
     refined_evidence,
 )
-from nova.imas.mast_seed_parameters import (
+from nova.imas.seed_parameters import (
     CIRCUIT_RELATIONS,
     loop_sections,
     passive_material,

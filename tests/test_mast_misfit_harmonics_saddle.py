@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from nova.imas.io_magnetics import Magnetics
-from nova.imas import mast_misfit_harmonics as mh
+from nova.imas import misfit_harmonics as mh
 
 
 def two_loops():

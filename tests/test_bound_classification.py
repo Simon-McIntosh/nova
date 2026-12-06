@@ -6,7 +6,7 @@ import pytest
 
 from benchmarks import efit_parity_criterion_provenance as provenance
 from benchmarks.efit_topology_boundary_score import resolve_semantic_machine_artifact
-from nova.imas.machine_artifact import (
+from nova_ingest.machine_artifact import (
     ArtifactShotRange,
     MachineArtifactError,
     create_machine_artifact_manifest,

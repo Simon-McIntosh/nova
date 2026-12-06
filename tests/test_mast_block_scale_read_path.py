@@ -19,14 +19,14 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from nova.imas.mast_block_scale import (
+from nova.imas.block_scale import (
     MEASURED,
     UNMEASURED,
     BlockScale,
     BlockScaleTable,
 )
-from nova.imas.mast_error_field_screen import read_probe_signals
-from nova.imas.mast_vacuum_cohort import read_shot_waveforms
+from nova.imas.error_field_screen import read_probe_signals
+from nova.imas.vacuum_cohort import read_shot_waveforms
 
 SHOT = 14061
 """A shot number inside the doubled block the store below is written for."""

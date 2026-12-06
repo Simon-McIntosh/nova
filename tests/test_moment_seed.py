@@ -25,7 +25,7 @@ with skip_import("jax"):
         ReconstructMoment,
     )
     from nova.equilibrium.source import DomainProfile, ForwardSource
-    from nova.imas.mast_solve_inputs import SHOT_STORE
+    from nova.imas.solve_inputs import SHOT_STORE
     from nova.jax.config import configure_dtypes
     from scripts.moment_prediction_confidence.measure import _mast_frames
 

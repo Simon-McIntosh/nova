@@ -14,8 +14,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from nova.imas.mast_passive_decay_modes import DecayTransient
-from nova.scripts.mast_passive_calibration import (
+from nova.imas.passive_decay_modes import DecayTransient
+from nova_ingest.mast_passive_calibration import (
     HELD_OUT_COIL,
     coil_field_response,
     excitation_coil,

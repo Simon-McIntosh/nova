@@ -22,8 +22,8 @@ from typing import Any, Sequence
 import numpy as np
 
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_vacuum_cohort import (
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+from nova.imas.vacuum_cohort import (
     COIL_DRIVES,
     SHOT_STORE,
     ShotSurvey,
@@ -34,14 +34,14 @@ from nova.imas.mast_vacuum_cohort import (
     store_shots,
     survey_store,
 )
-from nova.imas.mast_fitted_parameters import RADIAL_PROBE_FAMILY
-from nova.imas.mast_passive_response import (
+from nova_ingest.mast_fitted_parameters import RADIAL_PROBE_FAMILY
+from nova.imas.passive_response import (
     case_grouping,
     passive_coupling,
     passive_groups,
     survey_decays,
 )
-from nova.imas.mast_vacuum_response import (
+from nova.imas.vacuum_response import (
     MINIMUM_STANDOFF,
     ResponseModel,
     aggregate_turns,

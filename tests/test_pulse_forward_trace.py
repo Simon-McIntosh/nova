@@ -93,7 +93,7 @@ def test_an_axis_outside_any_sub_boundary_region_is_refused():
 
 def test_thomson_screen_drops_samples_below_twice_their_uncertainty():
     """Only a value at least twice its own sigma is a resolved measurement."""
-    from nova.media.sources.mast_thomson import ThomsonString
+    from nova.media.sources.thomson import ThomsonString
 
     positions = np.column_stack([np.array([0.3, 0.6, 0.9, 1.2]), np.zeros(4)])
     string = ThomsonString(

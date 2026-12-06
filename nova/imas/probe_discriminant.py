@@ -42,7 +42,7 @@ the geometry.
 
 Everything below -- the hypotheses, the statistics, the thresholds and the
 mapping from statistics to verdict -- is fixed here and consumed by
-:mod:`nova.imas.mast_probe_calibration`, which does the fitting.  Nothing in this
+:mod:`nova.imas.probe_calibration`, which does the fitting.  Nothing in this
 module reads data or fits anything, so the criterion cannot be tuned to the
 answer it produced.
 """

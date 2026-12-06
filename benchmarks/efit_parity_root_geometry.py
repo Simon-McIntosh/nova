@@ -41,7 +41,7 @@ from benchmarks.efit_forward_parity_slice import (  # noqa: E402
     select_slices_by_shot,
 )
 from benchmarks.efit_topology_boundary_score import _stored_lcfs  # noqa: E402
-from nova.imas.mast_solve_inputs import SHOT_STORE  # noqa: E402
+from nova.imas.solve_inputs import SHOT_STORE  # noqa: E402
 from nova.jax.config import configure_dtypes  # noqa: E402
 
 OUTPUT_DIRECTORY = Path("docs/figures/efit-forward-parity")

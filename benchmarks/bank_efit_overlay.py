@@ -20,7 +20,7 @@ import numpy as np
 import zarr
 
 from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova.imas.vacuum_cohort import SHOT_STORE
 
 
 matplotlib.use("Agg")

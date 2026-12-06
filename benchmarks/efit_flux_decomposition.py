@@ -33,13 +33,13 @@ from scipy.constants import mu_0
 from scipy.interpolate import RegularGridInterpolator
 from scipy.optimize import linear_sum_assignment
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
 from nova.equilibrium.conservation import FluxLattice, delta_star
 from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
 from nova.equilibrium.wall_mask import inside_polygon
-from nova.imas.mast_chain_factory import build_mast_parity_chain
-from nova.imas.mast_solve_inputs import SHOT_STORE
-from nova.imas.mast_vacuum_response import coil_sections, loop_response_matrix
+from nova_ingest.mast_chain_factory import build_mast_parity_chain
+from nova.imas.solve_inputs import SHOT_STORE
+from nova.imas.vacuum_response import coil_sections, loop_response_matrix
 
 DEFAULT_SHOT = 21978
 DEFAULT_TIME_S = 0.245

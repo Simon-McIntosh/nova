@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from nova.calibrate.noise import measure_noise, measure_noise_envelope
-from nova.imas import mast_sensor_noise
+from nova.imas import sensor_noise
 
 
 @dataclass(frozen=True)
@@ -56,4 +56,4 @@ def test_envelope_pools_array_waveforms_and_the_mast_adapter_reexports_it():
         np.sqrt((1.0e-8 + 4.0e-8) / 2.0), rel=0.05
     )
     assert envelope.channel("probe").drift_rate == pytest.approx(8.0e-4, rel=0.06)
-    assert mast_sensor_noise.measure_noise_envelope is measure_noise_envelope
+    assert sensor_noise.measure_noise_envelope is measure_noise_envelope

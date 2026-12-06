@@ -47,14 +47,14 @@ import shapely
 from nova.equilibrium.wall_mask import polygon_area
 
 from nova.biot.polygon import polygon_greens
-from nova.imas.mast_passive_response import (
+from nova.imas.passive_response import (
     CASE_FAMILY,
     PassiveError,
     case_grouping,
     passive_sections,
 )
-from nova.imas.mast_seed_parameters import STAINLESS_STEEL, passive_material
-from nova.imas.mast_vacuum_response import ProbeTarget
+from nova.imas.seed_parameters import STAINLESS_STEEL, passive_material
+from nova.imas.vacuum_response import ProbeTarget
 
 CELLS_ACROSS_THICKNESS = 4
 """Observer quadrature cells across a section's own thickness.

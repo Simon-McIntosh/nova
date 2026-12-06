@@ -24,10 +24,10 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import shapely
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_vacuum_cohort import probe_channels, read_shot_waveforms
-from nova.imas.mast_vacuum_response import ResponseModel, coil_sections
-from nova.imas.mast_winding_lattice import (
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+from nova.imas.vacuum_cohort import probe_channels, read_shot_waveforms
+from nova.imas.vacuum_response import ResponseModel, coil_sections
+from nova.imas.winding_lattice import (
     FILL_BOUNDS,
     calibrate_array,
     LATTICE_SHAPES,

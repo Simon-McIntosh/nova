@@ -53,9 +53,9 @@ from benchmarks import coil_edit_latency
 from benchmarks import efit_forward_parity_slice as parity
 from benchmarks import mast_response_carrier_warm as response_carrier
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_solve_inputs import SHOT_STORE
-from nova.imas.mast_vacuum_response import coil_sections
+from nova_ingest.mast_description import MachineGeometryRegistry
+from nova.imas.solve_inputs import SHOT_STORE
+from nova.imas.vacuum_response import coil_sections
 from benchmarks.receipt_locations import crew_runs
 from nova.jax.config import (
     configure_dtypes,

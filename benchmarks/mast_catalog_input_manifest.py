@@ -22,7 +22,7 @@ from typing import Any, Iterable, Mapping
 
 import numpy as np
 
-from nova.imas.mast_solve_inputs import read_corrected_solve_inputs
+from nova.imas.solve_inputs import read_corrected_solve_inputs
 
 
 ROOT = Path(__file__).resolve().parents[1]

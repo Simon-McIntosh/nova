@@ -43,8 +43,8 @@ from nova.biot.target import FluxTarget
 from nova.equilibrium.connectivity_boundary import traced_margin_candidate_diagnostics
 from nova.equilibrium.forward_operator import PrescribedCurrentField
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova_ingest.mast_description import MachineGeometryRegistry
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 

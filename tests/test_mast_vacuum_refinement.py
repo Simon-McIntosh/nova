@@ -17,9 +17,9 @@ import numpy as np
 import pytest
 import shapely
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
 from nova.imas.machine_evidence import EvidenceLedger, FieldEvidence
-from nova.imas.mast_fitted_parameters import (
+from nova_ingest.mast_fitted_parameters import (
     AXIAL_PROBE_FAMILIES,
     RADIAL_PROBE_FAMILY,
     WORST_PUBLISHED_OFFSET,
@@ -29,12 +29,12 @@ from nova.imas.mast_fitted_parameters import (
     fitted_turns,
     refined_evidence,
 )
-from nova.imas.mast_geometry import (
+from nova_ingest.mast_description import (
     REPRESENTATIVE_SHOT,
     author_refined_ids,
     publish_refined_artifact,
 )
-from nova.imas.mast_passive_response import (
+from nova.imas.passive_response import (
     CASE_FAMILY,
     PassiveError,
     case_grouping,
@@ -42,8 +42,8 @@ from nova.imas.mast_passive_response import (
     passive_coupling,
     passive_groups,
 )
-from nova.imas.mast_seed_parameters import seed_evidence
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.seed_parameters import seed_evidence
+from nova.imas.vacuum_cohort import (
     COIL_DRIVES,
     ENERGISED_CURRENT,
     EXCITATION_CURRENT,
@@ -56,7 +56,7 @@ from nova.imas.mast_vacuum_cohort import (
     probe_channels,
     select_vacuum_cohort,
 )
-from nova.imas.mast_vacuum_response import (
+from nova.imas.vacuum_response import (
     MAXIMUM_CORRELATION,
     MINIMUM_STANDOFF,
     ResponseError,

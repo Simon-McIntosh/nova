@@ -17,8 +17,8 @@ import numpy as np
 from scipy.interpolate import RectBivariateSpline
 from scipy.optimize import root
 
-from nova.imas.mast_chain_factory import build_mast_parity_chain
-from nova.imas.mast_efit_referee import (
+from nova_ingest.mast_chain_factory import build_mast_parity_chain
+from nova.imas.efit_referee import (
     _nearest_reference_indices,
     read_efit_referee,
 )
@@ -29,7 +29,7 @@ from nova.imas.parity_chain import (
     _pack_source_currents,
     _sensor_scales,
 )
-from nova.imas.mast_solve_inputs import read_corrected_solve_inputs
+from nova.imas.solve_inputs import read_corrected_solve_inputs
 
 
 SHOT = 21978

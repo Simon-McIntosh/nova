@@ -201,7 +201,7 @@ def _physical_problem(name):
         from benchmarks import coil_edit_latency as cached
         from benchmarks import efit_forward_parity_slice as lane
         from benchmarks.mast_response_carrier_warm import DEFAULT_CARRIER
-        from nova.imas.mast_solve_inputs import SHOT_STORE
+        from nova.imas.solve_inputs import SHOT_STORE
 
         response, _ = cached._response_cache(DEFAULT_CARRIER)
         case, context = lane._mast_case_from_selection(

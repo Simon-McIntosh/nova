@@ -13,13 +13,13 @@ from pathlib import Path
 
 import pytest
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry, physical_digest
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry, physical_digest
 from nova.imas.machine_evidence import FieldEvidence
-from nova.imas.machine_artifact import (
+from nova_ingest.machine_artifact import (
     IncompleteMachineArtifactError,
     resolve_machine_artifact,
 )
-from nova.imas.mast_geometry import (
+from nova_ingest.mast_description import (
     DD_VERSION,
     REPRESENTATIVE_SHOT,
     artifact_shot_ranges,
@@ -27,7 +27,7 @@ from nova.imas.mast_geometry import (
     publish_provisional_artifact,
     write_and_reopen,
 )
-from nova.imas.mast_seed_parameters import (
+from nova.imas.seed_parameters import (
     CIRCUIT_RELATIONS,
     loop_sections,
     passive_material,

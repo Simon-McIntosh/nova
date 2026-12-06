@@ -51,19 +51,19 @@ from nova.imas.machine_evidence import (
     SourceReference,
     Uncertainty,
 )
-from nova.imas.mast_passive_response import (
+from nova.imas.passive_response import (
     CASE_FAMILY,
     CASE_PROXIMITY,
     case_side,
     passive_sections,
 )
-from nova.imas.mast_seed_parameters import CIRCUIT_RELATIONS
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.seed_parameters import CIRCUIT_RELATIONS
+from nova.imas.vacuum_cohort import (
     CASE_CURRENT_CHANNELS,
     COIL_DRIVES,
     DERIVED_TURN_CHANNELS,
 )
-from nova.imas.mast_vacuum_response import coil_sections
+from nova.imas.vacuum_response import coil_sections
 
 AMPERE_TURN_CHANNEL_WEIGHT = 1.0
 """Ampere turns one ampere of an already-multiplied channel drives."""
@@ -147,7 +147,7 @@ def enclosed_coil_sets(geometry: Mapping[str, Any]) -> tuple[str | None, ...]:
     about which coil each belongs to, and the store publishes one current per coil
     set.  Enclosure settles the join without a fit: a case surrounds its own coil,
     so a plate belongs to the set it is nearest to, and a plate further than
-    :data:`~nova.imas.mast_passive_response.CASE_PROXIMITY` from every coil takes
+    :data:`~nova.imas.passive_response.CASE_PROXIMITY` from every coil takes
     ``None`` rather than being attached to the least distant one.  The sequence
     position is the element index the artifact writes that plate at.
     """

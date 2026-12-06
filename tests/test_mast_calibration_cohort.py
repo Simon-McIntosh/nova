@@ -19,8 +19,8 @@ import math
 import numpy as np
 import pytest
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_calibration_cohort import (
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+from nova.imas.calibration_cohort import (
     RATIO_INTEGER_TOLERANCE,
     SYMMETRIC_PAIR_CONTRAST,
     CalibrationError,
@@ -33,15 +33,15 @@ from nova.imas.mast_calibration_cohort import (
     integer_ampere_turn_ratios,
     select_calibration_cohort,
 )
-from nova.imas.mast_fitted_parameters import RADIAL_PROBE_FAMILY
-from nova.imas.mast_sensor_noise import (
+from nova_ingest.mast_fitted_parameters import RADIAL_PROBE_FAMILY
+from nova.imas.sensor_noise import (
     MINIMUM_NOISE_SAMPLES,
     NoiseError,
     measure_noise_envelope,
     measure_repeat_scatter,
     repeat_groups,
 )
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.vacuum_cohort import (
     ERROR_FIELD_CHANNELS,
     EXCITATION_CURRENT,
     PLASMA_FREE_CURRENT,
@@ -49,7 +49,7 @@ from nova.imas.mast_vacuum_cohort import (
     ShotWaveforms,
     probe_channels,
 )
-from nova.imas.mast_vacuum_response import (
+from nova.imas.vacuum_response import (
     ADMISSIBLE_SCALE,
     ResponseError,
     ResponseModel,
@@ -360,7 +360,7 @@ def test_a_fit_cannot_run_against_a_split_nobody_wrote_down(tmp_path):
     leave no trace; a stage that reads them cannot.
     """
 
-    from nova.scripts.mast_calibration_experiments import _declared_split
+    from nova_ingest.calibration_experiments import _declared_split
 
     with pytest.raises(SystemExit):
         _declared_split(tmp_path / "absent.json")

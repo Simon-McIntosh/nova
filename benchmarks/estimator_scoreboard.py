@@ -3,7 +3,7 @@
 Every column is a state supplied as an IMAS equilibrium, read at the data
 dictionary version its own dataset was written at; every row is a case with a
 reference state.  The comparator and the reference-free checks are the ones in
-:mod:`nova.imas.mast_efit_referee`, and the bands are read from
+:mod:`nova.imas.efit_referee`, and the bands are read from
 :data:`nova.imas.parity_tolerances.STATE_SCOREBOARD_TOLERANCES`.
 
 A new estimator joins by adding a column to the case manifest.  When that
@@ -34,7 +34,7 @@ from typing import Any
 
 import numpy as np
 
-from nova.imas.mast_efit_referee import (
+from nova.imas.efit_referee import (
     EMPTY_SENTINEL,
     EquilibriumState,
     compare_states,
@@ -557,7 +557,7 @@ def render_table(records: list[dict[str, Any]]) -> str:
         "reference-free checks are reported beside them for every column, including "
         "where the reference comparison passes. The safety factor is read for "
         "every column by one calculator, "
-        "<code>nova.imas.mast_efit_referee.q95_from_flux_map</code>, applied to "
+        "<code>nova.imas.efit_referee.q95_from_flux_map</code>, applied to "
         "that column's own stored flux map on one surface definition "
         "(<code>&#968;<sub>N</sub> = 0.95</code>), so the q95 column compares "
         "two reconstructions rather than two stored definitions; each state's "

@@ -21,7 +21,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from nova.imas.mast_array_amplitude import (
+from nova.imas.array_amplitude import (
     narrow_bracket,
     narrowing_summary,
     MINIMUM_AMPLITUDE,

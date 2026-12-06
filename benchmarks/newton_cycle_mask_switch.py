@@ -45,7 +45,7 @@ from nova.equilibrium.connectivity_boundary import (
 from nova.equilibrium.domain import PlasmaDomain
 from nova.equilibrium.topology import TopologyClass
 from nova.geometry import select
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 

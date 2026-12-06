@@ -21,15 +21,15 @@ import numpy as np
 import pytest
 import shapely
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_vacuum_cohort import (
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+from nova.imas.vacuum_cohort import (
     ERROR_FIELD_CHANNELS,
     EXCITATION_CURRENT,
     ShotWaveforms,
     probe_channels,
 )
-from nova.imas.mast_vacuum_response import ResponseModel, coil_sections
-from nova.imas.mast_winding_lattice import (
+from nova.imas.vacuum_response import ResponseModel, coil_sections
+from nova.imas.winding_lattice import (
     FILL_BOUNDS,
     LATTICE_SHAPES,
     LatticeError,

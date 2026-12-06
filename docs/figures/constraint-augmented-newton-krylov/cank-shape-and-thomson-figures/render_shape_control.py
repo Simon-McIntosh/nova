@@ -25,7 +25,7 @@ from nova.media.ink import DEFAULT_INK, poloidal_axes
 
 ROOT = Path(__file__).resolve().parents[4]
 FIGURE_DIR = ROOT / "docs/figures/constraint-augmented-newton-krylov/shape-control"
-GEOMETRY = ROOT / "nova/catalog/mast_geometry.json"
+GEOMETRY = ROOT / "packages/nova-ingest/nova_ingest/mast_geometry.json"
 
 PREVIOUS_COLOR = "#9e9e9e"
 ELONGATION_COLOR = "#238b45"

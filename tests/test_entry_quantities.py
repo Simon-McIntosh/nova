@@ -34,16 +34,16 @@ from nova.imas.entry_quantities import (
     write_turn_uncertainty,
 )
 from nova.imas.machine_evidence import Uncertainty
-from nova.imas.mast_fitted_parameters import authored_turn_uncertainties
+from nova_ingest.mast_fitted_parameters import authored_turn_uncertainties
 from nova.imas.dataset import open_db_entry
-from nova.imas.mast_geometry import DD_VERSION, publish_refined_artifact
-from nova.imas.mast_solve_inputs import (
+from nova_ingest.mast_description import DD_VERSION, publish_refined_artifact
+from nova.imas.solve_inputs import (
     LOOP_FLUX_NAME,
     PROBE_FIELD_NAME,
     SHOT_STORE,
     read_solve_inputs,
 )
-from nova.imas.mast_solve_input_ids import (
+from nova_ingest.mast_solve_input_ids import (
     build_solve_input_map,
     fill_solve_inputs,
     open_verified_description,
@@ -258,9 +258,9 @@ def _served_reference_shot(tmp_path_factory):
     """Fill the reference shot's samples into a fresh description and reopen it,
     returning the reopened IDSs beside the payload that produced them."""
 
-    from nova.catalog.mast_geometry import MachineGeometryRegistry
+    from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
 
-    from nova.imas.mast_geometry import REPRESENTATIVE_SHOT
+    from nova_ingest.mast_description import REPRESENTATIVE_SHOT
 
     artifact = publish_refined_artifact(tmp_path_factory.mktemp("shot") / "refined")
     description = open_verified_description(artifact)

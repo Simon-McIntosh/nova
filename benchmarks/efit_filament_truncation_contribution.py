@@ -39,8 +39,8 @@ from benchmarks.efit_operator_consistency_order import (
 )
 from nova.biot.greens import cylinder_greens, moment_filament
 from nova.equilibrium.conservation import FluxLattice
-from nova.imas.mast_chain_factory import build_mast_parity_chain
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova_ingest.mast_chain_factory import build_mast_parity_chain
+from nova.imas.solve_inputs import SHOT_STORE
 
 PRODUCTION_SWITCH = 3.0
 CONTROL_PAIR_ERROR_FRACTION = 2.034417834e-3

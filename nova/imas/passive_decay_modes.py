@@ -51,11 +51,11 @@ import numpy as np
 from scipy.linalg import eigh
 from scipy.optimize import minimize
 
-from nova.imas.mast_block_scale import BRACKETED, MEASURED
-from nova.imas.mast_passive_inductance import Linkage, PassiveTurn
-from nova.imas.mast_passive_response import PassiveError, decay_window
-from nova.imas.mast_vacuum_cohort import EXCITATION_CURRENT, ShotWaveforms
-from nova.imas.mast_vacuum_response import ProbeTarget, baseline_window
+from nova.imas.block_scale import BRACKETED, MEASURED
+from nova.imas.passive_inductance import Linkage, PassiveTurn
+from nova.imas.passive_response import PassiveError, decay_window
+from nova.imas.vacuum_cohort import EXCITATION_CURRENT, ShotWaveforms
+from nova.imas.vacuum_response import ProbeTarget, baseline_window
 
 RESISTIVITY_CLASSES = {
     "coil_cases": "coil_case",

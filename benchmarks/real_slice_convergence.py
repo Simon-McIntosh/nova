@@ -21,7 +21,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from nova.equilibrium.fixed_point import anderson, newton_krylov, picard
-from nova.imas.mast_chain_factory import build_mast_parity_chain
+from nova_ingest.mast_chain_factory import build_mast_parity_chain
 from nova.imas.parity_chain import (
     AcceleratorSettings,
     _moment_seeds,
@@ -29,7 +29,7 @@ from nova.imas.parity_chain import (
     _raw_magnetics_residuals,
     _sensor_scales,
 )
-from nova.imas.mast_solve_inputs import (
+from nova.imas.solve_inputs import (
     CorrectedSolveInputs,
     read_corrected_solve_inputs,
 )

@@ -45,7 +45,7 @@ import numpy as np
 from benchmarks import coil_edit_latency as edit
 from benchmarks import mast_response_carrier_warm as response_carrier
 from nova.biot.fieldnull import FieldNull
-from nova.catalog.mast_geometry import shaped_section_vertices
+from nova_ingest.mast_catalog_geometry import shaped_section_vertices
 from nova.equilibrium.display_flux import (
     DEFAULT_SPACING,
     DisplayCoupling,
@@ -184,7 +184,7 @@ def _coil_outlines(shot: int) -> np.ndarray:
     """
     import zarr
 
-    from nova.imas.mast_solve_inputs import SHOT_STORE
+    from nova.imas.solve_inputs import SHOT_STORE
 
     group = zarr.open_group(str(SHOT_STORE / f"{shot}.zarr"), mode="r")["efm"]
     fields = {
@@ -239,8 +239,8 @@ def _panel_response_chunk(payload):
     import zarr
 
     from benchmarks import efit_forward_parity_slice as parity
-    from nova.catalog.mast_geometry import MachineGeometryRegistry
-    import nova.imas.mast_solve_inputs as solve_inputs
+    from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+    import nova.imas.solve_inputs as solve_inputs
 
     group = zarr.open_group(str(solve_inputs.SHOT_STORE / f"{shot}.zarr"), mode="r")[
         "efm"
@@ -393,8 +393,8 @@ def _machine_coupling(lattice: Any, conductor_current: np.ndarray) -> DisplayCou
     import zarr
 
     from benchmarks import efit_forward_parity_slice as parity
-    from nova.catalog.mast_geometry import MachineGeometryRegistry
-    from nova.imas.mast_solve_inputs import SHOT_STORE
+    from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+    from nova.imas.solve_inputs import SHOT_STORE
 
     group = zarr.open_group(str(SHOT_STORE / f"{edit.SHOT}.zarr"), mode="r")["efm"]
     geometry = (
@@ -747,7 +747,7 @@ def _stored_profiles(shot: int, row: int) -> dict[str, np.ndarray]:
     import zarr
 
     from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
-    from nova.imas.mast_solve_inputs import SHOT_STORE
+    from nova.imas.solve_inputs import SHOT_STORE
 
     group = zarr.open_group(str(SHOT_STORE / f"{shot}.zarr"), mode="r")["efm"]
     psi_norm = np.asarray(group["psi_norm"], dtype=np.float64)

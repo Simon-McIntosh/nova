@@ -17,7 +17,7 @@ from benchmarks.diiid_ids_machine_description import (
     write_repaired_artifact_receipt,
 )
 from nova_ingest.diiid_machine_ids import SOURCE_PATH, build_diiid_machine_ids
-from nova.imas.machine_artifact import MachineArtifactManifest, publication_dd_version
+from nova_ingest.machine_artifact import MachineArtifactManifest, publication_dd_version
 from nova_ingest.diiid_machine_artifact import publish_diiid_machine_artifact
 
 

@@ -20,16 +20,16 @@ from pathlib import Path
 
 import numpy as np
 
-from nova.imas.mast_calibration_cohort import (
+from nova.imas.calibration_cohort import (
     ExperimentClass,
     calibration_experiments,
 )
-from nova.imas.mast_error_field_screen import (
+from nova.imas.error_field_screen import (
     DRIVEN_CURRENT,
     ERROR_FIELD_ALIASES,
     ERROR_FIELD_CHANNELS,
 )
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.vacuum_cohort import (
     KILO,
     SHOT_STORE,
     ShotSurvey,
@@ -388,7 +388,7 @@ def main() -> None:
             "path": str(args.census),
             "sha256": hashlib.sha256(census_bytes).hexdigest(),
             "classification_owner": (
-                "nova.imas.mast_calibration_cohort.calibration_experiments"
+                "nova.imas.calibration_cohort.calibration_experiments"
             ),
             "scope": (
                 "all TF-only shots in the pinned census; "
@@ -410,8 +410,8 @@ def main() -> None:
             "law": "R*Bphi = mu0/(2*pi) * linked_turns * feed_current_A",
             "linked_turns": None,
             "source": (
-                "nova/imas/mast_seed_parameters.py and "
-                "nova/imas/mast_solve_inputs.py:toroidal_field_blocked"
+                "nova/imas/seed_parameters.py and "
+                "nova/imas/solve_inputs.py:toroidal_field_blocked"
             ),
             "fitted_corrections": [],
         },

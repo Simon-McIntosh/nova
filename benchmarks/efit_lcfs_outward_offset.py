@@ -32,8 +32,8 @@ from benchmarks.efit_topology_boundary_score import (
 from nova.equilibrium.connectivity_boundary import host_boundary_read
 from nova.equilibrium.labels import LCFS_ANGLES
 from nova.equilibrium.wall_mask import inside_polygon
-from nova.imas.mast_chain_factory import BOUNDARY_RADIAL_SAMPLES
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova_ingest.mast_chain_factory import BOUNDARY_RADIAL_SAMPLES
+from nova.imas.vacuum_cohort import SHOT_STORE
 from nova.imas.parity_tolerances import ScorecardField, registered_tolerances
 
 PRODUCTION_LEVEL_COUNT = 48

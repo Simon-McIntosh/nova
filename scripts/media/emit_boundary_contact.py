@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 from nova.media.poloidal import boundary_wall_gap
-from nova.media.sources.mast_efit import read_pulse
+from nova_ingest.mast_efit import read_pulse
 from nova.media.sources.nova_labels import read_labels
 
 #: The figure script owns the summary; it is loaded rather than reimplemented

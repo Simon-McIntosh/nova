@@ -26,10 +26,10 @@ import json
 from pathlib import Path
 from typing import Callable
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
 from nova.imas.machine_evidence import FieldEvidence
-from nova.imas.machine_artifact import VerifiedMachineArtifact
-from nova.imas.mast_geometry import (
+from nova_ingest.machine_artifact import VerifiedMachineArtifact
+from nova_ingest.mast_description import (
     REPRESENTATIVE_SHOT,
     publish_provisional_artifact,
     publish_refined_artifact,

@@ -5,8 +5,8 @@ census and then several hundred waveforms, which is not something artifact
 authoring can do.  The results are therefore recorded here as data, with enough
 provenance attached that each one can be traced to the shots that earned it and
 recomputed -- the turn counts, the sensor floor and the amplitude screen by
-:mod:`nova.scripts.mast_calibration_experiments`, the passive decays by
-:mod:`nova.scripts.mast_vacuum_refinement`.
+:mod:`nova_ingest.calibration_experiments`, the passive decays by
+:mod:`nova_ingest.vacuum_refinement`.
 
 Which route established a value matters more than how close two routes came, so
 the module keeps them apart.  For ten of the thirteen coils the archive states the
@@ -40,12 +40,12 @@ from nova.imas.machine_evidence import (
     SourceReference,
     Uncertainty,
 )
-from nova.imas.mast_corrections import (
+from nova.imas.corrections import (
     acquisition_off_ladder_channels,
     acquisition_stepping_channels,
     promoted_channel_scales,
 )
-from nova.imas.mast_seed_parameters import catalog_source
+from nova.imas.seed_parameters import catalog_source
 
 VACUUM_COHORT_SHOTS = 400
 """Plasma-free, deliberately excited, adequately instrumented shots available."""
@@ -553,7 +553,7 @@ these coils two ways and the earlier scheme is acquired on its own clock inside
 the same group: a reader that knows only the later names sees the earlier
 campaigns as carrying no such coil, and those campaigns hold the two strongest
 shots in the archive.  Both schemes are read in
-:mod:`nova.imas.mast_error_field_screen`.
+:mod:`nova.imas.error_field_screen`.
 """
 
 ERROR_FIELD_ISOLATED_SHOTS = 26

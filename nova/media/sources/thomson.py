@@ -52,7 +52,7 @@ from typing import Any
 
 import numpy as np
 
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova.imas.vacuum_cohort import SHOT_STORE
 
 #: Core systems in era order, with the radius leaf each stores. The first
 #: one present decides the shot's era; they never co-occur.

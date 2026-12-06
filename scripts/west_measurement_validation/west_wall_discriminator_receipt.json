@@ -1,0 +1,585 @@
+{
+  "revision": "1b48f4d5525d3f8d3c7a75310e617db0684a51f9",
+  "module": "scripts/west_measurement_validation/wall_discriminator.py",
+  "cwd": ".",
+  "command": "/home/ITER/mcintos/Code/nova/.venv/bin/python scripts/west_measurement_validation/wall_discriminator.py --output /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T002217488791-icm-west-wall-discriminator/measurement --receipt scripts/west_measurement_validation/west_wall_discriminator_receipt.json",
+  "device": "cpu",
+  "dd_version": "4.1.0",
+  "fitted_dd_version": "4.1.0",
+  "fitted_time_slice": 0,
+  "near_radial_sin_threshold": 0.4,
+  "plasma_filament": {
+    "radius_m": 2.5,
+    "height_m": 0.0
+  },
+  "phase": "complete",
+  "slices": {
+    "A": {
+      "key": "A",
+      "pulse": "57410",
+      "path": "/home/ITER/mcintos/Code/imas-efit/tests/data/imas/WEST/57410",
+      "time_s": 32.000663,
+      "magnetics_sha256": "f65107c2be6d7029d8f7553b95e4d0a56a47a4e21d9bbf5efc0ca9284b5b2dd7",
+      "magnetics_samples": 48,
+      "ip_A": -0.0,
+      "pf_active_sample_s": 32.000638,
+      "probes": 55,
+      "probes_near_radial": 22,
+      "wall_contour_points": 164,
+      "wall_contour_length_m": 5.457999046301529,
+      "measured_currents_A": {
+        "A": -29234.867058694363,
+        "Bh": -177.6896007359028,
+        "Dh": -882.6174465939403,
+        "Eh": -444.8729914147407,
+        "Fh": 226.6649971716106,
+        "Fb": -167.1453972812742,
+        "Eb": -414.9521787185222,
+        "Db": 153.20079866796732,
+        "Bb": -1048.981381347403,
+        "Divertor_top1_HFS": 435.8205295446057,
+        "Divertor_top2_HFS": 435.8205295446057,
+        "Divertor_top1_LFS": 435.8205295446057,
+        "Divertor_top2_LFS": 435.8205295446057,
+        "Divertor_bottom1_HFS": 430.3036827475957,
+        "Divertor_bottom2_HFS": 430.3036827475957,
+        "Divertor_bottom1_LFS": 430.3036827475957,
+        "Divertor_bottom2_LFS": 430.3036827475957
+      },
+      "coil_only": {
+        "raw_rms_mT": 43.28741689373367,
+        "calibrated_rms_mT": 17.40754806381631,
+        "offset_T": -0.0009630704874887266,
+        "gain": 0.19822251876944727,
+        "gain_error": 0.048513492071525485,
+        "probes": 55
+      },
+      "variants": {
+        "as_measured": {
+          "gain": 0.3107916801497238,
+          "gain_error": 0.03618643247210045,
+          "offset_T": -0.0025414738372087006,
+          "wall_current_A": -139197.86275874914,
+          "wall_current_error_A": 17798.53206110084,
+          "raw_rms_mT": 36.218091286405105,
+          "calibrated_rms_mT": 11.80007834648503,
+          "correlation": 0.6497698923873338,
+          "correlation_near_radial": 0.9665687264212228,
+          "near_radial": {
+            "n": 22,
+            "correlation": 0.9665687264212228,
+            "gain": 0.42261378215851064,
+            "gain_error": 0.025068418935700516
+          },
+          "probes": 55,
+          "gain_one": {
+            "offset_T": -0.005560460800746308,
+            "wall_current_A": -274036.4541436713,
+            "wall_current_error_A": 45681.53287780799,
+            "rms_mT": 33.325549460166286
+          }
+        }
+      }
+    },
+    "B": {
+      "key": "B",
+      "pulse": "57410-fp",
+      "path": "/home/ITER/mcintos/Code/imas-efit/tests/data/imas/WEST/57410-fp",
+      "time_s": 32.098967,
+      "magnetics_sha256": "20fc8816dafaf735d0ac340048bba133d847bed6f5100dbcba72aca7b080219c",
+      "magnetics_samples": 36,
+      "ip_A": -3000.0,
+      "pf_active_sample_s": 32.10099,
+      "probes": 55,
+      "probes_near_radial": 22,
+      "wall_contour_points": 164,
+      "wall_contour_length_m": 5.457999046301529,
+      "measured_currents_A": {
+        "A": -25142.08573848009,
+        "Bh": 633.0192026216537,
+        "Dh": -113.07910596951842,
+        "Eh": -361.33349302690476,
+        "Fh": 343.5233957134187,
+        "Fb": -38.26219937764108,
+        "Eb": -330.7589830365032,
+        "Db": 925.2521919552237,
+        "Bb": 85.56949847843498,
+        "Divertor_top1_HFS": -2700.9759100560877,
+        "Divertor_top2_HFS": -2700.9759100560877,
+        "Divertor_top1_LFS": -2700.9759100560877,
+        "Divertor_top2_LFS": -2700.9759100560877,
+        "Divertor_bottom1_HFS": -2747.5307128410113,
+        "Divertor_bottom2_HFS": -2747.5307128410113,
+        "Divertor_bottom1_LFS": -2747.5307128410113,
+        "Divertor_bottom2_LFS": -2747.5307128410113
+      },
+      "coil_only": {
+        "raw_rms_mT": 46.40169293079983,
+        "calibrated_rms_mT": 17.726088783885594,
+        "offset_T": 2.5294350211746442e-05,
+        "gain": 0.08156959167949551,
+        "gain_error": 0.05232789551826559,
+        "probes": 55
+      },
+      "variants": {
+        "as_measured": {
+          "gain": 0.21999207855272684,
+          "gain_error": 0.029834310881793225,
+          "offset_T": -0.0020343921678283934,
+          "wall_current_A": -164231.32633492845,
+          "wall_current_error_A": 13853.48414565391,
+          "raw_rms_mT": 37.786854227220026,
+          "calibrated_rms_mT": 9.212050033790824,
+          "correlation": 0.491090052309979,
+          "correlation_near_radial": 0.9552801191921578,
+          "near_radial": {
+            "n": 22,
+            "correlation": 0.9552801191921578,
+            "gain": 0.3895705772498695,
+            "gain_error": 0.026964677002613093
+          },
+          "probes": 55,
+          "gain_one": {
+            "offset_T": -0.006381926700116775,
+            "wall_current_A": -305985.43733245163,
+            "wall_current_error_A": 47492.176814992665,
+            "rms_mT": 34.646448744452584
+          }
+        },
+        "plasma_subtracted": {
+          "gain": 0.21866956910247226,
+          "gain_error": 0.029649760216677312,
+          "offset_T": -0.0020397879826172935,
+          "wall_current_A": -161307.7045286934,
+          "wall_current_error_A": 13767.788527498595,
+          "raw_rms_mT": 37.83354894732565,
+          "calibrated_rms_mT": 9.155065645327719,
+          "correlation": 0.4903957002707137,
+          "correlation_near_radial": 0.9554690999191513,
+          "near_radial": {
+            "n": 22,
+            "correlation": 0.9554690999191513,
+            "gain": 0.3859672925571471,
+            "gain_error": 0.026654778305238463
+          },
+          "probes": 55,
+          "gain_one": {
+            "offset_T": -0.006394693793255831,
+            "wall_current_A": -303302.16071535845,
+            "wall_current_error_A": 47546.33522144573,
+            "rms_mT": 34.68595833485455
+          },
+          "filament": {
+            "radius_m": 2.5,
+            "height_m": 0.0,
+            "current_A": -3000.0,
+            "magnitude_A": 3000.0,
+            "note": "the slice plasma current, subtracted from the measured probes"
+          },
+          "removed_field_rms_mT": 0.2931637884698316
+        }
+      }
+    }
+  },
+  "controls": {
+    "A": {
+      "key": "A",
+      "pulse": "57410",
+      "fitted_entry": "/home/ITER/mcintos/.config/reckon/crew/archive/runs/r-20261205T181206275338-w57c-s1/solver/sliceA/state",
+      "fitted_equilibrium_sha256": "c5c2eed7a9dbec6fc9f91314e428b4204a06ec5899ab02a9dca746ce7597c536",
+      "fitted_equilibrium_sha256_prefix": "c5c2eed7a9dbec6f",
+      "fitted_time_s": 32.000663,
+      "fitted_homogeneous_time": 1,
+      "entry_coils": {
+        "A": 6,
+        "Bh": 7,
+        "Dh": 8,
+        "Eh": 9,
+        "Fh": 10,
+        "Fb": 11,
+        "Eb": 12,
+        "Db": 13,
+        "Bb": 14
+      },
+      "divertor_entries": {
+        "top": [
+          0,
+          1,
+          2
+        ],
+        "bottom": [
+          3,
+          4,
+          5
+        ]
+      },
+      "divertor": {
+        "top": {
+          "entries": [
+            0,
+            1,
+            2
+          ],
+          "coils": [
+            "Divertor_top1_HFS",
+            "Divertor_top2_HFS",
+            "Divertor_top1_LFS",
+            "Divertor_top2_LFS"
+          ],
+          "fitted_values_A": [
+            315.6788703574567,
+            315.63338573504535,
+            315.5967226753656
+          ],
+          "fitted_mean_A": 315.6363262559559,
+          "fitted_spread_A": 0.08214768209109025
+        },
+        "bottom": {
+          "entries": [
+            3,
+            4,
+            5
+          ],
+          "coils": [
+            "Divertor_bottom1_HFS",
+            "Divertor_bottom2_HFS",
+            "Divertor_bottom1_LFS",
+            "Divertor_bottom2_LFS"
+          ],
+          "fitted_values_A": [
+            319.6600388694373,
+            319.6134952633021,
+            319.5750801934271
+          ],
+          "fitted_mean_A": 319.61620477538884,
+          "fitted_spread_A": 0.084958676010217
+        }
+      },
+      "fitted_currents_A": {
+        "A": -17485.05122692883,
+        "Bh": -236.89170233033857,
+        "Dh": -1268.4859364618733,
+        "Eh": -824.9211555623502,
+        "Fh": -91.54420931944259,
+        "Fb": -506.94498022642466,
+        "Eb": -836.1469916558574,
+        "Db": -277.6605041622181,
+        "Bb": -1106.2316576667897,
+        "Divertor_top1_HFS": 315.6363262559559,
+        "Divertor_top2_HFS": 315.6363262559559,
+        "Divertor_top1_LFS": 315.6363262559559,
+        "Divertor_top2_LFS": 315.6363262559559,
+        "Divertor_bottom1_HFS": 319.61620477538884,
+        "Divertor_bottom2_HFS": 319.61620477538884,
+        "Divertor_bottom1_LFS": 319.61620477538884,
+        "Divertor_bottom2_LFS": 319.61620477538884
+      },
+      "measured_currents_A": {
+        "A": -29235.35567198998,
+        "Bh": -177.76354604871142,
+        "Dh": -882.6174465939403,
+        "Eh": -444.84841866130785,
+        "Fh": 226.71418662412339,
+        "Fb": -166.8995720899523,
+        "Eb": -415.02558935929085,
+        "Db": 153.22540560134792,
+        "Bb": -1049.0551142562504,
+        "Divertor_top1_HFS": 436.00211387690956,
+        "Divertor_top2_HFS": 436.00211387690956,
+        "Divertor_top1_LFS": 436.00211387690956,
+        "Divertor_top2_LFS": 436.00211387690956,
+        "Divertor_bottom1_HFS": 429.64805260553,
+        "Divertor_bottom2_HFS": 429.64805260553,
+        "Divertor_bottom1_LFS": 429.64805260553,
+        "Divertor_bottom2_LFS": 429.64805260553
+      },
+      "probes": 55,
+      "coil_only": {
+        "raw_rms_mT": 5.525623087180056,
+        "calibrated_rms_mT": 5.05819756179469,
+        "offset_T": -0.0001285425011996042,
+        "gain": 0.8967915890749489,
+        "gain_error": 0.03226710428553911,
+        "probes": 55
+      },
+      "variants": {
+        "as_measured": {
+          "gain": 0.8584778066262183,
+          "gain_error": 0.024765405784599306,
+          "offset_T": -0.0004665789938767664,
+          "wall_current_A": -34994.72817296921,
+          "wall_current_error_A": 5321.628990881052,
+          "raw_rms_mT": 4.840210631610765,
+          "calibrated_rms_mT": 3.7374971534753976,
+          "correlation": 0.9820461983995133,
+          "correlation_near_radial": 0.9885389757889098,
+          "near_radial": {
+            "n": 22,
+            "correlation": 0.9885389757889098,
+            "gain": 0.8937473647501321,
+            "gain_error": 0.0305200153742096
+          },
+          "probes": 55,
+          "gain_one": {
+            "offset_T": -0.0003489546888344687,
+            "wall_current_A": -27840.2947623898,
+            "wall_current_error_A": 6536.8797870640565,
+            "rms_mT": 4.768778474261603
+          }
+        }
+      }
+    },
+    "B": {
+      "key": "B",
+      "pulse": "57410-fp",
+      "fitted_entry": "/home/ITER/mcintos/.config/reckon/crew/archive/runs/r-20261205T181206275338-w57c-s1/solver/sliceB/state",
+      "fitted_equilibrium_sha256": "308b74611e59552e0e97060ade4b6b330a10c499d48bab71f8ebe110a8715da1",
+      "fitted_equilibrium_sha256_prefix": "308b74611e59552e",
+      "fitted_time_s": 32.098967,
+      "fitted_homogeneous_time": 1,
+      "entry_coils": {
+        "A": 6,
+        "Bh": 7,
+        "Dh": 8,
+        "Eh": 9,
+        "Fh": 10,
+        "Fb": 11,
+        "Eb": 12,
+        "Db": 13,
+        "Bb": 14
+      },
+      "divertor_entries": {
+        "top": [
+          0,
+          1,
+          2
+        ],
+        "bottom": [
+          3,
+          4,
+          5
+        ]
+      },
+      "divertor": {
+        "top": {
+          "entries": [
+            0,
+            1,
+            2
+          ],
+          "coils": [
+            "Divertor_top1_HFS",
+            "Divertor_top2_HFS",
+            "Divertor_top1_LFS",
+            "Divertor_top2_LFS"
+          ],
+          "fitted_values_A": [
+            -2399.332076856406,
+            -2399.3872413713902,
+            -2399.478929494224
+          ],
+          "fitted_mean_A": -2399.39941590734,
+          "fitted_spread_A": 0.1468526378180286
+        },
+        "bottom": {
+          "entries": [
+            3,
+            4,
+            5
+          ],
+          "coils": [
+            "Divertor_bottom1_HFS",
+            "Divertor_bottom2_HFS",
+            "Divertor_bottom1_LFS",
+            "Divertor_bottom2_LFS"
+          ],
+          "fitted_values_A": [
+            -2492.6862126702567,
+            -2492.716304800182,
+            -2492.776982961429
+          ],
+          "fitted_mean_A": -2492.726500143956,
+          "fitted_spread_A": 0.09077029117224811
+        }
+      },
+      "fitted_currents_A": {
+        "A": -16067.425327334742,
+        "Bh": 604.17647606653,
+        "Dh": -685.7632663302139,
+        "Eh": -852.7077893121273,
+        "Fh": -23.529843141432526,
+        "Fb": -419.0545156246665,
+        "Eb": -781.1455609537855,
+        "Db": 515.8112558052572,
+        "Bb": 22.769073816063617,
+        "Divertor_top1_HFS": -2399.39941590734,
+        "Divertor_top2_HFS": -2399.39941590734,
+        "Divertor_top1_LFS": -2399.39941590734,
+        "Divertor_top2_LFS": -2399.39941590734,
+        "Divertor_bottom1_HFS": -2492.726500143956,
+        "Divertor_bottom2_HFS": -2492.726500143956,
+        "Divertor_bottom1_LFS": -2492.726500143956,
+        "Divertor_bottom2_LFS": -2492.726500143956
+      },
+      "measured_currents_A": {
+        "A": -25105.010767976808,
+        "Bh": 631.9510890001726,
+        "Dh": -114.14348048723332,
+        "Eh": -361.4191365064572,
+        "Fh": 343.383386279652,
+        "Fb": -38.40785115478853,
+        "Eb": -330.85421917835185,
+        "Db": 924.1973118889927,
+        "Bb": 84.02189881889035,
+        "Divertor_top1_HFS": -2695.1114351909446,
+        "Divertor_top2_HFS": -2695.1114351909446,
+        "Divertor_top1_LFS": -2695.1114351909446,
+        "Divertor_top2_LFS": -2695.1114351909446,
+        "Divertor_bottom1_HFS": -2741.609275329807,
+        "Divertor_bottom2_HFS": -2741.609275329807,
+        "Divertor_bottom1_LFS": -2741.609275329807,
+        "Divertor_bottom2_LFS": -2741.609275329807
+      },
+      "probes": 55,
+      "coil_only": {
+        "raw_rms_mT": 15.826115191170286,
+        "calibrated_rms_mT": 12.914940377423033,
+        "offset_T": -0.0001832864469227502,
+        "gain": 0.5821721898264312,
+        "gain_error": 0.08118651304790073,
+        "probes": 55
+      },
+      "variants": {
+        "as_measured": {
+          "gain": 0.4639826128258526,
+          "gain_error": 0.05811204592881019,
+          "offset_T": -0.0009796910666820212,
+          "wall_current_A": -97510.52032343158,
+          "wall_current_error_A": 12671.791904049334,
+          "raw_rms_mT": 14.741558391398131,
+          "calibrated_rms_mT": 8.831077286795873,
+          "correlation": 0.8417975930230929,
+          "correlation_near_radial": 0.9750291352357646,
+          "near_radial": {
+            "n": 22,
+            "correlation": 0.9750291352357646,
+            "gain": 0.6940555904570089,
+            "gain_error": 0.035348029624356056
+          },
+          "probes": 55,
+          "gain_one": {
+            "offset_T": -0.001177782308680501,
+            "wall_current_A": -66618.21525378486,
+            "wall_current_error_A": 19654.489720879392,
+            "rms_mT": 14.338325096478805
+          }
+        },
+        "plasma_subtracted": {
+          "gain": 0.4604184747590181,
+          "gain_error": 0.057870454755739625,
+          "offset_T": -0.00099114099259283,
+          "wall_current_A": -95032.65577527987,
+          "wall_current_error_A": 12619.111035185146,
+          "raw_rms_mT": 14.783098922676555,
+          "calibrated_rms_mT": 8.794363550648855,
+          "correlation": 0.8391482771135031,
+          "correlation_near_radial": 0.9749377233955949,
+          "near_radial": {
+            "n": 22,
+            "correlation": 0.9749377233955949,
+            "gain": 0.6885737564953524,
+            "gain_error": 0.03513545288537554
+          },
+          "probes": 55,
+          "gain_one": {
+            "offset_T": -0.0011905494018195537,
+            "wall_current_A": -63934.93863669169,
+            "wall_current_error_A": 19704.876044931276,
+            "rms_mT": 14.375082880828959
+          },
+          "filament": {
+            "radius_m": 2.5,
+            "height_m": 0.0,
+            "current_A": -3000.0,
+            "magnitude_A": 3000.0,
+            "note": "the slice plasma current, subtracted from the measured probes"
+          },
+          "removed_field_rms_mT": 0.2931637884698316
+        }
+      }
+    }
+  },
+  "verdict": {
+    "rows": {
+      "measured_wall_A_as_measured": {
+        "wall_current_A": -139197.86275874914,
+        "wall_current_error_A": 17798.53206110084,
+        "gain": 0.3107916801497238,
+        "gain_error": 0.03618643247210045,
+        "raw_rms_mT": 36.218091286405105,
+        "calibrated_rms_mT": 11.80007834648503,
+        "correlation": 0.6497698923873338,
+        "correlation_near_radial": 0.9665687264212228,
+        "gain_one_rms_mT": 33.325549460166286
+      },
+      "measured_wall_B_as_measured": {
+        "wall_current_A": -164231.32633492845,
+        "wall_current_error_A": 13853.48414565391,
+        "gain": 0.21999207855272684,
+        "gain_error": 0.029834310881793225,
+        "raw_rms_mT": 37.786854227220026,
+        "calibrated_rms_mT": 9.212050033790824,
+        "correlation": 0.491090052309979,
+        "correlation_near_radial": 0.9552801191921578,
+        "gain_one_rms_mT": 34.646448744452584
+      },
+      "measured_wall_B_plasma_subtracted": {
+        "wall_current_A": -161307.7045286934,
+        "wall_current_error_A": 13767.788527498595,
+        "gain": 0.21866956910247226,
+        "gain_error": 0.029649760216677312,
+        "raw_rms_mT": 37.83354894732565,
+        "calibrated_rms_mT": 9.155065645327719,
+        "correlation": 0.4903957002707137,
+        "correlation_near_radial": 0.9554690999191513,
+        "gain_one_rms_mT": 34.68595833485455
+      },
+      "fitted_wall_A_as_measured": {
+        "wall_current_A": -34994.72817296921,
+        "wall_current_error_A": 5321.628990881052,
+        "gain": 0.8584778066262183,
+        "gain_error": 0.024765405784599306,
+        "raw_rms_mT": 4.840210631610765,
+        "calibrated_rms_mT": 3.7374971534753976,
+        "correlation": 0.9820461983995133,
+        "correlation_near_radial": 0.9885389757889098,
+        "gain_one_rms_mT": 4.768778474261603
+      },
+      "fitted_wall_B_as_measured": {
+        "wall_current_A": -97510.52032343158,
+        "wall_current_error_A": 12671.791904049334,
+        "gain": 0.4639826128258526,
+        "gain_error": 0.05811204592881019,
+        "raw_rms_mT": 14.741558391398131,
+        "calibrated_rms_mT": 8.831077286795873,
+        "correlation": 0.8417975930230929,
+        "correlation_near_radial": 0.9750291352357646,
+        "gain_one_rms_mT": 14.338325096478805
+      },
+      "fitted_wall_B_plasma_subtracted": {
+        "wall_current_A": -95032.65577527987,
+        "wall_current_error_A": 12619.111035185146,
+        "gain": 0.4604184747590181,
+        "gain_error": 0.057870454755739625,
+        "raw_rms_mT": 14.783098922676555,
+        "calibrated_rms_mT": 8.794363550648855,
+        "correlation": 0.8391482771135031,
+        "correlation_near_radial": 0.9749377233955949,
+        "gain_one_rms_mT": 14.375082880828959
+      }
+    },
+    "imas_efit_calibrated_rms_mT": 5.0582,
+    "imas_efit_gain": 0.8968,
+    "note": "descriptive rows only; whether the numbers favour a wrong current or a missing conductor is stated in the receipt's evidence fragment"
+  }
+}

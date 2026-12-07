@@ -1,0 +1,79 @@
+{
+  "added_failure_count": 2,
+  "added_failure_ids": [
+    "tests/test_machine_quantities.py::test_an_entry_missing_a_reconstruction_loop_fails_the_table_test",
+    "tests/test_machine_quantities.py::test_an_entry_that_fabricates_a_p6_column_fails_the_absence_test"
+  ],
+  "added_failures_note": "Derived from the manifest's baseline_suite (78 ids, d93c847958a5, logs/suite-base.log) and after_suite (80 ids, 91c878750290, logs/suite-head.log): exactly the two tests/test_machine_quantities.py negative controls are added and none is cleared. Both are the node's own control tests failing because the move left the control subprocess PYTHONPATH without the member root; commit 49bc206a1 repairs it and logs/machine-quantities-{base,head}.log record 13 passed, EXIT=0 at d93c84795 and at 49bc206a1, so the reviewed head's net full-suite delta is zero.",
+  "assertion_note": "No added assertion compares a value against the same variable the test passed in: test_mast_description_identity.py compares the written entry against the in-memory authoring and against BASE_COMBINED literals pinned at line 43, and the negative control at line 222 perturbs the entry and recomputes independently.",
+  "call_sites": [
+    "packages/nova-ingest/nova_ingest/mast_solve_input_ids.py:314",
+    "packages/nova-ingest/nova_ingest/mast_solve_input_ids.py:438",
+    "packages/nova-ingest/nova_ingest/mast_machine_artifact.py:32",
+    "packages/nova-ingest/nova_ingest/acquisition_sweep.py:95",
+    "nova/imas/entry_solve_inputs.py:238",
+    "nova/imas/flux_loop_adjudication.py:476",
+    "benchmarks/wall_resolution_ladder.py:46",
+    "benchmarks/raster_flux_target_receipt.py:56"
+  ],
+  "completed_at": "2026-12-07T15:15:09.670Z",
+  "dispatched_at": "2026-12-07T14:55:01Z",
+  "findings": [
+    {
+      "file": "packages/nova-ingest/tests/test_mast_seam.py",
+      "line": "49",
+      "severity": "non-blocking",
+      "text": "_imported_modules and _python_files (line 41) and the tests at lines 72 and 84 are near-verbatim duplicates of packages/nova-ingest/tests/test_diiid_seam.py:28-36 and its matching tests; the seam-scan capability already has an owner there, and the addition duplicates it rather than parametrising one seam test over machine specs."
+    },
+    {
+      "file": "packages/nova-ingest/nova_ingest/machine_quantities.py",
+      "line": "15",
+      "severity": "non-blocking",
+      "text": "the module docstring states the solve-input coil columns ride in ids_properties/provenance as if this module writes them, but the coil columns are written by packages/nova-ingest/nova_ingest/mast_solve_input_ids.py, so the docstring overstates this module's scope."
+    }
+  ],
+  "negative_control_log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T035459118143-one-ids-seam-s3/logs/gates.log",
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "nova",
+  "raw_text": "reviewed_base_sha: d93c847958a54832b45bb8b16a380662b6d660ff\nreviewed_head_sha: 06256c1e1e1c79eb26d495722df56a85a4432177\nVERDICT goal: The \u00a73 goal is that MAST authoring moves into the ingest member; at the reviewed head nova/imas carries no mast_* modules (git ls-tree over nova returns none), fifteen modules including authoring, registry and artifact publication live under packages/nova-ingest/nova_ingest/, twenty machine-neutral modules stay in nova under names that say what they do, and packages/nova-ingest/nova_ingest/mast_description.py:379-499 is the single module defining author_catalog_ids/author_provisional_ids/author_refined_ids.\nVERDICT done_when: The done_when's clauses are each asserted by a committed gate: package/nova-ingest/tests/test_mast_seam.py:72-124 scans the tree for the seam invariants and the single author, packages/nova-ingest/tests/test_mast_description_identity.py:179-252 pins the base-revision combined digests as literals (BASE_COMBINED at line 43) and adds the coil-turn perturbation control, and the suite pair in the manifest records the delta; logs/gates.log records 41 passed, EXIT=0 at 9c93faca6 over the seam, identity and census files.\nVERDICT write_paths: The declared exclusive paths are docs/evidence/fragments/one-ids-seam/one-ids-seam-s3.html and docs/figures/one-ids-seam/one-ids-seam-s3; every changed path under those trees is inside them, and the only exclusive-pattern edits are docs/figures and the fragment, while docs/research/imas-seam-census.html is a mergeable record the plan's \u00a758 requires a row-changing node to regenerate in its own commit.\nVERDICT manifest: Read the reviewed run's manifest.md; status complete, baseline_suite records 78 failure ids at d93c8479, after_suite records 80 ids at 91c878750 with failures 46->48 and zero cleared, and logs/suite-base.log, logs/suite-head.log, logs/machine-quantities-{base,head}.log and logs/gates.log all exist and reconcile with it.\nVERDICT diff: Read the range d93c847..06256c1 commit by commit: 4a11567f7 is the move (225 files: 15 renames to the member, 20 machine-neutral renames in nova, 207 consumer import rewires), 42143f5af regenerates the seam census and its three post-move contract tests, 9c93faca6 adds the seam and identity gates, 49bc206a1 puts the member root on the control subprocess PYTHONPATH, and the remaining commits are evidence-fragment and figure receipts with no source change except tests/test_machine_quantities.py.\nCALL_SITES: packages/nova-ingest/nova_ingest/mast_solve_input_ids.py:314 (write_reconstruction_loop_table), packages/nova-ingest/nova_ingest/mast_solve_input_ids.py:438 (write_and_reopen), packages/nova-ingest/nova_ingest/mast_machine_artifact.py:32 (authoring import), packages/nova-ingest/nova_ingest/acquisition_sweep.py:95, nova/imas/entry_solve_inputs.py:238 (read_solve_input_coil_columns), nova/imas/flux_loop_adjudication.py:476 (read_reconstruction_loop_table), benchmarks/wall_resolution_ladder.py:46 (registry), benchmarks/raster_flux_target_receipt.py:56 (registry)\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: packages/nova-ingest/nova_ingest/mast_description.py:379-499 is the single author and nova/imas/reconstruction_loop.py holds the reader half of the split, so the move is real rather than a rename-only shim.\nOWNER goal_fidelity: worker\nSCORE evidence: 18\nJUSTIFICATION evidence: logs/gates.log records 41 passed at 9c93faca6 and the identity test's BASE_COMBINED at packages/nova-ingest/tests/test_mast_description_identity.py:43-48 equals the base arm of docs/figures/one-ids-seam/one-ids-seam-s3/identity-snapshot.json, but the after_suite arm is at 91c878750 rather than the reviewed head and the two added ids are cleared only by the targeted logs/machine-quantities-head.log re-run at 49bc206a1.\nOWNER evidence: worker\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: The diff d93c847..06256c1 changes no docs/plans, docs/state, pyproject.toml or uv.lock path and touches only the two declared figure/fragment trees plus the plan-required census regeneration at docs/research/imas-seam-census.html.\nOWNER scope_discipline: worker\nSCORE durability: 18\nJUSTIFICATION durability: packages/nova-ingest/tests/test_mast_description_identity.py:222 reinstates the perturbation (raises pf_active/coil(0)/element(0)/turns_with_sign by one) and asserts the consumed turns digest differs, so a reader that stopped consuming turns or a writer that dropped them reddens it, and the seam scans at test_mast_seam.py:72-124 are independent of the code under test.\nOWNER durability: worker\nSCORE fit: 17\nJUSTIFICATION fit: packages/nova-ingest/nova_ingest/machine_quantities.py:15-23 describes writing both per-slice tables into provenance although only the loop table is implemented here, an imprecise docstring in an otherwise idiomatic module.\nOWNER fit: worker\nSCORE reuse: 5\nJUSTIFICATION reuse: The member's machine_quantities.py extends the split module's owner and imports nova/imas/reconstruction_loop.py's ReconstructionLoop and constants, but test_mast_seam.py re-implements the seam scan that packages/nova-ingest/tests/test_diiid_seam.py already owns.\nOWNER reuse: worker\nFINDING packages/nova-ingest/tests/test_mast_seam.py:49 non-blocking: _imported_modules and _python_files (line 41) and the two tests at lines 72 and 84 are near-verbatim duplicates of packages/nova-ingest/tests/test_diiid_seam.py:28-36 and its matching tests; the seam-scan capability already has an owner there and the addition duplicates it rather than parametrising one seam test over machine specs.\nFINDING packages/nova-ingest/nova_ingest/machine_quantities.py:15 non-blocking: the module docstring states the solve-input coil columns ride in ids_properties/provenance as if this module writes them, but the coil columns are written by packages/nova-ingest/nova_ingest/mast_solve_input_ids.py, so the docstring overstates this module's scope.",
+  "review_run_id": "r-20261207T145429766614-review-of-one-ids-seam-s3-06256c1e1e1c",
+  "reviewed_base_sha": "d93c847958a54832b45bb8b16a380662b6d660ff",
+  "reviewed_diff_paths": 243,
+  "reviewed_head_sha": "06256c1e1e1c79eb26d495722df56a85a4432177",
+  "reviewed_run_id": "r-20261130T035459118143-one-ids-seam-s3",
+  "rubric": "landed",
+  "scores": {
+    "durability": 18,
+    "evidence": 18,
+    "fit": 17,
+    "goal_fidelity": 19,
+    "reuse": 5,
+    "scope_discipline": 19
+  },
+  "scores_justifications": {
+    "durability": "test_mast_description_identity.py:222 perturbs turns_with_sign and asserts the consumed digest moves; the seam scans at test_mast_seam.py:72-124 are independent of the code under test.",
+    "evidence": "logs/gates.log records 41 passed at 9c93faca6 and BASE_COMBINED at test_mast_description_identity.py:43-48 equals the base arm of identity-snapshot.json.",
+    "fit": "machine_quantities.py:15-23 describes writing both per-slice tables although only the loop table is implemented here.",
+    "goal_fidelity": "packages/nova-ingest/nova_ingest/mast_description.py:379-499 is the single author and nova/imas/reconstruction_loop.py holds the reader half.",
+    "reuse": "test_mast_seam.py:41-84 duplicates packages/nova-ingest/tests/test_diiid_seam.py:28-36; the member's machine_quantities split does extend its owner.",
+    "scope_discipline": "The diff changes no docs/plans, docs/state, pyproject.toml or uv.lock path and stays inside the two declared figure/fragment trees plus the plan-required census record."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T15:10:24.510841+00:00",
+  "total": 96,
+  "verdicts": {
+    "diff": "243 files; 4a11567f7 is the move, 42143f5af the census, 9c93faca6 the gates, 49bc206a1 the control-path repair, the rest evidence receipts.",
+    "done_when": "test_mast_seam.py:72-124 and test_mast_description_identity.py:179-252 assert the seam, the single author and the bit-identical base digest; logs/gates.log records 41 passed EXIT=0 at 9c93faca6.",
+    "goal": "MAST authoring lives only in packages/nova-ingest; nova/imas has no mast_* module and mast_description.py:379-499 is the single author.",
+    "manifest": "Status complete; baseline_suite 78 ids at d93c8479 and after_suite 80 ids at 91c878750, both reconciled against logs/suite-{base,head}.log.",
+    "write_paths": "Every changed exclusive path is inside docs/figures/one-ids-seam/one-ids-seam-s3 or the evidence fragment; docs/research/imas-seam-census.html is the mergeable record the plan requires a row-changing node to regenerate (commit 42143f5af)."
+  }
+}

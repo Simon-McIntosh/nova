@@ -1,0 +1,105 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 8,
+  "call_sites": [
+    "apps/playable/production.py:225",
+    "nova/transport/coupled_window.py:1630",
+    "nova/equilibrium/conductor_current.py:406",
+    "nova/equilibrium/moment.py:113",
+    "scripts/window_demonstration/run_window.py:1266",
+    "scripts/window_gpu_benchmark/run_gpu_window.py:210",
+    "scripts/dual_basin_fixtures/qualify_diverted_root.py:103",
+    "scripts/window_demonstration/exchange_diagnosis/probe.py:345"
+  ],
+  "change_base_sha": "c16c9c9ceaa8bb628ad861d8292a4143762247c9",
+  "commits_read": [
+    "785d3dc77",
+    "ce93c6d03",
+    "70f2813fc",
+    "eae3eef87"
+  ],
+  "completed_at": "2026-12-07T22:19:07.337Z",
+  "control_check": "declared: restoring the keyword input or the second cache resolver reddens the default-wiring or cache-root test by id. The cache mutation (second resolver restored, artifacts/negative_control.py:52) reddened 2 ids (test_public_solve_selects_the_owner_root, test_forward_solve_and_prewarm_name_one_versioned_directory), matching the declaration. The recorded keyword arm is a different mutation (removal of the refusal calls) and reddened 5 ids; a faithful reopening of the keyword path that I applied in a scratch tree reddened the same 5 ids with \"DID NOT RAISE TypeError\". The declaration/log mismatch is recorded as the blocking finding above.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-07T21:47:52Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html",
+      "line": "34",
+      "severity": "blocking",
+      "text": "blocking: The declared negative control is \"restoring either the keyword input or the second cache variable makes the default-wiring test or the cache-root test fail\", but the recorded red log applies a different mutation \u2014 artifacts/negative_control.py:36 removes the five _refuse_solver_controls calls, which leaves the entries refusing with a different TypeError rather than accepting a keyword \u2014 so the log does not demonstrate the mutation the node declared. I applied a faithful reopening in a scratch tree and it reddens the same five ids with \"DID NOT RAISE TypeError\", so the guard is real; the record's declared mutation and its red log must be reconciled before landing."
+    },
+    {
+      "file": "tests/test_compilation_cache_location.py",
+      "line": "184",
+      "severity": "non-blocking",
+      "text": "non-blocking: This module and tests/test_batched_labeller.py were changed by the run but omitted from both gate arms (logs/gate_head.txt runs 24 modules; 25 live test modules changed), and the manifest states \"24 changed test modules\", so the before/after delta does not cover the test that carries the done-when's one-directory measure. I re-ran the omitted modules at both revisions: test_batched_labeller fails the same 3 ids at base and head (no added failure) and test_compilation_cache_location passes 8 at head."
+    },
+    {
+      "file": "nova/equilibrium/solve_request.py",
+      "line": "850",
+      "severity": "non-blocking",
+      "text": "non-blocking: The docstring says \"A name that belongs to none of the three is refused, so a typing mistake cannot silently change what is solved\", but the loop at line 865 assigns every unrecognised name to route_options (demonstrated: newton_step=8 lands in request.route_options), so a typo is forwarded to the route kernel instead of being refused at the seam."
+    },
+    {
+      "file": "nova/equilibrium/solve_request.py",
+      "line": "874",
+      "severity": "non-blocking",
+      "text": "non-blocking: Policy fields the selected route does not translate are copied into route_options, so forward_solve_request(profile, seed, route=\"host\", exact_kernels=True, qualification_tolerance=1e-9) builds a request whose route_options carries both names, and _solve_host (nova/equilibrium/forward.py:1915) raises \"unexpected host solve argument(s)\"; no shipped caller passes them today, so the trap is latent."
+    },
+    {
+      "file": "benchmarks/solovev_certificate.py",
+      "line": "3068",
+      "severity": "non-blocking",
+      "text": "non-blocking: The preregistration and nan-census metadata still record the removed call form \"profile.solve(seed, route='newton_krylov', target_current=Ip_closed_form)\" (also at line 3215), a shape the public entry now refuses, so the receipt text describes an API that no longer exists."
+    }
+  ],
+  "gate_rerun": "/home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q -m 'not slow' --timeout=120 tests/test_default_wiring.py tests/test_compilation_cache_location.py at eae3eef879d4227273f7edcfc21aab8b3177ddb9: passed \u2014 77 passed, EXIT=0 (log gate_head_review.log), plus tests/test_batched_labeller.py 3 failed/1 passed at head and the same 3 ids at c16c9c9c (no added failure). The full 24-module arm could not be replayed: this run has no scheduler client (the sbatch/srun shims refuse with \"no real sbatch on PATH outside .../host_shims\") and the fleet-node rule forbids running the 40-minute arm in place, so its result is read from the run's own logs/gate_head.txt and logs/gate_base.txt.",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 8 production call site(s)",
+    "diff": "Read the four commits against c16c9c9c: 785d3dc77 deletes default_forward_compilation_cache_root and switches forward.py to default_persistent_compilation_cache_root; ce93c6d03 makes solve/solve_branch/solve_portfolio/solve_batch take ForwardSolveRequest, adds _refuse_solver_controls, _solve_dispatch and forward_solve_request, deletes _resolve_solve_defaults, and migrates every caller; 70f2813fc repairs the two tests that only failed at head without relaxing their assertions; eae3eef87 adds the evidence fragment.",
+    "done_when": "The done-when's three clauses are each asserted by a named test: test_compilation_cache_location.py::test_forward_solve_and_prewarm_name_one_versioned_directory (one versioned directory from solve and pre-warm with only NOVA_COMPILATION_CACHE_ROOT set), test_default_wiring.py::test_public_solve_entry_refuses_a_solver_control_keyword parametrised over five entries (request-only entries), and the arm comparison in logs/gate_head.txt against logs/gate_base.txt (no added failure). Two of the 25 live changed test modules were left out of that arm, which is recorded as a finding below.",
+    "goal": "The node's goal is the \u00a76 done-when \u2014 one compile-cache root and one request-only public solve. nova/equilibrium/solve_request.py at eae3eef no longer defines default_forward_compilation_cache_root, and git grep for NOVA_FORWARD_COMPILATION_CACHE_ROOT/default_forward_compilation_cache_root over the whole tracked tree finds them only in docs (plan text and this node's own evidence fragment), so the second resolver and its variable are gone from code.",
+    "manifest": "Read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T073027631373-forward-solve-api-s6/manifest.md: status complete, four commits 785d3dc77/ce93c6d03/70f2813fc/eae3eef87, tests naming a per-file head and base arm with logs/gate_head.txt and logs/gate_base.txt, 13 base failing ids reproduced at head, and negative_control_log logs/negative_control.txt.",
+    "write_paths": "The manifest declares 13 exclusive paths (the evidence fragment, the forward-solve-api-s6 figure directory, and 11 figure driver .py files). All 12 docs/ paths in the diff are inside them; the remaining 82 paths are source, test, benchmark, script and app files that a merge reconciles and that the done-when's caller migration requires (every caller in package, benchmarks, scripts and tests). No plan document, docs/state path, pyproject.toml or uv.lock is touched, and no svg/png/gif is added under docs/figures."
+  },
+  "justifications": {
+    "durability": "tests/test_compilation_cache_location.py:184 and tests/test_default_wiring.py:294 are genuine guards \u2014 both redden under the declared mutations in my own replays (2 ids and 5 ids), and a faithful reopening of the keyword path reddens the same 5 ids with DID NOT RAISE, though the recorded keyword mutation is not the one declared.",
+    "evidence": "logs/gate_head.txt and logs/gate_base.txt record a real per-file arm pair with 13 identical failing ids, but the arm ran 24 modules while 25 live test modules changed (tests/test_batched_labeller.py and tests/test_compilation_cache_location.py were omitted, the latter carrying the cache-root guard the done-when names).",
+    "fit": "The change matches the module idiom and ruff check passes on every changed nova file, but nova/equilibrium/solve_request.py:850 claims an unrecognised keyword is refused while line 865 classifies every unrecognised name as a route option.",
+    "goal_fidelity": "The request seam now only accepts requests on solve/solve_branch/solve_portfolio/solve_batch and the second cache resolver is deleted, but nova/equilibrium/forward.py:3080 solve_diverted_perturbations is still a public entry taking loose arrays plus current/target_current keywords rather than a typed request, so \"the public solve takes only a typed request\" is met for four entries and documented as an exception for the fifth.",
+    "reuse": "forward_solve_request (nova/equilibrium/solve_request.py:836) extends the existing owners ForwardSolveRequest.from_defaults:711 and resolve_forward_solve_policy rather than forking them; a search of nova/equilibrium found no other request builder, and _refuse_solver_controls is a new three-line guard with no prior owner.",
+    "scope_discipline": "The 94 paths in git diff --name-only c16c9c9c..eae3eef are the evidence fragment, the 11 declared figure drivers, and caller migrations under nova/, benches, scripts, apps and tests, with no plan, docs/state, pyproject.toml or uv.lock edit."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: The node's goal is the \u00a76 done-when \u2014 one compile-cache root and one request-only public solve. nova/equilibrium/solve_request.py at eae3eef no longer defines default_forward_compilation_cache_root, and git grep for NOVA_FORWARD_COMPILATION_CACHE_ROOT/default_forward_compilation_cache_root over the whole tracked tree finds them only in docs (plan text and this node's own evidence fragment), so the second resolver and its variable are gone from code.\nVERDICT done_when: The done-when's three clauses are each asserted by a named test: test_compilation_cache_location.py::test_forward_solve_and_prewarm_name_one_versioned_directory (one versioned directory from solve and pre-warm with only NOVA_COMPILATION_CACHE_ROOT set), test_default_wiring.py::test_public_solve_entry_refuses_a_solver_control_keyword parametrised over five entries (request-only entries), and the arm comparison in logs/gate_head.txt against logs/gate_base.txt (no added failure). Two of the 25 live changed test modules were left out of that arm, which is recorded as a finding below.\nVERDICT write_paths: The manifest declares 13 exclusive paths (the evidence fragment, the forward-solve-api-s6 figure directory, and 11 figure driver .py files). All 12 docs/ paths in the diff are inside them; the remaining 82 paths are source, test, benchmark, script and app files that a merge reconciles and that the done-when's caller migration requires (every caller in package, benchmarks, scripts and tests). No plan document, docs/state path, pyproject.toml or uv.lock is touched, and no svg/png/gif is added under docs/figures.\nVERDICT manifest: Read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T073027631373-forward-solve-api-s6/manifest.md: status complete, four commits 785d3dc77/ce93c6d03/70f2813fc/eae3eef87, tests naming a per-file head and base arm with logs/gate_head.txt and logs/gate_base.txt, 13 base failing ids reproduced at head, and negative_control_log logs/negative_control.txt.\nVERDICT diff: Read the four commits against c16c9c9c: 785d3dc77 deletes default_forward_compilation_cache_root and switches forward.py to default_persistent_compilation_cache_root; ce93c6d03 makes solve/solve_branch/solve_portfolio/solve_batch take ForwardSolveRequest, adds _refuse_solver_controls, _solve_dispatch and forward_solve_request, deletes _resolve_solve_defaults, and migrates every caller; 70f2813fc repairs the two tests that only failed at head without relaxing their assertions; eae3eef87 adds the evidence fragment.\nCALL_SITES: apps/playable/production.py:225, nova/transport/coupled_window.py:1630, nova/equilibrium/conductor_current.py:406, nova/equilibrium/moment.py:113, scripts/window_demonstration/run_window.py:1266, scripts/window_gpu_benchmark/run_gpu_window.py:210, scripts/dual_basin_fixtures/qualify_diverted_root.py:103, scripts/window_demonstration/exchange_diagnosis/probe.py:345\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: The request seam now only accepts requests on solve/solve_branch/solve_portfolio/solve_batch and the second cache resolver is deleted, but nova/equilibrium/forward.py:3080 solve_diverted_perturbations is still a public entry taking loose arrays plus current/target_current keywords rather than a typed request, so \"the public solve takes only a typed request\" is met for four entries and documented as an exception for the fifth.\nOWNER goal_fidelity: worker\nSCORE evidence: 15\nJUSTIFICATION evidence: logs/gate_head.txt and logs/gate_base.txt record a real per-file arm pair with 13 identical failing ids, but the arm ran 24 modules while 25 live test modules changed (tests/test_batched_labeller.py and tests/test_compilation_cache_location.py were omitted, the latter carrying the cache-root guard the done-when names).\nOWNER evidence: worker\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: The 94 paths in git diff --name-only c16c9c9c..eae3eef are the evidence fragment, the 11 declared figure drivers, and caller migrations under nova/, benches, scripts, apps and tests, with no plan, docs/state, pyproject.toml or uv.lock edit.\nOWNER scope_discipline: worker\nSCORE durability: 18\nJUSTIFICATION durability: tests/test_compilation_cache_location.py:184 and tests/test_default_wiring.py:294 are genuine guards \u2014 both redden under the declared mutations in my own replays (2 ids and 5 ids), and a faithful reopening of the keyword path reddens the same 5 ids with DID NOT RAISE, though the recorded keyword mutation is not the one declared.\nOWNER durability: worker\nSCORE fit: 16\nJUSTIFICATION fit: The change matches the module idiom and ruff check passes on every changed nova file, but nova/equilibrium/solve_request.py:850 claims an unrecognised keyword is refused while line 865 classifies every unrecognised name as a route option.\nOWNER fit: worker\nSCORE reuse: 19\nJUSTIFICATION reuse: forward_solve_request (nova/equilibrium/solve_request.py:836) extends the existing owners ForwardSolveRequest.from_defaults:711 and resolve_forward_solve_policy rather than forking them; a search of nova/equilibrium found no other request builder, and _refuse_solver_controls is a new three-line guard with no prior owner.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html:34 blocking: The declared negative control is \"restoring either the keyword input or the second cache variable makes the default-wiring test or the cache-root test fail\", but the recorded red log applies a different mutation \u2014 artifacts/negative_control.py:36 removes the five _refuse_solver_controls calls, which leaves the entries refusing with a different TypeError rather than accepting a keyword \u2014 so the log does not demonstrate the mutation the node declared. I applied a faithful reopening in a scratch tree and it reddens the same five ids with \"DID NOT RAISE TypeError\", so the guard is real; the record's declared mutation and its red log must be reconciled before landing.\nFINDING tests/test_compilation_cache_location.py:184 non-blocking: This module and tests/test_batched_labeller.py were changed by the run but omitted from both gate arms (logs/gate_head.txt runs 24 modules; 25 live test modules changed), and the manifest states \"24 changed test modules\", so the before/after delta does not cover the test that carries the done-when's one-directory measure. I re-ran the omitted modules at both revisions: test_batched_labeller fails the same 3 ids at base and head (no added failure) and test_compilation_cache_location passes 8 at head.\nFINDING nova/equilibrium/solve_request.py:850 non-blocking: The docstring says \"A name that belongs to none of the three is refused, so a typing mistake cannot silently change what is solved\", but the loop at line 865 assigns every unrecognised name to route_options (demonstrated: newton_step=8 lands in request.route_options), so a typo is forwarded to the route kernel instead of being refused at the seam.\nFINDING nova/equilibrium/solve_request.py:874 non-blocking: Policy fields the selected route does not translate are copied into route_options, so forward_solve_request(profile, seed, route=\"host\", exact_kernels=True, qualification_tolerance=1e-9) builds a request whose route_options carries both names, and _solve_host (nova/equilibrium/forward.py:1915) raises \"unexpected host solve argument(s)\"; no shipped caller passes them today, so the trap is latent.\nFINDING benchmarks/solovev_certificate.py:3068 non-blocking: The preregistration and nan-census metadata still record the removed call form \"profile.solve(seed, route='newton_krylov', target_current=Ip_closed_form)\" (also at line 3215), a shape the public entry now refuses, so the receipt text describes an API that no longer exists.\nREDERIVED: added_failure_count claimed 0 with \"the base set of 13 failing ids reproduces exactly at the head\"; re-derived 0 by diffing logs/ids-base.txt against logs/ids-head.txt (both 13 lines, comm shows no added and no removed id), and separately re-derived the guard counts by running the two guard modules at eae3eef in a scratch extraction (/tmp/reckon-crew-scratch/.../head): 77 passed (69 in test_default_wiring matching gate_head.txt and 8 in test_compilation_cache_location).\nGATE_RERUN: /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q -m 'not slow' --timeout=120 tests/test_default_wiring.py tests/test_compilation_cache_location.py at eae3eef879d4227273f7edcfc21aab8b3177ddb9: passed \u2014 77 passed, EXIT=0 (log gate_head_review.log), plus tests/test_batched_labeller.py 3 failed/1 passed at head and the same 3 ids at c16c9c9c (no added failure). The full 24-module arm could not be replayed: this run has no scheduler client (the sbatch/srun shims refuse with \"no real sbatch on PATH outside .../host_shims\") and the fleet-node rule forbids running the 40-minute arm in place, so its result is read from the run's own logs/gate_head.txt and logs/gate_base.txt.\nCONTROL_CHECK: declared: restoring the keyword input or the second cache resolver reddens the default-wiring or cache-root test by id. The cache mutation (second resolver restored, artifacts/negative_control.py:52) reddened 2 ids (test_public_solve_selects_the_owner_root, test_forward_solve_and_prewarm_name_one_versioned_directory), matching the declaration. The recorded keyword arm is a different mutation (removal of the refusal calls) and reddened 5 ids; a faithful reopening of the keyword path that I applied in a scratch tree reddened the same 5 ids with \"DID NOT RAISE TypeError\". The declaration/log mismatch is recorded as the blocking finding above.",
+  "rederived_number": "added_failure_count claimed 0 with \"the base set of 13 failing ids reproduces exactly at the head\"; re-derived 0 by diffing logs/ids-base.txt against logs/ids-head.txt (both 13 lines, comm shows no added and no removed id), and separately re-derived the guard counts by running the two guard modules at eae3eef in a scratch extraction (/tmp/reckon-crew-scratch/.../head): 77 passed (69 in test_default_wiring matching gate_head.txt and 8 in test_compilation_cache_location).",
+  "review_run_id": "r-20261207T214721589279-review-of-forward-solve-api-s6-eae3eef879d4",
+  "reviewed_base_sha": "c16c9c9ceaa8bb628ad861d8292a4143762247c9",
+  "reviewed_head_sha": "eae3eef879d4227273f7edcfc21aab8b3177ddb9",
+  "reviewed_run_id": "r-20261207T073027631373-forward-solve-api-s6",
+  "reviewer": "independent review worker (read-only review run)",
+  "scores": {
+    "durability": 18,
+    "evidence": 15,
+    "fit": 16,
+    "goal_fidelity": 17,
+    "reuse": 19,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T22:20:02.929729+00:00",
+  "total": 104
+}

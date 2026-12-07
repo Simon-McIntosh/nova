@@ -66,13 +66,35 @@ else
   suffix="${LOG_TAG:-}"
   label="$ARM"
 fi
+# PER_FILE=1 runs each target file in its own interpreter, in the declared order,
+# with the same deselects and the same per-test timeout. A single interpreter
+# compiling every program in the list exhausts the kernel's mapping limit and
+# LLVM aborts the process, so grouping by file bounds each process without
+# dropping, adding or reordering a test.
 {
   echo "# arm: $label"
   echo "# revision: $(git rev-parse HEAD)"
   echo "# command: PYTHONPATH=. JAX_PLATFORMS=cpu $PY -m pytest -p no:cacheprovider $qflag $targets ${deselect[@]+"${deselect[@]}"}"
   echo "# cwd: $(basename "$root")"
-  PYTHONPATH=. JAX_PLATFORMS=cpu "$PY" -m pytest -p no:cacheprovider "$qflag" $targets ${deselect[@]+"${deselect[@]}"}
-  echo "EXIT=$?"
+  if [ "${PER_FILE:-0}" = 1 ]; then
+    echo "# grouping: one interpreter per target file, in the order above"
+    rc=0
+    n=0
+    while read -r file || [ -n "$file" ]; do
+      case "$file" in ''|'#'*) continue ;; esac
+      n=$((n + 1))
+      echo "# file $n: $file"
+      PYTHONPATH=. JAX_PLATFORMS=cpu "$PY" -m pytest -p no:cacheprovider "$qflag" "$file" \
+        ${deselect[@]+"${deselect[@]}"}
+      file_rc=$?
+      echo "# file $n exit: $file_rc"
+      [ "$file_rc" = 0 ] || rc=1
+    done < "$TARGETS"
+    echo "EXIT=$rc"
+  else
+    PYTHONPATH=. JAX_PLATFORMS=cpu "$PY" -m pytest -p no:cacheprovider "$qflag" $targets ${deselect[@]+"${deselect[@]}"}
+    echo "EXIT=$?"
+  fi
 } > "$log" 2>&1
 grep -E '^(FAILED|ERROR) ' "$log" | sed 's/ - .*//' | sort \
   > "$L/fence-$ARM$suffix-failures.txt"

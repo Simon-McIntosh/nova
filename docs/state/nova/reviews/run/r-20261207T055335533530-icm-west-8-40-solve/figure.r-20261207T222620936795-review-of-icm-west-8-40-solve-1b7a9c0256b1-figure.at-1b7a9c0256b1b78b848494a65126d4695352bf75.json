@@ -1,0 +1,41 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T22:35:19.027Z",
+  "dispatched_at": "2026-12-07T22:26:38Z",
+  "figures": [
+    "docs/figures/iron-core-magnetisation/icm-west-8-40-solve/graded-refinement-change.svg"
+  ],
+  "findings": [
+    {
+      "file": "scripts/west_iron_linear/refinement_change.py",
+      "line": 150,
+      "severity": "non-blocking",
+      "summary": "The y-axis floor is `min(1e-4, percent.min() / 10)`. With these measured values (lowest 0.0912 %) that picks 1e-4 rather than the data-scaled 0.00912, so the log axis stretches through about three empty decades below the lowest point. In the rendered PNG the three marks and their labels are squeezed into the top quarter of a 583 px panel, and empty frame carries more visual weight than the data; `max(...)` would fit the floor to the data and fill the panel. The figure remains readable and the numbers are labelled, so this does not hold the node."
+    },
+    {
+      "file": "scripts/west_iron_linear/refinement_change.py",
+      "line": 180,
+      "severity": "non-blocking",
+      "summary": "The '1 % limit' annotation takes `color=LIMIT` (#929292) at the default 14 pt size, which measures 3.1:1 against the white background -- below the 4.5:1 WCAG AA threshold for non-bold text at this size. The label is legible and the #929292 neutral is the project's sanctioned colour for limit lines, so this does not hold the node, but a reader with reduced contrast sensitivity may find the threshold label faint."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261207T222620936795-review-of-icm-west-8-40-solve-1b7a9c0256b1-figure",
+  "reviewed_base_sha": "802bf69b975175645d4076950ef603cb08f18265",
+  "reviewed_head_sha": "1b7a9c0256b1b78b848494a65126d4695352bf75",
+  "reviewed_run_id": "r-20261207T055335533530-icm-west-8-40-solve",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass on the primary text. Axis labels are #0b0b0b and tick labels #52514e (both well above 4.5:1 on white), and the blue data labels #2e6ea6 measure 5.5:1. The grey '1 % limit' label is #929292 at 14 pt, which measures 3.1:1 on white -- legible but below the 4.5:1 normal-text threshold; recorded as a non-blocking finding.",
+    "data_ink": "Pass, with a recorded reservation. The marks, their labels and the threshold line are the only ink: no gradients, no filled bands, no gridlines. But the logarithmic y axis runs from 0.0001 to 2.0 while the lowest datum is 0.0912 %, so the three marks occupy only the top quarter of the panel and roughly three empty decades sit below them. Recorded as a non-blocking finding.",
+    "decoration": "Pass. No gradient, background fill, gridline or shaded band distracts from the data; the top and right spines are removed and only the two scaled axes remain.",
+    "label_collision": "Pass. Pixel inspection of the rendered PNG: no text artist reaches a canvas edge (margins 52 px left, 27 px right, 42 px top, 34 px bottom on a 1400x721 canvas); the topmost '0.835 %' label ends about 8 px above the dotted 1 % line; the '0.835 %' and '1 % limit' labels are about 50 px apart horizontally; and no label overlaps a marker or another label.",
+    "legibility": "Pass. The rendered PNG shows three filled blue dots at R = 5.52, 6.52 and 8.52 m, each carrying a direct percentage label (0.0912 %, 0.479 %, 0.835 %), with the one-percent bar drawn as a labelled dotted line and both axes naming their quantity and unit ('probe radius [m]', 'change in |B| [%]'). The clause verdict -- every probe under 1 % -- reads at a glance.",
+    "table_form": "Pass. Three per-probe changes compared against a threshold line is a plotted relationship, not information that is naturally a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T22:44:26.469807+00:00",
+  "total": null
+}

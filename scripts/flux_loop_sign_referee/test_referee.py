@@ -356,6 +356,14 @@ def test_figure_legend_sits_inside_the_canvas_and_above_the_panels():
         assert 0.0 <= box.y0 <= box.y1 <= 1.0
         for axes in figure.axes:
             assert axes.get_position().y1 <= box.y0
+        assert not legend.get_frame().get_visible()
+        measured = [collection for axes in figure.axes for collection in axes.collections]
+        assert measured
+        for axes in figure.axes:
+            for collection in axes.collections:
+                assert all(
+                    collection.get_zorder() > line.get_zorder() for line in axes.lines
+                )
     finally:
         plt.close(figure)
 

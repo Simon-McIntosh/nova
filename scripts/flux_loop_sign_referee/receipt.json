@@ -1,6 +1,6 @@
 {
   "method": "nova coil field (air core, 6x6 filaments per coil section over 5/6 of the declared rectangle, current x signed turns) plus the copy's own plasma current density where it carries one, evaluated as a closed-polyline angle-weighted flux; WEST adds the landed 40 mm iron solution separately",
-  "slice_rule": "smallest |Ip| sample whose coils carry current; ties toward the latest time; a copy without Ip uses its machine's curated slice time",
+  "slice_rule": "smallest |Ip| sample whose coils carry current, taking the lower median of a tied run; a copy without Ip uses its machine's curated slice time",
   "copies": [
     {
       "machine": "AUG",
@@ -1719,7 +1719,7 @@
       "dd_version": "4.1.0",
       "cocos_container": 17,
       "cocos_values_documented": 11,
-      "cocos_basis": "no loop transform; measured to be the exact negative of the P37 mirror, so the DD 3.41 -> 4.1.0 conversion flipped the mirror's already-corrected signs",
+      "cocos_basis": "no loop transform declared, and the only declared steps are the Ip copy and the DD 3.41 -> 4.1.0 conversion; measured to be the exact negative of the P37 mirror at the same sample, so the delivered values carry the opposite sign to the source they came from",
       "hashes": {
         "equilibrium.h5": "48e016819e911563c95c16f7f012b421a677043c03a4e0cbed19f68b5fd6faca",
         "magnetics.h5": "ef21023749e89017cdd55d182353a54f0421bb388a8c007e39c92e08d514356a",
@@ -1964,7 +1964,7 @@
       "dd_version": "3.41.0",
       "cocos_container": 11,
       "cocos_values_documented": 11,
-      "cocos_basis": "declared DD 3.41.0 (COCOS 11), but the curation manifest records that this file is the P37 local mirror sourced 'with corrected flux-loop signs'; the measured sign places its values in COCOS 17",
+      "cocos_basis": "declared DD 3.41.0 (COCOS 11); the curation doc for this dataset names this path the P37 sign-corrected mirror, and the measured sign places its values in COCOS 17",
       "hashes": {
         "core_profiles.h5": "2b23db0dc36643c2e9f4db745c483cf755a4c1ea124955d044b49ee0a5132d9c",
         "core_sources.h5": "69e5a6ec62628a9d988357c66cf8dde562c4c868f52b569c01fe6dfd74f7fa4b",
@@ -2581,6 +2581,97 @@
         "ratio_of_means": -1.0,
         "max_absolute_difference": 17.342324841418304,
         "max_absolute_sum": 0.0
+      }
+    }
+  },
+  "relation_sweep": {
+    "WEST": {
+      "shared_range_s": [
+        31.998615,
+        47.002847
+      ],
+      "pairs": {
+        "curated__dd3": {
+          "times_s": [
+            31.998615,
+            34.49932033333334,
+            37.000025666666666,
+            39.500731,
+            42.00143633333334,
+            44.502141666666674,
+            47.002847
+          ],
+          "max_absolute_sum": 0.0,
+          "max_absolute_difference": 17.345248263562098
+        }
+      }
+    },
+    "AUG": {
+      "shared_range_s": [
+        0.19900000095367432,
+        6.202000141143799
+      ],
+      "pairs": {
+        "dd3__source": {
+          "times_s": [
+            0.19900000095367432,
+            1.199500024318695,
+            2.200000047683716,
+            3.2005000710487366,
+            4.201000094413757,
+            5.201500117778778,
+            6.202000141143799
+          ],
+          "max_absolute_sum": 0.0542957190936616,
+          "max_absolute_difference": 2.061945957946652
+        },
+        "curated__source": {
+          "times_s": [
+            0.19900000095367432,
+            1.199500024318695,
+            2.200000047683716,
+            3.2005000710487366,
+            4.201000094413757,
+            5.201500117778778,
+            6.202000141143799
+          ],
+          "max_absolute_sum": 2.061945957946652,
+          "max_absolute_difference": 0.0542957190936616
+        },
+        "curated__dd3": {
+          "times_s": [
+            0.19900000095367432,
+            1.199500024318695,
+            2.200000047683716,
+            3.2005000710487366,
+            4.201000094413757,
+            5.201500117778778,
+            6.202000141143799
+          ],
+          "max_absolute_sum": 0.0,
+          "max_absolute_difference": 2.0543713569641113
+        }
+      }
+    },
+    "TCV": {
+      "shared_range_s": [
+        0.12750005722045898,
+        1.6288001537322998
+      ],
+      "pairs": {
+        "curated__source": {
+          "times_s": [
+            0.12750005722045898,
+            0.37771673997243244,
+            0.6279334227244059,
+            0.8781501054763794,
+            1.1283667882283528,
+            1.3785834709803262,
+            1.6288001537322998
+          ],
+          "max_absolute_sum": 0.040868242765909474,
+          "max_absolute_difference": 2.417997360229492
+        }
       }
     }
   }

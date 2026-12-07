@@ -1,0 +1,354 @@
+<section id="icm-flux-loop-sign-referee">
+<h3>The WEST 57410 export's loop flux agrees in sign with nova while the ITER 130506, AUG 17151 and TCV 77549 exports carry the opposite sign; all eight copies examined hold the same physical sign, and each of the three disagreeing exports sits exactly one COCOS step from the frame its container declares</h3>
+
+<p>This node measures whether nova's independent coil-flux prediction agrees
+  in sign with the stored <code>magnetics/flux_loop/flux</code> data of four
+  machines &mdash; WEST 57410, ITER 130506, AUG 17151 and TCV 77549 &mdash; by
+  one identical method, so that a difference between the machines cannot be a
+  difference in the comparison. Nothing in the solver, the magnetisation law, a
+  machine description or any curated datum is modified. Neither imas-efit's nor
+  NICE's sign is adopted as the reference: nova's prediction is one side of
+  every comparison, and the data are the other. The numbers below are the whole
+  verdict; no cause beyond them is named.</p>
+
+<h4>Flux convention and the one assumption the frame table rests on</h4>
+<p>Every flux is the total poloidal flux threading the loop,
+  <code>psi = 2 pi R A<sub>phi</sub></code> [Wb], from
+  <code>nova.biot.greens.greens_psi</code> &mdash; the full 2&pi; flux, not the
+  per-radian stream function, and the same convention for every machine and
+  every term. Coils are modelled as air core, six by six filaments per coil
+  section over five sixths of the declared rectangle, each filament carrying
+  the coil current times its signed turn count; a loop with one position takes
+  the flux at that point and a loop with several takes the closed-polyline
+  angle-weighted sum, <code>sum psi(end) (phi_end &minus; phi_start) / 2 pi</code>,
+  which is gauge-free.</p>
+<p>A copy's <em>declared</em> frame is the COCOS its Data Dictionary version
+  implies: DD 3 &rarr; COCOS 11, DD 4 &rarr; COCOS 17. A copy's measured frame
+  is established in two steps, and they are different kinds of statement.</p>
+<p>Within a machine, exact copy-to-copy relations fix how its copies differ
+  from one another: vectors that sum to zero differ by one sign step, identical
+  vectors do not. Those relations are exact to the stored precision at the
+  measured sample, and they hold across the range the copies share: sampled at
+  seven times through that range, WEST's copies sum to zero identically at
+  every one, and AUG's and TCV's deviate from the exact relation by at most
+  0.054 Wb and 0.041 Wb where one of the pair has been resampled onto a
+  different time grid &mdash; a residue of a few per cent of the signal, not a
+  change of sign or scale. In absolute terms a copy is placed by the sign of
+  its own fitted scale against nova: a positive scale means its stored values
+  share nova's sign. That placement rests on one assumption &mdash; that the
+  WEST DD 4.1.0 export is internally consistent, its COCOS-17 declaration
+  matching COCOS-17 values, so that the sign nova predicts in agreeing with it
+  is COCOS 17. Under that anchor, a positive scale places a copy in COCOS 17
+  and a negative one in COCOS 11. WEST is the only machine whose second copy
+  shows the placement to be the one its declared conversion requires; ITER,
+  where the archive is unreadable and only one copy is usable, has no second
+  copy at all, so its placement reduces exactly to the sign of its scale. If the anchor is wrong every absolute placement flips together and the
+  relations between copies &mdash; which are the finding &mdash; are unchanged.</p>
+
+<h4>Data and pins</h4>
+<p>Each copy is opened read-only with <code>imas.DBEntry</code> at the Data
+  Dictionary version it was written in, and every <code>*.h5</code> file in the
+  copy is hashed before any field is read. The ITER raw archive at
+  <code>/home/ITER/appell/public/imasdb/ITER/3/130506/99</code> is not readable
+  from this account, so the ITER chain is read from the curated copy and its
+  curation manifest only.</p>
+<table>
+  <caption>Pins. All values are fields of the committed receipt
+    <code>scripts/flux_loop_sign_referee/receipt.json</code>.</caption>
+  <thead><tr><th>machine</th><th>copy</th><th>DD</th><th><code>magnetics.h5</code> sha256</th><th><code>pf_active.h5</code> sha256</th><th>loops</th></tr></thead>
+  <tbody>
+    <tr><td>WEST</td><td>curated <code>tests/data/imas/WEST/57410</code></td><td>4.1.0</td>
+      <td><code>f65107c2be6d7029d8f7553b95e4d0a56a47a4e21d9bbf5efc0ca9284b5b2dd7</code></td>
+      <td><code>c22d3870163f6211995e437b551ed21ac0ef549d1c43c988802b941b3b25a3f0</code></td><td>17</td></tr>
+    <tr><td>WEST</td><td>DD 3.42 copy <code>tests/data/imas/WEST/57410-v3-42-0</code></td><td>3.42.0</td>
+      <td><code>2ba960f21f41ff9c1119abc8b206fa357b0add6248055aa4e6dc3897a3a82ebc</code></td>
+      <td><code>318c3647681ab873781a14ee919b145b49c22b7985759f3831cf156fe2d8e261</code></td><td>17</td></tr>
+    <tr><td>ITER</td><td>curated <code>tests/data/imas/ITER/130506</code></td><td>4.1.0</td>
+      <td><code>f41e89969e083db5a83d04dbf4a0d9ee343ac1c4248e1589524cb37ea886cc6b</code></td>
+      <td><code>5c7bcfce6a4de1015ee87b2534764679c027599a2f0124b31fc1a8cfe59ae93d</code></td><td>261</td></tr>
+    <tr><td>AUG</td><td>raw source <code>/home/ITER/mcintos/public/imasdb/aug/3/17151/3</code></td><td>3.41.0</td>
+      <td><code>142f2d0e81c10eee95d816a75ecad437652ca342082791c3bf24c03b4283d29e</code></td>
+      <td><code>1779e7c9419fe67926b827b0970fdbbf30cae6c1b8742a0358bdc952892b03ae</code></td><td>18</td></tr>
+    <tr><td>AUG</td><td>DD 3.41 copy <code>tests/data/imas/AUG/17151-v3-41-0</code></td><td>3.41.0</td>
+      <td><code>86344e1cb04705ee05da3c1e1ef68fd984839719694826ff6cdc336ef292ac05</code></td>
+      <td><code>1fdf4e23f81f0b9d50d6c745d7847af9ff7d36cd230eef9b1322013ef2bfa8ff</code></td><td>18</td></tr>
+    <tr><td>AUG</td><td>curated <code>tests/data/imas/AUG/17151</code></td><td>4.1.0</td>
+      <td><code>0e1e87e1a245a5954662b1ec9a112586c54e2994756028e021d5ebfe1de76aea</code></td>
+      <td><code>8f74a0840451537e1c4fd884cfe62e12b305defa823ac2092e60bdec6cc36e6d</code></td><td>18</td></tr>
+    <tr><td>TCV</td><td>raw source <code>/home/ITER/mcintos/public/imasdb/tcv/3/77549/1</code></td><td>3.41.0</td>
+      <td><code>07973601523de5f13a70d043c38e13844d6baa82ea6b4151c9461dabc089ba5b</code></td>
+      <td><code>56f897b421ace39cdcba92d85edbb45a002577c9338f1e83d1b65efa4db4c0d1</code></td><td>38</td></tr>
+    <tr><td>TCV</td><td>curated <code>tests/data/imas/TCV/77549</code></td><td>4.1.0</td>
+      <td><code>ef21023749e89017cdd55d182353a54f0421bb388a8c007e39c92e08d514356a</code></td>
+      <td><code>707a01cb4008bfbe991063e1959e114e960d6532df5a4a03612696663c38e9fc</code></td><td>38</td></tr>
+  </tbody>
+</table>
+
+<h4>One slice per machine</h4>
+<p>The slice is the smallest <code>|Ip|</code> sample whose coils carry
+  current, so the comparison is as free of plasma as each copy allows; a tie
+  among equally small samples takes the lower median of the tied run; a sample
+  is usable only when every coil's own current history covers it, because
+  <code>np.interp</code> would otherwise hold a coil at its last sample beyond
+  the history's end. A copy that carries no <code>Ip</code> uses its machine's
+  curated slice time.</p>
+<table>
+  <caption>The measured slice. WEST has no plasma at this sample, so its
+    coil-only comparison needs no plasma term; ITER carries a current density
+    and its coil-plus-plasma comparison is reported beside the coil-only one;
+    AUG's and TCV's <code>equilibrium</code> copies carry no current density, so
+    only the coil-only comparison is possible there.</caption>
+  <thead><tr><th>machine</th><th>copy used</th><th>time [s]</th><th><code>Ip</code> [A]</th><th>coil elements</th><th>loop geometry</th></tr></thead>
+  <tbody>
+    <tr><td>WEST 57410</td><td>curated</td><td>32.000663</td><td>0.0</td><td>17</td><td>17 single-position loops</td></tr>
+    <tr><td>ITER 130506</td><td>curated</td><td>2.000000</td><td>&minus;422069.3</td><td>12 (8 elements skipped)</td><td>261 saddle loops of 5 positions</td></tr>
+    <tr><td>AUG 17151</td><td>curated</td><td>0.199000</td><td>336838.5</td><td>42</td><td>18 loops of 8 positions</td></tr>
+    <tr><td>TCV 77549</td><td>curated</td><td>1.622700</td><td>102.0</td><td>29</td><td>38 single-position loops</td></tr>
+  </tbody>
+</table>
+<p>ITER's eight skipped elements are <code>VS3U</code> and
+  <code>VS3L</code>, geometry type 5 with no rectangle populated and a current
+  of order <code>1e&minus;95</code> A; they carry no field term and their
+  omission changes nothing. ITER's plasma term comes from that copy's own
+  <code>equilibrium.time_slice.profiles_2d.j_phi</code> on 8385 nodes, which
+  integrates to &minus;417843.5 A against a declared
+  <code>Ip</code> of &minus;422069.3 A, 99.0 per cent.</p>
+
+<h4>What each delivered copy reads as in the frame it declares</h4>
+<p>The scale <code>alpha</code> is the best through-origin factor
+  <code>sum(p m) / sum(p p)</code> with <code>p</code> nova's prediction and
+  <code>m</code> the stored flux; <code>r</code> is the Pearson correlation. A
+  value near +1 with <code>r</code> near +1 means the copy agrees with nova in
+  the frame it declares; a value near &minus;1 means it is mirrored.</p>
+<table>
+  <caption>The four delivered copies, read as a consumer that trusts the DD
+    version would read them.</caption>
+  <thead><tr><th>machine</th><th>container COCOS</th><th><code>alpha</code></th><th><code>r</code></th><th>same sign as nova</th></tr></thead>
+  <tbody>
+    <tr><td>WEST 57410</td><td>17</td><td>+1.15747</td><td>&minus;0.75222</td><td>17 of 17</td></tr>
+    <tr><td>ITER 130506</td><td>17</td><td>&minus;0.95110</td><td>&minus;0.99944</td><td>16 of 261</td></tr>
+    <tr><td>AUG 17151</td><td>17</td><td>&minus;0.41752</td><td>&minus;0.84475</td><td>5 of 18</td></tr>
+    <tr><td>TCV 77549</td><td>17</td><td>&minus;0.90439</td><td>&minus;0.97150</td><td>0 of 38</td></tr>
+  </tbody>
+</table>
+
+<h4>What each copy carries, and how the relations locate it</h4>
+<p>Within a machine, two copies of the same pulse are related exactly, to the
+  stored precision. A sum that is identically zero makes one copy the exact
+  negative of the other, which is one COCOS step; an identical copy is the same
+  step. Those relations, chained per machine and anchored on WEST, place every
+  copy's values in the measured frame below.</p>
+<table>
+  <caption>Copy-to-copy relations, at the measured sample and at seven samples
+    spread over the range the copies share. A <code>0.0</code> is exact to the
+    stored precision; the swept column is the worst of the seven, so a
+    nonzero entry there is the resampling residue of one copy's time grid, not
+    a partial sign step.</caption>
+  <thead><tr><th>machine</th><th>relation</th><th>at the sample: max |sum| [Wb]</th><th>at the sample: max |difference| [Wb]</th><th>worst over 7 samples [Wb]</th></tr></thead>
+  <tbody>
+    <tr><td>WEST</td><td>curated = &minus; DD 3.42 copy</td><td>0.0</td><td>17.342</td><td>0.0</td></tr>
+    <tr><td>AUG</td><td>curated = raw source</td><td>0.537</td><td>0.0</td><td>0.054</td></tr>
+    <tr><td>AUG</td><td>curated = &minus; DD 3.41 copy</td><td>0.0</td><td>0.537</td><td>0.0</td></tr>
+    <tr><td>AUG</td><td>DD 3.41 copy = &minus; raw source</td><td>0.0</td><td>0.537</td><td>0.054</td></tr>
+    <tr><td>TCV</td><td>curated = &minus; raw source</td><td>0.0</td><td>2.392</td><td>0.041</td></tr>
+  </tbody>
+</table>
+<table>
+  <caption>Each copy as stored, and the same copy across the one frame step its
+    stored sign reveals. The carried COCOS is set by the sign of the stored
+    scale &mdash; a negative scale means the copy stores the other COCOS &mdash;
+    so the frame step removes only that sign. The amplitude and correlation in
+    the last two columns are measured, not imposed; what the table adds beyond
+    the sign is that amplitude, and the fact that each machine's stored-scale
+    signs alternate exactly as its exact copy relations require.</caption>
+  <thead><tr><th>copy</th><th>declared COCOS</th><th><code>alpha</code> as stored</th><th>sign agreement as stored</th><th>carried COCOS</th><th>matches its declaration</th><th><code>alpha</code> across the frame</th><th><code>r</code> across the frame</th><th>sign agreement across the frame</th></tr></thead>
+  <tbody>
+    <tr><td>WEST curated</td><td>17</td><td>+1.15747</td><td>17 of 17</td><td>17</td><td>yes</td><td>+1.15747</td><td>&minus;0.75222</td><td>17 of 17</td></tr>
+    <tr><td>WEST DD 3.42</td><td>11</td><td>&minus;3.08195</td><td>0 of 17</td><td>11</td><td>yes</td><td>+3.08195</td><td>&minus;0.53365</td><td>17 of 17</td></tr>
+    <tr><td>ITER curated</td><td>17</td><td>&minus;0.95110</td><td>16 of 261</td><td>11</td><td>no</td><td>+0.95110</td><td>+0.99944</td><td>245 of 261</td></tr>
+    <tr><td>AUG raw source</td><td>11</td><td>&minus;0.41752</td><td>5 of 18</td><td>11</td><td>yes</td><td>+0.41752</td><td>+0.84475</td><td>13 of 18</td></tr>
+    <tr><td>AUG DD 3.41</td><td>11</td><td>+0.41752</td><td>13 of 18</td><td>17</td><td>no</td><td>+0.41752</td><td>+0.84475</td><td>13 of 18</td></tr>
+    <tr><td>AUG curated</td><td>17</td><td>&minus;0.41752</td><td>5 of 18</td><td>11</td><td>no</td><td>+0.41752</td><td>+0.84475</td><td>13 of 18</td></tr>
+    <tr><td>TCV raw source</td><td>11</td><td>+0.90734</td><td>38 of 38</td><td>17</td><td>no</td><td>+0.90734</td><td>+0.97306</td><td>38 of 38</td></tr>
+    <tr><td>TCV curated</td><td>17</td><td>&minus;0.90439</td><td>0 of 38</td><td>11</td><td>no</td><td>+0.90439</td><td>+0.97150</td><td>38 of 38</td></tr>
+  </tbody>
+</table>
+<p>Two facts sit side by side here and neither explains the other away. The
+  <em>delivered</em> copies differ by machine: WEST's values match their
+  container and agree with nova, while the other three carry the opposite sign
+  to their container and disagree with it. The <em>signals</em> do not differ by
+  machine: across the one frame step each copy's stored sign reveals, every copy
+  carries nova's field at a positive amplitude between 0.42 and 3.08, and the
+  loop-to-loop pattern follows for ITER, AUG and TCV (<code>r</code> from +0.845
+  to +0.999) though not for WEST, whose delivered copy has
+  <code>r = &minus;0.75222</code>, so its agreement is a level-and-sign
+  statement rather than a pattern statement. The TCV and AUG raw archives are
+  the cases worth reading twice, because both are DD 3 containers; the AUG
+  archive holds the DD 3 sign its container declares, and the TCV archive holds
+  the other one, which is the mirror image of the defect in the three delivered
+  exports.</p>
+
+<h4>Scale, per machine, in the carrying frame</h4>
+<p>The through-origin scale is the amplitude the coil term needs, not only the
+  sign. It is reported with the centred slope, the offset it leaves, and the
+  residual at that scale, so a common level that dominates the loops cannot be
+  mistaken for agreement in their pattern.</p>
+<table>
+  <caption>Per machine, in the frame its values carry. <code>alpha</code> is
+    through origin; <code>centred</code> is the least-squares slope after
+    removing each side's mean; <code>offset</code> is that fit's intercept;
+    <code>r</code> is the centred correlation, so it measures the pattern and
+    not the level. AUG and TCV carry no current density, so their coil and
+    coil-plus-plasma columns are identical by necessity.</caption>
+  <thead><tr><th>machine</th><th>term</th><th><code>alpha</code></th><th>centred</th><th>offset [Wb]</th><th><code>r</code></th><th>residual rms [Wb]</th><th>stored spread rms [Wb]</th></tr></thead>
+  <tbody>
+    <tr><td>WEST 57410</td><td>coil only</td><td>+3.08195</td><td>&minus;0.23817</td><td>&minus;9.0473</td><td>&minus;0.53365</td><td>0.93793</td><td>0.12462</td></tr>
+    <tr><td>WEST 57410</td><td>coil + iron</td><td>+1.15747</td><td>&minus;0.32060</td><td>&minus;10.7284</td><td>&minus;0.75222</td><td>0.44024</td><td>0.12462</td></tr>
+    <tr><td>WEST 57410</td><td>iron only</td><td>+1.84593</td><td>&minus;1.10571</td><td>&minus;13.4367</td><td>&minus;0.79334</td><td>0.27465</td><td>0.12462</td></tr>
+    <tr><td>ITER 130506</td><td>coil only</td><td>+0.52289</td><td>+0.52308</td><td>+0.0022</td><td>+0.55749</td><td>0.10722</td><td>0.12913</td></tr>
+    <tr><td>ITER 130506</td><td>coil + plasma</td><td>+0.95110</td><td>+0.95108</td><td>+0.0003</td><td>+0.99944</td><td>0.00432</td><td>0.12913</td></tr>
+    <tr><td>AUG 17151</td><td>coil only</td><td>+0.41752</td><td>+0.40455</td><td>&minus;0.0116</td><td>+0.84475</td><td>0.05189</td><td>0.09937</td></tr>
+    <tr><td>TCV 77549</td><td>coil only</td><td>+0.90439</td><td>+0.72741</td><td>&minus;0.2026</td><td>+0.97150</td><td>0.03187</td><td>1.02955</td></tr>
+  </tbody>
+</table>
+<p>ITER is the strongest quantitative result: with the copy's own plasma
+  current density added to the coil term, the stored loops follow nova's
+  prediction at 0.951 of its amplitude with
+  <code>r = 0.99944</code>, and the residual falls from 0.107 Wb to 0.0043 Wb
+  against a loop-to-loop spread of 0.129 Wb. The coil term alone reproduces only
+  52 per cent of the amplitude and 56 per cent of the pattern, so at this slice
+  the plasma current is most of what the loops measure.</p>
+<p>TCV's 38 loops follow the coil term at 0.904 with
+  <code>r = 0.97150</code>, leaving a &minus;0.20 Wb common offset. AUG's 18
+  loops follow at 0.418 with <code>r = 0.84475</code>, a smaller amplitude that
+  is expected from a coil-only model of a machine with an iron core, but that
+  statement is a limitation of what was modelled, not a claim about the data.
+  WEST is the outlier in a different sense and is reported as it stands: its 17
+  stored values span only 0.38 Wb about &minus;8.41 Wb, while the coil and iron
+  prediction spans 1.01 Wb about &minus;7.25 Wb. The sign agrees on every loop
+  and the iron term moves the scale from 3.08 to 1.16 in the right direction,
+  but the centred slope is negative and <code>r = &minus;0.75222</code>: at this
+  sample WEST's loops constrain a common level and its sign, not the
+  loop-to-loop pattern. The landed 40 mm iron solution reduces the residual
+  from 0.938 Wb (coil only) to 0.440 Wb and on its own fits at 1.846 with
+  <code>r = &minus;0.79334</code>; it is reported separately and is the only
+  machine of the four for which an iron term enters.</p>
+
+<h4>Verdict</h4>
+<table>
+  <caption>One row per machine and copy. Scales and correlations are in the
+    frame that copy's values carry; <code>|Ip|</code> is the source copy's own
+    where it carries one.</caption>
+  <thead><tr><th>machine</th><th>copy</th><th>COCOS declared / carried</th><th>slice [s]</th><th><code>|Ip|</code> [A]</th><th>coil-only <code>alpha</code></th><th>coil+plasma <code>alpha</code></th><th><code>r</code></th></tr></thead>
+  <tbody>
+    <tr><td>WEST 57410</td><td>curated</td><td>17 / 17</td><td>32.000663</td><td>0.0</td><td>+3.08195</td><td>+1.15747 (coil+iron)</td><td>&minus;0.75222</td></tr>
+    <tr><td>WEST 57410</td><td>DD 3.42</td><td>11 / 11</td><td>32.000663</td><td>0.0</td><td>+3.08195</td><td>coil only</td><td>&minus;0.53365</td></tr>
+    <tr><td>ITER 130506</td><td>curated</td><td>17 / 11</td><td>2.000000</td><td>422069.3</td><td>+0.52289</td><td>+0.95110</td><td>+0.99944</td></tr>
+    <tr><td>AUG 17151</td><td>raw source</td><td>11 / 11</td><td>0.199000</td><td>336838.5</td><td>+0.41752</td><td>+0.41752</td><td>+0.84475</td></tr>
+    <tr><td>AUG 17151</td><td>DD 3.41</td><td>11 / 17</td><td>0.199000</td><td>336838.5</td><td>+0.41752</td><td>+0.41752</td><td>+0.84475</td></tr>
+    <tr><td>AUG 17151</td><td>curated</td><td>17 / 11</td><td>0.199000</td><td>336838.5</td><td>+0.41752</td><td>+0.41752</td><td>+0.84475</td></tr>
+    <tr><td>TCV 77549</td><td>raw source</td><td>11 / 17</td><td>1.622700</td><td>102.0</td><td>+0.90734</td><td>+0.90734</td><td>+0.97306</td></tr>
+    <tr><td>TCV 77549</td><td>curated</td><td>17 / 11</td><td>1.622700</td><td>102.0</td><td>+0.90439</td><td>+0.90439</td><td>+0.97150</td></tr>
+  </tbody>
+</table>
+
+<p><strong>(a) The exports differ by machine: supported.</strong> All four
+  delivered copies are DD 4.1.0 containers declaring COCOS 17. WEST's values
+  match that declaration and agree with nova on 17 of 17 loops. The other three
+  hold COCOS-11-signed values in the same declared frame, and read as declared
+  they are mirrored: ITER agrees in sign on only 16 of 261 loops
+  (<code>alpha = &minus;0.95110</code>, <code>r = &minus;0.99944</code>), AUG on
+  5 of 18 (<code>&minus;0.41752</code>, <code>&minus;0.84475</code>) and TCV on
+  0 of 38 (<code>&minus;0.90439</code>, <code>&minus;0.97150</code>). The
+  difference between the delivered exports is the difference between one copy
+  that matches its container and three that sit one COCOS step from it.</p>
+
+<p><strong>(b) The source data agree with nova on all four, so the curated
+  negations compensate something else: the first clause is supported and the
+  second is not.</strong> Read in the frame each copy measurably carries, every
+  source record has a positive scale against nova &mdash; WEST's DD 3.42 copy
+  on 17 of 17 loops, the AUG raw archive on 13 of 18, the TCV raw archive on 38
+  of 38, and the ITER curated copy (whose manifest records a net
+  source-to-curated factor of +1, so it holds the source values) on 245 of 261.
+  So there is no disagreement in the source data for a curation to compensate.
+  What the three non-WEST exports do instead is carry values one COCOS step away
+  from the frame they declare; how far the relations can locate that step
+  differs by machine, and the difference matters.</p>
+<p><strong>AUG can be judged without nova.</strong> Its delivered copy is
+  bit-identical to its raw source, while its container moved from DD 3.41
+  (COCOS 11) to DD 4.1 (COCOS 17); the conversion's flip is therefore absent,
+  and the same source's DD 3.41 staged copy is its exact negative, so a
+  negation was applied where the conversion did not use it. The declarations and
+  the vectors cannot both be right, whatever the sign of nova's reference.</p>
+<p><strong>TCV cannot be judged without nova, and that is the point.</strong>
+  Its delivered copy is the exact negative of its source, which is exactly what
+  the declared conversion requires, so the pair is internally consistent. Nova's
+  sign separates them: the source's values are COCOS-17-signed inside a
+  COCOS-11 container, and the conversion carried that step faithfully into a
+  COCOS-17 container, where it is one step the other way. The archive is the
+  copy that disagrees with its label, and the export inherits the disagreement.</p>
+<p><strong>ITER contributes one readable copy.</strong> Its manifest declares a
+  correction factor of &minus;1 on <code>magnetics.flux_loop.flux.data</code>
+  whose own note says the net source-to-curated factor is +1, which is the same
+  absence of the conversion's flip; the delivered values are COCOS-11-signed in
+  a COCOS-17 container. Its raw archive is unreadable from this account, so
+  whether the correction or the conversion produced the mismatch cannot be
+  separated from these data.</p>
+<p><strong>WEST</strong>, whose export declares and carries one frame, has
+  nothing to compensate and agrees.</p>
+
+<p><strong>Cannot separate (a) from (b): not applicable in this form.</strong>
+  The numbers separate them. The exports do differ by machine, and the source
+  records do not; the second is what makes the first a container-frame defect
+  rather than a disagreement in the measurements. The one input these data
+  cannot check is the ITER archive's own bytes, and that limits only the
+  attribution of ITER's step, not the sign of any value measured here.</p>
+
+<h4>Limits</h4>
+<ul>
+  <li>The ITER raw archive is permission-denied from this account; its chain is
+    established from the curated copy's values and the curation manifest's own
+    statements about them.</li>
+  <li>AUG's and TCV's equilibrium copies carry no current density, so their
+    comparison is coil only. AUG's iron core is not in the coil model either, so
+    its amplitude is a lower bound by construction; TCV's 0.904 is not.</li>
+  <li>WEST's stored loops span 0.38 Wb at the sampled time, so its agreement is
+    a common-level and sign statement more than a pattern statement; the
+    centred slope is negative and is reported as such rather than hidden by the
+    through-origin scale.</li>
+  <li>Each machine is measured at one slice, chosen by one rule, so the
+    scales are single-slice statements. The copy <em>relations</em> are
+    additionally swept at seven times through the range the copies share, so
+    the frame conclusion does not rest on the sampled instant; the residue
+    where one copy is resampled is reported in that table.</li>
+</ul>
+
+<h4>Reproduce</h4>
+<p>The receipt is regenerated by
+  <code>python -m scripts.flux_loop_sign_referee.referee</code> and the figure
+  by <code>python -m scripts.flux_loop_sign_referee.plot_referee</code>, both
+  with the shared environment's interpreter and <code>PYTHONPATH</code> at this
+  worktree, on an <code>all_debug</code> allocation. The gate is</p>
+<pre><code>uv run --no-sync pytest -p no:cacheprovider \
+  scripts/flux_loop_sign_referee/test_referee.py \
+  scripts/west_measurement_validation/test_flux_loops.py</code></pre>
+<p>which includes a planted mirror test: a loop set whose signs are all
+  flipped measures a scale of &minus;1 with <code>r = &minus;1</code> and zero
+  sign agreement, so the detector fires on a mirrored set rather than merely
+  fitting one.</p>
+
+<figure>
+  <img src="/nova/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/loop-flux-sign.svg"
+       alt="Stored loop flux against nova's prediction for the four delivered copies">
+  <figcaption>Each panel is one delivered DD 4.1.0 copy, stored loop flux
+    against the flux nova predicts from that copy's own coils and, for ITER, its
+    own plasma current density (WEST adds the landed 40 mm iron term). The
+    dashed line is <code>stored = nova</code> and the dotted line is
+    <code>stored = &minus;nova</code>; the blue line is the best through-origin
+    fit, whose slope is the <code>alpha</code> in the tables. WEST's points lie
+    along the dashed line, so its stored sign agrees with nova; ITER's, AUG's
+    and TCV's lie along the dotted line, so their delivered sign does not. The
+    descent of WEST's cloud is the anti-correlation of its loop-to-loop
+    variation reported above, not a sign disagreement.</figcaption>
+</figure>
+</section>

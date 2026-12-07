@@ -140,9 +140,9 @@ COPIES = [
         dd_version="3.41.0",
         values_cocos=11,
         basis=(
-            "declared DD 3.41.0 (COCOS 11), but the curation manifest records "
-            "that this file is the P37 local mirror sourced 'with corrected "
-            "flux-loop signs'; the measured sign places its values in COCOS 17"
+            "declared DD 3.41.0 (COCOS 11); the curation doc for this dataset "
+            "names this path the P37 sign-corrected mirror, and the measured "
+            "sign places its values in COCOS 17"
         ),
         iron=False,
     ),
@@ -153,9 +153,10 @@ COPIES = [
         dd_version="4.1.0",
         values_cocos=11,
         basis=(
-            "no loop transform; measured to be the exact negative of the P37 "
-            "mirror, so the DD 3.41 -> 4.1.0 conversion flipped the mirror's "
-            "already-corrected signs"
+            "no loop transform declared, and the only declared steps are the Ip copy "
+            "and the DD 3.41 -> 4.1.0 conversion; measured to be the exact "
+            "negative of the P37 mirror at the same sample, so the delivered "
+            "values carry the opposite sign to the source they came from"
         ),
         iron=False,
     ),
@@ -635,6 +636,73 @@ def cross_check(records):
     return out
 
 
+def relation_sweep(copies, count=7):
+    """Check each machine's copy relations across the range they share.
+
+    The measured slice is one sample, so a sign step that varied within a copy
+    would not show there.  Every machine holding more than one readable copy is
+    re-read, and each pair is compared at ``count`` samples spread over the
+    interval every copy covers: a pair that is one sign step apart has a
+    vanishing vector sum at every sample, and an identical pair a vanishing
+    difference.  The worst value over the sweep is kept.
+    """
+    groups = {}
+    for copy in copies:
+        groups.setdefault(copy["machine"], []).append(copy)
+    out = {}
+    for machine, group in groups.items():
+        if len(group) < 2:
+            continue
+        loops = {}
+        low, high = -np.inf, np.inf
+        for copy in group:
+            entry = entry_for(copy["path"], copy["dd_version"])
+            try:
+                loops[copy["role"]] = read_loops(entry)["loops"]
+            finally:
+                entry.close()
+            low = max(
+                low, max(float(item["time"].min()) for item in loops[copy["role"]])
+            )
+            high = min(
+                high, min(float(item["time"].max()) for item in loops[copy["role"]])
+            )
+        times = np.linspace(low, high, count)
+        rows = {}
+        names = list(loops)
+        for left in names:
+            for right in names:
+                if left >= right:
+                    continue
+                worst_sum = 0.0
+                worst_difference = 0.0
+                for time in times:
+                    a = np.array(
+                        [
+                            float(np.interp(time, item["time"], item["flux"]))
+                            for item in loops[left]
+                        ]
+                    )
+                    b = np.array(
+                        [
+                            float(np.interp(time, item["time"], item["flux"]))
+                            for item in loops[right]
+                        ]
+                    )
+                    if a.size != b.size:
+                        worst_sum = worst_difference = float("inf")
+                        break
+                    worst_sum = max(worst_sum, float(np.abs(a + b).max()))
+                    worst_difference = max(worst_difference, float(np.abs(a - b).max()))
+                rows[f"{left}__{right}"] = dict(
+                    times_s=[float(time) for time in times],
+                    max_absolute_sum=worst_sum,
+                    max_absolute_difference=worst_difference,
+                )
+        out[machine] = dict(shared_range_s=[float(low), float(high)], pairs=rows)
+    return out
+
+
 def resolve_frames(records):
     """Place every copy's values in a COCOS frame from exact copy relations.
 
@@ -745,11 +813,13 @@ def main():
             "solution separately"
         ),
         slice_rule=(
-            "smallest |Ip| sample whose coils carry current; ties toward the latest "
-            "time; a copy without Ip uses its machine's curated slice time"
+            "smallest |Ip| sample whose coils carry current, taking the lower "
+            "median of a tied run; a copy without Ip uses its machine's curated "
+            "slice time"
         ),
         copies=records,
         cross_check=cross_check(records),
+        relation_sweep=relation_sweep(COPIES),
     )
     destination = Path("scripts/flux_loop_sign_referee/receipt.json")
     destination.write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n")

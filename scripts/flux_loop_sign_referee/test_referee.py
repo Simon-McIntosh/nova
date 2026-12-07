@@ -125,6 +125,26 @@ def test_copy_relations_are_exact_and_frames_follow():
         assert matching[label] is False
 
 
+def test_copy_relations_hold_across_the_shared_range():
+    """One sign step separates a machine's copies, not a rescaling.
+
+    The relation is exact where both copies are sampled and carries a small
+    resampling residue where one of them is not, so the bound is absolute rather
+    than at the float32 floor; the measured-sample check above is the exact one.
+    """
+    sweep = receipt()["relation_sweep"]
+    assert set(sweep) == {"WEST", "AUG", "TCV"}
+    for machine, block in sweep.items():
+        low, high = block["shared_range_s"]
+        assert high > low
+        for name, values in block["pairs"].items():
+            assert len(values["times_s"]) >= 5
+            smallest = min(
+                values["max_absolute_sum"], values["max_absolute_difference"]
+            )
+            assert smallest < 0.1, (machine, name, values)
+
+
 def test_delivered_copies_split_west_from_the_rest():
     data = receipt()
     measured = {

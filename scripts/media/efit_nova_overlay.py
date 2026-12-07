@@ -52,7 +52,7 @@ import numpy as np
 from nova.media import poloidal as pol, traces as tr
 from nova.media.ink import DEFAULT_INK
 from nova.media.layout import three_view
-from nova.media.sources.mast_efit import read_pulse
+from nova_ingest.mast_efit import read_pulse
 from benchmarks.receipt_locations import crew_reports
 
 
@@ -60,7 +60,7 @@ def _reference_span(shot: int) -> tuple[float, float, float, float]:
     """Return the stored EFIT grid's own bounds, outside which it is no data."""
     import zarr
 
-    from nova.imas.mast_vacuum_cohort import SHOT_STORE
+    from nova.imas.vacuum_cohort import SHOT_STORE
 
     group = zarr.open_group(str(Path(SHOT_STORE) / f"{shot}.zarr"), mode="r")["efm"]
     radius = np.asarray(group["gridr"], dtype=float)

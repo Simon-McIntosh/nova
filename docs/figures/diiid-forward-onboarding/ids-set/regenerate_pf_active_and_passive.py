@@ -37,7 +37,7 @@ from nova_ingest.diiid_machine_ids import (
     _primitive_leaves,
 )
 from nova_ingest.diiid_passive import LOOP_COUNT, build_description as build_pf_passive
-from nova.imas.machine_artifact import (
+from nova_ingest.machine_artifact import (
     ArtifactShotRange,
     create_machine_artifact_manifest,
 )
@@ -237,7 +237,7 @@ def regenerate(output: Path = OUTPUT_IDS) -> dict[str, Any]:
     unresolved_gaps = tuple(
         f"{absence.quantity}: {absence.reason}" for absence in bundle.absent
     )
-    # Manifest inventory is directory-wide (nova.imas.machine_artifact scans
+    # Manifest inventory is directory-wide (nova_ingest.machine_artifact scans
     # every file under the given directory), so it is built from a clean
     # single-file staging directory -- never straight from OUTPUT_DIRECTORY,
     # which also holds this script, its receipt and PUBLISH.md.

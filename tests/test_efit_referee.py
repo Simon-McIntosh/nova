@@ -9,9 +9,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-import nova.imas.mast_efit_referee as referee_module
+import nova.imas.efit_referee as referee_module
 from nova.equilibrium.boundary_comparison import compare_closed_boundaries
-from nova.imas.mast_efit_referee import (
+from nova.imas.efit_referee import (
     FROZEN_SHOTS,
     EfitReferee,
     _boundary_distance,

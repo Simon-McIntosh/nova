@@ -5,11 +5,13 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from nova.imas.mast_vacuum_cohort import RawArchiveReader
+from nova.imas.vacuum_cohort import RawArchiveReader
 
-PACKAGE = Path(__file__).parents[2] / "nova" / "imas"
-DOOR = PACKAGE / "mast_vacuum_cohort.py"
-SWEEP = PACKAGE.parent / "scripts" / "mast_acquisition_sweep.py"
+ROOT = Path(__file__).parents[2]
+PACKAGE = ROOT / "nova" / "imas"
+MEMBER = ROOT / "packages" / "nova-ingest" / "nova_ingest"
+DOOR = PACKAGE / "vacuum_cohort.py"
+SWEEP = MEMBER / "acquisition_sweep.py"
 
 
 def _field_subscripts(path: Path) -> list[int]:
@@ -28,14 +30,15 @@ def _field_subscripts(path: Path) -> list[int]:
     return lines
 
 
-def test_no_mast_module_opens_the_sensor_group_outside_the_door():
+def test_no_module_opens_the_sensor_group_outside_the_door():
     """Any direct field-group indexing outside the door is a read-path bypass."""
 
-    bypasses = {
-        path.relative_to(PACKAGE.parent.parent).as_posix(): _field_subscripts(path)
-        for path in sorted(PACKAGE.glob("mast_*.py"))
-        if path != DOOR and _field_subscripts(path)
-    }
+    bypasses = {}
+    for root in (PACKAGE, MEMBER):
+        for path in sorted(root.glob("*.py")):
+            lines = _field_subscripts(path)
+            if path != DOOR and lines:
+                bypasses[path.relative_to(ROOT).as_posix()] = lines
     assert bypasses == {}
 
 

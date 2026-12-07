@@ -69,7 +69,7 @@ DD_VERSION_NAMES = frozenset(["DD3_CONVENTION", "DD4_CONVENTION"])
 IDS_FACTORY_CALLS = frozenset(["IDSFactory", "ids_factory", "_new_ids", "new_ids"])
 
 PUBLICATION_IMPORTS = frozenset(
-    ["nova.imas.machine_artifact", "nova.database.content_store", "nova.io.ingest"]
+    ["nova_ingest.machine_artifact", "nova.database.content_store", "nova.io.ingest"]
 )
 
 AUTHORING_DEF = re.compile(

@@ -19,7 +19,7 @@ import subprocess
 import numpy as np
 
 from benchmarks.mast_saddle_voltage_reach import _resolve_raw, loop_identities
-from nova.imas.mast_vacuum_cohort import COIL_DRIVES, SHOT_STORE
+from nova.imas.vacuum_cohort import COIL_DRIVES, SHOT_STORE
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = "sha256:b41c076e1fb7e16dabe3bada2f5d890125a857c400ce7599dfa488e8ebef90e4"
@@ -139,8 +139,8 @@ def pickup_geometry():
     """Compose saddle line integrals from the verified IDS and vacuum kernel."""
     import imas
     import shapely
-    from nova.imas.machine_artifact import resolve_machine_artifact
-    from nova.imas.mast_vacuum_response import loop_response_matrix
+    from nova_ingest.machine_artifact import resolve_machine_artifact
+    from nova.imas.vacuum_response import loop_response_matrix
 
     artifact = resolve_machine_artifact(
         Path.home() / ".cache/mast-artifact-ef", ARTIFACT, allow_incomplete=True
@@ -211,7 +211,7 @@ def pickup_geometry():
             "directory": str(artifact.directory),
             "families": list(families),
             "turns": turns,
-            "kernel": "nova.imas.mast_vacuum_response.loop_response_matrix",
+            "kernel": "nova.imas.vacuum_response.loop_response_matrix",
             "model": "direct coil pickup; no fitted passive or drive correction",
         },
     )

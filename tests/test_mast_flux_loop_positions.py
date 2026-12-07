@@ -23,7 +23,7 @@ import numpy as np
 import pytest
 import shapely
 
-from nova.catalog.mast_geometry import (
+from nova_ingest.mast_catalog_geometry import (
     DEFAULT_LEVEL2_ROOT,
     LoopPlacement,
     component_mount,
@@ -35,7 +35,7 @@ from nova.catalog.mast_geometry import (
     shot_loop_placements,
 )
 from nova.imas.flux_loop_adjudication import join_accounting
-from nova.imas.mast_solve_inputs import reconstruction_loop_positions
+from nova.imas.solve_inputs import reconstruction_loop_positions
 
 REPRESENTATIVE_SHOT = 11766
 """Shot the packaged registry's single physical configuration is read from."""

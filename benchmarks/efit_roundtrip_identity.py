@@ -37,8 +37,8 @@ from benchmarks.efit_flux_decomposition import (
 )
 from nova.equilibrium.conservation import FluxLattice, delta_star
 from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
-from nova.imas.mast_chain_factory import build_mast_parity_chain
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova_ingest.mast_chain_factory import build_mast_parity_chain
+from nova.imas.solve_inputs import SHOT_STORE
 
 
 def _fraction(field: np.ndarray, span: float) -> float:

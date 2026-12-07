@@ -1,0 +1,18 @@
+# Raw arm logs quote absolute tree paths that the repository's commit check
+# refuses; the distilled summary and the gate log beside them carry the facts.
+base-collect.log
+head-collect.log
+base-scoped.log
+head-scoped.log
+*-failures.txt
+slurm-*.out
+*.out
+fence-*.log
+verbose-*.log
+hangprobe*.log
+panel-alone*.log
+panel-scan-*.txt
+stackdump.log
+onehead.log
+onebase.log
+focused-payload.sh

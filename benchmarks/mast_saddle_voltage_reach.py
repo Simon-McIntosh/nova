@@ -18,7 +18,7 @@ Assuming one width reports loops 10-12 of that family as absent when the store
 carries them.
 
 Cohort frame.  The vacuum cohort is the no-plasma, coil-driven, over-determined
-set of :mod:`nova.imas.mast_vacuum_cohort`.  Its own census reads every field
+set of :mod:`nova.imas.vacuum_cohort`.  Its own census reads every field
 waveform of the 17 111-shot store, which is minutes to hours of GPFS traffic, so
 this benchmark draws an even-strided sample across the whole shot range and
 applies the module's criteria in a light census that reads only the current-group
@@ -43,7 +43,7 @@ from pathlib import Path
 
 import numpy as np
 
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.vacuum_cohort import (
     EXCITATION_CURRENT,
     MINIMUM_PROBES,
     PLASMA_FREE_CURRENT,
@@ -115,7 +115,7 @@ def store_shots(limit: int | None) -> list[int]:
 def _census(shots: list[int], processes: int) -> list:
     """Admit each candidate shot through the cohort module's own light census.
 
-    The admission rules live in :mod:`nova.imas.mast_vacuum_cohort`, so this
+    The admission rules live in :mod:`nova.imas.vacuum_cohort`, so this
     benchmark reads the module's census rather than re-declaring its thresholds
     or restating its predicate.
     """

@@ -46,7 +46,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import zarr
 
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The deterministic dozen of the labeller's driven 22086 rows that the

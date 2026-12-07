@@ -11,7 +11,7 @@ from benchmarks.mast_saddle_voltage_units import (
     validate_known_units,
     voltage_scale,
 )
-from nova.imas.mast_vacuum_cohort import CoilDrive
+from nova.imas.vacuum_cohort import CoilDrive
 
 
 def test_ampere_turn_current_is_not_multiplied_by_winding_turns():

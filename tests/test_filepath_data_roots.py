@@ -99,21 +99,21 @@ def test_public_imasdb_root_default_and_override(monkeypatch):
     "module_name, attribute, variable, value, relative",
     (
         (
-            "nova.imas.mast_vacuum_cohort",
+            "nova.imas.vacuum_cohort",
             "SHOT_STORE",
             "NOVA_MAST_DATA_ROOT",
             "/data/mast",
             "level1/shots",
         ),
         (
-            "nova.catalog.mast_geometry",
+            "nova_ingest.mast_catalog_geometry",
             "DEFAULT_LEVEL1_ROOT",
             "NOVA_MAST_DATA_ROOT",
             "/data/mast",
             "level1/shots",
         ),
         (
-            "nova.catalog.mast_geometry",
+            "nova_ingest.mast_catalog_geometry",
             "DEFAULT_LEVEL2_ROOT",
             "NOVA_MAST_DATA_ROOT",
             "/data/mast",

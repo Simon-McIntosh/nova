@@ -10,7 +10,7 @@ import nova.imas.parity_chain as chain_module
 import nova.imas.parity_gate as gate_module
 from nova.equilibrium.moment import UnsupportedSlice
 from nova.imas.entry_solve_inputs import EntrySolveInputs
-from nova.imas.mast_efit_referee import FROZEN_SHOTS
+from nova.imas.efit_referee import FROZEN_SHOTS
 from nova.imas.parity_gate import (
     ScoredSlice,
     SlicePartitionReport,

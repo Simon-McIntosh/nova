@@ -16,7 +16,7 @@ import numpy as np
 import pytest
 from imas.ids_defs import EMPTY_FLOAT
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
 from nova.imas.machine_drive import (
     SECTION_AREA,
     SINGLE_ELEMENT,
@@ -37,19 +37,19 @@ from nova.imas.channel_drive import (
     undriven_case_sets,
 )
 from nova.imas.entry_quantities import CoilTurns, read_coil_turns
-from nova.imas.mast_fitted_parameters import VACUUM_FITTED_TURNS, fitted_turns
-from nova.imas.mast_geometry import (
+from nova_ingest.mast_fitted_parameters import VACUUM_FITTED_TURNS, fitted_turns
+from nova_ingest.mast_description import (
     REPRESENTATIVE_SHOT,
     authored_coil_turns,
     publish_refined_artifact,
 )
-from nova.imas.mast_solve_input_ids import (
+from nova_ingest.mast_solve_input_ids import (
     open_verified_description,
     write_and_reopen,
 )
-from nova.imas.mast_passive_response import case_grouping
-from nova.imas.mast_seed_parameters import CIRCUIT_RELATIONS
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.passive_response import case_grouping
+from nova.imas.seed_parameters import CIRCUIT_RELATIONS
+from nova.imas.vacuum_cohort import (
     CASE_CURRENT_CHANNELS,
     COIL_DRIVES,
     DERIVED_TURN_CHANNELS,

@@ -685,7 +685,7 @@ def test_mast_bank_slices_classification_is_batch_invariant():
     )
     from nova.equilibrium.wall_mask import inside_polygon
     from nova.geometry.hexstencil import hex_stencil
-    from nova.imas.mast_solve_inputs import SHOT_STORE
+    from nova.imas.solve_inputs import SHOT_STORE
 
     shot_store = Path(SHOT_STORE)
     if not (shot_store / "22086.zarr").exists():

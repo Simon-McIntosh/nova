@@ -1,0 +1,81 @@
+{
+ "arms": {
+  "base": {
+   "combined": {
+    "authored": "c8da2f1ef26caa66eb5ef8d24001fb5dc760bda1fcd8ada7bb3ac8af40e43d18",
+    "consumed": "cead0e5ef38c49cbab1a6a4f140bb82bb3f28906320272cb4865c4fe2b17ecce",
+    "written": "c8da2f1ef26caa66eb5ef8d24001fb5dc760bda1fcd8ada7bb3ac8af40e43d18"
+   },
+   "consumed_arrays": {
+    "coils": "af4905934852df59ecfc67c1875af079645bf194b84d99abc2e73f6cbb33b984",
+    "loop_positions": "812a93a5dd12668818bfc54def96ff12b245ee1a72eb0fd4b31205b73b78b802",
+    "loops": "67c15538e952f757660a3be0fefbc60def69f0ef140f987ca631aabe693d8049",
+    "passive_element_counts": "9330ae2a02420f2c9ecc38d96858b4262bebc303f6995f0e62bc0bfcb73793a1",
+    "passive_loops": "ae05b372d2d4c796be501b39c9fefa99cfe1b4b65eb08009fccb5adc65beb54e",
+    "probe_poses": "18afaad5975d7e9e876c90fb0b805545facba7648c38edcfa2c4338033e0b2b8",
+    "probes": "c616998e9a4a200eba4a4c14002d68afbd1aefcbb8ab75526a127211ae0b737c",
+    "turns": "03342a6a5a2db2a136040602d7f9764e74abeddad13843462caa993c10c40599",
+    "wall_unit_0_height": "b0e4fb256eb953f14a6719e43b255452022620764d3800c2aba83f405ae9bf7e",
+    "wall_unit_0_radius": "dd83a62ebf283e2a28034917fb11c1c162bf31c4921deb883233967622870095",
+    "wall_unit_count": "c5ae31416b3bfe8f8be4c8fd3a21012a39f01475c2b07e43b2c104c1b2dd1c2b"
+   },
+   "counts": {
+    "authored_leaves": 4692,
+    "coils": 13,
+    "consumed_arrays": 11,
+    "loops": 44,
+    "passive_loops": 16,
+    "probes": 139,
+    "wall_units": 1,
+    "written_leaves": 4692
+   },
+   "dd_version": "4.1.1",
+   "layout": "base",
+   "module_files": {
+    "authoring": "nova/imas/mast_geometry.py",
+    "reader": "nova/imas/mast_solve_inputs.py",
+    "registry": "nova/catalog/mast_geometry.py"
+   }
+  },
+  "head": {
+   "combined": {
+    "authored": "c8da2f1ef26caa66eb5ef8d24001fb5dc760bda1fcd8ada7bb3ac8af40e43d18",
+    "consumed": "cead0e5ef38c49cbab1a6a4f140bb82bb3f28906320272cb4865c4fe2b17ecce",
+    "written": "c8da2f1ef26caa66eb5ef8d24001fb5dc760bda1fcd8ada7bb3ac8af40e43d18"
+   },
+   "consumed_arrays": {
+    "coils": "af4905934852df59ecfc67c1875af079645bf194b84d99abc2e73f6cbb33b984",
+    "loop_positions": "812a93a5dd12668818bfc54def96ff12b245ee1a72eb0fd4b31205b73b78b802",
+    "loops": "67c15538e952f757660a3be0fefbc60def69f0ef140f987ca631aabe693d8049",
+    "passive_element_counts": "9330ae2a02420f2c9ecc38d96858b4262bebc303f6995f0e62bc0bfcb73793a1",
+    "passive_loops": "ae05b372d2d4c796be501b39c9fefa99cfe1b4b65eb08009fccb5adc65beb54e",
+    "probe_poses": "18afaad5975d7e9e876c90fb0b805545facba7648c38edcfa2c4338033e0b2b8",
+    "probes": "c616998e9a4a200eba4a4c14002d68afbd1aefcbb8ab75526a127211ae0b737c",
+    "turns": "03342a6a5a2db2a136040602d7f9764e74abeddad13843462caa993c10c40599",
+    "wall_unit_0_height": "b0e4fb256eb953f14a6719e43b255452022620764d3800c2aba83f405ae9bf7e",
+    "wall_unit_0_radius": "dd83a62ebf283e2a28034917fb11c1c162bf31c4921deb883233967622870095",
+    "wall_unit_count": "c5ae31416b3bfe8f8be4c8fd3a21012a39f01475c2b07e43b2c104c1b2dd1c2b"
+   },
+   "counts": {
+    "authored_leaves": 4692,
+    "coils": 13,
+    "consumed_arrays": 11,
+    "loops": 44,
+    "passive_loops": 16,
+    "probes": 139,
+    "wall_units": 1,
+    "written_leaves": 4692
+   },
+   "dd_version": "4.1.1",
+   "layout": "head",
+   "module_files": {
+    "authoring": "packages/nova-ingest/nova_ingest/mast_description.py",
+    "reader": "nova/imas/solve_inputs.py",
+    "registry": "packages/nova-ingest/nova_ingest/mast_catalog_geometry.py"
+   }
+  }
+ },
+ "base_sha": "d93c847958a54832b45bb8b16a380662b6d660ff",
+ "note": "the same authoring measured at the base module layout and at the member layout, read back through nova generic readers; each group digest is a sha256 over sorted path=leaf-sha256 lines, so the per-leaf digests are committed to by value here without being restated",
+ "shot": 21978
+}

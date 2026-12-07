@@ -68,7 +68,7 @@ from nova.equilibrium.constraint import (
 )
 from nova.equilibrium.observation import MomentIntegralSupport
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import (
     configure_dtypes,
     configure_persistent_compilation_cache,

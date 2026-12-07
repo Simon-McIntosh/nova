@@ -21,7 +21,7 @@ from nova.equilibrium.conservation import FluxLattice
 from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
 from nova.equilibrium.flux_surface_geometry import FluxSurfaceGeometry
 from nova.equilibrium.wall_mask import inside_polygon
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova.imas.vacuum_cohort import SHOT_STORE
 
 FROZEN_SHOTS = (21978, 21983, 21985, 21986, 21989, 22086)
 COMMON_SLICE_INDEX = 46

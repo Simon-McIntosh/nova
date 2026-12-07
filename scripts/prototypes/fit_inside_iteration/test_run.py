@@ -137,12 +137,12 @@ def patched(monkeypatch):
     study._panel = lambda *args, **kwargs: None
     study._as_equilibrium = lambda *args, **kwargs: (object(), 0.0)
     study._reference_centroid = lambda data: 0.0
-    referee = types.ModuleType("nova.imas.mast_efit_referee")
+    referee = types.ModuleType("nova.imas.efit_referee")
     referee.score_with_efit_referee = lambda *args, **kwargs: {"bands": {}}
     for name in ("nova", "nova.equilibrium", "tests"):
         monkeypatch.setitem(sys.modules, name, sys.modules.get(name) or types.ModuleType(name))
     monkeypatch.setitem(sys.modules, "nova.equilibrium.flux_iteration", flux_module)
-    monkeypatch.setitem(sys.modules, "nova.imas.mast_efit_referee", referee)
+    monkeypatch.setitem(sys.modules, "nova.imas.efit_referee", referee)
     monkeypatch.setitem(sys.modules, "tests.test_magnetics_fit_efit_comparison", study)
     args = SimpleNamespace(
         max_passes=96,

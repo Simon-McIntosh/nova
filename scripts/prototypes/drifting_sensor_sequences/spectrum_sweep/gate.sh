@@ -27,18 +27,18 @@ export DRIFT_STUDY=${DRIFT_STUDY:?set DRIFT_STUDY to the sweep study directory}
 {
   echo "# revision: $revision"
   echo "# tree: $tree"
-  echo "# module: $python -c 'import nova.imas.mast_efit_referee'"
+  echo "# module: $python -c 'import nova.imas.efit_referee'"
   echo "# cwd: $(pwd)"
   echo "# command: DRIFT_STUDY=$DRIFT_STUDY WORKERS=$workers bash $0 $command_name $log"
 } > "$log"
 
 status=0
 if [ "$command_name" = run ]; then
-  "$python" -c "import nova.imas.mast_efit_referee as m; print('# module-file ' + m.__file__)" >> "$log" 2>&1
+  "$python" -c "import nova.imas.efit_referee as m; print('# module-file ' + m.__file__)" >> "$log" 2>&1
   "$python" "$driver" run --workers "$workers" --python "$python" >> "$log" 2>&1
   status=$?
 else
-  "$python" -c "import nova.imas.mast_efit_referee as m; print('# module-file ' + m.__file__)" >> "$log" 2>&1
+  "$python" -c "import nova.imas.efit_referee as m; print('# module-file ' + m.__file__)" >> "$log" 2>&1
   "$python" "$driver" analyse >> "$log" 2>&1
   status=$?
 fi

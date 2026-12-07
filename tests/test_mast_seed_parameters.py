@@ -17,9 +17,9 @@ from pathlib import Path
 import imas
 import pytest
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry, physical_digest
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry, physical_digest
 from nova.imas.machine_evidence import FieldEvidence
-from nova.imas.mast_seed_parameters import (
+from nova.imas.seed_parameters import (
     CASE_CURRENT_IDENTIFYING_SHOTS,
     CIRCUIT_RELATIONS,
     INCONEL,

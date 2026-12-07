@@ -11,8 +11,8 @@ import imas
 import pytest
 
 import nova.database.content_store as content_store
-import nova.imas.machine_artifact as machine_artifact_module
-from nova.imas.machine_artifact import (
+import nova_ingest.machine_artifact as machine_artifact_module
+from nova_ingest.machine_artifact import (
     MANIFEST_FILENAME,
     ArtifactShotRange,
     MachineArtifactError,

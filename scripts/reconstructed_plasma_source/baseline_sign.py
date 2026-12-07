@@ -6,7 +6,7 @@ import numpy as np
 
 from nova.imas.plasma_source import CoilCurrentSeries, PlasmaSource
 from nova.imas.profiles import prescribe_current_density
-from nova.media.sources.mast_efit import read_pulse
+from nova_ingest.mast_efit import read_pulse
 
 
 frame = read_pulse(21978, times=[0.2], require_plasma=1e5).frames[0]

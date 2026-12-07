@@ -9,7 +9,7 @@ import pytest
 
 from nova.equilibrium.steering_frames import WallReference, dereference_wall
 from nova.equilibrium.wall_mask import pack_wall_units, wall_units_from_ids
-from nova.imas.mast_solve_input_ids import open_description
+from nova_ingest.mast_solve_input_ids import open_description
 
 
 ARTIFACT_CACHE = Path("/run/user/39486/imas-ambix-machine-artifact")

@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from nova.catalog.mast_geometry import (
+from nova_ingest.mast_catalog_geometry import (
     DEFAULT_LEVEL1_ROOT,
     DEFAULT_LEVEL2_ROOT,
     DEFAULT_REGISTRY_PATH,

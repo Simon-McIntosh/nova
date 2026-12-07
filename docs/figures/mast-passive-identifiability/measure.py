@@ -14,18 +14,18 @@ import subprocess
 
 import numpy as np
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_error_field_screen import read_error_field_drive
-from nova.scripts.mast_passive_calibration import load_screen
-from nova.imas.mast_fitted_parameters import (
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+from nova.imas.error_field_screen import read_error_field_drive
+from nova_ingest.mast_passive_calibration import load_screen
+from nova_ingest.mast_fitted_parameters import (
     MIS_SCALED_SHOTS,
     SENSOR_FLOOR,
 )
-from nova.imas.mast_passive_decay_modes import (
+from nova.imas.passive_decay_modes import (
     grouped_driven_jacobian,
     projected_spectrum,
 )
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.vacuum_cohort import (
     EXCITATION_CURRENT,
     SHOT_STORE,
     ShotSurvey,
@@ -319,7 +319,7 @@ def measurement_context(args):
         "geometry_sha256": digest(args.geometry_checkpoint),
         "census_sha256": digest(args.census),
         "screen_sha256": digest(args.screen),
-        "source_sha256": digest("nova/imas/mast_passive_decay_modes.py"),
+        "source_sha256": digest("nova/imas/passive_decay_modes.py"),
         "driver_sha256": digest(__file__),
         "registry_digest": registry.registry_digest,
     }
@@ -432,7 +432,7 @@ def assemble_receipt(args, cohort, prepared, contract):
     receipt = {
         "revision": contract["revision"],
         "factor_contract": contract,
-        "source": "nova/imas/mast_passive_decay_modes.py",
+        "source": "nova/imas/passive_decay_modes.py",
         "source_sha256": contract["source_sha256"],
         "census_path": str(args.census),
         "census_sha256": contract["census_sha256"],

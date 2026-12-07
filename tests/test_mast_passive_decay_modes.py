@@ -19,7 +19,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from nova.imas.mast_passive_decay_modes import (
+from nova.imas.passive_decay_modes import (
     DEFAULT_RESISTIVITY_CLASS,
     FASTEST_RESOLVABLE_TIME,
     MAXIMUM_DRIVE_SHARE,
@@ -43,15 +43,15 @@ from nova.imas.mast_passive_decay_modes import (
     resolvable_modes,
     visible_modes,
 )
-from nova.imas.mast_passive_response import PassiveError
-from nova.imas.mast_passive_inductance import (
+from nova.imas.passive_response import PassiveError
+from nova.imas.passive_inductance import (
     PassiveTurn,
     linkage_matrix,
     nominal_resistance,
     probe_coupling,
 )
-from nova.imas.mast_vacuum_cohort import EXCITATION_CURRENT, ShotWaveforms
-from nova.imas.mast_vacuum_response import ProbeTarget
+from nova.imas.vacuum_cohort import EXCITATION_CURRENT, ShotWaveforms
+from nova.imas.vacuum_response import ProbeTarget
 
 
 def rectangle(r: float, z: float, width: float, height: float) -> np.ndarray:
@@ -749,7 +749,7 @@ class TestDrivenSensitivity:
 
     @staticmethod
     def jacobian(*, collinear=False, step=1e-4):
-        from nova.imas.mast_passive_decay_modes import grouped_driven_jacobian
+        from nova.imas.passive_decay_modes import grouped_driven_jacobian
 
         time = np.linspace(0.0, 3.0, 301)
         currents = np.minimum(time, 0.5)[:, None]
@@ -770,7 +770,7 @@ class TestDrivenSensitivity:
         )
 
     def test_two_groups_have_two_directions_and_collinear_groups_have_one(self):
-        from nova.imas.mast_passive_decay_modes import projected_spectrum
+        from nova.imas.passive_decay_modes import projected_spectrum
 
         counts = []
         for collinear in (False, True):
@@ -785,7 +785,7 @@ class TestDrivenSensitivity:
         assert counts == [2, 1]
 
     def test_drive_aligned_passive_direction_is_removed(self):
-        from nova.imas.mast_passive_decay_modes import projected_spectrum
+        from nova.imas.passive_decay_modes import projected_spectrum
 
         time = np.linspace(0.0, 1.0, 101)
         drive_response = np.exp(-time)
@@ -797,7 +797,7 @@ class TestDrivenSensitivity:
             assert result.singular_values[-1] < 1e-9
 
     def test_piecewise_linear_drive_matches_analytic_current(self):
-        from nova.imas.mast_passive_decay_modes import driven_field
+        from nova.imas.passive_decay_modes import driven_field
 
         for time in (np.linspace(0.0, 1.0, 101), np.array([0.0, 0.01, 0.2, 1.0])):
             result = driven_field(
@@ -813,7 +813,7 @@ class TestDrivenSensitivity:
             np.testing.assert_allclose(result[:, 0], expected, rtol=1e-12, atol=1e-14)
 
     def test_derivative_converges_and_drive_column_contains_induced_response(self):
-        from nova.imas.mast_passive_decay_modes import driven_field
+        from nova.imas.passive_decay_modes import driven_field
 
         _, passive, nuisance = self.jacobian()
         _, refined, _ = self.jacobian(step=5e-5)
@@ -833,7 +833,7 @@ class TestDrivenSensitivity:
         assert np.max(np.abs(nuisance[:, 0, 0] - 0.1 * current[:, 0])) > 0.1
 
     def test_compressed_rows_preserve_rms_spectrum(self):
-        from nova.imas.mast_passive_decay_modes import projected_spectrum
+        from nova.imas.passive_decay_modes import projected_spectrum
 
         _, passive, nuisance = self.jacobian()
         passive, nuisance = passive[:, 0], nuisance[:, 0]
@@ -847,7 +847,7 @@ class TestDrivenSensitivity:
         )
 
     def test_nonpassive_circuit_is_refused(self):
-        from nova.imas.mast_passive_decay_modes import driven_field
+        from nova.imas.passive_decay_modes import driven_field
 
         with pytest.raises(DecayModeError, match="invalid driven"):
             driven_field(
@@ -1066,7 +1066,7 @@ def test_completed_factor_is_reused_without_rescoring(
 
 def test_uniform_driven_field_uses_shared_propagator(monkeypatch):
     from nova.circuit import propagate
-    from nova.imas.mast_passive_decay_modes import driven_field
+    from nova.imas.passive_decay_modes import driven_field
 
     calls = []
     original = propagate.zoh_mode_response
@@ -1123,7 +1123,7 @@ def test_control_guard_refuses_improvement_with_permuted_drives(held_out_measure
 
 def test_drive_permuted_control_cannot_reproduce_real_improvement(held_out_measurement):
     from types import SimpleNamespace
-    from nova.imas.mast_passive_decay_modes import driven_field
+    from nova.imas.passive_decay_modes import driven_field
 
     module = held_out_measurement
     time = np.linspace(0, 2, 81)

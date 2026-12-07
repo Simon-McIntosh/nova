@@ -9,8 +9,8 @@ from nova.calibrate.scale_step import (
     scale_blocks,
     scale_steps,
 )
-from nova.imas import mast_acquisition_scale
-from nova.imas.mast_block_scale import channel_blocks
+from nova.imas import acquisition_scale
+from nova.imas.block_scale import channel_blocks
 
 
 @pytest.mark.parametrize("rung", [0.5, 1 / math.sqrt(2), math.sqrt(2), 2.0])
@@ -34,4 +34,4 @@ def test_mast_block_tables_consume_the_package_history_kernel():
     table = channel_blocks(history, series)
 
     assert [row.rung for row in table] == [1.0, 2.0]
-    assert mast_acquisition_scale.scale_blocks is scale_blocks
+    assert acquisition_scale.scale_blocks is scale_blocks

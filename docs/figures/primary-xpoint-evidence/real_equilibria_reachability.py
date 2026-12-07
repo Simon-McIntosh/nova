@@ -64,7 +64,7 @@ from nova.equilibrium.solve_request import (
     ForwardSolveRequest,
 )
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.io import geqdsk
 from nova.jax.config import (
     configure_dtypes,

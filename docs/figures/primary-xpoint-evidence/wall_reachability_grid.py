@@ -31,7 +31,7 @@ from nova.jax.config import configure_dtypes
 
 
 HERE = Path(__file__).resolve().parent
-MAST_SOURCE = Path("nova/catalog/mast_geometry.json")
+MAST_SOURCE = Path("packages/nova-ingest/nova_ingest/mast_geometry.json")
 DIIID_SOURCE = Path(
     "docs/figures/diiid-forward-onboarding/ids-description/ids_description_receipt.json"
 )

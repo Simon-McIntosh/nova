@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 
-from nova.imas.mast_efit_referee import EfitReferee, compare_reference_geometry
+from nova.imas.efit_referee import EfitReferee, compare_reference_geometry
 from nova.imas.parity_chain import TopologyLabels
 
 

@@ -123,7 +123,7 @@ from nova_ingest.diiid_current import (
     complete_profile_current_adapter,
     shipped_current_at,
 )
-from nova.imas.machine_artifact import resolve_machine_artifact
+from nova_ingest.machine_artifact import resolve_machine_artifact
 from nova.jax.config import (
     Precision,
     configure_dtypes,

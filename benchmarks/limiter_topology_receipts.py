@@ -177,7 +177,8 @@ def _diverted_state() -> TopologyState:
 def _mast_limited_frames() -> tuple[list[TopologyState], np.ndarray]:
     """Read the analytic limited-frame bank on the in-house MAST wall."""
 
-    catalog_path = Path(__file__).parents[1] / "nova" / "catalog" / "mast_geometry.json"
+    catalog_path = Path(__file__).parents[1] / "packages" / "nova-ingest"
+    catalog_path = catalog_path / "nova_ingest" / "mast_geometry.json"
     catalog = json.loads(catalog_path.read_text())
     configuration = next(iter(catalog["configurations"].values()))
     wall = np.asarray(configuration["geometry"]["limiter"], dtype=np.float64)
@@ -245,7 +246,7 @@ def build_receipt() -> dict[str, Any]:
             "mast_limited_classifier_agreement_fraction": float(np.mean(agreement)),
         },
         "mast_frame_provenance": {
-            "machine_geometry": "nova/catalog/mast_geometry.json",
+            "machine_geometry": "packages/nova-ingest/nova_ingest/mast_geometry.json",
             "flux_source": "analytic in-house limited-equilibrium fixture bank",
             "reference_topology": "prescribed limited construction",
             "efit_inputs_used": False,

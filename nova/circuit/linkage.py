@@ -33,7 +33,7 @@ import numpy as np
 from nova.biot.greens import cylinder_greens, hybrid_greens
 from nova.biot.polygon import polygon_greens
 from nova.circuit.conductor import ConductorSet, PolygonSection
-from nova.imas.mast_passive_inductance import section_quadrature
+from nova.imas.passive_inductance import section_quadrature
 
 #: floor on the section extents fed to the source-side flux integration [m] --
 #: a guard against a zero-thickness section, NEVER a conducting-area model (a
@@ -98,7 +98,7 @@ def section_grid(
     A group is either an array of filament rows, sampled as axis-aligned
     rectangles by :func:`section_points`, or one shaped
     :class:`~nova.circuit.conductor.PolygonSection` sampled by
-    :func:`nova.imas.mast_passive_inductance.section_quadrature`, whose points
+    :func:`nova.imas.passive_inductance.section_quadrature`, whose points
     lie inside any simple outline, however thin or bent, because it triangulates
     the outline rather than sampling its bounding box.  ``delta`` and ``n_max``
     size the rectangular

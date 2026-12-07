@@ -6,7 +6,7 @@ from shapely import contains_xy
 from shapely.geometry import Polygon
 
 from nova.equilibrium.wall_mask import polygon_area
-from nova.imas.mast_passive_inductance import PassiveError, section_quadrature
+from nova.imas.passive_inductance import PassiveError, section_quadrature
 
 #: a notched L whose first corner cannot see across its own notch
 L_SHAPE = np.array(

@@ -32,7 +32,7 @@ from benchmarks.efit_parity_root_geometry import (  # noqa: E402
 )
 from nova.equilibrium import fixed_point  # noqa: E402
 from nova.equilibrium.topology import TopologyClass  # noqa: E402
-from nova.imas.mast_solve_inputs import SHOT_STORE  # noqa: E402
+from nova.imas.solve_inputs import SHOT_STORE  # noqa: E402
 from nova.jax.config import configure_dtypes  # noqa: E402
 
 OUTPUT_DIRECTORY = Path("docs/figures/efit-forward-parity")

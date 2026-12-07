@@ -83,7 +83,7 @@ def test_comparison_receipts_delegate_to_durable_json_owner(tmp_path, monkeypatc
 
 def test_missing_response_carrier_is_a_named_refusal(tmp_path):
     from benchmarks import mast_response_carrier_warm as carrier
-    from nova.imas.mast_solve_inputs import SHOT_STORE
+    from nova.imas.solve_inputs import SHOT_STORE
 
     assert SHOT_STORE == Path("/work/projects/imas_gpu/mast/level1/shots")
     absent = tmp_path / f"{carrier.SEMANTIC_RESPONSE_IDENTITY}.npz"
@@ -539,7 +539,7 @@ def completed_comparison(linear_fit, monkeypatch, tmp_path):
     """Drive the physical comparison's reporting and admission with fitted receipts."""
     from tests import test_magnetics_fit_efit_comparison as comparison
     from nova.frame import coilset
-    from nova.imas import mast_efit_referee
+    from nova.imas import efit_referee
 
     request = linear_fit[0].request
     measurement = SliceMeasurement(
@@ -611,7 +611,7 @@ def completed_comparison(linear_fit, monkeypatch, tmp_path):
             plasma_current_relative_error=0.25,
         )
         monkeypatch.setattr(
-            mast_efit_referee, "score_with_efit_referee", lambda *args, **kwargs: score
+            efit_referee, "score_with_efit_referee", lambda *args, **kwargs: score
         )
         data = dict(
             name=name,

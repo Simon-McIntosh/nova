@@ -274,7 +274,7 @@ def test_production_row_carries_field_blocks_through_two_solves(tmp_path) -> Non
         _passive_inclusive_case,
         select_slices_by_shot,
     )
-    from nova.imas.mast_solve_inputs import SHOT_STORE
+    from nova.imas.solve_inputs import SHOT_STORE
     from nova.jax.config import configure_dtypes
 
     configure_dtypes()

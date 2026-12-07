@@ -51,7 +51,7 @@ def test_canonical_json_and_trimmed_strings_share_machine_evidence_owner() -> No
 
 
 def test_catalog_digest_retains_its_exact_compact_bytes() -> None:
-    from nova.catalog.mast_geometry import stable_digest
+    from nova_ingest.mast_catalog_geometry import stable_digest
 
     payload = {"b": 2, "a": 1}
     expected = hashlib.sha256(b'{"a":1,"b":2}').hexdigest()

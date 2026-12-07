@@ -44,7 +44,7 @@ from nova.equilibrium.stencil_mesh import (
     StencilMesh,
 )
 from nova.geometry.hexstencil import hex_stencil
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 

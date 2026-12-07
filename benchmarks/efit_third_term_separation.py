@@ -35,7 +35,7 @@ from benchmarks.efit_affine_extraction import (  # noqa: E402
 from nova.equilibrium.conservation import FluxLattice, delta_star  # noqa: E402
 from nova.equilibrium.convention import TOTAL_FLUX_FACTOR  # noqa: E402
 from nova.equilibrium.wall_mask import inside_polygon  # noqa: E402
-from nova.imas.mast_vacuum_cohort import SHOT_STORE  # noqa: E402
+from nova.imas.vacuum_cohort import SHOT_STORE  # noqa: E402
 
 
 def _regression(

@@ -1748,7 +1748,7 @@ def _compare_fit(data, forward):
         _physical_sensor_rows,
         _persist_forward,
     )
-    from nova.imas.mast_efit_referee import score_with_efit_referee
+    from nova.imas.efit_referee import score_with_efit_referee
     from nova.frame.coilset import CoilSet
 
     machine, case = data["machine"], data["case"]
@@ -1978,7 +1978,7 @@ def test_live_bernstein_space_admits_linear_and_zero_profiles_but_refuses_curvat
 
 
 def test_supplied_equilibrium_reports_vertical_offset_and_physical_bands():
-    from nova.imas.mast_efit_referee import score_with_efit_referee
+    from nova.imas.efit_referee import score_with_efit_referee
 
     def state(offset, ip):
         boundary = np.array(
@@ -2026,7 +2026,7 @@ def test_supplied_equilibrium_reports_vertical_offset_and_physical_bands():
 def test_q95_uses_physical_flux_span_for_truncated_profiles(
     axis_flux, boundary_flux, q_scale
 ):
-    from nova.imas.mast_efit_referee import score_with_efit_referee
+    from nova.imas.efit_referee import score_with_efit_referee
 
     def state(edge):
         coordinate = np.linspace(0.0, edge, 33)

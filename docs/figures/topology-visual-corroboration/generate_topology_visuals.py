@@ -57,8 +57,8 @@ from nova.geometry.hexstencil import hex_stencil
 from nova.equilibrium.separatrix_branches import assemble_separatrix_branches
 from nova.equilibrium.stencil_mesh import MomentGeometry, StencilMesh
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_efit_referee import read_efit_referee
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova.imas.efit_referee import read_efit_referee
+from nova.imas.vacuum_cohort import SHOT_STORE
 from nova.jax.config import (
     configure_dtypes,
     configure_persistent_compilation_cache,

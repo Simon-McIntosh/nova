@@ -38,7 +38,7 @@ from nova.equilibrium.fixed_point import FixedPointTerminationReason
 from nova.equilibrium.forward import PerturbedSeedPolicy
 from nova.equilibrium.observation import ConstraintViolationError
 from nova.equilibrium.topology import NoQualifiedAxisError, TopologyClass
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from benchmarks.receipt_locations import crew_reports, crew_runs
 from nova.jax.config import (
     configure_dtypes,

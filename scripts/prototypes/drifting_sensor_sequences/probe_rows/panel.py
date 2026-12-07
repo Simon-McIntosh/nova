@@ -56,7 +56,7 @@ def resample(source, target_radius, target_height) -> np.ndarray:
 
 
 def efit_state(output: Path, index: int, wall_source: str | Path):
-    from nova.imas.mast_efit_referee import read_equilibrium_state
+    from nova.imas.efit_referee import read_equilibrium_state
 
     return read_equilibrium_state(output, time_index=index, wall_source=wall_source)
 

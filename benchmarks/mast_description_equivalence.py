@@ -12,12 +12,12 @@ from pathlib import Path
 import numpy as np
 import shapely
 
-from nova.catalog.mast_geometry import (
+from nova_ingest.mast_catalog_geometry import (
     MachineGeometryRegistry,
     active_component_geometry,
 )
 from nova.imas.flux_loop_adjudication import join_accounting
-from nova.imas.mast_solve_inputs import reconstruction_loop_positions
+from nova.imas.solve_inputs import reconstruction_loop_positions
 
 SHOT = 11766
 GEOMETRY_BOUND_M = 1e-5  # Registry outlines are snapped to a 10 µm grid.

@@ -1,7 +1,7 @@
 """Two contracts the saddle-loop reach benchmark rests on.
 
 The benchmark admits a whole-store cohort through
-:func:`nova.imas.mast_vacuum_cohort.light_census` rather than re-declaring the
+:func:`nova.imas.vacuum_cohort.light_census` rather than re-declaring the
 cohort's thresholds, so the census must judge a shot exactly as the full survey
 does.  And it resolves each loop's raw key from the store's own key set, because
 the ``m`` family spells its tenth to twelfth loops with a three-digit index while
@@ -18,7 +18,7 @@ import numpy as np
 import pytest
 
 from benchmarks.mast_saddle_voltage_reach import _resolve_raw, loop_identities
-from nova.imas.mast_vacuum_cohort import (
+from nova.imas.vacuum_cohort import (
     MINIMUM_PROBES,
     PLASMA_FREE_CURRENT,
     light_census,

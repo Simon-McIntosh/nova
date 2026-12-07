@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 import shapely
 
-import nova.catalog.mast_geometry as mast_geometry
-from nova.catalog.mast_geometry import (
+import nova_ingest.mast_catalog_geometry as mast_geometry
+from nova_ingest.mast_catalog_geometry import (
     EvidenceState,
     MachineGeometryRegistry,
     SourceFingerprint,

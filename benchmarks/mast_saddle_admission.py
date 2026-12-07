@@ -28,9 +28,9 @@ from benchmarks.mast_saddle_voltage_reach import _resolve_raw, loop_identities
 from nova.biot import toroidalharmonic as th
 from nova.biot.polygon import polygon_greens
 from nova.imas.io_magnetics import Magnetics
-from nova.imas.machine_artifact import resolve_machine_artifact
-from nova.imas import mast_misfit_harmonics as mh
-from nova.imas.mast_vacuum_cohort import (
+from nova_ingest.machine_artifact import resolve_machine_artifact
+from nova.imas import misfit_harmonics as mh
+from nova.imas.vacuum_cohort import (
     COIL_DRIVES,
     ENERGISED_CURRENT,
     PROBE_FAMILIES,
@@ -698,7 +698,7 @@ def main():
             "global discrete optimum"
         ),
     }
-    if "nova.catalog.mast_geometry" in sys.modules:
+    if "nova_ingest.mast_catalog_geometry" in sys.modules:
         raise ValueError("retiring geometry registry was imported")
     write_json(args.output / "receipt.json", receipt)
     residual_figure(args.output / "residuals.svg", rows)

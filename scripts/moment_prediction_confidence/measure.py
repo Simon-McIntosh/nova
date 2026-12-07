@@ -43,7 +43,7 @@ from nova.biot.greens import hybrid_greens
 from nova.equilibrium.conservation import FluxLattice, poloidal_field
 from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
 from nova.equilibrium.source import DomainProfile
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 

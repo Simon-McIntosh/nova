@@ -107,7 +107,7 @@ def refresh_source(path: Path) -> None:
     from shapely import from_wkb
     from shapely.geometry import Point
 
-    from nova.catalog.mast_geometry import MachineGeometryRegistry
+    from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
     from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
     from nova.equilibrium.wall_mask import inside_polygon
 

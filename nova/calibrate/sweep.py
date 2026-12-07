@@ -803,15 +803,21 @@ def draw_summary_figures(
     return coverage, histories, discrimination_path
 
 
-def stage_mast_inputs(path: Path | str, weights_path: Path | str) -> Path:
-    """Build the response/standoff bundle compute chunks read from HOME."""
+def stage_mast_inputs(
+    path: Path | str,
+    weights_path: Path | str,
+    geometry: Mapping[str, Any],
+) -> Path:
+    """Build the response/standoff bundle compute chunks read from HOME.
 
-    from nova.catalog.mast_geometry import MachineGeometryRegistry
-    from nova.imas.mast_vacuum_cohort import probe_channels
-    from nova.imas.mast_vacuum_response import ResponseModel
+    The machine geometry arrives as an argument rather than being read from a
+    catalog here: the catalog lives on the ingest side of the seam, and this
+    module holds no machine source.
+    """
 
-    selection = MachineGeometryRegistry.default().select(21978)
-    geometry = selection.configuration.geometry
+    from nova.imas.vacuum_cohort import probe_channels
+    from nova.imas.vacuum_response import ResponseModel
+
     probes = geometry["magnetics"]["poloidal_probes"]
     model = ResponseModel.build(geometry, probes, probe_channels(probes))
     weights = json.loads(Path(weights_path).read_text())["drive_weights"]
@@ -832,7 +838,7 @@ def stage_mast_inputs(path: Path | str, weights_path: Path | str) -> Path:
 def _mast_measure(
     inputs: ResponseInputs, settling_time: float
 ) -> Callable[[int], dict[str, Any]]:
-    from nova.imas.mast_vacuum_cohort import RAW_ARCHIVE
+    from nova.imas.vacuum_cohort import RAW_ARCHIVE
 
     def measure(shot: int) -> dict[str, Any]:
         return measure_waveforms(
@@ -854,6 +860,7 @@ def _parser() -> argparse.ArgumentParser:
     stage = commands.add_parser("stage-inputs")
     stage.add_argument("--output", type=Path, required=True)
     stage.add_argument("--weights", type=Path, required=True)
+    stage.add_argument("--geometry", type=Path, required=True)
     chunk = commands.add_parser("chunk")
     chunk.add_argument("--shots", type=Path, required=True)
     chunk.add_argument("--response", type=Path, required=True)
@@ -882,7 +889,8 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     arguments = _parser().parse_args(argv)
     if arguments.command == "stage-inputs":
-        print(stage_mast_inputs(arguments.output, arguments.weights))
+        geometry = json.loads(Path(arguments.geometry).read_text())
+        print(stage_mast_inputs(arguments.output, arguments.weights, geometry))
     elif arguments.command == "chunk":
         shots = _shots(arguments.shots)
         spec = chunk_spec(shots, arguments.index, arguments.size)

@@ -49,7 +49,7 @@ from benchmarks.efit_parity_tared_external_field import (  # noqa: E402
 from nova.equilibrium.convention import (  # noqa: E402
     delta_star_from_current_density,
 )
-from nova.imas.mast_solve_inputs import SHOT_STORE  # noqa: E402
+from nova.imas.solve_inputs import SHOT_STORE  # noqa: E402
 from nova.jax.config import configure_dtypes  # noqa: E402
 
 

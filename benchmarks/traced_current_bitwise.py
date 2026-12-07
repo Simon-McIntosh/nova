@@ -20,7 +20,7 @@ from benchmarks import efit_forward_parity_slice as parity
 from benchmarks import mast_response_carrier_warm as response_carrier
 from nova.equilibrium.fixed_point import FixedPointTerminationReason
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from benchmarks.receipt_locations import crew_runs
 from nova.jax.config import (
     configure_dtypes,

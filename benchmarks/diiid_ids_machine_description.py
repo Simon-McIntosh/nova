@@ -200,7 +200,7 @@ def write_repaired_artifact_receipt(
     """Record the repaired ring and its distinct publication identities."""
 
     from nova_ingest.diiid_machine_ids import build_diiid_machine_ids
-    from nova.imas.machine_artifact import MachineArtifactManifest
+    from nova_ingest.machine_artifact import MachineArtifactManifest
 
     bundle = build_diiid_machine_ids(source_path)
     manifest = MachineArtifactManifest.from_bytes(manifest_path.read_bytes())

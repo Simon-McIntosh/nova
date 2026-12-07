@@ -20,7 +20,7 @@ from benchmarks import mast_response_carrier_warm as carrier
 from benchmarks.label_seed_residual_field import _persisted_response_cache
 from nova.equilibrium.forward import ForwardDomainLabel
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 

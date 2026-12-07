@@ -52,7 +52,7 @@ from nova.equilibrium.shape_inverse import (
     achieved_target,
     turning_point_response_matrix,
 )
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import (
     configure_dtypes,
     configure_persistent_compilation_cache,

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from nova.equilibrium.labels import LCFS_ANGLES
-from nova.imas import mast_chain_factory
+from nova_ingest import mast_chain_factory
 
 
 def test_reported_ring_uses_the_connectivity_ray_centre(monkeypatch):

@@ -25,7 +25,7 @@ from benchmarks.efit_parity_tared_external_field import (
     build_tare,
 )
 from nova.frame.frame import Frame
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 matplotlib.use("Agg")

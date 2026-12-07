@@ -32,7 +32,7 @@ from benchmarks.efit_forward_parity_slice import (
 from benchmarks.label_seed_residual_field import _persisted_response_cache
 from benchmarks.out_of_vessel_saddle_selection import _terminal_states
 from nova.equilibrium.stencil_nulls import critical_point_candidates_batch
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 

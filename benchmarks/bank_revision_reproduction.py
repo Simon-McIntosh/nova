@@ -366,7 +366,7 @@ def capture(
         select_slices_by_shot,
     )
     from benchmarks.label_seed_residual_field import _persisted_response_cache
-    from nova.imas.mast_vacuum_cohort import SHOT_STORE
+    from nova.imas.vacuum_cohort import SHOT_STORE
     from nova.jax.config import (
         configure_dtypes,
         configure_persistent_compilation_cache,

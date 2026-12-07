@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
 from nova.imas.dataset import open_db_entry
 from nova.imas.channel_drive import DERIVED_TURN_CHANNELS, channel_drives
 from nova.imas.entry_quantities import read_coil_turns
@@ -34,14 +34,14 @@ from nova.imas.flux_loop_adjudication import (
     read_flux_loop_inputs,
 )
 from nova.imas.machine_drive import DriveMap
-from nova.imas.machine_quantities import RECONSTRUCTION_OCCURRENCE
-from nova.imas.mast_geometry import REPRESENTATIVE_SHOT, publish_refined_artifact
-from nova.imas.mast_solve_input_ids import (
+from nova.imas.reconstruction_loop import RECONSTRUCTION_OCCURRENCE
+from nova_ingest.mast_description import REPRESENTATIVE_SHOT, publish_refined_artifact
+from nova_ingest.mast_solve_input_ids import (
     build_solve_input_map,
     fill_solve_inputs,
     open_verified_description,
 )
-from nova.imas.mast_solve_inputs import (
+from nova.imas.solve_inputs import (
     SHOT_STORE,
     read_solve_inputs,
     reconstruction_loop_positions,
@@ -186,7 +186,7 @@ def test_an_entry_without_the_optional_quantities_still_completes(
 ):
     """Strip the optional records: completes with every optional quantity named."""
 
-    import nova.imas.mast_solve_input_ids as authoring
+    import nova_ingest.mast_solve_input_ids as authoring
 
     for name in (
         "write_dispositions",

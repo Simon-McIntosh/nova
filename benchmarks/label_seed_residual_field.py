@@ -30,7 +30,7 @@ from benchmarks.efit_forward_parity_slice import (
 )
 from benchmarks import mast_response_carrier_warm as response_carrier
 from nova.equilibrium.topology import TopologyClass
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 DEFAULT_RECEIPT = Path(

@@ -39,7 +39,7 @@ import pytest
 from nova.calibrate.correction_model import CorrectionKind
 from nova.calibrate.correction_set import APPLICATION_ORDER, read_correction_set
 from nova.calibrate.corrections import build_chain
-from nova.imas.mast_block_scale import (
+from nova.imas.block_scale import (
     BRACKETED,
     MEASURED,
     REFUSED,
@@ -48,7 +48,7 @@ from nova.imas.mast_block_scale import (
     CorrectionSetScales,
     promoted_block_scales,
 )
-from nova.imas.mast_corrections import (
+from nova.imas.corrections import (
     acquisition_off_ladder_channels,
     acquisition_stepping_channels,
     promoted_channel_scales,

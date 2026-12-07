@@ -16,11 +16,11 @@ from pathlib import Path
 
 import numpy as np
 
-from nova.imas.mast_calibration_cohort import (
+from nova.imas.calibration_cohort import (
     ExperimentClass,
     calibration_experiments,
 )
-from nova.imas.mast_vacuum_cohort import SHOT_STORE, ShotSurvey
+from nova.imas.vacuum_cohort import SHOT_STORE, ShotSurvey
 
 RELATIVE_TOLERANCE = 0.02
 DEFAULT_CENSUS = Path.home() / ".cache/nova-mast/mast_vacuum_census.json"
@@ -210,7 +210,7 @@ def inventory(
             "path": str(census_path),
             "sha256": hashlib.sha256(census_bytes).hexdigest(),
             "classification_owner": (
-                "nova.imas.mast_calibration_cohort.calibration_experiments"
+                "nova.imas.calibration_cohort.calibration_experiments"
             ),
             "toroidal_field_only_shots": len(shots),
         },

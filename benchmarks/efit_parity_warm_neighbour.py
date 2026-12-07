@@ -60,7 +60,7 @@ from nova.equilibrium.forward import _lattice_cells
 from nova.equilibrium.stencil_mesh import MomentGeometry, StencilMesh
 from nova.equilibrium.topology import TopologyClass
 from nova.geometry.hexstencil import hex_stencil
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 
 DEFAULT_OUTPUT = Path("docs/figures/efit-forward-parity")

@@ -21,8 +21,8 @@ import pytest
 import shapely
 from scipy.special import ellipe, ellipk
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
-from nova.imas.mast_passive_inductance import (
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
+from nova.imas.passive_inductance import (
     CELLS_ACROSS_THICKNESS,
     PassiveTurn,
     QUADRATURE_POINT_TARGET,
@@ -34,9 +34,9 @@ from nova.imas.mast_passive_inductance import (
     section_quadrature,
     unsourced_material,
 )
-from nova.imas.mast_passive_response import PassiveError
-from nova.imas.mast_seed_parameters import STAINLESS_STEEL
-from nova.imas.mast_vacuum_response import ProbeTarget
+from nova.imas.passive_response import PassiveError
+from nova.imas.seed_parameters import STAINLESS_STEEL
+from nova.imas.vacuum_response import ProbeTarget
 
 MU_0 = 4.0e-7 * math.pi
 

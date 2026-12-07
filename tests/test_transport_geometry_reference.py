@@ -10,7 +10,7 @@ import pytest
 import zarr
 from scipy.interpolate import RectBivariateSpline
 
-from nova.catalog.mast_geometry import MachineGeometryRegistry
+from nova_ingest.mast_catalog_geometry import MachineGeometryRegistry
 from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
 from nova.equilibrium.flux_surface_connectivity import flood_fill_core
 from nova.equilibrium.flux_surface_extraction import extract_flux_surface_geometry
@@ -22,8 +22,8 @@ from nova.equilibrium.flux_surface_geometry import (
     _refine_axis,
 )
 from nova.equilibrium.wall_mask import inside_polygon
-from nova.imas.mast_efit_referee import read_efit_referee
-from nova.imas.mast_vacuum_cohort import SHOT_STORE
+from nova.imas.efit_referee import read_efit_referee
+from nova.imas.vacuum_cohort import SHOT_STORE
 from nova.io import geqdsk
 from nova.jax.config import configure_dtypes
 from nova.transport import torax_geometry_from_fsa

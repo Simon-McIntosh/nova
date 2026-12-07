@@ -433,7 +433,7 @@ REFERENCE_FREE_TOLERANCES = MappingProxyType(
                 "a closed outline that fails to cover half its own bounding box is "
                 "not a plasma boundary"
             ),
-            evidence="nova/imas/mast_efit_referee.py",
+            evidence="nova/imas/efit_referee.py",
         )
     }
 )

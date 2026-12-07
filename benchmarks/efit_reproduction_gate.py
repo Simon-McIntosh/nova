@@ -35,7 +35,7 @@ from benchmarks.mast_response_carrier_warm import (
 from benchmarks.mast_response_carrier_warm import load_carrier
 from nova.equilibrium.observation import ConstraintViolationError
 from nova.equilibrium.topology import NoQualifiedAxisError, TopologyClass
-from nova.imas.mast_efit_referee import read_efit_referee
+from nova.imas.efit_referee import read_efit_referee
 from benchmarks.receipt_locations import crew_runs
 from nova.jax.config import (
     configure_persistent_compilation_cache,

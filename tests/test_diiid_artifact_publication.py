@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from nova_ingest.diiid_machine_ids import SOURCE_PATH
-from nova.imas.machine_artifact import MachineArtifactError, publication_dd_version
+from nova_ingest.machine_artifact import MachineArtifactError, publication_dd_version
 from nova_ingest.diiid_machine_artifact import (
     create_diiid_artifact_manifest,
     publish_diiid_machine_artifact,

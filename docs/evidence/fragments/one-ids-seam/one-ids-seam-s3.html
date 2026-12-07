@@ -1,107 +1,350 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="docs-project" content="nova">
-<meta name="reckon-type" content="evidence">
-<meta name="plan-evidence-for" content="one-ids-seam">
-<title>MAST authoring cannot move to the ingest member as one dispatch</title>
+  <meta charset="utf-8">
+  <meta name="docs-project" content="nova">
+  <meta name="plan-slug" content="one-ids-seam">
+  <title>The MAST authoring moves into the ingest member | nova</title>
 </head>
 <body>
-<main>
-<article class="landing" data-node="one-ids-seam-s3">
+  <main class="plan-doc">
+    <h2 id="one-ids-seam-s3-summary">§3 — the MAST authoring moves into the ingest member</h2>
 
-<h2 id="one-ids-seam-s3-scope">The MAST authoring move spans 147 importing files and needs slicing before it can land</h2>
+    <p>Node <code>one-ids-seam-s3</code> moves every module that authors the MAST
+    machine description out of the nova package and into
+    <code>nova_ingest</code>, and renames the machine-neutral modules the forward
+    solve reads so that no module in nova is named for a machine. The member
+    writes the reference shot's description — active coils, passive structures,
+    measured signals, toroidal field and wall — to one IMAS entry at DD 4.1.1, and
+    nova's generic readers read it back unchanged.</p>
 
-<p>The section's measure is the bit-identity of the arrays the forward solve consumes,
-after the MAST description is authored once by a new ingest member and read back through
-nova's generic readers. That part is data-feasible: the committed catalog registry selects
-the reference shot 21978 (<code>MachineGeometryRegistry.default().select(21978)</code>
-returns a selection), and <code>publish_refined_artifact</code> authors the active-coil,
-passive-structure, magnetics and wall IDS set from the packaged
-<code>nova/catalog/mast_geometry.json</code> with no external data. The
-<code>/work/projects/imas_gpu/mast/level1/shots/21978.zarr</code> store is present; the
-content-addressed artifact cache the chain-factory test looks for at
-<code>/run/user/39486/imas-ambix-machine-artifact</code> is absent, so that one test skips
-as written.</p>
+    <p>An earlier attempt at this node recorded the move as spanning 147 importing
+    files and proposed slicing it across three dispatches. That count was of
+    <em>importing</em> files; the change as landed touches 225 files, of which 207
+    are consumers rewired in the same commit. One dispatch sufficed because a
+    mechanical rewire of an import line is not a decision, and the three places
+    where the move changed a behaviour rather than a name are called out below.</p>
 
-<p id="one-ids-seam-s3-blocker">What does not fit one dispatch is the rest of the
-done-when. It requires that no module in the nova package be named <code>mast_*</code>, that
-none import the member, and that none import a module the census moved there; and that no
-consumer in <code>apps/</code>, <code>scripts/</code>, <code>benchmarks/</code> or
-<code>tests/</code> import a moved name. The census moves nine MAST modules to the ingest
-member, and together they are imported by <b>147 files</b> outside the new member:</p>
+    <h3 id="one-ids-seam-s3-moved">What moved</h3>
 
-<table class="census">
-<thead><tr><th>tree</th><th>files importing a moved module</th></tr></thead>
-<tbody>
-<tr><td>nova/</td><td>18</td></tr>
-<tr><td>tests/</td><td>43</td></tr>
-<tr><td>scripts/</td><td>16</td></tr>
-<tr><td>benchmarks/</td><td>69</td></tr>
-<tr><td>apps/</td><td>1</td></tr>
-<tr><td><b>total (unique)</b></td><td><b>147</b></td></tr>
-</tbody>
-</table>
+    <p>Fifteen modules leave the nova package for the member. Nine were already
+    MAST authoring; six were scripts and media sources that belong beside the
+    authoring they feed.</p>
 
-<p id="one-ids-seam-s3-modules">The nine moved modules and their importer counts, split by
-tree, from an AST scan of the base revision:</p>
+    <table>
+      <thead><tr><th>was</th><th>is</th></tr></thead>
+      <tbody>
+        <tr><td><code>nova/imas/mast_geometry.py</code></td><td><code>nova_ingest/mast_description.py</code></td></tr>
+        <tr><td><code>nova/catalog/mast_geometry.py</code></td><td><code>nova_ingest/mast_catalog_geometry.py</code></td></tr>
+        <tr><td><code>nova/catalog/mast_geometry.json</code></td><td><code>nova_ingest/mast_geometry.json</code></td></tr>
+        <tr><td><code>nova/imas/mast_chain_factory.py</code></td><td><code>nova_ingest/mast_chain_factory.py</code></td></tr>
+        <tr><td><code>nova/imas/mast_fitted_parameters.py</code></td><td><code>nova_ingest/mast_fitted_parameters.py</code></td></tr>
+        <tr><td><code>nova/imas/mast_solve_input_ids.py</code></td><td><code>nova_ingest/mast_solve_input_ids.py</code></td></tr>
+        <tr><td><code>nova/imas/machine_artifact.py</code></td><td><code>nova_ingest/machine_artifact.py</code></td></tr>
+        <tr><td><code>nova/imas/machine_quantities.py</code> (writer half)</td><td><code>nova_ingest/machine_quantities.py</code></td></tr>
+        <tr><td><code>nova/media/sources/mast_efit.py</code></td><td><code>nova_ingest/mast_efit.py</code></td></tr>
+        <tr><td><code>nova/scripts/mast_catalog_geometry.py</code></td><td><code>nova_ingest/catalog_geometry.py</code></td></tr>
+        <tr><td><code>nova/scripts/mast_acquisition_sweep.py</code></td><td><code>nova_ingest/acquisition_sweep.py</code></td></tr>
+        <tr><td><code>nova/scripts/mast_calibration_experiments.py</code></td><td><code>nova_ingest/calibration_experiments.py</code></td></tr>
+        <tr><td><code>nova/scripts/mast_machine_artifact.py</code></td><td><code>nova_ingest/mast_machine_artifact.py</code></td></tr>
+        <tr><td><code>nova/scripts/mast_passive_calibration.py</code></td><td><code>nova_ingest/mast_passive_calibration.py</code></td></tr>
+        <tr><td><code>nova/scripts/mast_vacuum_refinement.py</code></td><td><code>nova_ingest/vacuum_refinement.py</code></td></tr>
+        <tr><td><code>nova/scripts/mast_winding_lattice.py</code></td><td><code>nova_ingest/winding_lattice.py</code></td></tr>
+      </tbody>
+    </table>
 
-<table class="census">
-<thead><tr><th>module</th><th>nova</th><th>tests</th><th>scripts</th><th>benchmarks</th><th>apps</th></tr></thead>
-<tbody>
-<tr><td><code>nova/catalog/mast_geometry.py</code> (+ JSON)</td><td>12</td><td>17</td><td>3</td><td>8</td><td>0</td></tr>
-<tr><td><code>nova/imas/machine_artifact.py</code> (publication path)</td><td>4</td><td>8</td><td>0</td><td>5</td><td>1</td></tr>
-<tr><td><code>nova/imas/mast_geometry.py</code></td><td>1</td><td>6</td><td>0</td><td>2</td><td>0</td></tr>
-<tr><td><code>nova/imas/mast_solve_input_ids.py</code></td><td>1</td><td>2</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><td><code>nova/imas/mast_solve_inputs.py</code> (conversion)</td><td>5</td><td>15</td><td>1</td><td>58</td><td>0</td></tr>
-<tr><td><code>+ mast_chain_factory / mast_efit_referee / mast_fitted_parameters / mast_efit</code></td><td>9</td><td>12</td><td>12</td><td>15</td><td>0</td></tr>
-</tbody>
-</table>
+    <p>Twenty modules stay in nova because the forward solve reads them, and lose
+    the machine prefix: <code>solve_inputs</code>, <code>block_scale</code>,
+    <code>corrections</code>, <code>acquisition_scale</code>,
+    <code>array_amplitude</code>, <code>calibration_cohort</code>,
+    <code>efit_referee</code>, <code>error_field_screen</code>,
+    <code>misfit_harmonics</code>, <code>passive_decay_modes</code>,
+    <code>passive_inductance</code>, <code>passive_response</code>,
+    <code>probe_calibration</code>, <code>probe_discriminant</code>,
+    <code>seed_parameters</code>, <code>sensor_noise</code>,
+    <code>vacuum_cohort</code>, <code>vacuum_response</code>,
+    <code>winding_lattice</code> and <code>nova/media/sources/thomson.py</code>.
+    The reader half of <code>machine_quantities</code> becomes
+    <code>nova/imas/reconstruction_loop.py</code>, which is the module the census
+    record names.</p>
 
-<p id="one-ids-seam-s3-why">No subset of this can land alone. The done-when forbids shims:
-a module left in nova cannot be named <code>mast_*</code> and cannot import the member, and
-no consumer may import a moved name. So moving any one of the high-fan-in modules
-(<code>catalog/mast_geometry</code>, <code>mast_solve_inputs</code>, the
-<code>machine_artifact</code> publication path) breaks dozens of files at once, and the
-suite cannot stay green until every consumer is either rewired or itself moved. The three
-non-analysis nova consumers are small and mechanical: <code>nova/catalog/__init__.py</code>
-re-exports registry names, <code>nova/calibrate/sweep.py</code> selects its shot through the
-registry, and <code>nova/scripts/diiid_machine_artifact.py</code> uses the publication path.
-The semantic work is concentrated in four analysis modules that today call authoring
-functions directly and must instead read the written IDS through the generic readers:
-<code>mast_channel_drive</code> (imports <code>mast_fitted_parameters</code>),
-<code>mast_flux_loop_adjudication</code> (imports <code>catalog.mast_geometry</code> and
-<code>mast_solve_inputs</code>), <code>mast_parity_chain</code> and
-<code>mast_parity_gate</code>. Each of those is a rewrite against the IDS, not an import
-rename.</p>
+    <p>Three edits change a behaviour rather than a name, and each is in the
+    commit so it can be read:</p>
 
-<p id="one-ids-seam-s3-slices">The plan's own text says this section "may be cut into
-several nodes along the census's groups", and the workstation's node-sizing rule caps a node
-at three done-when clauses. A defensible cut, each node small enough to land on its own
-review:</p>
-<ol>
-<li><b>Identity instrument.</b> Author the MAST description for shot 21978, write it as a
-DDv4.1.1 IDS entry, read it back through nova's generic readers, and commit the gate that
-compares every forward-consumed array against the base path's arrays bit for bit, with the
-negative control (a perturbed coil turn count fails the comparison). No module moves yet;
-this node establishes the measure the move must preserve and proves it can be produced.</li>
-<li><b>Authoring move.</b> Create <code>packages/nova-ingest</code> as a workspace member
-(may import nova; nova never imports it), move the nine authoring modules into it, split
-<code>machine_artifact.py</code> so the content-addressed cache primitives stay in nova, and
-rewire the three mechanical consumers and their tests. This is the 147-file churn; it is one
-coherent landing because it is one compile unit.</li>
-<li><b>Analysis generalisation.</b> Rename the remaining <code>mast_*</code> analysis
-modules and rewrite the four that call authoring functions to read the IDS through the
-generic readers, so the closure condition ("no module named <code>mast_*</code>", "no
-consumer imports a moved name") holds.</li>
-</ol>
+    <dl>
+      <dt>the sensor-door guard</dt>
+      <dd><code>tests/calibrate/test_sensor_door_guard.py</code> scanned
+      <code>nova/imas/mast_*.py</code> for direct indexing of the raw sensor group
+      outside the door. After the move that glob matches nothing and the guard
+      would pass by finding no module to check. It now scans
+      <code>nova/imas</code> and the member package, so the files it was written
+      to watch are the files it reads.</dd>
 
-<p id="one-ids-seam-s3-state">This node changed no source. The base revision is clean,
-so nothing is half-moved and nothing is at risk. The facts above are offered so the
-coordinator can re-dispatch against measured sizes rather than re-deriving them.</p>
+      <dt>the calibration provenance</dt>
+      <dd><code>nova/calibrate/corrections/mast/magnetics.yaml</code> names the
+      module each correction was fitted by. The dotted module names were already
+      rewritten; four <em>file</em> paths still named the pre-move files and now
+      name where those modules live.</dd>
 
-</article>
-</main>
+      <dt>the seam census</dt>
+      <dd><code>scripts/imas_seam_census.py</code> lists the modules that publish
+      into an entry; the publication import now names the member path. The record
+      is regenerated in its own commit, and three of its contract tests asserted
+      rows of the pre-move tree and now assert the post-move facts.</dd>
+    </dl>
+
+    <h3 id="one-ids-seam-s3-identity">The written entry and the arrays a solve consumes</h3>
+
+    <p>The member authors the reference shot 21978 once and writes it to one
+    entry, and the leaves are then read back through nova's generic readers. The
+    measurement below compares two layouts of the same authoring: the base
+    revision, whose modules carried their pre-move names, and the head, whose
+    authoring lives in the member. Each layout is resolved by import and asserted
+    to load its modules from the tree under measurement, so a layout that
+    silently resolved the installed checkout instead would fail rather than
+    measure the wrong tree.</p>
+
+    <table>
+      <thead><tr><th>measure</th><th>base</th><th>head</th></tr></thead>
+      <tbody>
+        <tr><td>authored leaves</td><td>4692</td><td>4692</td></tr>
+        <tr><td>written leaves</td><td>4692</td><td>4692</td></tr>
+        <tr><td>consumed arrays</td><td>11</td><td>11</td></tr>
+        <tr><td>active coils</td><td>13</td><td>13</td></tr>
+        <tr><td>flux loops</td><td>44</td><td>44</td></tr>
+        <tr><td>passive loops</td><td>16</td><td>16</td></tr>
+        <tr><td>magnetic probes</td><td>139</td><td>139</td></tr>
+        <tr><td>wall units</td><td>1</td><td>1</td></tr>
+        <tr><td>combined digest, authored</td><td colspan="2"><code>c8da2f1ef26caa66eb5cf…</code></td></tr>
+        <tr><td>combined digest, written</td><td colspan="2"><code>c8da2f1ef26caa66eb5cf…</code></td></tr>
+        <tr><td>combined digest, consumed</td><td colspan="2"><code>cead0e5ef38c49cbab1a6…</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>Every array a forward solve reads out of the entry carries the value the
+    base revision built. Each is compared as the SHA-256 of its dtype, shape and
+    bytes, so <b>no array needs a tolerance</b>: no reader in this path reorders a
+    sum, and the difference is <code>0.000e+00</code> for all eleven.</p>
+
+    <table>
+      <thead><tr><th>array</th><th>digest (base = head)</th></tr></thead>
+      <tbody>
+        <tr><td><code>coils</code></td><td><code>af4905934852df59…</code></td></tr>
+        <tr><td><code>turns</code></td><td><code>03342a6a5a2db2a1…</code></td></tr>
+        <tr><td><code>probes</code></td><td><code>c616998e9a4a200e…</code></td></tr>
+        <tr><td><code>probe_poses</code></td><td><code>18afaad5975d7e9e…</code></td></tr>
+        <tr><td><code>loops</code></td><td><code>67c15538e952f757…</code></td></tr>
+        <tr><td><code>loop_positions</code></td><td><code>812a93a5dd126688…</code></td></tr>
+        <tr><td><code>passive_loops</code></td><td><code>ae05b372d2d4c796…</code></td></tr>
+        <tr><td><code>passive_element_counts</code></td><td><code>9330ae2a02420f2c…</code></td></tr>
+        <tr><td><code>wall_unit_count</code></td><td><code>c5ae31416b3bfe8f…</code></td></tr>
+        <tr><td><code>wall_unit_0_radius</code></td><td><code>dd83a62ebf283e2a…</code></td></tr>
+        <tr><td><code>wall_unit_0_height</code></td><td><code>b0e4fb256eb953f1…</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>The gate that holds this is
+    <code>packages/nova-ingest/tests/test_mast_description_identity.py</code>. It
+    writes the entry into a fresh directory and reads it back, so the comparison
+    is of a written entry and not of the authored object; the base constants are
+    pinned by value in the test.</p>
+
+    <h3 id="one-ids-seam-s3-control">Negative control</h3>
+
+    <p>A coil turn count perturbed inside the written entry must move the
+    comparison, or the gate would be asserting that two programs that read nothing
+    agree. The control reopens the entry for modification, raises
+    <code>pf_active/coil(0)/element(0)/turns_with_sign</code> by one, writes the
+    IDS back, closes, and recomputes the consumed digests from a fresh read. The
+    turn column changes, the combined consumed digest no longer equals the base
+    constant, and the probe poses and the wall radius are unchanged — the
+    perturbation reaches the column the solve consumes and nothing else moves with
+    it.</p>
+
+    <p>The control is
+    <code>test_a_perturbed_coil_turn_count_fails_the_identity_comparison</code> in
+    the same file.</p>
+
+    <h3 id="one-ids-seam-s3-gates">Gates</h3>
+
+    <dl>
+      <dt>seam and identity</dt>
+      <dd>Both gates at revision <code>9c93faca6073e0da67fd00545d7edb59bc2fb34f</code>,
+      on <code>all_debug</code> job <code>1366303</code>:
+      <code>41 passed in 149.10s (0:02:29)</code> with <code>EXIT=0</code> — the
+      seam gate, the six identity tests, and the 30 census contract tests, all in
+      one run. The log's header names the revision, the worktree, the command and
+      the module the gate imported, so the numbers cannot be read against another
+      tree.</dd>
+
+      <dt>census record</dt>
+      <dd>A fresh scan over 3171 files carries 65 module rows, 286 importer rows
+      and 36 convention rows, 387 in total, with no module left unrowed and, after
+      the instrument moved out of a covered tree, no covered tree naming a deleted
+      module.</dd>
+
+      <dt>suite delta</dt>
+      <dd id="one-ids-seam-s3-suite">Two partition jobs measure the base
+      revision and the head over the change's own blast radius — every test
+      file the change touches and every test file that names a module it
+      renames or moves, 136 files collecting 1790 tests. Both arms run the same
+      target list with the same interpreter and the same exclusions, so the
+      failure sets are comparable by name.
+
+      <p>The first two attempts at that pair never reached their summary line.
+      Each arm stopped at the same eighth of the sequence in both revisions,
+      with pytest timeouts that left a fatal abort behind them
+      (<code>EXIT=134</code>). A signal delivered to a test blocked inside a C
+      extension cannot interrupt it: the stack dump places the main thread in
+      <code>jax._src.api.block_until_ready</code> under
+      <code>nova/biot/tiledassembly.py</code> <code>section_component_block</code>,
+      reached from a benchmark case builder that
+      <code>tests/test_coil_edit_panel_render.py</code> imports. The pending
+      alarm then fires wherever the process happens to be, which is what the
+      abort records.</p>
+
+      <p>That file was then measured one id at a time at both revisions, each
+      run alone under a 200-second bound
+      (<code>receipts/panel-hang-census.txt</code>): 30 ids, 24 passing and six
+      hanging, and the two verdict vectors are identical. So the six are not a
+      property of this change, and excluding them costs the delta nothing.
+      Both arms carry the same six exclusions read from one list, and a verbose
+      pass over the same list names every test it reaches, so a run that stops
+      early names the id it stopped on. The ids and the reason are in
+      <code>deselect-ids.txt</code> beside the arm runner.</p>
+
+      <p>With those six excluded, a third attempt still died the same way in
+      both revisions, so the hang exclusion was not the whole story. The
+      verbose pass names the test the process died under
+      (<code>test_traced_wall_anchor_candidates_index_coordinates_under_trace</code>),
+      and the crash dump's main thread is inside a JAX CPU compile. Run alone
+      at each revision that file passes its three tests in about 210 seconds
+      (<code>EXIT</code> 0 both ways), so the test is not slow and not
+      revision-dependent: the failure depends on how much the process has
+      already compiled. This is the repository's known CPU-compile abort — a
+      single interpreter that compiles the whole list approaches
+      <code>vm.max_map_count</code> (65530) and LLVM refuses memory, killing
+      the process with <code>EXIT=134</code> and no timeout banner. A signal
+      timeout cannot report from inside that frame, so the run leaves a dump
+      and an abort rather than a failing test.</p>
+
+      <p>Both arms therefore run the declared list in the declared order, with
+      the declared command and the same six exclusions, but one interpreter per
+      target file, so each process compiles only its own file's programs.
+      Grouping changes no test, drops none, reorders none and widens no
+      timeout; it is identical in the two arms, so the failure sets remain
+      comparable by name.</p>
+
+      <p>Both arms then ran all 136 files to their last one, and
+      <b>the head arm adds two failures and clears none</b>:</p>
+
+      <table>
+        <thead><tr><th>arm</th><th>revision</th><th>exit</th><th>passed</th><th>failed</th><th>errors</th><th>skipped</th><th>failure ids</th></tr></thead>
+        <tbody>
+          <tr><td>base</td><td><code>d93c84795</code></td><td>1</td><td>1684</td><td>46</td><td>32</td><td>19</td><td>78</td></tr>
+          <tr><td>head</td><td><code>91c878750</code></td><td>1</td><td>1682</td><td>48</td><td>32</td><td>19</td><td>80</td></tr>
+        </tbody>
+      </table>
+
+      <p>Each arm's log closes on its last target file's own result line,
+      quoted here so the figure and the log agree:
+      <code>1 failed, 22 passed in 8.95s</code> at
+      <code>d93c84795</code>, and
+      <code>1 failed, 22 passed in 15.48s</code> at
+      <code>91c878750</code>. The whole-run totals in the table above are the
+      per-file counts summed across the same log, not that closing line.</p>
+
+      <p>Every one of the 78 base failure ids is present in the head set. The
+      two that head adds are the negative controls in
+      <code>tests/test_machine_quantities.py</code>:
+      <code>test_an_entry_missing_a_reconstruction_loop_fails_the_table_test</code>
+      and
+      <code>test_an_entry_that_fabricates_a_p6_column_fails_the_absence_test</code>.
+      Each runs a control in a subprocess whose plugin is imported by pytest
+      before any conftest runs; the plugin imports the authoring module from
+      the member by name, and the subprocess environment named only the
+      subprocess's root and temporary directory. The import therefore resolved
+      through the shared environment's editable <code>nova_ingest</code>, which
+      points at a checkout that does not carry the module, and failed with
+      <code>No module named</code> — so the control's expected red arrived for
+      the wrong reason and its assertion on the control's own identity did not
+      hold. This is a real defect of the move, not a flake: before the move the
+      same plugin imported a module that the repository root already supplied.</p>
+
+      <p>The repair puts the member root on the control subprocess's path
+      beside the root and the temporary directory, so the plugin resolves the
+      authoring module from the tree under measurement. Re-run alone at each
+      revision through the same runner and the same interpreter, the file
+      passes in both: 13 passed at <code>d93c84795</code> and 13 passed at
+      <code>49bc206a1</code> (the head carrying the repair), <code>EXIT=0</code>
+      each. No other subprocess or plugin launch in <code>tests/</code> imports
+      the member: <code>tests/test_entry_quantities.py</code> launches one, and
+      its plugin imports only the root package.</p></dd>
+
+      <dt>retired references outside Python imports</dt>
+      <dd>The seam check reads Python imports in the consumer trees, so a grep
+      of the head was run separately for every module the move retired, dotted
+      and as a path, over <code>*.py</code>, <code>*.toml</code>,
+      <code>*.yaml</code>, <code>*.cfg</code> and <code>*.sh</code> outside
+      <code>docs/</code>. It found three references the import check cannot
+      see: the root <code>pyproject.toml</code> console script
+      <code>mast-machine-artifact</code>, which named
+      <code>nova.scripts.mast_machine_artifact</code>; a prototype shell gate
+      importing <code>nova.imas.mast_efit_referee</code>, a module the move
+      generalised to <code>nova.imas.efit_referee</code> rather than
+      relocated; and a benchmark citing
+      <code>nova/scripts/mast_catalog_geometry.py:main</code>. The console
+      script now sits in the member's own <code>[project.scripts]</code> table
+      as <code>nova_ingest.mast_machine_artifact:main</code> and is gone from
+      the root, so nova names the member nowhere; the gate imports the
+      generalised module; and the benchmark cites
+      <code>packages/nova-ingest/nova_ingest/mast_catalog_geometry.py:main</code>.
+
+      <p>The same grep now returns only <code>test_mast_seam.py</code>'s own
+      retired-name list. None of the repaired files is imported by any suite
+      target, so the two suite arms were not re-armed; the focused gate re-ran
+      at <code>abfbcbfc9</code> instead and reports
+      <code>43 passed in 285.81s (0:04:45)</code> — the seam tests, the
+      description identity test, the census contract and the base-install
+      import check, all green with <code>EXIT=0</code>.</p></dd>
+    </dl>
+
+    <h3 id="one-ids-seam-s3-remaining">What this change does not reach</h3>
+
+    <p>Four things are named here rather than fixed, because fixing them is
+    outside this node's write scope or would replace a citation with a guess.</p>
+
+    <ul>
+      <li><b>Documentation and provenance records</b> still name moved modules
+      outside the file types the reference grep covers: five lines in
+      <code>nova/equilibrium/AGENTS.md</code>, one in
+      <code>nova/imas/AGENTS.md</code>, the pinned absolute paths in
+      <code>scripts/prototypes/diiid_hollow_current/reference-inputs.json</code>
+      and one row in <code>scripts/topology_margin_reuse/report.md</code>. They
+      are prose and provenance, not imports; the JSON records what a past run
+      read and repointing it would misstate that run. The package documentation
+      files are outside this node's write grants.</li>
+      <li><b>imas-ambix</b> is a separate checkout and still imports ten retired
+      names: <code>nova.imas.machine_artifact</code> (three modules and two tests),
+      <code>nova.imas.mast_geometry</code>, <code>nova.catalog.mast_geometry</code>,
+      <code>nova.imas.mast_block_scale</code> (three modules and one test) and
+      <code>nova.media.sources.mast_thomson</code>. It needs its own node in that
+      repository.</li>
+
+      <li><b>The member's declared dependencies</b> do not cover what the moved
+      modules import: <code>shapely</code>, <code>zarr</code> and
+      <code>jax</code> are absent from
+      <code>packages/nova-ingest/pyproject.toml</code>. In this workspace the
+      root environment supplies them, so the member's tests pass; a standalone
+      install of the member would not. The root <code>pyproject.toml</code> and
+      <code>uv.lock</code> are outside this node's write scope.</li>
+
+      <li><b>117 provenance pointers</b> in the same calibration file name
+      <code>nova/imas/mast_block_scale.json</code>, a path that no revision of
+      this repository has ever tracked. They are pre-existing and left as they
+      are: the file they name does not exist to point at, and no replacement would
+      be anything but a guess.</li>
+    </ul>
+  </main>
 </body>
 </html>

@@ -53,8 +53,8 @@ from nova.equilibrium.convention import TOTAL_FLUX_FACTOR
 from nova.equilibrium.separatrix_clip import AtomicCellMesh
 from nova.equilibrium.stencil_mesh import StencilMesh
 from nova.equilibrium.wall_mask import inside_polygon
-from nova.imas.mast_chain_factory import build_mast_parity_chain
-from nova.imas.mast_solve_inputs import SHOT_STORE
+from nova_ingest.mast_chain_factory import build_mast_parity_chain
+from nova.imas.solve_inputs import SHOT_STORE
 from nova.jax.config import configure_dtypes
 from tests.rotating_equilibrium_references import reference_cases
 

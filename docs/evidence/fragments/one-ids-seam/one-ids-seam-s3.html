@@ -211,7 +211,29 @@
       Both arms carry the same six exclusions read from one list, and a verbose
       pass over the same list names every test it reaches, so a run that stops
       early names the id it stopped on. The ids and the reason are in
-      <code>deselect-ids.txt</code> beside the arm runner.</p></dd>
+      <code>deselect-ids.txt</code> beside the arm runner.</p>
+
+      <p>With those six excluded, a third attempt still died the same way in
+      both revisions, so the hang exclusion was not the whole story. The
+      verbose pass names the test the process died under
+      (<code>test_traced_wall_anchor_candidates_index_coordinates_under_trace</code>),
+      and the crash dump's main thread is inside a JAX CPU compile. Run alone
+      at each revision that file passes its three tests in about 210 seconds
+      (<code>EXIT</code> 0 both ways), so the test is not slow and not
+      revision-dependent: the failure depends on how much the process has
+      already compiled. This is the repository's known CPU-compile abort — a
+      single interpreter that compiles the whole list approaches
+      <code>vm.max_map_count</code> (65530) and LLVM refuses memory, killing
+      the process with <code>EXIT=134</code> and no timeout banner. A signal
+      timeout cannot report from inside that frame, so the run leaves a dump
+      and an abort rather than a failing test.</p>
+
+      <p>Both arms therefore run the declared list in the declared order, with
+      the declared command and the same six exclusions, but one interpreter per
+      target file, so each process compiles only its own file's programs.
+      Grouping changes no test, drops none, reorders none and widens no
+      timeout; it is identical in the two arms, so the failure sets remain
+      comparable by name.</p></dd>
     </dl>
 
     <h3 id="one-ids-seam-s3-remaining">What this change does not reach</h3>

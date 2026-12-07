@@ -48,13 +48,28 @@ if [ -s "$NODE_DIR/deselect-ids.txt" ]; then
   done < "$NODE_DIR/deselect-ids.txt"
 fi
 cd "$root" || exit 90
+# The suite pair runs quiet. Only a diagnostic job sets VERBOSE=1, which names
+# every test reached in order, so a run that stops early names the id it
+# stopped on. The diagnostic is its own job rather than a second pass, so no
+# arm pays for both.
+if [ "${VERBOSE:-0}" = 1 ]; then
+  log="$L/fence-$ARM-verbose.log"
+  qflag=-v
+  suffix=-verbose
+  label="$ARM verbose"
+else
+  log="$L/fence-$ARM.log"
+  qflag=-q
+  suffix=
+  label="$ARM"
+fi
 {
-  echo "# arm: $ARM"
+  echo "# arm: $label"
   echo "# revision: $(git rev-parse HEAD)"
-  echo "# command: PYTHONPATH=. JAX_PLATFORMS=cpu $PY -m pytest -p no:cacheprovider -q $targets ${deselect[@]+"${deselect[@]}"}"
+  echo "# command: PYTHONPATH=. JAX_PLATFORMS=cpu $PY -m pytest -p no:cacheprovider $qflag $targets ${deselect[@]+"${deselect[@]}"}"
   echo "# cwd: $(basename "$root")"
-  PYTHONPATH=. JAX_PLATFORMS=cpu "$PY" -m pytest -p no:cacheprovider -q $targets ${deselect[@]+"${deselect[@]}"}
+  PYTHONPATH=. JAX_PLATFORMS=cpu "$PY" -m pytest -p no:cacheprovider "$qflag" $targets ${deselect[@]+"${deselect[@]}"}
   echo "EXIT=$?"
-} > "$L/fence-$ARM.log" 2>&1
-grep -E '^(FAILED|ERROR) ' "$L/fence-$ARM.log" | sed 's/ - .*//' | sort \
-  > "$L/fence-$ARM-failures.txt"
+} > "$log" 2>&1
+grep -E '^(FAILED|ERROR) ' "$log" | sed 's/ - .*//' | sort \
+  > "$L/fence-$ARM$suffix-failures.txt"

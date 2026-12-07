@@ -1,0 +1,85 @@
+<section id="icm-west-8-40-solve-state">
+<h3>What the in-place Cholesky route returns on the graded 8/40 WEST operator, and whether the probes move by less than one percent</h3>
+<p>The graded <code>8/40</code> operator was assembled under the span-scaled
+near-pair rule, certified with the shift-bisection Cholesky certificate, and
+solved by the in-place Cholesky route at the coil currents and material of the
+<code>graded-16-80</code> solve recorded in
+<a href="/nova/evidence/fragments/iron-core-magnetisation/icm-west-linear-h200.html">the graded 16/80 evidence</a>.
+Every number below is a field of the two committed receipts beside the figure:
+<code>certificate.json</code> for the operator and its certificate, and
+<code>receipt.json</code> for the probe comparison.</p>
+
+<h4>The operator</h4>
+<p>The mesh carries 11708 cells and 70248 magnetic unknowns, and the assembled
+interaction is 39478252160 bytes (39.48 GB) with geometry digest
+<code>0d51ea9c2ee5677db8aee521fa73070927595831300f91e17c53bc617f32435e</code>.
+The assembly took 28302.5 s on one H200 with a peak host resident set of
+124.6 GB. The split factorisation the in-place route uses was compiled before
+the assembly and reported 118.49 GB of live device bytes against a 127.60 GB
+allocator budget, so the route fits the card at this dimension where the
+combined factor does not.</p>
+
+<h4>The demagnetisation certificate</h4>
+<p>The bound holds if and only if <code>&mu;<sub>0</sub>I &minus;
+Q<sup>1/2</sup>GQ<sup>&minus;1/2</sup></code> is positive definite. At zero
+shift the factor fails, so the largest quotient is above one exactly as on the
+coarser operator; the certificate then bisects a positive shift to bracket the
+boundary and reads the quotient by inverse iteration through the final factor.
+It ran seven factorisations in 7700 s after a 111.5 s reduced-operator build.
+That build now symmetrises the reduced matrix in place, so at this dimension it
+holds one copy of it beside the factor instead of three, which is what lets the
+step fit the card.</p>
+<table><thead><tr><th>quantity</th><th>graded 8/40</th><th>graded 16/80, same rule</th></tr></thead><tbody>
+<tr><td>largest metric-weighted quotient</td><td>1.0000000426155484</td><td>1.0000000896380687</td></tr>
+<tr><td>excess over the bound</td><td>4.2615548423441396&times;10<sup>&minus;8</sup></td><td>8.96380687&times;10<sup>&minus;8</sup></td></tr>
+<tr><td>eigen-residual</td><td>1.494610242936437&times;10<sup>&minus;11</sup></td><td>9.14&times;10<sup>&minus;16</sup></td></tr>
+<tr><td>shift bracket</td><td>[5.12695&times;10<sup>&minus;14</sup>, 5.46875&times;10<sup>&minus;14</sup>]</td><td>[0, 1.126709&times;10<sup>&minus;13</sup>]</td></tr>
+<tr><td>smallest eigenvalue of the reduced operator</td><td>&minus;5.355228&times;10<sup>&minus;14</sup></td><td>&mdash;</td></tr>
+<tr><td>round-off floor</td><td>1.960126&times;10<sup>&minus;17</sup></td><td>2.220446&times;10<sup>&minus;16</sup></td></tr>
+</tbody></table>
+<p>The graded 16/80 column is quoted from the span-scaled certificate recorded in
+<a href="/nova/evidence/fragments/iron-core-magnetisation/icm-graded-reassembly-span-rule.html">the span-rule reassembly evidence</a>,
+so the two columns are the same instrument on two meshes under one rule.
+The excess is <strong>4.26&times;10<sup>&minus;8</sup></strong>, which is inside
+the 1&times;10<sup>&minus;7</sup> limit the lead set on 2026-12-05, and roughly
+half the 8.96&times;10<sup>&minus;8</sup> the coarser operator carries. The
+witness that attains it is <code>certify-graded-8-40-witness.npy</code> in the
+certificate directory. The eigenvalue clears the round-off floor by a factor of
+2732, and the certificate's own metric quadratic is 0.9999999999999999, so the
+quotient is a metric-weighted Rayleigh quotient of the assembled operator rather
+than of a perturbed one.</p>
+
+<h4>The probe fields and their change</h4>
+<p>The solve took eight Newton iterations to convergence at a 1&times;10<sup>&minus;12</sup>
+relative stop, with 33.1 s of Newton work inside a 389.7 s solve. The material
+stayed in the same range as on the coarser mesh, with relative permeability from
+215.65 to 1692.49. The reference is the <code>graded-16-80</code> combined-route
+solve recorded for the coarse layout; the alternate column is the same-rule
+<code>graded-16-80</code> Cholesky solve, whose operator snapshot differs from
+the reference by 1.8&times;10<sup>&minus;5</sup> relative at the probes and moves
+the verdict by nothing.</p>
+<table><thead><tr><th>probe</th><th>graded 16/80 [&micro;T]</th><th>graded 8/40 [&micro;T]</th><th>change</th><th>change against the same-rule reference</th></tr></thead><tbody>
+<tr><td>edge + 1 m, R = 5.52 m</td><td>243.791298466</td><td>243.569071078</td><td>&minus;0.0911548 %</td><td>&minus;0.0890622 %</td></tr>
+<tr><td>edge + 2 m, R = 6.52 m</td><td>163.357463242</td><td>162.574614379</td><td>&minus;0.4792244 %</td><td>&minus;0.4749426 %</td></tr>
+<tr><td>edge + 4 m, R = 8.52 m</td><td>72.741103191</td><td>72.133672051</td><td>&minus;0.8350590 %</td><td>&minus;0.8285973 %</td></tr>
+</tbody></table>
+<p>The largest change is <strong>0.8350 %</strong> at the farthest probe, and
+every probe is inside the one-percent bar, so the refinement clause is met. The
+direction is the same everywhere: refining the mesh lowers the field at all
+three probes, as it did between the 16/80 and 40/80 uniform layouts.</p>
+<figure><img src="/nova/figures/iron-core-magnetisation/icm-west-8-40-solve/graded-refinement-change.svg" alt="Change in WEST probe field magnitude between the graded 16/80 and graded 8/40 solves at three midplane probes, against a one-percent limit line"><figcaption>WEST 62751, full drive, affine magnetisation. Each point is the
+relative change in |B| from the graded 16/80 solve to the graded 8/40 solve at
+one midplane probe, drawn on a logarithmic axis against the dotted one-percent
+line the refinement clause tests. The three values are 0.0912 %, 0.479 % and
+0.835 % at R = 5.52, 6.52 and 8.52 m, so all three sit below the line and the
+farthest probe comes within 0.17 percentage points of it. Every point is a
+field of the committed receipt beside the figure. The verdict the receipt
+carries is the solve's own <code>refinement_verdict</code>, called rather than
+restated, so the one-percent test here and the one the solve records are one
+function. The checked save reported no clipped or overlapping text.
+</figcaption></figure>
+<p>The +4 m probe remains the mesh-sensitive one: at 0.835 % it is inside the
+bar but closer to it than the other two, so this pair of layouts alone does not
+show that the farthest field has stopped moving, and a further refinement would
+still be the measurement that settles it.</p>
+</section>

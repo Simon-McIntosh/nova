@@ -452,14 +452,17 @@ def route_refinement(inputs, size, interaction, *, tolerance, max_iterations):
     )
 
 
+REFINEMENT_LIMIT = 0.01
+
+
 def refinement_verdict(reference, candidate):
-    """A one-percent change at any probe leaves the refinement blocked."""
+    """A change past the limit at any probe leaves the refinement blocked."""
     reference, candidate = np.asarray(reference), np.asarray(candidate)
     assert reference.shape == candidate.shape == (3,)
     assert np.isfinite(candidate).all() and np.all(reference > 0)
     change = (candidate - reference) / reference
     return dict(
-        status="complete" if np.all(np.abs(change) < 0.01) else "blocked",
+        status=("complete" if np.all(np.abs(change) < REFINEMENT_LIMIT) else "blocked"),
         relative_change=change.tolist(),
         maximum_change=float(np.abs(change).max()),
     )

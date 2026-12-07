@@ -1,0 +1,49 @@
+{
+ "mesh": "graded-8-40",
+ "cells": 11708,
+ "unknowns": 70248,
+ "operator_bytes": 39478252032,
+ "operator_path": ".reassembly/operator/graded-8-40-operator.npy",
+ "operator_receipt": ".reassembly/operator/graded-8-40.json",
+ "assembly_receipt": ".reassembly/operator/graded-8-40-assembly.json",
+ "geometry_digest": "0d51ea9c2ee5677db8aee521fa73070927595831300f91e17c53bc617f32435e",
+ "assembly_revision": "9c6e420cbe208abf4bf6ef4f71403370ccc4db4e",
+ "assembly_seconds": 28302.527084974572,
+ "assembly_peak_host_rss_bytes": 124625088512,
+ "split_capacity": {
+  "compiled_live_bytes": 118486807672,
+  "allocator_budget_bytes": 127597019136,
+  "fits": true,
+  "factorisation": "split"
+ },
+ "certificate_receipt": ".reassembly/reassembled/certify/certify-graded-8-40.json",
+ "witness": ".reassembly/reassembled/certify/certify-graded-8-40-witness.npy",
+ "certificate": {
+  "method": "psd-cholesky-inverse-iteration",
+  "holds": false,
+  "detail": "the reduced operator is indefinite: the largest quotient is above one",
+  "maximum": 1.0000000426155484,
+  "rayleigh": 1.0000000426155486,
+  "eigen_residual": 1.494610242936437e-11,
+  "lambda_min": -5.35522776680852e-14,
+  "lambda_min_residual": 1.8789649004612023e-17,
+  "shift": 5.46875e-14,
+  "shift_bracket": [
+   5.126953125e-14,
+   5.46875e-14
+  ],
+  "roundoff_floor": 1.960126289984883e-17,
+  "margin": 2732.083026573671,
+  "iterations": 12,
+  "metric_quadratic": 0.9999999999999999,
+  "build_seconds": 111.53906976804137,
+  "cholesky_seconds": 7700.190659204498,
+  "seconds": 8182.66616679728,
+  "bisections": 4,
+  "shift_high": 5.46875e-14,
+  "factorisations": 7
+ },
+ "excess": 4.2615548423441396e-08,
+ "limit": 1e-07,
+ "within_limit": true
+}

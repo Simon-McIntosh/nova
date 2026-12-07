@@ -31,6 +31,8 @@ def main():
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--directory", type=Path, required=True)
+    parser.add_argument("--alternate", type=Path)
+    parser.add_argument("--alternate-key", default="cholesky")
     args = parser.parse_args()
     reference_row = json.loads(args.reference.read_text())
     candidate_row = json.loads(args.candidate.read_text())
@@ -76,6 +78,27 @@ def main():
         "figure": "figures/iron-core-magnetisation/icm-west-8-40-solve/"
         "graded-refinement-change.svg",
     }
+    if args.alternate is not None:
+        alternate_row = json.loads(args.alternate.read_text())
+        alternate = np.asarray(
+            alternate_row[args.alternate_key]["magnitude_T"], dtype=float
+        )
+        assert alternate.shape == (3,)
+        alternate_change = (candidate - alternate) / alternate
+        alternate_status = (
+            "complete"
+            if np.all(np.abs(alternate_change) < LIMIT_FRACTION)
+            else "blocked"
+        )
+        assert alternate_status == status, (
+            "the two graded-16-80 references disagree on the verdict"
+        )
+        row["alternate_reference_receipt"] = str(args.alternate)
+        row["alternate_reference_route"] = args.alternate_key
+        row["alternate_reference_maximum_change"] = float(
+            np.abs(alternate_change).max()
+        )
+        row["alternate_reference_relative_change"] = alternate_change.tolist()
     args.directory.mkdir(parents=True, exist_ok=True)
     receipt = args.directory / "receipt.json"
     receipt.write_text(json.dumps(row, indent=1) + "\n")

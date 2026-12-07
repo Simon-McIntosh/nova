@@ -6,3 +6,11 @@ base-scoped.log
 head-scoped.log
 *-failures.txt
 slurm-*.out
+fence-*.log
+verbose-*.log
+hangprobe*.log
+panel-alone*.log
+panel-scan-*.txt
+stackdump.log
+onehead.log
+onebase.log

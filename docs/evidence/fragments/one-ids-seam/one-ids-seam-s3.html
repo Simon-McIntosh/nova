@@ -280,14 +280,50 @@
       each. No other subprocess or plugin launch in <code>tests/</code> imports
       the member: <code>tests/test_entry_quantities.py</code> launches one, and
       its plugin imports only the root package.</p></dd>
+
+      <dt>retired references outside Python imports</dt>
+      <dd>The seam check reads Python imports in the consumer trees, so a grep
+      of the head was run separately for every module the move retired, dotted
+      and as a path, over <code>*.py</code>, <code>*.toml</code>,
+      <code>*.yaml</code>, <code>*.cfg</code> and <code>*.sh</code> outside
+      <code>docs/</code>. It found three references the import check cannot
+      see: the root <code>pyproject.toml</code> console script
+      <code>mast-machine-artifact</code>, which named
+      <code>nova.scripts.mast_machine_artifact</code>; a prototype shell gate
+      importing <code>nova.imas.mast_efit_referee</code>, a module the move
+      generalised to <code>nova.imas.efit_referee</code> rather than
+      relocated; and a benchmark citing
+      <code>nova/scripts/mast_catalog_geometry.py:main</code>. The console
+      script now sits in the member's own <code>[project.scripts]</code> table
+      as <code>nova_ingest.mast_machine_artifact:main</code> and is gone from
+      the root, so nova names the member nowhere; the gate imports the
+      generalised module; and the benchmark cites
+      <code>packages/nova-ingest/nova_ingest/mast_catalog_geometry.py:main</code>.
+
+      <p>The same grep now returns only <code>test_mast_seam.py</code>'s own
+      retired-name list. None of the repaired files is imported by any suite
+      target, so the two suite arms were not re-armed; the focused gate re-ran
+      at <code>abfbcbfc9</code> instead and reports
+      <code>43 passed in 285.81s (0:04:45)</code> — the seam tests, the
+      description identity test, the census contract and the base-install
+      import check, all green with <code>EXIT=0</code>.</p></dd>
     </dl>
 
     <h3 id="one-ids-seam-s3-remaining">What this change does not reach</h3>
 
-    <p>Three things are named here rather than fixed, because fixing them is
+    <p>Four things are named here rather than fixed, because fixing them is
     outside this node's write scope or would replace a citation with a guess.</p>
 
     <ul>
+      <li><b>Documentation and provenance records</b> still name moved modules
+      outside the file types the reference grep covers: five lines in
+      <code>nova/equilibrium/AGENTS.md</code>, one in
+      <code>nova/imas/AGENTS.md</code>, the pinned absolute paths in
+      <code>scripts/prototypes/diiid_hollow_current/reference-inputs.json</code>
+      and one row in <code>scripts/topology_margin_reuse/report.md</code>. They
+      are prose and provenance, not imports; the JSON records what a past run
+      read and repointing it would misstate that run. The package documentation
+      files are outside this node's write grants.</li>
       <li><b>imas-ambix</b> is a separate checkout and still imports ten retired
       names: <code>nova.imas.machine_artifact</code> (three modules and two tests),
       <code>nova.imas.mast_geometry</code>, <code>nova.catalog.mast_geometry</code>,

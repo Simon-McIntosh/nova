@@ -1,0 +1,56 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T09:12:34.525Z",
+  "dispatched_at": "2026-12-07T09:02:41Z",
+  "findings": [
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/loop-flux-sign.svg",
+      "line": null,
+      "severity": "blocking",
+      "summary": "the figure-level legend is clipped by the canvas top edge: in the 1399x720 render the first image row already carries ink from the legend glyphs (16 dark pixels), and the tops of 'd' in 'stored', 'b' in 'best', 't' and 'h' in 'through' are cut off, with the legend's own frame top outside the canvas. The legend is drawn at plot_referee.py:115 with bbox_to_anchor=(0.5, 1.02) above a tight_layout rect ending at 0.95 (line 117), so it sits partly outside the saved figure. A clipped legend label is a blocking defect under the house figure rule."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/plot_referee.py",
+      "line": 70,
+      "severity": "non-blocking",
+      "summary": "set_ylim reuses the combined data range used for set_xlim so the two reference lines stay at 45 degrees, but WEST's stored values span only about 0.37 Wb on a y-axis spanning about 2.2 Wb: in the render its cloud fills roughly the bottom fifth of the panel, so the descent and loop-to-loop structure the caption discusses are hard to see."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/plot_referee.py",
+      "line": 83,
+      "severity": "non-blocking",
+      "summary": "the WEST through-origin fit (slope 1.157) is drawn across the full axis range but leaves the panel through the bottom edge near nova flux -7.7 Wb, so the visible blue segment begins mid-axis and covers only the cloud's right-hand points; the reader can take the blue line for a partial fit rather than the recorded scale."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html",
+      "line": 531,
+      "severity": "non-blocking",
+      "summary": "the caption says WEST's points 'lie along the dashed line' and AUG's along the dotted line, but the rendered WEST cloud sits roughly 0.6 to 0.9 Wb below the dashed stored = nova line across the panel and is a near-horizontal band (stored about -8.3 to -8.67 Wb against nova about -6.8 to -7.8 Wb), while AUG's near-origin scatter has a fitted slope of about -0.4 and does not lie along the dotted line's -1. A reader comparing caption to picture sees the offset, not the claimed alignment."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/plot_referee.py",
+      "line": 114,
+      "severity": "non-blocking",
+      "summary": "the figure-level legend carries a rounded frame box where the house style gives legends no frame; it is a light 245-grey edge, visible but not distracting, and adds ink that carries no information."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261207T090225108364-review-of-icm-flux-loop-sign-referee-0a28c0647cff-figure",
+  "reviewed_base_sha": "9aa45ec0527703a25cd1177db089e0b1186dd32f",
+  "reviewed_head_sha": "0a28c0647cff15fa810231ac226d3aee8a6e1645",
+  "reviewed_run_id": "r-20261207T044948301142-icm-flux-loop-sign-referee",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes: titles, axis labels, tick labels and legend text are near-black on white; the dotted grey stored = -nova reference is low contrast but carries no text, and the grey markers read against white.",
+    "data_ink": "passes: grey 14-point markers and the 2.4 pt blue through-origin fit carry the visual weight, the dashed and dotted reference lines stay thin, and no panel carries an element that does not encode data.",
+    "decoration": "states a defect: the figure-level legend is drawn with a rounded frame box (a light ~245-grey edge on all four sides), which the house frameless-legend rule removes. No gridlines, background fill, gradient or shading anywhere; spines are despined.",
+    "label_collision": "states a blocking defect: the figure-level legend text is clipped by the canvas top edge. The top of the glyphs in 'stored = nova', 'stored = -nova' and 'best fit through origin' is at image row 0 (16 ink pixels lie in the first row, and the legend box's own top border is off-canvas). No other label is clipped or overlapping, and no label sits on the data.",
+    "legibility": "readable at a glance in AUG, ITER and TCV: each title names machine, pulse and time, both axes carry Wb, and the ticks are complete. WEST is not: its stored values span about -8.3 to -8.67 Wb on a y-axis running about -8.9 to -6.7 Wb, and the 1399x720 render compresses its cloud into roughly the bottom fifth of the panel, so the loop-to-loop variation the caption relies on is barely visible.",
+    "table_form": "passes: four scatter panels showing the stored-against-predicted geometry; the receipt's numeric metrics belong in the tables that already carry them."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T09:12:50.845894+00:00",
+  "total": null
+}

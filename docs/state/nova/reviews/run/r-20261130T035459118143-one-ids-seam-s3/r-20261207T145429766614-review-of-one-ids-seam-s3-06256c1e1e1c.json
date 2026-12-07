@@ -17,6 +17,13 @@
     "benchmarks/raster_flux_target_receipt.py:56"
   ],
   "completed_at": "2026-12-07T15:15:09.670Z",
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "folded",
+      "node": "one-ids-seam-cleanup",
+      "recorded_at": "2026-12-07T16:25:27.045697+00:00"
+    }
+  },
   "dispatched_at": "2026-12-07T14:55:01Z",
   "findings": [
     {

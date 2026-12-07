@@ -6,6 +6,13 @@
     "scripts/flux_loop_sign_referee/referee.py:792"
   ],
   "completed_at": "2026-12-07T06:41:34.410Z",
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "folded",
+      "node": "repair-of-icm-flux-loop-sign-referee-215baef9c5dd",
+      "recorded_at": "2026-12-07T09:08:59.359442+00:00"
+    }
+  },
   "dimension_owners": {
     "durability": "worker",
     "evidence": "worker",

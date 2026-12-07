@@ -1,0 +1,91 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "scripts/flux_loop_sign_referee/referee.py:1082",
+    "scripts/flux_loop_sign_referee/plot_referee.py:127"
+  ],
+  "completed_at": "2026-12-07T09:16:03.316Z",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-07T09:02:13Z",
+  "findings": [
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/loop-flux-sign.svg",
+      "line": 1,
+      "severity": "blocking",
+      "summary": "the figure-level legend is clipped by the canvas top edge: a 1714x882 render has ink in the first image row and the letter tops of 'stored = nova' and 'best fit through origin' are cut off, with the legend frame above the canvas. plot_referee.py:114-117 draws it with bbox_to_anchor=(0.5, 1.02) above tight_layout(rect=(0,0,1,0.95)), so it sits partly outside the saved figure; the house figure rule makes a clipped label blocking."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html",
+      "line": 531,
+      "severity": "non-blocking",
+      "summary": "the caption says WEST's points 'lie along the dashed line' and AUG's along the dotted line, but the rendered WEST cloud sits about 0.6-0.9 Wb below the dashed stored = nova line (a near-horizontal band at stored -8.3 to -8.67 Wb against nova -6.8 to -7.8 Wb), and AUG's fitted slope is about -0.4 rather than the dotted line's -1; the text's numeric claims are right but the caption misdescribes the picture."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/referee.py",
+      "line": 367,
+      "severity": "non-blocking",
+      "summary": "psi_at re-implements scripts/west_measurement_validation/inputs.py:247 flux (the identical greens_psi contraction) plus the chunked wrapper at flux_loops.py:168; filaments_at (:341) re-derives the (k+0.5)/6-0.5 offsets over 5/6 of the rectangle that inputs.py:163 filament_offsets owns; iron_flux (:486) duplicates flux_loops.py:184 iron_flux_from_solution and digest (:242) duplicates flux_loops.py:100. The brief asked to extend scripts/west_measurement_validation or reuse its readers, so these are duplicated rather than extended."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/test_referee.py",
+      "line": 92,
+      "severity": "non-blocking",
+      "summary": "assert record['cocos_container'] == referee.dd_equilibrium_convention(record['dd_version']) compares the receipt field against the same function of the same version that wrote it, so it detects a stale receipt but cannot detect a wrong DD-to-COCOS mapping; the mapping is guarded only indirectly by the committed numbers."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/test_referee.py",
+      "line": 303,
+      "severity": "non-blocking",
+      "summary": "test_one_loop_per_copy_matches_a_raw_backend_read asserts the recorded raw_read fields (max_absolute_difference == 0.0, identical is True) instead of re-reading the backend, so a regression in raw_read_check (referee.py:661) would not redden any test; the proof stays a receipt-only claim."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html",
+      "line": 515,
+      "severity": "non-blocking",
+      "summary": "the Reproduce block names `uv run --no-sync pytest` on an all_debug allocation, which the project rules forbid (uv must not be invoked on a compute node) and which is not the gate that ran; the manifest's gate_command and gates/suite-arms-v4.log show the shared-environment interpreter, so the reproduce recipe as written would fail."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "verified 2 production call site(s): the two module entry points, which are the only runtime paths, and no production module imports the new package.",
+    "diff": "read commit by commit against base 9aa45ec: c315c8ac9 adds the referee, plot, test, receipt and SVG; 215baef9c adds the fragment and relation sweep; dd70046cb withdraws the WEST anchor and adds the per-DD definition, raw read and provenance; b3caad957 and c45bb0163 restore the per-loop winding and the relation-derived AUG frame; 0a28c064 fixes the definition-table caption; no path outside the declared roots.",
+    "done_when": "read; done_when asks for a committed receipt with per-copy coil-only and coil-plus-plasma flux against the stored loops, correlation, best scale, sign agreement, COCOS and file hashes, a planted-mirror test, and a verdict table; receipt.json supplies all of those (ITER source sign is not readable and that is disclosed), test_referee.py:67-75 pins the mirrored vector at -1, and the fragment carries the verdict table at docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html:376-387.",
+    "goal": "the goal is one independent loop-flux sign measurement across WEST 57410, ITER 130506, AUG 17151 and TCV 77549 by one method; scripts/flux_loop_sign_referee/referee.py:62-163 defines the eight readable copies and :1031-1079 measures every copy with the same coil, plasma and definition path, and receipt.json carries each copy's scale, correlation and sign agreement.",
+    "manifest": "read; it records status complete, the three commit groups, the gate result (base 3 passed BASE_EXIT=0, after 19 passed AFTER_EXIT=0) and four answered findings, but its tests field is prose and the literal command lives in gate_command and in gates/suite-arms-v4.log.",
+    "write_paths": "the node declared scripts/flux_loop_sign_referee, scripts/west_measurement_validation, the evidence fragment and the figure directory; all seven paths in diff 9aa45ec..0a28c064 lie inside those roots and no undeclared exclusive path is touched."
+  },
+  "justifications": {
+    "durability": "test_referee.py:100-146 recomputes cross_check and resolve_frames, :149-173 recomputes relation_sweep and :200-218 re-measures two copies from their data, so the frame and reader regressions the node guards would redden those tests; the weaker assertions at :92 and :291-305 test the receipt against itself.",
+    "evidence": "gates/suite-arms-v4.log records base 9aa45ec at 3 passed BASE_EXIT=0 and head 0a28c064 at 19 passed AFTER_EXIT=0, so added failures are 0; the done_when's ITER source sign is not measured because the upstream archive is unreadable, which the fragment states at docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html:453-458.",
+    "fit": "ruff passes on the new module and the names are capability-based, but the figure at docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/loop-flux-sign.svg clips its legend at the canvas top edge, which the house figure rule makes blocking.",
+    "goal_fidelity": "scripts/flux_loop_sign_referee/referee.py:1039-1045 runs every copy through the same measure() and resolve_frames(), and receipt.json records each copy's dd_version, container COCOS, hashes, slice, scale, correlation and sign agreement, which is the goal.",
+    "reuse": "scripts/flux_loop_sign_referee/referee.py:367 duplicates scripts/west_measurement_validation/inputs.py:247 flux (and flux_loops.py:168 flux_chunked), :341 re-derives the 5/6 six-by-six quadrature owned by inputs.py:163 filament_offsets, and :486/:242 duplicate flux_loops.py:184 iron_flux_from_solution and :100 digest, so added definitions re-implement an owned capability rather than extend the owner.",
+    "scope_discipline": "every path in git diff 9aa45ec..0a28c064 is inside the declared roots scripts/flux_loop_sign_referee/, docs/evidence/fragments/iron-core-magnetisation/ and docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the goal is one independent loop-flux sign measurement across WEST 57410, ITER 130506, AUG 17151 and TCV 77549 by one method; scripts/flux_loop_sign_referee/referee.py:1039-1045 runs every copy through the same measure() and the receipt records per-copy scale, correlation, sign agreement, COCOS and hashes.\nVERDICT done_when: done_when asks for a committed receipt with per-copy coil and coil-plus-plasma flux, correlation, best scale, sign agreement, COCOS and file hashes, a planted-mirror test and a verdict table; receipt.json supplies all of them, test_referee.py:67-75 pins the mirrored vector at -1, and the fragment carries the verdict table at docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html:376-387; the ITER source sign is unreadable and is disclosed at :453-458.\nVERDICT write_paths: the node declared scripts/flux_loop_sign_referee, scripts/west_measurement_validation, the evidence fragment and the figure directory; all seven paths in diff 9aa45ec..0a28c064 lie inside them and no undeclared exclusive path is touched.\nVERDICT manifest: read; it records status complete, the commits, base 3 passed BASE_EXIT=0 and after 19 passed AFTER_EXIT=0 in gates/suite-arms-v4.log, and four answered findings, but its tests field is prose and the literal command lives in gate_command.\nVERDICT diff: read commit by commit against 9aa45ec; the six commits add the referee, plot, test, receipt, SVG and fragment, withdraw the WEST anchor for per-DD definitions, correct the per-loop winding and AUG frame, and no path outside the declared roots is touched.\nCALL_SITES: scripts/flux_loop_sign_referee/referee.py:1082, scripts/flux_loop_sign_referee/plot_referee.py:127\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: scripts/flux_loop_sign_referee/referee.py:1039-1045 runs every copy through the same measure() and resolve_frames(), and receipt.json records each copy's dd_version, container COCOS, hashes, scale, correlation and sign agreement.\nOWNER goal_fidelity: worker\nSCORE evidence: 15\nJUSTIFICATION evidence: gates/suite-arms-v4.log records base 9aa45ec at 3 passed BASE_EXIT=0 and head 0a28c064 at 19 passed AFTER_EXIT=0 (added failures 0), but the done_when's ITER source sign is not measured because the upstream archive is unreadable, disclosed at docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html:453-458.\nOWNER evidence: worker\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: every path in git diff 9aa45ec..0a28c064 is inside the declared roots scripts/flux_loop_sign_referee/, docs/evidence/fragments/iron-core-magnetisation/ and docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/.\nOWNER scope_discipline: worker\nSCORE durability: 15\nJUSTIFICATION durability: test_referee.py:100-218 recomputes cross_check, resolve_frames and relation_sweep and re-measures two copies, so those regressions redden, but :92 and :291-305 compare the receipt against itself.\nOWNER durability: worker\nSCORE fit: 12\nJUSTIFICATION fit: ruff passes on the module, but docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/loop-flux-sign.svg clips its legend at the canvas top edge, which the house figure rule makes blocking.\nOWNER fit: worker\nSCORE reuse: 5\nJUSTIFICATION reuse: scripts/flux_loop_sign_referee/referee.py:367 duplicates inputs.py:247 flux, :341 re-derives inputs.py:163 filament_offsets, and :486/:242 duplicate flux_loops.py:184 iron_flux_from_solution and :100 digest rather than extending scripts/west_measurement_validation.\nOWNER reuse: worker\nFINDING docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/loop-flux-sign.svg:1 blocking: the figure-level legend is clipped by the canvas top edge (ink in the first render row; letter tops of 'stored = nova' and 'best fit through origin' cut), because plot_referee.py:114-117 places it with bbox_to_anchor=(0.5, 1.02) above tight_layout(rect=(0,0,1,0.95)).\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html:531 non-blocking: the caption says WEST's points lie along the dashed line and AUG's along the dotted line, but the rendered WEST cloud sits about 0.6-0.9 Wb below the dashed line and AUG's fitted slope is about -0.4, not -1.\nFINDING scripts/flux_loop_sign_referee/referee.py:367 non-blocking: psi_at duplicates scripts/west_measurement_validation/inputs.py:247 flux and flux_loops.py:168 flux_chunked, filaments_at duplicates inputs.py:163 filament_offsets, and iron_flux and digest duplicate flux_loops.py:184 and :100 rather than extending the scripts/west_measurement_validation owner the brief named.\nFINDING scripts/flux_loop_sign_referee/test_referee.py:92 non-blocking: the COCOS assertion compares the receipt field against the same function of the same dd_version that wrote it, so it catches staleness but not a wrong DD-to-COCOS mapping.\nFINDING scripts/flux_loop_sign_referee/test_referee.py:303 non-blocking: the raw-read test asserts recorded receipt fields rather than re-reading the backend, so a regression in raw_read_check (referee.py:661) would not redden any test.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html:515 non-blocking: the Reproduce block names `uv run --no-sync pytest` on a compute allocation, which the project rules forbid and which is not the gate that ran; the manifest's gate_command records the shared-environment interpreter.",
+  "review_run_id": "r-20261207T090141855951-review-of-icm-flux-loop-sign-referee-0a28c0647cff",
+  "reviewed_base_sha": "9aa45ec0527703a25cd1177db089e0b1186dd32f",
+  "reviewed_head_sha": "0a28c0647cff15fa810231ac226d3aee8a6e1645",
+  "reviewed_run_id": "r-20261207T044948301142-icm-flux-loop-sign-referee",
+  "rubric": "landed",
+  "scores": {
+    "durability": 15,
+    "evidence": 15,
+    "fit": 12,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T09:18:58.886256+00:00",
+  "total": 84
+}

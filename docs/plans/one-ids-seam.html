@@ -24,7 +24,7 @@
 <meta name="plan-sprint" content="S30">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s12&quot;:&quot;deferred&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;,&quot;one-ids-seam#s11&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;,&quot;one-ids-seam#s4&quot;],&quot;s11&quot;:[&quot;one-ids-seam#s9&quot;],&quot;s12&quot;:[&quot;one-ids-seam#s8&quot;]}">
-<meta name="plan-version" content="80">
+<meta name="plan-version" content="81">
 <meta name="plan-modified" content="2026-12-07">
 </head>
 <body>
@@ -268,6 +268,9 @@
 <div class="r-comment" data-section="s2" data-id="c-20261201T025356416370" data-who="coordinator" data-when="2026-12-01">
     <div class="r-comment-body">§2 landed by hand merge 3c4723ddc. The merge also deletes nova/imas/magnetics.py, which a concurrent deletion on main orphaned. Census check and tests are green at the merged head.</div>
 </div>
+<div class="r-comment" data-section="s3" data-id="c-run-r-20261207T145429766614-review-of-one-ids-seam-s3-06256c1e1e1c" data-who="reckon-build" data-when="2026-12-07T15:15:09.670Z">
+    <div class="r-comment-body"><p>Reviewed run r-20261130T035459118143-one-ids-seam-s3 at base d93c847958 and head 06256c1e1e1c: scores goal_fidelity 19, evidence 18, scope_discipline 19, durability 18, fit 17, reuse 5 (total 96); added_failure_count 2 both repaired at 49bc206a1 so the reviewed head adds none; two non-blocking findings (duplicated seam-test helpers, an overstated module docstring).</p></div>
+</div>
 <div class="r-comment" data-section="s4" data-id="c-run-r-20261124T070427454789-review-of-one-ids-seam-s4-1e18d9ce9df0" data-who="reckon-build" data-when="2026-11-24T07:13:22.439Z">
     <div class="r-comment-body"><p>Independent review of r-20261122T143935246475-one-ids-seam-s4 at head 1e18d9ce9 scores goal_fidelity 15, evidence 14, scope_discipline 16, durability 15, fit 18, reuse 17 (total 95); the DIII-D authoring move is sound and the seam invariants are genuinely guarded, with five non-blocking findings on the deferred machine_artifact row, the un-granted docs/figures edit, the base-identity having no durable test, a leaf-comparison reuse gap, and the stale census record.</p></div>
 </div>
@@ -343,6 +346,9 @@
 <div class="r-comment" data-section="s8" data-id="c-run-r-20261206T194808471163-review-of-one-ids-seam-s8-parity-gate-1269161535c4" data-who="reckon-build" data-when="2026-12-06T20:00:48.150Z">
     <div class="r-comment-body"><p>reviewed run r-20261203T023927889777-one-ids-seam-s8-parity-gate from ea51d94ff3bf335135be310f3f52d67f46c83146 to 1269161535c4319336b9d75901701ac18240962a; the four gained commits repair the prior blocking partition-worker call and the dead grid parameters, add an import-neutrality guard and an in-process worker test; scores goal_fidelity 18, evidence 17, scope_discipline 19, durability 18, fit 18, reuse 20; added_failure_count 0; one non-blocking finding at tests/test_parity_gate.py:545.</p></div>
 </div>
+<div class="r-comment" data-section="s8" data-id="c-s8-cleanup-carry-3" data-who="reckon-build" data-when="2026-12-07T15:45:00Z">
+    <div class="r-comment-body"><p>Added to the cleanup that c-s8-cleanup-carry records, from the review of §3 at head 06256c1e1 (total 96; reuse 5, below the floor):</p><ul><li><code>packages/nova-ingest/tests/test_mast_seam.py</code> repeats the seam scan in <code>packages/nova-ingest/tests/test_diiid_seam.py</code> almost line for line. One seam test parametrised over machines replaces both, which answers the reuse sub-floor.</li><li>The <code>packages/nova-ingest/nova_ingest/machine_quantities.py</code> docstring says the module writes the solve-input coil columns, but <code>mast_solve_input_ids.py</code> writes them.</li><li>From the §3 worker's outside-scope notes: the <code>packages/nova-ingest</code> pyproject declares neither shapely, zarr nor jax although the moved modules import all three; and <code>nova/calibrate/corrections/mast/magnetics.yaml</code> carries 117 provenance pointers to <code>nova/imas/mast_block_scale.json</code>, which no revision tracks.</li></ul></div>
+</div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261130T052020433412-review-of-one-ids-seam-s9-66281eac4124" data-who="reckon-build" data-when="2026-11-30T05:36:47.272Z">
     <div class="r-comment-body"><p>review record filed for r-20261130T035512249827-one-ids-seam-s9 at head 66281eac4124c434240516d619589458e1bc2508, scores goal_fidelity 17, evidence 14, scope_discipline 11, durability 13, fit 18, reuse 17, total 90, one blocking finding on nova/imas/entry_quantities.py:202</p></div>
 </div>
@@ -354,9 +360,6 @@
 </div>
 <div class="r-comment" data-section="s9" data-id="c-run-r-20261130T035512249827-one-ids-seam-s9" data-who="reckon-build" data-when="2026-12-01T04:28:51Z">
     <div class="r-comment-body"><p>local</p></div>
-</div>
-<div class="r-comment" data-section="s3" data-id="c-run-r-20261207T145429766614-review-of-one-ids-seam-s3-06256c1e1e1c" data-who="reckon-build" data-when="2026-12-07T15:15:09.670Z">
-    <div class="r-comment-body"><p>Reviewed run r-20261130T035459118143-one-ids-seam-s3 at base d93c847958 and head 06256c1e1e1c: scores goal_fidelity 19, evidence 18, scope_discipline 19, durability 18, fit 17, reuse 5 (total 96); added_failure_count 2 both repaired at 49bc206a1 so the reviewed head adds none; two non-blocking findings (duplicated seam-test helpers, an overstated module docstring).</p></div>
 </div>
 </section>
 </main>

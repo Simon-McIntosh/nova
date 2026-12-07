@@ -37,13 +37,20 @@ else
 fi
 
 targets=$(tr '\n' ' ' < "$TARGETS")
+# DESELECT carries the same --deselect list into both arms, so a test that
+# hangs identically at both revisions is removed identically from both and the
+# failure sets stay comparable by name.
+deselect=()
+if [ -n "${DESELECT:-}" ]; then
+  for id in $DESELECT; do deselect+=(--deselect "$id"); done
+fi
 cd "$root" || exit 90
 {
   echo "# arm: $ARM"
   echo "# revision: $(git rev-parse HEAD)"
-  echo "# command: PYTHONPATH=. JAX_PLATFORMS=cpu $PY -m pytest -p no:cacheprovider -q $targets"
+  echo "# command: PYTHONPATH=. JAX_PLATFORMS=cpu $PY -m pytest -p no:cacheprovider -q $targets ${deselect[@]+"${deselect[@]}"}"
   echo "# cwd: $(basename "$root")"
-  PYTHONPATH=. JAX_PLATFORMS=cpu "$PY" -m pytest -p no:cacheprovider -q $targets
+  PYTHONPATH=. JAX_PLATFORMS=cpu "$PY" -m pytest -p no:cacheprovider -q $targets ${deselect[@]+"${deselect[@]}"}
   echo "EXIT=$?"
 } > "$L/fence-$ARM.log" 2>&1
 grep -E '^(FAILED|ERROR) ' "$L/fence-$ARM.log" | sed 's/ - .*//' | sort \

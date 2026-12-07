@@ -1,0 +1,67 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "attachments": {
+    "count": 15,
+    "distinct_md5": 13,
+    "note": "the review bundle names the attachments image-0.png to image-14.png and carries no per-file mapping to the fifteen figure paths, so no finding is anchored to a single named SVG"
+  },
+  "completed_at": "2026-12-07T23:48:24.367Z",
+  "dispatched_at": "2026-12-07T23:35:41Z",
+  "figures_reviewed": [
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/mastu-stored-default.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/mastu-positive-control.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/mastu-fraction-1-64.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/mastu-fraction-1-32.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/mastu-fraction-1-16.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/mastu-fraction-1-8.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/mastu-fraction-1-4.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/mastu-fraction-1-2.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/mastu-fraction-1.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/mastu-displaced-default.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/mastu-displaced-default-harness.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/tcv-stored-default.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/tcv-stored-tightened.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/iter-stored-default.svg",
+    "docs/figures/forward-solve-near-stored-states/stored-state-reach/iter-stored-tightened.svg"
+  ],
+  "findings": [
+    {
+      "file": "docs/figures/forward-solve-near-stored-states/stored-state-reach",
+      "line": "null",
+      "severity": "non-blocking",
+      "summary": "The two-entry legend names the series (imas-efit stored state, nova terminal iterate) but decodes neither stationary-point glyph, and no caption says which shape is which: in all fifteen panels a filled triangle and a filled cross are drawn in a reader-visible style, yet the picture alone does not say that the triangle is the magnetic axis and the cross the admitted saddle, nor which set belongs to the stored state and which to the solved iterate. The decoding lives only in the section prose, so a panel read on its own does not let the reader identify its two stationary points."
+    },
+    {
+      "file": "docs/figures/forward-solve-near-stored-states/stored-state-reach",
+      "line": "null",
+      "severity": "non-blocking",
+      "summary": "The drawn plasma occupies only 14-20% of the 1399-px canvas width (measured: 20.1% on the compact panels, 14.5% and 14.0% on the tall ones), so roughly 70-76% of every panel is empty white. The 14 x 7.2 in slide canvas is the repository default and the aspect of a tall narrow vessel is unavoidably wide-margined, so this is a consequence of the canvas rule rather than a style violation; the cost is that at the reckon page's ~900-px column the 24-level contour set is compressed into about 130 px, roughly 4 px between adjacent levels, which is tight although still readable."
+    },
+    {
+      "file": "docs/figures/forward-solve-near-stored-states/stored-state-reach",
+      "line": "null",
+      "severity": "non-blocking",
+      "summary": "Two pairs among the fifteen attached images are byte-identical (image-3 equals image-10, image-11 equals image-12 by md5), so the bundle delivers at most thirteen distinct pictures for fifteen arms. A pair whose two arms converged to the same terminal flux would render identically and the duplication would be legitimate, while a render attached twice would show one arm's state under another arm's caption; the PNGs alone cannot separate the two cases."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261207T233302487001-review-of-stored-state-reach-d810930f318b-figure",
+  "reviewed_base_sha": "948e55552a62534ae5ef2f7f125650d40ab1a9d8",
+  "reviewed_head_sha": "d810930f318b68a6a6c6c4b5564c1567d255fefc",
+  "reviewed_run_id": "r-20261118T112827849184-stored-state-reach",
+  "reviewer_run_id": "r-20261207T233302487001-review-of-stored-state-reach-d810930f318b-figure",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes - legend text renders at about #4f4f4f on white (8.2:1), the blue series measures 3.8-4.4:1 and the grey stored-state series #929292 at 3.1:1, which is the style's stated floor; all text and strokes clear their background.",
+    "data_ink": "passes - every mark on every panel is data: two contour sets, the wall, the null glyphs and the legend. There is no fill, gradient, shading, grid, frame or drop shadow. The subject is small for its canvas (14-20% of the 1399-px width), which is recorded as a non-blocking finding.",
+    "decoration": "passes - no gradient, background fill, panel frame, gridline or decorative styling on any of the fifteen panels; the only ink is the two contour sets, the 367/355-node vessel wall, the null glyphs and the legend.",
+    "label_collision": "passes - the legend is the only text on every panel; it sits fully inside the canvas with no clipping and no overlap, and no annotation is placed over the data. Where the null glyphs cluster closely (the MAST-U stored-state and positive-control panels) the markers approach each other but stay distinguishable.",
+    "legibility": "passes - all fifteen attached PNGs (1399x720 each) carry the vessel wall, the grey stored-state contours, the blue terminal-iterate contours and a two-entry legend, and the plasma plus both null glyphs read without zooming; nothing is illegible. Two limits are recorded as findings: the legend decodes neither glyph, and the plasma is small on the canvas.",
+    "table_form": "passes - all fifteen images are poloidal flux-contour panels; none depicts information that is naturally a table, and the record's numeric evidence is already carried by the fragment's HTML tables."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T00:58:00+00:00",
+  "total": null
+}

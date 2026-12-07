@@ -961,6 +961,25 @@
     "reason": "brief-names-no-plan",
     "verdict": "exempt"
   },
+  "integrated_gate_check": {
+    "base_verdict": "passed",
+    "exit_status": 0,
+    "failure_ids": [],
+    "finding": null,
+    "gate_command": "PYTHONPATH=. /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q scripts/iron_operator_bound/test_persisted.py scripts/west_iron_linear/test_refinement_change.py",
+    "integrated_revision": "26dca5bb668b0ff967de238d4db3934ec33d28b2",
+    "integrated_verdict": "passed",
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/archive/runs/r-20261207T055335533530-icm-west-8-40-solve/review-landing/gate-26dca5bb668b0ff967de238d4db3934ec33d28b2.log",
+    "measure_partition": "all_debug",
+    "ok": true,
+    "ran": true,
+    "reason": "",
+    "replayed_command": "sh -c 'PYTHONPATH=. ./.venv/bin/python -m pytest -p no:cacheprovider -q scripts/iron_operator_bound/test_persisted.py scripts/west_iron_linear/test_refinement_change.py'",
+    "timed_out": false,
+    "worktree_roots_rewritten": [
+      "/home/ITER/mcintos/Code/nova"
+    ]
+  },
   "lane": "clive",
   "lane_advisory": {
     "backend": "clive",

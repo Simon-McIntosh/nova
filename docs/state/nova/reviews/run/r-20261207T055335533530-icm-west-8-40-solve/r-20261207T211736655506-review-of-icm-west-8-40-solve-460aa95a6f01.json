@@ -12,6 +12,13 @@
     "scope_discipline": "worker"
   },
   "dispatched_at": "2026-12-07T21:21:04Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-icm-west-8-40-solve-460aa95a6f01",
+      "recorded_at": "2026-12-07T22:15:06.034679+00:00"
+    }
+  },
   "findings": [
     {
       "file": "scripts/west_iron_linear/refinement_change.py",

@@ -1,0 +1,45 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T06:42:42.234Z",
+  "dispatched_at": "2026-12-07T06:34:44Z",
+  "findings": [
+    {
+      "file": "docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/loop-flux-sign.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "the caption (docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html:349-352) says WEST's points lie along the dashed stored = nova line, but in the rendered WEST panel most points sit far below it (near nova flux -6.9 Wb the points are about -8.5 Wb while the dashed line is about -6.9 Wb) and the cloud is a near-horizontal band; only a small central group is near the line. The caption's matching claim that AUG's points lie along the dotted line is also overstated: AUG's cloud is a scatter around the origin whose fit slope is about -0.4, not the dotted line's -1. A reader cannot see either claimed alignment on the rendered panels."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/plot_referee.py",
+      "line": 70,
+      "severity": "non-blocking",
+      "summary": "set_ylim uses the same combined data range as set_xlim, which keeps the two reference lines at 45 degrees, but in WEST the stored values span only about -8.6 to -8.3 Wb against a y-axis of about -8.7 to -6.7 Wb, so the cloud is compressed into roughly the bottom fifth of the panel and its descent is barely legible."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/plot_referee.py",
+      "line": 68,
+      "severity": "non-blocking",
+      "summary": "the WEST through-origin fit is drawn across the full x-range but leaves the panel through the bottom edge near nova flux -7.6 Wb, so the visible blue segment starts mid-axis while points at -8.7 to -7.7 Wb have no interval of the fit drawn over them; a reader can read this as a fit that covers only part of the cloud."
+    }
+  ],
+  "project": "nova",
+  "raw_text": "RUBRIC legibility: readable at a glance in AUG, ITER and TCV; in WEST the cloud is squeezed into the bottom fifth of the panel, so its variation is hard to see.\nRUBRIC data_ink: passes: grey markers and one blue fit carry the visual weight.\nRUBRIC decoration: passes: no gridlines, no fill, no gradient, top and right spines absent.\nRUBRIC contrast: passes: all text is near-black on white.\nRUBRIC table_form: passes: four scatter panels, no tabular content.\nRUBRIC label_collision: passes: no clipped or overlapping labels, none on the data.\nFINDING docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/loop-flux-sign.svg:null non-blocking: the caption at icm-flux-loop-sign-referee.html:349-352 claims WEST's points lie along the dashed stored = nova line but most sit far below it; AUG's claim of lying along the dotted line is also overstated.\nFINDING scripts/flux_loop_sign_referee/plot_referee.py:70 non-blocking: equal x and y limits keep the reference lines at 45 degrees but compress WEST's cloud into the bottom fifth of its panel.\nFINDING scripts/flux_loop_sign_referee/plot_referee.py:68 non-blocking: WEST's fit line exits the bottom edge near nova flux -7.6 Wb, so its visible segment starts mid-axis over only part of the cloud.",
+  "review_run_id": "r-20261207T063137896047-review-of-icm-flux-loop-sign-referee-215baef9c5dd-figure",
+  "reviewed_base_sha": "9aa45ec0527703a25cd1177db089e0b1186dd32f",
+  "reviewed_head_sha": "215baef9c5dd0e296d8d23f4ae28c29de2133d8a",
+  "reviewed_run_id": "r-20261207T044948301142-icm-flux-loop-sign-referee",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes: every text artist (titles, axis labels, tick labels, legend) is near-black on white; the dotted grey stored = -nova reference is low contrast, but it is a reference line and carries no text.",
+    "data_ink": "passes: 14 pt grey markers and one 2.4 pt blue through-origin fit carry the visual weight, with the two reference lines thin enough to stay background.",
+    "decoration": "passes: no gridlines, no background fill, no gradient, top and right spines absent; the only added marks are the two reference lines and the fit the receipt records.",
+    "label_collision": "passes: no label is clipped or overlapping another, and none sits on the data; the figure-level legend clears the panel titles and the left y-label is inside the canvas.",
+    "legibility": "readable at a glance in AUG, ITER and TCV: titles name the machine, pulse and time, axis labels carry units and the ticks are complete; in WEST the cloud is squeezed into the bottom fifth of the panel because the y-limits are forced equal to the x-limits, so the loop-to-loop variation the caption discusses is hard to see.",
+    "table_form": "passes: four scatter panels showing correlation geometry; nothing here is naturally a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T06:46:34.062047+00:00",
+  "total": null
+}

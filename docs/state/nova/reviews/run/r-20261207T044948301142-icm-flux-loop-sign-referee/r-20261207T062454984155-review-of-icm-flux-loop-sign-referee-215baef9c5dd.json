@@ -1,0 +1,79 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "scripts/flux_loop_sign_referee/plot_referee.py:22",
+    "scripts/flux_loop_sign_referee/referee.py:792"
+  ],
+  "completed_at": "",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-07T06:28:46Z",
+  "findings": [
+    {
+      "file": "scripts/flux_loop_sign_referee/referee.py",
+      "id": "f3bb9b1d6a9",
+      "line": "55",
+      "text": "non-blocking: DD_COCOS and cocos_of_container duplicate nova/io/sourcemap.py:799 dd_equilibrium_convention instead of importing it, so a change to nova's one DD-to-COCOS statement leaves the referee silently disagreed."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/test_referee.py",
+      "id": "f49a582541d",
+      "line": "117",
+      "text": "non-blocking: the frame and copy-relation assertions read the committed receipt.json rather than recomputing cross_check (referee.py:615), relation_sweep (referee.py:639) or resolve_frames (referee.py:706), so a regression in the frame logic passes the suite unless the receipt is regenerated."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/referee.py",
+      "id": "f2fb78e7f41",
+      "line": "538",
+      "text": "non-blocking: measure() opens and reads the copy at lines 489-510 and only hashes its files at 538, whereas the brief required each copy's sha256 to be recorded before any read."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/plot_referee.py",
+      "id": "f6c73ae116b",
+      "line": "34",
+      "text": "non-blocking: the figure hardcodes its own STYLE rather than applying the repository's shared imas-ink style through nova/media/ink.py, and line 101 rewrites the SVG width and height by a literal string match that silently does nothing if matplotlib changes its header."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "verified 2 production call site(s)",
+    "diff": "read both commits against base 9aa45ec: c315c8ac9 adds referee.py, plot_referee.py, test_referee.py, receipt.json and the SVG, and 215baef9c adds the evidence fragment, the relation sweep and two corrected receipt strings, with no file outside the declared paths.",
+    "done_when": "the node's gate is scripts/flux_loop_sign_referee/test_referee.py plus scripts/west_measurement_validation/test_flux_loops.py; gate-rerun-1366607.log records 13 passed and EXIT=0, and test_referee.py:66 pins a planted mirror at scale -1 with correlation -1 and zero sign agreement.",
+    "goal": "the node's goal is an independent flux-loop sign referee across WEST, ITER, AUG and TCV; referee.py:487 measures all eight readable copies by one method and the commitment of receipt.json carries every scale, correlation and frame the goal asks for.",
+    "manifest": "read; it records status complete, the receipt, the figure and the gate result, but its tests line is prose rather than the literal command, which survives only in gate-rerun-1366607.log's COMMAND header.",
+    "write_paths": "the manifest declares four write roots; the delivered diff's seven paths all lie inside them and no undeclared exclusive path (plan document, archive, state, lock, receipt outside the declared directory) is touched."
+  },
+  "justifications": {
+    "durability": "scripts/flux_loop_sign_referee/test_referee.py:117-155 asserts against the committed receipt.json, so a regression in resolve_frames (referee.py:706) or cross_check (referee.py:615) would pass the suite unless the receipt were regenerated.",
+    "evidence": "the gate result is recorded as 13 passed with EXIT=0 in gate-rerun-1366607.log, but that log carries no revision header, so the result is tied to the delivered head only by its timestamp.",
+    "fit": "scripts/flux_loop_sign_referee/plot_referee.py:34-49 hardcodes its own STYLE rather than applying the repository's shared imas-ink style through nova/media/ink.py, which the nova plotting rules require of every figure.",
+    "goal_fidelity": "scripts/flux_loop_sign_referee/referee.py:62-163 defines all eight copies and :487 measures each with one method, and the fragment's verdict tables at docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html:141-253 cite them.",
+    "reuse": "referee.py:55-59 duplicates nova/io/sourcemap.py:799 dd_equilibrium_convention rather than importing the owner of the DD-to-COCOS statement.",
+    "scope_discipline": "git diff 9aa45ec..215baef touches only the declared path roots scripts/flux_loop_sign_referee/, docs/evidence/fragments/iron-core-magnetisation/ and docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node's goal is an independent flux-loop sign referee across WEST, ITER, AUG and TCV; referee.py:487 measures all eight readable copies by one method and the committed receipt.json carries every scale, correlation and frame the goal asks for.\nVERDICT done_when: the node's gate is scripts/flux_loop_sign_referee/test_referee.py plus scripts/west_measurement_validation/test_flux_loops.py; gate-rerun-1366607.log records 13 passed and EXIT=0, and test_referee.py:66 pins a planted mirror at scale -1.\nVERDICT write_paths: the manifest declares four write roots; the delivered diff's seven paths all lie inside them and no undeclared exclusive path is touched.\nVERDICT manifest: read; it records status complete, the receipt, the figure and the gate result, but its tests line is prose rather than the literal command.\nVERDICT diff: read both commits against base 9aa45ec; c315c8ac9 adds the referee, plot, test and receipt, and 215baef9c adds the fragment, the relation sweep and two corrected receipt strings, with no file outside the declared paths.\nCALL_SITES: scripts/flux_loop_sign_referee/plot_referee.py:22, scripts/flux_loop_sign_referee/referee.py:792\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: referee.py:62-163 defines all eight copies and :487 measures each with one method, and the fragment's verdict tables cite them.\nOWNER goal_fidelity: worker\nSCORE evidence: 16\nJUSTIFICATION evidence: the gate result is recorded as 13 passed with EXIT=0 in gate-rerun-1366607.log, but that log carries no revision header.\nOWNER evidence: worker\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: git diff 9aa45ec..215baef touches only the declared path roots, the figure directory included.\nOWNER scope_discipline: worker\nSCORE durability: 11\nJUSTIFICATION durability: test_referee.py:117-155 asserts against the committed receipt.json, so a regression in resolve_frames (referee.py:706) would pass the suite unless the receipt were regenerated.\nOWNER durability: worker\nSCORE fit: 15\nJUSTIFICATION fit: plot_referee.py:34-49 hardcodes its own STYLE rather than the repository's shared imas-ink style through nova/media/ink.py.\nOWNER fit: worker\nSCORE reuse: 5\nJUSTIFICATION reuse: referee.py:55-59 duplicates nova/io/sourcemap.py:799 dd_equilibrium_convention rather than importing the owner.\nOWNER reuse: worker\nFINDING scripts/flux_loop_sign_referee/referee.py:55 non-blocking: DD_COCOS and cocos_of_container duplicate nova/io/sourcemap.py:799 dd_equilibrium_convention instead of importing it.\nFINDING scripts/flux_loop_sign_referee/test_referee.py:117 non-blocking: the frame and copy-relation assertions read the committed receipt.json rather than recomputing cross_check, relation_sweep or resolve_frames.\nFINDING scripts/flux_loop_sign_referee/referee.py:538 non-blocking: measure() reads the copy at lines 489-510 and only hashes its files at 538, whereas the brief required the sha256 before any read.\nFINDING scripts/flux_loop_sign_referee/plot_referee.py:34 non-blocking: the figure hardcodes its own STYLE rather than the repository's shared imas-ink style.",
+  "review_run_id": "r-20261207T062454984155-review-of-icm-flux-loop-sign-referee-215baef9c5dd",
+  "reviewed_base_sha": "9aa45ec0527703a25cd1177db089e0b1186dd32f",
+  "reviewed_head_sha": "215baef9c5dd0e296d8d23f4ae28c29de2133d8a",
+  "reviewed_run_id": "r-20261207T044948301142-icm-flux-loop-sign-referee",
+  "rubric": "landed",
+  "scores": {
+    "durability": 11,
+    "evidence": 16,
+    "fit": 15,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T06:46:26.476691+00:00",
+  "total": 84
+}

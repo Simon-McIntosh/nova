@@ -238,7 +238,12 @@ def reduced_matrix(source):
     right = coo_matrix((inverse.reshape(-1), (rows, columns)), shape=shape).tocsr()
     product = np.asarray(left @ np.asarray(source["operator"], dtype=np.float64))
     product = np.asarray(product @ right)
-    return (product + product.T) / 2
+    # Symmetrise in place: at the finer WEST meshes the reduced operator is tens
+    # of gigabytes, and the out-of-place expression would hold three copies of
+    # it while the factored matrix is allocated beside them.
+    product += product.T
+    product *= 0.5
+    return product
 
 
 def certify(

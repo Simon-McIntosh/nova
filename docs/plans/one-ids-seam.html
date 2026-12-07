@@ -24,7 +24,7 @@
 <meta name="plan-sprint" content="S30">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s12&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;,&quot;one-ids-seam#s11&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;,&quot;one-ids-seam#s4&quot;],&quot;s11&quot;:[&quot;one-ids-seam#s9&quot;],&quot;s12&quot;:[&quot;one-ids-seam#s8&quot;]}">
-<meta name="plan-version" content="83">
+<meta name="plan-version" content="84">
 <meta name="plan-modified" content="2026-12-07">
 </head>
 <body>
@@ -276,6 +276,9 @@
 </div>
 <div class="r-comment" data-section="s3" data-id="c-s3-joint-landing" data-who="reckon-build" data-when="2026-12-07T20:05:00Z">
     <div class="r-comment-body"><p>§3 and §12 landed together by hand merge, with the lead's approval: nova main at 18b76d606 (carrying §3's head 21e115dfb, with the seam census regenerated on the merged tree) and imas-ambix main at 7bc137c5b (carrying §12's head 6cb2c30f4). Reviews: §3 scored 96 at 06256c1e1 and 106 at the repaired head; §12 scored 113; neither had a blocking finding. The combined gate (rigel job 1376841) regenerated the census unchanged, passed 61 nova tests with 3 skipped, and passed 54 imas-ambix tests, with nova imported from the merged tree. Suite deltas: §3's two added failures in the machine-quantities controls were repaired, leaving 78 shared failures; §12 has 47 shared failing ids at base and head. Neither run is promoted yet: reckon refuses the promotion because none of the stored reviews carries its positive-control lines, and it refuses to compose a fresh review of a promotable run. That is reported to the reckon session. A follow-up node, ambix-declares-nova-ingest, declares the nova-ingest distribution in imas-ambix's pyproject, because the imas-ambix environment cannot import nova_ingest yet.</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-run-r-20261130T035459118143-one-ids-seam-s3" data-who="reckon-build" data-when="2026-12-07T16:49:50Z">
+    <div class="r-comment-body"><p>none - a worker does not land its own node</p></div>
 </div>
 <div class="r-comment" data-section="s4" data-id="c-run-r-20261124T070427454789-review-of-one-ids-seam-s4-1e18d9ce9df0" data-who="reckon-build" data-when="2026-11-24T07:13:22.439Z">
     <div class="r-comment-body"><p>Independent review of r-20261122T143935246475-one-ids-seam-s4 at head 1e18d9ce9 scores goal_fidelity 15, evidence 14, scope_discipline 16, durability 15, fit 18, reuse 17 (total 95); the DIII-D authoring move is sound and the seam invariants are genuinely guarded, with five non-blocking findings on the deferred machine_artifact row, the un-granted docs/figures edit, the base-identity having no durable test, a leaf-comparison reuse gap, and the stale census record.</p></div>

@@ -36,7 +36,10 @@ else
   root="$WT"
 fi
 
-targets=$(tr '\n' ' ' < "$TARGETS")
+# TARGET_LIST in the environment replaces the declared list, so a probe can
+# measure one named file through the same base export the arms use. A probe
+# also sets LOG_TAG so it cannot overwrite an arm's log.
+targets=${TARGET_LIST:-$(tr '\n' ' ' < "$TARGETS")}
 # deselect-ids.txt carries the same --deselect list into both arms, so a test
 # that hangs identically at both revisions is removed identically from both and
 # the failure sets stay comparable by name.
@@ -53,14 +56,14 @@ cd "$root" || exit 90
 # stopped on. The diagnostic is its own job rather than a second pass, so no
 # arm pays for both.
 if [ "${VERBOSE:-0}" = 1 ]; then
-  log="$L/fence-$ARM-verbose.log"
+  log="$L/fence-$ARM${LOG_TAG:-}-verbose.log"
   qflag=-v
-  suffix=-verbose
+  suffix="${LOG_TAG:-}-verbose"
   label="$ARM verbose"
 else
-  log="$L/fence-$ARM.log"
+  log="$L/fence-$ARM${LOG_TAG:-}.log"
   qflag=-q
-  suffix=
+  suffix="${LOG_TAG:-}"
   label="$ARM"
 fi
 {

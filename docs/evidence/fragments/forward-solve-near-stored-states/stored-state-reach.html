@@ -1,5 +1,5 @@
 <section id="stored-state-reach-record">
-<h2>Stored-state reach: the MAST-U solve qualifies to 1/16 and again at 1/2 and 1, refusing at 1/8 and 1/4; TCV and ITER are Not reached on both routes</h2>
+<h2>Stored-state reach: the displaced MAST-U solve qualified at 1/64, 1/32, 1/16, 1/2 and 1 (largest qualifying fraction 1, residual 7.15e-16) and refused at 1/8 and 1/4 (reason 12, axis admitted), with 1/2 and 1 both descending from the 1/16 state after those refusals (1/2 from 1/16, 1 from 1/2); TCV and ITER were Not reached. Case verdicts: MAST-U Reached, TCV Not reached, ITER Not reached.</h2>
 <p>Section §2 asks how far from a stored imas-efit state the forward solve reaches. The coordinate is
 <code>ff_prime_0</code>, index 2 of the pressure-then-ff-prime polynomial frame, moved by a negative 1e-4
 (1e-4 times max(|c|, 1)) from the stored <code>-0.16737319484313604</code> toward
@@ -8,8 +8,13 @@ solve still qualifies (relative residual below 1e-10), the smallest fraction at 
 ITER terminal reason and residual from two starting routes, and the negative control, all in one batch job on one
 H200 card: job 1380841 on <code>98dci4-gpu-0003</code>, device <code>cuda:0</code> with a 112 585 605 120-byte
 memory limit, 1 hour 5 minutes, fifteen arms, exit status 0.</p>
-<p>The displaced MAST-U solve qualifies at six of the seven measured fractions and refuses at two, 1/8 and 1/4,
-so the reach is not a threshold on the coordinate: it depends on which state seeds the solve.</p>
+<p>Five of the seven measured fractions qualified and two did not, and the two refusals came before the two
+largest qualifying fractions in the same chain: 1/8 and 1/4 were refused from the 1/16 state, and 1/2 was then
+started from that same 1/16 terminal state and qualified, with 1 started from 1/2's qualified terminal state. So the reach is not a threshold on the coordinate; it
+depends on which state seeds the solve. <strong>Largest qualifying fraction: 1. Smallest failing fraction:
+1/8.</strong> "Reached" is a verdict on the case at the full displacement only, never on a fraction: a refused
+intermediate step is a refusal of that step, and the case verdict it does not change is MAST-U
+<strong>Reached</strong>, TCV <strong>Not reached</strong>, ITER <strong>Not reached</strong>.</p>
 </section>
 
 <section id="stored-state-reach-construction">
@@ -45,7 +50,7 @@ per-arm JSON and <code>*-terminal-flux.npz</code>.</p>
 </tbody></table>
 <p><strong>Largest qualifying fraction: 1. Smallest failing fraction: 1/8.</strong> The refusal is not a
 threshold on the coordinate. 1/8 and 1/4 refuse from the 1/16 terminal state, while 1/2, seeded from that same
-state, converges to 1.276e-13, and 1, seeded from 1/2, converges to 7.147e-16 at exactly the stored-displacement
+state, converges to 1.276e-13, and 1, seeded from 1/2's qualified state, converges to 7.147e-16 at exactly the stored-displacement
 endpoint, whose magnetic axis moves from 0.9023254457372406 to 0.906353015009855. The two failing arms exhaust
 the tightened active-set budget at 2.06e-05 and 2.20e-04 with the axis admitted, so they are budget refusals
 rather than admission refusals.</p>
@@ -63,8 +68,11 @@ axis and saddle in the solved style, the reference axis and saddle in the refere
 each terminal state's own topology and refuses a panel whose axis differs from the record's, so a panel cannot
 present a stationary point the receipt does not carry; the two arms whose solve admitted no axis say so in their
 caption and draw the solved series as contours only. The panels were rendered by
-<code>scripts/prototypes/stored_state_refusals/panels_reach.py</code> on a <code>all_debug</code> allocation from
-the job's stored fluxes; each panel's caption is also its SVG <code>desc</code>.</p>
+<code>scripts/prototypes/stored_state_refusals/panels_reach.py</code> on the <code>all_debug</code> partition as job
+1382994 (4 cores, 32 GB, 00:59:00) from job 1380841's stored terminal fluxes, one PNG render of each checked
+before commit; each panel's caption is also its SVG <code>desc</code>. The render check is
+<code>panels/panel-inspection.log</code>: every panel is nonblank, carries 70 to 73 drawn paths including the
+contours, wall and null markers, and carries no tick or spine.</p>
 <figure id="stored-state-reach-mastu-stored-default"><img src="/nova/figures/forward-solve-near-stored-states/stored-state-reach/mastu-stored-default.svg" width="100%" alt="mastu-stored-default: imas-efit stored state over [-0.5014, 0.6332] and the nova terminal iterate over [-0.302, 0.6159] Wb/rad, both contoured on one shared level array spanning [-0.456, 0.5878] Wb/rad at 24 levels; (19 imas-efit and 20 nova levels carried a contour); both null sets drawn; terminal residual 1.76806e-11, reason 1, qualified yes."><figcaption>mastu-stored-default: imas-efit stored state over [-0.5014, 0.6332] and the nova terminal iterate over [-0.302, 0.6159] Wb/rad, both contoured on one shared level array spanning [-0.456, 0.5878] Wb/rad at 24 levels; (19 imas-efit and 20 nova levels carried a contour); both null sets drawn; terminal residual 1.76806e-11, reason 1, qualified yes.</figcaption></figure>
 <figure id="stored-state-reach-mastu-positive-control"><img src="/nova/figures/forward-solve-near-stored-states/stored-state-reach/mastu-positive-control.svg" width="100%" alt="mastu-positive-control: imas-efit stored state over [-0.5014, 0.6332] and the nova terminal iterate over [-0.302, 0.6159] Wb/rad, both contoured on one shared level array spanning [-0.456, 0.5878] Wb/rad at 24 levels; (19 imas-efit and 20 nova levels carried a contour); both null sets drawn; terminal residual 7.21099e-16, reason 1, qualified yes."><figcaption>mastu-positive-control: imas-efit stored state over [-0.5014, 0.6332] and the nova terminal iterate over [-0.302, 0.6159] Wb/rad, both contoured on one shared level array spanning [-0.456, 0.5878] Wb/rad at 24 levels; (19 imas-efit and 20 nova levels carried a contour); both null sets drawn; terminal residual 7.21099e-16, reason 1, qualified yes.</figcaption></figure>
 <figure id="stored-state-reach-mastu-fraction-1-64"><img src="/nova/figures/forward-solve-near-stored-states/stored-state-reach/mastu-fraction-1-64.svg" width="100%" alt="mastu-fraction-1-64: imas-efit stored state over [-0.5014, 0.6332] and the nova terminal iterate over [-0.3019, 0.6159] Wb/rad, both contoured on one shared level array spanning [-0.456, 0.5878] Wb/rad at 24 levels; (19 imas-efit and 20 nova levels carried a contour); both null sets drawn; terminal residual 8.11125e-16, reason 1, qualified yes."><figcaption>mastu-fraction-1-64: imas-efit stored state over [-0.5014, 0.6332] and the nova terminal iterate over [-0.3019, 0.6159] Wb/rad, both contoured on one shared level array spanning [-0.456, 0.5878] Wb/rad at 24 levels; (19 imas-efit and 20 nova levels carried a contour); both null sets drawn; terminal residual 8.11125e-16, reason 1, qualified yes.</figcaption></figure>
@@ -90,10 +98,13 @@ refusal reproduces in one of the two constructions and not the other:</p>
 <tr><td>fitted conductor currents (this section's route)</td><td>-0.16747319484313603</td><td>1.7331268623341945e-13</td><td>1 converged</td><td>admitted at (0.9063530150100185, 0.007373693319446872)</td><td>yes</td></tr>
 <tr><td>earlier harness currents</td><td>-0.16747319484313603</td><td>not finite (NaN)</td><td>3 nonfinite residual</td><td>no, <code>NoQualifiedAxisError</code></td><td>no</td></tr>
 </tbody></table>
-<p>So §1's refusal is a property of the earlier harness construction, not of the displaced solve: on the
-fitted-current route the same full displacement converges to 1.733e-13 with the axis admitted, matching the
-sequence's own fraction-1 arm. The negative control is <strong>reproduced</strong> in the harness construction
-and <strong>not reproduced</strong> on the route this section measures with.</p>
+<p>§1 recorded its refusal on the earlier harness construction — the one whose arm is marked
+<code>harness</code> in the table above — and that is the only construction where the full-displacement solve
+refuses. On the route this section measures with, the fitted-conductor construction, the same displacement from
+the same stored flux map converges to 1.733e-13 with the axis admitted, matching the sequence's own fraction-1
+arm. <strong>The negative control is therefore not satisfied on the fitted-current route: it does not
+reproduce.</strong> §1's refusal is a property of the earlier harness construction, not of the displaced solve,
+and this record counts only the harness construction as reproducing it.</p>
 </section>
 
 <section id="stored-state-reach-routes">
@@ -117,16 +128,21 @@ axis — the refusal §1 recorded, on this case and this route.</p>
 <section id="stored-state-reach-evidence">
 <h3>Device, revisions, logs and suite arms</h3>
 <p>The measurement ran on the H200 node <code>98dci4-gpu-0003</code> as job 1380841, <code>gres/gpu:1</code>,
-4 cores, 64 GB, 6-hour wall asked and 1 hour 5 minutes used, from revision
-<code>46ece5f5cf28b3692bddee89bb5346c6e35eb2b6</code>; the job log is
+4 cores, 64 GB, 6-hour wall asked and 1 hour 5 minutes used; the job log is
 <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261118T112827849184-stored-state-reach/reach-h200-h200/reach-h200-1380841.log</code>
 and its receipts are beside it under <code>output/</code>. Two earlier H200 submissions (1380687, 1380782) died
 before any arm because the fenced environment mounts the shared machine store read-only
 (<code>OSError: [Errno 30] Read-only file system: .../solovev_hex_machine.lock</code>); the payload copies
 <code>solovev_hex_machine.zarr</code> into the job's own tree and points <code>XDG_DATA_HOME</code> at it, which
 is the job shape recorded here. That payload was written by hand and did not export
-<code>SOURCE_REVISION</code>, so the receipt's own <code>source_revision</code> field is null; the revision this
-record cites is the one the job log's header line names.</p>
+<code>SOURCE_REVISION</code>, so the receipt's own <code>source_revision</code> field is null, and the receipt
+carries no revision claim to cite as one. The revision the job actually ran is
+<code>46ece5f5cf28b3692bddee89bb5346c6e35eb2b6</code>: the payload's <code>git archive</code> took that commit and
+the job log's header line names it. The node head this record was reviewed at,
+<code>af06662c82de2722ea2a7e0bbba8e03ef4cbb9df</code>, differs from it in exactly one file — this fragment
+(<code>git diff --stat 46ece5f5c af06662c8</code> reports <code>stored-state-reach.html | 142 +++---</code>) — so
+the measurement code the job ran and the code at the node head are identical; the revision is recorded here and
+in <code>reach-h200-h200/output/measurement-provenance.json</code>, beside the receipt it describes.</p>
 <p>Suite arms over <code>tests/test_magnetics_fit_efit_comparison.py</code>, each resolved over its own revision
 and run on <code>JAX_PLATFORMS=cpu</code> with <code>-m "not slow"</code>: revision
 <code>948e55552a62534ae5ef2f7f125650d40ab1a9d8</code> reports

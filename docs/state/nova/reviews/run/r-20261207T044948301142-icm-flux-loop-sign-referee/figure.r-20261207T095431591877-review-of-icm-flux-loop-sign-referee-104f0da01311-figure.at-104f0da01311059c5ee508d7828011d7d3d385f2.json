@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T10:02:45.137Z",
+  "dispatched_at": "2026-12-07T09:55:25Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html",
+      "line": 531,
+      "severity": "non-blocking",
+      "summary": "the caption says WEST's points 'lie along the dashed line', but in the rendered WEST panel the cloud sits below that line at every point: stored minus nova has a median of -1.07 Wb and runs from -0.60 to -1.88 Wb, which is 27 to 85 per cent of the panel's 2.21 Wb axis height. What the panel shows is a positive-slope fit (1.157) through a cloud that descends to the right; the sign agreement is carried by the blue line's positive slope, not by the cloud's position, so the caption directs a reader to an alignment the picture does not contain."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html",
+      "line": 532,
+      "severity": "non-blocking",
+      "summary": "the caption groups AUG with ITER and TCV as lying along the dotted stored = -nova line, but AUG's panel is a loose near-origin cloud (18 points, correlation -0.845) whose through-origin fit has slope -0.42, well under half the -1 slope of the dotted line it is said to follow, and the dotted line separates from the cloud immediately on either side of the origin. The negative-sign conclusion holds; the claim that the points lie along the dotted line is not visible in the panel."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/plot_referee.py",
+      "line": 83,
+      "severity": "non-blocking",
+      "summary": "the 2.4 pt through-origin fit is drawn at zorder 3, above the measured marks at zorder 1, so it covers them. In the ITER panel the 261 grey points run the length of the line and read as faint bulges rather than as a visible cloud, and in TCV the marks show only where the cloud separates from the fit. The measured marks are the evidence the figure exists to present and should sit above the model line, not beneath it."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/plot_referee.py",
+      "line": 105,
+      "severity": "non-blocking",
+      "summary": "the figure-level legend carries a one-pixel light-grey (214-grey) frame on all four sides (image rows 14 and 38 spanning x 428-971), where the house style draws legends frameless. It is faint and does not distract, but it adds ink that carries no information."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261207T095431591877-review-of-icm-flux-loop-sign-referee-104f0da01311-figure",
+  "reviewed_base_sha": "9aa45ec0527703a25cd1177db089e0b1186dd32f",
+  "reviewed_head_sha": "104f0da01311059c5ee508d7828011d7d3d385f2",
+  "reviewed_run_id": "r-20261207T044948301142-icm-flux-loop-sign-referee",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes: panel titles, axis labels, tick labels and legend entries are near-black on white, and the grey marks (about 3:1 against white) read clearly. The dotted stored = -nova reference is the palest mark in the figure, but it carries no text and is legible at the rendered size.",
+    "data_ink": "states a defect: the marks, the two thin references and the fit carry the visual weight with no grid, fill or gradient, but the fit is drawn over the measured marks, so in ITER the 261-point cloud is all but hidden beneath the line and in TCV it emerges only where it diverges from the fit.",
+    "decoration": "states a defect: no gridlines, no background fill, no shading and no gradient anywhere, and the top and right spines are absent; the one decorative element is a faint one-pixel light-grey legend frame the house style removes.",
+    "label_collision": "passes: no ink touches any edge of the 1399x720 canvas (zero dark pixels on the first and last rows and columns), so nothing is clipped; the legend occupies image rows 14-38 above the panel titles, tick labels clear their neighbours in every panel including the crowded WEST row, and no title, axis label or tick label sits on the data.",
+    "legibility": "passes at a glance: each panel title names machine, pulse and time in the form 'WEST 57410  t = 32.0007 s', both axes are labelled in Wb at 16 pt, and every tick value is complete and readable at the rendered size. The one loss is the measured cloud buried under the fit in ITER and TCV, recorded under data_ink; the panel's message still reads.",
+    "table_form": "passes: four scatter panels showing stored loop flux against nova's prediction, a relationship that is read from the geometry; the receipt's numeric metrics belong in the tables the caption already points to."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T10:04:31.172389+00:00",
+  "total": null
+}

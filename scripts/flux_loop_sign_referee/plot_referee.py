@@ -1,0 +1,112 @@
+"""Draw the referee's four delivered copies against nova's prediction.
+
+One panel per machine, plotting the stored loop flux against the flux nova
+predicts from that copy's own coils and plasma (with the landed iron solution
+for WEST).  A cloud on the dashed ``stored = nova`` line agrees in frame; a
+cloud on the dotted ``stored = -nova`` line is mirrored.  The blue line is the
+best through-origin fit, which is the scale the receipt records.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+RECEIPT = Path("scripts/flux_loop_sign_referee/receipt.json")
+DESTINATION = Path(
+    "docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/loop-flux-sign.svg"
+)
+
+PULSES = {"WEST": 57410, "ITER": 130506, "AUG": 17151, "TCV": 77549}
+
+POINT = "#929292"
+REFERENCE = "#1a1a1a"
+LIMIT = "#9a9a9a"
+FIT = "#2b6cb0"
+
+STYLE = {
+    "font.size": 14,
+    "axes.labelsize": 16,
+    "xtick.labelsize": 14,
+    "ytick.labelsize": 14,
+    "legend.fontsize": 14,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.linewidth": 1.2,
+    "xtick.major.width": 1.2,
+    "ytick.major.width": 1.2,
+    "axes.grid": False,
+    "figure.figsize": (14.0, 7.2),
+    "figure.dpi": 100,
+    "legend.frameon": False,
+}
+
+
+def panels(receipt):
+    return [record for record in receipt["copies"] if record["role"] == "curated"]
+
+
+def draw(record, axes):
+    predicted = np.array(record["vectors"]["total"])
+    stored = np.array(record["vectors"]["stored"])
+    scale = record["metrics"]["total"]["scale_through_origin"]
+
+    axes.scatter(predicted, stored, s=14, color=POINT, alpha=0.85, zorder=1)
+    low = float(min(predicted.min(), stored.min()))
+    high = float(max(predicted.max(), stored.max()))
+    pad = 0.08 * (high - low if high > low else 1.0)
+    low, high = low - pad, high + pad
+    axes.plot([low, high], [low, high], color=REFERENCE, lw=1.2, ls="--", zorder=2)
+    axes.plot([low, high], [-low, -high], color=LIMIT, lw=1.2, ls=":", zorder=2)
+    axes.plot([low, high], [scale * low, scale * high], color=FIT, lw=2.4, zorder=3)
+    axes.set_xlim(low, high)
+    axes.set_ylim(low, high)
+    axes.set_xlabel("nova flux [Wb]")
+    axes.set_ylabel("stored loop flux [Wb]")
+    axes.set_title(
+        f"{record['machine']} {PULSES[record['machine']]}  "
+        f"t = {record['slice']['time_s']:.4f} s",
+        loc="left",
+        fontsize=14,
+        pad=6,
+    )
+
+
+def main(preview=None):
+    plt.rcParams.update(STYLE)
+    receipt = json.loads(RECEIPT.read_text())
+    chosen = sorted(panels(receipt), key=lambda record: record["machine"])
+    figure, grid = plt.subplots(2, 2, figsize=STYLE["figure.figsize"])
+    for record, axes in zip(chosen, grid.ravel()):
+        draw(record, axes)
+    handles = [
+        plt.Line2D([], [], color=REFERENCE, ls="--", lw=1.2, label="stored = nova"),
+        plt.Line2D([], [], color=LIMIT, ls=":", lw=1.2, label="stored = \u2212nova"),
+        plt.Line2D([], [], color=FIT, lw=2.4, label="best fit through origin"),
+    ]
+    figure.legend(
+        handles=handles, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.02)
+    )
+    figure.tight_layout(rect=(0.0, 0.0, 1.0, 0.95))
+    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(DESTINATION, format="svg")
+    text = DESTINATION.read_text()
+    text = text.replace(
+        'width="1008pt" height="518.4pt"', 'width="31.1cm" height="16cm"'
+    )
+    DESTINATION.write_text(text)
+    print(DESTINATION)
+    if preview is not None:
+        figure.savefig(preview, format="png", dpi=100)
+        print(preview)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

@@ -1,0 +1,12 @@
+# Tests excluded identically from both arms of the suite pair, one id per line.
+# Each id was measured alone at both revisions and hangs at both: the process
+# blocks in the tiled assembly kernel's CPU-backend block_until_ready, where a
+# pytest-timeout alarm cannot reach it, so a pair that ran them could never
+# reach its summary line. See receipts/panel-hang-census.txt for the full
+# per-test verdict vector of the file they come from.
+tests/test_coil_edit_panel_render.py::test_committed_converged_panel_uses_its_terminal_currents
+tests/test_coil_edit_panel_render.py::test_each_published_panel_redraws_from_its_own_state_file[forward-solve-api/coil-edit-nonconvergence]
+tests/test_coil_edit_panel_render.py::test_each_published_panel_redraws_from_its_own_state_file[mast-centroid-capability]
+tests/test_coil_edit_panel_render.py::test_each_published_panel_redraws_from_its_own_state_file[single-grid-solver-cutover]
+tests/test_coil_edit_panel_render.py::test_each_published_panel_redraws_from_its_own_state_file[cpu-compile-abort/coil-edit-regeneration-row]
+tests/test_coil_edit_panel_render.py::test_each_published_panel_redraws_from_its_own_state_file[cpu-compile-abort/coil-edit-regeneration-row/titan]

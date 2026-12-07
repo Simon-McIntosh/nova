@@ -37,12 +37,15 @@ else
 fi
 
 targets=$(tr '\n' ' ' < "$TARGETS")
-# DESELECT carries the same --deselect list into both arms, so a test that
-# hangs identically at both revisions is removed identically from both and the
-# failure sets stay comparable by name.
+# deselect-ids.txt carries the same --deselect list into both arms, so a test
+# that hangs identically at both revisions is removed identically from both and
+# the failure sets stay comparable by name.
 deselect=()
-if [ -n "${DESELECT:-}" ]; then
-  for id in $DESELECT; do deselect+=(--deselect "$id"); done
+if [ -s "$NODE_DIR/deselect-ids.txt" ]; then
+  while read -r id; do
+    case "$id" in ''|'#'*) continue ;; esac
+    deselect+=(--deselect "$id")
+  done < "$NODE_DIR/deselect-ids.txt"
 fi
 cd "$root" || exit 90
 {

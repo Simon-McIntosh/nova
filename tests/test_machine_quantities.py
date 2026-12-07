@@ -250,9 +250,13 @@ def _run_under_plugin(tmp_path, plugin_source, node_id, log_name):
     plugin = tmp_path / f"{log_name}_plugin.py"
     plugin.write_text(plugin_source, encoding="utf-8")
     root = Path(__file__).resolve().parents[1]
+    # The plugin is imported by pytest before any conftest runs, so the member
+    # root the root conftest would add must already be on this path: the
+    # preamble imports the authoring module from the member by name.
+    member = root / "packages" / "nova-ingest"
     environment = dict(
         os.environ,
-        PYTHONPATH=os.pathsep.join([str(root), str(tmp_path)]),
+        PYTHONPATH=os.pathsep.join([str(root), str(member), str(tmp_path)]),
         JAX_PLATFORMS="cpu",
     )
     completed = subprocess.run(

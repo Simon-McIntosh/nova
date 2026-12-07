@@ -10,6 +10,13 @@
   ],
   "completed_at": "2026-12-07T22:15:27.213Z",
   "control_check": "the direct MAST-U solve at the full displacement under the default policy, started from the stored flux map: reddened only in the earlier-harness construction (mastu-displaced-default-harness, NoQualifiedAxisError, reason 3, NaN residual) and did not redden in the fitted-current construction (mastu-displaced-default, residual 1.7331268623341945e-13, reason 1, qualified), so the declared refusal reproduces in \u00a71's construction but not on the route the section measures with.",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-stored-state-reach-af06662c82de",
+      "recorded_at": "2026-12-07T23:27:24.007500+00:00"
+    }
+  },
   "dimension_owners": {
     "durability": "worker",
     "evidence": "coordinator",

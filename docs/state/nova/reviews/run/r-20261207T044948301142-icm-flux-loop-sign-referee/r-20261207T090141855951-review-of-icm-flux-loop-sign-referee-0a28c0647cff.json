@@ -15,6 +15,13 @@
     "scope_discipline": "worker"
   },
   "dispatched_at": "2026-12-07T09:02:13Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-icm-flux-loop-sign-referee-0a28c0647cff",
+      "recorded_at": "2026-12-07T09:53:44.664190+00:00"
+    }
+  },
   "findings": [
     {
       "file": "docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/loop-flux-sign.svg",

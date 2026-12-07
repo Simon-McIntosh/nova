@@ -1,5 +1,5 @@
 <section id="icm-flux-loop-sign-referee">
-<h3>Judged against the Data Dictionary's own definition of loop flux, two of the eight copies store the sign their version defines and four store its exact opposite; the remaining two are single-point DD 4 copies the definition leaves open. The delivered ITER 130506, AUG 17151 and TCV 77549 exports all carry the frame one COCOS step from their DD 4.1.0 container, while only WEST's native DD 3.42 copy and the AUG DD 3.41 archive satisfy their definitions</h3>
+<h3>Judged against the Data Dictionary's own definition of loop flux, two of the eight copies store the sign their version defines and four store its exact opposite; the remaining two are single-point DD 4 copies the definition leaves open. The delivered ITER 130506, AUG 17151 and TCV 77549 exports all carry the frame one COCOS step from their DD 4.1.0 container, while only WEST's native DD 3.42 copy and AUG's staged DD 3.41 copy satisfy their definitions</h3>
 
 <p>This node measures whether nova's independent coil-flux prediction agrees
   in sign with the stored <code>magnetics/flux_loop/flux</code> data of four
@@ -170,11 +170,26 @@
 
 <h4>Each copy against its own Data Dictionary definition</h4>
 <p>Here <code>alpha</code> is fitted against the definition's own expected
-  vector, not against nova's upward prediction: for a DD 3 copy the expected
-  vector is <code>&minus;nova</code>, and for a DD 4 copy it is
-  <code>+nova</code>. A positive <code>alpha</code> therefore means the copy
-  stores what its version defines, and a negative one that it stores the exact
-  opposite. This column needs no other copy and no anchor.</p>
+  vector, not against nova's upward prediction. For a DD 3 copy the definition
+  fixes the normal downwards, so the expected value is the downward-normal
+  flux: it is <code>&minus;2&pi;R A<sub>nova</sub></code> for a loop whose
+  stored points wind upwards, and its positive for a loop whose stored points
+  wind downwards, because the DD 3 normal does not follow the point order and
+  each loop's own winding has to be undone rather than taken. For a DD 4 copy
+  the expected vector is the functional's own value whatever the point order,
+  because the definition takes the normal from that order. A positive
+  <code>alpha</code> therefore means the copy stores what its version defines,
+  and a negative one that it stores the exact opposite. This column needs no
+  other copy and no anchor.</p>
+<p>The winding is measured per loop as the signed area of the loop's
+  <code>flux_loop/position</code> points in the (<code>R</code>, toroidal angle)
+  plane, with the angle unwrapped; a positive area is an upward normal and a
+  negative area a downward one. On these data the single-position WEST (17
+  loops) and TCV (38) copies have no order at all, and the functional returns
+  the upward flux at their single point, so they are treated as upward. AUG's
+  18 loops wind 11 upward and 7 downward, and ITER's 261 wind 134 upward and
+  127 downward; those mixed windings are why the DD 3 expectation is not simply
+  <code>&minus;nova</code> for those two copies.</p>
 <table>
   <caption>Every copy against the definition its own DD version gives. A DD 4
     copy of single-position loops has no defined normal, so those loops are not
@@ -184,16 +199,25 @@
     <tr><td>WEST curated</td><td>4.1.0</td><td>point order</td><td>0 of 17</td><td>undetermined</td><td>undetermined</td><td>17 (from the DD 3.42 relation)</td></tr>
     <tr><td>WEST DD 3.42</td><td>3.42.0</td><td>downward</td><td>17 of 17</td><td>+3.08195</td><td>yes</td><td>11</td></tr>
     <tr><td>ITER curated</td><td>4.1.0</td><td>point order</td><td>261 of 261</td><td>&minus;0.95110</td><td>no (exact opposite)</td><td>11</td></tr>
-    <tr><td>AUG raw source</td><td>3.41.0</td><td>downward</td><td>18 of 18</td><td>+0.41752</td><td>yes</td><td>11</td></tr>
-    <tr><td>AUG DD 3.41</td><td>3.41.0</td><td>downward</td><td>18 of 18</td><td>&minus;0.41752</td><td>no (exact opposite)</td><td>17</td></tr>
+    <tr><td>AUG raw source</td><td>3.41.0</td><td>downward, per loop</td><td>18 of 18</td><td>&minus;0.37864</td><td>no (opposite sign)</td><td>17</td></tr>
+    <tr><td>AUG DD 3.41</td><td>3.41.0</td><td>downward, per loop</td><td>18 of 18</td><td>+0.37864</td><td>yes</td><td>11</td></tr>
     <tr><td>AUG curated</td><td>4.1.0</td><td>point order</td><td>18 of 18</td><td>&minus;0.41752</td><td>no (exact opposite)</td><td>11</td></tr>
     <tr><td>TCV raw source</td><td>3.41.0</td><td>downward</td><td>38 of 38</td><td>&minus;0.90734</td><td>no (exact opposite)</td><td>17</td></tr>
     <tr><td>TCV curated</td><td>4.1.0</td><td>point order</td><td>0 of 38</td><td>undetermined</td><td>undetermined</td><td>11 (from the DD 3.41 relation)</td></tr>
   </tbody>
 </table>
-<p>Two copies satisfy their own definition: WEST's native DD 3.42 copy and the
-  AUG DD 3.41 archive. Six do not, and they do not by the exact negative, so the
-  defect in each is one sign step rather than a scale error. Both undetermined
+<p>Two copies satisfy their own definition: WEST's native DD 3.42 copy and
+  AUG's staged DD 3.41 copy. Six do not: each stores the opposite sign, and
+  within each machine the copies are exact negatives of one another to the
+  stored precision.
+  AUG's DD 3 result is the weakest in the table, and it is worth saying so
+  plainly: the order-aware expectation is matched on 10 of 18 loops with
+  <code>r = +0.757</code> by the staged copy and 8 of 18 with
+  <code>r = &minus;0.757</code> by the archive, so the amplitude is a weak
+  measurement. The classification is determinate because the two are
+  <em>exact</em> negatives: one expectation cannot be satisfied by both, and
+  the staged copy is the one that satisfies it. The other six defects are one
+  sign step rather than a scale error. Both undetermined
   copies are DD 4 copies of single-position loops, and the exact relation to
   their own machine's DD 3 copy settles them; that relation is a fact about the
   pair, not an assumption about either.</p>
@@ -265,8 +289,8 @@
     <tr><td>WEST curated</td><td>17</td><td>+1.15747</td><td>17 of 17</td><td>17</td><td>yes</td><td>+1.15747</td><td>&minus;0.75222</td><td>17 of 17</td></tr>
     <tr><td>WEST DD 3.42</td><td>11</td><td>&minus;3.08195</td><td>0 of 17</td><td>11</td><td>yes</td><td>+3.08195</td><td>&minus;0.53365</td><td>17 of 17</td></tr>
     <tr><td>ITER curated</td><td>17</td><td>&minus;0.95110</td><td>16 of 261</td><td>11</td><td>no</td><td>+0.95110</td><td>+0.99944</td><td>245 of 261</td></tr>
-    <tr><td>AUG raw source</td><td>11</td><td>&minus;0.41752</td><td>5 of 18</td><td>11</td><td>yes</td><td>+0.41752</td><td>+0.84475</td><td>13 of 18</td></tr>
-    <tr><td>AUG DD 3.41</td><td>11</td><td>+0.41752</td><td>13 of 18</td><td>17</td><td>no</td><td>+0.41752</td><td>+0.84475</td><td>13 of 18</td></tr>
+    <tr><td>AUG raw source</td><td>11</td><td>&minus;0.41752</td><td>5 of 18</td><td>17</td><td>no</td><td>+0.41752</td><td>+0.84475</td><td>13 of 18</td></tr>
+    <tr><td>AUG DD 3.41</td><td>11</td><td>+0.41752</td><td>13 of 18</td><td>11</td><td>yes</td><td>+0.41752</td><td>+0.84475</td><td>13 of 18</td></tr>
     <tr><td>AUG curated</td><td>17</td><td>&minus;0.41752</td><td>5 of 18</td><td>11</td><td>no</td><td>+0.41752</td><td>+0.84475</td><td>13 of 18</td></tr>
     <tr><td>TCV raw source</td><td>11</td><td>+0.90734</td><td>38 of 38</td><td>17</td><td>no</td><td>+0.90734</td><td>+0.97306</td><td>38 of 38</td></tr>
     <tr><td>TCV curated</td><td>17</td><td>&minus;0.90439</td><td>0 of 38</td><td>11</td><td>no</td><td>+0.90439</td><td>+0.97150</td><td>38 of 38</td></tr>
@@ -283,9 +307,10 @@
   <code>r = &minus;0.75222</code>, so its agreement is a level-and-sign
   statement rather than a pattern statement. The TCV and AUG raw archives are
   the cases worth reading twice, because both are DD 3 containers; the AUG
-  archive holds the DD 3 sign its container declares, and the TCV archive holds
-  the other one, which is the mirror image of the defect in the three delivered
-  exports.</p>
+  archive's staged descendant holds the DD 3 sign its container declares,
+  while the archive itself holds the point-order sign its DD 3 label does not
+  permit; the TCV archive holds the other sign again, which is the mirror image
+  of the defect in the three delivered exports.</p>
 
 <h4>Scale, per machine, in the carrying frame</h4>
 <p>The through-origin scale is the amplitude the coil term needs, not only the
@@ -343,8 +368,8 @@
     <tr><td>WEST 57410</td><td>curated</td><td>17 / 17</td><td>32.000663</td><td>0.0</td><td>+3.08195</td><td>+1.15747 (coil+iron)</td><td>&minus;0.75222</td></tr>
     <tr><td>WEST 57410</td><td>DD 3.42</td><td>11 / 11</td><td>32.000663</td><td>0.0</td><td>+3.08195</td><td>coil only</td><td>&minus;0.53365</td></tr>
     <tr><td>ITER 130506</td><td>curated</td><td>17 / 11</td><td>2.000000</td><td>422069.3</td><td>+0.52289</td><td>+0.95110</td><td>+0.99944</td></tr>
-    <tr><td>AUG 17151</td><td>raw source</td><td>11 / 11</td><td>0.199000</td><td>336838.5</td><td>+0.41752</td><td>+0.41752</td><td>+0.84475</td></tr>
-    <tr><td>AUG 17151</td><td>DD 3.41</td><td>11 / 17</td><td>0.199000</td><td>336838.5</td><td>+0.41752</td><td>+0.41752</td><td>+0.84475</td></tr>
+    <tr><td>AUG 17151</td><td>raw source</td><td>11 / 17</td><td>0.199000</td><td>336838.5</td><td>+0.41752</td><td>+0.41752</td><td>+0.84475</td></tr>
+    <tr><td>AUG 17151</td><td>DD 3.41</td><td>11 / 11</td><td>0.199000</td><td>336838.5</td><td>+0.41752</td><td>+0.41752</td><td>+0.84475</td></tr>
     <tr><td>AUG 17151</td><td>curated</td><td>17 / 11</td><td>0.199000</td><td>336838.5</td><td>+0.41752</td><td>+0.41752</td><td>+0.84475</td></tr>
     <tr><td>TCV 77549</td><td>raw source</td><td>11 / 17</td><td>1.622700</td><td>102.0</td><td>+0.90734</td><td>+0.90734</td><td>+0.97306</td></tr>
     <tr><td>TCV 77549</td><td>curated</td><td>17 / 11</td><td>1.622700</td><td>102.0</td><td>+0.90439</td><td>+0.90439</td><td>+0.97150</td></tr>
@@ -352,9 +377,9 @@
 </table>
 
 <p><strong>The absolute result.</strong> Two copies store exactly what their
-  own Data Dictionary version defines: WEST's native DD 3.42 copy and the AUG
-  DD 3.41 archive. Four store its exact negative: ITER's curated copy, AUG's
-  DD 3.41 staged copy, AUG's curated copy and TCV's DD 3.41 copy. The remaining
+  own Data Dictionary version defines: WEST's native DD 3.42 copy and AUG's
+  staged DD 3.41 copy. Four store its exact negative: ITER's curated copy,
+  AUG's raw DD 3.41 archive, AUG's curated copy and TCV's DD 3.41 copy. The remaining
   two, WEST's and TCV's curated copies, are DD 4.1.0 containers of
   single-position loops, which the DD 4 definition leaves undefined; their frame
   is settled by the exact relation to their own machine's DD 3 copy. A negative
@@ -380,8 +405,9 @@
 <p><strong>(b) The source records: each copy is named against its own label, and
   the single statement that they agree is not supported.</strong> The absolute
   test replaces it with a per-copy answer. WEST's DD 3.42 copy satisfies its
-  DD 3 definition and the AUG DD 3.41 archive satisfies its own, so those two
-  source-level copies are internally consistent. TCV's DD 3.41 copy does not:
+  DD 3 definition and AUG's staged DD 3.41 copy satisfies its own, so those
+  two DD 3 copies are internally consistent; the archive they descend from is
+  not, which is a defect at the archive level. TCV's DD 3.41 copy does not:
   it stores <code>+0.907</code> times the upward-normal flux inside a container
   whose DD 3 definition fixes the normal downwards, so that copy is mislabelled
   at the archive level. ITER contributes one readable copy, its curated DD 4
@@ -392,15 +418,17 @@
 
 <p><strong>AUG's inconsistency is visible without nova at all.</strong> Its
   delivered curated copy is bit-identical to its DD 3.41 source, while its
-  container moved from DD 3.41 (COCOS 11) to DD 4.1 (COCOS 17); the source
-  satisfies its DD 3 definition, so a DD 4 container holding the same numbers
-  must carry the opposite of the DD 4 expectation, which it does. At the same
-  time the DD 3.41 staged copy is the exact negative of the source, so that copy
-  carries the opposite of the DD 3 expectation. One of the two labels is wrong:
-  a pulse cannot have its loops defined downwards and upwards at the same time.
-  Either the conversion omitted its flip or the staged negation added one; the
-  declarations and the vectors cannot both be right, whatever the sign of nova's
-  prediction.</p>
+  container moved from DD 3.41 (COCOS 11) to DD 4.1 (COCOS 17). The archive's
+  numbers measure the point-order flux: restored by their own winding they
+  satisfy the DD 3 downward normal, but a DD 4 container holding the same
+  numbers unchanged carries the opposite of the DD 4 expectation, which is what
+  the definition test finds. The staged DD 3.41 copy is the exact negative of
+  the archive, and that sign is the one the DD 3 definition asks for on the
+  loops whose stored order runs downwards, so the staged copy and the
+  container copy cannot both be right: a pulse cannot have its loops defined
+  downwards and upwards at the same time. Either the conversion omitted its
+  flip or the staged negation added one; the declarations and the vectors
+  cannot both be right, whatever the sign of nova's prediction.</p>
 
 <p><strong>TCV's archive is the copy that disagrees with its label.</strong> Its
   DD 3.41 copy fails its own definition, and the delivered DD 4 copy is its
@@ -425,8 +453,9 @@
 
 <p><strong>Cannot separate (a) from (b): not applicable in this form.</strong>
   The numbers separate them. The delivered exports do differ by machine, and the
-  source-level copies do not separate the same way: two satisfy their
-  definitions and one, TCV's, does not. The inputs these data cannot check are
+  source-level copies do not separate the same way: WEST's DD 3 copy and
+  AUG's staged DD 3 copy satisfy their definitions, while AUG's raw archive and
+  TCV's do not. The inputs these data cannot check are
   the two retired upstream archives, which limit only the attribution of the
   ITER and WEST steps, not the sign of any value measured here.</p>
 
@@ -445,6 +474,10 @@
     that exist. TCV's two copies are one sign step apart throughout, which
     means the conversion preserved the archive's sign rather than that the
     archive was right.</li>
+  <li>AUG's DD 3 classification is the least certain in the report. Its two
+    DD 3 copies are exact negatives and the order-aware expectation is matched
+    on 10 of 18 loops by the staged copy and 8 of 18 by the archive; the
+    exact-negative relation is what settles the pair, not the amplitude.</li>
   <li>AUG's and TCV's equilibrium copies carry no current density, so their
     comparison is coil only. AUG's iron core is not in the coil model either, so
     its amplitude is a lower bound by construction; TCV's 0.904 is not.</li>

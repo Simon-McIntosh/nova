@@ -575,24 +575,49 @@ def dd_flux_definition(dd_version):
     raise ValueError(f"DD {dd_version} declares no flux_loop/flux field")
 
 
+def loop_orientation(points):
+    """Z sense of the surface a loop bounds, from the order of its points.
+
+    The signed area of the positions in the ``(R, phi)`` plane gives the sense
+    of the surface normal: positive is upward, negative downward.  A single
+    position has no order and returns ``None``; the polyline functional returns
+    the upward flux at such a point, so callers treat it as upward.
+    """
+    if len(points) < 3:
+        return None
+    radius = np.array([point[0] for point in points], dtype=float)
+    phi = np.unwrap(np.array([point[2] for point in points], dtype=float))
+    area = 0.5 * float(np.sum(radius * np.roll(phi, -1) - np.roll(radius, -1) * phi))
+    return 1 if area > 0.0 else -1
+
+
 def definition_check(copy, loops, total, stored):
     """Compare one copy's stored flux with what its own DD definition expects.
 
-    Up to DD 3.x the loop flux is the flux whose normal points downwards, so
-    the expected value is the negative of the upward-normal flux.  From DD
+    Up to DD 3.x the loop flux is the flux whose normal's Z component points
+    downwards, so the expected value is the negative of the upward-normal flux.
+    That normal is fixed by the definition, not by the stored point order, so
+    each loop's own sense is measured and the expectation is set to the
+    downward-normal flux, whatever order the copy happens to store.  From DD
     4.0.0 the normal follows the order of the loop's own points, which is the
     polyline functional's convention.  A single-point loop has no order, so a
     DD4 copy carrying one has no defined expectation.
     """
     major = str(copy["dd_version"]).split(".", 1)[0]
     counts = [len(item["positions"]) for item in loops["loops"]]
+    orientations = [loop_orientation(item["positions"]) for item in loops["loops"]]
     if major == "4":
         defined = np.array([count > 1 for count in counts])
         expected = total
         normal = "point order (right-hand rule over flux_loop/position)"
     else:
+        # A single-position loop's functional value is the upward flux, so it
+        # counts as an upward-normal loop when forcing the downward sense.
+        factors = np.array(
+            [-1.0 if (item is None or item == 1) else 1.0 for item in orientations]
+        )
         defined = np.ones(len(counts), dtype=bool)
-        expected = -total
+        expected = total * factors
         normal = "downward (negative Z); expected = -2*pi*R*A_phi"
     result = dict(
         flux_definition=dd_flux_definition(copy["dd_version"]),
@@ -600,6 +625,19 @@ def definition_check(copy, loops, total, stored):
         expected_sign=1 if major == "4" else -1,
         defined_loops=int(defined.sum()),
         undetermined_loops=[index for index, ok in enumerate(defined) if not ok],
+        normals=dict(
+            method=(
+                "signed area of flux_loop/position in the (R, phi) plane; a "
+                "single-position loop takes the upward psi = 2 pi R A_phi normal"
+            ),
+            upward=sum(1 for item in orientations if item == 1),
+            downward=sum(1 for item in orientations if item == -1),
+            unordered=sum(1 for item in orientations if item is None),
+            per_loop=[
+                "+" if item == 1 else "-" if item == -1 else "?"
+                for item in orientations
+            ],
+        ),
         scale_through_origin=None,
         correlation=None,
         sign_agreement=None,

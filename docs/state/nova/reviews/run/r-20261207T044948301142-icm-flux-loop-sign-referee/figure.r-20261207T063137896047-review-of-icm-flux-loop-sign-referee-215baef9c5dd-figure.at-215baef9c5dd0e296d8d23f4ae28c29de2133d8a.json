@@ -6,18 +6,21 @@
   "findings": [
     {
       "file": "docs/figures/iron-core-magnetisation/icm-flux-loop-sign-referee/loop-flux-sign.svg",
+      "id": "f84e3cfe86c",
       "line": null,
       "severity": "non-blocking",
       "summary": "the caption (docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html:349-352) says WEST's points lie along the dashed stored = nova line, but in the rendered WEST panel most points sit far below it (near nova flux -6.9 Wb the points are about -8.5 Wb while the dashed line is about -6.9 Wb) and the cloud is a near-horizontal band; only a small central group is near the line. The caption's matching claim that AUG's points lie along the dotted line is also overstated: AUG's cloud is a scatter around the origin whose fit slope is about -0.4, not the dotted line's -1. A reader cannot see either claimed alignment on the rendered panels."
     },
     {
       "file": "scripts/flux_loop_sign_referee/plot_referee.py",
+      "id": "fe0e13cdeff",
       "line": 70,
       "severity": "non-blocking",
       "summary": "set_ylim uses the same combined data range as set_xlim, which keeps the two reference lines at 45 degrees, but in WEST the stored values span only about -8.6 to -8.3 Wb against a y-axis of about -8.7 to -6.7 Wb, so the cloud is compressed into roughly the bottom fifth of the panel and its descent is barely legible."
     },
     {
       "file": "scripts/flux_loop_sign_referee/plot_referee.py",
+      "id": "f5c25f3a402",
       "line": 68,
       "severity": "non-blocking",
       "summary": "the WEST through-origin fit is drawn across the full x-range but leaves the panel through the bottom edge near nova flux -7.6 Wb, so the visible blue segment starts mid-axis while points at -8.7 to -7.7 Wb have no interval of the fit drawn over them; a reader can read this as a fit that covers only part of the cloud."
@@ -40,6 +43,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-07T06:46:34.062047+00:00",
+  "timestamp": "2026-12-07T06:46:26.706534+00:00",
   "total": null
 }

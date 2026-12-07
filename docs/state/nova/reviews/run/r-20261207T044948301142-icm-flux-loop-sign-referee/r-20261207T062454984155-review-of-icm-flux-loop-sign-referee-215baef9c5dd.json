@@ -5,7 +5,7 @@
     "scripts/flux_loop_sign_referee/plot_referee.py:22",
     "scripts/flux_loop_sign_referee/referee.py:792"
   ],
-  "completed_at": "",
+  "completed_at": "2026-12-07T06:41:34.410Z",
   "dimension_owners": {
     "durability": "worker",
     "evidence": "worker",
@@ -18,25 +18,21 @@
   "findings": [
     {
       "file": "scripts/flux_loop_sign_referee/referee.py",
-      "id": "f3bb9b1d6a9",
       "line": "55",
       "text": "non-blocking: DD_COCOS and cocos_of_container duplicate nova/io/sourcemap.py:799 dd_equilibrium_convention instead of importing it, so a change to nova's one DD-to-COCOS statement leaves the referee silently disagreed."
     },
     {
       "file": "scripts/flux_loop_sign_referee/test_referee.py",
-      "id": "f49a582541d",
       "line": "117",
       "text": "non-blocking: the frame and copy-relation assertions read the committed receipt.json rather than recomputing cross_check (referee.py:615), relation_sweep (referee.py:639) or resolve_frames (referee.py:706), so a regression in the frame logic passes the suite unless the receipt is regenerated."
     },
     {
       "file": "scripts/flux_loop_sign_referee/referee.py",
-      "id": "f2fb78e7f41",
       "line": "538",
       "text": "non-blocking: measure() opens and reads the copy at lines 489-510 and only hashes its files at 538, whereas the brief required each copy's sha256 to be recorded before any read."
     },
     {
       "file": "scripts/flux_loop_sign_referee/plot_referee.py",
-      "id": "f6c73ae116b",
       "line": "34",
       "text": "non-blocking: the figure hardcodes its own STYLE rather than applying the repository's shared imas-ink style through nova/media/ink.py, and line 101 rewrites the SVG width and height by a literal string match that silently does nothing if matplotlib changes its header."
     }
@@ -74,6 +70,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-07T06:46:26.476691+00:00",
+  "timestamp": "2026-12-07T06:46:48.828714+00:00",
   "total": 84
 }

@@ -1,0 +1,94 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "scripts/flux_loop_sign_referee/referee.py:1069",
+    "scripts/flux_loop_sign_referee/plot_referee.py:150"
+  ],
+  "completed_at": "2026-12-07T11:39:56.650Z",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-07T11:09:45Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html",
+      "line": "562",
+      "text": "non-blocking: the reproduce block runs `uv run --no-sync pytest` on an all_debug allocation, which nova's rules forbid (uv is never invoked on a compute node) and which is not the gate that ran (the shared interpreter with JAX_PLATFORMS=cpu)."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/referee.py",
+      "line": "952",
+      "text": "non-blocking: resolve_frames calls a scale of +3.082 an agreement with the closed-form expectation and sets values_match_container true from sign alone, while the fragment's own verdict rule (html:222-229) requires alpha and r to agree; WEST:dd3 (alpha +3.08, r -0.53) is reported undecided in the table yet basis-consistent here."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/referee.py",
+      "line": "335",
+      "text": "non-blocking: filaments_at re-derives the element-to-filament assembly owned by scripts/west_measurement_validation/inputs.py:177 filaments_from; the owner is census-shaped, so the referee wrote a parallel assembly instead of adding a generic entry point to the owner."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/referee.py",
+      "line": "440",
+      "text": "non-blocking: plasma_filaments re-derives the j_phi to area-weighted filament conversion that flux_loops.py:229 plasma_source already performs in the module the referee imports four other capabilities from."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/referee.py",
+      "line": "65",
+      "text": "non-blocking: each copy's dd_version is hardcoded in COPIES and nothing reads ids_properties.version_put.data_dictionary, so a relabelled upstream copy would be scored against a stale definition with no test failing."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/test_referee.py",
+      "line": "298",
+      "text": "non-blocking: the raw-backend test asserts the receipt's own raw_read fields rather than re-reading a loop from the file, so a regression in raw_read_check (referee.py:631) reddens no test."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/test_referee.py",
+      "line": "360",
+      "text": "non-blocking: a 90-character line; E501 is the only ruff finding in the delivered scripts (line length 88, scripts/ is not excluded)."
+    },
+    {
+      "file": "scripts/flux_loop_sign_referee/test_referee.py",
+      "line": "344",
+      "text": "non-blocking: the docstring cites the reviewer's clip, a review-event reference rather than a mechanism, which nova's naming and comment rules ban in source."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read the eleven commits from base 9aa45ec to head 6ff7e2280; the five added since 0a28c064 fix the legend placement, replace local capability copies with imports of the owners, set figure layering, add the two-number verdict rule and the pinning tests, and none touches a path outside the declared roots.",
+    "done_when": "receipt.json gives every copy's coil and coil+plasma loop flux against the stored loops at one lowest-|Ip| slice, with correlation, best scale, sign-agreement fraction, COCOS and hashes; test_referee.py:67 pins a planted mirrored set at scale -1; the fragment's verdict table and its (a)/(b) paragraphs are present; the gate ran at head as 21 passed with AFTER_EXIT=0 (test-arms-v3.log) against 3 passed with BASE_EXIT=0 at the base (suite-arms-v5.log).",
+    "goal": "the node's goal is an independent one-method flux-loop sign referee across WEST 57410, ITER 130506, AUG 17151 and TCV 77549; referee.py:1018-1066 measures all eight readable copies through one measure() path, and receipt.json carries each copy's dd_version, container COCOS, hashes, slice, through-origin scale, correlation, sign agreement and frame, with the fragment's verdict table stating which account the numbers support.",
+    "manifest": "read; it records status complete, the seven changed paths, the base and after arms with their revisions and exit statuses, and the negative-control pointer, but its tests field is prose while the literal command lives in gate_command.",
+    "write_paths": "the manifest declares five write roots; all seven paths in the delivered diff lie inside them, and no undeclared exclusive path is touched."
+  },
+  "justifications": {
+    "durability": "the added tests now recompute cross_check, resolve_frames and relation_sweep rather than only reading the receipt, and pin the hash-before-read order and a planted mirror; what remains weak is test_referee.py:298, which asserts the receipt's own raw_read fields rather than re-reading a loop.",
+    "evidence": "the gate is recorded at the reviewed head as 21 passed with AFTER_EXIT=0 (test-arms-v3.log) against 3 passed with BASE_EXIT=0 at 9aa45ec (suite-arms-v5.log); the receipt's definition scales, correlations, sign counts, slices, loop counts and raw-read counts were traced to the fragment and agree.",
+    "fit": "the figure takes its furniture from nova.media.ink and the report works through the DD's own definitions; the two residuals are an html reproduce block that runs uv on a compute allocation (html:562) and a docstring that cites a review event rather than a mechanism (test_referee.py:344).",
+    "goal_fidelity": "referee.py:60-163 defines all eight copies and :1018-1066 measures each through one path; the fragment's verdict table, per-DD definition table and per-machine scale table all cite the receipt's numbers, and the conclusion states which account the data support rather than presuming one.",
+    "reuse": "four capabilities are now imported from their owners and asserted by identity (test_referee.py:371-386), but plasma_filaments re-derives flux_loops.plasma_source's j_phi conversion and filaments_at re-derives the element-to-filament assembly inputs.filaments_from owns, needing a generic entry in the owner rather than a parallel one.",
+    "scope_discipline": "git diff {base}..{head} touches only the five declared roots; no peer scope and no production module is modified."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node's goal is an independent one-method flux-loop sign referee across WEST 57410, ITER 130506, AUG 17151 and TCV 77549; referee.py:1018-1066 measures all eight readable copies through one measure() path, and receipt.json carries each copy's dd_version, container COCOS, hashes, slice, through-origin scale, correlation, sign agreement and frame, with the fragment's verdict table stating which account the numbers support.\nVERDICT done_when: receipt.json gives every copy's coil and coil+plasma loop flux against the stored loops at one lowest-|Ip| slice, with correlation, best scale, sign-agreement fraction, COCOS and hashes; test_referee.py:67 pins a planted mirrored set at scale -1; the fragment's verdict table and its (a)/(b) paragraphs are present; the gate ran at head as 21 passed with AFTER_EXIT=0 (test-arms-v3.log) against 3 passed with BASE_EXIT=0 at the base (suite-arms-v5.log).\nVERDICT write_paths: the manifest declares five write roots; all seven paths in the delivered diff lie inside them, and no undeclared exclusive path is touched.\nVERDICT manifest: read; it records status complete, the seven changed paths, the base and after arms with their revisions and exit statuses, and the negative-control pointer, but its tests field is prose while the literal command lives in gate_command.\nVERDICT diff: read the eleven commits from base 9aa45ec to head 6ff7e2280; the five added since 0a28c064 fix the legend placement, replace local capability copies with imports of the owners, set figure layering, add the two-number verdict rule and the pinning tests, and none touches a path outside the declared roots.\nCALL_SITES: scripts/flux_loop_sign_referee/referee.py:1069, scripts/flux_loop_sign_referee/plot_referee.py:150\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: referee.py:60-163 defines all eight copies and :1018-1066 measures each through one path; the fragment's verdict table, per-DD definition table and per-machine scale table all cite the receipt's numbers, and the conclusion states which account the data support rather than presuming one.\nOWNER goal_fidelity: worker\nSCORE evidence: 17\nJUSTIFICATION evidence: the gate is recorded at the reviewed head as 21 passed with AFTER_EXIT=0 (test-arms-v3.log) against 3 passed with BASE_EXIT=0 at 9aa45ec (suite-arms-v5.log); the receipt's definition scales, correlations, sign counts, slices, loop counts and raw-read counts were traced to the fragment and agree.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff {base}..{head} touches only the five declared roots; no peer scope and no production module is modified.\nOWNER scope_discipline: worker\nSCORE durability: 16\nJUSTIFICATION durability: the added tests now recompute cross_check, resolve_frames and relation_sweep rather than only reading the receipt, and pin the hash-before-read order and a planted mirror; what remains weak is test_referee.py:298, which asserts the receipt's own raw_read fields rather than re-reading a loop.\nOWNER durability: worker\nSCORE fit: 16\nJUSTIFICATION fit: the figure takes its furniture from nova.media.ink and the report works through the DD's own definitions; the two residuals are an html reproduce block that runs uv on a compute allocation (html:562) and a docstring that cites a review event rather than a mechanism (test_referee.py:344).\nOWNER fit: worker\nSCORE reuse: 10\nJUSTIFICATION reuse: four capabilities are now imported from their owners and asserted by identity (test_referee.py:371-386), but plasma_filaments re-derives flux_loops.plasma_source's j_phi conversion and filaments_at re-derives the element-to-filament assembly inputs.filaments_from owns, needing a generic entry in the owner rather than a parallel one.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-flux-loop-sign-referee.html:562 non-blocking: the reproduce block runs `uv run --no-sync pytest` on an all_debug allocation, which nova's rules forbid (uv is never invoked on a compute node) and which is not the gate that ran (the shared interpreter with JAX_PLATFORMS=cpu).\nFINDING scripts/flux_loop_sign_referee/referee.py:952 non-blocking: resolve_frames calls a scale of +3.082 an agreement with the closed-form expectation and sets values_match_container true from sign alone, while the fragment's own verdict rule (html:222-229) requires alpha and r to agree; WEST:dd3 (alpha +3.08, r -0.53) is reported undecided in the table yet basis-consistent here.\nFINDING scripts/flux_loop_sign_referee/referee.py:335 non-blocking: filaments_at re-derives the element-to-filament assembly owned by scripts/west_measurement_validation/inputs.py:177 filaments_from; the owner is census-shaped, so the referee wrote a parallel assembly instead of adding a generic entry point to the owner.\nFINDING scripts/flux_loop_sign_referee/referee.py:440 non-blocking: plasma_filaments re-derives the j_phi to area-weighted filament conversion that flux_loops.py:229 plasma_source already performs in the module the referee imports four other capabilities from.\nFINDING scripts/flux_loop_sign_referee/referee.py:65 non-blocking: each copy's dd_version is hardcoded in COPIES and nothing reads ids_properties.version_put.data_dictionary, so a relabelled upstream copy would be scored against a stale definition with no test failing.\nFINDING scripts/flux_loop_sign_referee/test_referee.py:298 non-blocking: the raw-backend test asserts the receipt's own raw_read fields rather than re-reading a loop from the file, so a regression in raw_read_check (referee.py:631) reddens no test.\nFINDING scripts/flux_loop_sign_referee/test_referee.py:360 non-blocking: a 90-character line; E501 is the only ruff finding in the delivered scripts (line length 88, scripts/ is not excluded).\nFINDING scripts/flux_loop_sign_referee/test_referee.py:344 non-blocking: the docstring cites the reviewer's clip, a review-event reference rather than a mechanism, which nova's naming and comment rules ban in source.",
+  "review_run_id": "r-20261207T110921301956-review-of-icm-flux-loop-sign-referee-6ff7e2280012",
+  "reviewed_base_sha": "9aa45ec0527703a25cd1177db089e0b1186dd32f",
+  "reviewed_head_sha": "6ff7e2280012775a8c41c53278a8a77ee222611f",
+  "reviewed_run_id": "r-20261207T044948301142-icm-flux-loop-sign-referee",
+  "rubric": "landed",
+  "scores": {
+    "durability": 16,
+    "evidence": 17,
+    "fit": 16,
+    "goal_fidelity": 19,
+    "reuse": 10,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T11:43:05.085428+00:00",
+  "total": 98
+}

@@ -31,7 +31,6 @@ so a resumed job measures only what an expiry left unrun.
 from __future__ import annotations
 
 import json
-import math
 import os
 import sys
 import traceback
@@ -63,7 +62,6 @@ import jax  # noqa: E402
 import numpy as np  # noqa: E402
 import pytest  # noqa: E402
 
-from nova.equilibrium.source import DomainProfile, PolynomialFluxFunction  # noqa: E402
 from nova.equilibrium.solve_request import ExplicitSolveSeed  # noqa: E402
 from nova.jax.config import configure_dtypes  # noqa: E402
 from tests.test_magnetics_fit_efit_comparison import (  # noqa: E402
@@ -75,7 +73,11 @@ from tests.test_magnetics_fit_efit_comparison import (  # noqa: E402
     _write,
 )
 
-from records import mesh_record, profile_coefficients  # noqa: E402
+from records import (  # noqa: E402
+    mesh_record,
+    profile_coefficients,
+    tightened_policy,
+)
 
 QUALIFICATION = 1.0e-10
 # The recorded displacement: ``ff_prime_0`` at index 2 of the pressure-then-
@@ -88,13 +90,6 @@ DISPLACEMENT_SIGN = -1.0
 FRACTIONS = (1 / 64, 1 / 32, 1 / 16, 1 / 8, 1 / 4, 1 / 2, 1.0)
 FRACTION_LABELS = ("1-64", "1-32", "1-16", "1-8", "1-4", "1-2", "1")
 CASES = ("mastu", "tcv", "iter")
-
-
-def _finite(value):
-    if value is None:
-        return None
-    value = float(value)
-    return value if math.isfinite(value) else None
 
 
 def _device_memory(device):
@@ -119,19 +114,14 @@ def _axis_admission(data, flux):
 
 
 def _displaced_source(source, step):
-    core = source.core
-    pressure = np.asarray(core.p_prime.coefficients, dtype=float).copy()
-    field = np.asarray(core.ff_prime.coefficients, dtype=float).copy()
-    raw = np.r_[pressure, field]
-    raw[DISPLACEMENT_INDEX] += DISPLACEMENT_SIGN * step
-    split = pressure.size
-    return replace(
-        source,
-        core=DomainProfile(
-            p_prime=PolynomialFluxFunction(jax.numpy.asarray(raw[:split])),
-            ff_prime=PolynomialFluxFunction(jax.numpy.asarray(raw[split:])),
-        ),
-    )
+    """Move the recorded coefficient by one step of the recorded displacement.
+
+    The profile surgery belongs to ``run_cases``; this runner only states which
+    index and which sign the section recorded, so the two cannot drift.
+    """
+    from run_cases import _displaced_source
+
+    return _displaced_source(source, DISPLACEMENT_INDEX, -DISPLACEMENT_SIGN * step)
 
 
 def _summary():
@@ -259,12 +249,8 @@ def _prepare_safe(name, monkeypatch, summary, *, fitted):
 
 
 def _tightened(policy):
-    return replace(
-        policy,
-        newton_steps=40,
-        active_set_steps=64,
-        kernel_tolerance=min(policy.kernel_tolerance, 1.0e-12),
-    )
+    """The positive control's budget, owned once in ``records``."""
+    return tightened_policy(policy)
 
 
 def _selected(argv):

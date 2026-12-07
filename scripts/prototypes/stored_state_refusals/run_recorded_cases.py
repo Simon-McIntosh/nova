@@ -73,7 +73,11 @@ from tests.test_magnetics_fit_efit_comparison import (  # noqa: E402
 )
 
 import panels  # noqa: E402
-from records import mesh_record, profile_coefficients  # noqa: E402
+from records import (  # noqa: E402
+    mesh_record,
+    profile_coefficients,
+    tightened_policy,
+)
 
 CASES = ("tcv", "iter")
 RECORDED = {
@@ -327,12 +331,7 @@ def main(argv=None):
             )
             _write(OUTPUT / "measurement.json", summary)
             continue
-        policy = replace(
-            data["request"].policy,
-            newton_steps=40,
-            active_set_steps=64,
-            kernel_tolerance=min(data["request"].policy.kernel_tolerance, 1.0e-12),
-        )
+        policy = tightened_policy(data["request"].policy)
         summary["arms"][case]["tightened"] = _arm(
             data,
             replace(

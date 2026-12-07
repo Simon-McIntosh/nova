@@ -32,6 +32,24 @@ def profile_coefficients(source) -> np.ndarray:
     return np.r_[pressure, field]
 
 
+def tightened_policy(policy):
+    """Return the positive control's policy: §1's tighter solve budget.
+
+    The stored-state records, the reach sequence and the negative controls all
+    continue a stored solve under this one budget, so it is written here once.
+    ``min`` keeps a policy that is already tighter than 1e-12 rather than
+    loosening it back to 1e-12.
+    """
+    from dataclasses import replace
+
+    return replace(
+        policy,
+        newton_steps=40,
+        active_set_steps=64,
+        kernel_tolerance=min(policy.kernel_tolerance, 1e-12),
+    )
+
+
 def mesh_record(data) -> dict:
     """Return what a receipt records about the mesh a solve was differentiated on."""
     lattice = data["profile"].lattice

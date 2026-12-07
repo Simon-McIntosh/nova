@@ -358,3 +358,21 @@ def test_figure_legend_sits_inside_the_canvas_and_above_the_panels():
             assert axes.get_position().y1 <= box.y0
     finally:
         plt.close(figure)
+
+
+def test_prediction_and_hash_capabilities_are_the_owners():
+    """The referee extends the WEST measurement modules rather than copying them.
+
+    ``flux_chunked`` is the owned chunked Green's-function evaluation,
+    ``filament_offsets`` the owned 5/6 filament quadrature, ``digest`` the
+    owned file hash and ``iron_flux_from_solution`` the owned iron read.  The
+    referee calls all four and keeps no local re-derivation of any of them.
+    """
+    from scripts.west_measurement_validation import flux_loops, inputs
+
+    assert referee.flux_chunked is flux_loops.flux_chunked
+    assert referee.iron_flux_from_solution is flux_loops.iron_flux_from_solution
+    assert referee.digest is flux_loops.digest
+    assert referee.filament_offsets is inputs.filament_offsets
+    assert not hasattr(referee, "psi_at")
+    assert not hasattr(referee, "iron_flux")

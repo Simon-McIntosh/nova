@@ -21,9 +21,7 @@ places its values in a COCOS frame.
 
 from __future__ import annotations
 
-import hashlib
 import json
-import pickle
 from functools import lru_cache
 from pathlib import Path
 
@@ -33,16 +31,16 @@ import numpy as np
 from imas import dd_zip
 from scipy.interpolate import RegularGridInterpolator
 
-from nova.biot.greens import greens_psi
 from nova.io.sourcemap import dd_equilibrium_convention
 from nova.jax.config import configure_dtypes
+from scripts.west_measurement_validation.flux_loops import (
+    digest,
+    flux_chunked,
+    iron_flux_from_solution,
+)
+from scripts.west_measurement_validation.inputs import filament_offsets
 
 configure_dtypes()
-
-# Each coil section is resolved by this many filaments per axis, the same
-# quadrature the production WEST external field uses.
-SUBDIVISION = 6
-CHUNK = 512
 
 IMAS_EFIT = Path("/home/ITER/mcintos/Code/imas-efit")
 
@@ -239,10 +237,6 @@ PROVENANCE = {
 }
 
 
-def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
 def directory_hashes(directory):
     return {item.name: digest(item) for item in sorted(Path(directory).glob("*.h5"))}
 
@@ -340,7 +334,7 @@ def read_pf(entry):
 
 def filaments_at(pf, time):
     """Return the filament set carrying the coils' currents at ``time``."""
-    offsets = (np.arange(SUBDIVISION) + 0.5) / SUBDIVISION - 0.5
+    offsets = filament_offsets()
     radius, height, amps, per_coil = [], [], [], {}
     for element in pf["elements"]:
         current = float(np.interp(time, element["time"], element["current"]))
@@ -362,24 +356,6 @@ def filaments_at(pf, time):
         total_absolute_mmf_A=float(np.abs(np.array(list(per_coil.values()))).sum()),
         per_coil_A=per_coil,
     )
-
-
-def psi_at(filaments, points):
-    """Return ``psi = 2 pi R A_phi`` [Wb] at ``(R, Z)`` points."""
-    points = np.asarray(points, dtype=np.float64)
-    total = np.empty(len(points))
-    for start in range(0, len(points), CHUNK):
-        stop = min(start + CHUNK, len(points))
-        total[start:stop] = np.asarray(
-            greens_psi(
-                points[start:stop, 0, None],
-                points[start:stop, 1, None],
-                filaments["radius"][None],
-                filaments["height"][None],
-            )
-            @ filaments["amps"]
-        ).ravel()
-    return total
 
 
 def vertex_points(loops):
@@ -481,12 +457,6 @@ def plasma_filaments(equilibrium):
         nodes=int(density.size),
         nonzero=int(mask.sum()),
     )
-
-
-def iron_flux(points):
-    with WEST_IRON_SOLUTION.open("rb") as stream:
-        solution = pickle.load(stream)
-    return np.asarray(solution.bound_currents().psi(np.asarray(points), order=24))
 
 
 def select_slice(loops, pf, fallback_time):
@@ -713,7 +683,13 @@ def measure(copy, fallback_time=None):
                 item["current_A"] = float(np.interp(time, source[0], source[1]))
         filament_set = filaments_at(pf, time)
         coil = assemble(
-            loops["loops"], psi_at(filament_set, vertex_points(loops["loops"]))
+            loops["loops"],
+            flux_chunked(
+                vertex_points(loops["loops"]),
+                filament_set["radius"],
+                filament_set["height"],
+                filament_set["amps"],
+            ),
         )
         equilibrium = read_equilibrium(entry, time)
     finally:
@@ -723,12 +699,23 @@ def measure(copy, fallback_time=None):
     plasma_flux = None
     if plasma is not None:
         plasma_flux = assemble(
-            loops["loops"], psi_at(plasma, vertex_points(loops["loops"]))
+            loops["loops"],
+            flux_chunked(
+                vertex_points(loops["loops"]),
+                plasma["radius"],
+                plasma["height"],
+                plasma["amps"],
+            ),
         )
 
     iron = None
     if copy["iron"]:
-        iron = assemble(loops["loops"], iron_flux(vertex_points(loops["loops"])))
+        iron = assemble(
+            loops["loops"],
+            iron_flux_from_solution(vertex_points(loops["loops"]), WEST_IRON_SOLUTION)[
+                0
+            ],
+        )
 
     total = coil.copy()
     if plasma_flux is not None:

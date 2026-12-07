@@ -13,6 +13,15 @@
   ],
   "completed_at": "2026-12-07T17:01:21.530Z",
   "dispatched_at": "2026-12-07T16:52:18Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-07T19:59:53.621685+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261130T035459118143-one-ids-seam-s3",
+      "section": "\u00a73"
+    }
+  },
   "findings": [
     {
       "file": "packages/nova-ingest/pyproject.toml",

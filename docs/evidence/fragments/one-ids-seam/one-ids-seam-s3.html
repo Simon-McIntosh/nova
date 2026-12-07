@@ -233,7 +233,45 @@
       target file, so each process compiles only its own file's programs.
       Grouping changes no test, drops none, reorders none and widens no
       timeout; it is identical in the two arms, so the failure sets remain
-      comparable by name.</p></dd>
+      comparable by name.</p>
+
+      <p>Both arms then ran all 136 files to their last one, and
+      <b>the head arm adds two failures and clears none</b>:</p>
+
+      <table>
+        <thead><tr><th>arm</th><th>revision</th><th>exit</th><th>passed</th><th>failed</th><th>errors</th><th>skipped</th><th>failure ids</th></tr></thead>
+        <tbody>
+          <tr><td>base</td><td><code>d93c84795</code></td><td>1</td><td>1684</td><td>46</td><td>32</td><td>19</td><td>78</td></tr>
+          <tr><td>head</td><td><code>91c878750</code></td><td>1</td><td>1682</td><td>48</td><td>32</td><td>19</td><td>80</td></tr>
+        </tbody>
+      </table>
+
+      <p>Every one of the 78 base failure ids is present in the head set. The
+      two that head adds are the negative controls in
+      <code>tests/test_machine_quantities.py</code>:
+      <code>test_an_entry_missing_a_reconstruction_loop_fails_the_table_test</code>
+      and
+      <code>test_an_entry_that_fabricates_a_p6_column_fails_the_absence_test</code>.
+      Each runs a control in a subprocess whose plugin is imported by pytest
+      before any conftest runs; the plugin imports the authoring module from
+      the member by name, and the subprocess environment named only the
+      subprocess's root and temporary directory. The import therefore resolved
+      through the shared environment's editable <code>nova_ingest</code>, which
+      points at a checkout that does not carry the module, and failed with
+      <code>No module named</code> — so the control's expected red arrived for
+      the wrong reason and its assertion on the control's own identity did not
+      hold. This is a real defect of the move, not a flake: before the move the
+      same plugin imported a module that the repository root already supplied.</p>
+
+      <p>The repair puts the member root on the control subprocess's path
+      beside the root and the temporary directory, so the plugin resolves the
+      authoring module from the tree under measurement. Re-run alone at each
+      revision through the same runner and the same interpreter, the file
+      passes in both: 13 passed at <code>d93c84795</code> and 13 passed at
+      <code>49bc206a1</code> (the head carrying the repair), <code>EXIT=0</code>
+      each. No other subprocess or plugin launch in <code>tests/</code> imports
+      the member: <code>tests/test_entry_quantities.py</code> launches one, and
+      its plugin imports only the root package.</p></dd>
     </dl>
 
     <h3 id="one-ids-seam-s3-remaining">What this change does not reach</h3>

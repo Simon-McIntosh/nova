@@ -13,6 +13,7 @@
   "findings": [
     {
       "file": "scripts/west_iron_linear/route_figure.py",
+      "id": "f8ac0857786",
       "line": "66",
       "severity": "non-blocking",
       "text": "require_marks_inside compares each mark against get_ylim only, so a mark outside the panel's x-limits (route_figure.py:147, route_figure.py:196) is clipped just as invisibly, and tests/test_magnetisation.py:2659 repeats the same y-only check despite claiming every mark lies inside the limits."
@@ -60,6 +61,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-07T03:06:00.224559+00:00",
+  "timestamp": "2026-12-07T03:05:19.240022+00:00",
   "total": 112
 }

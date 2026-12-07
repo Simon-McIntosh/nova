@@ -19,12 +19,14 @@
   "findings": [
     {
       "file": "scripts/west_iron_linear/route_figure.py",
+      "id": "f97a7cbbeb6",
       "line": "199",
       "severity": "non-blocking",
       "text": "Nothing automated guards the regression this commit fixes. The limits are now derived from the data and the card (lowest/1.25 to highest*1.25 at :195-199), which is what puts the Cholesky measured 20.03 GB mark back inside the axes; the shared save_figure only inspects text artists (scripts/edge_sheet/figure.py:83-98), and a plot marker clipped outside the axes is not a text artist. Reverting :199 to the former pinned 24-240 GB range would rebuild the SVG with the Cholesky mark outside the axes and pass save_figure's check, the negative control and every test, so the repair has no failing assertion behind it."
     },
     {
       "file": "scripts/west_iron_linear/route_figure.py",
+      "id": "fcfb3aa5c84",
       "line": "157",
       "severity": "non-blocking",
       "text": "The commit removed the right panel's direct labels because they duplicated its legend, but the left agreement panel still draws direct labels 'coefficient' and 'probe field' at :125-145 and a legend naming the same two categories at :157, spending ink twice on the same information and risking a label/legend collision if a third route is added. The commit's stated remedy ('the direct labels that duplicated it are removed') was applied to one panel only."
@@ -75,6 +77,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-07T03:05:39.371158+00:00",
+  "timestamp": "2026-12-07T03:05:12.609137+00:00",
   "total": 100
 }

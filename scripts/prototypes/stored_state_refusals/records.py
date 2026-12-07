@@ -33,7 +33,7 @@ def profile_coefficients(source) -> np.ndarray:
 
 
 def tightened_policy(policy):
-    """Return the positive control's policy: §1's tighter solve budget.
+    """Return the positive control's policy: the tighter solve budget.
 
     The stored-state records, the reach sequence and the negative controls all
     continue a stored solve under this one budget, so it is written here once.

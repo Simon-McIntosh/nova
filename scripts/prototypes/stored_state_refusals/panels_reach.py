@@ -3,8 +3,8 @@
 Each arm of ``run_reach_sequence.py`` stores its terminal flux and the axis its
 own record kept. This walks one output directory, hands every arm to
 ``redraw_panels.draw_arms``, and writes one SVG per arm, so all fifteen share
-one drawing path, one level-array rule and one caption vocabulary with §1's
-ppanels.
+one drawing path, one level-array rule and one caption vocabulary with the
+stored-state panels that precede it.
 
     panels_reach.py <output directory> <figures directory>
 """

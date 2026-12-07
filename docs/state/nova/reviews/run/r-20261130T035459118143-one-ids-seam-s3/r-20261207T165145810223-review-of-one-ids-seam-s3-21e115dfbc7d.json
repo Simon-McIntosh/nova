@@ -1,0 +1,66 @@
+{
+  "added_failure_count": 2,
+  "added_failure_ids": [
+    "tests/test_machine_quantities.py::test_an_entry_missing_a_reconstruction_loop_fails_the_table_test",
+    "tests/test_machine_quantities.py::test_an_entry_that_fabricates_a_p6_column_fails_the_absence_test"
+  ],
+  "added_failures_note": "Derived from the manifest baseline_suite (78 ids, d93c847958a5, logs/suite-base.log) and after_suite (80 ids, 91c878750290, logs/suite-head.log): exactly the two tests/test_machine_quantities.py negative controls are added and none is cleared. Both are the node's own control tests, repaired at 49bc206a1; the increment since the prior review (cb6afb635, abfbcbfc9, 21e115dfb) re-ran the focused gate at abfbcbfc9 with 43 passed and EXIT=0 and did not re-arm the suite pair because none of the repaired files is a suite target.",
+  "assertion_note": "The increment adds no assertion. The two repairs carry no test: packages/nova-ingest/tests/test_mast_seam.py:31 scans Python imports only, so the shell-gate import and the member console-script entry are unguarded.",
+  "call_sites": [
+    "benchmarks/fixed_point_gpu_throughput.py:771",
+    "packages/nova-ingest/pyproject.toml:21",
+    "scripts/prototypes/drifting_sensor_sequences/spectrum_sweep/gate.sh:30"
+  ],
+  "completed_at": "2026-12-07T17:01:21.530Z",
+  "dispatched_at": "2026-12-07T16:52:18Z",
+  "findings": [
+    {
+      "file": "packages/nova-ingest/pyproject.toml",
+      "line": "21",
+      "severity": "non-blocking",
+      "text": "The relocated mast-machine-artifact console script and the gate.sh module import at scripts/prototypes/drifting_sensor_sequences/spectrum_sweep/gate.sh:30 are guarded by no test: packages/nova-ingest/tests/test_mast_seam.py:31 MOVED_MODULES is matched against Python imports only, so reverting either repair leaves the suite green."
+    }
+  ],
+  "negative_control_log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T035459118143-one-ids-seam-s3/logs/gates.log",
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: The goal is that MAST authoring moves to the ingest member; at reviewed head 21e115dfb nova/imas/efit_referee.py exists while nova/imas/mast_efit_referee.py is absent, packages/nova-ingest/nova_ingest/mast_machine_artifact.py:99 and mast_catalog_geometry.py:1505 hold the console-script targets, and no non-doc consumer names a retired module.\nVERDICT done_when: The done_when's no-consumer-imports-a-moved-name clause now also holds for non-Python references: the root pyproject.toml console script is removed, packages/nova-ingest/pyproject.toml:21 names nova_ingest.mast_machine_artifact:main, gate.sh:30 imports nova.imas.efit_referee, and benchmarks/fixed_point_gpu_throughput.py:614 cites the member path; logs/focused-references.log records 43 passed EXIT=0 at abfbcbfc9.\nVERDICT write_paths: Both pyproject.toml files, docs/evidence/fragments/one-ids-seam/one-ids-seam-s3.html, the docs/figures/one-ids-seam/one-ids-seam-s3 receipts directory, benchmarks/fixed_point_gpu_throughput.py and scripts/prototypes/drifting_sensor_sequences/spectrum_sweep/gate.sh are declared; all six changed paths lie inside them.\nVERDICT manifest: Read the reviewed run's manifest.md: baseline_suite is 78 ids at d93c8479 and after_suite 80 ids at 91c878750, both completed; the two added ids are the machine_quantities controls; logs/gates.log and logs/focused-references.log exist and reconcile with the cited results.\nVERDICT diff: Read d93c8479..21e115dfb with attention to the three commits gained since the prior review (cb6afb635, abfbcbfc9, 21e115dfb): six paths changed, each repair names a path or module verified to exist at head, and no source module was added.\nCALL_SITES: benchmarks/fixed_point_gpu_throughput.py:771, packages/nova-ingest/pyproject.toml:21, scripts/prototypes/drifting_sensor_sequences/spectrum_sweep/gate.sh:30\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: At the reviewed head nova/imas/efit_referee.py exists and nova/imas/mast_efit_referee.py is absent, packages/nova-ingest/nova_ingest/mast_machine_artifact.py:99 and mast_catalog_geometry.py:1505 provide the console-script targets the repairs name, so the increment completes the seam rather than renaming a dangling name.\nOWNER goal_fidelity: worker\nSCORE evidence: 16\nJUSTIFICATION evidence: logs/focused-references.log records 43 passed, EXIT=0 at abfbcbfc9, but no gate exercises the relocated console script at packages/nova-ingest/pyproject.toml:21 or the benchmark path at benchmarks/fixed_point_gpu_throughput.py:614, so those two repairs rest on the recorded grep and an independent re-run of it rather than on a test.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: The three commits gained since the prior review (cb6afb635, abfbcbfc9, 21e115dfb) change exactly the six declared paths: the two pyproject.toml files, benchmarks/fixed_point_gpu_throughput.py, scripts/prototypes/drifting_sensor_sequences/spectrum_sweep/gate.sh, the receipts .gitignore and the evidence fragment.\nOWNER scope_discipline: worker\nSCORE durability: 13\nJUSTIFICATION durability: guard_packages/nova-ingest/tests/test_mast_seam.py:31 MOVED_MODULES is matched against Python imports only, so reverting the shell-gate import at scripts/prototypes/drifting_sensor_sequences/spectrum_sweep/gate.sh:30 or the console-script entry at packages/nova-ingest/pyproject.toml:21 leaves the seam gate green.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: The member declares its own console script in packages/nova-ingest/pyproject.toml:20-21 and the template's [tool.uv.sources] workspace entry is preserved, matching the sibling nova-cocos member idiom.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: The increment adds no definition or capability; it edits existing configuration and documentation, so there is nothing for an existing owner to absorb.\nOWNER reuse: worker\nFINDING packages/nova-ingest/pyproject.toml:21 non-blocking: The relocated mast-machine-artifact console script and the gate.sh module import at scripts/prototypes/drifting_sensor_sequences/spectrum_sweep/gate.sh:30 are guarded by no test: packages/nova-ingest/tests/test_mast_seam.py:31 MOVED_MODULES is matched against Python imports only, so reverting either repair leaves the suite green.",
+  "review_run_id": "r-20261207T165145810223-review-of-one-ids-seam-s3-21e115dfbc7d",
+  "reviewed_base_sha": "d93c847958a54832b45bb8b16a380662b6d660ff",
+  "reviewed_commits": [
+    "cb6afb635",
+    "abfbcbfc9",
+    "21e115dfb"
+  ],
+  "reviewed_diff_paths": 282,
+  "reviewed_head_sha": "21e115dfbc7d4ae571a5c326643caac554b90317",
+  "reviewed_run_id": "r-20261130T035459118143-one-ids-seam-s3",
+  "rubric": "landed",
+  "scores": {
+    "durability": 13,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "scores_justifications": {
+    "durability": "guard_packages/nova-ingest/tests/test_mast_seam.py:31 MOVED_MODULES is matched against Python imports only, so reverting the shell-gate import at scripts/prototypes/drifting_sensor_sequences/spectrum_sweep/gate.sh:30 or the console-script entry at packages/nova-ingest/pyproject.toml:21 leaves the seam gate green.",
+    "evidence": "logs/focused-references.log records 43 passed, EXIT=0 at abfbcbfc9, but no gate exercises the relocated console script at packages/nova-ingest/pyproject.toml:21 or the benchmark path at benchmarks/fixed_point_gpu_throughput.py:614, so those two repairs rest on the recorded grep and an independent re-run of it rather than on a test.",
+    "fit": "The member declares its own console script in packages/nova-ingest/pyproject.toml:20-21 and the template's [tool.uv.sources] workspace entry is preserved, matching the sibling nova-cocos member idiom.",
+    "goal_fidelity": "At the reviewed head nova/imas/efit_referee.py exists and nova/imas/mast_efit_referee.py is absent, packages/nova-ingest/nova_ingest/mast_machine_artifact.py:99 and mast_catalog_geometry.py:1505 provide the console-script targets the repairs name, so the increment completes the seam rather than renaming a dangling name.",
+    "reuse": "The increment adds no definition or capability; it edits existing configuration and documentation, so there is nothing for an existing owner to absorb.",
+    "scope_discipline": "The three commits gained since the prior review (cb6afb635, abfbcbfc9, 21e115dfb) change exactly the six declared paths: the two pyproject.toml files, benchmarks/fixed_point_gpu_throughput.py, scripts/prototypes/drifting_sensor_sequences/spectrum_sweep/gate.sh, the receipts .gitignore and the evidence fragment."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T16:58:16.999436+00:00",
+  "total": 106
+}

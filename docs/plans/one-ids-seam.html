@@ -24,7 +24,7 @@
 <meta name="plan-sprint" content="S30">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s12&quot;:&quot;deferred&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s3&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s4&quot;,&quot;one-ids-seam#s8&quot;],&quot;s4&quot;:[&quot;one-ids-seam#s1&quot;],&quot;s5&quot;:[&quot;one-ids-seam#s3&quot;,&quot;one-ids-seam#s4&quot;],&quot;s6&quot;:[&quot;one-ids-seam#s5&quot;,&quot;one-ids-seam#s7&quot;],&quot;s7&quot;:[&quot;one-ids-seam#s5&quot;],&quot;s8&quot;:[&quot;one-ids-seam#s1&quot;,&quot;one-ids-seam#s9&quot;,&quot;one-ids-seam#s11&quot;],&quot;s9&quot;:[&quot;one-ids-seam#s4&quot;],&quot;s10&quot;:[&quot;one-ids-seam#s2&quot;,&quot;one-ids-seam#s4&quot;],&quot;s11&quot;:[&quot;one-ids-seam#s9&quot;],&quot;s12&quot;:[&quot;one-ids-seam#s8&quot;]}">
-<meta name="plan-version" content="81">
+<meta name="plan-version" content="82">
 <meta name="plan-modified" content="2026-12-07">
 </head>
 <body>
@@ -270,6 +270,9 @@
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261207T145429766614-review-of-one-ids-seam-s3-06256c1e1e1c" data-who="reckon-build" data-when="2026-12-07T15:15:09.670Z">
     <div class="r-comment-body"><p>Reviewed run r-20261130T035459118143-one-ids-seam-s3 at base d93c847958 and head 06256c1e1e1c: scores goal_fidelity 19, evidence 18, scope_discipline 19, durability 18, fit 17, reuse 5 (total 96); added_failure_count 2 both repaired at 49bc206a1 so the reviewed head adds none; two non-blocking findings (duplicated seam-test helpers, an overstated module docstring).</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-run-r-20261207T165145810223-review-of-one-ids-seam-s3-21e115dfbc7d" data-who="reckon-build" data-when="2026-12-07T17:01:21.530Z">
+    <div class="r-comment-body"><p>attach an independent review to run r-20261130T035459118143-one-ids-seam-s3 over the three commits gained since its prior review at 06256c1e1, scoring all six dimensions and storing the record beside it.</p></div>
 </div>
 <div class="r-comment" data-section="s4" data-id="c-run-r-20261124T070427454789-review-of-one-ids-seam-s4-1e18d9ce9df0" data-who="reckon-build" data-when="2026-11-24T07:13:22.439Z">
     <div class="r-comment-body"><p>Independent review of r-20261122T143935246475-one-ids-seam-s4 at head 1e18d9ce9 scores goal_fidelity 15, evidence 14, scope_discipline 16, durability 15, fit 18, reuse 17 (total 95); the DIII-D authoring move is sound and the seam invariants are genuinely guarded, with five non-blocking findings on the deferred machine_artifact row, the un-granted docs/figures edit, the base-identity having no durable test, a leaf-comparison reuse gap, and the stale census record.</p></div>

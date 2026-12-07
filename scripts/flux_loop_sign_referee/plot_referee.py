@@ -73,7 +73,7 @@ def draw(record, axes):
     stored = np.array(record["vectors"]["stored"])
     scale = record["metrics"]["total"]["scale_through_origin"]
 
-    axes.scatter(predicted, stored, s=14, color=POINT, alpha=0.85, zorder=1)
+    axes.scatter(predicted, stored, s=14, color=POINT, alpha=0.85, zorder=4)
     low = float(min(predicted.min(), stored.min()))
     high = float(max(predicted.max(), stored.max()))
     pad = 0.08 * (high - low if high > low else 1.0)
@@ -103,7 +103,11 @@ def place_legend(figure, handles):
     so the panels stop where the legend starts instead of overlapping it.
     """
     legend = figure.legend(
-        handles=handles, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 0.99)
+        handles=handles,
+        loc="upper center",
+        ncol=3,
+        bbox_to_anchor=(0.5, 0.99),
+        frameon=False,
     )
     figure.canvas.draw()
     box = legend.get_window_extent().transformed(figure.transFigure.inverted())

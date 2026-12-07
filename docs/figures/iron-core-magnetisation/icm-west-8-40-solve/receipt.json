@@ -1,0 +1,61 @@
+{
+ "reference_mesh": "graded-16-80",
+ "candidate_mesh": "graded-8-40",
+ "reference_receipt": "/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/linear-magnetisation/west-h200/refinement/graded-16-80-cholesky.json",
+ "candidate_receipt": ".reassembly/operator/graded-8-40-cholesky.json",
+ "reference_revision": "fb94984c1d34eb40cb32df2be2b7d59282fdda05",
+ "candidate_revision": "7c38d72bff4ab10f1b67e90618c760c8bb19f478",
+ "reference_unknowns": 35184,
+ "candidate_unknowns": 70248,
+ "reference_magnitude_T": [
+  0.0002437912984656223,
+  0.00016335746324176774,
+  7.274110319141567e-05
+ ],
+ "candidate_magnitude_T": [
+  0.00024356907107827156,
+  0.00016257461437913716,
+  7.21336720509486e-05
+ ],
+ "probes_m": [
+  [
+   5.52,
+   0.0
+  ],
+  [
+   6.52,
+   0.0
+  ],
+  [
+   8.52,
+   0.0
+  ]
+ ],
+ "probe_radius_m": [
+  5.52,
+  6.52,
+  8.52
+ ],
+ "relative_change": [
+  -0.0009115476587941673,
+  -0.004792244242137714,
+  -0.008350590159027876
+ ],
+ "maximum_change": 0.008350590159027876,
+ "limit": 0.01,
+ "status": "complete",
+ "candidate_converged": true,
+ "candidate_iterations": 8,
+ "candidate_device": "NVIDIA H200 NVL",
+ "candidate_geometry_digest": "0d51ea9c2ee5677db8aee521fa73070927595831300f91e17c53bc617f32435e",
+ "reference_geometry_digest": "13fcda09e91b7a1e07ed334b2bdb3bc0443ad2b0ca522e9ccb6bf4a4bb124910",
+ "figure": "figures/iron-core-magnetisation/icm-west-8-40-solve/graded-refinement-change.svg",
+ "alternate_reference_receipt": "docs/figures/iron-core-magnetisation/icm-graded-route-fit/receipt.json",
+ "alternate_reference_route": "cholesky",
+ "alternate_reference_maximum_change": 0.00828597306529806,
+ "alternate_reference_relative_change": [
+  -0.0008906224219078147,
+  -0.0047494264461972295,
+  -0.00828597306529806
+ ]
+}

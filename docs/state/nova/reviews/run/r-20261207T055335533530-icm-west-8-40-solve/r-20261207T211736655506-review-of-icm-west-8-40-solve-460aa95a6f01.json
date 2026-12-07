@@ -1,0 +1,64 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T21:33:50.770Z",
+  "control_check": "declared mutation: feed refinement_change_control.py a failing candidate with probe 2 at -2% (outside the 1% limit) beside a passing candidate; it reddened the owner correctly (failing candidate status 'blocked', passing 'complete', EXIT=0), but it does NOT reach refinement_change.py, so the producer's own verdict remains unguarded",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "coordinator",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-07T21:21:04Z",
+  "findings": [
+    {
+      "file": "scripts/west_iron_linear/refinement_change.py",
+      "line": 54,
+      "severity": "blocking",
+      "summary": "the one-percent refinement verdict is re-implemented inline (status = \"complete\" if np.all(magnitude < LIMIT_FRACTION) else \"blocked\") rather than calling the owner measure.refinement_verdict at scripts/west_iron_linear/measure.py:455, and the declared negative control at scripts/west_iron_linear/refinement_change_control.py:22 imports and exercises only that owner, not this producer \u2014 so no test or control fails if this acting verdict regresses, and the manifest's claim that its verdict 'is proven by the negative control instead' does not hold."
+    },
+    {
+      "file": "scripts/west_iron_linear/refinement_change.py",
+      "line": 49,
+      "severity": "non-blocking",
+      "summary": "the relative-change computation change = (candidate - reference) / reference duplicates the same arithmetic refinement_verdict already performs at measure.py:460; importing the owner would remove the fork and the divergence risk the blocking finding describes."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T055335533530-icm-west-8-40-solve/manifest.md",
+      "line": 45,
+      "severity": "non-blocking",
+      "summary": "the manifest's tests field is a description ('...test_persisted.py, 16 tests, run at both fence revisions...') rather than the literal command a shell was handed; the literal command survives only in baseline_suite/after_suite and the log header, so promotion's gate receipt must fall back to those."
+    }
+  ],
+  "gate_rerun": "PYTHONPATH=. /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q scripts/iron_operator_bound/test_persisted.py at 460aa95a6f01f191b7c4a37f0772cc7df999b1ee (git archive into $TMPDIR): passed \u2014 16 passed, 7 warnings in 83.09s",
+  "justifications": {
+    "durability": "scripts/west_iron_linear/refinement_change.py:54 computes the one-percent verdict inline and no test imports it; the declared control refinement_change_control.py:22 exercises measure.refinement_verdict instead, so a regression in the producer's verdict reddens nothing.",
+    "evidence": "the manifest's suite gate scripts/iron_operator_bound/test_persisted.py re-passed 16/16 at 460aa95a, but it asserts the loader rather than the probe-change measure; the done-when measure itself rests on the H200 job logs and receipt.json, whose numbers re-derive exactly.",
+    "fit": "refinement_change.py:22 reuses scripts/iron_linear_magnetisation.figure.save_figure and the data-ink style, and both launchers follow the existing reassembly.sh sbatch idiom; no naming rule is violated.",
+    "goal_fidelity": "receipt.json records probe changes -0.0911548/-0.4792244/-0.8350590 % and certificate.json the excess 4.2615548423441396e-8 <= 1e-7, so every clause of the section goal is measured and committed.",
+    "reuse": "refinement_change.py:49-54 re-implements the relative-change and one-percent verdict that scripts/west_iron_linear/measure.py:455 refinement_verdict already owns and that measure.py:927/1122 itself calls, instead of importing it.",
+    "scope_discipline": "all ten paths in the diff 802bf69b..460aa95a lie inside the four declared write paths, and no near-pair rule, law or tolerance was touched."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node's goal is to assemble and certify the graded 8/40 WEST operator and solve it against graded 16/80; certificate.json records excess 4.2615548423441396e-8 <= 1e-7 and receipt.json the three probe changes, so the goal is met.\nVERDICT done_when: the done_when is the one-percent per-probe change; receipt.json records maximum_change 0.008350590159027876 and status complete, and the fragment states the +4 m probe's proximity honestly.\nVERDICT write_paths: read the manifest's declared paths; all ten diff paths lie inside scripts/west_iron_linear, scripts/iron_operator_bound, the fragment, and the figure directory.\nVERDICT manifest: read; it states the 16-test suite passed at both fence revisions and names its logs, but its tests field is a description rather than the literal command.\nVERDICT diff: read commit by commit against 802bf69b; ten files, a label addition, an in-place symmetrisation, two launchers, the figure/control scripts, the fragment and two committed receipts.\nCALL_SITES: scripts/iron_operator_bound/block_quotient.py:284 (reduced_matrix called by certify), scripts/iron_operator_bound/persisted.py:101 (cell_size reading LABELS)\nSCORE goal_fidelity: 20\nJUSTIFICATION goal_fidelity: receipt.json records probe changes -0.0911548/-0.4792244/-0.8350590 % and certificate.json the excess 4.2615548423441396e-8 <= 1e-7, so every clause of the section goal is measured and committed.\nOWNER goal_fidelity: worker\nSCORE evidence: 16\nJUSTIFICATION evidence: the manifest's suite gate scripts/iron_operator_bound/test_persisted.py re-passed 16/16 at 460aa95a, but it asserts the loader rather than the probe-change measure; that measure rests on the H200 job logs and receipt.json, whose numbers re-derive exactly.\nOWNER evidence: coordinator\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: all ten paths in the diff 802bf69b..460aa95a lie inside the four declared write paths.\nOWNER scope_discipline: worker\nSCORE durability: 7\nJUSTIFICATION durability: scripts/west_iron_linear/refinement_change.py:54 computes the verdict inline and no test imports it, while the control refinement_change_control.py:22 exercises measure.refinement_verdict instead.\nOWNER durability: worker\nSCORE fit: 17\nJUSTIFICATION fit: refinement_change.py:22 reuses scripts/iron_linear_magnetisation.figure.save_figure and the data-ink style, and both launchers follow the reassembly.sh sbatch idiom.\nOWNER fit: worker\nSCORE reuse: 4\nJUSTIFICATION reuse: refinement_change.py:49-54 re-implements the relative-change and one-percent verdict that scripts/west_iron_linear/measure.py:455 refinement_verdict already owns and that measure.py:927/1122 calls.\nOWNER reuse: worker\nFINDING scripts/west_iron_linear/refinement_change.py:54 blocking: the verdict is re-implemented inline and the declared negative control exercises only the owner measure.refinement_verdict, so no check fails if this producer's verdict regresses.\nFINDING scripts/west_iron_linear/refinement_change.py:49 non-blocking: the relative-change arithmetic duplicates measure.py:460 within refinement_verdict.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T055335533530-icm-west-8-40-solve/manifest.md:45 non-blocking: the tests field is a description, not the literal command; the literal command survives in baseline_suite/after_suite.\nREDERIVED: maximum probe change 0.008350590159027876 (0.8350590 %) re-derived from receipt.json candidate/reference magnitude_T; certificate excess 4.2615548423441396e-8 = maximum 1.0000000426155484 - 1.\nGATE_RERUN: PYTHONPATH=. /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q scripts/iron_operator_bound/test_persisted.py at 460aa95a6f01f191b7c4a37f0772cc7df999b1ee: passed \u2014 16 passed, 7 warnings in 83.09s.\nCONTROL_CHECK: the declared mutation (a failing candidate at -2% on probe 2) reddened the owner measure.refinement_verdict (failing status blocked, passing complete, EXIT=0) but does not reach refinement_change.py, so the producer's verdict is unguarded.",
+  "rederived_number": "maximum probe change 0.008350590159027876 (0.8350590 %) re-derived from receipt.json's candidate/reference magnitude_T fields; and certificate excess 4.2615548423441396e-8 re-derived as maximum 1.0000000426155484 minus 1",
+  "review_run_id": "r-20261207T211736655506-review-of-icm-west-8-40-solve-460aa95a6f01",
+  "reviewed_base_sha": "802bf69b975175645d4076950ef603cb08f18265",
+  "reviewed_head_sha": "460aa95a6f01f191b7c4a37f0772cc7df999b1ee",
+  "reviewed_run_id": "r-20261207T055335533530-icm-west-8-40-solve",
+  "rubric": "landed",
+  "scores": {
+    "durability": 7,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 20,
+    "reuse": 4,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T21:41:53.136718+00:00",
+  "total": 84
+}

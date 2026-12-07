@@ -1,0 +1,36 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-07T21:26:49Z",
+  "figures": [
+    "docs/figures/iron-core-magnetisation/icm-west-8-40-solve/graded-refinement-change.svg"
+  ],
+  "findings": [
+    {
+      "file": "scripts/west_iron_linear/refinement_change.py",
+      "id": "f88c5ef146a",
+      "line": 128,
+      "severity": "non-blocking",
+      "summary": "The y-axis floor is computed as `min(1e-4, percent.min() / 10)`. With the measured values (lowest 0.0912 %) this picks 1e-4 rather than the data-scaled 0.00912, leaving about three empty decades below the lowest point. The visible effect is that the three marks and their labels are squeezed into the top quarter of a tall panel, so empty frame carries more visual weight than the data. `max(...)` would fit the floor to the data and fill the panel; the figure is still readable as drawn, so this does not hold the node."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261207T212418344300-review-of-icm-west-8-40-solve-460aa95a6f01-figure",
+  "reviewed_base_sha": "802bf69b975175645d4076950ef603cb08f18265",
+  "reviewed_head_sha": "460aa95a6f01f191b7c4a37f0772cc7df999b1ee",
+  "reviewed_run_id": "r-20261207T055335533530-icm-west-8-40-solve",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. The measured marks and labels are #2e6ea6 (5.4:1 against white) and the limit line and its label are #929292 (3.1:1); all text clears 3:1 and the data labels clear 4.5:1.",
+    "data_ink": "Pass, with reservation. Data marks, their labels and the limit line are the only ink; there are no gradients or fills. However the y axis runs from 0.0001 to 2.0 on a log scale while the lowest datum is 0.0912 %, so roughly three empty decades sit below the data and the marks occupy only the top quarter of the panel. Recorded as a non-blocking finding.",
+    "decoration": "Pass. No gradient, no background fill, no gridlines, no shaded band; top and right spines are removed and only the two scaled axes remain.",
+    "label_collision": "Pass. No label is clipped at any canvas edge, and no two labels overlap each other or sit over plotted data; the 0.835 % label and the 1 % limit label stay clear of one another and of the dotted line.",
+    "legibility": "Pass. The three probe changes are each marked with a filled blue dot and a direct percentage label (0.0912 %, 0.479 %, 0.835 %), the one-percent threshold is a labelled dotted line, and both axes carry their quantity and unit. A reader gets the verdict at a glance.",
+    "table_form": "Pass. The comparison of three probe changes against a threshold line is a plotted relationship, not information that is naturally a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T21:41:46.457282+00:00",
+  "total": null
+}

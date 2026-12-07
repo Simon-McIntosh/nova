@@ -1,0 +1,80 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 1,
+  "added_failure_ids": [
+    "tests/test_magnetisation.py::test_linear_volume_rule_holds_the_demagnetisation_bound"
+  ],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-06T21:13:52.196Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-icm-graded-route-fit-6e55c0132c57",
+      "recorded_at": "2026-12-07T01:04:56.726776+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-06T21:05:19Z",
+  "findings": [
+    {
+      "file": "scripts/west_iron_linear/route_figure.py",
+      "line": "199",
+      "severity": "non-blocking",
+      "text": "Nothing automated guards the regression this commit fixes. The limits are now derived from the data and the card (lowest/1.25 to highest*1.25 at :195-199), which is what puts the Cholesky measured 20.03 GB mark back inside the axes; the shared save_figure only inspects text artists (scripts/edge_sheet/figure.py:83-98), and a plot marker clipped outside the axes is not a text artist. Reverting :199 to the former pinned 24-240 GB range would rebuild the SVG with the Cholesky mark outside the axes and pass save_figure's check, the negative control and every test, so the repair has no failing assertion behind it."
+    },
+    {
+      "file": "scripts/west_iron_linear/route_figure.py",
+      "line": "157",
+      "severity": "non-blocking",
+      "text": "The commit removed the right panel's direct labels because they duplicated its legend, but the left agreement panel still draws direct labels 'coefficient' and 'probe field' at :125-145 and a legend naming the same two categories at :157, spending ink twice on the same information and risking a label/legend collision if a third route is added. The commit's stated remedy ('the direct labels that duplicated it are removed') was applied to one panel only."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "none: git grep over 6e55c0132 for 'route_figure' returns no importer or invoker; the script is a standalone CLI run by hand with --receipt/--output/--png, and the tests import measure, agreement and route_fit from that directory but not the figure script.",
+    "diff": "read the single gained commit 441e36a67..6e55c0132 commit by commit: it makes marker_handles' limit entry optional and square-marked, derives the memory panel's limits from the data and the card while filtering the pinned ticks to that range, gives the card panel its own frameless legend, removes its duplicate direct labels, drops the left panel's limit-colour entry (no left mark exceeds a bar: route_agreement holds only split and cholesky and both pass), and updates the fragment caption; the regenerated SVG's right-panel ticks moved from 30..200 to 20..150, so the 20.03 GB mark is drawn, and the limit colour appears only on the combined projected square and its legend entry.",
+    "done_when": "the measured route figures come from docs/figures/iron-core-magnetisation/icm-graded-route-fit/receipt.json, every one a field of it (route_agreement split 3.589e-12/4.228e-14 and cholesky 3.094e-12/5.492e-14 against bars 1e-11/1e-12; capacity cholesky 20.026 GB measured and 79.832 GB projected, combined 158.011 GB against card 150.755 GB); the increment changed no test-reachable code, and the reviewed run's suite arms remain at ab79a9f3 (120 passed, EXIT=0) and 441e36a67 (125 passed, 1 failed, EXIT=1).",
+    "goal": "the node goal is iron-core-magnetisation 5b clause 2: run a WEST linear route on the published graded 16/80 span-rule operator that meets the 1e-11 coefficient and 1e-12 probe bars against LU, show the guard verdict, and project the route's 16/80 peak to graded 8/40 against the 151 GB card, with an evidence fragment and one inspected figure; the reviewed increment is the figure repair that makes that verdict legible, and docs/evidence/fragments/iron-core-magnetisation/icm-graded-route-fit.html now states both axes logarithmic, every mark drawn, and the limit colour named past the 151 GB card, which the measured spellings in the receipt (cholesky 20.026 GB measured, 79.832 projected; combined 158.011 projected) confirm.",
+    "manifest": "read; status complete, with the checkpoint, resume_brief and artifacts recording that the figure review's blocking clipped-mark finding and two non-blocking legend findings were answered at 6e55c0132, that the head moved past both suite arms without touching test-reachable code, and that baseline_suite ab79a9f3 is 120 passed EXIT=0 while after_suite 441e36a67 is 125 passed/1 failed EXIT=1, the failure being a 3600 s pytest-timeout of tests/test_magnetisation.py::test_linear_volume_rule_holds_the_demagnetisation_bound, which passes alone in 1925 s (repair-head-single-test.log, EXIT=0).",
+    "write_paths": "the increment changes exactly three paths -- docs/evidence/fragments/iron-core-magnetisation/icm-graded-route-fit.html, docs/figures/iron-core-magnetisation/icm-graded-route-fit/route-fit.svg and scripts/west_iron_linear/route_figure.py -- and each is inside the node's declared write paths."
+  },
+  "justifications": {
+    "durability": "no test fails if this change regresses: the commit adds no assertion, no test imports scripts/west_iron_linear/route_figure.py, and the shared guard it relies on only inspects text artists (scripts/edge_sheet/figure.py:83-98), so reinstating the pinned 24-240 GB limits at route_figure.py:199 would clip the Cholesky mark again and pass silently.",
+    "evidence": "every number in the fragment is a field of docs/figures/iron-core-magnetisation/icm-graded-route-fit/receipt.json and the committed SVG is independently checkable (numeric ticks 20..150; one limit-coloured mark), but the save_figure run that produced it ('26 text artists checked') is asserted in the manifest's artifacts and checkpoint with no captured log path, so the generation result is not recorded as a log the way the suite arms are.",
+    "fit": "the change follows the module's own idiom (marker_handles extended in place, the same style()/save_figure path, the 14x7.2 CANVAS) and introduces no name the repository naming rules forbid, though it mixes string concatenation with format() at :213 where the file elsewhere uses f-strings.",
+    "goal_fidelity": "scripts/west_iron_linear/route_figure.py:195-199 now derives the memory panel's limits from the data and the card, so docs/figures/iron-core-magnetisation/icm-graded-route-fit/route-fit.svg draws the Cholesky measured 20.03 GB mark (its right-panel tick set moved from 30..200 to 20..150), delivering the measured verdict the node goal exists to communicate.",
+    "reuse": "the commit adds no capability: it extends the module's existing marker_handles and publishes through the shared save_figure -> save_* text check owner (scripts/iron_linear_magnetisation/figure.py:27, scripts/edge_sheet/figure.py:76); a search over the repository found no second legend/limit helper to reuse and no forked mechanism.",
+    "scope_discipline": "git diff --name-only 441e36a67bfd99a13ffb13a3d72c1cd59bbcd9f9..6e55c0132c57226a69bb69223edb98b1a99f068f lists exactly the three declared figure/evidence/script paths and nothing else."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is 5b clause 2 (a WEST route meeting 1e-11/1e-12 bars and projected to fit the card, with an evidence fragment and one inspected figure); the increment makes that verdict legible in docs/figures/iron-core-magnetisation/icm-graded-route-fit/route-fit.svg and the fragment's measured spellings match receipt.json.\nVERDICT done_when: the measured figures are fields of receipt.json (split/cholesky agreement, capacities, projections against card 150.755 GB); the increment changes no test-reachable code and the suite arms remain at ab79a9f3 (EXIT=0) and 441e36a67 (EXIT=1, one timeout).\nVERDICT write_paths: the three paths in commit 6e55c0132 -- the fragment, the SVG and scripts/west_iron_linear/route_figure.py -- are all inside the declared write paths.\nVERDICT manifest: read; the checkpoint/resume_brief record the three figure findings answered at 6e55c0132, the head moved past both arms without touching test-reachable code, and after_suite's one failure isolated as a 3600 s wall-clock timeout (1 passed alone in 1925 s).\nVERDICT diff: read 441e36a67..6e55c0132 commit by commit; the derived limits move the right-panel ticks from 30..200 to 20..150 so the 20.03 GB mark is drawn, the card panel gains its own legend, and the left limit entry is dropped because no left mark exceeds a bar.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: route_figure.py:195-199 derives the limits from the data and card, so route-fit.svg draws the Cholesky 20.03 GB mark (ticks 20..150) and communicates the measured verdict.\nOWNER goal_fidelity: worker\nSCORE evidence: 15\nJUSTIFICATION evidence: fragment numbers are fields of receipt.json and the committed SVG is checkable, but the save_figure result (26 text artists) has no captured log path in the manifest.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff 441e36a67..6e55c0132 changes exactly the three declared figure/evidence/script paths.\nOWNER scope_discipline: worker\nSCORE durability: 8\nJUSTIFICATION durability: no test guards the repair; scripts/edge_sheet/figure.py:83-98 checks text only, so reverting route_figure.py:199 would clip the mark again and pass silently.\nOWNER durability: worker\nSCORE fit: 19\nJUSTIFICATION fit: route_figure.py:59 extends marker_handles in place and uses the module's style()/save_figure path; no forbidden name, with minor f-string/format mixing at :213.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the commit adds no capability and publishes through the shared save_figure/save_checked owner (scripts/iron_linear_magnetisation/figure.py:27, scripts/edge_sheet/figure.py:76); no forked helper exists.\nOWNER reuse: worker\nFINDING scripts/west_iron_linear/route_figure.py:199 non-blocking: nothing automated guards the repair; scripts/edge_sheet/figure.py:83-98 checks text artists only, so reverting :199 to the pinned 24-240 GB limits would clip the Cholesky mark again and pass every check.\nFINDING scripts/west_iron_linear/route_figure.py:157 non-blocking: the left agreement panel still draws direct labels (:125-145) and a legend (:157) naming the same two marker categories, duplicating the ink the commit removed on the right panel.",
+  "review_run_id": "r-20261206T210427829432-review-of-icm-graded-route-fit-6e55c0132c57",
+  "reviewed_base_sha": "441e36a67bfd99a13ffb13a3d72c1cd59bbcd9f9",
+  "reviewed_head_sha": "6e55c0132c57226a69bb69223edb98b1a99f068f",
+  "reviewed_run_id": "r-20261205T193034386982-icm-graded-route-fit",
+  "reviewer": {
+    "reviewer_run_id": "r-20261206T210427829432-review-of-icm-graded-route-fit-6e55c0132c57"
+  },
+  "reviewer_run_id": "r-20261206T210427829432-review-of-icm-graded-route-fit-6e55c0132c57",
+  "scores": {
+    "durability": 8,
+    "evidence": 15,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T03:05:39.371158+00:00",
+  "total": 100
+}

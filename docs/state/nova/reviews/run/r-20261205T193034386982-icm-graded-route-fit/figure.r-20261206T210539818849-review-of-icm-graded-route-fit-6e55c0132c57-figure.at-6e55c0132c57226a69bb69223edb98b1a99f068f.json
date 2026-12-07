@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-06T21:06:07Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "exempted",
+      "reason": "cosmetic contrast shortfall on three supplementary grey labels; they are legible, sit below the blocking bar, and this read-only review names no cleanup node to fold them into."
+    },
+    "1": {
+      "kind": "exempted",
+      "reason": "composition only; the figure is readable and the defect is below the blocking bar, and this read-only review names no cleanup node to fold it into."
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/west_iron_linear/route_figure.py",
+      "id": "fa47a32a3a8",
+      "line": 27,
+      "severity": "non-blocking",
+      "summary": "Grey annotation text (#929292, used for the 'coefficient bar 1e-11', 'probe bar 1e-12' and 'card 151 GB' labels) renders at about 2.9:1 against the white background, below the 4.5:1 AA threshold for 14 pt text. The labels remain legible and the data labels clear AA, so this does not stop a reader; it is recorded because the rubric asks whether text clears its background and these three supplementary labels do not."
+    },
+    {
+      "file": "scripts/west_iron_linear/route_figure.py",
+      "id": "f15a2785a7e",
+      "line": 146,
+      "severity": "non-blocking",
+      "summary": "The left panel's x limits run to len(routes)+0.35 (2.35) while the rightmost mark (cholesky's probe square) sits at x=1.16, so roughly 40% of the axes width to the right of the last mark is empty below the upper-right legend. The legend justifies part of that margin but not all of it, and the marks crowd into the left half. Reading is unaffected - the two routes and their four marks remain clearly separated - so the finding is non-blocking."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261206T210539818849-review-of-icm-graded-route-fit-6e55c0132c57-figure",
+  "reviewed_base_sha": "ab79a9f3c3b7f19e652aabd4127da117dfb37893",
+  "reviewed_head_sha": "6e55c0132c57226a69bb69223edb98b1a99f068f",
+  "reviewed_run_id": "r-20261205T193034386982-icm-graded-route-fit",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "states a defect - the data and primary labels (near-black axis text, blue coefficient/probe text, red limit key) clear AA on white, but the three grey annotation labels (#929292: 'coefficient bar 1e-11', 'probe bar 1e-12', 'card 151 GB') render at about 2.9:1, below the 4.5:1 threshold for 14 pt text; they remain legible, so the defect is non-blocking.",
+    "data_ink": "passes on weight - the marks and the three dotted reference rules are the only ink besides axis text and labels; there are no fills or gradients. Non-blocking weakness recorded: the left panel leaves roughly 40% of its axes width empty to the right of its last mark, lowering the ratio the same data would reach at tighter limits.",
+    "decoration": "passes - no gradient, background fill, frame shading or decorative styling appears in either panel; the only non-data-looking ink is the two neutral dotted bar rules and the dotted card rule, each of which is a threshold and therefore data.",
+    "label_collision": "passes - no label is clipped, overlapping another label, or overlapping data: the direct 'coefficient' and 'probe field' labels sit clear of the split markers, the bar and card labels sit in empty space beside their rules, the left panel's direct labels are offset from their squares, and the right panel's three-entry legend ends about 17 px inside the figure's right edge. Nothing is cut at any canvas edge; the rotated left axis label clears the canvas left edge by about 2 px.",
+    "legibility": "passes - both panels read at a glance: the left panel shows split's and cholesky's worst coefficient (blue circles) and worst probe-field differences (blue squares) against the two dotted ruling bars at 1e-11 and 1e-12; the right panel shows each route's measured (circle) and projected (square) compiled live storage for combined, split and cholesky against the 151 GB card, with combined's projected 158 GB square drawn red above the card rule. Each panel's legend names its marker types.",
+    "table_form": "passes - the image plots each route's value against threshold rules and the card, a comparison a table conveys less directly; the same numbers also appear in the fragment's table, so the figure carries a distinct reading and is not a picture of a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T03:05:17.555890+00:00",
+  "total": null
+}

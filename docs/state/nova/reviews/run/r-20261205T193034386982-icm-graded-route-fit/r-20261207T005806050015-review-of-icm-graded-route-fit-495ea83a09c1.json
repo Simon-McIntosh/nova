@@ -1,0 +1,66 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 1,
+  "call_sites": [
+    "scripts/west_iron_linear/route_figure.py:240 main"
+  ],
+  "completed_at": "",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-12-07T01:01:39Z",
+  "findings": [
+    {
+      "file": "scripts/west_iron_linear/route_figure.py",
+      "id": "f8ac0857786",
+      "line": "66",
+      "severity": "non-blocking",
+      "text": "require_marks_inside compares each mark against get_ylim only, so a mark outside the panel's x-limits (route_figure.py:147, route_figure.py:196) is clipped just as invisibly, and tests/test_magnetisation.py:2659 repeats the same y-only check despite claiming every mark lies inside the limits."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "scripts/west_iron_linear/route_figure.py:240 main: the module's own CLI entry is the only runtime path that reaches the change; no production module imports route_figure.",
+    "diff": "read commit 495ea83a0 against 6e55c0132; it adds require_marks_inside and draw(), removes the agreement panel's duplicated direct labels, adds two tests, and regenerates the SVG with every marker coordinate unchanged from the previous revision.",
+    "done_when": "the measures are receipt fields in docs/figures/iron-core-magnetisation/icm-graded-route-fit/receipt.json and the reviewed run's after_suite at 495ea83a0 is 128 passed EXIT=0 in repair-head-suite-durability.log against a base arm of 120 passed EXIT=0 at ab79a9f3, so the increment adds 0 failures.",
+    "goal": "the node goal is iron-core-magnetisation 5b clause 2, a WEST route meeting the 1e-11 coefficient and 1e-12 probe bars against LU with its 16/80 peak projected to graded 8/40 against the 151 GB card; the gained commit 495ea83a0 keeps that verdict legible and now refuses a figure that would hide it, with scripts/west_iron_linear/route_figure.py:197-201 deriving the card panel's limits from the data.",
+    "manifest": "read; status complete, and its checkpoint records the durability round at 495ea83a0 with the guard, the two tests, the recorded negative control and both gate jobs whose logs I opened.",
+    "write_paths": "the gained commit 6e55c0132..495ea83a0 changes exactly docs/figures/iron-core-magnetisation/icm-graded-route-fit/route-fit.svg, scripts/west_iron_linear/route_figure.py and tests/test_magnetisation.py, each inside the declared write paths."
+  },
+  "justifications": {
+    "durability": "tests/test_magnetisation.py:2659 and tests/test_magnetisation.py:2697 go red against the recorded mutants in negative-control/repair-durability/route-figure-mutants.log (EXIT=1) and I re-ran both green at the head, but both inspect get_ylim only.",
+    "evidence": "repair-head-suite-durability.log records 128 passed EXIT=0 at 495ea83a0 and I reproduced the figure's \"checked 24 text artists\" from the committed receipt, but the arm command omits scripts/iron_operator_bound/test_persisted.py that the brief's suite line names.",
+    "fit": "scripts/west_iron_linear/route_figure.py:59 follows the repository's require_* guard idiom and the module keeps its style()/save_figure path, introducing no name the naming rules forbid.",
+    "goal_fidelity": "scripts/west_iron_linear/route_figure.py:197-201 derives the card limits from the data and the card, so route-fit.svg draws the Cholesky measured 20.03 GB mark rather than clipping it.",
+    "reuse": "the only shared owner scripts/edge_sheet/figure.py:76 save_checked inspects text artists only, so require_marks_inside adds a capability no owner provides and a search over scripts/ and nova/ for an axis-limit guard found none.",
+    "scope_discipline": "git diff --name-only 6e55c0132c57226a69bb69223edb98b1a99f068f..495ea83a09c17c93c15b6a2f8d9ee74009d512f7 lists only the SVG, route_figure.py and tests/test_magnetisation.py, all declared."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is iron-core-magnetisation 5b clause 2, a WEST route meeting the 1e-11 coefficient and 1e-12 probe bars against LU with its 16/80 peak projected to graded 8/40 against the 151 GB card; the gained commit 495ea83a0 keeps that verdict legible and now refuses a figure that would hide it, with scripts/west_iron_linear/route_figure.py:197-201 deriving the card panel's limits from the data.\nVERDICT done_when: the measures are receipt fields in docs/figures/iron-core-magnetisation/icm-graded-route-fit/receipt.json and the reviewed run's after_suite at 495ea83a0 is 128 passed EXIT=0 in repair-head-suite-durability.log against a base arm of 120 passed EXIT=0 at ab79a9f3, so the increment adds 0 failures.\nVERDICT write_paths: the gained commit 6e55c0132..495ea83a0 changes exactly docs/figures/iron-core-magnetisation/icm-graded-route-fit/route-fit.svg, scripts/west_iron_linear/route_figure.py and tests/test_magnetisation.py, each inside the declared write paths.\nVERDICT manifest: read; status complete, and its checkpoint records the durability round at 495ea83a0 with the guard, the two tests, the recorded negative control and both gate jobs whose logs I opened.\nVERDICT diff: read commit 495ea83a0 against 6e55c0132; it adds require_marks_inside and draw(), removes the agreement panel's duplicated direct labels, adds two tests, and regenerates the SVG with every marker coordinate unchanged from the previous revision.\nCALL_SITES: scripts/west_iron_linear/route_figure.py:240 main\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: scripts/west_iron_linear/route_figure.py:197-201 derives the card limits from the data and the card, so route-fit.svg draws the Cholesky measured 20.03 GB mark rather than clipping it.\nOWNER goal_fidelity: worker\nSCORE evidence: 17\nJUSTIFICATION evidence: repair-head-suite-durability.log records 128 passed EXIT=0 at 495ea83a0 and I reproduced the figure's \"checked 24 text artists\" from the committed receipt, but the arm command omits scripts/iron_operator_bound/test_persisted.py that the brief's suite line names.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --name-only 6e55c0132c57226a69bb69223edb98b1a99f068f..495ea83a09c17c93c15b6a2f8d9ee74009d512f7 lists only the SVG, route_figure.py and tests/test_magnetisation.py, all declared.\nOWNER scope_discipline: worker\nSCORE durability: 18\nJUSTIFICATION durability: tests/test_magnetisation.py:2659 and tests/test_magnetisation.py:2697 go red against the recorded mutants in negative-control/repair-durability/route-figure-mutants.log (EXIT=1) and I re-ran both green at the head, but both inspect get_ylim only.\nOWNER durability: worker\nSCORE fit: 19\nJUSTIFICATION fit: scripts/west_iron_linear/route_figure.py:59 follows the repository's require_* guard idiom and the module keeps its style()/save_figure path, introducing no name the naming rules forbid.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the only shared owner scripts/edge_sheet/figure.py:76 save_checked inspects text artists only, so require_marks_inside adds a capability no owner provides and a search over scripts/ and nova/ for an axis-limit guard found none.\nOWNER reuse: worker\nFINDING scripts/west_iron_linear/route_figure.py:66 non-blocking: require_marks_inside compares each mark against get_ylim only, so a mark outside the panel's x-limits (route_figure.py:147, route_figure.py:196) is clipped just as invisibly, and tests/test_magnetisation.py:2659 repeats the same y-only check despite claiming every mark lies inside the limits.\n",
+  "review_run_id": "r-20261207T005806050015-review-of-icm-graded-route-fit-495ea83a09c1",
+  "reviewed_base_sha": "6e55c0132c57226a69bb69223edb98b1a99f068f",
+  "reviewed_head_sha": "495ea83a09c17c93c15b6a2f8d9ee74009d512f7",
+  "reviewed_run_id": "r-20261205T193034386982-icm-graded-route-fit",
+  "reviewer_run_id": "r-20261207T005806050015-review-of-icm-graded-route-fit-495ea83a09c1",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T03:05:19.240022+00:00",
+  "total": 112
+}

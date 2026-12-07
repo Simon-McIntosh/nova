@@ -17,6 +17,9 @@ dependencies = [
 [project.optional-dependencies]
 test = ["pytest>=8"]
 
+[project.scripts]
+mast-machine-artifact = "nova_ingest.mast_machine_artifact:main"
+
 [tool.uv.sources]
 nova-stella = { workspace = true }
 

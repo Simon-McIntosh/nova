@@ -611,7 +611,7 @@ def _import_census() -> dict[str, Any]:
             "optimistix.root_find",
         ],
         "mast_catalog_route": [
-            "nova/scripts/mast_catalog_geometry.py:main",
+            "packages/nova-ingest/nova_ingest/mast_catalog_geometry.py:main",
             "nova_ingest.mast_catalog_geometry.scan_catalog",
         ],
         "mast_solve_input_route": [

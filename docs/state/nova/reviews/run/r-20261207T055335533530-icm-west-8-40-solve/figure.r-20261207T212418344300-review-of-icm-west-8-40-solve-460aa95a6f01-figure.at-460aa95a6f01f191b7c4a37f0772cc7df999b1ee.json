@@ -1,7 +1,7 @@
 {
   "added_failure_count": 0,
   "added_failure_ids": [],
-  "completed_at": "",
+  "completed_at": "2026-12-07T21:35:39.976Z",
   "dispatched_at": "2026-12-07T21:26:49Z",
   "figures": [
     "docs/figures/iron-core-magnetisation/icm-west-8-40-solve/graded-refinement-change.svg"
@@ -9,7 +9,6 @@
   "findings": [
     {
       "file": "scripts/west_iron_linear/refinement_change.py",
-      "id": "f88c5ef146a",
       "line": 128,
       "severity": "non-blocking",
       "summary": "The y-axis floor is computed as `min(1e-4, percent.min() / 10)`. With the measured values (lowest 0.0912 %) this picks 1e-4 rather than the data-scaled 0.00912, leaving about three empty decades below the lowest point. The visible effect is that the three marks and their labels are squeezed into the top quarter of a tall panel, so empty frame carries more visual weight than the data. `max(...)` would fit the floor to the data and fill the panel; the figure is still readable as drawn, so this does not hold the node."
@@ -31,6 +30,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-07T21:41:46.457282+00:00",
+  "timestamp": "2026-12-07T21:42:07.212317+00:00",
   "total": null
 }

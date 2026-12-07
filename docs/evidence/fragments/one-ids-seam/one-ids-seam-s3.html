@@ -246,6 +246,14 @@
         </tbody>
       </table>
 
+      <p>Each arm's log closes on its last target file's own result line,
+      quoted here so the figure and the log agree:
+      <code>1 failed, 22 passed in 8.95s</code> at
+      <code>d93c84795</code>, and
+      <code>1 failed, 22 passed in 15.48s</code> at
+      <code>91c878750</code>. The whole-run totals in the table above are the
+      per-file counts summed across the same log, not that closing line.</p>
+
       <p>Every one of the 78 base failure ids is present in the head set. The
       two that head adds are the negative controls in
       <code>tests/test_machine_quantities.py</code>:

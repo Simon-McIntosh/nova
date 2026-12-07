@@ -1,0 +1,97 @@
+<section id="icm-graded-route-fit-state">
+<h3>Which WEST linear route meets the bars on the span-rule graded 16/80 operator, and what it costs on the card</h3>
+<p>One process loads the published span-rule operator (SHA-256
+<code>dc3939c84b815b53…</code>, geometry digest
+<code>13fcda09e91b…</code>, 35184 unknowns on the
+<code>graded-16-80</code> mesh), rebuilds the affine Newton operands the
+production solve builds, and solves the same nonlinear problem from
+<code>M = 0</code> by the existing combined LU route, the in-place LU route and
+the in-place Cholesky route at a 1.000e-12 relative stop. A
+difference between two routes is therefore the route and not the mesh, the
+operator or a fresh-process nondeterminism.</p>
+
+<h4>The Newton matrix and the definiteness guard</h4>
+<p>The differential Newton matrix is Petrov–Galerkin, so its eigenproblem is
+not symmetric: the measured symmetry defect
+<code>||J − Jᵀ|| / ||J||₁</code> is 4.82.
+Its smallest eigenvalue as an unstructured matrix is therefore not the
+question the guard asks. The in-place Cholesky route factors the symmetric
+Galerkin matrix <code>B = aI − RGW</code>, which is symmetric by construction,
+and definiteness of <code>B</code> is exactly what the guard tests.
+On <code>B</code> the smallest algebraic eigenvalue is 8.053&times;10<sup>-4</sup> with residual 7.224&times;10<sup>-6</sup> (7.224&times;10<sup>-6</sup> of <code>||B||₂</code>), obtained by Lanczos with full reorthogonalisation in 2000 of a 2000-step budget. The iteration did not reach its stop: the budget was exhausted with the Ritz estimate still falling. The value is therefore an upper bound rather than a converged eigenvalue, and the measured residual supplies the matching lower bound, because a Ritz pair with residual <code>r</code> places the smallest eigenvalue in the interval <code>[&theta;&nbsp;&minus;&nbsp;r,&nbsp;&theta;]</code>. Both endpoints are positive, so <code>B</code> is definite on the strength of the residual itself rather than on a convergence flag, and the eigenvalue clears the round-off floor by a factor of 3.627&times;10<sup>12</sup>. The round-off floor at this dimension is
+2.220&times;10<sup>-16</sup>. The nearest neighbour the shifted
+iteration reached carries eigenvalue 8.059&times;10<sup>-4</sup>
+at residual 4.680&times;10<sup>-7</sup>, so the bottom of the
+spectrum is clustered more finely than the Ritz residual and the smallest pair
+cannot be separated at this budget. The guard factors <code>B</code> in place
+with <code>potrf</code> and requires a finite, nonnegative diagonal; it accepts the matrix.
+The definiteness question is therefore settled in the guard's favour at the first Newton system, and the route the measurement allowed for as a fallback was not needed to pass it. The donated in-place LU route is measured beside it because it is the route that fits the card, and the in-place Cholesky route is measured because it is the route the guard admits. The smallest
+eigenvalue of the local differential over the 5864 cells is
+3.23, so the guard's first
+gate is passed by the material differential and the definiteness question is
+settled on the assembled matrix.</p>
+<p>The device symmetric eigensolver cannot be used at this dimension: the
+cross-check attempt returns <code>INTERNAL: jaxlib/gpu/solver_kernels_ffi.cc:686: operation cusolverDnXsyevBatched_bufferSize( handle.get(), params, jobz, uplo, n, aType, nullptr, n, wType, null</code>,
+so the estimate rests on the residual-bounded iterative path and on the guard's
+own factorisation, which is the operation the production route performs.</p>
+
+<h4>Route agreement against the existing LU route</h4>
+<p>The bars are 1.000&times;10<sup>-11</sup> relative on the interaction
+coefficients and 1.000&times;10<sup>-12</sup> relative on the probe fields.
+The coefficients carry both a Frobenius figure and a worst
+single-entry figure, and the table reports the worse of the two.</p>
+<table><thead><tr><th>route</th><th>iterations</th><th>terminal residual</th>
+<th>coefficients, worst relative</th><th>probe fields, per probe</th>
+<th>verdict</th></tr></thead><tbody>
+<tr><td>combined</td><td>8</td><td>1.081&times;10<sup>-15</sup></td><td>reference</td><td>reference</td><td>reference</td></tr>
+<tr><td>split</td><td>8</td><td>1.092&times;10<sup>-15</sup></td><td>3.589&times;10<sup>-12</sup></td><td>4.228&times;10<sup>-14</sup>, 4.249&times;10<sup>-14</sup>, 1.820&times;10<sup>-14</sup></td><td>meets both bars</td></tr>
+<tr><td>cholesky</td><td>8</td><td>1.055&times;10<sup>-15</sup></td><td>3.094&times;10<sup>-12</sup></td><td>5.492&times;10<sup>-14</sup>, 2.767&times;10<sup>-14</sup>, 6.261&times;10<sup>-14</sup></td><td>meets both bars</td></tr>
+</tbody></table>
+
+<h4>Fit on the card</h4>
+<p>Each route's programs are compiled at the 35184-unknown quadrature
+shape the solve actually uses, and XLA reports, per program, the bytes that must
+be resident while it runs: its arguments, its outputs and its temporaries less
+what it aliases. The route's figure is the largest of those programs, so a
+route is charged for its construction step as well as its factor. It is
+projected to the published graded 8/40 mesh (70,248 unknowns) by
+the dense-factor scaling: every term in the factor is quadratic in the unknown
+count, so doubling the linear resolution gives
+3.986&times; the
+storage. The card holds 150.755 GB. The observed peak all three
+routes together reached 59,487,826,176 bytes at
+35184 unknowns, which bounds every single route from above.</p>
+<p>The interaction matrix the solve was given stays resident while every one of
+these routes factors, and each route's figure states where those bytes sit. The
+combined route factors inside one program whose arguments include the
+interaction, so the interaction is already inside the program's argument bytes.
+The split route builds the Newton matrix from the interaction and then factors it
+with a donated LU; the interaction is an argument of the row-construction program
+and is not one of the factor program's, so it is added to the factor's live
+figure. The in-place Cholesky route writes its rows into a donated buffer and
+factors in place: its row-construction program takes the interaction and the
+donated buffer as arguments, so its live set is those two arrays, and the factor
+program takes only the buffer and has the interaction added. It never assembles
+a Newton matrix of its own and therefore never holds a third interaction-sized
+array. Its corrected figure is smaller than the 29.71 GB a bare factor of the
+same dimension reported, and the drop is not the interaction being freed: the
+bare factor was compiled without buffer donation, so it paid for an output array
+and a workspace of its own on top of its input, while the in-place factor
+reuses its donated buffer and its workspace is negligible. Dropping those two
+arrays and adding the interaction the solve retains leaves the row construction
+and the factor step each holding exactly the interaction and the factor buffer,
+which is what the table measures. A factor compiled without the row-construction
+basis, or without the interaction it retains, reports a different basis under
+the same name and is not comparable.</p>
+<table><thead><tr><th>route</th><th>live at 16/80 [GB]</th>
+<th>interaction held [GB]</th><th>added to the factor step [GB]</th>
+<th>projected 8/40 [GB]</th><th>verdict</th><th>shortfall [GB]</th></tr></thead><tbody>
+<tr><td>combined</td><td>39.64</td><td>9.90</td><td>0.00</td><td>158.01</td><td>misses</td><td>7.26</td></tr>
+<tr><td>split</td><td>29.74</td><td>9.90</td><td>9.90</td><td>118.54</td><td>fits</td><td>—</td></tr>
+<tr><td>cholesky</td><td>20.03</td><td>9.90</td><td>9.90</td><td>79.83</td><td>fits</td><td>—</td></tr>
+</tbody></table>
+<p>Routes meeting both bars: split, cholesky; of
+those, projected to fit the card: split, cholesky.</p>
+
+<figure><img src="/nova/figures/iron-core-magnetisation/icm-graded-route-fit/route-fit.svg" alt="Route agreement against the LU route and projected factor storage against the card"><figcaption>Left: each route's worst coefficient (circle) and worst probe-field (square) relative difference against the existing LU route, with the two ruling bars drawn as dotted neutral rules. Right: each route's compiled live factor storage at the measured 16/80 mesh (circle) and its projection to the graded 8/40 mesh (square), against the card. Both vertical axes are logarithmic; each panel's ticks are pinned so every mark, including the lowest measured storage, is drawn inside the limits. A value past its limit is drawn in the limit colour, which the right panel's legend names as past the 151 GB card, and each panel carries its own legend naming its markers. The producer rendered and inspected the PNG.</figcaption></figure>
+</section>

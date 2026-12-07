@@ -1,0 +1,413 @@
+{
+  "mesh": "graded-16-80",
+  "operator": "/work/projects/imas_gpu/nova/evidence/iron-core-magnetisation/linear-magnetisation/west-h200/graded-16-80-span-rule-operator.npy",
+  "operator_sha256": "dc3939c84b815b5395647437e3f86dbfb2e863bc79d02ca07f89cd939600275c",
+  "geometry_digest": "13fcda09e91b7a1e07ed334b2bdb3bc0443ad2b0ca522e9ccb6bf4a4bb124910",
+  "unknowns": 35184,
+  "tolerance": 1e-12,
+  "bars": {
+    "coefficient": 1e-11,
+    "probe": 1e-12
+  },
+  "forward_row_bytes": 39478252032,
+  "card_bytes": 150755000000,
+  "completed": true,
+  "guard": {
+    "attempted": true,
+    "accepted": true,
+    "message": null
+  },
+  "combined": {
+    "solve_seconds": 196.84264979697764,
+    "newton_seconds": 12.012143006548285,
+    "preparation_seconds": 183.5395065639168,
+    "preparation_breakdown": {
+      "law_fit_seconds": 0.0005544330924749374,
+      "mesh_seconds": 2.5300924852490425,
+      "interaction_validation_seconds": 0.919324828311801,
+      "linear_geometry_seconds": 2.399124339222908,
+      "external_field_seconds": 175.93146622739732,
+      "projection_checks_and_device_setup_seconds": 1.7589442506432533
+    },
+    "preparation_breakdown_note": "Disjoint host wall intervals inside solve_magnetisation. Linear geometry includes quadrature, basis, Gram blocks and bound-current incidence. The remainder includes external-field projection, matrix finiteness scan, operand construction and synchronized host-to-device transfers. Probe evaluation and persisted-operator loading are outside this split.",
+    "converged": true,
+    "iterations": 8,
+    "termination": "converged",
+    "residual_history": [
+      0.9978039942432058,
+      0.0014120636055541542,
+      0.0006124858108477622,
+      9.33384402106846e-05,
+      3.212263749508009e-05,
+      6.292792406870158e-06,
+      2.7222370296575337e-07,
+      3.966411281082221e-10,
+      1.0812034251651828e-15
+    ],
+    "regularisations": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mu_min": 215.88088491008654,
+    "mu_max": 1692.4687539761335,
+    "field_T": [
+      [
+        -4.90086404772278e-05,
+        -0.0002388092561556544
+      ],
+      [
+        -2.604667270585196e-05,
+        -0.00016126045869769082
+      ],
+      [
+        -8.419404927386992e-06,
+        -7.224743739752738e-05
+      ]
+    ],
+    "magnitude_T": [
+      0.00024378619252747504,
+      0.00016335043525633907,
+      7.273636360061551e-05
+    ],
+    "factor_dtype": "float64",
+    "peak_bytes_in_use": 59487826176,
+    "new_peak_levels": []
+  },
+  "split": {
+    "solve_seconds": 191.4537884760648,
+    "newton_seconds": 7.55346966907382,
+    "preparation_seconds": 183.89356511086226,
+    "preparation_breakdown": {
+      "law_fit_seconds": 0.0005693454295396805,
+      "mesh_seconds": 2.6283791288733482,
+      "interaction_validation_seconds": 0.9262476358562708,
+      "linear_geometry_seconds": 2.433698194101453,
+      "external_field_seconds": 176.11013726703823,
+      "projection_checks_and_device_setup_seconds": 1.7945335395634174
+    },
+    "preparation_breakdown_note": "Disjoint host wall intervals inside solve_magnetisation. Linear geometry includes quadrature, basis, Gram blocks and bound-current incidence. The remainder includes external-field projection, matrix finiteness scan, operand construction and synchronized host-to-device transfers. Probe evaluation and persisted-operator loading are outside this split.",
+    "converged": true,
+    "iterations": 8,
+    "termination": "converged",
+    "residual_history": [
+      0.9978039942432058,
+      0.0014120636055544463,
+      0.0006124858108495113,
+      9.333844021082974e-05,
+      3.212263749517308e-05,
+      6.292792406907617e-06,
+      2.7222370295015134e-07,
+      3.9664113024657097e-10,
+      1.0915982162891156e-15
+    ],
+    "regularisations": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mu_min": 215.88088491008654,
+    "mu_max": 1692.4687539761335,
+    "field_T": [
+      [
+        -4.9008640477231705e-05,
+        -0.00023880925615566394
+      ],
+      [
+        -2.6046672705852124e-05,
+        -0.00016126045869769776
+      ],
+      [
+        -8.419404927387236e-06,
+        -7.224743739752608e-05
+      ]
+    ],
+    "magnitude_T": [
+      0.00024378619252748518,
+      0.00016335043525634593,
+      7.273636360061425e-05
+    ],
+    "factor_dtype": "float64",
+    "peak_bytes_in_use": 59487826176,
+    "new_peak_levels": []
+  },
+  "cholesky": {
+    "solve_seconds": 176.12249272316694,
+    "newton_seconds": 7.5987920220941305,
+    "preparation_seconds": 167.3759931921959,
+    "preparation_breakdown": {
+      "law_fit_seconds": 0.0005559008568525314,
+      "mesh_seconds": 2.565614828839898,
+      "interaction_validation_seconds": 0.863882526755333,
+      "linear_geometry_seconds": 2.441983349621296,
+      "external_field_seconds": 159.77653026394546,
+      "projection_checks_and_device_setup_seconds": 1.7274263221770525
+    },
+    "preparation_breakdown_note": "Disjoint host wall intervals inside solve_magnetisation. Linear geometry includes quadrature, basis, Gram blocks and bound-current incidence. The remainder includes external-field projection, matrix finiteness scan, operand construction and synchronized host-to-device transfers. Probe evaluation and persisted-operator loading are outside this split.",
+    "converged": true,
+    "iterations": 8,
+    "termination": "converged",
+    "residual_history": [
+      0.9978039942432058,
+      0.001412063605565936,
+      0.0006124858109473222,
+      9.333844021684755e-05,
+      3.212263750072058e-05,
+      6.292792408548076e-06,
+      2.722237031029681e-07,
+      3.9664113265037153e-10,
+      1.055113847173406e-15
+    ],
+    "regularisations": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mu_min": 215.8808849100917,
+    "mu_max": 1692.4687539761335,
+    "field_T": [
+      [
+        -4.900864047723344e-05,
+        -0.00023880925615566654
+      ],
+      [
+        -2.6046672705856136e-05,
+        -0.00016126045869769255
+      ],
+      [
+        -8.419404927386965e-06,
+        -7.224743739752282e-05
+      ]
+    ],
+    "magnitude_T": [
+      0.00024378619252748808,
+      0.00016335043525634145,
+      7.2736363600611e-05
+    ],
+    "factor_dtype": "float64",
+    "peak_bytes_in_use": 59487826176,
+    "new_peak_levels": []
+  },
+  "route_agreement": {
+    "split": {
+      "coefficient": {
+        "frobenius_relative": 1.7172965872709009e-12,
+        "maximum_entry_relative": 3.5887217100594548e-12
+      },
+      "coefficient_worst": 3.5887217100594548e-12,
+      "probe_relative": [
+        4.228490739754804e-14,
+        4.249024164210757e-14,
+        1.8198805709518302e-14
+      ],
+      "coefficient_pass": true,
+      "probe_pass": true
+    },
+    "cholesky": {
+      "coefficient": {
+        "frobenius_relative": 1.7235212818781098e-12,
+        "maximum_entry_relative": 3.09387725072053e-12
+      },
+      "coefficient_worst": 3.09387725072053e-12,
+      "probe_relative": [
+        5.491710187261269e-14,
+        2.767235345247219e-14,
+        6.260595894692964e-14
+      ],
+      "coefficient_pass": true,
+      "probe_pass": true
+    }
+  },
+  "capacity": {
+    "combined": {
+      "measured_unknowns": 35184,
+      "compiled_live_bytes": 39637835080,
+      "compiled_live_gb": 39.63783508,
+      "programs": {
+        "factor": {
+          "argument_bytes": 9927760464,
+          "output_bytes": 9903451600,
+          "temporary_bytes": 19806623016,
+          "alias_bytes": 0,
+          "retained_interaction_bytes": 0,
+          "live_bytes": 39637835080
+        }
+      },
+      "interaction_bytes": 9903310848,
+      "retained_interaction_bytes": 0,
+      "interaction_resident": true,
+      "interaction_accounting": "argument",
+      "basis": "Newton-matrix construction and donated factor, interaction resident",
+      "projected": {
+        "unknowns": 70248,
+        "ratio": 3.986369067671216,
+        "live_bytes": 158011039672.36502,
+        "live_gb": 158.01103967236503,
+        "card_bytes": 150755000000,
+        "card_gb": 150.755,
+        "fits": false,
+        "shortfall_bytes": 7256039672.365021,
+        "shortfall_gb": 7.256039672365021,
+        "satisfies_coefficient_bar": false,
+        "satisfies_probe_bar": false
+      }
+    },
+    "split": {
+      "measured_unknowns": 35184,
+      "compiled_live_bytes": 29736072056,
+      "compiled_live_gb": 29.736072056,
+      "programs": {
+        "jacobian": {
+          "argument_bytes": 9927760464,
+          "output_bytes": 9903310848,
+          "temporary_bytes": 9905000744,
+          "alias_bytes": 0,
+          "retained_interaction_bytes": 0,
+          "live_bytes": 29736072056
+        },
+        "lu": {
+          "argument_bytes": 9903310848,
+          "output_bytes": 9903451600,
+          "temporary_bytes": 9903311105,
+          "alias_bytes": 9903310848,
+          "retained_interaction_bytes": 9903310848,
+          "live_bytes": 29710073553
+        }
+      },
+      "interaction_bytes": 9903310848,
+      "retained_interaction_bytes": 9903310848,
+      "interaction_resident": true,
+      "interaction_accounting": "retained",
+      "basis": "Newton-matrix construction and donated factor, interaction resident",
+      "projected": {
+        "unknowns": 70248,
+        "ratio": 3.986369067671216,
+        "live_bytes": 118538957838.08083,
+        "live_gb": 118.53895783808082,
+        "card_bytes": 150755000000,
+        "card_gb": 150.755,
+        "fits": true,
+        "shortfall_bytes": -32216042161.919174,
+        "shortfall_gb": -32.21604216191918,
+        "satisfies_coefficient_bar": true,
+        "satisfies_probe_bar": true
+      }
+    },
+    "cholesky": {
+      "measured_unknowns": 35184,
+      "compiled_live_bytes": 20026282128,
+      "compiled_live_gb": 20.026282128,
+      "programs": {
+        "row_construction": {
+          "argument_bytes": 19810093200,
+          "output_bytes": 9903310848,
+          "temporary_bytes": 216188928,
+          "alias_bytes": 9903310848,
+          "retained_interaction_bytes": 0,
+          "live_bytes": 20026282128,
+          "input_formats": "((Format(layout=Layout(major_to_minor=(1, 0), tiling=(), sub_byte_element_size_in_bits=0), sharding=SingleDeviceSharding(device=CudaDevice(id=0), memory_kind=device)), Format(layout=Layout(major_to_minor=(0, 1), tiling=(), sub_byte_element_size_in_bits=0), sharding=SingleDeviceSharding(device=CudaDevice(id=0), memory_kind=device)), Format(layout=Layout(major_to_minor=(0, 1, 2), tiling=(), sub_byte_element_size_in_bits=0), sharding=SingleDeviceSharding(device=CudaDevice(id=0), memory_kind=device)), Format(layout=Layout(major_to_minor=(0, 1, 2), tiling=(), sub_byte_element_size_in_bits=0), sharding=SingleDeviceSharding(device=CudaDevice(id=0), memory_kind=device)), Format(layout=Layout(major_to_minor=(0, 1), tiling=(), sub_byte_element_size_in_bits=0), sharding=SingleDeviceSharding(device=CudaDevice(id=0), memory_kind=device)), Format(layout=Layout(major_to_minor=(), tiling=(), sub_byte_element_size_in_bits=0), sharding=SingleDeviceSharding(device=CudaDevice(id=0), memory_kind=device)), Format(layout=Layout(major_to_minor=(), tiling=(), sub_byte_element_size_in_bits=0), sharding=SingleDeviceSharding(device=CudaDevice(id=0), memory_kind=device))), {})",
+          "output_formats": "Format(layout=Layout(major_to_minor=(1, 0), tiling=(), sub_byte_element_size_in_bits=0), sharding=SingleDeviceSharding(device=CudaDevice(id=0), memory_kind=device))"
+        },
+        "cholesky": {
+          "argument_bytes": 9903310848,
+          "output_bytes": 9903310848,
+          "temporary_bytes": 513,
+          "alias_bytes": 9903310848,
+          "retained_interaction_bytes": 9903310848,
+          "live_bytes": 19806622209,
+          "input_formats": "((Format(layout=Layout(major_to_minor=(1, 0), tiling=(), sub_byte_element_size_in_bits=0), sharding=SingleDeviceSharding(device=CudaDevice(id=0), memory_kind=device)),), {})",
+          "output_formats": "Format(layout=Layout(major_to_minor=(1, 0), tiling=(), sub_byte_element_size_in_bits=0), sharding=SingleDeviceSharding(device=CudaDevice(id=0), memory_kind=device))"
+        }
+      },
+      "interaction_bytes": 9903310848,
+      "retained_interaction_bytes": 9903310848,
+      "interaction_resident": true,
+      "interaction_accounting": "retained",
+      "basis": "row construction and donated factor, interaction resident",
+      "projected": {
+        "unknowns": 70248,
+        "ratio": 3.986369067671216,
+        "live_bytes": 79832151615.5161,
+        "live_gb": 79.8321516155161,
+        "card_bytes": 150755000000,
+        "card_gb": 150.755,
+        "fits": true,
+        "shortfall_bytes": -70922848384.4839,
+        "shortfall_gb": -70.9228483844839,
+        "satisfies_coefficient_bar": true,
+        "satisfies_probe_bar": true
+      }
+    }
+  },
+  "differential_operator": {
+    "one_norm": 22.043149671882354,
+    "inverse_one_norm": 7793528.028737336,
+    "condition_estimate": 171793904.80946735,
+    "symmetry_defect": 4.820659517334198,
+    "finite": true,
+    "note": "Petrov-Galerkin: its eigenproblem is not symmetric, so the guard's question is asked of the symmetric matrix below"
+  },
+  "spectrum": {
+    "scale": 0.9950785163612622,
+    "cross_check": {
+      "method": "symmetric eigendecomposition",
+      "unavailable": "JaxRuntimeError",
+      "message": "INTERNAL: jaxlib/gpu/solver_kernels_ffi.cc:686: operation cusolverDnXsyevBatched_bufferSize( handle.get(), params, jobz, uplo, n, aType, nullptr, n, wType, nullptr, aType, &workspaceInBytesOnDevice, &workspaceInBytesOnHost, std::min(batch, batch_step)) failed: cuSolver invalid value error [executable_name='jit_eigh']"
+    },
+    "lanczos": {
+      "method": "Lanczos with full reorthogonalisation",
+      "eigenvalue": 0.0008052801670962194,
+      "residual": 7.223932617727348e-06,
+      "relative_residual": 7.223932621322308e-06,
+      "largest_ritz": 0.9999999995023541,
+      "roundoff_floor": 2.2204460481453172e-16,
+      "steps": 2000,
+      "step_budget": 2000,
+      "converged": false,
+      "estimate": 7.241830045494496e-06,
+      "dimension": 35184
+    },
+    "shifted": {
+      "method": "shifted inverse iteration on a Lanczos estimate, general LU factor",
+      "shift": 0.0007908323018607647,
+      "eigenvalue": 0.0008059200780421637,
+      "residual": 4.679637924436817e-07,
+      "relative_residual": 4.702782592019984e-07,
+      "scale": 0.9950785163612622,
+      "roundoff_floor": 2.2095181603482277e-16,
+      "steps": 25,
+      "step_budget": 25,
+      "converged": false,
+      "dimension": 35184
+    },
+    "matrix": "symmetric Galerkin Newton matrix B = a I - R G W",
+    "smallest_eigenvalue": 0.0008052801670962194,
+    "residual": 7.223932617727348e-06,
+    "relative_residual": 7.223932621322308e-06,
+    "roundoff_floor": 2.2204460481453172e-16,
+    "method": "Lanczos with full reorthogonalisation",
+    "converged": false,
+    "steps": 2000,
+    "step_budget": 2000,
+    "differential_eigenvalue_minimum": 3.2322381528492534,
+    "differential_eigenvalue_minimum_row": 3871,
+    "local_cells": 5864,
+    "margin": 3626659462268.177
+  },
+  "peak_after_spectrum_bytes": 59487826176
+}

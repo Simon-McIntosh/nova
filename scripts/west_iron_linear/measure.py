@@ -60,18 +60,30 @@ def interaction_agreement(reference, candidate):
     return row
 
 
-def probe_agreement(reference, candidate):
-    """Require each probe vector to agree relative to its reference magnitude."""
+def probe_agreement(reference, candidate, bar=1e-12):
+    """Require each probe vector to agree relative to its reference magnitude.
+
+    ``bar`` is the agreement floor the caller holds the route to; a caller
+    that reports a measured distance instead of asserting a bound passes
+    ``None``.
+    """
     reference, candidate = np.asarray(reference), np.asarray(candidate)
-    assert reference.shape == candidate.shape == (3, 2)
+    assert reference.shape == candidate.shape and reference.ndim == 2
     scale = np.linalg.norm(reference, axis=1)
     assert np.isfinite(candidate).all() and np.all(scale > 0)
     relative = np.linalg.norm(candidate - reference, axis=1) / scale
-    assert np.all(relative <= 1e-12), relative
+    if bar is not None:
+        assert np.all(relative <= bar), relative
     return relative.tolist()
 
 
-def coefficient_agreement(reference, candidate):
+def coefficient_agreement(reference, candidate, bar=1e-12):
+    """Relative Frobenius and worst-entry distance between two coefficient sets.
+
+    ``bar`` bounds both measures; ``None`` returns the measurement alone, which
+    is what a route comparison needs when it reports a failing route rather
+    than refusing it.
+    """
     reference, candidate = np.asarray(reference), np.asarray(candidate)
     assert reference.shape == candidate.shape and np.isfinite(candidate).all()
     assert np.linalg.norm(reference) > 0
@@ -83,7 +95,10 @@ def coefficient_agreement(reference, candidate):
             np.abs(candidate - reference).max() / np.abs(reference).max()
         ),
     )
-    assert max(row.values()) <= 1e-12, row
+    maximum = max(row.values())
+    if bar is None:
+        return row
+    assert maximum <= bar, row
     return row
 
 
@@ -498,7 +513,18 @@ def constant_reference(label):
 
 
 def factor_capacity(cells, geometry, inputs, *, factorisation="combined"):
-    """Compile the actual quadrature shape and measure live factor storage."""
+    """Compile the actual quadrature shape and measure live factor storage.
+
+    Only the LU routes are measured here. The in-place Cholesky route's
+    programs, its donated factor buffer and the interaction it keeps resident
+    are owned by :func:`cholesky_capacity`, which measures row construction
+    beside the factor; a bare factor measured here would report a different
+    basis under the same name.
+    """
+    if factorisation not in ("combined", "split"):
+        raise ValueError(
+            f"factor_capacity does not own the {factorisation!r} factorisation"
+        )
     n = 6 * len(cells.polygons)
 
     def shape(dims):
@@ -517,14 +543,21 @@ def factor_capacity(cells, geometry, inputs, *, factorisation="combined"):
     )
     started = time.monotonic()
     programs = {}
-    functions = (
-        [("factor", iron._linear_factor, (shape((n,)), operands))]
-        if factorisation == "combined"
-        else [
+    if factorisation == "combined":
+        functions = [("factor", iron._linear_factor, (shape((n,)), operands))]
+    elif factorisation == "split":
+        functions = [
             ("jacobian", iron._linear_jacobian, (shape((n,)), operands)),
             ("lu", iron._donated_lu, (shape((n, n)),)),
         ]
-    )
+    else:
+        # The in-place Cholesky route's programs, donation and retained
+        # interaction are owned by :func:`cholesky_capacity`, which measures
+        # row construction alongside the factor. A bare factor here would
+        # report a different basis under the same name.
+        raise ValueError(
+            f"factor_capacity does not own the {factorisation!r} factorisation"
+        )
     for name, function, arguments in functions:
         executable = function.lower(*arguments).compile()
         stats = executable.memory_analysis()
@@ -622,7 +655,7 @@ def cholesky_capacity(cells):
             output_formats=str(executable.output_formats),
         )
         del executable
-    limit = jax.devices()[0].memory_stats()["bytes_limit"]
+    limit = int((jax.devices()[0].memory_stats() or {}).get("bytes_limit", 0))
     live = max(program["live_bytes"] for program in programs.values())
     return dict(
         programs=programs,

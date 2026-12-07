@@ -1,0 +1,68 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T05:27:39.731Z",
+  "dispatched_at": "2026-12-07T05:21:38Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "exempted",
+      "reason": "cosmetic contrast shortfall on three supplementary grey labels; they are legible, below the blocking bar, and this read-only figure review names no node to fold them into."
+    },
+    "1": {
+      "kind": "exempted",
+      "reason": "label placement only; the text states the limit and stays clear of all other ink, so it does not hold the node, and this read-only review names no node to fold it into."
+    },
+    "2": {
+      "kind": "exempted",
+      "reason": "layout composition only; the legend is complete and unclipped, and this read-only figure review names no node to fold it into."
+    },
+    "3": {
+      "kind": "exempted",
+      "reason": "composition only; both routes are plotted, labelled and legible, and this read-only figure review names no node to fold it into."
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/west_iron_linear/route_figure.py",
+      "line": 27,
+      "severity": "non-blocking",
+      "summary": "The grey annotation colour #929292 is used for the 'coefficient bar 1e-11', 'probe bar 1e-12' and 'card 151 GB' labels; rendered core pixels measure (146,146,146), 3.11:1 against the white background, below the 4.5:1 AA threshold for 14 pt regular text. The labels stay legible and every primary label and mark clears AA, so a reader is not stopped."
+    },
+    {
+      "file": "scripts/west_iron_linear/route_figure.py",
+      "line": 222,
+      "severity": "non-blocking",
+      "summary": "The 'card 151 GB' label is drawn at card_gb * 0.80 = 120.6 GB with va='top', so its ink sits about 30 GB (61 px on a 613 px axes) below the 151 GB dotted rule it names, level with split's projected mark at 118.5 GB. A reader placing the label by its height reads the card as roughly 120 GB, and the label stands nearest a mark that is comfortably under the card; only its text distinguishes it."
+    },
+    {
+      "file": "scripts/west_iron_linear/route_figure.py",
+      "line": 108,
+      "severity": "non-blocking",
+      "summary": "The right panel's three-entry, single-row legend is wider than its axes: its first handle spans x 756-769 while the panel's left spine is at x 809, so the legend starts 53 px outside its own axes and floats over the inter-panel gap (the left panel ends at x 667). The legend is readable and unclipped, but it is the one element not contained by the panel it describes and can be misread as belonging to the left panel."
+    },
+    {
+      "file": "scripts/west_iron_linear/route_figure.py",
+      "line": 147,
+      "severity": "non-blocking",
+      "summary": "The left panel's x limit runs to len(routes) + 0.35 = 2.35 while its four marks stop at x=1.16, leaving about the right-hand third of the axes empty below the legend (roughly 200 px). The unused slot reads as a missing third route beside the right panel's three, although both routes are plotted and labelled; reading is unaffected."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261207T052101134647-review-of-icm-graded-route-fit-495ea83a09c1-figure",
+  "reviewed_base_sha": "ab79a9f3c3b7f19e652aabd4127da117dfb37893",
+  "reviewed_head_sha": "495ea83a09c17c93c15b6a2f8d9ee74009d512f7",
+  "reviewed_run_id": "r-20261205T193034386982-icm-graded-route-fit",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "states a defect - the marks and all primary text (near-black axis and tick labels at #0b0b0b-#1a1a1a, red limit key #c0392b) clear AA on white, but the three grey annotation labels use #929292: rendered core pixels measure (146,146,146), 3.11:1 against white, below the 4.5:1 threshold for 14 pt regular text. They remain legible, so the defect is non-blocking.",
+    "data_ink": "passes on weight - the marks (14 px) and three dotted reference rules are the only ink besides axis text and the four direct labels; there are no fills, shades or gradients. Recorded weakness: the left panel leaves roughly the right-hand third of its axes empty below its legend (four marks stop at x=1.16 of a limit of 2.35), so that panel spends space on an unused route slot rather than on the data.",
+    "decoration": "passes - neither panel carries a background fill, gradient, frame shading or decorative styling; the only non-mark ink is the two bar rules and the card rule, each of which is a threshold and therefore data.",
+    "label_collision": "passes - no label is clipped, overlapping another label, or overlapping data. The two left-panel bar labels sit above their rules in the empty left margin, clear of the split marks; the right-panel legend clears the red 158 GB square by 19 px vertically; the grey 'card 151 GB' label (ink ends x=935) clears split's projected square (starts x=1056). Nothing is cut at a canvas edge: the rotated left y-axis label clears the left edge by 2 px and the right legend's last entry ends 17 px inside the right axes edge. One placement weakness is recorded separately: the card label sits far below the rule it names.",
+    "legibility": "passes - both panels read at a glance. Left: split and cholesky each show a blue circle (worst coefficient relative difference, 3.59e-12 and 3.09e-12) and a blue square (worst probe-field difference, 4.25e-14 and 6.26e-14) below two grey dotted bar rules at 1e-11 and 1e-12, labelled 'coefficient bar 1e-11' and 'probe bar 1e-12' in the empty left margin. Right: combined, split and cholesky each show a blue circle (compiled live storage 39.6, 29.7 and 20.0 GB) and a blue square (projection to 8/40, 158.0, 118.5 and 79.8 GB), with combined's 158.0 GB square red as the only mark past the grey dotted 151 GB card rule; ticks 20, 25, 30, 40, 50, 60, 80, 100 and 150 are all rendered and separated. Each panel carries its own frameless legend naming its marker shapes.",
+    "table_form": "passes - each panel plots values against a stated threshold rule (two bars, the card), a comparison the fragment's own tables also carry in numbers; the figure adds the at-a-glance pass/fail reading and is not a picture of a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T05:28:00.913824+00:00",
+  "total": null
+}

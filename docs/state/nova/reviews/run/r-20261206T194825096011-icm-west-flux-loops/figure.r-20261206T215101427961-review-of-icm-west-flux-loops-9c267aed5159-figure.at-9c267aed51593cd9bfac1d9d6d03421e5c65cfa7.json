@@ -1,0 +1,45 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-06T22:00:08.414Z",
+  "dispatched_at": "2026-12-06T21:51:25Z",
+  "findings": [
+    {
+      "file": "scripts/west_measurement_validation/plot_flux_loops.py",
+      "line": 54,
+      "severity": "non-blocking",
+      "summary": "The caption and the module docstring (line 10) state that the predicted-total diamond and the measured square sit 'below' the term bars, but the rendered PNG draws them about 9 px ABOVE the bars at every row. MARK_OFFSET is negative (-0.3) and axes[0].invert_yaxis() (line 162) flips the y direction, so the marks render on the upper side of each row; a reader following the caption looks below each bar group and finds nothing there. The marks themselves are clear and legible where they are, so this costs a reader a moment of confusion rather than the ability to read the figure."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-flux-loops.html",
+      "line": 193,
+      "severity": "non-blocking",
+      "summary": "The figcaption says a bar of the same drawn length is 'roughly four times larger in flux in the vacuum panel'. In the rendered PNG the two panels use equal axes width over spans of about 9.1 Wb (vacuum, ~64 px/Wb) and about 4.0 Wb (flat top, ~142 px/Wb), so the same drawn length denotes about 2.2 times the flux in the vacuum panel, not four times. The 4:1 ratio the caption implies is the ratio of representative data values, not of the drawn scales, so a reader comparing a vacuum bar length against a flat-top bar length is off by about 1.8 and is told the panels are scaled further apart than they are."
+    },
+    {
+      "file": "scripts/west_measurement_validation/plot_flux_loops.py",
+      "line": 117,
+      "severity": "non-blocking",
+      "summary": "The measured-square white halo (s=120, facecolors='white', zorder 6, lines 134-141) is roughly 0.48 rows tall while the marker row sits 0.18 rows from the nearest term bar, so on the flat-top panel the halo covers the lower edge of the thin green plasma bar wherever a loop's measured flux lies inside that bar's span. The rendered PNG shows a ~15 px white break in the plasma bar at WEST_FLOOP_008, -009, -010, -011, -012, -013, -015, -016 and -017 (and a smaller break where the predicted diamond crosses it), so the bar briefly reads as two segments. The bar's start and end remain visible, so no value is lost, but the term's continuity is interrupted by the marker rather than the data."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261206T215101427961-review-of-icm-west-flux-loops-9c267aed5159-figure",
+  "reviewed_base_sha": "8e6c0bbf1507b2cdb54e11b882ea95b15a4767ad",
+  "reviewed_head_sha": "9c267aed51593cd9bfac1d9d6d03421e5c65cfa7",
+  "reviewed_run_id": "r-20261206T194825096011-icm-west-flux-loops",
+  "reviewer_run_id": "r-20261206T215101427961-review-of-icm-west-flux-loops-9c267aed5159-figure",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "All text is black on white and clears contrast easily. The predicted diamond and connector (#555) read against both white and the green/blue/magenta fills, and the measured square's dark edge remains visible against the green plasma bar on its white face. Pass.",
+    "data_ink": "The bars, the connector, the predicted diamond and the measured square carry all the visual weight; there is no gradient, texture, fill or mark that is not data. Pass.",
+    "decoration": "No gridlines, background fill, shading or decorative styling; the axes are despined on top and right and the only reference rule is the zero line the flux convention requires. Pass.",
+    "label_collision": "No text is clipped or overlaps another text or the axis frame: loop names, tick labels, the two-line x labels, the slice labels and the frameless legend above the panels all sit in clear space, and the legend fits inside the canvas. The one overlap is not text: the measured square's white halo crosses the thin flat-top plasma bar (finding 3, non-blocking), a marker-over-data artefact rather than a label collision.",
+    "legibility": "Both panels read at a glance. Each of the 17 loop rows carries one thin bar per term measured from a zero rule (coil blue, iron magenta, and plasma green at flat top), and the predicted-total diamond and measured open square sit just above the row with a grey connector between them whose length is the residual. Every term's sign and rough magnitude is readable without opening the table; the flat-top panel now shows the predicted sum explicitly, which the earlier waterfall did not. No defect of legibility.",
+    "table_form": "The per-loop numbers are naturally tabular and the fragment already prints them as two tables, but the figure's subject is the plotted relationship between measured and predicted flux across 17 loop positions, split by term, which is a legitimate chart rather than a table redrawn as bars. Pass."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T03:08:05.640237+00:00",
+  "total": null
+}

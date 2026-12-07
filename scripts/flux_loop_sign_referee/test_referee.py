@@ -336,3 +336,25 @@ def test_figure_uses_the_house_style_and_refuses_an_unsized_canvas():
     assert 'height="16cm"' in sized
     with pytest.raises(ValueError):
         plot_referee.set_canvas('<svg xmlns="http://www.w3.org/2000/svg"/>')
+
+
+def test_figure_legend_sits_inside_the_canvas_and_above_the_panels():
+    """Every legend glyph is inside the saved canvas, and no panel overlaps it.
+
+    The reviewer's clip is a geometric fact about the saved figure, so it is
+    asserted on the figure's own coordinates rather than by eye.
+    """
+    import matplotlib.pyplot as plt
+
+    from scripts.flux_loop_sign_referee import plot_referee
+
+    figure, legend = plot_referee.build(receipt())
+    try:
+        figure.canvas.draw()
+        box = legend.get_window_extent().transformed(figure.transFigure.inverted())
+        assert 0.0 <= box.x0 <= box.x1 <= 1.0
+        assert 0.0 <= box.y0 <= box.y1 <= 1.0
+        for axes in figure.axes:
+            assert axes.get_position().y1 <= box.y0
+    finally:
+        plt.close(figure)

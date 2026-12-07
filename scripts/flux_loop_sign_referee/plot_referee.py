@@ -94,8 +94,25 @@ def draw(record, axes):
     )
 
 
-def main(preview=None):
-    receipt = json.loads(RECEIPT.read_text())
+def place_legend(figure, handles):
+    """Draw the figure-level legend inside the canvas and reserve its band.
+
+    An anchor below the figure's top edge (``loc="upper center"`` puts the
+    legend's top at the anchor) keeps every glyph inside the saved canvas.
+    The legend's own extent is then measured and the axes laid out beneath it,
+    so the panels stop where the legend starts instead of overlapping it.
+    """
+    legend = figure.legend(
+        handles=handles, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 0.99)
+    )
+    figure.canvas.draw()
+    box = legend.get_window_extent().transformed(figure.transFigure.inverted())
+    figure.tight_layout(rect=(0.0, 0.0, 1.0, box.y0 - 0.01))
+    return legend
+
+
+def build(receipt):
+    """Return the drawn figure and its legend, without saving anything."""
     chosen = sorted(panels(receipt), key=lambda record: record["machine"])
     figure, grid = plt.subplots(
         2,
@@ -111,14 +128,16 @@ def main(preview=None):
         plt.Line2D([], [], color=LIMIT, ls=":", lw=1.2, label="stored = \u2212nova"),
         plt.Line2D([], [], color=FIT, lw=2.4, label="best fit through origin"),
     ]
-    figure.legend(
-        handles=handles, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.02)
-    )
-    figure.tight_layout(rect=(0.0, 0.0, 1.0, 0.95))
-    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(DESTINATION, format="svg")
-    DESTINATION.write_text(set_canvas(DESTINATION.read_text()))
-    print(DESTINATION)
+    return figure, place_legend(figure, handles)
+
+
+def main(preview=None, destination=DESTINATION):
+    figure, _ = build(json.loads(RECEIPT.read_text()))
+    destination = Path(destination)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(destination, format="svg")
+    destination.write_text(set_canvas(destination.read_text()))
+    print(destination)
     if preview is not None:
         figure.savefig(preview, format="png", dpi=100)
         print(preview)

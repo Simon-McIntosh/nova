@@ -25,7 +25,10 @@ Q<sup>1/2</sup>GQ<sup>&minus;1/2</sup></code> is positive definite. At zero
 shift the factor fails, so the largest quotient is above one exactly as on the
 coarser operator; the certificate then bisects a positive shift to bracket the
 boundary and reads the quotient by inverse iteration through the final factor.
-It ran seven factorisations in 7700 s after a 111.5 s reduced-operator build.</p>
+It ran seven factorisations in 7700 s after a 111.5 s reduced-operator build.
+That build now symmetrises the reduced matrix in place, so at this dimension it
+holds one copy of it beside the factor instead of three, which is what lets the
+step fit the card.</p>
 <table><thead><tr><th>quantity</th><th>graded 8/40</th><th>graded 16/80, same rule</th></tr></thead><tbody>
 <tr><td>largest metric-weighted quotient</td><td>1.0000000426155484</td><td>1.0000000896380687</td></tr>
 <tr><td>excess over the bound</td><td>4.2615548423441396&times;10<sup>&minus;8</sup></td><td>8.96380687&times;10<sup>&minus;8</sup></td></tr>

@@ -84,6 +84,7 @@ LABELS = {
     "uniform-0.08": (0.08, None),
     "uniform-0.04": (0.04, None),
     "graded-16-80": (0.016, 0.08),
+    "graded-8-40": (0.008, 0.04),
 }
 CELLS_ACROSS = 20.0
 

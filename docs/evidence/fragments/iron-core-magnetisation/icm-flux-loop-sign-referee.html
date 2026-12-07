@@ -1,5 +1,5 @@
 <section id="icm-flux-loop-sign-referee">
-<h3>Judged against the Data Dictionary's own definition of loop flux, two of the eight copies store the sign their version defines and four store the opposite sign; the remaining two are single-point DD 4 copies the definition leaves open. The delivered ITER 130506, AUG 17151 and TCV 77549 exports all carry the frame one COCOS step from their DD 4.1.0 container, while only WEST's native DD 3.42 copy and the AUG staged DD 3.41 copy satisfy their definitions</h3>
+<h3>Judged against the Data Dictionary's own definition of loop flux, one of the eight copies stores the sign its version defines and four store the opposite sign; one is undecided because its common level and its loop-to-loop pattern point opposite ways, and the remaining two are single-point DD 4 copies the definition leaves open. The delivered ITER 130506, AUG 17151 and TCV 77549 exports all carry the frame one COCOS step from their DD 4.1.0 container, while the AUG staged DD 3.41 copy is the only copy that satisfies its definition outright</h3>
 
 <p>This node measures whether nova's independent coil-flux prediction agrees
   in sign with the stored <code>magnetics/flux_loop/flux</code> data of four
@@ -59,10 +59,13 @@
 <p>A copy's <em>declared</em> frame is the COCOS its Data Dictionary version
   implies: DD 3 &rarr; COCOS 11, DD 4 &rarr; COCOS 17. Its <em>carried</em>
   frame is the declared one if its stored values satisfy the definition above,
-  and the neighbouring frame if they are the exact opposite. A DD 3 copy whose
-  loops wind both ways is the exception: its expectation differs per loop, so a
-  single score cannot say which global sign the values carry, and its frame is
-  taken from the exact relations instead. Exact
+  and the neighbouring frame if they are the exact opposite. That call needs the
+  through-origin scale and the centred correlation to agree in sign; where they
+  disagree the definition does not fix the frame and the copy is undecided. A
+  DD 3 copy whose loops wind both ways is the separate exception: its
+  expectation differs per loop, so a single score cannot say which global sign
+  the values carry, and its frame is taken from the exact relations instead.
+  Exact
   copy-to-copy relations &mdash; vectors summing to zero are one sign step apart,
   identical vectors are the same &mdash; then place the two undetermined
   single-point copies, and are checked independently across the range the copies
@@ -182,8 +185,11 @@
   the expected vector is the functional's own value whatever the point order,
   because the definition takes the normal from that order. A positive
   <code>alpha</code> therefore means the copy stores what its version defines,
-  and a negative one that it stores the exact opposite. This column needs no
-  other copy and no anchor.</p>
+  and a negative one that it stores the exact opposite, but only when the
+  centred correlation carries the same sign; the correlation with each vector's
+  mean removed is reported beside it, because the through-origin scale is
+  dominated by the common level between loops and the two can disagree. This
+  column needs no other copy and no anchor.</p>
 <p>The per-loop winding is recorded for every copy, from the signed area of its
   <code>flux_loop/position</code> points in the (<code>R</code>, toroidal angle)
   plane with the angle unwrapped: a positive area is an upward normal and a
@@ -198,44 +204,70 @@
   <caption>Every copy against the definition its own DD version gives. A DD 4
     copy of single-position loops has no defined normal, so those loops are not
     scored; the two such copies, and the AUG DD 3 pair whose loops wind both
-    ways, take their frame from the exact copy relations.</caption>
-  <thead><tr><th>copy</th><th>DD</th><th>defined normal</th><th>loops scored</th><th><code>alpha</code> vs definition</th><th>satisfies its definition</th><th>carried COCOS</th></tr></thead>
+    ways, take their frame from the exact copy relations. The verdict is
+    three-way: <code>alpha</code> and <code>r</code> agreeing in sign decides
+    satisfied or opposite, and disagreeing leaves the copy undecided.</caption>
+  <thead><tr><th>copy</th><th>DD</th><th>defined normal</th><th>loops scored</th><th><code>alpha</code> vs definition</th><th><code>r</code> vs definition</th><th>verdict</th><th>carried COCOS</th></tr></thead>
   <tbody>
-    <tr><td>WEST curated</td><td>4.1.0</td><td>point order</td><td>0 of 17</td><td>undetermined</td><td>undetermined</td><td>17 (from the DD 3.42 relation)</td></tr>
-    <tr><td>WEST DD 3.42</td><td>3.42.0</td><td>downward</td><td>17 of 17</td><td>+3.08195</td><td>yes</td><td>11</td></tr>
-    <tr><td>ITER curated</td><td>4.1.0</td><td>point order</td><td>261 of 261</td><td>&minus;0.95110</td><td>no (exact opposite)</td><td>11</td></tr>
-    <tr><td>AUG raw source</td><td>3.41.0</td><td>downward</td><td>18 of 18</td><td>&minus;0.37864</td><td>no (opposite sign)</td><td>11 (from the DD 4 relation)</td></tr>
-    <tr><td>AUG DD 3.41</td><td>3.41.0</td><td>downward</td><td>18 of 18</td><td>+0.37864</td><td>yes</td><td>17 (from the exact negative)</td></tr>
-    <tr><td>AUG curated</td><td>4.1.0</td><td>point order</td><td>18 of 18</td><td>&minus;0.41752</td><td>no (exact opposite)</td><td>11</td></tr>
-    <tr><td>TCV raw source</td><td>3.41.0</td><td>downward</td><td>38 of 38</td><td>&minus;0.90734</td><td>no (exact opposite)</td><td>17</td></tr>
-    <tr><td>TCV curated</td><td>4.1.0</td><td>point order</td><td>0 of 38</td><td>undetermined</td><td>undetermined</td><td>11 (from the DD 3.41 relation)</td></tr>
+    <tr><td>WEST curated</td><td>4.1.0</td><td>undetermined</td><td>0 of 17</td><td>undetermined</td><td>undetermined</td><td>undetermined by definition</td><td>17 under nova's coil convention</td></tr>
+    <tr><td>WEST DD 3.42</td><td>3.42.0</td><td>downward</td><td>17 of 17</td><td>+3.08195</td><td>&minus;0.53365</td><td>undecided (level and pattern disagree)</td><td>11 against the curated copy</td></tr>
+    <tr><td>ITER curated</td><td>4.1.0</td><td>point order</td><td>261 of 261</td><td>&minus;0.95110</td><td>&minus;0.99944</td><td>opposite (exact)</td><td>11</td></tr>
+    <tr><td>AUG raw source</td><td>3.41.0</td><td>downward</td><td>18 of 18</td><td>&minus;0.37864</td><td>&minus;0.75720</td><td>opposite (10 of 18 loops depart per loop)</td><td>11 (from the DD 4 relation)</td></tr>
+    <tr><td>AUG DD 3.41</td><td>3.41.0</td><td>downward</td><td>18 of 18</td><td>+0.37864</td><td>+0.75720</td><td>satisfied (10 of 18 loops agree per loop)</td><td>17 (from the exact negative)</td></tr>
+    <tr><td>AUG curated</td><td>4.1.0</td><td>point order</td><td>18 of 18</td><td>&minus;0.41752</td><td>&minus;0.84475</td><td>opposite (exact)</td><td>11</td></tr>
+    <tr><td>TCV raw source</td><td>3.41.0</td><td>downward</td><td>38 of 38</td><td>&minus;0.90734</td><td>&minus;0.97306</td><td>opposite (exact)</td><td>17</td></tr>
+    <tr><td>TCV curated</td><td>4.1.0</td><td>undetermined</td><td>0 of 38</td><td>undetermined</td><td>undetermined</td><td>undetermined by definition</td><td>11 (from the DD 3.41 relation)</td></tr>
   </tbody>
 </table>
-<p>Two copies satisfy their own definition: WEST's native DD 3.42 copy and
-  the AUG staged DD 3.41 copy. Six do not, and they do not by a negative
-  scale, so the defect in each is a sign relationship rather than a scale
-  error. Both undetermined copies are DD 4 copies of single-position loops,
-  and the exact relation to their own machine's DD 3 copy settles them; that
-  relation is a fact about the pair, not an assumption about either.</p>
+<p>The verdict is read off two numbers in the definition's own frame, and both
+  are needed. <code>alpha</code> is the through-origin scale, which the common
+  level between loops dominates; <code>r</code> is the correlation with each
+  vector's mean removed, which measures only the pattern between loops. Where
+  they agree in sign the copy is decided: a positive pair stores what its
+  version defines, a negative pair the exact opposite. Where they disagree the
+  copy is undecided, because the level and the shape point opposite ways and
+  neither statistic alone settles the sign. Under that rule one copy satisfies
+  its own definition, the AUG staged DD 3.41 copy; four store the opposite
+  sign: ITER's curated copy, AUG's raw DD 3.41 source, AUG's curated copy and
+  TCV's DD 3.41 copy; and WEST's native DD 3.42 copy is undecided. The
+  remaining two are DD 4 containers of single-position loops, which the
+  definition leaves undefined; the exact relation to their own machine's DD 3
+  copy settles their frame, a fact about the pair rather than an assumption
+  about either.</p>
 <p>AUG is the one machine whose answer moves when the DD 3 normal is applied
   to each loop rather than read off one global sign. Its 18 loops are in
   mixed stored order, and the DD 3 definition fixes the normal downwards for
   every one of them, so the expectation is each loop's downward-normal flux:
   the archive misses it (scale <code>&minus;0.379</code>, <code>r =
-  &minus;0.757</code>, 8 of 18 loops agreeing in sign) and the staged copy
-  meets it (<code>+0.379</code>, <code>r = +0.757</code>, 10 of 18). Because
+  &minus;0.757</code>, 10 of 18 loops departing per loop) and the staged copy
+  meets it (<code>+0.379</code>, <code>r = +0.757</code>, 10 of 18 agreeing).
+  Both statistics carry the same sign within each copy, so the rule decides
+  the pair: the raw source is opposite and the staged copy satisfied. Because
   that expectation cannot be collapsed to one global sign, the frames of
   these two copies are taken from the exact copy relation rather than from
   the per-loop score: the archive is identical to the AUG DD 4 copy and the
   staged copy is its exact negative. Reading the definition as a single sign
   over a mixed-order file would reverse this pair, which is why AUG's DD 3
   result is the least certain in this report.</p>
-<p>WEST's DD 3.42 <code>alpha</code> is 3.08 rather than near unity because that
-  copy is measured on its coils alone: the landed 40 mm iron solution is used
-  with the curated copy only, and the iron term moves that copy's scale from
-  3.08 on coils alone to 1.16 with coils plus iron. The definition test is the sign,
-  which is unambiguous here; the amplitude is a model-completeness statement and
-  is reported as one.</p>
+<p><strong>WEST is undecided between its level and its shape.</strong> Its
+  DD 3.42 copy is measured on coils alone, so its through-origin scale is
+  <code>+3.08</code> rather than near unity; the landed 40 mm iron solution is
+  used with the delivered copy only, and the iron term moves that copy's scale
+  from <code>+3.08</code> to <code>+1.157</code> and its centred correlation
+  from <code>&minus;0.534</code> to <code>&minus;0.752</code>. The level
+  agrees with the downward-normal definition: the stored flux sits at 8.41 Wb
+  rms with a loop-to-loop spread of only 0.12 Wb rms, 1.5 per cent of it, so
+  <code>alpha</code> is dominated by where the cloud sits rather than by how it
+  is shaped. The shape says the opposite: with each vector's mean removed
+  <code>r = &minus;0.534</code>, so as nova's prediction rises across the same
+  loops the stored values fall. imas-efit's independent test of this copy reads
+  <code>r = &minus;0.532</code>, consistent with <code>&minus;0.534</code>, so
+  the anti-correlation is a property of the data rather than of this fit. The
+  two statistics cannot both fix the sign, and the model's residual about the
+  fitted level is 0.94 Wb on coils alone and 0.44 Wb with iron, three to seven
+  times the 0.12 Wb spread the shape statistic would have to resolve. The copy
+  is therefore classified undecided: the definition speaks clearly about the
+  level and does not resolve the pattern.</p>
 <p><strong>Nova's own WEST reading.</strong> Nova returns
   <code>psi = 2 pi R A<sub>phi</sub></code>, the upward-normal flux. WEST's
   stored loops are single-position, so DD 4 assigns them no normal and cannot
@@ -251,16 +283,18 @@
   <code>sum(p m) / sum(p p)</code> with <code>p</code> nova's prediction and
   <code>m</code> the stored flux; <code>r</code> is the Pearson correlation. A
   value near +1 with <code>r</code> near +1 means the copy agrees with nova in
-  the frame it declares; a value near &minus;1 means it is mirrored.</p>
+  the frame it declares; a value near &minus;1 means it is mirrored. The same
+  rule as the definition table applies: a positive pair and a negative pair
+  each decide the copy, and disagreeing signs leave it undecided.</p>
 <table>
   <caption>The four delivered copies, read as a consumer that trusts the DD
     version would read them.</caption>
-  <thead><tr><th>machine</th><th>container COCOS</th><th><code>alpha</code></th><th><code>r</code></th><th>same sign as nova</th></tr></thead>
+  <thead><tr><th>machine</th><th>container COCOS</th><th><code>alpha</code></th><th><code>r</code></th><th>same sign as nova</th><th>verdict</th></tr></thead>
   <tbody>
-    <tr><td>WEST 57410</td><td>17</td><td>+1.15747</td><td>&minus;0.75222</td><td>17 of 17</td></tr>
-    <tr><td>ITER 130506</td><td>17</td><td>&minus;0.95110</td><td>&minus;0.99944</td><td>16 of 261</td></tr>
-    <tr><td>AUG 17151</td><td>17</td><td>&minus;0.41752</td><td>&minus;0.84475</td><td>5 of 18</td></tr>
-    <tr><td>TCV 77549</td><td>17</td><td>&minus;0.90439</td><td>&minus;0.97150</td><td>0 of 38</td></tr>
+    <tr><td>WEST 57410</td><td>17</td><td>+1.15747</td><td>&minus;0.75222</td><td>17 of 17</td><td>undecided (level agrees, pattern opposes)</td></tr>
+    <tr><td>ITER 130506</td><td>17</td><td>&minus;0.95110</td><td>&minus;0.99944</td><td>16 of 261</td><td>opposite</td></tr>
+    <tr><td>AUG 17151</td><td>17</td><td>&minus;0.41752</td><td>&minus;0.84475</td><td>5 of 18</td><td>opposite (loose)</td></tr>
+    <tr><td>TCV 77549</td><td>17</td><td>&minus;0.90439</td><td>&minus;0.97150</td><td>0 of 38</td><td>opposite</td></tr>
   </tbody>
 </table>
 
@@ -290,13 +324,15 @@
     own definition reveals. The carried COCOS is the declared one where the copy
     satisfies its definition and the neighbouring one where its values are the
     exact opposite; the two undetermined single-point DD 4 copies take theirs
-    from the relation to their machine's DD 3 copy. The frame step removes only
+    from the relation to their machine's DD 3 copy, and the undecided WEST
+    DD 3.42 copy is left in the frame the relation to its curated copy gives.
+    The frame step removes only
     that sign, so the amplitude and correlation in the last two columns are the
     same measurement moved into the frame the values carry.</caption>
   <thead><tr><th>copy</th><th>declared COCOS</th><th><code>alpha</code> as stored</th><th>sign agreement as stored</th><th>carried COCOS</th><th>matches its declaration</th><th><code>alpha</code> across the frame</th><th><code>r</code> across the frame</th><th>sign agreement across the frame</th></tr></thead>
   <tbody>
-    <tr><td>WEST curated</td><td>17</td><td>+1.15747</td><td>17 of 17</td><td>17</td><td>yes</td><td>+1.15747</td><td>&minus;0.75222</td><td>17 of 17</td></tr>
-    <tr><td>WEST DD 3.42</td><td>11</td><td>&minus;3.08195</td><td>0 of 17</td><td>11</td><td>yes</td><td>+3.08195</td><td>&minus;0.53365</td><td>17 of 17</td></tr>
+    <tr><td>WEST curated</td><td>17</td><td>+1.15747</td><td>17 of 17</td><td>17 against nova</td><td>undecided</td><td>+1.15747</td><td>&minus;0.75222</td><td>17 of 17</td></tr>
+    <tr><td>WEST DD 3.42</td><td>11</td><td>&minus;3.08195</td><td>0 of 17</td><td>11 against the pair</td><td>undecided</td><td>+3.08195</td><td>&minus;0.53365</td><td>17 of 17</td></tr>
     <tr><td>ITER curated</td><td>17</td><td>&minus;0.95110</td><td>16 of 261</td><td>11</td><td>no</td><td>+0.95110</td><td>+0.99944</td><td>245 of 261</td></tr>
     <tr><td>AUG raw source</td><td>11</td><td>&minus;0.41752</td><td>5 of 18</td><td>11</td><td>yes</td><td>+0.41752</td><td>+0.84475</td><td>13 of 18</td></tr>
     <tr><td>AUG DD 3.41</td><td>11</td><td>+0.41752</td><td>13 of 18</td><td>17</td><td>no</td><td>+0.41752</td><td>+0.84475</td><td>13 of 18</td></tr>
@@ -306,9 +342,10 @@
   </tbody>
 </table>
 <p>Two facts sit side by side here and neither explains the other away. The
-  <em>delivered</em> copies differ by machine: WEST's values match their
-  container and agree with nova, while the other three carry the opposite sign
-  to their container and disagree with it. The <em>signals</em> do not differ by
+  <em>delivered</em> copies differ by machine: the other three carry the
+  opposite sign to their container and disagree with it, while WEST's values
+  agree with nova at the common level on 17 of 17 loops but oppose it in the
+  loop-to-loop pattern, which leaves that copy undecided. The <em>signals</em> do not differ by
   machine: across the one frame step each copy's stored sign reveals, every copy
   carries nova's field at a positive amplitude between 0.42 and 3.08, and the
   loop-to-loop pattern follows for ITER, AUG and TCV (<code>r</code> from +0.845
@@ -386,17 +423,20 @@
   </tbody>
 </table>
 
-<p><strong>The absolute result.</strong> Two copies store what their own Data
-  Dictionary version defines: WEST's native DD 3.42 copy and the AUG staged
-  DD 3.41 copy. Four store the opposite sign: ITER's curated copy, AUG's raw
-  DD 3.41 source, AUG's curated copy and TCV's DD 3.41 copy. The remaining
-  two, WEST's and TCV's curated copies, are DD 4.1.0 containers of
-  single-position loops, which the DD 4 definition leaves undefined; their frame
-  is settled by the exact relation to their own machine's DD 3 copy. A negative
-  <code>alpha</code> is a sign relationship rather than a scale error; where
-  the copies are exact negatives of one another the step is exact, while the
-  AUG raw source also departs from its per-loop expectation on 10 of its 18
-  loops.</p>
+<p><strong>The absolute result.</strong> One copy stores what its own Data
+  Dictionary version defines: the AUG staged DD 3.41 copy. Four store the
+  opposite sign: ITER's curated copy, AUG's raw DD 3.41 source, AUG's curated
+  copy and TCV's DD 3.41 copy. WEST's native DD 3.42 copy is undecided: its
+  level agrees with the definition (<code>alpha = +3.08195</code>) while its
+  loop-to-loop pattern opposes it (<code>r = &minus;0.53365</code>), so neither
+  statistic alone settles the sign. The remaining two, WEST's and TCV's
+  curated copies, are DD 4.1.0 containers of single-position loops, which the
+  DD 4 definition leaves undefined; their frame is settled by the exact
+  relation to their own machine's DD 3 copy. A negative <code>alpha</code> is
+  a sign relationship rather than a scale error; where the copies are exact
+  negatives of one another the step is exact, while the AUG raw source also
+  departs from its per-loop expectation on 10 of its 18 loops and the AUG
+  staged copy agrees on only 10 of 18.</p>
 
 <p><strong>(a) The delivered exports differ by machine: supported, on each
   copy's own definition rather than on an anchor.</strong> All four delivered
@@ -408,17 +448,21 @@
   <code>&minus;0.90439</code> (<code>&minus;0.97150</code>) for TCV over 38. Each
   therefore carries COCOS 11 inside a COCOS 17 container. WEST's loops are
   single-position, which DD 4 leaves undefined; its delivered copy is not scored
-  by the definition, but it agrees with nova's upward reading on 17 of 17 loops,
-  and its exact-negative relation to its own DD 3.42 copy &mdash; which satisfies
-  the DD 3 definition &mdash; places it in COCOS 17. WEST is the one delivered
-  export whose carried frame matches its declaration; the other three sit one
-  step from theirs.</p>
+  by the definition. Its through-origin scale is <code>+1.157</code> and its
+  centred correlation <code>&minus;0.752</code>, so the same rule leaves it
+  undecided: the common level agrees with nova on 17 of 17 loops while the
+  loop-to-loop pattern opposes it. Under nova's coil convention the delivered
+  values carry the upward-normal sign, but the DD does not confirm that and
+  this report does not claim it does. WEST is therefore undecided rather than
+  the one export whose frame matches its declaration; the three decided
+  exports sit one step from theirs.</p>
 
 <p><strong>(b) The source records: each copy is named against its own label, and
   the single statement that they agree is not supported.</strong> The absolute
-  test replaces it with a per-copy answer. WEST's DD 3.42 copy satisfies its
-  DD 3 definition and the AUG staged DD 3.41 copy satisfies its own, so those
-  two source-level copies are internally consistent. TCV's DD 3.41 copy does not:
+  test replaces it with a per-copy answer. The AUG staged DD 3.41 copy satisfies
+  its own DD 3 definition, so that source-level copy is internally consistent;
+  WEST's DD 3.42 copy is undecided, its level and its pattern disagreeing, so
+  its label neither matches nor is contradicted outright. TCV's DD 3.41 copy does not:
   it stores <code>+0.907</code> times the upward-normal flux inside a container
   whose DD 3 definition fixes the normal downwards, so that copy is mislabelled
   at the archive level. ITER contributes one readable copy, its curated DD 4
@@ -457,16 +501,17 @@
   is unreadable from this account, so whether the correction or the conversion
   produced the mismatch cannot be separated from these data.</p>
 
-<p><strong>WEST</strong> is the reverse case: its native DD 3.42 copy satisfies
-  its DD 3 definition, its curated copy is the exact negative of it in a DD 4
-  container, and DD 4 does not define a single-point loop either way. Under the
-  coil convention the curated values agree with nova on 17 of 17 loops, so
-  nothing in this copy needs compensating.</p>
+<p><strong>WEST</strong> is the undecided case: its native DD 3.42 copy has a
+  level that agrees with its DD 3 definition and a pattern that opposes it, so
+  the definition cannot settle its sign. Its curated copy is the exact negative
+  of it in a DD 4 container, and DD 4 does not define a single-point loop
+  either way; under the coil convention the curated values agree with nova on
+  17 of 17 loops, but that is a convention test, not a definition verdict.</p>
 
 <p><strong>Cannot separate (a) from (b): not applicable in this form.</strong>
   The numbers separate them. The delivered exports do differ by machine, and the
-  source-level copies do not separate the same way: two satisfy their
-  definitions and two, AUG's raw source and TCV's, do not. The inputs these data cannot check are
+  source-level copies do not separate the same way: one satisfies its
+  definition outright, four contradict theirs, and one is undecided. The inputs these data cannot check are
   the two retired upstream archives, which limit only the attribution of the
   ITER and WEST steps, not the sign of any value measured here.</p>
 
@@ -495,10 +540,12 @@
   <li>AUG's and TCV's equilibrium copies carry no current density, so their
     comparison is coil only. AUG's iron core is not in the coil model either, so
     its amplitude is a lower bound by construction; TCV's 0.904 is not.</li>
-  <li>WEST's stored loops span 0.38 Wb at the sampled time, so its agreement is
-    a common-level and sign statement more than a pattern statement; the
-    centred slope is negative and is reported as such rather than hidden by the
-    through-origin scale.</li>
+  <li>WEST's stored loops span 0.38 Wb at the sampled time, a loop-to-loop spread
+    of 0.12 Wb rms against an 8.41 Wb level. Its through-origin scale and its
+    centred correlation therefore disagree in sign, and the model's residual of
+    0.44 Wb with iron and 0.94 Wb on coils alone is larger than the spread the
+    pattern statistic measures. The copy is reported undecided under the rule
+    rather than assigned the sign of either statistic.</li>
   <li>Each machine is measured at one slice, chosen by one rule, so the
     scales are single-slice statements. The copy <em>relations</em> are
     additionally swept at seven times through the range the copies share, so
@@ -528,10 +575,14 @@
     own plasma current density (WEST adds the landed 40 mm iron term). The
     dashed line is <code>stored = nova</code> and the dotted line is
     <code>stored = &minus;nova</code>; the blue line is the best through-origin
-    fit, whose slope is the <code>alpha</code> in the tables. WEST's points lie
-    along the dashed line, so its stored sign agrees with nova; ITER's, AUG's
-    and TCV's lie along the dotted line, so their delivered sign does not. The
-    descent of WEST's cloud is the anti-correlation of its loop-to-loop
-    variation reported above, not a sign disagreement.</figcaption>
+    fit, whose slope is the <code>alpha</code> in the tables, and the marks are
+    drawn over it. ITER's and TCV's points lie along the dotted line, so their
+    delivered sign is the opposite of nova's. AUG's is a loose cloud whose own
+    fit descends (<code>r = &minus;0.845</code>) and which lies on neither line
+    exactly. WEST's points sit about 1.07 Wb below the dashed line, and their
+    pattern between loops falls as nova's prediction rises
+    (<code>r = &minus;0.752</code> with the common level removed): the level and
+    the shape point opposite ways, which is why WEST is undecided rather than
+    satisfied or opposite.</figcaption>
 </figure>
 </section>

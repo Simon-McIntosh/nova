@@ -10,6 +10,7 @@ best through-origin fit, which is the scale the receipt records.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,6 +19,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+
+from nova.media.ink import DEFAULT_INK, trace_axes  # noqa: E402
 
 RECEIPT = Path("scripts/flux_loop_sign_referee/receipt.json")
 DESTINATION = Path(
@@ -31,22 +34,32 @@ REFERENCE = "#1a1a1a"
 LIMIT = "#9a9a9a"
 FIT = "#2b6cb0"
 
-STYLE = {
-    "font.size": 14,
-    "axes.labelsize": 16,
-    "xtick.labelsize": 14,
-    "ytick.labelsize": 14,
-    "legend.fontsize": 14,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-    "axes.linewidth": 1.2,
-    "xtick.major.width": 1.2,
-    "ytick.major.width": 1.2,
-    "axes.grid": False,
-    "figure.figsize": (14.0, 7.2),
-    "figure.dpi": 100,
-    "legend.frameon": False,
-}
+# The house style owns the face colour, the DPI and the despined trace
+# furniture; the page sizes below are the figure table's, applied on top.
+INK = DEFAULT_INK.variant(figure_dpi=100)
+CANVAS_INCHES = (14.0, 7.2)
+TICK_FONTSIZE = 14
+LABEL_FONTSIZE = 16
+
+_ROOT_WIDTH = re.compile(r'(<svg\b[^>]*?)\bwidth="[^"]*"')
+_ROOT_HEIGHT = re.compile(r'(<svg\b[^>]*?)\bheight="[^"]*"')
+
+
+def set_canvas(text, width="31.1cm", height="16cm"):
+    """Return the SVG text with its root size declared in centimetres.
+
+    The opening tag's width and height are rewritten; a tag that carries
+    neither is refused rather than written back unreadable at the wrong size.
+    """
+    out, widths = _ROOT_WIDTH.subn(rf'\1width="{width}"', text, count=1)
+    out, heights = _ROOT_HEIGHT.subn(rf'\1height="{height}"', out, count=1)
+    if widths != 1 or heights != 1:
+        raise ValueError(
+            "SVG root carries no width/height attribute; refusing to write a "
+            f"figure whose declared size is unknown (rewrote {widths} width, "
+            f"{heights} height)"
+        )
+    return out
 
 
 def panels(receipt):
@@ -54,6 +67,8 @@ def panels(receipt):
 
 
 def draw(record, axes):
+    trace_axes(axes, INK)
+    axes.tick_params(axis="both", which="major", labelsize=TICK_FONTSIZE)
     predicted = np.array(record["vectors"]["total"])
     stored = np.array(record["vectors"]["stored"])
     scale = record["metrics"]["total"]["scale_through_origin"]
@@ -68,22 +83,27 @@ def draw(record, axes):
     axes.plot([low, high], [scale * low, scale * high], color=FIT, lw=2.4, zorder=3)
     axes.set_xlim(low, high)
     axes.set_ylim(low, high)
-    axes.set_xlabel("nova flux [Wb]")
-    axes.set_ylabel("stored loop flux [Wb]")
+    axes.set_xlabel("nova flux [Wb]", fontsize=LABEL_FONTSIZE)
+    axes.set_ylabel("stored loop flux [Wb]", fontsize=LABEL_FONTSIZE)
     axes.set_title(
         f"{record['machine']} {PULSES[record['machine']]}  "
         f"t = {record['slice']['time_s']:.4f} s",
         loc="left",
-        fontsize=14,
+        fontsize=TICK_FONTSIZE,
         pad=6,
     )
 
 
 def main(preview=None):
-    plt.rcParams.update(STYLE)
     receipt = json.loads(RECEIPT.read_text())
     chosen = sorted(panels(receipt), key=lambda record: record["machine"])
-    figure, grid = plt.subplots(2, 2, figsize=STYLE["figure.figsize"])
+    figure, grid = plt.subplots(
+        2,
+        2,
+        figsize=CANVAS_INCHES,
+        dpi=INK.figure_dpi,
+        facecolor=INK.figure_facecolor,
+    )
     for record, axes in zip(chosen, grid.ravel()):
         draw(record, axes)
     handles = [
@@ -97,11 +117,7 @@ def main(preview=None):
     figure.tight_layout(rect=(0.0, 0.0, 1.0, 0.95))
     DESTINATION.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(DESTINATION, format="svg")
-    text = DESTINATION.read_text()
-    text = text.replace(
-        'width="1008pt" height="518.4pt"', 'width="31.1cm" height="16cm"'
-    )
-    DESTINATION.write_text(text)
+    DESTINATION.write_text(set_canvas(DESTINATION.read_text()))
     print(DESTINATION)
     if preview is not None:
         figure.savefig(preview, format="png", dpi=100)

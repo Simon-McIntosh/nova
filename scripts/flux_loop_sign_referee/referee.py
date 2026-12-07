@@ -24,13 +24,17 @@ from __future__ import annotations
 import hashlib
 import json
 import pickle
+from functools import lru_cache
 from pathlib import Path
 
+import h5py
 import imas
 import numpy as np
+from imas import dd_zip
 from scipy.interpolate import RegularGridInterpolator
 
 from nova.biot.greens import greens_psi
+from nova.io.sourcemap import dd_equilibrium_convention
 from nova.jax.config import configure_dtypes
 
 configure_dtypes()
@@ -48,16 +52,12 @@ WEST_IRON_SOLUTION = Path(
     "evidence/uniform-0.04/solution.pkl"
 )
 
-# DD 3 carries COCOS 11 and DD 4 carries COCOS 17.  The conversion between them
-# negates every flux-like field, so the same pulse's loop value differs by
-# exactly -1 between a DD 3 copy and a DD 4 copy unless a curation transform
-# has undone the flip.
-DD_COCOS = {3: 11, 4: 17}
-
-
-def cocos_of_container(dd_version):
-    return DD_COCOS[int(str(dd_version).split(".")[0])]
-
+# The COCOS a container's DD version declares is owned by nova.io.sourcemap,
+# which refuses a version it has no convention for.  Reading it through that
+# function keeps this referee agreed with the module that states the rule: DD 3
+# carries COCOS 11 and DD 4 carries COCOS 17, and the conversion negates every
+# flux-like field, so the same pulse's loop value differs by exactly -1 between
+# a DD 3 copy and a DD 4 copy unless a curation transform has undone the flip.
 
 COPIES = [
     dict(
@@ -161,6 +161,82 @@ COPIES = [
         iron=False,
     ),
 ]
+
+
+def _provenance(origin, source_is, note, reachable):
+    return dict(
+        origin=origin,
+        source_is=source_is,
+        origin_reachable=reachable,
+        note=note,
+    )
+
+
+# Each copy's recorded source, from imas-efit/tests/data-manifest.json.  A
+# source under another account's public tree is an upstream original; one under
+# mcintos/public is a copy this group made, so its own upstream is not the file
+# read here.  Reachability is re-tested when the receipt is written, because an
+# account can be retired while a curated copy survives.
+PROVENANCE = {
+    ("WEST", "curated"): _provenance(
+        "/home/ITER/tauleil/Public/imasdb/WEST/57410/0",
+        "upstream original (retired account tauleil)",
+        "body from the upstream DD 3.42.0 archive converted to DD 4.1.0; "
+        "iron_core supplemented from WEST 63159 run 4; pf_active circuits and "
+        "supplies synthesised at curate time; no flux-loop transform declared",
+        Path("/home/ITER/tauleil/Public/imasdb/WEST/57410/0").is_dir(),
+    ),
+    ("WEST", "dd3"): _provenance(
+        "/home/ITER/tauleil/Public/imasdb/WEST/57410/0",
+        "upstream original (retired account tauleil)",
+        "native DD 3.42.0 body, no conversion; iron_core and circuits supplied "
+        "as for the curated copy",
+        Path("/home/ITER/tauleil/Public/imasdb/WEST/57410/0").is_dir(),
+    ),
+    ("ITER", "curated"): _provenance(
+        "/home/ITER/appell/public/imasdb/ITER/3/130506/99",
+        "upstream original (retired account appell)",
+        "DD 3.40.1 to 4.1.0 conversion with a -1 factor on "
+        "magnetics/flux_loop/flux, plus tf sanitising and an Ip rebuild from the "
+        "equilibrium grid current",
+        Path("/home/ITER/appell/public/imasdb/ITER/3/130506/99").is_dir(),
+    ),
+    ("AUG", "source"): _provenance(
+        "/home/ITER/mcintos/public/imasdb/aug/3/17151/3",
+        "our own copy (mcintos public archive)",
+        "DD 3.41.0 as written, read here without conversion or sign transform; "
+        "the manifest entry names no source above this copy",
+        Path("/home/ITER/mcintos/public/imasdb/aug/3/17151/3").is_dir(),
+    ),
+    ("AUG", "dd3"): _provenance(
+        "/home/ITER/mcintos/public/imasdb/aug/3/17151/3",
+        "our own copy (mcintos public archive)",
+        "DD 3.41.0 native, flux_loop_sign_negated at curation; no conversion",
+        Path("/home/ITER/mcintos/public/imasdb/aug/3/17151/3").is_dir(),
+    ),
+    ("AUG", "curated"): _provenance(
+        "/home/ITER/mcintos/public/imasdb/aug/3/17151/3",
+        "our own copy (mcintos public archive)",
+        "DD 3.41.0 to 4.1.0 conversion with a -1 factor on "
+        "magnetics/flux_loop/flux, plus pf_active completion and a core_profiles "
+        "kinetic supplement",
+        Path("/home/ITER/mcintos/public/imasdb/aug/3/17151/3").is_dir(),
+    ),
+    ("TCV", "source"): _provenance(
+        "/home/ITER/mcintos/public/imasdb/tcv/3/77549/1",
+        "our own copy (mcintos P37 mirror)",
+        "declared DD 3.41.0 and described by its curation as the P37 "
+        "sign-corrected mirror; read here without conversion or sign transform",
+        Path("/home/ITER/mcintos/public/imasdb/tcv/3/77549/1").is_dir(),
+    ),
+    ("TCV", "curated"): _provenance(
+        "/home/ITER/mcintos/public/imasdb/tcv/3/77549/1",
+        "our own copy (mcintos P37 mirror)",
+        "recurated from the P37 mirror with the Ip copied from method[0] and a "
+        "DD 3.41.0 to 4.1.0 conversion; no flux-loop sign step declared",
+        Path("/home/ITER/mcintos/public/imasdb/tcv/3/77549/1").is_dir(),
+    ),
+}
 
 
 def digest(path):
@@ -484,8 +560,100 @@ def metrics(prediction, measured):
     )
 
 
+@lru_cache(maxsize=8)
+def dd_flux_definition(dd_version):
+    """Return the DD's own sentence defining ``flux_loop/flux``.
+
+    Read from the data dictionary imas-python carries for that version, so
+    the sign this referee expects is the dictionary's statement rather than a
+    restatement of it.
+    """
+    root = dd_zip.dd_etree(str(dd_version)).getroot()
+    for element in root.iter():
+        if (element.get("path_doc") or "") == "flux_loop(i1)/flux":
+            return (element.get("documentation") or "").strip()
+    raise ValueError(f"DD {dd_version} declares no flux_loop/flux field")
+
+
+def definition_check(copy, loops, total, stored):
+    """Compare one copy's stored flux with what its own DD definition expects.
+
+    Up to DD 3.x the loop flux is the flux whose normal points downwards, so
+    the expected value is the negative of the upward-normal flux.  From DD
+    4.0.0 the normal follows the order of the loop's own points, which is the
+    polyline functional's convention.  A single-point loop has no order, so a
+    DD4 copy carrying one has no defined expectation.
+    """
+    major = str(copy["dd_version"]).split(".", 1)[0]
+    counts = [len(item["positions"]) for item in loops["loops"]]
+    if major == "4":
+        defined = np.array([count > 1 for count in counts])
+        expected = total
+        normal = "point order (right-hand rule over flux_loop/position)"
+    else:
+        defined = np.ones(len(counts), dtype=bool)
+        expected = -total
+        normal = "downward (negative Z); expected = -2*pi*R*A_phi"
+    result = dict(
+        flux_definition=dd_flux_definition(copy["dd_version"]),
+        normal=normal,
+        expected_sign=1 if major == "4" else -1,
+        defined_loops=int(defined.sum()),
+        undetermined_loops=[index for index, ok in enumerate(defined) if not ok],
+        scale_through_origin=None,
+        correlation=None,
+        sign_agreement=None,
+        compliant=None,
+    )
+    if defined.any():
+        measured = metrics(expected[defined], stored[defined])
+        scale = measured["scale_through_origin"]
+        result.update(
+            scale_through_origin=scale,
+            correlation=measured["correlation"],
+            sign_agreement=measured["sign_agreement"],
+            compliant=bool(scale > 0.0),
+        )
+    return result
+
+
+def raw_read_check(path, index, values):
+    """Read one stored loop straight from the backend file and compare values.
+
+    The referee opens every copy at the DD version its own IDS declares and
+    applies no conversion, so this proves at least one loop per copy reaches
+    the receipt's numbers unchanged: the same row read through imas-python and
+    through the backend dataset must be bit-identical.
+    """
+    file = Path(path) / "magnetics.h5"
+    with h5py.File(file, "r") as handle:
+        dataset = handle["magnetics"]["flux_loop[]&flux&data"]
+        raw = np.asarray(dataset[index], dtype=np.float64)
+    values = np.asarray(values, dtype=np.float64)
+    count = int(min(raw.size, values.size))
+    difference = (
+        float(np.abs(raw[:count] - values[:count]).max()) if count else float("nan")
+    )
+    return dict(
+        file=str(file),
+        dataset="magnetics/flux_loop[]&flux&data",
+        loop_index=index,
+        compared=count,
+        raw_length=int(raw.size),
+        imas_length=int(values.size),
+        max_absolute_difference=difference,
+        identical=bool(count and difference == 0.0),
+    )
+
+
 def measure(copy, fallback_time=None):
-    """Measure one copy and return its record."""
+    """Measure one copy and return its record.
+
+    The copy's file hashes are taken before it is opened, so the receipt pins
+    the bytes the numbers were measured from rather than whatever the files
+    held when the run finished.
+    """
+    hashes = directory_hashes(copy["path"])
     entry = entry_for(copy["path"], copy["dd_version"])
     try:
         loops = read_loops(entry)
@@ -527,15 +695,21 @@ def measure(copy, fallback_time=None):
     if iron is not None:
         total = total + iron
 
+    definition = definition_check(copy, loops, total, stored)
+    raw_read = raw_read_check(copy["path"], 0, loops["loops"][0]["flux"])
+
     record = dict(
         machine=copy["machine"],
         role=copy["role"],
         path=str(copy["path"]),
+        provenance=PROVENANCE[(copy["machine"], copy["role"])],
         dd_version=copy["dd_version"],
-        cocos_container=cocos_of_container(copy["dd_version"]),
+        cocos_container=dd_equilibrium_convention(copy["dd_version"]),
         cocos_values_documented=copy["values_cocos"],
         cocos_basis=copy["basis"],
-        hashes=directory_hashes(copy["path"]),
+        definition=definition,
+        raw_read=raw_read,
+        hashes=hashes,
         loop_count=len(loops["loops"]),
         loop_type_indices=sorted(
             {
@@ -704,24 +878,45 @@ def relation_sweep(copies, count=7):
 
 
 def resolve_frames(records):
-    """Place every copy's values in a COCOS frame from exact copy relations.
+    """Place every copy's values in a COCOS frame without presuming any right.
 
-    Only one copy is anchored by its own measurement: the WEST curated copy,
-    because it is the one whose prediction carries every term its stored signal
-    responds to (coils, a plasma-free slice and the landed iron solution) and
-    whose through-origin scale is +1.157 with all 17 stored values of the same
-    sign.  Every other frame follows from an exact copy-to-copy relation: two
-    copies whose vectors sum to zero differ by a sign flip, and two whose
-    vectors are identical carry the same frame.  A machine with no reachable
-    relation to the anchor is seeded from the copy whose own scale is the
-    cleanest measurement available, and its other copies follow from there.
+    Each copy is first judged against its own Data Dictionary definition: for
+    DD 3.x the stored flux must be the negative of the upward-normal flux, and
+    for DD 4.x it must follow the loop's point order.  A copy that satisfies its
+    own definition carries its container's frame; one whose values are the
+    exact opposite carries the neighbouring frame; and a single-point DD 4 copy
+    has no defined expectation, so its frame stays open until an exact copy
+    relation fills it.  Two copies whose vectors sum to zero differ by a sign
+    flip, and two whose vectors are identical carry the same frame.
     """
     by_label = {record["frame"]["label"]: record for record in records}
-    anchor = by_label["WEST:curated"]
-    anchor["frame"]["implied_values_cocos"] = anchor["frame"]["own_implied_cocos"]
-    anchor["frame"]["basis"] = (
-        "anchor: total prediction agrees with the stored loops at scale +1.157"
-    )
+    for record in records:
+        frame = record["frame"]
+        definition = record["definition"]
+        scale = definition["scale_through_origin"]
+        if definition["compliant"] is None:
+            frame["implied_values_cocos"] = None
+            frame["basis"] = (
+                "single-point loop under a point-order definition: no expected "
+                "sign, so the definition leaves the frame open"
+            )
+        elif definition["compliant"]:
+            frame["implied_values_cocos"] = frame["container_cocos"]
+            frame["basis"] = (
+                f"own DD definition: stored flux agrees with the closed-form "
+                f"expectation at scale {scale:+.3f} over "
+                f"{definition['defined_loops']} loops, so the values carry the "
+                f"container's COCOS {frame['container_cocos']}"
+            )
+        else:
+            frame["implied_values_cocos"] = 17 if frame["container_cocos"] == 11 else 11
+            frame["basis"] = (
+                f"own DD definition: stored flux is the exact opposite of the "
+                f"closed-form expectation at scale {scale:+.3f} over "
+                f"{definition['defined_loops']} loops, so the values carry the "
+                f"frame one COCOS step from the container's "
+                f"{frame['container_cocos']}"
+            )
 
     relations = []
     for machine, pairs in cross_check(records).items():
@@ -763,27 +958,12 @@ def resolve_frames(records):
 
     for machine in dict.fromkeys(record["machine"] for record in records):
         propagate(f"{machine}:")
-        group = [record for record in records if record["machine"] == machine]
-        unset = [
-            record
-            for record in group
-            if record["frame"]["implied_values_cocos"] is None
-        ]
-        if not unset:
-            continue
-        order = {"source": 0, "curated": 1, "dd3": 2}
-        seed = min(unset, key=lambda record: order.get(record["role"], 3))
-        seed["frame"]["implied_values_cocos"] = seed["frame"]["own_implied_cocos"]
-        seed["frame"]["basis"] = (
-            "own scale (seed of this machine's relation group; no exact relation "
-            "reaches the WEST anchor)"
-        )
-        propagate(f"{machine}:")
 
     for record in records:
         frame = record["frame"]
         if frame["implied_values_cocos"] is None:
-            raise ValueError(f"no frame could be resolved for {frame['label']}")
+            frame["values_match_container"] = None
+            continue
         frame["values_match_container"] = (
             frame["implied_values_cocos"] == frame["container_cocos"]
         )
@@ -832,7 +1012,10 @@ def main():
             f"/{record['cocos_values_documented']:2d} "
             f"t={record['slice']['time_s']:.6f} n={record['loop_count']:3d} "
             f"scale={m['scale_through_origin']:+.5f} centred={m['scale_centred']:+.5f} "
-            f"r={m['correlation']:+.6f} frame={record['frame']['implied_values_cocos']}"
+            f"r={m['correlation']:+.6f} "
+            f"definition={record['definition']['scale_through_origin']} "
+            f"raw_identical={record['raw_read']['identical']} "
+            f"frame={record['frame']['implied_values_cocos']}"
             f" ({record['frame']['basis']})"
         )
 

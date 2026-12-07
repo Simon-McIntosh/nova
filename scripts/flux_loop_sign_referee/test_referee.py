@@ -17,6 +17,7 @@ the coil model is caught rather than frozen into a stale JSON file.
 
 from __future__ import annotations
 
+import copy as copy_module
 import json
 from pathlib import Path
 
@@ -78,10 +79,17 @@ def receipt():
     return json.loads(RECEIPT.read_text())
 
 
+def test_the_dd_to_cocos_statement_is_nova_io_sourcemaps():
+    """The referee reads nova's own DD-to-COCOS rule, not a copy of it."""
+    from nova.io.sourcemap import dd_equilibrium_convention
+
+    assert referee.dd_equilibrium_convention is dd_equilibrium_convention
+
+
 def test_every_copy_carries_its_dd_version_cocos_and_hashes():
     for record in receipt()["copies"]:
         assert record["dd_version"]
-        assert record["cocos_container"] == referee.cocos_of_container(
+        assert record["cocos_container"] == referee.dd_equilibrium_convention(
             record["dd_version"]
         )
         assert record["hashes"]
@@ -89,8 +97,21 @@ def test_every_copy_carries_its_dd_version_cocos_and_hashes():
         assert record["loop_count"] == len(record["vectors"]["stored"])
 
 
-def test_copy_relations_are_exact_and_frames_follow():
+def test_copy_relations_are_recomputed_and_frames_follow():
+    """The frame logic runs here; the committed frames only say where it landed.
+
+    ``cross_check`` and ``resolve_frames`` are re-run on the receipt's per-copy
+    measurements, so a change to either that moved a frame without the receipt
+    being regenerated fails here rather than passing silently.
+    """
     data = receipt()
+    records = copy_module.deepcopy(data["copies"])
+    assert referee.cross_check(records) == data["cross_check"]
+    for record in records:
+        record["frame"]["implied_values_cocos"] = None
+        record["frame"]["basis"] = None
+        record["frame"]["values_match_container"] = None
+    referee.resolve_frames(records)
     for machine, pairs in data["cross_check"].items():
         for name, values in pairs.items():
             assert values["ratio_of_means"] == pytest.approx(1.0, abs=1e-9) or (
@@ -104,7 +125,7 @@ def test_copy_relations_are_exact_and_frames_follow():
             assert smallest < 1e-9
     frames = {
         record["frame"]["label"]: record["frame"]["implied_values_cocos"]
-        for record in data["copies"]
+        for record in records
     }
     assert frames == {
         "WEST:curated": 17,
@@ -118,7 +139,7 @@ def test_copy_relations_are_exact_and_frames_follow():
     }
     matching = {
         record["frame"]["label"]: record["frame"]["values_match_container"]
-        for record in data["copies"]
+        for record in records
     }
     assert matching["WEST:curated"] is True
     for label in ("ITER:curated", "AUG:curated", "TCV:curated"):
@@ -132,10 +153,13 @@ def test_copy_relations_hold_across_the_shared_range():
     resampling residue where one of them is not, so the bound is absolute rather
     than at the float32 floor; the measured-sample check above is the exact one.
     """
-    sweep = receipt()["relation_sweep"]
+    committed = receipt()["relation_sweep"]
+    sweep = referee.relation_sweep(referee.COPIES)
     assert set(sweep) == {"WEST", "AUG", "TCV"}
+    assert set(sweep) == set(committed)
     for machine, block in sweep.items():
         low, high = block["shared_range_s"]
+        assert [low, high] == pytest.approx(committed[machine]["shared_range_s"])
         assert high > low
         for name, values in block["pairs"].items():
             assert len(values["times_s"]) >= 5
@@ -143,6 +167,10 @@ def test_copy_relations_hold_across_the_shared_range():
                 values["max_absolute_sum"], values["max_absolute_difference"]
             )
             assert smallest < 0.1, (machine, name, values)
+            for key in ("max_absolute_sum", "max_absolute_difference"):
+                assert values[key] == pytest.approx(
+                    committed[machine]["pairs"][name][key], abs=1e-9
+                )
 
 
 def test_delivered_copies_split_west_from_the_rest():
@@ -188,3 +216,113 @@ def test_remeasured_copies_match_the_receipt():
         assert measured["slice"]["time_s"] == pytest.approx(
             data[label]["slice"]["time_s"], abs=1e-12
         )
+
+
+def test_hashes_are_recorded_before_the_copy_is_read(monkeypatch):
+    """The receipt pins the bytes measured, not the bytes left behind.
+
+    A copy opened before its hashes are taken can change between the read and
+    the hash, and the receipt would name a file state the numbers never saw.
+    """
+    seen = {}
+    real_hashes = referee.directory_hashes
+    real_entry = referee.entry_for
+
+    def hashing(path):
+        value = real_hashes(path)
+        seen["done"] = True
+        return value
+
+    def opening(path, dd_version):
+        assert seen.get("done"), "copy opened before its hashes were recorded"
+        return real_entry(path, dd_version)
+
+    monkeypatch.setattr(referee, "directory_hashes", hashing)
+    monkeypatch.setattr(referee, "entry_for", opening)
+    record = referee.measure(referee.COPIES[0])
+    assert record["hashes"]
+
+
+def test_every_copy_is_judged_against_its_own_dictionary_definition():
+    """The expectation is the DD's own sentence, and each copy is measured by it.
+
+    DD 3.42.0 and 4.1.0 are quoted from the dictionaries imas-python carries.
+    The expected sign is -1 where the normal points downwards and +1 where it
+    follows the loop's point order, so the labels below are a function of the
+    copy's declared version rather than of anything another machine does.
+    """
+    assert "directed downwards" in referee.dd_flux_definition("3.42.0")
+    assert "order of points" in referee.dd_flux_definition("4.1.0")
+    outcome = {
+        record["frame"]["label"]: (
+            record["definition"]["expected_sign"],
+            record["definition"]["defined_loops"],
+            record["definition"]["compliant"],
+        )
+        for record in receipt()["copies"]
+    }
+    assert outcome == {
+        "WEST:curated": (1, 0, None),
+        "WEST:dd3": (-1, 17, True),
+        "ITER:curated": (1, 261, False),
+        "AUG:source": (-1, 18, True),
+        "AUG:dd3": (-1, 18, False),
+        "AUG:curated": (-1, 18, False),
+        "TCV:source": (-1, 38, False),
+        "TCV:curated": (1, 0, None),
+    }
+    for record in receipt()["copies"]:
+        definition = record["definition"]
+        assert len(definition["undetermined_loops"]) == (
+            record["loop_count"] - definition["defined_loops"]
+        )
+
+
+def test_one_loop_per_copy_matches_a_raw_backend_read():
+    """No converter sits between the file and the receipt's numbers.
+
+    Each copy is opened at the DD version its own IDS declares; a single loop is
+    then read straight from the backend dataset and must reproduce the value the
+    IMAS access layer returned, to the bit.
+    """
+    for record in receipt()["copies"]:
+        raw = record["raw_read"]
+        assert raw["dataset"] == "magnetics/flux_loop[]&flux&data"
+        assert raw["loop_index"] == 0
+        assert raw["compared"] > 0
+        assert raw["max_absolute_difference"] == 0.0
+        assert raw["identical"] is True
+        assert raw["file"].startswith(record["path"])
+
+
+def test_every_copy_names_its_source_and_how_far_upstream_it_sits():
+    for record in receipt()["copies"]:
+        provenance = record["provenance"]
+        assert provenance["origin"]
+        assert provenance["note"]
+        if record["machine"] in ("WEST", "ITER"):
+            assert provenance["source_is"].startswith("upstream original")
+        else:
+            assert "our own copy" in provenance["source_is"]
+            assert provenance["origin"].startswith("/home/ITER/mcintos/public")
+
+
+def test_figure_uses_the_house_style_and_refuses_an_unsized_canvas():
+    """The figure takes its furniture from nova.media.ink and names the size.
+
+    The canvas rewrite is checked in both directions: a root tag carrying
+    width and height is rewritten to the page size, and one carrying neither
+    is refused rather than written back at an unknown size.
+    """
+    from nova.media.ink import trace_axes
+
+    from scripts.flux_loop_sign_referee import plot_referee
+
+    assert plot_referee.trace_axes is trace_axes
+    sized = plot_referee.set_canvas(
+        '<svg width="1008pt" height="518.4pt" xmlns="http://www.w3.org/2000/svg"/>'
+    )
+    assert 'width="31.1cm"' in sized
+    assert 'height="16cm"' in sized
+    with pytest.raises(ValueError):
+        plot_referee.set_canvas('<svg xmlns="http://www.w3.org/2000/svg"/>')

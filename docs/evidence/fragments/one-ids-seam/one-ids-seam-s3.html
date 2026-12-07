@@ -184,11 +184,34 @@
       module.</dd>
 
       <dt>suite delta</dt>
-      <dd id="one-ids-seam-s3-suite">Running: two partition jobs measure the base
+      <dd id="one-ids-seam-s3-suite">Two partition jobs measure the base
       revision and the head over the change's own blast radius — every test
       file the change touches and every test file that names a module it
-      renames or moves. Both arms run the same target list with the same
-      interpreter, so the failure sets are comparable by name.</dd>
+      renames or moves, 136 files collecting 1790 tests. Both arms run the same
+      target list with the same interpreter and the same exclusions, so the
+      failure sets are comparable by name.
+
+      <p>The first two attempts at that pair never reached their summary line.
+      Each arm stopped at the same eighth of the sequence in both revisions,
+      with pytest timeouts that left a fatal abort behind them
+      (<code>EXIT=134</code>). A signal delivered to a test blocked inside a C
+      extension cannot interrupt it: the stack dump places the main thread in
+      <code>jax._src.api.block_until_ready</code> under
+      <code>nova/biot/tiledassembly.py</code> <code>section_component_block</code>,
+      reached from a benchmark case builder that
+      <code>tests/test_coil_edit_panel_render.py</code> imports. The pending
+      alarm then fires wherever the process happens to be, which is what the
+      abort records.</p>
+
+      <p>That file was then measured one id at a time at both revisions, each
+      run alone under a 200-second bound
+      (<code>receipts/panel-hang-census.txt</code>): 30 ids, 24 passing and six
+      hanging, and the two verdict vectors are identical. So the six are not a
+      property of this change, and excluding them costs the delta nothing.
+      Both arms carry the same six exclusions read from one list, and a verbose
+      pass over the same list names every test it reaches, so a run that stops
+      early names the id it stopped on. The ids and the reason are in
+      <code>deselect-ids.txt</code> beside the arm runner.</p></dd>
     </dl>
 
     <h3 id="one-ids-seam-s3-remaining">What this change does not reach</h3>

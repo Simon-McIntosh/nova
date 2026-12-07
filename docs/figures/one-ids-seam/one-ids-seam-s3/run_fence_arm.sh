@@ -42,7 +42,7 @@ targets=$(tr '\n' ' ' < "$TARGETS")
 # the failure sets stay comparable by name.
 deselect=()
 if [ -s "$NODE_DIR/deselect-ids.txt" ]; then
-  while read -r id; do
+  while read -r id || [ -n "$id" ]; do
     case "$id" in ''|'#'*) continue ;; esac
     deselect+=(--deselect "$id")
   done < "$NODE_DIR/deselect-ids.txt"

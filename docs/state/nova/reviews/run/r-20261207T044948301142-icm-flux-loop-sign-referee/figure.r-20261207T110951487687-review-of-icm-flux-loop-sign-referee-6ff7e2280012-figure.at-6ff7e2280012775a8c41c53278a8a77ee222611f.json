@@ -1,0 +1,25 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T11:26:42.942Z",
+  "dispatched_at": "2026-12-07T11:13:05Z",
+  "findings": [],
+  "project": "nova",
+  "review_run_id": "r-20261207T110951487687-review-of-icm-flux-loop-sign-referee-6ff7e2280012-figure",
+  "reviewed_base_sha": "9aa45ec0527703a25cd1177db089e0b1186dd32f",
+  "reviewed_head_sha": "6ff7e2280012775a8c41c53278a8a77ee222611f",
+  "reviewed_run_id": "r-20261207T044948301142-icm-flux-loop-sign-referee",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes: panel titles, axis labels, tick labels and legend entries are near-black on white; the grey measured marks read clearly, and the palest element, the dotted stored = -nova reference at roughly 2.3:1 against white, carries no text and stays legible at the rendered size.",
+    "data_ink": "passes: the grey measured marks, the two thin references and the blue fit carry the visual weight, with no grid, fill, shading or gradient. The measured marks now sit above the fit, so in ITER the 261-point cloud is visible as individual dots drawn over the line rather than buried beneath it; the marks-over-fit layering defect recorded against the earlier head no longer reproduces.",
+    "decoration": "passes: no gridlines, background fill, shading or gradient anywhere, and the top and right spines are absent; the figure-level legend is now frameless (a scan of the top 60 rows finds no light-grey border run), so nothing decorative competes with the data.",
+    "label_collision": "passes: no ink touches any edge of the 1399x720 canvas (zero dark pixels on the first and last rows and columns), so nothing is clipped; the frameless legend occupies clear space above the panel titles, each top-row nova flux label clears the bottom-row panel title below it, and no title, tick label or legend entry sits on the data.",
+    "legibility": "passes at a glance: each panel titles its machine, pulse and time in the form 'TCV 77549  t = 1.6227 s', both axes are labelled in Wb at 16 pt, and every tick value is complete and readable at the rendered size; the four panels read in one pass.",
+    "table_form": "passes: four scatter panels show stored loop flux against nova's prediction, a relationship read from the cloud geometry (AUG's loose cloud, and WEST's level-versus-shape split with the fit rejected) that a table of the receipt's alpha and r values would not convey; the numeric metrics stay in the fragment's tables."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T11:27:46.945019+00:00",
+  "total": null
+}

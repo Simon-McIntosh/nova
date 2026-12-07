@@ -1,0 +1,83 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "The reviewed run's baseline_round3.log records 15 passed, EXIT=0, completed at base 8e6c0bbf1, and after_round3.log records 22 passed, EXIT=0, completed at head 9c267aed5; neither arm lists a failing test id, so the change adds no failure.",
+  "call_sites": [],
+  "completed_at": "2026-12-06T21:29:03.783Z",
+  "dispatched_at": "2026-12-06T21:10:32Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-flux-loops.html",
+      "line": 185,
+      "severity": "non-blocking",
+      "text": "the img alt text still reads 'flux term waterfall', but the figure draws each term as its own bar measured from zero and the caption says the terms are never stacked; the alt text contradicts the drawing and the caption and misdescribes the figure to a reader who receives only the alt text."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-flux-loops.html",
+      "line": 66,
+      "severity": "non-blocking",
+      "text": "the quoted '(relative change 3.28e-4)' for the 1 mm loop-radius shift is the absolute change in Wb (3.2785e-4 Wb); the relative change the test actually asserts is 1.34e-4 (flux -2.45059 at R against -2.45092 at R+1 mm). The guard still fires well above the 1e-6 tolerance, so the sensitivity conclusion stands, but the quoted figure is mislabelled."
+    },
+    {
+      "file": "docs/evidence/fragments/iron-core-magnetisation/icm-west-flux-loops.html",
+      "line": 156,
+      "severity": "non-blocking",
+      "text": "the flat-top caveat states the plasma source and the iron drive are not interpolated, but the flat-top coil term is interpolated from pf_active at 38.172066 s (inputs.py:125 np.interp) across samples 1 s apart (38.001504 s and 38.998945 s); across that bracket the per-loop coil flux changes by up to 0.121 Wb, about 85 percent of the stated 0.1433 Wb flat-top residual rms, so the coil-side interpolation uncertainty is material and unstated."
+    },
+    {
+      "file": "scripts/west_measurement_validation/plot_flux_loops.py",
+      "line": 209,
+      "severity": "non-blocking",
+      "text": "draw() writes the SVG through save_checked at line 192 before main() compares the drawn prediction with the receipt at lines 211-215, so a prediction that disagrees is still written to disk and only then rejected with a nonzero exit; the fragment's claim that the script 'refuses to draw a prediction that disagrees with the receipt' overstates the guard, which refuses to complete rather than refusing to draw."
+    },
+    {
+      "file": "scripts/west_measurement_validation/flux_loops.py",
+      "line": 100,
+      "severity": "non-blocking",
+      "text": "digest() and save() re-declare helpers already defined in the same package at assemble_iron_sign_receipt.py:58 and measure.py:63; the module imports measure already and could extend those owners instead of copying the atomic-json-write and digest idiom."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "none; flux_loops.py and plot_flux_loops.py are run as python -m entry-point scripts and no runtime module imports them.",
+    "diff": "read commit by commit against 8e6c0bbf1: 901aa6241 adds the module, plot, tests, receipt, fragment and SVG; e9ce12892 and 7dbde6550 record the measured read and correct the flat-top bracket; ede62e11b and 9c267aed5 redraw the figure as separate per-term bars; the delta gained since the prior review at 7dbde6550 is those last two figure commits, 4 paths.",
+    "done_when": "the done_when names per-loop coil+iron sums, the absolute offset and gauge-free spread at two slices, a stated flux convention, recorded data hashes and a committed 1e-6 pin on one coil flux; test_flux_loops.py:78 and :86 assert the pin by two independent routes and the committed receipt records the rest.",
+    "goal": "the node goal is an independent per-loop coil, iron and flat-top plasma flux prediction for the 17 WEST 57410 loops; flux_loops.py:320 table() emits measured, coil, iron, plasma, predicted and residual per loop at both slices with the offset and gauge-free spread.",
+    "manifest": "read; status complete, five commits, the gate command with 22 passed, baseline 15 passed, the negative-control red log, the retry history through jobs 1366115/1366125/1366135 and the flat-top bracket correction.",
+    "write_paths": "the declared paths are scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-flux-loops.html and docs/figures/iron-core-magnetisation/icm-west-flux-loops; all seven changed paths lie inside them and no other path changed."
+  },
+  "justifications": {
+    "durability": "test_flux_loops.py:78, :86 and :104 pin the coil term by a re-derived closed form, a separate greens_bz_br disk integral and a 1 mm sensitivity assertion, and test_plot_flux_loops.py:51 cross-checks the receipt prediction, but no assertion covers the iron term, the plasma j_phi integration or the table() offset and spread arithmetic.",
+    "evidence": "gate_round3.log records 22 passed EXIT=0 and I reproduced the pin independently (closed form relative 1.63e-15, disk integral 5.60e-9), but the fragment omits the flat-top coil-term interpolation of up to 0.121 Wb and mislabels the 1 mm change at line 66.",
+    "fit": "flux_loops.py follows the sibling script idiom (configure_dtypes at import, save and digest helpers, argparse main) and plot_flux_loops.py:39 imports save_checked and style rather than restating them; the stale waterfall alt text at fragment line 185 is the one fit defect.",
+    "goal_fidelity": "flux_loops.py:320 table() emits measured, coil, iron and plasma terms per loop with the predicted sum, offset and gauge-free residual at both slices; the code reads profiles_2d j_phi because DD 4.1.0 has no j_tor field, and its area integral reproduces the declared plasma current to 1e-7 A.",
+    "reuse": "flux_loops.py imports measure, iron and inputs and reuses the landed 40 mm and 80 mm iron solution states and the persisted 80 mm operator; the only duplicated capability is the package-local save and digest helpers, which four sibling scripts already repeat.",
+    "scope_discipline": "all seven paths in the diff are inside the declared write paths and no other path changed between 8e6c0bbf1 and 9c267aed5."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal is an independent per-loop coil, iron and flat-top plasma flux prediction for the 17 WEST 57410 loops; scripts/west_measurement_validation/flux_loops.py:320 table() emits measured, coil, iron, plasma, predicted and residual per loop at both slices with the offset and gauge-free residual.\nVERDICT done_when: the done_when names per-loop coil+iron sums, the absolute offset and gauge-free spread at two slices, a stated flux convention, recorded data hashes and a committed 1e-6 pin on one coil flux; scripts/west_measurement_validation/test_flux_loops.py:78 and :86 assert the pin by two independent routes and the committed receipt records the rest.\nVERDICT write_paths: the declared paths are scripts/west_measurement_validation, docs/evidence/fragments/iron-core-magnetisation/icm-west-flux-loops.html and docs/figures/iron-core-magnetisation/icm-west-flux-loops; all seven changed paths lie inside them and no other path changed.\nVERDICT manifest: read; status complete, five commits, the gate command with 22 passed, baseline 15 passed, the negative-control red log, the retry history through jobs 1366115/1366125/1366135 and the flat-top bracket correction.\nVERDICT diff: read commit by commit against 8e6c0bbf1; the delta gained since the prior review at 7dbde6550 is ede62e11b and 9c267aed5, four paths (plot, test, fragment figure section, SVG), and both redraw the figure as separate per-term bars.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: scripts/west_measurement_validation/flux_loops.py:320 table() emits measured, coil, iron and plasma terms per loop with the predicted sum, offset and gauge-free residual at both slices; the code reads profiles_2d j_phi because DD 4.1.0 has no j_tor field, and its area integral reproduces the declared plasma current to 1e-7 A.\nOWNER goal_fidelity: worker\nSCORE evidence: 16\nJUSTIFICATION evidence: gate_round3.log records 22 passed EXIT=0 and I reproduced the pin independently (closed form relative 1.63e-15, disk integral 5.60e-9), but the fragment omits the flat-top coil-term interpolation of up to 0.121 Wb and mislabels the 1 mm change at line 66.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: all seven paths in the diff are inside the declared write paths and no other path changed between 8e6c0bbf1 and 9c267aed5.\nOWNER scope_discipline: worker\nSCORE durability: 15\nJUSTIFICATION durability: test_flux_loops.py:78, :86 and :104 pin the coil term by a re-derived closed form, a separate greens_bz_br disk integral and a 1 mm sensitivity assertion, and test_plot_flux_loops.py:51 cross-checks the receipt prediction, but no assertion covers the iron term, the plasma j_phi integration or the table() offset and spread arithmetic.\nOWNER durability: worker\nSCORE fit: 17\nJUSTIFICATION fit: flux_loops.py follows the sibling script idiom (configure_dtypes at import, save and digest helpers, argparse main) and plot_flux_loops.py:39 imports save_checked and style rather than restating them; the stale waterfall alt text at fragment line 185 is the one fit defect.\nOWNER fit: worker\nSCORE reuse: 17\nJUSTIFICATION reuse: flux_loops.py imports measure, iron and inputs and reuses the landed 40 mm and 80 mm iron solution states and the persisted 80 mm operator; the only duplicated capability is the package-local save and digest helpers, which four sibling scripts already repeat.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-flux-loops.html:185 non-blocking: the img alt text still reads 'flux term waterfall', but the figure draws each term as its own bar measured from zero and the caption says the terms are never stacked; the alt text contradicts the drawing and the caption and misdescribes the figure to a reader who receives only the alt text.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-flux-loops.html:66 non-blocking: the quoted '(relative change 3.28e-4)' for the 1 mm loop-radius shift is the absolute change in Wb (3.2785e-4 Wb); the relative change the test actually asserts is 1.34e-4 (flux -2.45059 at R against -2.45092 at R+1 mm), so the quoted figure is mislabelled although the guard still fires above 1e-6.\nFINDING docs/evidence/fragments/iron-core-magnetisation/icm-west-flux-loops.html:156 non-blocking: the flat-top caveat states the plasma source and the iron drive are not interpolated, but the flat-top coil term is interpolated from pf_active at 38.172066 s (inputs.py:125 np.interp) across samples 38.001504 s and 38.998945 s, where the per-loop coil flux changes by up to 0.121 Wb, about 85 percent of the stated 0.1433 Wb residual rms, so the coil-side interpolation uncertainty is material and unstated.\nFINDING scripts/west_measurement_validation/plot_flux_loops.py:209 non-blocking: draw() writes the SVG through save_checked at line 192 before main() compares the drawn prediction with the receipt at lines 211-215, so a disagreeing figure is still written to disk and only then rejected; the fragment's claim that the script refuses to draw a disagreeing prediction overstates the guard.\nFINDING scripts/west_measurement_validation/flux_loops.py:100 non-blocking: digest() and save() re-declare helpers already defined in the same package at assemble_iron_sign_receipt.py:58 and measure.py:63; the module imports measure already and could extend those owners instead of copying the atomic-json-write and digest idiom.\n",
+  "review_run_id": "r-20261206T210835117558-review-of-icm-west-flux-loops-9c267aed5159",
+  "reviewed_base_sha": "8e6c0bbf1507b2cdb54e11b882ea95b15a4767ad",
+  "reviewed_head_sha": "9c267aed51593cd9bfac1d9d6d03421e5c65cfa7",
+  "reviewed_run_id": "r-20261206T194825096011-icm-west-flux-loops",
+  "rubric": "landed",
+  "scores": {
+    "durability": 15,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 19,
+    "reuse": 17,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T03:08:13.536052+00:00",
+  "total": 104
+}

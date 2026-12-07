@@ -1,0 +1,72 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T23:33:04.632Z",
+  "control_check": "the direct MAST-U solve at the full displacement under the default policy from the stored flux map: reddened in the earlier-harness construction (mastu-displaced-default-harness: NoQualifiedAxisError, residual_state nan, reason 3, qualified false) and did not redden on the fitted-current route (mastu-displaced-default: 1.7331268623341945e-13, reason 1, qualified true), exactly as the record states; the repair negative control fails at af06662c8 for each named reason and passes at the repair tree (repair/negative-control-head.log, repair/negative-control-parent.log).",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-07T23:30:25Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/forward-solve-near-stored-states/stored-state-reach.html",
+      "line": "142",
+      "severity": "non-blocking",
+      "text": "non-blocking: the paragraph calls af06662c8 the node head the record was reviewed at and claims 46ece5f5c..head differs in one file, while line 151 calls 06189474e the head the record was reviewed at; neither is the reviewed head d810930f, and git diff 46ece5f5c d810930f is 22 files / 3433 insertions, so a reader cannot tell which committed code the 9-passed suite covers."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261118T112827849184-stored-state-reach/manifest.md",
+      "line": "36",
+      "severity": "non-blocking",
+      "text": "non-blocking: the commits line ends at acbef4451 and omits 06189474e, b8da8684b and d810930f3, so the record's own commit set is incomplete even though after_suite cites 06189474e."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261118T112827849184-stored-state-reach/repair/suite-head.log",
+      "line": "2",
+      "severity": "non-blocking",
+      "text": "non-blocking: the COMMAND header is corrupted to '...test_reach_sEXIT=143' with a stray 'y' line, so the gate log does not itself name the command it ran; the manifest's tests line and the trailing 9 passed / EXIT=0 carry the result."
+    }
+  ],
+  "gate_rerun": "PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q -m \"not slow\" tests/test_magnetics_fit_efit_comparison.py scripts/prototypes/stored_state_refusals/test_reach_sequence.py at d810930f318b68a6a6c6c4b5564c1567d255fefc: passed \u2014 9 passed, 6 deselected in 3.23s, EXIT=0, run from a git-archive scratch tree of that revision (/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T232751912101-review-of-stored-state-reach-d810930f318b/logs/gate-rerun.log).",
+  "item_verdicts": {
+    "diff": "read 948e5555..d810930f commit by commit, focusing on the seven commits gained since af06662c8 (21ff3455e..d810930f3): measured headline, fifteen embedded panels, consolidated tightened policy, imported displacement surgery, and the new durability tests.",
+    "done_when": "the done_when's three clauses are answered in the fragment (fraction table 37-53, route table 124-127, verdict lines 2 and 48-51, control table 108-110); the suite gate does not measure those numbers but pins the conventions they rest on.",
+    "goal": "the node goal asks \u00a72 to state where each stored-state solve stops qualifying; the landed fragment states the MAST-U largest qualifying fraction 1 and smallest failing 1/8, both refusal residuals, the TCV/ITER two-route reasons and residuals, per-case verdicts and the cuda:0 device.",
+    "manifest": "read; it records fifteen arms on job 1380841, suite arms 7 passed at 948e5555 and 9 passed at 06189474e with logs named, and the repair negative controls, but its commits line omits three gained commits.",
+    "write_paths": "the fragment and all fifteen SVGs are inside the two declared paths; the seven prototype scripts/tests are mergeable source files the goal and the prior review's findings imply, and no undeclared exclusive path changed."
+  },
+  "justifications": {
+    "durability": "test_reach_sequence.py:85-90 reddens on a moved index or sign and :146-154 on a refused fraction carried as the next seed; the fragment and panels are unguarded but are not runtime conventions.",
+    "evidence": "every table value re-reads from reach-h200-h200/output/*.json, and the gate's 9 passed is reproduced at d810930f, but the provenance sentence at :142-144 is stale against the 22-file diff to the reviewed head.",
+    "fit": "panels_reach.py:31-52 follows the argv/docstring and redraw_panels delegation idiom, and records.py:35-52 consolidates the policy block the package already used.",
+    "goal_fidelity": "stored-state-reach.html:2 states the largest qualifying fraction 1 and smallest failing 1/8 with both refusals, and lines 108-127 give the control and the TCV/ITER two-route receipts.",
+    "reuse": "run_reach_sequence.py:114-124 imports run_cases._displaced_source and records.py:tightened_policy is imported by run_cases.py and run_recorded_cases.py, resolving the prior duplication finding; panels_reach.py:31-52 delegates to redraw_panels.draw_arms.",
+    "scope_discipline": "the fragment and all fifteen SVGs lie inside the two declared paths, and the seven prototype files are source/test changes the goal implies, with no plan or state edit."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal asks \u00a72 to state where each stored-state solve stops qualifying, and the landed docs/evidence/fragments/forward-solve-near-stored-states/stored-state-reach.html states the MAST-U largest qualifying fraction 1 and smallest failing 1/8, the TCV and ITER two-route terminal reasons and residuals, one verdict per case, and the device cuda:0 in H200 job 1380841.\nVERDICT done_when: the done_when's three clauses are each answered in docs/evidence/fragments/forward-solve-near-stored-states/stored-state-reach.html: the seven fractions run in order from the positive control with the chain stated, TCV/ITER reason and residual on both routes (table at lines 124-127), per-case verdicts, and the negative control table at lines 108-110; the regression gate named hypotheses/test_reach_sequence.py does not measure those numbers, it pins the two conventions they rest on.\nVERDICT write_paths: read the declared paths (the evidence fragment and the figure topic directory); every committed figure and the fragment are inside them, and the seven scripts/prototypes/stored_state_refusals files are mergeable source/test files the section's own repair round implied, not undeclared exclusive paths.\nVERDICT manifest: read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261118T112827849184-stored-state-reach/manifest.md; it records fifteen arms on job 1380841, the suite pair 7 passed at 948e5555 and 9 passed at 06189474e with both logs named, and the negative-control repair logs, but its commits line omits 06189474e, b8da8684b and d810930f3.\nVERDICT diff: read 948e5555..d810930f commit by commit, focusing on the seven commits gained since the af06662c8 review (21ff3455e..d810930f3); they replace the false headline with the measured per-fraction result, embed fifteen panels through panels_reach.py, consolidate the tightened policy into records.py, import run_cases._displaced_source, and add test_reach_sequence.py.\nCALL_SITES: scripts/prototypes/stored_state_refusals/submit.sh (--runner run_reach_sequence.py is the only launcher), scripts/prototypes/stored_state_refusals/panels_reach.py (standalone job entry point); no nova/ library module imports either module.\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/forward-solve-near-stored-states/stored-state-reach.html:2 now states the largest qualifying fraction 1 and smallest failing 1/8 with both refusals, and lines 108-127 give the control and the TCV/ITER two-route receipts.\nOWNER goal_fidelity: worker\nSCORE evidence: 16\nJUSTIFICATION evidence: every table value in stored-state-reach.html:37-53 and 108-127 re-reads from reach-h200-h200/output/*.json, and the gate's 9 passed at 06189474e is reproduced by my rerun at d810930f, but the record's provenance sentence at :142-144 calls af06662c8 the review head and claims a one-file diff that is now 22 files.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: the fragment and all fifteen SVGs are inside the two declared paths, and the seven scripts/prototypes/stored_state_refusals files are source/test changes implied by the goal's panel requirement and the prior review's reuse/durability findings, with no plan or state edit.\nOWNER scope_discipline: worker\nSCORE durability: 17\nJUSTIFICATION durability: scripts/prototypes/stored_state_refusals/test_reach_sequence.py:85-90 reddens if the displacement index or sign moves, and :146-154 reddens with a refused fraction's seed carried forward, so the two conventions now have guards; the fragment text and panel embedding are unguarded but are not runtime conventions.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: panels_reach.py:31-52 follows the prototype family's argv/docstring and redraw_panels delegation idiom, records.py:35-52 consolidates the policy block the package already used, and no added test file lies outside the prototype directory.\nOWNER fit: worker\nSCORE reuse: 19\nJUSTIFICATION reuse: run_reach_sequence.py:114-124 now imports scripts/prototypes/stored_state_refusals/run_cases.py:_displaced_source and records.py:tightened_policy is imported by run_cases.py and run_recorded_cases.py, resolving the prior duplication finding; panels_reach.py:31-52 delegates to redraw_panels.draw_arms rather than re-implementing the painter.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/forward-solve-near-stored-states/stored-state-reach.html:142 non-blocking: the paragraph calls af06662c8 the node head the record was reviewed at and claims 46ece5f5c..head differs in one file, while line 151 calls 06189474e the head the record was reviewed at; neither is the reviewed head d810930f, and git diff 46ece5f5c d810930f is 22 files / 3433 insertions, so a reader cannot tell which committed code the 9-passed suite covers.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261118T112827849184-stored-state-reach/manifest.md:36 non-blocking: the commits line ends at acbef4451 and omits 06189474e, b8da8684b and d810930f3, so the record's own commit set is incomplete even though after_suite cites 06189474e.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261118T112827849184-stored-state-reach/repair/suite-head.log:2 non-blocking: the COMMAND header is corrupted to '...test_reach_sEXIT=143' with a stray 'y' line, so the gate log does not itself name the command it ran; the manifest's tests line and the trailing 9 passed / EXIT=0 carry the result.\nREDERIVED: the run claims fifteen arms and a 1/8 residual of 2.05588e-05; re-read from reach-h200-h200/output/measurement.json as len(arms)=15 with mastu-fraction-1-8 residual 2.055878750611728e-05 and qualified false, matching stored-state-reach.html:8 and :46.\nGATE_RERUN: PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q -m \"not slow\" tests/test_magnetics_fit_efit_comparison.py scripts/prototypes/stored_state_refusals/test_reach_sequence.py at d810930f318b68a6a6c6c4b5564c1567d255fefc: passed \u2014 9 passed, 6 deselected in 3.23s, EXIT=0, from a git-archive scratch tree of that revision.\nCONTROL_CHECK: the direct MAST-U solve at the full displacement under the default policy from the stored flux map: reddened in the earlier-harness construction (mastu-displaced-default-harness: NoQualifiedAxisError, residual_state nan, reason 3, qualified false) and did not redden on the fitted-current route (mastu-displaced-default: 1.7331268623341945e-13, reason 1, qualified true), exactly as the record states; the repair negative control also fails at af06662c8 for each named reason and passes at the repair tree.",
+  "rederived_number": "fifteen arms and the 1/8 residual 2.05588e-05: re-read len(arms)=15 and mastu-fraction-1-8 residual 2.055878750611728e-05 (qualified false, reason 12) from /home/ITER/mcintos/.config/reckon/crew/runs/r-20261118T112827849184-stored-state-reach/reach-h200-h200/output/measurement.json, matching stored-state-reach.html:8 and the 1-8 table row.",
+  "review_run_id": "r-20261207T232751912101-review-of-stored-state-reach-d810930f318b",
+  "reviewed_base_sha": "948e55552a62534ae5ef2f7f125650d40ab1a9d8",
+  "reviewed_head_sha": "d810930f318b68a6a6c6c4b5564c1567d255fefc",
+  "reviewed_run_id": "r-20261118T112827849184-stored-state-reach",
+  "reviewer": "omp-local",
+  "reviewer_run_id": "r-20261207T232751912101-review-of-stored-state-reach-d810930f318b",
+  "scores": {
+    "durability": 17,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T23:40:13.656968+00:00",
+  "total": 106
+}

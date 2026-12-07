@@ -78,12 +78,14 @@ if [ "$stage" != certify ]; then
 fi
 
 if [ "$stage" != assemble ]; then
+    echo "# certify shift-high ${SHIFT_HIGH:-2.0e-12} bisections ${BISECTIONS:-16}"
     held "$out/certify/certify-$mesh.json" certify ||
         OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
             step certify scripts/iron_operator_bound/block_quotient.py \
                 --mode certify --label "$mesh" --operator "$new/$mesh-operator.npy" \
-                --output "$out/certify" --iterations 12 --shift-high 2.0e-12 \
-                --bisections 16
+                --output "$out/certify" --iterations 12 \
+                --shift-high "${SHIFT_HIGH:-2.0e-12}" \
+                --bisections "${BISECTIONS:-16}"
 fi
 
 echo "EXIT=0"

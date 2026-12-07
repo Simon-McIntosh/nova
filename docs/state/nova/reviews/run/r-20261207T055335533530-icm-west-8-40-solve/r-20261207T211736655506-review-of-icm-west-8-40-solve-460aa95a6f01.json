@@ -3,6 +3,13 @@
   "added_failure_ids": [],
   "completed_at": "2026-12-07T21:33:50.770Z",
   "control_check": "declared mutation: feed refinement_change_control.py a failing candidate with probe 2 at -2% (outside the 1% limit) beside a passing candidate; it reddened the owner correctly (failing candidate status 'blocked', passing 'complete', EXIT=0), but it does NOT reach refinement_change.py, so the producer's own verdict remains unguarded",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-icm-west-8-40-solve-460aa95a6f01",
+      "recorded_at": "2026-12-07T22:15:11.060402+00:00"
+    }
+  },
   "dimension_owners": {
     "durability": "worker",
     "evidence": "coordinator",

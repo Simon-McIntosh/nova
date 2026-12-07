@@ -43,9 +43,28 @@
       "note": "Taken into the \u00a77 node's brief, which is where the reuse map belongs. ForwardLabelledFlux in nova/equilibrium/forward.py already carries every field named, landed at 7eebe4c94, and the worker reuses it without re-deriving any. The node's remaining work is the JSON round-trip read-back of each field through the request seam, the no-extra-compile measure, and the negative control that drops the domain labels.",
       "reason": "",
       "when": "2026-12-07T07:27:44.533307+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "906c06ae-8766-4281-8a78-e20c226c00f5",
+      "commit": "3130afa040bf8cc9c8a8d4fd784489e20193208a",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "The \u00a77 request's done-when now names its before arm, so clause (2) is runnable at head. Arm one is the parent of 7eebe4c94, the revision before the labelled receipt landed. Arm two is the same solve with the labelled-flux read suppressed. The compiled-program count of one solve must be equal across the arms, and neither arm compares against a hardcoded count.",
+      "reason": "",
+      "when": "2026-12-07T07:28:01.869995+00:00"
     }
   ],
   "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "906c06ae-8766-4281-8a78-e20c226c00f5",
+      "commit": "3130afa040bf8cc9c8a8d4fd784489e20193208a",
+      "commit_basis": "edit",
+      "note": "The \u00a77 request's done-when now names its before arm, so clause (2) is runnable at head. Arm one is the parent of 7eebe4c94, the revision before the labelled receipt landed. Arm two is the same solve with the labelled-flux read suppressed. The compiled-program count of one solve must be equal across the arms, and neither arm compares against a hardcoded count.",
+      "reason": "",
+      "when": "2026-12-07T07:28:01.869995+00:00"
+    },
     "reasoning-1": {
       "action": "acted",
       "by": "906c06ae-8766-4281-8a78-e20c226c00f5",

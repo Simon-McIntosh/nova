@@ -421,11 +421,11 @@
         "label": "AUG:source",
         "own_scale": -0.4175242378639038,
         "own_implied_cocos": 11,
-        "implied_values_cocos": 17,
-        "basis": "own DD definition: stored flux is the exact opposite of the closed-form expectation at scale -0.379 over 18 loops, so the values carry the frame one COCOS step from the container's 11",
+        "implied_values_cocos": 11,
+        "basis": "identical to AUG:curated",
         "declared_values_cocos": 11,
         "container_cocos": 11,
-        "values_match_container": false,
+        "values_match_container": true,
         "variation_correlation_sign": "-"
       }
     },
@@ -628,11 +628,11 @@
         "label": "AUG:dd3",
         "own_scale": 0.4175242378639038,
         "own_implied_cocos": 17,
-        "implied_values_cocos": 11,
-        "basis": "own DD definition: stored flux agrees with the closed-form expectation at scale +0.379 over 18 loops, so the values carry the container's COCOS 11",
+        "implied_values_cocos": 17,
+        "basis": "exact negative of AUG:curated",
         "declared_values_cocos": 11,
         "container_cocos": 11,
-        "values_match_container": true,
+        "values_match_container": false,
         "variation_correlation_sign": "+"
       }
     },

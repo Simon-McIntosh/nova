@@ -131,8 +131,8 @@ def test_copy_relations_are_recomputed_and_frames_follow():
         "WEST:curated": 17,
         "WEST:dd3": 11,
         "ITER:curated": 11,
-        "AUG:source": 17,
-        "AUG:dd3": 11,
+        "AUG:source": 11,
+        "AUG:dd3": 17,
         "AUG:curated": 11,
         "TCV:source": 17,
         "TCV:curated": 11,
@@ -276,6 +276,16 @@ def test_every_copy_is_judged_against_its_own_dictionary_definition():
         assert len(definition["undetermined_loops"]) == (
             record["loop_count"] - definition["defined_loops"]
         )
+    # AUG stores its 18 loops in mixed order (11 wound upward, 7 downward).
+    # The DD 3 expectation is the downward-normal flux of each loop, so the
+    # per-loop score above is the definition's own reading and the archive is
+    # the copy that fails it.  Because no single sign represents a per-loop
+    # expectation, such a copy gets its frame from the exact copy relation.
+    by_label = {record["frame"]["label"]: record for record in receipt()["copies"]}
+    assert by_label["AUG:source"]["definition"]["normals"]["upward"] == 11
+    assert by_label["AUG:source"]["definition"]["normals"]["downward"] == 7
+    assert by_label["AUG:source"]["frame"]["basis"] == "identical to AUG:curated"
+    assert by_label["AUG:dd3"]["frame"]["basis"].startswith("exact negative of")
 
 
 def test_one_loop_per_copy_matches_a_raw_backend_read():

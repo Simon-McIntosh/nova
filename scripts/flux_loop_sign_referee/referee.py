@@ -594,14 +594,15 @@ def loop_orientation(points):
 def definition_check(copy, loops, total, stored):
     """Compare one copy's stored flux with what its own DD definition expects.
 
-    Up to DD 3.x the loop flux is the flux whose normal's Z component points
-    downwards, so the expected value is the negative of the upward-normal flux.
-    That normal is fixed by the definition, not by the stored point order, so
-    each loop's own sense is measured and the expectation is set to the
-    downward-normal flux, whatever order the copy happens to store.  From DD
-    4.0.0 the normal follows the order of the loop's own points, which is the
-    polyline functional's convention.  A single-point loop has no order, so a
-    DD4 copy carrying one has no defined expectation.
+    Up to DD 3.x the normal's Z component points downwards for every loop, so
+    the expectation is the negative of the upward-normal flux.  The functional
+    returns the flux with the normal following the stored order, which is the
+    upward flux on a loop wound one way and the downward flux on a loop wound
+    the other, so each loop's winding is restored first: the expectation is the
+    downward-normal flux of every stored loop whatever direction a copy's
+    points run.  From DD 4.0.0 the normal follows the order of the loop's own
+    points, which is the functional's own convention.  A single-point loop has
+    no order, so a DD4 copy carrying one has no defined expectation.
     """
     major = str(copy["dd_version"]).split(".", 1)[0]
     counts = [len(item["positions"]) for item in loops["loops"]]
@@ -611,8 +612,10 @@ def definition_check(copy, loops, total, stored):
         expected = total
         normal = "point order (right-hand rule over flux_loop/position)"
     else:
-        # A single-position loop's functional value is the upward flux, so it
-        # counts as an upward-normal loop when forcing the downward sense.
+        # The functional returns the point-order flux, which is the upward
+        # single-point value on an upward-wound loop and the downward one on a
+        # downward-wound loop.  Negating the upward-normal flux per loop is the
+        # DD 3 downward normal; a single point counts as upward.
         factors = np.array(
             [-1.0 if (item is None or item == 1) else 1.0 for item in orientations]
         )
@@ -926,17 +929,35 @@ def resolve_frames(records):
     has no defined expectation, so its frame stays open until an exact copy
     relation fills it.  Two copies whose vectors sum to zero differ by a sign
     flip, and two whose vectors are identical carry the same frame.
+
+    A DD 3 copy whose loops wind both ways is the third open case: its
+    expectation is per loop, so a single per-loop score is not evidence about
+    one global sign, and its frame is likewise taken from the exact relations.
     """
     by_label = {record["frame"]["label"]: record for record in records}
     for record in records:
         frame = record["frame"]
         definition = record["definition"]
         scale = definition["scale_through_origin"]
+        normals = definition["normals"]
+        mixed_winding = normals["upward"] > 0 and normals["downward"] > 0
         if definition["compliant"] is None:
             frame["implied_values_cocos"] = None
             frame["basis"] = (
                 "single-point loop under a point-order definition: no expected "
                 "sign, so the definition leaves the frame open"
+            )
+        elif mixed_winding and str(record["dd_version"]).split(".", 1)[0] != "4":
+            # The DD 3 expectation is per loop, so a copy whose loops wind both
+            # ways cannot turn it into one global sign; a failed per-loop score
+            # is then not evidence of a one-step frame shift.
+            frame["implied_values_cocos"] = None
+            frame["basis"] = (
+                "DD 3 fixes one normal while this copy's loops wind both ways "
+                "("
+                f"{normals['upward']} upward, {normals['downward']} downward): "
+                "the per-loop definition score is not evidence for one sign, so "
+                "the frame is read from the exact copy relation"
             )
         elif definition["compliant"]:
             frame["implied_values_cocos"] = frame["container_cocos"]

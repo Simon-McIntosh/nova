@@ -147,7 +147,8 @@ in <code>reach-h200-h200/output/measurement-provenance.json</code>, beside the r
 and run on <code>JAX_PLATFORMS=cpu</code> with <code>-m "not slow"</code>: revision
 <code>948e55552a62534ae5ef2f7f125650d40ab1a9d8</code> reports
 <code>7 passed, 6 deselected in 4.27s</code> (<code>repair/suite-base.log</code>), and revision
-<code>d922c6333</code>, the tree this record's suite arm ran on, reports <code>9 passed, 6 deselected in 3.98s</code>
+<code>06189474e49d64741ec03f6fbd11a6cfdec922a8</code>, the head this record was reviewed at, reports
+<code>9 passed, 6 deselected in 3.93s</code>
 (<code>repair/suite-head.log</code>). The six deselected tests are the <code>slow</code>-marked reconstruction
 and observation-replay arms, which the repository's default lane excludes. The repair round's own assertions live in
 <code>scripts/prototypes/stored_state_refusals/test_reach_sequence.py</code> and pin the displaced coefficient's

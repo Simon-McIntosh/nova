@@ -6,6 +6,7 @@ base-scoped.log
 head-scoped.log
 *-failures.txt
 slurm-*.out
+*.out
 fence-*.log
 verbose-*.log
 hangprobe*.log

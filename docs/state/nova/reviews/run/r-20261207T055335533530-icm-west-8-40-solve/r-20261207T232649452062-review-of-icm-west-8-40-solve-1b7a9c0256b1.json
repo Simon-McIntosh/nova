@@ -18,6 +18,12 @@
       "recorded_at": "2026-12-07T23:58:21.921906+00:00",
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261207T055335533530-icm-west-8-40-solve"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-07T23:58:21.921906+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261207T055335533530-icm-west-8-40-solve"
     }
   },
   "findings": [

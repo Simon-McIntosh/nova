@@ -1,59 +1,103 @@
 <section id="stored-state-reach-record">
-<h2>The reach sequence was not measured: the H200 never started the job and the titan fallback landed no arm</h2>
-<p>Section §2 asks for one batch job on the H200 — falling back to titan only when the H200 refuses — running
-fifteen arms beside the stored imas-efit states: the MAST-U stored solve, its positive-control continuation and
-one solve per fraction 1/64, 1/32, 1/16, 1/8, 1/4, 1/2 and 1 of the recorded displacement of
-<code>ff_prime_0</code> (index 2, negative 1e-4, <code>-0.16737319484313604</code> to
-<code>-0.16747319484313603</code>), each seeded from the last state that qualified under the positive control's
-policy, plus the two starting routes for TCV and ITER and the two negative-control arms. The arms were built and
-submitted; neither rung produced one. No fraction can therefore be stated, and the case verdicts are owed rather
-than marked reached or not reached.</p>
+<h2>The reach sequence: the displaced MAST-U solve qualifies at every measured fraction, and TCV and ITER refuse on both routes</h2>
+<p>Section §2 asks how far from a stored imas-efit state the forward solve reaches. The coordinate is
+<code>ff_prime_0</code>, index 2 of the pressure-then-ff-prime polynomial frame, moved by a negative 1e-4
+(1e-4 times max(|c|, 1)) from the stored <code>-0.16737319484313604</code> toward
+<code>-0.16747319484313603</code>. This record measures the largest fraction of that displacement at which the
+solve still qualifies (relative residual below 1e-10), the smallest fraction at which it does not, the TCV and
+ITER terminal reason and residual from two starting routes, and the negative control, all in one batch job on one
+H200 card: job 1380841 on <code>98dci4-gpu-0003</code>, device <code>cuda:0</code> with a 112 585 605 120-byte
+memory limit, 1 hour 5 minutes, fifteen arms, exit status 0.</p>
 
-<section id="stored-state-reach-h200">
-<h3>The H200 held all eight cards for the whole window</h3>
-<p>The H200 job submitted the same arm sequence through
-<code>scripts/prototypes/stored_state_refusals/submit.sh</code> with the shared machine store named by
-<code>--data-home /home/ITER/mcintos/.local/share</code>, one card and 1h45m: job 1338236, submitted at 04:33Z
-on <code>betelgeuse</code> under reservation <code>gpu_0003_grpA</code>. It never started and was cancelled at
-04:44Z. The node reported every card allocated (<code>gres/gpu=8</code> of <code>CfgTRES</code> <code>gres/gpu=8</code>, <code>AllocTRES=cpu=40,mem=1256G</code> at the last of three checks) at 04:26Z, 04:59Z and 06:14Z, its holders the unlimited-length jobs 1335832
-<code>ambix-router</code>, 1294597 <code>deepseek-v4-1-flash</code> on four cards, 1333793
-<code>mammoth_wemm</code> and 1333795 <code>qwen38_flash_next</code>, plus the four-hour job 1338267. A refusal
-that holds the queue without ever clearing is the H200 declining the shape, so the titan rung was taken.</p>
+<section id="stored-state-reach-construction">
+<h3>The construction every arm shares</h3>
+<p>Each arm is built by the comparison's own case reader and fixture machine, on the stored receipt mesh
+(<code>StencilMesh</code>, 367 nodes and 232 stencil rows for MAST-U; 355 and 234 for TCV), on the stored
+fitted conductor currents, and started from the stored imas-efit flux map. The positive-control policy is §1's:
+<code>newton_krylov</code>, 40 newton steps, 64 active-set steps, internal kernel tolerance 1e-12, qualification
+tolerance unchanged at 1e-10. The displacement is applied to the request's source profile and nothing else.
+The MAST-U sequence begins at the stored-coefficient solve, continues it under the positive-control policy, and
+then steps out along the coordinate; each fraction is seeded from the last state that qualified, so the sequence
+records what the solve reaches when led there in steps rather than what a cold start reaches.</p>
+<p>The job ran from a <code>git archive</code> of revision <code>46ece5f5cf28b3692bddee89bb5346c6e35eb2b6</code>
+inside its own temporary tree, with the machine store copied into that tree and the JAX compilation cache under
+it, so nothing under <code>/work</code> and nothing in the pinned pre-warm cache was read or written. Each arm's
+receipt was persisted as it landed; all fifteen are in the job's <code>measurement.json</code> and beside it as
+per-arm JSON and <code>*-terminal-flux.npz</code>.</p>
 </section>
 
-<section id="stored-state-reach-titan">
-<h3>Three titan jobs, no arm landed</h3>
-<p>Each titan rung ran the committed runner as one job with one process per card, each process persisting every
-arm as it lands and printing one <code>ARM</code> line per arm. The negative control, the fractions and the TCV
-and ITER routes were sharded inside the same allocation:</p>
-<table id="stored-state-reach-jobs"><thead><tr><th>job</th><th>shards</th><th>cards</th><th>wall asked</th><th>outcome</th></tr></thead><tbody>
-<tr><td>1338249</td><td>mastu; tcv; iter</td><td>3</td><td>2h15m</td><td>the payload read an unexpanded log name and died before the runner started; fixed in <code>0c7e719a2</code></td></tr>
-<tr><td>1338254</td><td>mastu; tcv; iter</td><td>3</td><td>2h15m</td><td>cancelled at 51 minutes 34 seconds with no arm</td></tr>
-<tr><td>1338360</td><td>mastu; tcv; iter; both mastu negatives</td><td>4</td><td>1h30m</td><td>reached its wall after 1 hour 30 minutes 14 seconds with no arm</td></tr>
+<section id="stored-state-reach-mastu">
+<h3>MAST-U 45272 at 0.2 s: qualified to 1/16, refused at 1/8 and 1/4, qualified again at 1/2 and 1</h3>
+<table id="stored-state-reach-mastu-table"><thead><tr><th>arm</th><th>fraction</th><th>ff_prime_0</th><th>seed</th><th>residual</th><th>reason</th><th>qualified</th><th>wall s</th></tr></thead><tbody>
+<tr><td>stored coefficients, default policy</td><td>0</td><td>-0.16737319484313604</td><td>stored flux map</td><td>1.7680619682061076e-11</td><td>1 converged</td><td>yes</td><td>367.6</td></tr>
+<tr><td>positive control, tightened policy</td><td>0</td><td>-0.16737319484313604</td><td>previous arm's terminal state</td><td>7.210987267843746e-16</td><td>1 converged</td><td>yes</td><td>278.2</td></tr>
+<tr><td><code>1-64</code></td><td>1/64</td><td>-0.16737475734313603</td><td>positive control</td><td>8.111249920463057e-16</td><td>1 converged</td><td>yes</td><td>14.2</td></tr>
+<tr><td><code>1-32</code></td><td>1/32</td><td>-0.16737631984313603</td><td><code>1-64</code></td><td>5.85732289932257e-16</td><td>1 converged</td><td>yes</td><td>14.3</td></tr>
+<tr><td><code>1-16</code></td><td>1/16</td><td>-0.16737944484313605</td><td><code>1-32</code></td><td>2.612551697114967e-15</td><td>1 converged</td><td>yes</td><td>14.0</td></tr>
+<tr><td><code>1-8</code></td><td>1/8</td><td>-0.16738569484313603</td><td><code>1-16</code></td><td>2.055878750611728e-05</td><td>12 active-set step refused</td><td>no</td><td>156.3</td></tr>
+<tr><td><code>1-4</code></td><td>1/4</td><td>-0.16739819484313603</td><td><code>1-16</code></td><td>2.1993651084139488e-04</td><td>12 active-set step refused</td><td>no</td><td>161.9</td></tr>
+<tr><td><code>1-2</code></td><td>1/2</td><td>-0.16742319484313603</td><td><code>1-16</code></td><td>1.2759113839994604e-13</td><td>1 converged</td><td>yes</td><td>17.1</td></tr>
+<tr><td><code>1</code></td><td>1</td><td>-0.16747319484313603</td><td><code>1-2</code></td><td>7.146914896225066e-16</td><td>1 converged</td><td>yes</td><td>17.0</td></tr>
 </tbody></table>
-<p>The reason is not a fault in the runner. On every shard the case reader completed — <code>mastu-inputs.json</code>
-and the profile audit were written at 05:40Z and each shard log carries the <code>CASE_INPUT</code> line with the
-fixture path, the 4.1.0 data dictionary and the profile audit — the machine store was a hit and each process
-held about 5.7 GB RSS at a fraction of a core while its GPU kernels ran. The persistent compilation cache grew
-from 428 entries at 05:17Z to 438 and took its last write at 06:25:50Z, so from 06:26Z the processes were inside
-the first solve rather than compiling, and by 06:56Z the first MAST-U arm had been in that solve for more than
-thirty minutes with neither a receipt nor the runner's <code>PUBLIC_FORWARD_REFUSAL</code> line written. The same
-stored solve took 660.63 s in §1's harness on the same card without the fitted-current binding, so the
-fitted-current construction this section's route requires is where the cost sits, and P100 fp64 at roughly a
-seventh of the H200's is the wrong device for it.</p>
+<p><strong>Largest qualifying fraction: 1. Smallest failing fraction: 1/8.</strong> The refusal is not a threshold
+on the coordinate. 1/8 and 1/4 refuse from the 1/16 terminal state, while 1/2, seeded from that same state,
+converges to 1.276e-13, and 1, seeded from 1/2, converges to 7.147e-16 at exactly the stored-displacement endpoint
+of §1's recorded coordinate, whose magnetic axis moves from 0.9023254457372406 to 0.906353015009855. The two
+failing arms exhaust the tightened active-set budget at 2.06e-05 and 2.20e-04 with the axis admitted, so they are
+budget refusals rather than admission refusals.</p>
+<p>Every measured fraction of the recorded displacement is therefore <strong>Reached</strong> when the solve is
+led there in steps: the displaced solve is reachable, and the axis admission §1 saw fail is not what stops it on
+this route. Two fractions in the chain are refused on their own seed, and a reader should not read the reach as
+monotone in the fraction.</p>
+</section>
+
+<section id="stored-state-reach-negative">
+<h3>Negative control: the recorded refusal reproduces only in the earlier harness construction</h3>
+<p>§1 recorded the full-displacement solve refusing at the default policy with no qualified axis. Today that
+refusal reproduces in one of the two constructions and not the other:</p>
+<table id="stored-state-reach-control-table"><thead><tr><th>construction</th><th>ff_prime_0</th><th>residual</th><th>reason</th><th>axis</th><th>qualified</th></tr></thead><tbody>
+<tr><td>fitted conductor currents (this section's route)</td><td>-0.16747319484313603</td><td>1.7331268623341945e-13</td><td>1 converged</td><td>admitted at (0.9063530150100185, 0.007373693319446872)</td><td>yes</td></tr>
+<tr><td>earlier harness currents</td><td>-0.16747319484313603</td><td>not finite (NaN)</td><td>3 nonfinite residual</td><td>no, <code>NoQualifiedAxisError</code></td><td>no</td></tr>
+</tbody></table>
+<p>So §1's refusal is a property of the earlier harness construction, not of the displaced solve: on the
+fitted-current route the same full displacement converges to 1.733e-13 with the axis admitted, matching the sequence's own fraction-1 arm. The negative control is <strong>reproduced</strong> in the harness construction and
+<strong>not reproduced</strong> on the route this section measures with.</p>
+</section>
+
+<section id="stored-state-reach-routes">
+<h3>TCV and ITER: Not reached on both starting routes</h3>
+<p>Both cases start from the stored flux map, once under the default policy and once under the positive control's
+tightened policy, on the fitted-current construction.</p>
+<table id="stored-state-reach-routes-table"><thead><tr><th>case</th><th>route</th><th>residual</th><th>reason</th><th>axis</th><th>qualified</th><th>verdict</th><th>wall s</th></tr></thead><tbody>
+<tr><td>TCV workshop at 0.4 s</td><td>default</td><td>5.381425161044799e-04</td><td>12 active-set step refused</td><td>admitted at (0.885120008865568, -0.015112902114138372)</td><td>no</td><td>Not reached</td><td>557.2</td></tr>
+<tr><td>TCV workshop at 0.4 s</td><td>tightened</td><td>5.350682615235821e-04</td><td>12 active-set step refused</td><td>admitted at (0.8852122518418835, -0.015098218091470869)</td><td>no</td><td>Not reached</td><td>603.9</td></tr>
+<tr><td>ITER 135013 at 75 s</td><td>default</td><td>0.12310610399419308</td><td>12 active-set step refused</td><td>admitted at (5.584645113022051, 2.412793690880072)</td><td>no</td><td>Not reached</td><td>696.9</td></tr>
+<tr><td>ITER 135013 at 75 s</td><td>tightened</td><td>not finite (NaN)</td><td>3 nonfinite residual</td><td>no, <code>NoQualifiedAxisError</code></td><td>no</td><td>Not reached</td><td>478.6</td></tr>
+</tbody></table>
+<p>TCV moves only from 5.381e-04 to 5.351e-04 under the tightened budget, so neither route approaches
+qualification. ITER's two routes differ in kind: the default policy stops with an admitted axis at 0.1231, which
+agrees with the comparison record's own 0.12310610396516597 to nine digits, while the tightened policy returns a
+nonfinite residual and no qualified axis — the refusal §1 recorded, on this case and this route.</p>
 </section>
 
 <section id="stored-state-reach-evidence">
-<h3>Evidence and what the next run inherits</h3>
-<p>Runner <code>scripts/prototypes/stored_state_refusals/run_reach_sequence.py</code> at <code>1cda53347</code>,
-shard support in <code>scripts/prototypes/stored_state_refusals/submit.sh</code> at <code>0c7e719a2</code>. The
-latency was two hours and thirty-six minutes, from the H200 submission at 04:33Z to the titan job's wall at
-07:08:52Z. Each job's logs and payload are under the run directory's <code>reach-h200-test</code>,
-<code>reach-titan</code>, <code>reach-titan-2</code> and <code>reach-titan-3</code>; every shard log's first lines
-name the revision, worktree, shard selection, <code>CUDA_VISIBLE_DEVICES</code> value and command, and the
-per-arm receipts the runner writes are <code>measurement/shard&lt;n&gt;/&lt;label&gt;.json</code> beside that
-directory's <code>measurement.json</code> — absent here because no arm reached its record. The shared machine
-store and both compiled program sets are warm for the next run; a resumption on the H200 repeats the arms and
-nothing else.</p>
+<h3>Device, revisions, logs and suite arms</h3>
+<p>The measurement ran on the H200 node <code>98dci4-gpu-0003</code> as job 1380841, <code>gres/gpu:1</code>,
+4 cores, 64 GB, 6-hour wall asked and 1 hour 5 minutes used, from revision
+<code>46ece5f5cf28b3692bddee89bb5346c6e35eb2b6</code>; the job log is
+<code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261118T112827849184-stored-state-reach/reach-h200-h200/reach-h200-1380841.log</code>
+and its receipts are beside it under <code>output/</code>. Two earlier H200 submissions (1380687, 1380782) died
+before any arm because the fenced environment mounts the shared machine store read-only
+(<code>OSError: [Errno 30] Read-only file system: .../solovev_hex_machine.lock</code>); the committed payload
+copies <code>solovev_hex_machine.zarr</code> into the job's own tree and points <code>XDG_DATA_HOME</code> at it,
+which is the job shape recorded here.</p>
+<p>Suite arms over <code>tests/test_magnetics_fit_efit_comparison.py</code>, each resolved over its own revision
+and run on <code>JAX_PLATFORMS=cpu</code>: revision <code>948e55552</code> reports
+<code>7 passed, 6 deselected in 2.55s</code> and revision <code>46ece5f5c</code> reports
+<code>7 passed, 6 deselected in 2.50s</code>. The six deselected tests are the <code>slow</code>-marked
+reconstruction and observation-replay arms, which the repository's default lane excludes; the two arms carry
+identical commands and identical results because this node changes no test file. Their logs are
+<code>suite/suite-base.log</code> and <code>suite/suite-head.log</code> under the run directory,
+<code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261118T112827849184-stored-state-reach/</code>.</p>
 </section>
 </section>

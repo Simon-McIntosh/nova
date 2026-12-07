@@ -131,12 +131,12 @@ record cites is the one the job log's header line names.</p>
 and run on <code>JAX_PLATFORMS=cpu</code> with <code>-m "not slow"</code>: revision
 <code>948e55552a62534ae5ef2f7f125650d40ab1a9d8</code> reports
 <code>7 passed, 6 deselected in 4.27s</code> (<code>repair/suite-base.log</code>), and revision
-<code>d922c6333</code>, the repair head, reports <code>9 passed, 6 deselected in 3.98s</code>
+<code>d922c6333</code>, the tree this record's suite arm ran on, reports <code>9 passed, 6 deselected in 3.98s</code>
 (<code>repair/suite-head.log</code>). The six deselected tests are the <code>slow</code>-marked reconstruction
-and observation-replay arms, which the repository's default lane excludes; The repair round's own assertions live in
+and observation-replay arms, which the repository's default lane excludes. The repair round's own assertions live in
 <code>scripts/prototypes/stored_state_refusals/test_reach_sequence.py</code> and pin the displaced coefficient's
 index and sign and the seeded chain's rule; they redden if either convention regresses, and
-<code>repair/negative-control-head.log</code> records all four review checks passing at the repair head beside
+<code>repair/negative-control-head.log</code> records all four review checks passing at the repair commit <code>21ff3455e</code> beside
 <code>repair/negative-control-parent.log</code>, where the same checks fail at
 <code>af06662c82de2722ea2a7e0bbba8e03ef4cbb9df</code>, each naming its finding's reason.</p>
 </section>

@@ -20,12 +20,12 @@
   <meta name="plan-owner" content="Simon McIntosh">
   <meta name="plan-tags" content="equilibrium,efit,grad-shafranov,convergence">
   <meta name="plan-after" content="converged-forward-solve">
-  <meta name="plan-section-declarations" content="{&quot;s0&quot;:&quot;done&quot;,&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;}">
+  <meta name="plan-section-declarations" content="{&quot;s0&quot;:&quot;done&quot;,&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;}">
   <meta name="plan-section-depends-on" content="{&quot;s1&quot;:[&quot;inverse-equilibrium-baseline#s2&quot;],&quot;s2&quot;:[&quot;forward-solve-near-stored-states#s1&quot;],&quot;s3&quot;:[&quot;forward-solve-near-stored-states#s2&quot;],&quot;s4&quot;:[&quot;inverse-equilibrium-baseline#s8&quot;]}">
   <title>Forward Solve Near Stored States | nova</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="38">
+<meta name="plan-version" content="39">
 <meta name="plan-modified" content="2026-12-08">
 </head>
 <body>
@@ -80,7 +80,7 @@
     shared levels, with both null sets and the wall.</p>
 
     <h2 id="s2">§2 — Where each solve stops qualifying</h2>
-    <section data-reckon="section" data-id="s2" data-effort-hours="3.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+    <section data-reckon="section" data-id="s2" data-effort-hours="3.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="done" data-links=""></section>
     <p>Waits on §1, whose standing cases it measures.</p>
     <p>A refusal beside a state that itself qualifies does not say how far the solve is from succeeding. This
     section measures that distance for each case, and says which displaced states can be reached at all by
@@ -184,6 +184,9 @@
 </div>
 <div class="r-comment" data-section="s2" data-id="c-run-r-20261118T112827849184-stored-state-reach" data-who="reckon-build" data-when="2026-11-23T04:21:39Z">
     <div class="r-comment-body"><p>§2 measured on H200 job 1380841 (cuda:0): MAST-U qualifies at 1/64, 1/32, 1/16, 1/2 and 1 (largest qualifying fraction 1) and refuses 1/8 and 1/4 (smallest failing fraction 1/8, reason 12, axis admitted), so the case is Reached at the full displacement; the recorded full-displacement refusal reproduces only in the earlier harness construction (NoQualifiedAxisError) and not on the fitted-current route (1.73e-13); TCV is Not reached on both routes (5.381e-04, 5.351e-04, reason 12) and ITER on both (0.1231 reason 12 with the axis admitted, then a nonfinite residual with no qualified axis); all fifteen terminal states are drawn as shared-level contour panels with both null sets and the wall, and the review response is commit acbef4451.</p></div>
+</div>
+<div class="r-comment" data-section="s2" data-id="c-close-s2" data-who="reckon-build" data-when="2026-12-08T05:47:05.253230+00:00">
+    <div class="r-comment-body"><p>Landed r-20261118T112827849184-stored-state-reach on the measured suite pair; <a href="/nova/evidence/archive/forward-solve-near-stored-states-landed.html#stored-state-reach">evidence</a></p></div>
 </div>
 </section>
 </main>

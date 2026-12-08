@@ -1,0 +1,107 @@
+{
+  "added_failure_count": 6,
+  "added_failure_ids": [
+    "tests/equilibrium/test_topology_read.py::test_traced_read_limited_quadratic",
+    "tests/equilibrium/test_topology_read.py::test_kernel_backed_read_traces_each_stage_once",
+    "tests/equilibrium/test_topology_read.py::test_census_keeps_the_wall_contact_saddle_across_the_adjacent_pair",
+    "tests/equilibrium/test_topology_read.py::test_strict_exact_zero_admission_loses_the_saddle_at_the_adjacent_pair",
+    "tests/equilibrium/test_topology_read.py::test_census_neighbour_proposals_keep_saddles_across_coarse_ties[250-0.1732-0.17325-0.16]",
+    "tests/equilibrium/test_topology_read.py::test_census_neighbour_proposals_keep_saddles_across_coarse_ties[500-0.122-0.1225-0.1]"
+  ],
+  "base_log_revision": "8a1cff136357915ca5d512b9a73291e7e882dacd",
+  "call_site_count": 4,
+  "call_sites": [
+    "scripts/h200_test_lane/prewarm.sh:170 compile_row topology-read-<cells> -> cached_point_remeasure/measure.py read-fill",
+    "nova/equilibrium/support_read.py:388 -> topology.read_at_stationary_points",
+    "nova/equilibrium/support_read.py:470 -> topology.read_at_stationary_points",
+    "nova/equilibrium/topology.py:3407 read"
+  ],
+  "completed_at": "2026-12-08T12:33:26.852Z",
+  "control_check": "the declared negative control (logs/negative-control.log, job 1335919: --runxfail base arm versus marker-removed head arm) reddened \u2014 the base arm errored on all seven fixture ids (7 errors, EXIT=1) while the head arm skipped on the H200-only fixture; the clause's own empty-cache control also reddened in job 1360338 (misses=1, WALL-CONTROL-UNRELIABLE marker, load receipt status=1 at 132/300/550 per logs/h200-1360338-control.txt).",
+  "dispatched_at": "2026-12-08T12:14:32Z",
+  "findings": [
+    {
+      "file": "tests/equilibrium/test_topology_read.py",
+      "line": 2340,
+      "severity": "non-blocking",
+      "summary": "the carrier-read xfail drops the raises=KernelCompileBarrier that the base marker carried (test_kernel_compile_growth at :2578 keeps it), so any failure of test_kernel_backed_carrier_read \u2014 a wrong-value assertion or a non-timeout error, not only the 660 s wall \u2014 is recorded as an expected failure instead of reddening; restore the exception filter so an unrelated regression surfaces."
+    },
+    {
+      "file": "scripts/h200_test_lane/load_clause_steps.sh",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "the new shared step module is dead code: no file sources it at f1522f90 (a tree-wide grep finds no reference), while scripts/prototypes/cached_point_remeasure/run_job.sh:56-103 restates has_step and run_log inline; the manifest's finding_notes claim 'both shell drivers source their step machinery from' it, which the tree contradicts, so either remove the orphan or wire it into the surviving driver."
+    },
+    {
+      "file": "scripts/prototypes/cached_point_remeasure/run_job.sh",
+      "line": 503,
+      "severity": "non-blocking",
+      "summary": "the read-fixture and whole-file steps set NOVA_TOPOLOGY_EVIDENCE_DIR to \"${OUT}/read-evidence*\" inside the job's mktemp scratch (:503, :513, :527), which the payload's EXIT trap removes, so the cold-compile receipts done-when (2) requires be kept under ~/.cache/nova-kernel-compile-barrier/topology-read-compile-clause/ are lost; the node records this half of item (2) as unmet."
+    },
+    {
+      "file": "docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html",
+      "line": 177,
+      "severity": "non-blocking",
+      "summary": "the evidence file this round edits still carries plan-number references ('section 8 and section 9' at :177, 'section 9's assembled Hessian' at :214 and :216) after the round renamed the same references at :181/:183/:199/:208; name the mechanism (the assembled analytic Hessian, the derivative-order census) so the record stands without plan context."
+    },
+    {
+      "file": "tests/equilibrium/test_topology_read.py",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "the node's whole-file CPU gate could not be replayed in full at f1522f90 within the review bound \u2014 its baseline_suite records OUT_OF_MEMORY at 600G after 3:12:22 with no summary, and the file exceeds every ceiling this cluster offers \u2014 so the bounded replay was collection (44 tests, 2.88 s) and the seven fixture ids (7 skipped on the CPU backend), both green, and the added_failure count is derived from the head's readable failures alone."
+    }
+  ],
+  "findings_note": "added_failure_ids are the head arm of the reviewed run's after_suite (job 1383243) because its baseline_suite arm (revision 8a1cff13, job 1360566) ends OUT_OF_MEMORY at 600G with no pytest summary and therefore no failure ids; two of the six ids are recorded elsewhere as base failures and four are census ids that fail on the fenced read-only /work operand cache, so the derived count is an upper bound and a coordinator may waive it with a reason.",
+  "gate_rerun": "pytest -p no:cacheprovider -q --collect-only tests/equilibrium/test_topology_read.py at f1522f90c37eff4f9873881a9fcd07ed913179ce: passed \u2014 44 tests collected in 2.88 s, and the seven kernel_compile_budget ids replayed passed as 7 skipped (GPU-only on the CPU backend) in 2.18 s; the full whole-file after_suite command was not re-run because its recorded base arm is OUT_OF_MEMORY at 600G with no summary.",
+  "head_log_revision": "0c3940d6003d05533ec69b606b56668b63a7b99d",
+  "item_aggregate": 5,
+  "item_verdicts": {
+    "diff": "read commit by commit 859c7de9d..f1522f90 (25 commits, 14 files): the test change is the removal of the module-level kernel_compile_expected_failure and the id-level xfail at tests/equilibrium/test_topology_read.py:2340; prewarm.sh:167-174 repoints the read rows at cached_point_remeasure/measure.py read-fill; measure.py adds read-fill/read-load/read-control/read-lower/read-check and run_job.sh adds the read steps; run_first_call.sbatch and run_suite_arm.sbatch are new; plot_first_call_budget.py and the evidence sections are new; scripts/prototypes/topology_read_compile_clause/{measure.py,run_job.sh} are deleted.",
+    "done_when": "the manifest's recorded gate is the whole-file CPU after_suite at revision 0c3940d6 (job 1383243: 6 failed, 28 passed, 10 skipped in 3271.87s, completed true) and baseline_suite at 8a1cff13 (completed false, OUT_OF_MEMORY at 600G with no summary); item (1)'s H200 numbers are carried by the job 1360338/1383292 receipts, and I re-derived the 132-cell warm first call as 121.04 s from logs/h200-1360338-fill-load-receipts.txt:104-133; the CPU suite gate cannot assert the H200 bounds and the base arm is unreadable.",
+    "goal": "the node goal (docs/plans/kernel-compile-barrier.html:74-75) is the compile clause: add the kernel-backed read to the pre-warm at 132/300/550 cells, measure its H200 first call (<=60 s, no miss, <=50 MB executable, <=64 GB host) with an empty-cache control, keep test_kernel_compile_growth's strict expected failure with its reason and a kept NOVA_TOPOLOGY_EVIDENCE_DIR, and enable the pinned cache in the kernel_compile_budget fixture with the marker removed so the seven fixture ids pass; this round adds the read measurement payload and steps (scripts/prototypes/cached_point_remeasure/measure.py:87-276, run_job.sh:316-560), the fixture's empty-cache control and the carrier-read expected failure, and it measures item (1) and item (3) honestly: item (1) is measured and misses the 60 s bound, item (3) is not met because the four test_kernel_backed_carrier_read parametrisations keep an xfail, and item (2) holds except that its evidence directory is written inside the job scratch.",
+    "manifest": "read; status complete, naming the H200 jobs 1360338/1383292/1383858, the empty-cache control (misses=1, exit nonzero), item (3) open with the four carrier parametrisations, and the base suite arm's OUT_OF_MEMORY at 600G recorded as completed false with no failure ids.",
+    "write_paths": "the node's declared paths are tests/equilibrium/test_topology_read.py, nova/equilibrium/topology.py, scripts/h200_test_lane, scripts/prototypes/topology_read_compile_clause, scripts/prototypes/cached_point_remeasure, the evidence fragment and the figure directory; the gained-commit diff 859c7de9d..f1522f90 touches 14 files and every one is inside that set, including the two files this round deletes from scripts/prototypes/topology_read_compile_clause."
+  },
+  "justifications": {
+    "durability": "this round adds no assertion that fails on a regression: the only test-facing change replaces a strict raises=KernelCompileBarrier xfail with a blanket xfail at tests/equilibrium/test_topology_read.py:2340, so a wrong-value failure in that id is recorded as expected rather than red, and the archived-tree revision fallback at :128-137 has no test of its own.",
+    "evidence": "the 132-cell warm first call, executable size and cache rows are quoted from a committed receipt (logs/h200-1360338-fill-load-receipts.txt:104-133) and the empty-cache control from logs/h200-1360338-control.txt:3-22, though the manifest's whole-file base arm carries no summary and its no-summary status limits the pair the suite gate can prove.",
+    "fit": "the new scripts are capability-named and match the surrounding measurement scripts, but the evidence file this round edits still carries plan-number references ('section 8 and section 9') at docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html:177 and :214, and scripts/h200_test_lane/load_clause_steps.sh:1 has no trailing newline and is never sourced.",
+    "goal_fidelity": "the clause's item (1) is measured and misses its 60 s bound (logs/h200-1360338-fill-load-receipts.txt:121 shows 121.04 s) and item (3) is not met because the four carrier parametrisations keep an xfail at tests/equilibrium/test_topology_read.py:2340, both recorded as open rather than claimed met.",
+    "reuse": "scripts/h200_test_lane/load_clause_steps.sh:1 (added by this round's d9dbffd80) re-implements run_log, has_step and clause_jax_environment that scripts/prototypes/cached_point_remeasure/run_job.sh:56-103 already owns inline and that no file sources at this head, so the added definition duplicates an existing mechanism rather than extending its owner.",
+    "scope_discipline": "every path in the gained-commit diff 859c7de9d..f1522f90 lies inside the declared write paths, and the round removes the second driver family the prior review flagged instead of adding to it."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "coordinator",
+    "fit": "worker",
+    "goal_fidelity": "coordinator",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node goal (docs/plans/kernel-compile-barrier.html:74-75) is the compile clause: add the kernel-backed read to the pre-warm at 132/300/550 cells, measure its H200 first call (<=60 s, no miss, <=50 MB executable, <=64 GB host) with an empty-cache control, keep test_kernel_compile_growth's strict expected failure with its reason and a kept NOVA_TOPOLOGY_EVIDENCE_DIR, and enable the pinned cache in the kernel_compile_budget fixture with the marker removed so the seven fixture ids pass; this round adds the read measurement payload and steps (scripts/prototypes/cached_point_remeasure/measure.py:87-276, run_job.sh:316-560), the fixture's empty-cache control and the carrier-read expected failure, and it measures item (1) and item (3) honestly: item (1) is measured and misses the 60 s bound, item (3) is not met because the four test_kernel_backed_carrier_read parametrisations keep an xfail, and item (2) holds except that its evidence directory is written inside the job scratch.\nVERDICT done_when: the manifest's recorded gate is the whole-file CPU after_suite at revision 0c3940d6 (job 1383243: 6 failed, 28 passed, 10 skipped in 3271.87s, completed true) and baseline_suite at 8a1cff13 (completed false, OUT_OF_MEMORY at 600G with no summary); item (1)'s H200 numbers are carried by the job 1360338/1383292 receipts, and I re-derived the 132-cell warm first call as 121.04 s from logs/h200-1360338-fill-load-receipts.txt:104-133; the CPU suite gate cannot assert the H200 bounds and the base arm is unreadable.\nVERDICT write_paths: the node's declared paths are tests/equilibrium/test_topology_read.py, nova/equilibrium/topology.py, scripts/h200_test_lane, scripts/prototypes/topology_read_compile_clause, scripts/prototypes/cached_point_remeasure, the evidence fragment and the figure directory; the gained-commit diff 859c7de9d..f1522f90 touches 14 files and every one is inside that set, including the two files this round deletes from scripts/prototypes/topology_read_compile_clause.\nVERDICT manifest: read; status complete, naming the H200 jobs 1360338/1383292/1383858, the empty-cache control (misses=1, exit nonzero), item (3) open with the four carrier parametrisations, and the base suite arm's OUT_OF_MEMORY at 600G recorded as completed false with no failure ids.\nVERDICT diff: read commit by commit 859c7de9d..f1522f90 (25 commits, 14 files): the test change is the removal of the module-level kernel_compile_expected_failure and the id-level xfail at tests/equilibrium/test_topology_read.py:2340; prewarm.sh:167-174 repoints the read rows at cached_point_remeasure/measure.py read-fill; measure.py adds read-fill/read-load/read-control/read-lower/read-check and run_job.sh adds the read steps; run_first_call.sbatch and run_suite_arm.sbatch are new; plot_first_call_budget.py and the evidence sections are new; scripts/prototypes/topology_read_compile_clause/{measure.py,run_job.sh} are deleted.\nCALL_SITES: scripts/h200_test_lane/prewarm.sh:170 compile_row topology-read-<cells> -> cached_point_remeasure/measure.py read-fill, nova/equilibrium/support_read.py:388 -> topology.read_at_stationary_points, nova/equilibrium/support_read.py:470 -> topology.read_at_stationary_points, nova/equilibrium/topology.py:3407 read\nSCORE goal_fidelity: 13\nSCORE evidence: 16\nSCORE scope_discipline: 20\nSCORE durability: 9\nSCORE fit: 14\nSCORE reuse: 5\nJUSTIFICATION goal_fidelity: the clause's item (1) is measured and misses its 60 s bound (logs/h200-1360338-fill-load-receipts.txt:121 shows 121.04 s) and item (3) is not met because the four carrier parametrisations keep an xfail at tests/equilibrium/test_topology_read.py:2340, both recorded as open rather than claimed met.\nJUSTIFICATION evidence: the 132-cell warm first call, executable size and cache rows are quoted from a committed receipt (logs/h200-1360338-fill-load-receipts.txt:104-133) and the empty-cache control from logs/h200-1360338-control.txt:3-22, though the manifest's whole-file base arm carries no summary and its no-summary status limits the pair the suite gate can prove.\nJUSTIFICATION scope_discipline: every path in the gained-commit diff 859c7de9d..f1522f90 lies inside the declared write paths, and the round removes the second driver family the prior review flagged instead of adding to it.\nJUSTIFICATION durability: this round adds no assertion that fails on a regression: the only test-facing change replaces a strict raises=KernelCompileBarrier xfail with a blanket xfail at tests/equilibrium/test_topology_read.py:2340, so a wrong-value failure in that id is recorded as expected rather than red, and the archived-tree revision fallback at :128-137 has no test of its own.\nJUSTIFICATION fit: the new scripts are capability-named and match the surrounding measurement scripts, but the evidence file this round edits still carries plan-number references ('section 8 and section 9') at docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html:177 and :214, and scripts/h200_test_lane/load_clause_steps.sh:1 has no trailing newline and is never sourced.\nJUSTIFICATION reuse: scripts/h200_test_lane/load_clause_steps.sh:1 (added by this round's d9dbffd80) re-implements run_log, has_step and clause_jax_environment that scripts/prototypes/cached_point_remeasure/run_job.sh:56-103 already owns inline and that no file sources at this head, so the added definition duplicates an existing mechanism rather than extending its owner.\nOWNER goal_fidelity: coordinator\nOWNER evidence: coordinator\nOWNER scope_discipline: worker\nOWNER durability: worker\nOWNER fit: worker\nOWNER reuse: worker\nFINDING tests/equilibrium/test_topology_read.py:2340 non-blocking: the carrier-read xfail drops the raises=KernelCompileBarrier that the base marker carried (test_kernel_compile_growth at :2578 keeps it), so any failure of test_kernel_backed_carrier_read \u2014 a wrong-value assertion or a non-timeout error, not only the 660 s wall \u2014 is recorded as an expected failure instead of reddening; restore the exception filter so an unrelated regression surfaces.\nFINDING scripts/h200_test_lane/load_clause_steps.sh:1 non-blocking: the new shared step module is dead code: no file sources it at f1522f90 (a tree-wide grep finds no reference), while scripts/prototypes/cached_point_remeasure/run_job.sh:56-103 restates has_step and run_log inline; the manifest's finding_notes claim 'both shell drivers source their step machinery from' it, which the tree contradicts, so either remove the orphan or wire it into the surviving driver.\nFINDING scripts/prototypes/cached_point_remeasure/run_job.sh:503 non-blocking: the read-fixture and whole-file steps set NOVA_TOPOLOGY_EVIDENCE_DIR to \"${OUT}/read-evidence*\" inside the job's mktemp scratch (:503, :513, :527), which the payload's EXIT trap removes, so the cold-compile receipts done-when (2) requires be kept under ~/.cache/nova-kernel-compile-barrier/topology-read-compile-clause/ are lost; the node records this half of item (2) as unmet.\nFINDING docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html:177 non-blocking: the evidence file this round edits still carries plan-number references ('section 8 and section 9' at :177, 'section 9's assembled Hessian' at :214 and :216) after the round renamed the same references at :181/:183/:199/:208; name the mechanism (the assembled analytic Hessian, the derivative-order census) so the record stands without plan context.\nFINDING tests/equilibrium/test_topology_read.py:1 non-blocking: the node's whole-file CPU gate could not be replayed in full at f1522f90 within the review bound \u2014 its baseline_suite records OUT_OF_MEMORY at 600G after 3:12:22 with no summary, and the file exceeds every ceiling this cluster offers \u2014 so the bounded replay was collection (44 tests, 2.88 s) and the seven fixture ids (7 skipped on the CPU backend), both green, and the added_failure count is derived from the head's readable failures alone.\nREDERIVED: the evidence record's 132-cell warm first call is stated as 121.04 s; I re-derived 121.04 s = 13.288 s lowering + 36.674 s cache read-back + 71.078 s first execution, with executable_bytes 29,621,160 and 'hits': 1 / 'misses': 0, from logs/h200-1360338-fill-load-receipts.txt:104-133 (RECEIPT_BEGIN load/132.json).\nGATE_RERUN: pytest -p no:cacheprovider -q --collect-only tests/equilibrium/test_topology_read.py at f1522f90c37eff4f9873881a9fcd07ed913179ce: passed \u2014 44 tests collected in 2.88 s, and the seven kernel_compile_budget ids replayed passed as 7 skipped (GPU-only on the CPU backend) in 2.18 s; the full whole-file after_suite command was not re-run because its recorded base arm is OUT_OF_MEMORY at 600G with no summary.\nCONTROL_CHECK: the declared negative control (logs/negative-control.log, job 1335919: --runxfail base arm versus marker-removed head arm) reddened \u2014 the base arm errored on all seven fixture ids (7 errors, EXIT=1) while the head arm skipped on the H200-only fixture; the clause's own empty-cache control also reddened in job 1360338 (misses=1, WALL-CONTROL-UNRELIABLE marker, load receipt status=1 at 132/300/550 per logs/h200-1360338-control.txt).",
+  "rederived_number": "the evidence record's 132-cell warm first call is stated as 121.04 s; I re-derived 121.04 s = 13.288 s lowering + 36.674 s cache read-back + 71.078 s first execution, with executable_bytes 29,621,160 and 'hits': 1 / 'misses': 0, from logs/h200-1360338-fill-load-receipts.txt:104-133 (RECEIPT_BEGIN load/132.json).",
+  "review_run_id": "r-20261208T121133614414-review-of-topology-read-compile-clause-f1522f90c37e",
+  "reviewed_base_sha": "859c7de9d232ae9b167be0f093efe33f14b72562",
+  "reviewed_head_sha": "f1522f90c37eff4f9873881a9fcd07ed913179ce",
+  "reviewed_run_id": "r-20261121T202518813620-topology-read-compile-clause",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261208T121133614414-review-of-topology-read-compile-clause-f1522f90c37e"
+  },
+  "rubric": "landed",
+  "scores": {
+    "durability": 9,
+    "evidence": 16,
+    "fit": 14,
+    "goal_fidelity": 13,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T12:33:35.534760+00:00",
+  "total": 77
+}

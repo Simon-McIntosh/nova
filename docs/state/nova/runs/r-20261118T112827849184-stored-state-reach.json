@@ -1306,6 +1306,25 @@
     "reason": "corrective-run:resume",
     "verdict": "exempt"
   },
+  "integrated_gate_check": {
+    "base_verdict": "passed",
+    "exit_status": 0,
+    "failure_ids": [],
+    "finding": null,
+    "gate_command": "PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q -m \"not slow\" tests/test_magnetics_fit_efit_comparison.py scripts/prototypes/stored_state_refusals/test_reach_sequence.py",
+    "integrated_revision": "0f1291119101588d9770f4e04f9233ad05c456ac",
+    "integrated_verdict": "passed",
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/archive/runs/r-20261118T112827849184-stored-state-reach/review-landing/gate-0f1291119101588d9770f4e04f9233ad05c456ac.log",
+    "measure_partition": "all_debug",
+    "ok": true,
+    "ran": true,
+    "reason": "",
+    "replayed_command": "sh -c 'PYTHONPATH=. JAX_PLATFORMS=cpu ./.venv/bin/python -m pytest -p no:cacheprovider -q -m \"not slow\" tests/test_magnetics_fit_efit_comparison.py scripts/prototypes/stored_state_refusals/test_reach_sequence.py'",
+    "timed_out": false,
+    "worktree_roots_rewritten": [
+      "/home/ITER/mcintos/Code/nova"
+    ]
+  },
   "lane": null,
   "lane_advisory": {
     "backend": "omp-local",

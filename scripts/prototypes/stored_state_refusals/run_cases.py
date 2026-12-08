@@ -56,6 +56,7 @@ from records import (  # noqa: E402
     next_sequence,
     profile_coefficients,
     residual_fields,
+    tightened_policy,
 )
 from tests.test_magnetics_fit_efit_comparison import (  # noqa: E402
     _attempt,
@@ -183,12 +184,7 @@ def _mastu(monkeypatch, records):
         )
         _report(records)
         return data, stored, None
-    policy = replace(
-        stored.policy,
-        newton_steps=40,
-        active_set_steps=64,
-        kernel_tolerance=min(stored.policy.kernel_tolerance, 1.0e-12),
-    )
+    policy = tightened_policy(stored.policy)
     records["mastu-stored-continuation"] = _arm(
         data,
         replace(

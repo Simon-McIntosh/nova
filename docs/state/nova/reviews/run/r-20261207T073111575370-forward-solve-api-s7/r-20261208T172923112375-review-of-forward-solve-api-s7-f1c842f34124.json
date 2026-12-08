@@ -1,0 +1,92 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "Derived from the manifest's own baseline_suite and after_suite arms (logs/suite_base_round2.log and logs/suite_after_round2.log). Both arms record the same single failure id and the same abort point, so the after-minus-base difference is empty; both arms carry completed:false, so the delta is readable only as 'equal', not as a full-suite result.",
+  "base_log_revision": "c16c9c9ceaa8bb628ad861d8292a4143762247c9",
+  "call_site_count": 4,
+  "call_sites": [
+    "nova/equilibrium/solve_request.py:ForwardSolveRequest (the seam the round-trip test solves through)",
+    "nova/equilibrium/forward.py:1568:_lcfs_polyline (the method the diff changes)",
+    "nova/equilibrium/forward_operator.py:3235:_connectivity_read (the callee the diff now passes angles and n_ray to)",
+    "nova/equilibrium/steering_frames.py:956 (consumer of equilibrium.labelled_flux)"
+  ],
+  "completed_at": "2026-12-08T17:45:53.830Z",
+  "control_check": "the declared mutation, the receipt publishing domain_label as an empty array: reddened \u2014 read against the run's own red log, logs/control_h200.log:65,73 record 'FAILED tests/test_labelled_flux_receipt_round_trip.py::test_labelled_field_round_trips[domain_label]' with 'AssertionError: domain_label / assert 0 > 0 / where 0 = array([], dtype=int8).size' and '1 failed, 12 passed in 312.96s', matching the declared test id and reason; the other twelve fields round-trip in that tree, so the refusal is attributable to the dropped labels.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "coordinator",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-08T17:32:01Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html",
+      "line": "185",
+      "severity": "non-blocking",
+      "text": "non-blocking: the caption states the replaced eight-vertex polyline 'sat 48.4 pt' from the admitted X-point, but segment distance in the committed pre-repair SVG (git show 7426cc157:docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg, the same bytes as 965b0faae) is 45.7 pt; the manifest's companion old strike distances (39.3 and 55.4 pt) are roughly half the 78.6 and 103.8 pt that SVG yields. The new-panel numbers reproduce (claimed 4.1 and 19.9 pt against measured 4.02 and 19.87 pt), so only the comparative old number is unsupported."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T073111575370-forward-solve-api-s7/manifest.md",
+      "line": "17",
+      "severity": "non-blocking",
+      "text": "non-blocking: the tests line reads 'PYTHONPATH=<tree> ...' and the baseline_suite/after_suite command fields read '<the 86/87-file fence list>'; the record contract refuses an unsubstituted template because promotion fills its gate receipt from this line, though logs/gate_h200.log:2 and the suite logs' line 2 do carry the literal command."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T073111575370-forward-solve-api-s7/manifest.md",
+      "line": "24",
+      "severity": "non-blocking",
+      "text": "non-blocking: both suite arms record completed:false, and logs/suite_base_round2.log and logs/suite_after_round2.log are byte-identical in outcome (the same dot/F pattern then the same SIGABRT, exit 134, at tests/test_census_polish_compaction.py::test_compacted_polish_is_bit_identical_to_all_origin_census), so no base-to-head suite delta is readable; the equal abort in both trees supports reading it as environmental rather than a delta."
+    },
+    {
+      "file": "/usr/bin/sbatch",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: sbatch, srun and salloc on this host are reckon shims whose real-tool lookup reports 'no real sbatch on PATH outside .../host_shims', so a fenced reviewer cannot submit the H200 job the gate re-run needs; the same defect is open against the previous review of this run, so GATE_RERUN is not-run and the code-identity argument is substituted."
+    }
+  ],
+  "gate_rerun": "/home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -m 'slow or not slow' tests/test_labelled_flux_receipt_round_trip.py -v -s --timeout=7200 at f1c842f: not-run \u2014 this host's sbatch/srun/salloc are reckon shims whose real-tool lookup finds no binary, so the required H200 job cannot be submitted from a fenced reviewer; the reviewed head's code is nevertheless the code the recorded gate ran, because git diff fb84ed04e..f1c842f touches only docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html and docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg (no .py, .toml or .lock), and logs/gate_h200.log:44 records 13 passed in 764.69s at revision fb84ed04e.",
+  "head_log_revision": "fb84ed04eefaca7a42e0d3e4430f923712b80d9e",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 4 production call site(s)",
+    "diff": "read commit by commit against base c16c9c9; the incremental delta since the last review (965b0faae..f1c842f) is only the evidence fragment and docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg, whose caption now describes the separatrix level set and its measured distances, while the code change remains the one n_ray=512/angles argument at nova/equilibrium/forward.py:1577-1579.",
+    "done_when": "the three clauses are each measured: clause (1) 13 passed in 764.69s (logs/gate_h200.log:44), clause (3) 1 failed, 12 passed at test_labelled_field_round_trips[domain_label] (logs/control_h200.log:73), and clause (2) is measured unequal at 287/306/406 (arm-parent.json, arm-head-suppressed.json, arm-head.json), so the gate asserts the measure and reports clause (2) negative.",
+    "goal": "the node's goal is that the receipt's labelled flux map round-trips through JSON and adds no compiled program; tests/test_labelled_flux_receipt_round_trip.py:82-86 delivers the round trip on a finite separatrix (logs/gate_h200.log:29,44: lcfs_vertices 8, labels [0,1,2,3]) while arm-head.json 406 against arm-head-suppressed.json 306 and arm-parent.json 287 refutes the compile-neutral half.",
+    "manifest": "read; it records status complete, the gate at 13 passed in 764.69s at fb84ed04e, the control at 1 failed/12 passed with test_labelled_field_round_trips[domain_label], the 287/306/406 compile arms as a negative blocker, both suite arms as aborted with completed:false, and twenty-one commits.",
+    "write_paths": "the declared exclusive paths are docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html and docs/figures/forward-solve-api/forward-solve-api-s7; the diff writes inside both, and the three other paths (nova/equilibrium/forward.py, tests/test_labelled_flux_receipt_round_trip.py, benchmarks/labelled_flux_compile_arms.py) are mergeable files the three clauses imply."
+  },
+  "justifications": {
+    "durability": "tests/test_labelled_flux_receipt_round_trip.py:70-71 fails when a published field is empty, which is exactly the regression the domain-label control drives, so the assertion reddens on the defect it guards.",
+    "evidence": "the round-trip gate and its domain-label control are recorded at logs/gate_h200.log:44 and logs/control_h200.log:73 with their revisions, so the measure is recorded.",
+    "fit": "nova/equilibrium/forward.py:1577 passes angles and n_ray=512 in the same form the module already uses and introduces no forbidden name.",
+    "goal_fidelity": "nova/equilibrium/forward.py:1577-1579 and tests/test_labelled_flux_receipt_round_trip.py:82-86 deliver the labelled receipt, but the goal's compile-neutral half is refuted by arm-head.json (406) against arm-head-suppressed.json (306) and arm-parent.json (287).",
+    "reuse": "the change extends nova/equilibrium/forward_operator.py:3235:_connectivity_read rather than adding a mechanism, and a search of nova/, benchmarks/ and tests/ found no existing JSON-array encoder for the test-local _jsonable at tests/test_labelled_flux_receipt_round_trip.py:45 to extend.",
+    "scope_discipline": "every path in the diff is either a declared exclusive path or a mergeable source/test/benchmark file, and no declared exclusive path is altered (docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html, docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg)."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node's goal is that the receipt's labelled flux map round-trips through JSON and adds no compiled program; tests/test_labelled_flux_receipt_round_trip.py:82-86 delivers the round trip on a finite separatrix (logs/gate_h200.log:29,44: lcfs_vertices 8, labels [0,1,2,3]) while arm-head.json 406 against arm-head-suppressed.json 306 and arm-parent.json 287 refutes the compile-neutral half.\nVERDICT done_when: the three clauses are each measured: clause (1) 13 passed in 764.69s (logs/gate_h200.log:44), clause (3) 1 failed, 12 passed at test_labelled_field_round_trips[domain_label] (logs/control_h200.log:73), and clause (2) is measured unequal at 287/306/406 (arm-parent.json, arm-head-suppressed.json, arm-head.json), so the gate asserts the measure and reports clause (2) negative.\nVERDICT write_paths: the declared exclusive paths are docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html and docs/figures/forward-solve-api/forward-solve-api-s7; the diff writes inside both, and the three other paths (nova/equilibrium/forward.py, tests/test_labelled_flux_receipt_round_trip.py, benchmarks/labelled_flux_compile_arms.py) are mergeable files the three clauses imply.\nVERDICT manifest: read; it records status complete, the gate at 13 passed in 764.69s at fb84ed04e, the control at 1 failed/12 passed with test_labelled_field_round_trips[domain_label], the 287/306/406 compile arms as a negative blocker, both suite arms as aborted with completed:false, and twenty-one commits.\nVERDICT diff: read commit by commit against base c16c9c9; the incremental delta since the last review (965b0faae..f1c842f) is only the evidence fragment and docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg, whose caption now describes the separatrix level set and its measured distances, while the code change remains the one n_ray=512/angles argument at nova/equilibrium/forward.py:1577-1579.\nCALL_SITES: nova/equilibrium/solve_request.py:ForwardSolveRequest (the seam the round-trip test solves through), nova/equilibrium/forward.py:1568:_lcfs_polyline (the method the diff changes), nova/equilibrium/forward_operator.py:3235:_connectivity_read (the callee the diff now passes angles and n_ray to), nova/equilibrium/steering_frames.py:956 (consumer of equilibrium.labelled_flux)\nSCORE goal_fidelity: 14\nJUSTIFICATION goal_fidelity: nova/equilibrium/forward.py:1577-1579 and tests/test_labelled_flux_receipt_round_trip.py:82-86 deliver the labelled receipt, but the goal's compile-neutral half is refuted by arm-head.json (406) against arm-head-suppressed.json (306) and arm-parent.json (287).\nOWNER goal_fidelity: coordinator\nSCORE evidence: 13\nJUSTIFICATION evidence: the round-trip gate and its domain-label control are recorded at logs/gate_h200.log:44 and logs/control_h200.log:73 with their revisions, so the measure is recorded.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: every path in the diff is either a declared exclusive path or a mergeable source/test/benchmark file, and no declared exclusive path is altered (docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html, docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg).\nOWNER scope_discipline: worker\nSCORE durability: 17\nJUSTIFICATION durability: tests/test_labelled_flux_receipt_round_trip.py:70-71 fails when a published field is empty, which is exactly the regression the domain-label control drives, so the assertion reddens on the defect it guards.\nOWNER durability: worker\nSCORE fit: 16\nJUSTIFICATION fit: nova/equilibrium/forward.py:1577 passes angles and n_ray=512 in the same form the module already uses and introduces no forbidden name.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: the change extends nova/equilibrium/forward_operator.py:3235:_connectivity_read rather than adding a mechanism, and a search of nova/, benchmarks/ and tests/ found no existing JSON-array encoder for the test-local _jsonable at tests/test_labelled_flux_receipt_round_trip.py:45 to extend.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html:185 non-blocking: the caption states the replaced eight-vertex polyline 'sat 48.4 pt' from the admitted X-point, but segment distance in the committed pre-repair SVG (git show 7426cc157:docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg, the same bytes as 965b0faae) is 45.7 pt; the manifest's companion old strike distances (39.3 and 55.4 pt) are roughly half the 78.6 and 103.8 pt that SVG yields. The new-panel numbers reproduce (claimed 4.1 and 19.9 pt against measured 4.02 and 19.87 pt), so only the comparative old number is unsupported.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T073111575370-forward-solve-api-s7/manifest.md:17 non-blocking: the tests line reads 'PYTHONPATH=<tree> ...' and the baseline_suite/after_suite command fields read '<the 86/87-file fence list>'; the record contract refuses an unsubstituted template because promotion fills its gate receipt from this line, though logs/gate_h200.log:2 and the suite logs' line 2 do carry the literal command.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T073111575370-forward-solve-api-s7/manifest.md:24 non-blocking: both suite arms record completed:false, and logs/suite_base_round2.log and logs/suite_after_round2.log are byte-identical in outcome (the same dot/F pattern then the same SIGABRT, exit 134, at tests/test_census_polish_compaction.py::test_compacted_polish_is_bit_identical_to_all_origin_census), so no base-to-head suite delta is readable; the equal abort in both trees supports reading it as environmental rather than a delta.\nFINDING /usr/bin/sbatch:1 non-blocking: sbatch, srun and salloc on this host are reckon shims whose real-tool lookup reports 'no real sbatch on PATH outside .../host_shims', so a fenced reviewer cannot submit the H200 job the gate re-run needs; the same defect is open against the previous review of this run, so GATE_RERUN is not-run and the code-identity argument is substituted.\nREDERIVED: compile arms re-read from the committed receipts: parent 287 (arm-parent.json:compile_calls), head-with-read-suppressed 306 requests / 297 distinct (arm-head-suppressed.json), head 406 / 397 (arm-head.json), matching the manifest's 287/306/406 exactly; figure distances re-derived from the committed SVGs: new panel closest approach to the admitted X-point marker 4.02 pt and to the outer strike marker 19.87 pt against the caption's 4.1 and 19.9, and the pre-repair polyline 45.7 pt from the same X-point against the caption's 48.4.\nGATE_RERUN: /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -m 'slow or not slow' tests/test_labelled_flux_receipt_round_trip.py -v -s --timeout=7200 at f1c842f: not-run \u2014 this host's sbatch/srun/salloc are reckon shims whose real-tool lookup finds no binary, so the required H200 job cannot be submitted from a fenced reviewer; the reviewed head's code is nevertheless the code the recorded gate ran, because git diff fb84ed04e..f1c842f touches only docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html and docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg (no .py, .toml or .lock), and logs/gate_h200.log:44 records 13 passed in 764.69s at revision fb84ed04e.\nCONTROL_CHECK: the declared mutation, the receipt publishing domain_label as an empty array: reddened \u2014 read against the run's own red log, logs/control_h200.log:65,73 record 'FAILED tests/test_labelled_flux_receipt_round_trip.py::test_labelled_field_round_trips[domain_label]' with 'AssertionError: domain_label / assert 0 > 0 / where 0 = array([], dtype=int8).size' and '1 failed, 12 passed in 312.96s', matching the declared test id and reason; the other twelve fields round-trip in that tree, so the refusal is attributable to the dropped labels.\n",
+  "rederived_number": "compile arms re-read from the committed receipts: parent 287 (arm-parent.json:compile_calls), head-with-read-suppressed 306 requests / 297 distinct (arm-head-suppressed.json), head 406 / 397 (arm-head.json), matching the manifest's 287/306/406 exactly; figure distances re-derived from the committed SVGs: new panel closest approach to the admitted X-point marker 4.02 pt and to the outer strike marker 19.87 pt against the caption's 4.1 and 19.9, and the pre-repair polyline 45.7 pt from the same X-point against the caption's 48.4.",
+  "review_run_id": "r-20261208T172923112375-review-of-forward-solve-api-s7-f1c842f34124",
+  "reviewed_base_sha": "c16c9c9ceaa8bb628ad861d8292a4143762247c9",
+  "reviewed_head_sha": "f1c842f34124036e772cb2da77c57c85ed2e6c38",
+  "reviewed_run_id": "r-20261207T073111575370-forward-solve-api-s7",
+  "reviewer": "r-20261208T172923112375-review-of-forward-solve-api-s7-f1c842f34124",
+  "reviewer_run_id": "r-20261208T172923112375-review-of-forward-solve-api-s7-f1c842f34124",
+  "scores": {
+    "durability": 17,
+    "evidence": 13,
+    "fit": 16,
+    "goal_fidelity": 14,
+    "reuse": 18,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T17:46:27.309561+00:00",
+  "total": 20
+}

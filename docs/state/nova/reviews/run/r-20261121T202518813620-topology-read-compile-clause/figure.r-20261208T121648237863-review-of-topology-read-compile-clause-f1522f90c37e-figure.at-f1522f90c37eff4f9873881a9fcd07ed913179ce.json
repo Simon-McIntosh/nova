@@ -1,0 +1,143 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-08T12:38:54.727Z",
+  "dispatched_at": "2026-12-08T12:19:26Z",
+  "figures": {
+    "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-blocking-demand.svg": {
+      "contrast": "fail (narrow) - the blue direct label 'blocked, 64 sources' is rgb(47,111,181) at 5.2:1 and both axis labels are black, but the grey direct label 'unblocked' is drawn in the series colour rgb(146,146,146) at 3.1:1 on white, under the 4.5:1 floor that 14 pt regular text needs, so the figure's own series name is its faintest text. The line it labels is a permitted 3.1:1 mark.",
+      "data_ink": "pass - two 2.6 pt lines with 6 pt markers and two direct labels carry the ink; 98.3 percent of pixels are pure white and no fill, band or grid competes.",
+      "decoration": "pass - only the dotted 'one block' vertical threshold is drawn besides the two series; no gradient, shading or background fill, and top and right spines are absent.",
+      "label_collision": "pass - no ink lies within the outer three-pixel border on any side; both direct labels sit in clear space beyond their line ends and the rotated 'one block' label sits beside its line rather than on the data.",
+      "legibility": "pass - image-2 renders 1400x720 as one panel of traced demand against carrier cells, two lines separated by colour and hue lightness, each named directly at its end ('unblocked', 'blocked, 64 sources') with axes 'carrier cells' and 'traced demand [TiB]'.",
+      "table_form": "pass - the point is that demand stops following the carrier past one block, a shape a reader sees in the line's bend; the six numbers alone would not carry it."
+    },
+    "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-compile-ceiling.svg": {
+      "contrast": "pass - tick labels and value labels are pure black on white (21:1); the 'clause ceiling' annotation is rgb(111,111,111) at 5.1:1 and the ceiling line rgb(191,191,191) at 1.8:1 is a reference mark rather than text.",
+      "data_ink": "pass - six solid horizontal bars plus one dotted ceiling line carry the ink; 86.1 percent of pixels are pure white and no shaded band, gradient or area fill appears anywhere.",
+      "decoration": "pass - flat colours only (bar fills rgb(179,69,58) and rgb(47,111,181), reference line rgb(191,191,191)); no row or column exceeds 42 percent coverage in the mid-grey band, so there are no horizontal or vertical gridlines (the maximum is the tallest bar fill itself), and the top and right spines are absent from both panels.",
+      "label_collision": "pass - the outermost three pixel rows and columns on all four borders are pure white, so nothing is clipped; every value label sits in clear space beyond its bar end; the 'clause ceiling' annotation is centred on the ceiling line so the dotted line runs through the space between its two words, leaving both words legible and uncrossed. Recorded as a non-blocking finding.",
+      "legibility": "pass - image-0 renders 1400x720 with two panels: three rows labelled left ('read, traced moment sum (200 GB request, killed)', 'read, blocked source sum (hard 64 GiB address space)', 'read, assembled analytic Hessian') and each bar's value printed beside its end on both panels (199.60 / 64.00 / 2.47 on 'compile host peak [GiB]', 51m 24s / 12m 45s / 16.2 s on 'wall to compile or cross the ceiling [s]'). Axis label and unit text read at a glance.",
+      "table_form": "pass - the claim is each compile's peak against a hard ceiling and against the wall it cost, a position comparison that a table of three numbers would not show; the image is not scalar information in table form."
+    },
+    "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-device-memory.svg": {
+      "contrast": "pass - legend and annotation text is rgb(11,11,11) and tick text rgb(82,81,78) at 7.9:1; the threshold lines rgb(85,85,85) are readable over both white and the rgb(146,146,146) bars.",
+      "data_ink": "pass - four grey and two blue bars plus three thin threshold lines carry the ink; 72.3 percent of pixels are pure white and the lower white fraction is four large solid fills rather than any added furniture.",
+      "decoration": "pass - solid fills only; the 297 columns at 60 percent or more mid-grey coverage are the tall bar fills (the 300-cell bar spans y=52 to y=636), not gridlines; top and right spines are absent.",
+      "label_collision": "fail - the right panel's legend first row ('target rematerialization had to reach') runs into the tallest bar: the bar occupies columns 1125-1237 with its top edge at row 52, and dark glyph pixels of that legend line extend to rows 53-54 inside the bar's columns, so the last three pixel rows of 'to reach' sit on the grey bar. The word remains readable and the bar is drawn beneath the text, so nothing is hidden, but the label overlaps the data it sits against.",
+      "legibility": "pass - image-4 renders 1400x720 with a requested-buffer panel (1.18 and 2.43 TB labelled above the bars) against two threshold lines named in the legend, and a rematerialization panel of before/after pairs at 132 and 300 cells with axes 'buffer requested [TB]' and 'memory XLA plans [TB]'.",
+      "table_form": "pass - the claim is how far a demand sits above a device's memory and how far a pass closed that gap, which is a height comparison against a marked threshold; it is not a table of eight numbers."
+    },
+    "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-first-call-budget.svg": {
+      "contrast": "pass - legend, tick and total text is pure black on white (21:1) and the 'clause bound 60 s' annotation is rgb(111,111,111) at 5.1:1; the 'lowering' fill is rgb(201,201,201) at 1.6:1, faint against white but identified by the legend and bounded by the axis and the two darker segments.",
+      "data_ink": "pass - three fills and one shared three-entry legend; 80.1 percent of pixels are pure white; every segment is a data term named in the legend and no decoration competes with them.",
+      "decoration": "pass - no gridlines (no row or column reaches 60 percent mid-grey coverage except the bar fills themselves), no gradient or background fill, and top and right spines are absent.",
+      "label_collision": "pass - no ink touches the outer three-pixel border on any side; totals sit clear of bar ends; the 'clause bound 60 s' annotation is centred on the bound line, which passes through the space between 'bound' and '60 s' without crossing a glyph. Recorded as a non-blocking finding.",
+      "legibility": "pass - image-1 renders 1400x720 as three stacked bars (132, 300, 550 cells) split into lowering, cache read-back and first execution, with the three-part legend above the axis and the total printed beyond each bar (121.0 s, 159.4 s, 258.4 s) against the dotted 60 s bound.",
+      "table_form": "pass - the figure's question is whether each term crosses a 60 s bound and how the terms stack, which is a position comparison along one axis, not a table of nine numbers."
+    },
+    "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-reshape-demand.svg": {
+      "contrast": "pass - tick labels are rgb(82,81,78) at 7.9:1 and label glyph cores rgb(11,11,11) at about 19:1; the grey bars are rgb(146,146,146) at 3.1:1, which clears the data-mark floor.",
+      "data_ink": "pass - four bar pairs and two total bars carry the ink; 85.1 percent of pixels are pure white; no band, label box or grid competes with the marks.",
+      "decoration": "pass - flat fills only (rgb(146,146,146) and rgb(47,111,181)); the 21 columns reaching 60 percent mid-grey coverage are the tall bars themselves, not gridlines; top and right spines are absent from both panels.",
+      "label_collision": "pass - no border ink on any edge; the two total labels sit above their bars in clear space; the legend sits outside the right panel above it and covers no data.",
+      "legibility": "pass - image-3 renders 1400x720 with a total panel (34.66 and 3.11 TiB, each value printed above its bar) and a per-family panel of paired horizontal bars on a log axis labelled 'bytes per value [MiB]', family names left of the axis and a two-entry legend above the right panel.",
+      "table_form": "pass - the reader's question is whether every family falls by the same factor, which the paired bar lengths on a log axis answer spatially; a table of eight numbers would need the ratio computed for them."
+    }
+  },
+  "findings": [
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/plot_demand.py",
+      "line": 140,
+      "severity": "non-blocking",
+      "summary": "The right-hand legend is placed at loc='upper left' with no reserved space, so its first entry ('target rematerialization had to reach') overruns the tallest bar: in the rendered PNG the 300-cell grey bar spans columns 1125-1237 from row 52, and the legend's glyph rows 53-54 fall inside that footprint. A reader sees a legend entry partly on the data it explains instead of in clear space; the text stays legible and the figure is still read, so the node is not held. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-device-memory.svg."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/plot_demand.py",
+      "line": 124,
+      "severity": "non-blocking",
+      "summary": "The 'after rematerialization' bars are drawn as achieved GiB divided by 1024, which is TiB, while the 'before rematerialization' bars are original bytes divided by 1e12, which is decimal TB, and both share the one axis label 'memory XLA plans [TB]'. Read off the picture, the after bars are about 10 percent shorter than the same quantity in the axis's own unit, so the panel understates how far the pass closed the gap it labels. The caption names the target in GiB, so the direction is recoverable, but the two series in one paired comparison are not in the same unit. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-device-memory.svg."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/plot_compile_ceiling.py",
+      "line": 100,
+      "severity": "non-blocking",
+      "summary": "The 'clause ceiling' annotation is centred on x=64, the same position as the dotted ceiling line, so the line runs through the space between the two words and the label reads as 'clause:ceiling' in the rendered PNG. Both words are legible and no glyph is crossed, but the label and the threshold it names are superimposed where the reader most needs them separated. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-compile-ceiling.svg."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/plot_first_call_budget.py",
+      "line": 92,
+      "severity": "non-blocking",
+      "summary": "The 'clause bound 60 s' annotation is centred on x=60, the same position as the dotted bound line, so the line passes between 'bound' and '60 s' in the rendered PNG. The words are legible, but the bound the caption discusses is annotated by a label split by its own line. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-first-call-budget.svg."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/plot_blocking_demand.py",
+      "line": 55,
+      "severity": "non-blocking",
+      "summary": "The x-axis is set to a log scale while its tick labels stay plain counts ('24', '132', '300') with no log cue, so the rendered segment from 24 to 132 cells spans about 77 percent more screen width than the 132 to 300 segment although it covers 108 cells against 168. A reader comparing the two slopes to judge how demand grows gets a distorted relationship, and that relationship is the figure's claim. Recorded unchanged from the figure review at 859c7de9d; it does not stop a reader reading the figure. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-blocking-demand.svg."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/plot_compile_ceiling.py",
+      "line": 88,
+      "severity": "non-blocking",
+      "summary": "The right panel's axis is labelled in seconds ('wall to compile or cross the ceiling [s]') and carries the ticks 10, 100, 1,000 and then 3600 relabelled '1 h', so one tick is in a different unit from the axis and from the other three. A reader comparing the 51m 24s bar with the seconds ticks converts before the comparison is meaningful. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-compile-ceiling.svg."
+    },
+    {
+      "file": "scripts/prototypes/topology_read_compile_clause/plot_blocking_demand.py",
+      "line": 75,
+      "severity": "non-blocking",
+      "summary": "The direct label 'unblocked' is drawn in the series grey rgb(146,146,146), measured at 3.1:1 against the white background, under the 4.5:1 floor for 14 pt regular text. It is the figure's own name for the grey series and it is the faintest text in the image, while its sibling label 'blocked, 64 sources' is rgb(47,111,181) at 5.2:1 and all tick text is black. The label is readable in the rendered PNG, so this does not hold the node. Figure: docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-blocking-demand.svg."
+    }
+  ],
+  "notes": "Read-only figure review of the five PNGs attached to this node; only those PNGs were opened, plus magnified crops of them written to the run scratch directory. No SVG and no other image was read, no file was edited, created, moved, deleted, redrawn, relabelled or reformatted, and the evidence fragment was read only for the five captions. Each figure was matched to its repository path by the axes, labels and values visible in the PNG against the plot script the run's diff shows drawing it. Captions: all five in docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html state measurement provenance (job ids, revisions, the receipt or census each number comes from) rather than repeating the figure title, so no caption finding is recorded. Seven findings are recorded, all non-blocking: the figures are readable and their numbers match their captions. No suite ran for this figure review.",
+  "project": "nova",
+  "review_run_id": "r-20261208T121648237863-review-of-topology-read-compile-clause-f1522f90c37e-figure",
+  "reviewed_base_sha": "8a1cff136357915ca5d512b9a73291e7e882dacd",
+  "reviewed_figures": [
+    {
+      "drawing_script": "scripts/prototypes/topology_read_compile_clause/plot_compile_ceiling.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T121648237863-review-of-topology-read-compile-clause-f1522f90c37e-figure/image-0.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-compile-ceiling.svg"
+    },
+    {
+      "drawing_script": "scripts/prototypes/topology_read_compile_clause/plot_first_call_budget.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T121648237863-review-of-topology-read-compile-clause-f1522f90c37e-figure/image-1.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-first-call-budget.svg"
+    },
+    {
+      "drawing_script": "scripts/prototypes/topology_read_compile_clause/plot_blocking_demand.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T121648237863-review-of-topology-read-compile-clause-f1522f90c37e-figure/image-2.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-blocking-demand.svg"
+    },
+    {
+      "drawing_script": "scripts/prototypes/topology_read_compile_clause/plot_reshape_demand.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T121648237863-review-of-topology-read-compile-clause-f1522f90c37e-figure/image-3.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-reshape-demand.svg"
+    },
+    {
+      "drawing_script": "scripts/prototypes/topology_read_compile_clause/plot_demand.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T121648237863-review-of-topology-read-compile-clause-f1522f90c37e-figure/image-4.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/kernel-compile-barrier/topology-read-compile-clause/topology-read-device-memory.svg"
+    }
+  ],
+  "reviewed_head_sha": "f1522f90c37eff4f9873881a9fcd07ed913179ce",
+  "reviewed_run_id": "r-20261121T202518813620-topology-read-compile-clause",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass on four figures; fail (narrow) on topology-read-blocking-demand.svg, whose 'unblocked' direct label is rgb(146,146,146) at 3.1:1 on white, under the 4.5:1 text floor. Every other text colour measures 5.1:1 or better.",
+    "data_ink": "pass on all five figures - solid bars and thin lines carry the ink and 72.3 to 98.3 percent of each canvas is pure white.",
+    "decoration": "pass on all five figures - flat fills only, no gridline, gradient, shading or background fill, and no top or right spine.",
+    "label_collision": "fail on topology-read-device-memory.svg, whose right-panel legend first row overlaps the tallest bar's top edge by about 3 pixel rows of glyph; pass on the other four, where no text is clipped and no label crosses another label or a data mark.",
+    "legibility": "pass on all five figures - every panel, axis label, unit, tick and value label is readable at a glance at 1400x720.",
+    "table_form": "pass on all five figures - each shows a position or length comparison against a bound, device limit or pairing that a table of the same numbers would not carry."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T12:34:40Z",
+  "total": null
+}

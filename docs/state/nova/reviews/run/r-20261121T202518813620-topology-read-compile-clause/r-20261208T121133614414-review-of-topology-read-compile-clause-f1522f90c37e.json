@@ -18,6 +18,13 @@
   ],
   "completed_at": "2026-12-08T12:33:26.852Z",
   "control_check": "the declared negative control (logs/negative-control.log, job 1335919: --runxfail base arm versus marker-removed head arm) reddened \u2014 the base arm errored on all seven fixture ids (7 errors, EXIT=1) while the head arm skipped on the H200-only fixture; the clause's own empty-cache control also reddened in job 1360338 (misses=1, WALL-CONTROL-UNRELIABLE marker, load receipt status=1 at 132/300/550 per logs/h200-1360338-control.txt).",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-topology-read-compile-clause-f1522f90c37e",
+      "recorded_at": "2026-12-08T16:09:08.383765+00:00"
+    }
+  },
   "dispatched_at": "2026-12-08T12:14:32Z",
   "findings": [
     {

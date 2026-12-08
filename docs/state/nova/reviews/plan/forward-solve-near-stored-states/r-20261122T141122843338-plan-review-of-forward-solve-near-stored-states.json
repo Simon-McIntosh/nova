@@ -25,7 +25,24 @@
   "plan_slug": "forward-solve-near-stored-states",
   "plan_version": 28,
   "project": "nova",
-  "responses": {},
+  "response_events": [
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "wiring-1",
+      "reason": "The widths 16 and 32 are the lead's 2026-11-22 ruling, so this section stays as written. The contradiction sits in the dependent section, inverse-equilibrium-baseline section 4, which is S29's plan, not this sprint's. It must drop width 64 to 32. That is raised with the lead for S29's coordinator to narrow.",
+      "when": "2026-12-08T06:01:21.431223+00:00"
+    }
+  ],
+  "responses": {
+    "wiring-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "The widths 16 and 32 are the lead's 2026-11-22 ruling, so this section stays as written. The contradiction sits in the dependent section, inverse-equilibrium-baseline section 4, which is S29's plan, not this sprint's. It must drop width 64 to 32. That is raised with the lead for S29's coordinator to narrow.",
+      "when": "2026-12-08T06:01:21.431223+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/nova/docs/state/nova/reviews/plan/forward-solve-near-stored-states/r-20261122T141122843338-plan-review-of-forward-solve-near-stored-states.json",
   "review_run_id": "r-20261122T141122843338-plan-review-of-forward-solve-near-stored-states",
   "reviewed_blob_sha": "3bee5e1a6a1c363a75e44284e3748ba3e2604619",
   "rubric": "content",

@@ -1,0 +1,32 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-08T17:35:52.531Z",
+  "dispatched_at": "2026-12-08T17:30:04Z",
+  "findings": [
+    {
+      "file": "docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The panel is committed as a rendered SVG with no committed script that draws it: across the reviewed head no file under benchmarks/, scripts/ or nova/ references the figure path or emits it, and the only reference to converging-arm-flux is the evidence fragment. The picture therefore cannot be regenerated from the record, contrary to the repository rule that a figure which departs from the plot rules is regenerated rather than captioned around. The rendering itself is sound; this is a reproducibility gap, not a reader-facing defect."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261208T172931518216-review-of-forward-solve-api-s7-f1c842f34124-figure",
+  "reviewed_base_sha": "c16c9c9ceaa8bb628ad861d8292a4143762247c9",
+  "reviewed_head_sha": "f1c842f34124036e772cb2da77c57c85ed2e6c38",
+  "reviewed_run_id": "r-20261207T073111575370-forward-solve-api-s7",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass: the figure carries no text artists, so no text can fail contrast. The black wall (#000000) and the red annotation (#CC0404) are strong against white, and the grey contours measure #999999 on white (about 2.85:1), adequate for thin data lines just under the 3:1 graphical-object guidance.",
+    "data_ink": "Pass: the grey flux contours and the red separatrix carry all the ink. There are no gradients, colour fills or decorative styling, and the red boundary reads as the subject against the recessive grey contours.",
+    "decoration": "Pass: white background, no gridlines, no shading, no frame, and the 2-D panel is drawn with the axis off as the project plot rules require.",
+    "label_collision": "Pass: there are no text artists, so no label can clip, overlap another label, or cover data. Every drawn mark lies inside the canvas: ink bbox x 56-1343, y 120-2876 in the 1398x2997 image, with clear margin on all sides.",
+    "legibility": "Pass: at the rendered size the stepped black wall, the nested grey flux contours (about 3 px lines with a ~9 px median gap, so not merged into a grey mass), the filled-triangle magnetic axis, the filled admitted-X-point cross, the hollow secondary-null cross, the two red strike dots, and the solid/dashed red separatrix are each distinguishable. The solid separatrix now wraps the core and passes through the X-point marker rather than cutting across it.",
+    "table_form": "Pass: the panel encodes a spatial poloidal flux field with topology markers, which is not naturally tabular information."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T17:38:10.960098+00:00",
+  "total": null
+}

@@ -21,7 +21,7 @@
 <meta name="plan-depends-on" content="">
 <meta name="plan-blocks" content="batched-operator-boundary,imas-ambix:physics-carried-playable-plasma">
 <title>Forward solve API | nova</title>
-<meta name="plan-version" content="174">
+<meta name="plan-version" content="175">
 <meta name="plan-modified" content="2026-12-08">
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
@@ -682,6 +682,9 @@
 </div>
 <div class="r-comment" data-section="s7" data-id="c-run-r-20261208T143428081938-review-of-forward-solve-api-s7-965b0faaed60" data-who="reckon-build" data-when="2026-12-08T14:44:49.952Z">
     <div class="r-comment-body"><p>review of run r-20261207T073111575370-forward-solve-api-s7 at head 965b0faae from base c16c9c9ce: six dimensions scored 14/15/18/17/16/17, added_failure_count 5 (all in tests/test_coil_edit_panel_render.py, unreached on the base arm so not attributable), five non-blocking findings; the round trip passes at 13 passed in 764.69s with eight finite separatrix vertices and the domain-label control reddens exactly test_labelled_field_round_trips[domain_label], while the compile-count clause remains negative at 287/306/416.</p></div>
+</div>
+<div class="r-comment" data-section="s7" data-id="c-run-r-20261208T172931518216-review-of-forward-solve-api-s7-f1c842f34124-figure" data-who="reckon-build" data-when="2026-12-08T17:35:52.531Z">
+    <div class="r-comment-body"><p>Figure review complete: all six rubric items pass on the rendered PNG; the prior blocking defect (red boundary not a level set, ~289 px from the admitted X-point) does not reproduce at f1c842f34 — the solid separatrix now merges with the X-point cross and passes 9.2 px from the inner strike dot — with one non-blocking reproducibility finding (no committed drawing script).</p></div>
 </div>
 </section>
 </main>

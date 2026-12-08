@@ -1,0 +1,84 @@
+{
+  "added_failure_count": 6,
+  "added_failure_ids": [
+    "tests/equilibrium/test_topology_read.py::test_traced_read_limited_quadratic",
+    "tests/equilibrium/test_topology_read.py::test_kernel_backed_read_traces_each_stage_once",
+    "tests/equilibrium/test_topology_read.py::test_census_keeps_the_wall_contact_saddle_across_the_adjacent_pair",
+    "tests/equilibrium/test_topology_read.py::test_strict_exact_zero_admission_loses_the_saddle_at_the_adjacent_pair",
+    "tests/equilibrium/test_topology_read.py::test_census_neighbour_proposals_keep_saddles_across_coarse_ties[250-0.1732-0.17325-0.16]",
+    "tests/equilibrium/test_topology_read.py::test_census_neighbour_proposals_keep_saddles_across_coarse_ties[500-0.122-0.1225-0.1]"
+  ],
+  "completed_at": "2026-12-08T16:16:54.552Z",
+  "control_check": "the two declared mutations \u2014 removing raises=CARRIER_EXPECTED_FAILURES from the carrier xfail, and narrowing _tree_revision's except clause to subprocess.CalledProcessError alone: both reddened \u2014 mutation 1 failed test_carrier_expected_failure_does_not_record_a_wrong_value with 'AssertionError: a blanket xfail records a wrong value as an expected failure'; mutation 2 failed test_tree_revision_falls_back_when_the_tree_carries_no_history on its FileNotFoundError leg",
+  "dispatched_at": "2026-12-08T16:05:32Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html",
+      "line": 280,
+      "severity": "non-blocking",
+      "summary": "the record states the reuse control saw one reference to load_clause_steps before the removal, but the archived tree at a29d60e97 carries zero references; the deletion is correct but the stated control is not reproducible"
+    },
+    {
+      "file": "docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html",
+      "line": 278,
+      "severity": "non-blocking",
+      "summary": "both negative controls are recorded only as prose; negative_control_log (manifest.md:229) names logs/negative-control.log, the earlier round's control, so no red log exists for either mutation this round declares"
+    },
+    {
+      "file": "tests/equilibrium/test_topology_read.py",
+      "line": 234,
+      "severity": "non-blocking",
+      "summary": "the breadth guard checks only that raises is truthy and AssertionError is absent, so a marker narrowed to an unrelated type passes; it does not pin the two declared outcome types"
+    }
+  ],
+  "findings_note": "added_failure_ids are the head arm of the reviewed run's after_suite (job 1384059) because its baseline_suite arm (revision 8a1cff13, job 1384060) ends OUT_OF_MEMORY at 600G with no pytest summary and therefore no failure ids; the six are the same six the earlier head arm recorded, two of them recorded at manifest.md:123 as base failures and four census ids that fail on the fenced read-only /work operand cache, so the count is an upper bound and this repair round adds none",
+  "gate_rerun": "PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q tests/equilibrium/test_topology_read.py::test_tree_revision_reads_the_repository_head tests/equilibrium/test_topology_read.py::test_tree_revision_falls_back_when_the_tree_carries_no_history tests/equilibrium/test_topology_read.py::test_carrier_expected_failure_does_not_record_a_wrong_value at 954c5549daecf5f44ac2973e1cdce0383394fb98: passed \u2014 3 passed in 7.10s; the manifest's whole-file command was not re-run (head arm 53:11 recorded, base arm OOM with no summary)",
+  "item_verdicts": {
+    "diff": "read commit by commit: a29d60e97 adds _tree_revision plus three tests and raises=, af462dba1 deletes the duplicated shell helper, the three commits above are documentation only.",
+    "done_when": "the source done_when names the H200 bounds, the kept strict expected failure and the seven fixture ids; the repair's gate is the whole-file suite pair in manifest.md:132-133 (base OOM unreadable, head 6 failed/31 passed/10 skipped completed) and I re-ran the three added tests at 954c554: 3 passed.",
+    "goal": "the source goal is the compile clause of plan \u00a74 node (a); this repair round answers the two folded findings (raises= restored at tests/equilibrium/test_topology_read.py:2407, load_clause_steps.sh deleted) and leaves the clause items as recorded (item 1 short of 60 s, item 3 open).",
+    "manifest": "read; it records the after_suite head arm and the OOM base arm, and its negative_control_log points at the earlier round's logs/negative-control.log rather than either repair-round mutation.",
+    "write_paths": "the declared paths include the three files the repair touched; git diff --stat f1522f90c..954c5549d shows only tests/equilibrium/test_topology_read.py, scripts/h200_test_lane/load_clause_steps.sh and the evidence fragment."
+  },
+  "justifications": {
+    "durability": "tests/equilibrium/test_topology_read.py:234 and :215 both redden under the declared mutations, though :234 does not pin the two outcome types.",
+    "evidence": "the head summary is readable at logs/repair-suite-head-af462dba1-1384059.log:817 while the base arm logs SUITE_ARM_EXIT=137 with no summary, so no delta can be derived from the logs.",
+    "fit": "_tree_revision at tests/equilibrium/test_topology_read.py:44 and its except at :58 match the repo's Python 3.14 idiom (nova/imas/machine.py:1531).",
+    "goal_fidelity": "tests/equilibrium/test_topology_read.py:2407 restores raises=CARRIER_EXPECTED_FAILURES and scripts/h200_test_lane/load_clause_steps.sh is removed, the two folded findings.",
+    "reuse": "scripts/prototypes/cached_point_remeasure/run_job.sh:56/:96 is the only owner of has_step and run_log, with zero references to load_clause_steps at 954c554.",
+    "scope_discipline": "git diff --stat f1522f90c..954c5549d touches only the three declared-path files."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "coordinator",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the source node's goal is the compile clause of docs/plans/kernel-compile-barrier.html \u00a74 node (a) (docs/plans/kernel-compile-barrier.html:29628 region), and this repair round's goal is the two folded findings from the review of f1522f90c; it answers both \u2014 raises=CARRIER_EXPECTED_FAILURES is restored at tests/equilibrium/test_topology_read.py:2407 and scripts/h200_test_lane/load_clause_steps.sh is deleted \u2014 while the clause items themselves stand as the earlier record left them (item 1 at 121.0 s against 60 s, item 3 open).\nVERDICT done_when: the source done_when (run node.json) names the H200 first-call bounds, test_kernel_compile_growth's kept strict expected failure, and the seven fixture ids; the repair's gate is the whole-file suite pair recorded in manifest.md:132-133 as baseline_suite at 8a1cff13 (exit 137, completed false, OOM, no summary) and after_suite at af462dba1 (exit 1, completed true, 6 failed/31 passed/10 skipped), and I re-ran the three tests this round adds at 954c554: 3 passed in 7.10 s.\nVERDICT write_paths: the declared paths include tests/equilibrium/test_topology_read.py, scripts/h200_test_lane and docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html; the diff f1522f90c..954c5549d touches exactly those three files and nothing else (git diff --stat: 3 files, 88 insertions, 78 deletions).\nVERDICT manifest: read; it records after_suite at af462dba1 (job 1384059, 6 failed, 31 passed, 10 skipped in 3191.40 s) and baseline_suite at 8a1cff13 (job 1384060, OUT_OF_MEMORY, SUITE_ARM_EXIT=137, no summary), and its negative_control_log (manifest.md:229) points at logs/negative-control.log, which is the earlier round's control rather than either mutation this round declares.\nVERDICT diff: read commit by commit (a29d60e97 adds _tree_revision plus three tests and raises=, af462dba1 deletes load_clause_steps.sh, c49e3b7b2/290b51ea7/954c5549d edit the evidence fragment); the test change makes the carrier marker name its exception tuple, extracts one revision helper, and adds two tests over it.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: tests/equilibrium/test_topology_read.py:2407 restores raises=CARRIER_EXPECTED_FAILURES and scripts/h200_test_lane/load_clause_steps.sh is removed, which are the two folded findings \\\"the repair round\\\" (docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html:273) was dispatched to answer.\nOWNER goal_fidelity: worker\nSCORE evidence: 16\nJUSTIFICATION evidence: the head arm's summary is readable at logs/repair-suite-head-af462dba1-1384059.log:817 while the base arm at logs/repair-suite-base-8a1cff13-1384060.log prints SUITE_ARM_EXIT=137 and no summary, so the pair proves the head and cannot derive a delta from the logs.\nOWNER evidence: coordinator\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat f1522f90c..954c5549d touches only tests/equilibrium/test_topology_read.py, scripts/h200_test_lane/load_clause_steps.sh and docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html, every one inside the declared write paths.\nOWNER scope_discipline: worker\nSCORE durability: 18\nJUSTIFICATION durability: tests/equilibrium/test_topology_read.py:234 fails when the carrier marker is made blanket (I reproduced it) and :215 fails when _tree_revision's FileNotFoundError leg is dropped (I reproduced it), with the residual that the breadth test does not pin the two intended outcome types.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: _tree_revision at tests/equilibrium/test_topology_read.py:44 and its unparenthesised except at :58 match the Python 3.14 idiom used across nova (e.g. nova/imas/machine.py:1531), and the added names are capability-descriptive with no plan or ticket label.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the duplicate is deleted and scripts/prototypes/cached_point_remeasure/run_job.sh:56/:96 remains the single owner of has_step and run_log, with zero references to load_clause_steps anywhere at 954c554.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html:280 non-blocking: the reuse control is stated as seeing \\\"one reference to load_clause_steps\\\" before the removal, but the archived tree at a29d60e97 carries zero references (grep -rn over the whole tree, excluding the file itself), so the stated control is not reproducible; the deletion itself is correct and no reference remains at 954c554.\nFINDING docs/evidence/fragments/kernel-compile-barrier/topology-read-compile-clause.html:278 non-blocking: both negative controls are recorded only as prose, and the run's negative_control_log (manifest.md:229) names logs/negative-control.log, the earlier round's --runxfail/base-marker control, so no red log exists for either mutation this round declares even though I reproduced both.\nFINDING tests/equilibrium/test_topology_read.py:234 non-blocking: the breadth guard asserts only that raises is truthy and that AssertionError is not among the types, so a marker narrowed to an unrelated type passes while the carrier's own wall-overrun outcome would then fail hard; the guard covers the blanket direction but does not pin the two declared outcome types.\nREDERIVED: the head arm is claimed as \\\"6 failed, 31 passed, 10 skipped in 3191.40 s (0:53:11)\\\" and I re-derived the same line verbatim from /home/ITER/mcintos/.config/reckon/crew/runs/r-20261121T202518813620-topology-read-compile-clause/logs/repair-suite-head-af462dba1-1384059.log:817; 6+31+10 = 47 equals the 47 ids collected at 954c554 (--collect-only, 47 tests collected in 2.78 s).\nGATE_RERUN: PYTHONPATH=. JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q tests/equilibrium/test_topology_read.py::test_tree_revision_reads_the_repository_head tests/equilibrium/test_topology_read.py::test_tree_revision_falls_back_when_the_tree_carries_no_history tests/equilibrium/test_topology_read.py::test_carrier_expected_failure_does_not_record_a_wrong_value at 954c5549daecf5f44ac2973e1cdce0383394fb98: passed \u2014 3 passed in 7.10 s; the manifest's whole-file command was not re-run because its recorded head arm takes 53:11 and its base arm is OOM with no summary.\nCONTROL_CHECK: the two declared mutations \u2014 removing raises=CARRIER_EXPECTED_FAILURES from the carrier xfail, and narrowing _tree_revision's except clause to subprocess.CalledProcessError alone: both reddened \u2014 mutation 1 failed test_carrier_expected_failure_does_not_record_a_wrong_value with \\\"AssertionError: a blanket xfail records a wrong value as an expected failure\\\"; mutation 2 failed test_tree_revision_falls_back_when_the_tree_carries_no_history on its FileNotFoundError leg.",
+  "rederived_number": "the head arm's summary is claimed as '6 failed, 31 passed, 10 skipped in 3191.40s (0:53:11)' and I re-derived the same line verbatim from .../r-20261121T202518813620-topology-read-compile-clause/logs/repair-suite-head-af462dba1-1384059.log:817; 6+31+10 = 47 equals the 47 ids --collect-only finds at 954c554",
+  "review_run_id": "r-20261208T160248381794-review-of-topology-read-compile-clause-954c5549daec",
+  "reviewed_base_sha": "f1522f90c37eff4f9873881a9fcd07ed913179ce",
+  "reviewed_head_sha": "954c5549daecf5f44ac2973e1cdce0383394fb98",
+  "reviewed_run_id": "r-20261121T202518813620-topology-read-compile-clause",
+  "reviewer": {
+    "backend": "deepseek-v4.1-flash",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261208T160248381794-review-of-topology-read-compile-clause-954c5549daec"
+  },
+  "rubric": "landed",
+  "scores": {
+    "durability": 18,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T16:17:02.975929+00:00",
+  "total": 111
+}

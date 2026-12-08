@@ -32,9 +32,22 @@
       "finding": "wiring-1",
       "reason": "The widths 16 and 32 are the lead's 2026-11-22 ruling, so this section stays as written. The contradiction sits in the dependent section, inverse-equilibrium-baseline section 4, which is S29's plan, not this sprint's. It must drop width 64 to 32. That is raised with the lead for S29's coordinator to narrow.",
       "when": "2026-12-08T06:01:21.431223+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "reasoning-1",
+      "reason": "The width is fixed by the lead's ruling, as the finding notes, and no gated measurement depends on this rationale. The resumed batched-public-solve H200 run (widths 16 and 32, after forward-solve-api section 6 lands) will record measured per-member device memory and the device's free memory. Those receipts replace the two unsourced figures.",
+      "when": "2026-12-08T06:01:32.375411+00:00"
     }
   ],
   "responses": {
+    "reasoning-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "The width is fixed by the lead's ruling, as the finding notes, and no gated measurement depends on this rationale. The resumed batched-public-solve H200 run (widths 16 and 32, after forward-solve-api section 6 lands) will record measured per-member device memory and the device's free memory. Those receipts replace the two unsourced figures.",
+      "when": "2026-12-08T06:01:32.375411+00:00"
+    },
     "wiring-1": {
       "action": "declined",
       "by": "",

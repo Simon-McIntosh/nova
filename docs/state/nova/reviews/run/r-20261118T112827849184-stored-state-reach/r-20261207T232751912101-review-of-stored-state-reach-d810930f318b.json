@@ -18,6 +18,12 @@
       "recorded_at": "2026-12-08T05:48:42.742723+00:00",
       "rule": "landing-defers-non-blocking-findings",
       "run": "r-20261118T112827849184-stored-state-reach"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-08T05:48:42.742723+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261118T112827849184-stored-state-reach"
     }
   },
   "findings": [

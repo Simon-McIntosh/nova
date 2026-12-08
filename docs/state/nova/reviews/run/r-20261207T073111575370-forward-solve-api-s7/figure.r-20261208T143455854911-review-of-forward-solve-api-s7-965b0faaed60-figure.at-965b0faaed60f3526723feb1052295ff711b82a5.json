@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-08T14:43:13.161Z",
+  "dispatched_at": "2026-12-08T14:35:29Z",
+  "findings": [
+    {
+      "file": "docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg",
+      "line": null,
+      "severity": "blocking",
+      "summary": "The red boundary the caption calls 'the published separatrix' is a straight-edged eight-vertex polygon that is not a level set of the plotted field and does not pass through the X-point the same panel marks. Its upper-left edge is one 562 px chord that crosses 15 grey flux contours, and its nearest pixel to the filled cross marking the admitted X-point is 289 px away, about 24 contour spacings (median spacing 12 px): the chord cuts the X-point lobe off entirely. The two red strike-point dots on the wall sit 657 px and 500 px from any red boundary pixel, so the boundary cannot be the surface those strike points are computed from. A reader sees a highlighted boundary that contradicts its own X-point marker and its caption; the figure does not let the reader see the separatrix it claims to show."
+    },
+    {
+      "file": "docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The panel was committed with no script that draws it: commit 88e2461d3 adds only the SVG (with a PNG twin that the reviewed head deletes), and no tracked file in the reviewed head references the figure path except the evidence fragment. The picture therefore cannot be regenerated from the record, contrary to the repository rule that a figure breaking the plot rules is regenerated rather than captioned around."
+    }
+  ],
+  "project": "nova",
+  "review_run_id": "r-20261208T143455854911-review-of-forward-solve-api-s7-965b0faaed60-figure",
+  "reviewed_base_sha": "c16c9c9ceaa8bb628ad861d8292a4143762247c9",
+  "reviewed_head_sha": "965b0faaed60f3526723feb1052295ff711b82a5",
+  "reviewed_run_id": "r-20261207T073111575370-forward-solve-api-s7",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass: the figure carries no text artists; the contour field measures #999999 on white (about 2.85:1, adequate for thin data lines just under the ~3:1 guidance), the wall is near-black, and the red annotation colour measures about 200,3,3.",
+    "data_ink": "Pass in weight terms: the flux contours and the highlighted boundary carry the ink, and there are no decorative fills or gradients. The boundary is drawn heavily in saturated red and reads as the subject, which suits the panel; the content defect in that boundary is recorded as a blocking finding rather than as an ink-ratio problem.",
+    "decoration": "Pass: white background, no gridlines, no shading, no frame and no axis furniture; the 2D panel is drawn with the axis off as the project plot rules require.",
+    "label_collision": "Pass: there are no text artists, so no label can clip, overlap another label or cover data; all ink is inside the canvas (no non-white pixel in the outer 5 px border; wall bbox x 56-1343, y 120-2876 in a 1398x2997 canvas).",
+    "legibility": "Pass at the rendered size: the stepped wall, the nested grey flux contours, the filled-triangle axis, the filled admitted-X-point cross, the hollow secondary-null cross and the two red strike dots on the wall are each distinguishable, and the black wall separates vessel from vacuum.",
+    "table_form": "Pass: the panel encodes a spatial flux field and topology markers, which is not naturally tabular information."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T14:44:46.112988+00:00",
+  "total": null
+}

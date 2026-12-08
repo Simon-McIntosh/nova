@@ -21,7 +21,7 @@
 <meta name="plan-depends-on" content="">
 <meta name="plan-blocks" content="batched-operator-boundary,imas-ambix:physics-carried-playable-plasma">
 <title>Forward solve API | nova</title>
-<meta name="plan-version" content="173">
+<meta name="plan-version" content="174">
 <meta name="plan-modified" content="2026-12-08">
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
@@ -678,7 +678,10 @@
     <div class="r-comment-body"><p>review of r-20261207T073111575370-forward-solve-api-s7 stored parsed at both declared record paths, scoring goal_fidelity 14, evidence 16, scope_discipline 18, durability 15, fit 15, reuse 18, with six non-blocking findings and zero added failures.</p></div>
 </div>
 <div class="r-comment" data-section="s7" data-id="c-run-r-20261208T143455854911-review-of-forward-solve-api-s7-965b0faaed60-figure" data-who="reckon-build" data-when="2026-12-08T14:43:13.161Z">
-    <div class="r-comment-body"><p>figure review of r-20261207T073111575370-forward-solve-api-s7 at base c16c9c9ce and head 965b0faaed: one blocking finding (the red &quot;separatrix&quot; is an eight-vertex polygon that is not a level set, crosses 15 contours on its upper edge and sits 289 px ~= 24 contour spacings from the admitted X-point) and one non-blocking finding (no committed script draws the panel)</p></div>
+    <div class="r-comment-body"><p>figure review of r-20261207T073111575370-forward-solve-api-s7 at base c16c9c9ce and head 965b0faaed: one blocking finding (the red "separatrix" is an eight-vertex polygon that is not a level set, crosses 15 contours on its upper edge and sits 289 px ~= 24 contour spacings from the admitted X-point) and one non-blocking finding (no committed script draws the panel)</p></div>
+</div>
+<div class="r-comment" data-section="s7" data-id="c-run-r-20261208T143428081938-review-of-forward-solve-api-s7-965b0faaed60" data-who="reckon-build" data-when="2026-12-08T14:44:49.952Z">
+    <div class="r-comment-body"><p>review of run r-20261207T073111575370-forward-solve-api-s7 at head 965b0faae from base c16c9c9ce: six dimensions scored 14/15/18/17/16/17, added_failure_count 5 (all in tests/test_coil_edit_panel_render.py, unreached on the base arm so not attributable), five non-blocking findings; the round trip passes at 13 passed in 764.69s with eight finite separatrix vertices and the domain-label control reddens exactly test_labelled_field_round_trips[domain_label], while the compile-count clause remains negative at 287/306/416.</p></div>
 </div>
 </section>
 </main>

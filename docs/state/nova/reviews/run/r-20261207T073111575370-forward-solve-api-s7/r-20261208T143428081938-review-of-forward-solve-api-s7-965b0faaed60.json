@@ -1,0 +1,110 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 5,
+  "added_failure_ids": [
+    "tests/test_coil_edit_panel_render.py::test_the_panel_map_reproduces_the_operator_raster_image",
+    "tests/test_coil_edit_panel_render.py::test_committed_converged_panel_uses_its_terminal_currents",
+    "tests/test_coil_edit_panel_render.py::test_each_published_panel_redraws_from_its_own_state_file[forward-solve-api/coil-edit-nonconvergence]",
+    "tests/test_coil_edit_panel_render.py::test_each_published_panel_redraws_from_its_own_state_file[mast-centroid-capability]",
+    "tests/test_coil_edit_panel_render.py::test_each_published_panel_redraws_from_its_own_state_file[single-grid-solver-cutover]"
+  ],
+  "added_failure_note": "Derived as the set difference between logs/slurm-nolabhead-1383875.log (14 FAILED ids in the reached 13 percent) and logs/slurm-nolabbase2-1384035.log (9 FAILED ids in the main run plus 3 in the split labeller run). The five ids are all in tests/test_coil_edit_panel_render.py, which the base arm never reached before it aborted in pytest's failure reporter, so they are newly observed at head rather than attributable to this diff; the manifest reports them as unreached-on-base and this review agrees with that reading.",
+  "base_log_revision": "c16c9c9ceaa8bb628ad861d8292a4143762247c9",
+  "call_site_count": 4,
+  "call_sites": [
+    "nova/equilibrium/solve_request.py:ForwardSolveRequest (the seam the test solves through)",
+    "nova/equilibrium/forward.py:1861 (_labelled_flux publishes the field the test reads)",
+    "nova/equilibrium/batched_labeller.py:700 (the same _labelled_flux reached by the batch route)",
+    "nova/equilibrium/steering_frames.py:956 (consumer of equilibrium.labelled_flux)"
+  ],
+  "completed_at": "2026-12-08T14:44:49.952Z",
+  "control_check": "the declared mutation, the receipt publishing domain_label as an empty array: reddened \u2014 the control tree reports 1 failed, 12 passed in 312.96s and the single failure is tests/test_labelled_flux_receipt_round_trip.py::test_labelled_field_round_trips[domain_label] with AssertionError: domain_label / assert 0 > 0 / where 0 = array([], dtype=int8).size (logs/control_h200.log:65,73,74), matching the declared test id and reason; every other field round-trips in that tree, so the refusal is attributable to the dropped labels.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "coordinator",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-08T14:37:05Z",
+  "findings": [
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T073111575370-forward-solve-api-s7/manifest.md",
+      "line": "13",
+      "severity": "non-blocking",
+      "text": "non-blocking: the landing line records 'job 1383270, revision 3ffaea905 ... 13 passed in 762.16s with lcfs (8,2) and labels [0,1,2,3]', but that job's own log records lcfs_vertices 0 at that revision (logs/h200_roundtrip2.log:29), so the landing record attributes eight vertices to a polyline of padding; the evidence fragment states the same fact correctly at its 'earlier gate' paragraph, so a reader of the plan landing would take the (8,2) shape as evidence of a finite separatrix where none existed."
+    },
+    {
+      "file": "docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html",
+      "line": "198",
+      "severity": "non-blocking",
+      "text": "non-blocking: the compile table's two 'remeasured' rows cite revision fb84ed04e, while the receipts and the job's own log name revision 7c82a5a741 (arm-head-fix.json:revision, logs/slurm-arms-1383748.log:2); the code at the two revisions is identical (git diff fb84ed04e..965b0faae over *.py is empty), but the cited revision did not produce the measurement."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T073111575370-forward-solve-api-s7/manifest.md",
+      "line": "24",
+      "severity": "non-blocking",
+      "text": "non-blocking: baseline_suite records five failure_ids while its cited log reports twelve failing tests (9 in the main run at logs/slurm-nolabbase2-1384035.log:182 plus 3 in the split labeller run at line 427-429), and one recorded id 'tests/test_census_polish_compaction_placeholder' appears nowhere in the log; since the review's added_failure_count is derived from these lists, an incomplete baseline inflates the apparent delta."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T073111575370-forward-solve-api-s7/manifest.md",
+      "line": "24",
+      "severity": "non-blocking",
+      "text": "non-blocking: baseline_suite carries an unsubstituted template as its command ('PYTHONPATH=. JAX_PLATFORMS=cpu <venv>/bin/python -m pytest ... <the 86-file list without tests/test_batched_labeller.py>'), which the manifest contract refuses because promotion fills its gate receipt from this line and cannot re-run it; after_suite carries the weaker 'the same two commands as the base arm, over the head tree' for the same field."
+    },
+    {
+      "file": "/usr/bin/sbatch",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: sbatch, srun and salloc on this host are reckon shims whose real-tool lookup finds nothing, so a fenced reviewer cannot submit the partition job the gate re-run needs; the same defect was recorded against the previous review of this run and remains open, which is why GATE_RERUN below is not-run."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T073111575370-forward-solve-api-s7/logs/slurm-nolabhead-1383875.log",
+      "line": "134",
+      "severity": "non-blocking",
+      "text": "non-blocking: the head suite arm's log ends on a slurmstepd CANCELLED line with no EXIT=<n> and no pytest summary line, so a reader cannot tell a passing run from a truncated one from the log alone; the manifest records the arm as CANCELLED by id at 03:16:54 (exit_status_note) and claims no base-to-head delta above the reached subset, which is the honest reading, but the arm therefore contributes no verifiable suite result."
+    }
+  ],
+  "gate_rerun": "/home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -m 'slow or not slow' tests/test_labelled_flux_receipt_round_trip.py -v -s --timeout=7200 at 965b0faae: not-run \u2014 this host carries no real scheduler client (sbatch, srun and salloc are all reckon shims whose real-tool lookup prints 'no real sbatch on PATH outside .../host_shims'), and the gate is a thirteen-minute H200 pytest that may not run inside this fleet allocation; the reviewed head's code is nevertheless the code the recorded gate ran, because git diff fb84ed04e..965b0faae over every .py, .toml and .lock is empty (the five commits after fb84ed04e touch only the fragment and the figure), and logs/gate_h200.log:44 records 13 passed in 764.69s at fb84ed04e.",
+  "head_log_revision": "fb84ed04eefaca7a42e0d3e4430f923712b80d9e",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 3 production call site(s)",
+    "diff": "read commit by commit across c16c9c9ce..965b0faae (20 commits, the last 5 of them docs-only); the code change is one argument at nova/equilibrium/forward.py:1579, a 6-line test strengthening, a 4-line benchmark cleanup that removes the unguarded shutil.rmtree, and the evidence fragment with its figure.",
+    "done_when": "clause (1) passes at 13 passed in 764.69s (logs/gate_h200.log:44); clause (3) passes with 1 failed, 12 passed and the failure id test_labelled_field_round_trips[domain_label] (logs/control_h200.log:73); clause (2) is measured and reports the counts unequal, so the gate asserts the measure and reports that clause negative.",
+    "goal": "the node's goal is that the labelled flux map in the receipt round-trips through JSON and adds no compiled program; tests/test_labelled_flux_receipt_round_trip.py delivers the round trip with a finite separatrix (logs/gate_h200.log:44, lcfs_vertices 8) and the second half is measured and refuted at 416 requests against 306 suppressed and 287 at the parent (arm-head-fix.json, arm-head-fix-suppressed.json, arm-parent.json).",
+    "manifest": "read; it records status complete, the gate at 13 passed in 764.69s at fb84ed04e, the control at 1 failed with test_labelled_field_round_trips[domain_label], the remeasured compile arms and both suite arms with their caveats, and its twenty commits.",
+    "write_paths": "the declared exclusive paths are docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html and docs/figures/forward-solve-api/forward-solve-api-s7; the diff writes inside both and the three remaining paths are mergeable source, test and benchmark files the goal implies."
+  },
+  "justifications": {
+    "durability": "the finite-vertex clause at tests/test_labelled_flux_receipt_round_trip.py:84 is shown to bite: logs/h200_roundtrip3.log:43 records an earlier revision passing the same thirteen tests while its ROUNDTRIP_DIAG reports lcfs_vertices 0, so that revision would redden on the clause added at fb84ed04e.",
+    "evidence": "logs/gate_h200.log:44 and logs/control_h200.log:73 record the gate and its control at the same revision fb84ed04e, and arm-head-fix.json/arm-parent.json carry the compile counts, so the measure is recorded rather than claimed; the manifest's baseline_suite carries a templated command and five of the twelve failing ids its own cited log reports.",
+    "fit": "nova/equilibrium/forward.py:1579 passes n_ray=512 in the same form as the Shafranov observation at nova/equilibrium/forward.py:1192, and no name introduced by the change is forbidden by the repository naming rules.",
+    "goal_fidelity": "tests/test_labelled_flux_receipt_round_trip.py:82-86 now requires lcfs_vertex_count > 0 and every published vertex finite, and logs/gate_h200.log:44 records 13 passed at fb84ed04e with lcfs_vertices 8, so the round-trip half of the goal is delivered; the other half, that the labelled read adds no compiled program, is refuted by arm-head-fix.json (416) against arm-head-fix-suppressed.json (306) and arm-parent.json (287).",
+    "reuse": "the change extends the existing ray-fan capability of nova/equilibrium/forward_operator.py:3235:_connectivity_read rather than adding a mechanism; a search of nova/, benchmarks/ and scripts/ for a receipt JSON encoder found no owner, so the test-local _jsonable at tests/test_labelled_flux_receipt_round_trip.py:45 has nothing to extend.",
+    "scope_discipline": "the five changed paths are the evidence fragment, the declared figure directory, and three mergeable files (nova/equilibrium/forward.py:1579, tests/test_labelled_flux_receipt_round_trip.py, benchmarks/labelled_flux_compile_arms.py) that the node's three clauses imply; no declared exclusive path is altered and no PNG twin is committed beside the figure."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the goal is that the receipt's labelled flux map round-trips through JSON and adds no compiled program; tests/test_labelled_flux_receipt_round_trip.py:82-86 delivers the round trip on a finite separatrix and arm-head-fix.json against arm-head-fix-suppressed.json shows the read adds 100 programs, refuting the second half.\nVERDICT done_when: clause (1) 13 passed in 764.69s (logs/gate_h200.log:44) and clause (3) 1 failed, 12 passed at test_labelled_field_round_trips[domain_label] (logs/control_h200.log:73) pass, and clause (2) is measured unequal at 287/306/416, so the gate asserts the measure and reports it negative.\nVERDICT write_paths: read the manifest's declared paths (the fragment and docs/figures/forward-solve-api/forward-solve-api-s7); every path in the diff is inside them or is a mergeable source, test or benchmark file the goal implies.\nVERDICT manifest: read; it states the gate and control results with their job ids and logs, the remeasured compile arms, and both suite arms with their caveats, and its landing line misattributes the eight vertices to job 1383270.\nVERDICT diff: read commit by commit across c16c9c9ce..965b0faae; the code change is one n_ray=512 argument at nova/equilibrium/forward.py:1579, a finite-vertex clause and a match= at tests/test_labelled_flux_receipt_round_trip.py:84,174, and the removal of the unguarded shutil.rmtree from benchmarks/labelled_flux_compile_arms.py.\nCALL_SITES: nova/equilibrium/solve_request.py:ForwardSolveRequest, nova/equilibrium/forward.py:1861, nova/equilibrium/batched_labeller.py:700, nova/equilibrium/steering_frames.py:956\nSCORE goal_fidelity: 14\nSCORE evidence: 15\nSCORE scope_discipline: 18\nSCORE durability: 17\nSCORE fit: 16\nSCORE reuse: 17",
+  "rederived_number": "13 passed in 764.69s at revision fb84ed04e with ROUNDTRIP_DIAG lcfs_vertices 8, lcfs_shape (8, 2) and labels [0, 1, 2, 3], re-read from logs/gate_h200.log:29 and :44 in the reviewed run directory; also re-read the compile arms as 416 requests / 407 distinct at head (arm-head-fix.json), 306 / 297 with the read suppressed (arm-head-fix-suppressed.json) and 287 at the parent (arm-parent.json), matching the evidence fragment table at docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html:196-199.",
+  "review_run_id": "r-20261208T143428081938-review-of-forward-solve-api-s7-965b0faaed60",
+  "reviewed_base_sha": "c16c9c9ceaa8bb628ad861d8292a4143762247c9",
+  "reviewed_head_sha": "965b0faaed60f3526723feb1052295ff711b82a5",
+  "reviewed_run_id": "r-20261207T073111575370-forward-solve-api-s7",
+  "reviewer": "r-20261208T143428081938-review-of-forward-solve-api-s7-965b0faaed60",
+  "reviewer_run_id": "r-20261208T143428081938-review-of-forward-solve-api-s7-965b0faaed60",
+  "scores": {
+    "durability": 17,
+    "evidence": 15,
+    "fit": 16,
+    "goal_fidelity": 14,
+    "reuse": 17,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T14:45:13.913083+00:00",
+  "total": 20
+}

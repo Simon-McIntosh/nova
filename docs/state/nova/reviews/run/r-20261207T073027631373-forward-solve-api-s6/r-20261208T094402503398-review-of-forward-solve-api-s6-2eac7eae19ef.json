@@ -1,0 +1,66 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "change_base_sha": "e460df92742c1da2cdf33b02c823c645b0cdec01",
+  "commits_read": [
+    "2eac7eae1"
+  ],
+  "completed_at": "2026-12-08T10:04:29.869Z",
+  "control_check": "The declared mutation, restoring the keyword input by reducing nova/equilibrium/forward.py:_refuse_solver_controls to `return` on my own git-archive scratch copy of 2eac7eae, reddened all five test_public_solve_entry_refuses_a_solver_control_keyword parametrisations (5 failed / 64 deselected, EXIT=1), matching logs/s6gate-control-keyword.txt; the cache mutation recorded in logs/s6gate-control-cache.txt reddened test_forward_solve_and_prewarm_name_one_versioned_directory (1 failed / 7 deselected, EXIT=1).",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-08T09:44:31Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html",
+      "line": "168",
+      "severity": "non-blocking",
+      "text": "docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html:168 non-blocking: the sentence \"the three smallest of them take 212 to 263 s when measured\" misstates the repeat measurement it cites: the three base-arm failures in this module measure 87.18, 161.40 and 212.73 s in repeat 1 (87.49/160.21/215.70 s in repeat 2, 97.28/175.74/234.13 s in this module's repeat 3; the head repeats run 96.40-263.27 s), so only the single slowest test, test_a_solve_given_no_trip_reports_an_all_false_mask, lies in 212-263 s and \"far outside a 120 s limit\" is false for the 87 s case. The adjacent claim at :172-173 that \"the two revisions are indistinguishable\" is contradicted by the table directly above it (base 69.65/69.75/77.31 s against head 77.06/87.34/87.42 s). The conclusion the paragraph reaches -- that the head adds no failure -- still stands on the logs' own 'Failed: Timeout (>120.0s) from pytest-timeout' records and on the six 5/5 repeats, so this is a numeric misstatement rather than a false premise. The commit message repeats the same 'three smallest ... 212 to 263 s' phrasing."
+    }
+  ],
+  "gate_rerun": "PYTHONPATH=/tmp/reckon-crew-scratch/r-20261208T094402503398-review-of-forward-solve-api-s6-2eac7eae19ef/s6head JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q -m 'not slow' --timeout=900 --durations=0 tests/test_promoted_mask_result.py at 2eac7eae19ef0fd18a7690d74fb8613c712c6964: passed -- 5 passed, 1 deselected, 2 warnings in 569.24s, EXIT=0; the host-route test passed in 55.68 s. The 26-module arm was read from the run's own logs, not replayed.",
+  "item_verdicts": {
+    "diff": "Read 2eac7eae1 against e460df92; one file, +60 -11, the evidence fragment only.",
+    "done_when": "The forward gate passes at the head with no added id (base 17, head 14, zero head-only) and the module re-ran 5 passed at 2eac7eae.",
+    "goal": "The gained commit is the correction the prior review required; the fragment now quotes both arm lines verbatim and records the six-repeat measurement.",
+    "manifest": "Read; status complete, the suite pair and negative-control log are named, and the checkpoint describes this correction.",
+    "write_paths": "The gained commit touches exactly the one declared evidence-fragment path."
+  },
+  "justifications": {
+    "durability": "the delta adds prose only and no assertion, so the record's numbers are guarded only by their traceability to logs/s6gate2/repeat-*.log; a regression to a wrong number reddens neither the suite nor the gate.",
+    "evidence": "the arm lines, the three timeout lines and the six repeat results all trace to committed run logs, but :168 states the three smallest failures take 212-263 s when they measure 87-234 s at the base and only the slowest lies in that range.",
+    "fit": "the addition follows the fragment's existing paragraph/pre/table idiom and cites path and line throughout, but \"the first version of this record misread it\" at :132 reads as changelog prose in an evidence record.",
+    "goal_fidelity": "docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html:141-171 quotes the head arm's FFFF (logs/s6gate-head-arm.txt:1101) and the six-repeat measurement, delivering the correction the prior review required; :172-173's \"indistinguishable\" overstates the table's consistent 8-10 s head slowdown.",
+    "reuse": "the commit adds no definition and forks no capability; it edits one evidence record.",
+    "scope_discipline": "git diff --name-only e460df92..2eac7eae lists exactly one path, docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html, a declared write path; no plan, docs/state, dependency manifest or lock is touched."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: The gained commit is the correction the prior review required in the node's evidence record; docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html:141-173 now quotes both arm lines verbatim and records the six-repeat measurement, though :172-173 overstates that the revisions are \"indistinguishable\".\nVERDICT done_when: The done_when's third clause asks that the forward gate passing at base passes at head with no added failure; re-derived from logs/s6gate/{base,head}/ the base set is 16 FAILED + 1 ERROR = 17 ids and the head set 13 FAILED + 1 ERROR = 14, with zero head-only ids, and I re-ran tests/test_promoted_mask_result.py at 2eac7eae to 5 passed.\nVERDICT write_paths: The gained commit touches exactly docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html, which is a declared write path for this node, so no undeclared exclusive path and no plan, docs/state, dependency manifest or lock is touched.\nVERDICT manifest: Read the reviewed run's manifest: status complete; baseline_suite and after_suite name logs/s6gate-base-arm.txt and logs/s6gate-head-arm.txt; negative_control_log names logs/s6gate-control-keyword.txt; its checkpoint describes exactly this correction and records the repeat measurement.\nVERDICT diff: Read 2eac7eae1 against e460df92742c: one file changed (+60 -11), removing the false \".FFF at the head\" claim and the \"same three fail\" sentence and adding the corrected paragraph, the six-row measurement table and the per-test timeout explanation; no code, test or other path changed.\nCALL_SITES: none -- the gained commit is an HTML evidence fragment; no runtime code reaches it, and the only reader is the docs server that serves it by path.\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html:141-171 quotes the head arm's FFFF (logs/s6gate-head-arm.txt:1101) and the six-repeat measurement, delivering the correction the prior review required; :172-173's \"indistinguishable\" overstates the table's consistent 8-10 s head slowdown.\nOWNER goal_fidelity: worker\nSCORE evidence: 15\nJUSTIFICATION evidence: the arm lines, the three timeout lines and the six repeat results all trace to committed run logs, but :168 states the three smallest failures take 212-263 s when they measure 87-234 s at the base and only the slowest lies in that range.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --name-only e460df92..2eac7eae lists exactly one path, docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html, a declared write path; no plan, docs/state, dependency manifest or lock is touched.\nOWNER scope_discipline: worker\nSCORE durability: 12\nJUSTIFICATION durability: the delta adds prose only and no assertion, so the record's numbers are guarded only by their traceability to logs/s6gate2/repeat-*.log; a regression to a wrong number reddens neither the suite nor the gate.\nOWNER durability: worker\nSCORE fit: 16\nJUSTIFICATION fit: the addition follows the fragment's existing paragraph/pre/table idiom and cites path and line throughout, but \"the first version of this record misread it\" at :132 reads as changelog prose in an evidence record.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the commit adds no definition and forks no capability; it edits one evidence record.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html:168 non-blocking: the sentence \"the three smallest of them take 212 to 263 s when measured\" misstates the repeat measurement it cites: the three base-arm failures in this module measure 87.18, 161.40 and 212.73 s in repeat 1 (87.49/160.21/215.70 s in repeat 2, 97.28/175.74/234.13 s in this module's repeat 3; the head repeats run 96.40-263.27 s), so only the single slowest test, test_a_solve_given_no_trip_reports_an_all_false_mask, lies in 212-263 s and \"far outside a 120 s limit\" is false for the 87 s case. The adjacent claim at :172-173 that \"the two revisions are indistinguishable\" is contradicted by the table directly above it (base 69.65/69.75/77.31 s against head 77.06/87.34/87.42 s). The conclusion the paragraph reaches -- that the head adds no failure -- still stands on the logs' own 'Failed: Timeout (>120.0s) from pytest-timeout' records and on the six 5/5 repeats, so this is a numeric misstatement rather than a false premise. The commit message repeats the same 'three smallest ... 212 to 263 s' phrasing.\nREDERIVED: The run claims base 17 / head 14 failing ids with none added; re-derived from logs/s6gate/base/ (16 FAILED + 1 ERROR = 17) and logs/s6gate/head/ (13 FAILED + 1 ERROR = 14), whose id-set difference is empty, matching logs/s6gate-ids.txt; also re-derived the six repeat results as 5 passed each from logs/s6gate2/repeat-*.log and the host-route durations 69.65/69.75/77.31 s at the base and 77.06/87.34/87.42 s at the head.\nGATE_RERUN: PYTHONPATH=/tmp/reckon-crew-scratch/r-20261208T094402503398-review-of-forward-solve-api-s6-2eac7eae19ef/s6head JAX_PLATFORMS=cpu /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -q -m 'not slow' --timeout=900 --durations=0 tests/test_promoted_mask_result.py at 2eac7eae19ef0fd18a7690d74fb8613c712c6964: passed -- 5 passed, 1 deselected, 2 warnings in 569.24s, EXIT=0; the host-route test passed in 55.68 s. The 26-module arm was read from the run's own logs, not replayed.\nCONTROL_CHECK: The declared mutation, restoring the keyword input by reducing nova/equilibrium/forward.py:_refuse_solver_controls to `return` on my own git-archive scratch copy of 2eac7eae, reddened all five test_public_solve_entry_refuses_a_solver_control_keyword parametrisations (5 failed / 64 deselected, EXIT=1), matching logs/s6gate-control-keyword.txt; the cache mutation recorded in logs/s6gate-control-cache.txt reddened test_forward_solve_and_prewarm_name_one_versioned_directory (1 failed / 7 deselected, EXIT=1).\n",
+  "rederived_number": "The run claims base 17 / head 14 failing ids with none added; re-derived from logs/s6gate/base/ (16 FAILED + 1 ERROR = 17) and logs/s6gate/head/ (13 FAILED + 1 ERROR = 14), whose id-set difference is empty, matching logs/s6gate-ids.txt; also re-derived the six repeat results as 5 passed each from logs/s6gate2/repeat-*.log and the host-route durations 69.65/69.75/77.31 s at the base and 77.06/87.34/87.42 s at the head.",
+  "review_run_id": "r-20261208T094402503398-review-of-forward-solve-api-s6-2eac7eae19ef",
+  "reviewed_base_sha": "e460df92742c1da2cdf33b02c823c645b0cdec01",
+  "reviewed_head_sha": "2eac7eae19ef0fd18a7690d74fb8613c712c6964",
+  "reviewed_run_id": "r-20261207T073027631373-forward-solve-api-s6",
+  "reviewer": "independent review worker (read-only review run)",
+  "rubric": "landed",
+  "scores": {
+    "durability": 12,
+    "evidence": 15,
+    "fit": 16,
+    "goal_fidelity": 17,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T10:04:39.077841+00:00",
+  "total": 100
+}

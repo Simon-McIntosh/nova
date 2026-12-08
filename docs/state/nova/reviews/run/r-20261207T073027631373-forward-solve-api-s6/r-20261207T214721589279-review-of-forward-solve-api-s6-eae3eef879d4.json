@@ -32,6 +32,13 @@
     "scope_discipline": "worker"
   },
   "dispatched_at": "2026-12-07T21:47:52Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "forward-solve-api-s6",
+      "recorded_at": "2026-12-08T07:57:04.265859+00:00"
+    }
+  },
   "findings": [
     {
       "file": "docs/evidence/fragments/forward-solve-api/forward-solve-api-s6.html",

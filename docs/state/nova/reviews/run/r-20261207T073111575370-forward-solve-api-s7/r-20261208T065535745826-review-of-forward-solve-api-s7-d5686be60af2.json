@@ -1,0 +1,108 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "c16c9c9ceaa8bb628ad861d8292a4143762247c9",
+  "call_site_count": 4,
+  "call_sites": [
+    "nova/equilibrium/forward.py:1861",
+    "nova/equilibrium/steering_frames.py:956",
+    "nova/equilibrium/batched_labeller.py:700",
+    "apps/pulsedesign/poloidal_view.py:408"
+  ],
+  "completed_at": "2026-12-08T07:09:13.201Z",
+  "control_check": "domain_label=labels replaced by domain_label=jnp.zeros((0,), jnp.int8) in nova/equilibrium/forward.py: reddened \u2014 the control reports 1 failed, 12 passed and the failure id test_labelled_field_round_trips[domain_label] with AssertionError: domain_label / assert 0 > 0 (logs/h200_roundtrip3.log:70,112,113), matching the declared control.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "coordinator",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-08T06:57:38Z",
+  "findings": [
+    {
+      "file": "tests/test_labelled_flux_receipt_round_trip.py",
+      "line": "73",
+      "severity": "non-blocking",
+      "text": "non-blocking: `assert original.size > 0` is satisfied by NaN padding, and on the diverted arm lcfs is (8,2) of NaNs with lcfs_vertex_count 0, so an lcfs carrying no finite vertex passes the precondition and the guard cannot tell a carried field from a padded one."
+    },
+    {
+      "file": "tests/test_labelled_flux_receipt_round_trip.py",
+      "line": "174",
+      "severity": "non-blocking",
+      "text": "non-blocking: `pytest.raises(AssertionError)` carries no `match=`, so the test reddens for a failure in any field; the evidence fragment admits this at the pre-fix revision and it would still pass if the refusal were about lcfs rather than the dropped labels."
+    },
+    {
+      "file": "benchmarks/labelled_flux_compile_arms.py",
+      "line": "171",
+      "severity": "non-blocking",
+      "text": "non-blocking: `shutil.rmtree(args.root)` removes an arbitrary caller-supplied --root with no guard that it is a scratch tree, which the repository bans for any path under /work."
+    },
+    {
+      "file": "docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html",
+      "line": "159",
+      "severity": "non-blocking",
+      "text": "non-blocking: the compile-count table reports 287, 306 and 406 measured at c16c9c9ce and f6635aa33, before the 3ffaea905 ray-fan fix changes the traced program in _lcfs_polyline, so the landed head's count and per-program attribution are unmeasured."
+    },
+    {
+      "file": "docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the record reports a terminal forward state but carries no poloidal flux contour panel, which the repository requires on every forward-solve evidence record."
+    },
+    {
+      "file": "/usr/bin/sbatch",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: sbatch, srun and salloc on this host are reckon shims and their real-tool lookup finds no real binary, so a fenced worker cannot submit a partition job and the gate re-run could not be performed in review."
+    }
+  ],
+  "gate_rerun": "/home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -m 'slow or not slow' tests/test_labelled_flux_receipt_round_trip.py -v -s --timeout=7200 at d5686be60: not-run \u2014 the review could not submit the partition job because this host carries no real scheduler client (sbatch, srun and salloc are all reckon shims whose real-tool lookup finds nothing; submission exited 127, recorded in gate-rerun-attempt.log), and the run's own gate at 1b5ae8d78, whose source is identical to d5686be60's because the later commit is docs-only, records 13 passed in 754.47s.",
+  "head_log_revision": "1b5ae8d785afad159560809e391fd0fd98ec7a31",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 4 production call site(s)",
+    "diff": "read commit by commit across c16c9c9ce..d5686be60 (15 commits); four files change, +579 -2, being the two-line LCFS ray-fan repair, the round-trip test, the compile-arm benchmark, and the evidence fragment.",
+    "done_when": "read at the run record's done_when; clause (1) passes at 13 passed in 754.47s (logs/h200_roundtrip3.log:43), clause (3) passes with 1 failed, 12 passed and the failure id test_labelled_field_round_trips[domain_label] (logs/h200_roundtrip3.log:112), and clause (2) is measured and fails because 287, 306 and 406 are not equal (arm-parent.json, arm-head-suppressed.json, arm-head.json), so the gate asserts the measure and reports clause 2 negative.",
+    "goal": "the node's measure is that a JSON round-trip test reads back every ForwardLabelledFlux field from a request-seam solve, that the compiled-program count of one solve is equal across the parent of 7eebe4c94, head with the read suppressed, and head as it stands, and that a receipt dropping the domain labels fails that test by id; the landed change adds tests/test_labelled_flux_receipt_round_trip.py and repairs the LCFS ray fan at nova/equilibrium/forward.py:1576-1581, and the gate shows the round trip passing while the compile-count clause closes negative at 287, 306 and 406.",
+    "manifest": "read; it records status complete, the gate at 13 passed and the control at 1 failed, 12 passed with the single failure at test_labelled_field_round_trips[domain_label], its 15 commits, and a promotion_request line naming the gate failure as a negative result.",
+    "write_paths": "the declared paths are the evidence fragment and docs/figures/forward-solve-api/forward-solve-api-s7; the diff also carries nova/equilibrium/forward.py, tests/test_labelled_flux_receipt_round_trip.py and benchmarks/labelled_flux_compile_arms.py, each a mergeable source, test or benchmark file that the goal implies, and the figure directory is declared but left empty."
+  },
+  "justifications": {
+    "durability": "the round trip reddens on the LCFS regression, since the pre-fix log records 11 failed with lcfs empty at tests/test_labelled_flux_receipt_round_trip.py:73, but that assertion is satisfied by NaN padding and tests/test_labelled_flux_receipt_round_trip.py:174 matches no message.",
+    "evidence": "logs/h200_roundtrip3.log:43 records 13 passed in 754.47s and arm-head.json records 406 requests, so the gate's results are recorded rather than claimed, but the compile arms were measured at c16c9c9ce and f6635aa33, before the 3ffaea905 fix.",
+    "fit": "the code follows the surrounding idiom and introduces no forbidden name, but docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html:1 carries no poloidal flux contour panel although it reports a terminal forward state.",
+    "goal_fidelity": "tests/test_labelled_flux_receipt_round_trip.py:160-176 delivers the round-trip clause and nova/equilibrium/forward.py:1577-1579 repairs the ray fan that made the polyline structurally unable to carry a vertex, but the done_when's compile-equality clause is not satisfied.",
+    "reuse": "no owner for receipt JSON encoding exists; a search over nova/, benchmarks/ and scripts/ for a shared array-to-JSON encoder found only benchmark-local helpers, which _jsonable at tests/test_labelled_flux_receipt_round_trip.py:45 repeats without a shared owner.",
+    "scope_discipline": "every changed path in the diff (nova/equilibrium/forward.py, tests/test_labelled_flux_receipt_round_trip.py, benchmarks/labelled_flux_compile_arms.py, docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html) is implied by the node's three clauses and no declared exclusive path is altered."
+  },
+  "project": "nova",
+  "raw_text": "VERDICT goal: the node's measure is that a JSON round-trip test reads back every ForwardLabelledFlux field from a request-seam solve, that the compiled-program count of one solve is equal across the parent of 7eebe4c94, head with the read suppressed, and head as it stands, and that a receipt dropping the domain labels fails that test by id; the landed change adds tests/test_labelled_flux_receipt_round_trip.py and repairs the LCFS ray fan at nova/equilibrium/forward.py:1576-1581, and the gate shows the round trip passing while the compile-count clause closes negative at 287, 306 and 406.\nVERDICT done_when: read at the run record's done_when; clause (1) passes at 13 passed in 754.47s (logs/h200_roundtrip3.log:43), clause (3) passes with 1 failed, 12 passed and the failure id test_labelled_field_round_trips[domain_label] (logs/h200_roundtrip3.log:112), and clause (2) is measured and fails because 287, 306 and 406 are not equal (arm-parent.json, arm-head-suppressed.json, arm-head.json), so the gate asserts the measure and reports clause 2 negative.\nVERDICT write_paths: the declared paths are the evidence fragment and docs/figures/forward-solve-api/forward-solve-api-s7; the diff also carries nova/equilibrium/forward.py, tests/test_labelled_flux_receipt_round_trip.py and benchmarks/labelled_flux_compile_arms.py, each a mergeable source, test or benchmark file that the goal implies, and the figure directory is declared but left empty.\nVERDICT manifest: read; it records status complete, the gate at 13 passed and the control at 1 failed, 12 passed with the single failure at test_labelled_field_round_trips[domain_label], its 15 commits, and a promotion_request line naming the gate failure as a negative result.\nVERDICT diff: read commit by commit across c16c9c9ce..d5686be60 (15 commits); four files change, +579 -2, being the two-line LCFS ray-fan repair, the round-trip test, the compile-arm benchmark, and the evidence fragment.\nCALL_SITES: nova/equilibrium/forward.py:1861, nova/equilibrium/steering_frames.py:956, nova/equilibrium/batched_labeller.py:700, apps/pulsedesign/poloidal_view.py:408\nSCORE goal_fidelity: 14\nJUSTIFICATION goal_fidelity: tests/test_labelled_flux_receipt_round_trip.py:160-176 delivers the round-trip clause and nova/equilibrium/forward.py:1577-1579 repairs the ray fan that made the polyline structurally unable to carry a vertex, but the done_when's compile-equality clause is not satisfied.\nOWNER goal_fidelity: coordinator\nSCORE evidence: 16\nJUSTIFICATION evidence: logs/h200_roundtrip3.log:43 records 13 passed in 754.47s and arm-head.json records 406 requests, so the gate's results are recorded rather than claimed, but the compile arms were measured at c16c9c9ce and f6635aa33, before the 3ffaea905 fix.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: every changed path in the diff (nova/equilibrium/forward.py, tests/test_labelled_flux_receipt_round_trip.py, benchmarks/labelled_flux_compile_arms.py, docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html) is implied by the node's three clauses and no declared exclusive path is altered.\nOWNER scope_discipline: worker\nSCORE durability: 15\nJUSTIFICATION durability: the round trip reddens on the LCFS regression, since the pre-fix log records 11 failed with lcfs empty at tests/test_labelled_flux_receipt_round_trip.py:73, but that assertion is satisfied by NaN padding and tests/test_labelled_flux_receipt_round_trip.py:174 matches no message.\nOWNER durability: worker\nSCORE fit: 15\nJUSTIFICATION fit: the code follows the surrounding idiom and introduces no forbidden name, but docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html:1 carries no poloidal flux contour panel although it reports a terminal forward state.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: no owner for receipt JSON encoding exists; a search over nova/, benchmarks/ and scripts/ for a shared array-to-JSON encoder found only benchmark-local helpers, which _jsonable at tests/test_labelled_flux_receipt_round_trip.py:45 repeats without a shared owner.\nOWNER reuse: worker\nFINDING tests/test_labelled_flux_receipt_round_trip.py:73 non-blocking: `assert original.size > 0` is satisfied by NaN padding, and on the diverted arm lcfs is (8,2) of NaNs with lcfs_vertex_count 0, so an lcfs carrying no finite vertex passes the precondition and the guard cannot tell a carried field from a padded one.\nFINDING tests/test_labelled_flux_receipt_round_trip.py:174 non-blocking: `pytest.raises(AssertionError)` carries no `match=`, so the test reddens for a failure in any field; the evidence fragment admits this at the pre-fix revision and it would still pass if the refusal were about lcfs rather than the dropped labels.\nFINDING benchmarks/labelled_flux_compile_arms.py:171 non-blocking: `shutil.rmtree(args.root)` removes an arbitrary caller-supplied --root with no guard that it is a scratch tree, which the repository bans for any path under /work.\nFINDING docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html:159 non-blocking: the compile-count table reports 287, 306 and 406 measured at c16c9c9ce and f6635aa33, before the 3ffaea905 ray-fan fix changes the traced program in _lcfs_polyline, so the landed head's count and per-program attribution are unmeasured.\nFINDING docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html:1 non-blocking: the record reports a terminal forward state but carries no poloidal flux contour panel, which the repository requires on every forward-solve evidence record.\nREDERIVED: 406 compile requests and 397 distinct programs at head, 306/297 head-suppressed and 287 parent, matching the evidence fragment table at docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html:172-174; read from arm-head.json, arm-head-suppressed.json and arm-parent.json in the reviewed run directory, and 13 passed in 754.47s re-read from logs/h200_roundtrip3.log:43.\nGATE_RERUN: /home/ITER/mcintos/Code/nova/.venv/bin/python -m pytest -p no:cacheprovider -m 'slow or not slow' tests/test_labelled_flux_receipt_round_trip.py -v -s --timeout=7200 at d5686be60: not-run \u2014 the review could not submit the partition job because this host carries no real scheduler client (sbatch, srun and salloc are all reckon shims whose real-tool lookup finds nothing; submission exited 127, recorded in gate-rerun-attempt.log), and the run's own gate at 1b5ae8d78, whose source is identical to d5686be60's because the later commit is docs-only, records 13 passed in 754.47s.\nCONTROL_CHECK: domain_label=labels replaced by domain_label=jnp.zeros((0,), jnp.int8) in nova/equilibrium/forward.py: reddened \u2014 the control reports 1 failed, 12 passed and the failure id test_labelled_field_round_trips[domain_label] with AssertionError: domain_label / assert 0 > 0 (logs/h200_roundtrip3.log:70,112,113), matching the declared control.\nFINDING /usr/bin/sbatch:1 non-blocking: sbatch, srun and salloc on this host are reckon shims and their real-tool lookup finds no real binary, so a fenced worker cannot submit a partition job and the gate re-run could not be performed in review.\n",
+  "rederived_number": "406 compile requests and 397 distinct programs at head, 306/297 head-suppressed and 287 parent, matching the evidence fragment table at docs/evidence/fragments/forward-solve-api/forward-solve-api-s7.html:172-174; read from arm-head.json, arm-head-suppressed.json and arm-parent.json in the reviewed run directory, and 13 passed in 754.47s re-read from logs/h200_roundtrip3.log:43.",
+  "review_run_id": "r-20261208T065535745826-review-of-forward-solve-api-s7-d5686be60af2",
+  "reviewed_base_sha": "c16c9c9ceaa8bb628ad861d8292a4143762247c9",
+  "reviewed_head_sha": "d5686be60af2dcee3dd8ab965a16370b2c52960e",
+  "reviewed_run_id": "r-20261207T073111575370-forward-solve-api-s7",
+  "reviewer": {
+    "backend": "deepseek-v4.1-flash",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261208T065535745826-review-of-forward-solve-api-s7-d5686be60af2"
+  },
+  "reviewer_run_id": "r-20261208T065535745826-review-of-forward-solve-api-s7-d5686be60af2",
+  "scores": {
+    "durability": 15,
+    "evidence": 16,
+    "fit": 15,
+    "goal_fidelity": 14,
+    "reuse": 18,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T07:09:24.215179+00:00",
+  "total": 96
+}

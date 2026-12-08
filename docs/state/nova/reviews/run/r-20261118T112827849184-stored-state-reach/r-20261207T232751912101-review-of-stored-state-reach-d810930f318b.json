@@ -12,6 +12,14 @@
     "scope_discipline": "worker"
   },
   "dispatched_at": "2026-12-07T23:30:25Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-08T05:48:42.742723+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261118T112827849184-stored-state-reach"
+    }
+  },
   "findings": [
     {
       "file": "docs/evidence/fragments/forward-solve-near-stored-states/stored-state-reach.html",

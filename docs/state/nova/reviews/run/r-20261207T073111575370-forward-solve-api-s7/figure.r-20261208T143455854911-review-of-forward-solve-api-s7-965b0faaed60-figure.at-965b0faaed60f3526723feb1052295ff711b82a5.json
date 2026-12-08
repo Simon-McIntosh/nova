@@ -3,6 +3,13 @@
   "added_failure_ids": [],
   "completed_at": "2026-12-08T14:43:13.161Z",
   "dispatched_at": "2026-12-08T14:35:29Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-forward-solve-api-s7-965b0faaed60",
+      "recorded_at": "2026-12-08T17:28:47.650249+00:00"
+    }
+  },
   "findings": [
     {
       "file": "docs/figures/forward-solve-api/forward-solve-api-s7/converging-arm-flux.svg",
